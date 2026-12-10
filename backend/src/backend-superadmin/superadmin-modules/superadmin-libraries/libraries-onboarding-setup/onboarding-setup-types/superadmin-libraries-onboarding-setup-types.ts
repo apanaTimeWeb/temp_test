@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure TypeScript contracts for libraries-onboarding-setup (Rule 4).
-// FLOW: Domain/DTO/Mappers -> superadmin-libraries-onboarding-setup-types.ts -> ORM-free data contracts.
+// FLOW: SuperadminLibrariesOnboardingSetupCommandResponseDto | SuperadminLibrariesOnboardingSetupOnboardingSaveService | SuperadminLibrariesOnboardingSetupOnboardingStateQueryService | SuperadminLibrariesOnboardingSetupOnboardingStateResponseDto | +2 more -> superadmin-libraries-onboarding-setup-types.ts
 
 export interface OnboardingShiftItem {
   readonly name: string;

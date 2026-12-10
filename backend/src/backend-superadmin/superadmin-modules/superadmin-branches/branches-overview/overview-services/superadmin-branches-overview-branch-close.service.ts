@@ -1,23 +1,28 @@
 // RESPONSIBILITY: Use-case command service for safe branch closure (0 books, 0 dues) (Rule 1, Rule 36, Rule 103).
-// FLOW: CommandController -> superadmin-branches-overview-branch-close.service.ts -> SafetyCheck + WritePort.
+// FLOW: SuperadminBranchesOverviewCommandController | SuperadminBranchesOverviewRuntimeRepository -> SuperadminBranchesOverviewBranchCloseService -> SuperadminBranchesOverviewAuthorizationService | BranchCloseWritePort
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import { BranchCloseRequestSchema } from '../overview-dto/superadmin-branches-overview-branch-close-request.dto.ts';
-import type { BranchOverviewDomainRecord } from '../overview-types/superadmin-branches-overview-types.ts';
-import type { SuperadminBranchesOverviewCommandResponseDto } from '../overview-dto/superadmin-branches-overview-command-response.dto.ts';
-import { mapBranchCommandResponse } from '../overview-mappers/superadmin-branches-overview-response.mapper.ts';
-import { SuperadminBranchesOverviewAuthorizationService } from './superadmin-branches-overview-authorization.service.ts';
+
+import { BranchCloseRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-close-request.dto.js';
+import { mapBranchCommandResponse } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-mappers/superadmin-branches-overview-response.mapper.js';
+import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
 import {
   BranchCloseSafetyException,
   SuperadminBranchesOverviewException,
-} from '../overview-exceptions/superadmin-branches-overview-exceptions.ts';
-import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-branches-overview-constants.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
+import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
+import type { BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
+import type { SuperadminBranchesOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-command-response.dto.js';
 
 export interface BranchCloseWritePort {
   closeBranch(actorId: string, idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord>;
 }
 
+/**
+ * superadmin-branches-overview-branch-close.service implementation.
+ */
 @Injectable()
 export class SuperadminBranchesOverviewBranchCloseService {
   constructor(

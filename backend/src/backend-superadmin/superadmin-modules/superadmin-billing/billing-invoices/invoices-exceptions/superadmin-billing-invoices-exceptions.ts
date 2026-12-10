@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Typed exception classes and error codes for billing-invoices.
+// FLOW: SuperadminBillingInvoicesAuthorizationService | SuperadminBillingInvoicesCreditNoteIssueService | SuperadminBillingInvoicesInvoiceCreateService | SuperadminBillingInvoicesInvoiceDetailQueryService | +3 more -> SuperadminBillingInvoicesForbiddenException -> HTTP error mapping
+
 import {
   BadRequestException,
   ConflictException,

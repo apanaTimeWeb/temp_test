@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Unregistered persistence candidate only; no audience, dispatch, logging or access authority.
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
+import { BaseMutableEntity } from '@/core/entities/base-mutable.entity.js';
 
 /**
  * Unregistered persistence candidate only; no audience, dispatch, logging or access authority.

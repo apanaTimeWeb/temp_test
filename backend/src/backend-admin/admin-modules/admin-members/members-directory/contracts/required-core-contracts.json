@@ -1,0 +1,14 @@
+{
+  "submodule": "members-directory",
+  "role": "admin",
+  "domain": "admin-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-directory",
+  "maxContracts": 7,
+  "contracts": []
+}

@@ -1,0 +1,14 @@
+{
+  "submodule": "finance-refunds",
+  "role": "admin",
+  "domain": "admin-finance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-refunds",
+  "maxContracts": 7,
+  "contracts": []
+}

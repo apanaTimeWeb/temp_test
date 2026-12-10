@@ -1,6 +1,8 @@
 'use client';
 
 import { Download, Printer, RotateCw, ShieldCheck } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -21,6 +23,29 @@ const LOGS = MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_LOGS;
 
 export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: ManagerCommunicationWhatsappLogsRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_whatsapp_logs.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveLogs, setLiveLogs] = useState<WaLog[]>([]);
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/communication/whatsapp-logs', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveLogs(rows as WaLog[]);
+      })
+      .catch(() => {
+        if (active) setLiveLogs([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
 
   const [typeFilter, setTypeFilter] = useState('All');
   const [channelFilter, setChannelFilter] = useState('All');
@@ -37,8 +62,9 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
   }, [search]);
 
   const normalizedSearch = debouncedSearch.trim().toLowerCase();
+  const sourceLogs = isDemoMode ? LOGS : liveLogs;
   const filtered = useMemo(() => {
-    return LOGS.filter((l) => {
+    return sourceLogs.filter((l) => {
       if (typeFilter !== 'All' && l.type !== typeFilter) return false;
       if (statusFilter !== 'All' && l.status !== statusFilter) return false;
       if (channelFilter !== 'All') {
@@ -58,7 +84,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
       }
       return true;
     });
-  }, [typeFilter, channelFilter, statusFilter, dateFrom, dateTo, normalizedSearch, debouncedSearch]);
+  }, [typeFilter, channelFilter, statusFilter, dateFrom, dateTo, normalizedSearch, debouncedSearch, sourceLogs]);
 
   const hasActiveFilters = Boolean(
     typeFilter !== 'All' || channelFilter !== 'All' || statusFilter !== 'All' || dateFrom || dateTo || search.trim()
@@ -98,12 +124,31 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
   };
 
   const handlePrint = () => window.print();
-  const handleRefresh = () => toast.success('WhatsApp delivery logs feed refreshed', { id: 'manager-wa-logs-refresh' });
+  const handleRefresh = () => {
+    if (!isDemoMode) {
+      void apiFetch<unknown>('/api/v1/manager/communication/whatsapp-logs', { method: 'GET' })
+        .then((res) => {
+          if (!res.success) return;
+          const rows = Array.isArray(res.data)
+            ? res.data
+            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+              ? ((res.data as { items: unknown[] }).items)
+              : [];
+          setLiveLogs(rows as WaLog[]);
+          toast.success('WhatsApp delivery logs feed refreshed', { id: 'manager-wa-logs-refresh' });
+        })
+        .catch(() => {
+          toast.error('Failed to refresh WhatsApp delivery logs', { id: 'manager-wa-logs-refresh-err' });
+        });
+      return;
+    }
+    toast.success('WhatsApp delivery logs feed refreshed', { id: 'manager-wa-logs-refresh' });
+  };
 
-  const totalCount = LOGS.length;
-  const deliveredCount = LOGS.filter((l) => l.status === 'Delivered').length;
-  const sentCount = LOGS.filter((l) => l.status === 'Sent').length;
-  const failedCount = LOGS.filter((l) => l.status === 'Failed').length;
+  const totalCount = sourceLogs.length;
+  const deliveredCount = sourceLogs.filter((l) => l.status === 'Delivered').length;
+  const sentCount = sourceLogs.filter((l) => l.status === 'Sent').length;
+  const failedCount = sourceLogs.filter((l) => l.status === 'Failed').length;
 
   const colDefs = useMemo(() => buildLogColumns({ tManagerUi, onViewLog: setViewLog }), [tManagerUi]);
 
@@ -120,7 +165,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
             <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
               {tManagerUi('whatsapp_logs')}
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
               <ShieldCheck size={13} /> Provider Cost Protection Active
             </span>
           </div>
@@ -200,7 +245,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
         typeLabel={viewLog?.type ? viewLog.type.replace('_', ' ').toUpperCase() : 'WHATSAPP'}
         statusLabel={viewLog?.status || 'Sent'}
         typeClassName="bg-primary-subtle text-primary border-border"
-        statusClassName="bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
+        statusClassName="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
         onClose={() => setViewLog(null)}
         labels={{
           close: 'Close',

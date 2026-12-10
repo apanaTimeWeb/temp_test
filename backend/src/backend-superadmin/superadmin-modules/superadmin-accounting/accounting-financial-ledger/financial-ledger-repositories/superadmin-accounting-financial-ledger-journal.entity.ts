@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Sole owner of platform SaaS journal; separate from operational TENANT_DB ledger.
+// FLOW: repositories -> SuperadminAccountingFinancialLedgerJournalEntity -> table superadmin_accounting_ledger_journals
+
 import {Entity, Column, Check, Unique, Index, ManyToOne, OneToMany, JoinColumn} from 'typeorm';
-import {ImmutableBaseEntity} from '../../../../../core/entities/immutable-base.entity.js';
+
+import {ImmutableBaseEntity} from '@/core/entities/immutable-base.entity.js';
 
 /**
  * Sole owner of platform SaaS journal; separate from operational TENANT_DB ledger.
@@ -11,14 +14,14 @@ import {ImmutableBaseEntity} from '../../../../../core/entities/immutable-base.e
 @Check("CHK_superadmin_accounting_ledger_journals_currency", "currency ~ '^[A-Z]{3}$'")
 @Check("CHK_superadmin_accounting_ledger_journals_source", "source_type ~ '^[A-Z][A-Z0-9_]{0,63}$'")
 @Check("CHK_superadmin_accounting_ledger_journals_reversal", "reversal_of_id IS NULL OR reversal_of_id <> id")
-@Unique("UQ_superadmin_accounting_ledger_journals_id_scope", ["id","gymId","currency"])
-@Unique("UQ_superadmin_accounting_ledger_journals_source", ["gymId","sourceType","sourceId"])
-@Unique("UQ_superadmin_accounting_ledger_journals_reference", ["gymId","journalReference"])
+@Unique("UQ_superadmin_accounting_ledger_journals_id_scope", ["id","libraryId","currency"])
+@Unique("UQ_superadmin_accounting_ledger_journals_source", ["libraryId","sourceType","sourceId"])
+@Unique("UQ_superadmin_accounting_ledger_journals_reference", ["libraryId","journalReference"])
 @Unique("UQ_superadmin_accounting_ledger_journals_reversal", ["reversalOfId"])
-@Index("IDX_superadmin_accounting_ledger_journals_gym_occurred", ["gymId","occurredAt"])
+@Index("IDX_superadmin_accounting_ledger_journals_gym_occurred", ["libraryId","occurredAt"])
 export class SuperadminAccountingFinancialLedgerJournalEntity extends ImmutableBaseEntity {
-  @Column({ ...{"name":"gym_id","type":"uuid","nullable":false} ,comment:"Persisted gymId value for superadmin_accounting_ledger_journals records."})
-  declare gymId: string;
+  @Column({ ...{"name":"library_id","type":"uuid","nullable":false} ,comment:"Persisted libraryId value for superadmin_accounting_ledger_journals records."})
+  declare libraryId: string;
 
   @Column({ ...{"name":"journal_reference","type":"text","nullable":false} ,comment:"Persisted journalReference value for superadmin_accounting_ledger_journals records."})
   declare journalReference: string;
@@ -42,11 +45,11 @@ export class SuperadminAccountingFinancialLedgerJournalEntity extends ImmutableB
   declare postingTxid: string;
 
   @ManyToOne("CoreLibrariesEntity", {nullable: false, onDelete: 'RESTRICT', cascade: false})
-  @JoinColumn({"name":"gym_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_sa_ledger_journals_library"})
+  @JoinColumn({"name":"library_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_sa_ledger_journals_library"})
   declare libraryRelation: unknown;
 
   @ManyToOne("SuperadminAccountingFinancialLedgerJournalEntity", {nullable: true, onDelete: 'RESTRICT', cascade: false})
-  @JoinColumn([{"name":"reversal_of_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_sa_ledger_journals_reversal_scope"},{"name":"gym_id","referencedColumnName":"gymId","foreignKeyConstraintName":"FK_sa_ledger_journals_reversal_scope"},{"name":"currency","referencedColumnName":"currency","foreignKeyConstraintName":"FK_sa_ledger_journals_reversal_scope"}])
+  @JoinColumn([{"name":"reversal_of_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_sa_ledger_journals_reversal_scope"},{"name":"library_id","referencedColumnName":"libraryId","foreignKeyConstraintName":"FK_sa_ledger_journals_reversal_scope"},{"name":"currency","referencedColumnName":"currency","foreignKeyConstraintName":"FK_sa_ledger_journals_reversal_scope"}])
   declare reversalRelation: unknown;
 
   @OneToMany("SuperadminAccountingFinancialLedgerEntryEntity", "journalRelation")

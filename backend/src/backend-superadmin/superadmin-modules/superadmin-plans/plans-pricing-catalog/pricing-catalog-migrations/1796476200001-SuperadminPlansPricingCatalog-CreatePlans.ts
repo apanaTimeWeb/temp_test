@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Additive MASTER_DB migration; explicit stream and transaction only.
+// FLOW: migration runner -> SuperadminPlansPricingCatalogCreatePlans1796476200001 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class SuperadminPlansPricingCatalogCreatePlans1796476200001 implements MigrationInterface {
   public readonly name = 'SuperadminPlansPricingCatalogCreatePlans1796476200001';
   public async up(queryRunner: QueryRunner): Promise<void> {

@@ -7,11 +7,10 @@ export const ADMIN_PLANS_ROOT = '/admin/admin_members/members_plans' as const;
 /** No dedicated browser detail route is implemented; records open inside the owning page. */
 export const ADMIN_PLANS_DETAIL: ((id: string) => string) | null = null;
 
-/** CONTRACT_MISSING: supplied source has no verified API endpoint; never substitute the UI route. */
-export const ADMIN_PLANS_API_LIST: string | null = null;
+export const ADMIN_PLANS_API_LIST = '/api/v1/admin/members/plans' as const;
 
-/** CONTRACT_MISSING: no verified detail endpoint/path contract is supplied. */
-export const ADMIN_PLANS_API_DETAIL: ((id: string) => string) | null = null;
+export const ADMIN_PLANS_API_DETAIL = (id: string): string =>
+  `/api/v1/admin/members/plans/${encodeURIComponent(id)}`;
 
 export const ADMIN_PLANS_URLS = {
   ROOT: ADMIN_PLANS_ROOT,

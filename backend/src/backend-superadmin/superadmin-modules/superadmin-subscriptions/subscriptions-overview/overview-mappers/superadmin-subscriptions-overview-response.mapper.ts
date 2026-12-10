@@ -1,9 +1,14 @@
+// RESPONSIBILITY: Pure mapping for subscriptions-overview (response); no I/O, no framework state (Rule 89).
+// FLOW: SuperadminSubscriptionsOverviewSubscriptionActionService | SuperadminSubscriptionsOverviewSubscriptionCreateService | SuperadminSubscriptionsOverviewSubscriptionListQueryService | SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService | +1 more -> SuperadminSubscriptionsOverviewResponseMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
-import { computeSubscriptionsKpiSummary } from '../overview-domain/superadmin-subscriptions-overview-read-model.domain.ts';
-import type { SuperadminSubscriptionsOverviewCommandResponseDto } from '../overview-dto/superadmin-subscriptions-overview-command-response.dto.ts';
-import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '../overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.ts';
-import type { SuperadminSubscriptionsOverviewSubscriptionSummaryResponseDto } from '../overview-dto/superadmin-subscriptions-overview-subscription-summary-response.dto.ts';
-import type { SuperadminSubscriptionViewRecord } from '../overview-types/superadmin-subscriptions-overview-types.ts';
+
+import { computeSubscriptionsKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-read-model.domain.js';
+
+import type { SuperadminSubscriptionsOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-command-response.dto.js';
+import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.js';
+import type { SuperadminSubscriptionsOverviewSubscriptionSummaryResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-summary-response.dto.js';
+import type { SuperadminSubscriptionViewRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 @Injectable()
 export class SuperadminSubscriptionsOverviewResponseMapper {

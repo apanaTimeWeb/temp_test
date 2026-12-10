@@ -16,15 +16,8 @@ export default function useAdminFinanceRefundsQuery() {
     queryKey: ADMIN_FINANCE_REFUNDS_QUERY_KEYS.list({ resource: 'refunds', demo: isDemo }),
     queryFn: async () => {
       if (isDemo) return FALLBACK_REFUNDS;
-      try {
-        const data = await fetchAdminFinanceRefunds();
-        if (!data || data.length === 0) {
-          return FALLBACK_REFUNDS;
-        }
-        return data;
-      } catch {
-        return FALLBACK_REFUNDS;
-      }
+      const data = await fetchAdminFinanceRefunds();
+      return data ?? [];
     },
   });
 }

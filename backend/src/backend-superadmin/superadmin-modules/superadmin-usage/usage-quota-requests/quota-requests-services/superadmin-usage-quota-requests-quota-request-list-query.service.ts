@@ -1,15 +1,23 @@
+// RESPONSIBILITY: Application service for usage-quota-requests (quota request list query): orchestrates SuperadminUsageQuotaRequestsAuthorizationService, SuperadminUsageQuotaRequestsSearchRepository, SuperadminUsageQuotaRequestsResponseMapper, SuperadminUsageQuotaRequestsRagMapper; owns no SQL (Rule 7).
+// FLOW: SuperadminUsageQuotaRequestsOrchestratorService -> SuperadminUsageQuotaRequestsQuotaRequestListQueryService -> SuperadminUsageQuotaRequestsAuthorizationService | SuperadminUsageQuotaRequestsSearchRepository | SuperadminUsageQuotaRequestsResponseMapper | SuperadminUsageQuotaRequestsRagMapper
+
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '../quota-requests-constants/superadmin-usage-quota-requests-constants.ts';
-import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '../quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.ts';
+
+import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-constants/superadmin-usage-quota-requests-constants.js';
 import {
   SuperadminUsageQuotaRequestsRagMapper,
   type SuperadminUsageQuotaRequestsRagDocument,
-} from '../quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.ts';
-import { SuperadminUsageQuotaRequestsResponseMapper } from '../quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.ts';
-import { SuperadminUsageQuotaRequestsSearchRepository } from '../quota-requests-repositories/superadmin-usage-quota-requests-search.repository.ts';
-import type { QuotaRequestsActorContext } from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
-import { SuperadminUsageQuotaRequestsAuthorizationService } from './superadmin-usage-quota-requests-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.js';
+import { SuperadminUsageQuotaRequestsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.js';
+import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';
+import { SuperadminUsageQuotaRequestsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-authorization.service.js';
 
+import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.js';
+import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
+
+/**
+ * superadmin-usage-quota-requests-quota-request-list-query.service implementation.
+ */
 @Injectable()
 export class SuperadminUsageQuotaRequestsQuotaRequestListQueryService {
   constructor(
@@ -19,15 +27,16 @@ export class SuperadminUsageQuotaRequestsQuotaRequestListQueryService {
     private readonly ragMapper: SuperadminUsageQuotaRequestsRagMapper,
   ) {}
 
-  execute(
+  async execute(
     actor: QuotaRequestsActorContext,
     filter?: { status?: string; format?: 'json' | 'rag' },
-  ):
+  ): Promise<
     | SuperadminUsageQuotaRequestsQuotaRequestListResponseDto
-    | SuperadminUsageQuotaRequestsRagDocument {
+    | SuperadminUsageQuotaRequestsRagDocument
+  > {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.VIEW);
-    const items = this.repository.list(filter?.status);
-    const response = this.responseMapper.toListResponse(items, this.repository.all());
+    const items = await this.repository.listAsync(filter?.status);
+    const response = this.responseMapper.toListResponse(items, await this.repository.allAsync());
     if (filter?.format === 'rag') {
       return this.ragMapper.toRagDocument(response);
     }

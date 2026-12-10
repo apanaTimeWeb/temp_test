@@ -1,10 +1,16 @@
 'use client';
 
 import { toast } from 'sonner';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 /** Responsibility: renders the superadmin_support overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSupportTicketsOverviewPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import SuperadminSupportTicketsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsOverviewSemanticTable';
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import {
+  fetchSupportTickets,
+  createSupportTicket,
+  transitionSupportTicket,
+} from '@/app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api';
 import { SUPERADMIN_SUPPORT_TICKETS_FIXTURES } from '@/app/frontend_superadmin/superadmin_support/support_tickets/mocks/fixtures/SuperadminSupportTicketsOverviewMockFixtures';
 import type { SuperadminSupportTicket, SuperadminSupportTicketsFilter } from '@/app/frontend_superadmin/superadmin_support/support_tickets/types/SuperadminSupportTicketsOverviewTypes';
 import { SUPERADMIN_SUPPORT_TICKETS_FILTERS } from '@/app/frontend_superadmin/superadmin_support/support_tickets/constants/SuperadminSupportTicketsOverviewConstants';
@@ -19,10 +25,69 @@ import SuperadminSupportTicketsCreateModal from '@/app/frontend_superadmin/super
 import { useSupportTicketsColumns } from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsColumns';
 import SuperadminSupportTicketsHeroControls from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsHeroControls';
 import { useTranslations } from 'next-intl';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+
+function mapBackendTicketToUi(
+  raw: Record<string, unknown>,
+  fallback?: Partial<SuperadminSupportTicket>,
+): SuperadminSupportTicket {
+  const createdAt = typeof raw.createdAt === 'string' ? raw.createdAt : undefined;
+  const age =
+    typeof raw.age === 'string'
+      ? raw.age
+      : createdAt
+        ? new Date(createdAt).toLocaleDateString()
+        : (fallback?.age ?? 'Just now');
+  const escalatedTo = raw.escalatedTo as SuperadminSupportTicket['escalation'] extends infer E
+    ? E extends { escalatedTo?: infer T }
+      ? T
+      : never
+    : never;
+  const resolutionNotes = typeof raw.resolutionNotes === 'string' ? raw.resolutionNotes : undefined;
+
+  return {
+    ...(fallback ?? {}),
+    id: String(raw.id ?? fallback?.id ?? ''),
+    subject: String(raw.subject ?? fallback?.subject ?? ''),
+    tenant: String(raw.tenantName ?? raw.tenant ?? fallback?.tenant ?? 'Unknown Tenant'),
+    priority: (raw.priority ?? fallback?.priority ?? 'Medium') as SuperadminSupportTicket['priority'],
+    status: (raw.status ?? fallback?.status ?? 'Open') as SuperadminSupportTicket['status'],
+    category: (raw.category ?? fallback?.category ?? 'Technical issue') as SuperadminSupportTicket['category'],
+    assignee: String(raw.assignee ?? fallback?.assignee ?? 'Unassigned'),
+    slaBreach: typeof raw.slaBreach === 'boolean' ? raw.slaBreach : Boolean(fallback?.slaBreach),
+    age,
+    replies: typeof raw.replies === 'number' ? raw.replies : (fallback?.replies ?? 0),
+    hasAttachment: typeof raw.hasAttachment === 'boolean' ? raw.hasAttachment : Boolean(fallback?.hasAttachment),
+    desc: String(raw.desc ?? fallback?.desc ?? raw.subject ?? ''),
+    escalation: escalatedTo
+      ? { ...(fallback?.escalation ?? {}), isEscalated: true, escalatedTo }
+      : fallback?.escalation,
+    resolution: resolutionNotes
+      ? { ...(fallback?.resolution ?? {}), notes: resolutionNotes }
+      : fallback?.resolution,
+  };
+}
 
 export default function SuperadminSupportTicketsOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_SUPPORT_TICKETS');
-  const [tickets, setTickets] = useState<SuperadminSupportTicket[]>(SUPERADMIN_SUPPORT_TICKETS_FIXTURES);
+  const [tickets, setTickets] = useState<SuperadminSupportTicket[]>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_SUPPORT_TICKETS_FIXTURES : [],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void fetchSupportTickets().then((res) => {
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setTickets(items.map((item) => mapBackendTicketToUi((item ?? {}) as Record<string, unknown>)));
+      }
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load support tickets');
+      }
+    });
+    return () => { active = false; };
+  }, []);
   const [filter, setFilter] = useState<SuperadminSupportTicketsFilter>('All');
   const [urlStateReady, setUrlStateReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -58,11 +123,22 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
 
   const handleSave = useCallback(
     (updated: SuperadminSupportTicket) => {
-      setTickets((current) => current.map((ticket) => (ticket.id === updated.id ? updated : ticket)));
-      setSelected(updated);
-      showToast(t('COPY.PREVIEW_ONLY_TICKET_UPDATES_APPLY_TO_THIS_PAGE_STATE_NO_SERVER_MUTATIO_B475183A'));
+      const transitionPayload: Record<string, unknown> = {
+        status: updated.status,
+        ...(updated.escalation?.escalatedTo ? { escalatedTo: updated.escalation.escalatedTo } : {}),
+        ...(updated.resolution?.notes ? { resolutionNotes: updated.resolution.notes } : {}),
+      };
+      void transitionSupportTicket(updated.id, transitionPayload)
+        .then(() => {
+          setTickets((current) => current.map((ticket) => (ticket.id === updated.id ? updated : ticket)));
+          setSelected(updated);
+          showToast(`Updated support ticket ${updated.id}`);
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to update ticket');
+        });
     },
-    [showToast, t]
+    [showToast]
   );
 
   const handleCloseDetail = useCallback(() => setSelected(null), []);
@@ -125,8 +201,23 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
           onCreateTicket={(newTicket) => {
-            setTickets((prev) => [newTicket, ...prev]);
-            showToast(`Support Ticket ${newTicket.id} created successfully for ${newTicket.tenant}`);
+            const payload = {
+              libraryId: newTicket.tenant.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lib-default',
+              tenantName: newTicket.tenant.trim(),
+              category: newTicket.category,
+              priority: newTicket.priority,
+              subject: newTicket.subject.trim(),
+            };
+            void createSupportTicket(payload)
+              .then((res) => {
+                const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
+                const savedTicket = mapBackendTicketToUi(raw ?? {}, newTicket);
+                setTickets((prev) => [savedTicket, ...prev]);
+                showToast(`Support Ticket ${savedTicket.id} created successfully for ${savedTicket.tenant}`);
+              })
+              .catch((err) => {
+                toast.error(err instanceof Error ? err.message : 'Failed to create support ticket');
+              });
           }}
         />
       )}
@@ -156,10 +247,12 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
         totalCount={tickets.length}
       />
 
-      <div className="rounded-2xl border border-indigo-500/20 bg-[#090d26]/80 p-4 shadow-xl">
+      <div className="rounded-2xl border border-indigo-500/20 bg-white dark:bg-[#090d26]/80 p-4 shadow-xl">
         <SuperadminSupportTicketsOverviewSemanticTable
           rowData={filtered}
           columnDefs={colDefs}
+          pagination={true}
+          paginationPageSize={10}
           onRowClick={setSelected}
         />
       </div>

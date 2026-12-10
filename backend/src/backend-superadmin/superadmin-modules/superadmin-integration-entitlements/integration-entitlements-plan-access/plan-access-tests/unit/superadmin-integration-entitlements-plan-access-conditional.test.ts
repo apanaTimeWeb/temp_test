@@ -1,8 +1,12 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-integration-entitlements-plan-access-conditional.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SuperadminIntegrationEntitlementsPlanAccessCreateConditionalEntitlements1796477700002 as Migration } from '../../plan-access-migrations/1796477700002-SuperadminIntegrationEntitlementsPlanAccess-CreateConditionalEntitlements.ts';
-import { validatePlanProviderMetadata as validate } from '../../plan-access-domain/superadmin-integration-entitlements-plan-access-metadata.domain.ts';
+
+import { SuperadminIntegrationEntitlementsPlanAccessCreateConditionalEntitlements1796477700002 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-migrations/1796477700002-SuperadminIntegrationEntitlementsPlanAccess-CreateConditionalEntitlements.js';
+import { validatePlanProviderMetadata as validate } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-domain/superadmin-integration-entitlements-plan-access-metadata.domain.js';
+
 const plan='00000000-0000-4000-8000-000000000001',provider='00000000-0000-4000-8000-000000000002';
 function runner(active:boolean,fail?:string) {
   const calls:string[]=[];

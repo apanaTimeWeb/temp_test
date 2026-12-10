@@ -1,0 +1,18 @@
+{
+  "submodule": "communication-whatsapp-templates",
+  "role": "admin",
+  "domain": "admin-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "admin.communication.whatsapp_template.created",
+    "admin.communication.whatsapp_template.updated",
+    "admin.communication.whatsapp_template.deleted"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "communication-whatsapp-templates",
+  "maxContracts": 7,
+  "contracts": []
+}

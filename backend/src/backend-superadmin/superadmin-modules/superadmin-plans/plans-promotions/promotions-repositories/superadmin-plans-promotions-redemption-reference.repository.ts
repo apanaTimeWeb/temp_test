@@ -1,11 +1,18 @@
 // RESPONSIBILITY: Owner-local authoritative reference evidence for Plans metadata lifecycle.
+// FLOW: superadmin-plans-promotions-runtime.factory.ts -> SuperadminPlansPromotionsRedemptionReferenceRepository -> PostgreSQL (superadmin_plans_promotion_redemptions)
+
 // Caller MUST hold the parent row FOR UPDATE; the foreign key serializes new references until commit.
 // Conservative: all references count, including historical rows. Missing/unknown schema is not zero.
-import {databaseName,invariant,uuid} from '../../../../../core/database/database-policy.ts';
+
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+
 interface ReferenceTransaction {
  readonly queryRunner?:{readonly isTransactionActive:boolean}|null;
  query(sql:string,parameters?:unknown[]):Promise<unknown>;
 }
+/**
+ * superadmin-plans-promotions-redemption-reference.repository implementation.
+ */
 export class SuperadminPlansPromotionsRedemptionReferenceRepository {
  constructor(private readonly masterDatabase:string){invariant(databaseName(masterDatabase),'PROMOTIONS.REDEMPTION_REFERENCE.CONFIG_INVALID');}
  async hasAnyReference(tx:ReferenceTransaction,id:string):Promise<boolean>{

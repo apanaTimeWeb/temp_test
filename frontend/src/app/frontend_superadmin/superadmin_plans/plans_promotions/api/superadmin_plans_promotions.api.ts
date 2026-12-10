@@ -8,10 +8,10 @@ export interface SuperadminPlansPromotionsItemDto {
   code: string;
   description: string | null;
   active: boolean;
-  discountKind: 'PERCENTAGE' | 'FIXED_MINOR';
+  discountKind: 'PERCENT' | 'FIXED' | 'PERCENTAGE' | 'FIXED_MINOR';
   discountAmountMinor: string | null;
   currency: string | null;
-  discountPercent: number | null;
+  discountPercent: string | number | null;
   expiresAt: string | null;
   maxUses: number;
   usesCount: number;
@@ -23,10 +23,10 @@ export interface SuperadminPlansPromotionsCreatePayload {
   code: string;
   description: string | null;
   active: boolean;
-  discountKind: 'PERCENTAGE' | 'FIXED_MINOR';
+  discountKind: 'PERCENT' | 'FIXED' | 'PERCENTAGE' | 'FIXED_MINOR';
   discountAmountMinor: string | null;
   currency: string | null;
-  discountPercent: number | null;
+  discountPercent: string | number | null;
   expiresAt: string | null;
   maxUses: number;
 }

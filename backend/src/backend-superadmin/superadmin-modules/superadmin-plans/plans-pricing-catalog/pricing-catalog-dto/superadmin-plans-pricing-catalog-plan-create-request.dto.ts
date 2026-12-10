@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Request DTO and Zod schema for creating a SaaS pricing catalog plan (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-plans-pricing-catalog-plan-create-request.dto.ts -> HttpBoundary / CommandService.
+// FLOW: SuperadminPlansPricingCatalogPlanCreateService | SuperadminPlansPricingCatalogPlanUpdateRequestDto -> SuperadminPlansPricingCatalogPlanCreateRequestDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import { z } from 'zod';
-import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '../pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.ts';
-import type { PlanBackupPolicy, PlanSupportLevel, PlanTierType } from '../pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts';
+
+import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.js';
+
+import type { PlanBackupPolicy, PlanSupportLevel, PlanTierType } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
 
 /**
  * Runtime Zod validation schema for creating a pricing plan.
@@ -44,26 +48,48 @@ export const PlanCreateRequestSchema = z
  * AI Notes: OpenAPI schema contract per Rule 116.
  */
 export class SuperadminPlansPricingCatalogPlanCreateRequestDto {
+  @ApiProperty()
   declare name: string;
+  @ApiProperty()
   declare currency: string;
+  @ApiProperty()
   declare monthlyMinor: string;
+  @ApiProperty()
   declare halfYearlyMinor: string | null;
+  @ApiProperty()
   declare yearlyMinor: string | null;
+  @ApiProperty()
   declare branchLimit: number | null;
+  @ApiProperty()
   declare memberLimit: number;
+  @ApiProperty()
   declare adminLimit: number | null;
+  @ApiProperty()
   declare staffLimit: number | null;
+  @ApiProperty()
   declare smsCredits: number | null;
+  @ApiProperty()
   declare whatsappCredits: number | null;
+  @ApiProperty()
   declare storageLimitBytes: string | null;
+  @ApiProperty()
   declare apiAccess: boolean | null;
+  @ApiProperty()
   declare exportAccess: boolean | null;
+  @ApiProperty()
   declare advancedReports: boolean | null;
+  @ApiProperty()
   declare freeTrial: boolean | null;
+  @ApiProperty()
   declare trialDays: number | null;
+  @ApiProperty()
   declare backupPolicy: PlanBackupPolicy | null;
+  @ApiProperty()
   declare supportLevel: PlanSupportLevel | null;
+  @ApiProperty()
   declare tierType: PlanTierType | null;
+  @ApiProperty()
   declare isPopular: boolean;
+  @ApiProperty()
   declare active: boolean;
 }

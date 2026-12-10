@@ -47,10 +47,10 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
       <div className="border-b border-border/80 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-base sm:text-lg font-bold text-slate-100 mb-1 flex items-center gap-2">
-            <ShieldAlert size={20} className="text-amber-400" />
+            <ShieldAlert size={20} className="text-amber-600 dark:text-amber-400" />
             <span>Login Security, Rate Limiting & Account Protection</span>
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Defend administrative and staff portals against credential stuffing, brute-force attacks, and session hijacking.
           </p>
         </div>
@@ -61,62 +61,62 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
 
       {/* 2. Brute Force Protection & Progressive Delay */}
       <div className="space-y-3">
-        <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Rate Limiting & Brute-Force Defense</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 border border-indigo-500/20 bg-gradient-to-b from-[#0f143a]/75 to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-xl">
+        <h3 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Rate Limiting & Brute-Force Defense</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-xl">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="security-max-failed-attempts" className="text-xs font-semibold text-slate-200">Max Failed Attempts (Before Lockout)</label>
+            <label htmlFor="security-max-failed-attempts" className="text-xs font-semibold text-slate-800 dark:text-slate-200">Max Failed Attempts (Before Lockout)</label>
             <input maxLength={30}
               id="security-max-failed-attempts"
               type="number"
               min={3}
               max={15}
-              className="rounded-xl border border-indigo-500/30 bg-[#07091a]/85 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
+              className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-400 focus:outline-none"
               {...loginRegister('maxFailed', { valueAsNumber: true })}
               data-testid="superadmin-login-security-max-failed"
             />
             {loginErrors.maxFailed?.message && (
-              <p className="text-xs text-rose-400 font-medium">{translateValidationMessage(loginErrors.maxFailed.message)}</p>
+              <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{translateValidationMessage(loginErrors.maxFailed.message)}</p>
             )}
-            <p className="text-[11px] text-slate-400">Triggers account lockout after 5 consecutive failures</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Triggers account lockout after 5 consecutive failures</p>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="security-lock-duration" className="text-xs font-semibold text-slate-200">Account Lockout Duration (Minutes)</label>
+            <label htmlFor="security-lock-duration" className="text-xs font-semibold text-slate-800 dark:text-slate-200">Account Lockout Duration (Minutes)</label>
             <input maxLength={30}
               id="security-lock-duration"
               type="number"
               min={5}
               max={1440}
-              className="rounded-xl border border-indigo-500/30 bg-[#07091a]/85 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
+              className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-400 focus:outline-none"
               {...loginRegister('lockDuration', { valueAsNumber: true })}
               data-testid="superadmin-login-security-lock-duration"
             />
             {loginErrors.lockDuration?.message && (
-              <p className="text-xs text-rose-400 font-medium">{translateValidationMessage(loginErrors.lockDuration.message)}</p>
+              <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{translateValidationMessage(loginErrors.lockDuration.message)}</p>
             )}
-            <p className="text-[11px] text-slate-400">Auto-unlocks after 30 minutes or requires SuperAdmin approval</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Auto-unlocks after 30 minutes or requires SuperAdmin approval</p>
           </div>
         </div>
 
         {/* Behavioral Toggles */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="flex items-center justify-between p-3 rounded-xl border border-indigo-500/20 bg-[#07091a]/60">
+          <div className="flex items-center justify-between p-3 rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/60">
             <div>
-              <p className="text-xs font-bold text-slate-200">Progressive Backoff Delay</p>
-              <p className="text-[11px] text-slate-400">Adds 2s, 5s delay on retries</p>
+              <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Progressive Backoff Delay</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">Adds 2s, 5s delay on retries</p>
             </div>
             <input type="checkbox" checked={progressiveDelay} onChange={(e) => setProgressiveDelay(e.target.checked)} className="h-4 w-4 rounded accent-indigo-500 cursor-pointer" />
           </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-indigo-500/20 bg-[#07091a]/60">
+          <div className="flex items-center justify-between p-3 rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/60">
             <div>
-              <p className="text-xs font-bold text-slate-200">IP Auto-Quarantine (WAF)</p>
-              <p className="text-[11px] text-slate-400">Blocks IP after 10 failed logins</p>
+              <p className="text-xs font-bold text-slate-800 dark:text-slate-200">IP Auto-Quarantine (WAF)</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">Blocks IP after 10 failed logins</p>
             </div>
             <input type="checkbox" checked={ipAutoQuarantine} onChange={(e) => setIpAutoQuarantine(e.target.checked)} className="h-4 w-4 rounded accent-indigo-500 cursor-pointer" />
           </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-indigo-500/20 bg-[#07091a]/60">
+          <div className="flex items-center justify-between p-3 rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/60">
             <div>
-              <p className="text-xs font-bold text-slate-200">Trigger CAPTCHA Challenge</p>
-              <p className="text-[11px] text-slate-400">After 3 invalid attempts</p>
+              <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Trigger CAPTCHA Challenge</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">After 3 invalid attempts</p>
             </div>
             <input type="checkbox" checked={captchaTrigger} onChange={(e) => setCaptchaTrigger(e.target.checked)} className="h-4 w-4 rounded accent-indigo-500 cursor-pointer" />
           </div>
@@ -125,15 +125,15 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
 
       {/* 3. Session Lifecycle & Inactive Timeout */}
       <div className="space-y-3">
-        <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-          <Clock size={16} className="text-sky-400" />
+        <h3 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
+          <Clock size={16} className="text-sky-600 dark:text-sky-400" />
           <span>Session Lifecycle & Inactive Timeout</span>
         </h3>
-        <div className="p-4 border border-indigo-500/20 bg-gradient-to-b from-[#0f143a]/75 to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-xl space-y-3.5">
+        <div className="p-4 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-xl space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="security-session-timeout" className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                <Timer size={14} className="text-sky-400" />
+              <label htmlFor="security-session-timeout" className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <Timer size={14} className="text-sky-600 dark:text-sky-400" />
                 <span>Inactive Session Timeout (Minutes)</span>
               </label>
               <input maxLength={30}
@@ -141,18 +141,18 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 type="number"
                 min={5}
                 max={480}
-                className="rounded-xl border border-indigo-500/30 bg-[#07091a]/85 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
+                className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-400 focus:outline-none"
                 {...loginRegister('sessionTimeout', { valueAsNumber: true })}
                 data-testid="superadmin-login-security-session-timeout"
               />
               {loginErrors.sessionTimeout?.message && (
-                <p className="text-xs text-rose-400 font-medium">{translateValidationMessage(loginErrors.sessionTimeout.message)}</p>
+                <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{translateValidationMessage(loginErrors.sessionTimeout.message)}</p>
               )}
-              <p className="text-[11px] text-slate-400">Idle screens auto-lock and blur after 15 minutes</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">Idle screens auto-lock and blur after 15 minutes</p>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="security-reset-token-expiry" className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                <KeyRound size={14} className="text-sky-400" />
+              <label htmlFor="security-reset-token-expiry" className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <KeyRound size={14} className="text-sky-600 dark:text-sky-400" />
                 <span>Password Reset Link Expiry (Minutes)</span>
               </label>
               <input maxLength={30}
@@ -162,18 +162,18 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 max={60}
                 value={resetTokenExpiryMins}
                 onChange={(e) => setResetTokenExpiryMins(Number(e.target.value))}
-                className="rounded-xl border border-indigo-500/30 bg-[#07091a]/85 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
+                className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-400 focus:outline-none"
               />
-              <p className="text-[11px] text-slate-400">Single-use cryptographically sealed tokens (15 mins)</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">Single-use cryptographically sealed tokens (15 mins)</p>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-indigo-500/20">
-            <div className="flex items-center justify-between p-2.5 rounded-xl border border-indigo-500/20 bg-[#07091a]/60">
+            <div className="flex items-center justify-between p-2.5 rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/60">
               <div className="flex items-center gap-2">
-                <LogOut size={16} className="text-rose-400" />
+                <LogOut size={16} className="text-rose-600 dark:text-rose-400" />
                 <div>
                   <h4 className="text-xs font-bold text-slate-100">Force Logout on Password Reset</h4>
-                  <p className="text-[11px] text-slate-400">Instantly revokes all active refresh tokens</p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400">Instantly revokes all active refresh tokens</p>
                 </div>
               </div>
               <label className="sa-toggle cursor-pointer">
@@ -181,12 +181,12 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 <span className="sa-slider"></span>
               </label>
             </div>
-            <div className="flex items-center justify-between p-2.5 rounded-xl border border-indigo-500/20 bg-[#07091a]/60">
+            <div className="flex items-center justify-between p-2.5 rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/60">
               <div className="flex items-center gap-2">
-                <ShieldCheck size={16} className="text-indigo-400" />
+                <ShieldCheck size={16} className="text-indigo-600 dark:text-indigo-400" />
                 <div>
                   <h4 className="text-xs font-bold text-slate-100">Single Concurrent SuperAdmin Session</h4>
-                  <p className="text-[11px] text-slate-400">Terminates older login on new device</p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400">Terminates older login on new device</p>
                 </div>
               </div>
               <label className="sa-toggle cursor-pointer">
@@ -200,12 +200,12 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
 
       {/* 4. Admin Invitation & Suspicious Login Detection */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="p-4 border border-indigo-500/20 bg-gradient-to-b from-[#0f143a]/75 to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-xl space-y-2">
+        <div className="p-4 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-xl space-y-2">
           <div className="flex items-center gap-2">
-            <Mail size={16} className="text-indigo-400" />
+            <Mail size={16} className="text-indigo-600 dark:text-indigo-400" />
             <h4 className="text-xs sm:text-sm font-bold text-slate-100">Admin Invitation Link Expiry</h4>
           </div>
-          <p className="text-xs text-slate-400">Invitation links sent to new Library Admins or staff automatically expire to prevent email snooping.</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">Invitation links sent to new Library Admins or staff automatically expire to prevent email snooping.</p>
           <div className="flex items-center gap-2 pt-1">
             {[24, 48, 72].map((hours) => (
               <button
@@ -213,7 +213,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 type="button"
                 onClick={() => setInviteExpiryHours(hours)}
                 className={`flex-1 py-1 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
-                  inviteExpiryHours === hours ? 'border-indigo-400 bg-indigo-500/25 text-indigo-300 shadow-sm' : 'border-indigo-500/20 bg-[#07091a]/80 text-slate-400 hover:text-slate-200'
+                  inviteExpiryHours === hours ? 'border-indigo-400 bg-indigo-500/25 text-indigo-300 shadow-sm' : 'border-indigo-500/20 bg-white dark:bg-[#07091a]/80 text-slate-600 dark:text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {hours} Hours
@@ -221,10 +221,10 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
             ))}
           </div>
         </div>
-        <div className="p-4 border border-indigo-500/20 bg-gradient-to-b from-[#0f143a]/75 to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-xl space-y-2">
+        <div className="p-4 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-xl space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Globe2 size={16} className="text-cyan-400" />
+              <Globe2 size={16} className="text-cyan-600 dark:text-cyan-400" />
               <h4 className="text-xs sm:text-sm font-bold text-slate-100">Suspicious Login & Travel Detection</h4>
             </div>
             <label className="sa-toggle cursor-pointer">
@@ -232,7 +232,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               <span className="sa-slider"></span>
             </label>
           </div>
-          <p className="text-xs text-slate-400">Analyzes geo-velocity (impossible travel), unrecognized ASN networks, and new device fingerprints. Suspicious sessions trigger immediate step-up auth and email notification.</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">Analyzes geo-velocity (impossible travel), unrecognized ASN networks, and new device fingerprints. Suspicious sessions trigger immediate step-up auth and email notification.</p>
         </div>
       </div>
 

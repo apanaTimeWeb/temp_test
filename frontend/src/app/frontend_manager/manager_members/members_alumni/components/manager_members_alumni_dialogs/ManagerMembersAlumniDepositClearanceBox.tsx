@@ -27,7 +27,7 @@ export function ManagerMembersAlumniDepositClearanceBox({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-amber-500">Security Deposit Held: {formatAlumniInr(depositAmount)}</span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-400">Pending Refund</span>
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-600 dark:text-amber-400">Pending Refund</span>
             </div>
             <p className="text-[11px] text-secondary mt-0.5">
               Verify deposit refund or handover before creating alumni record to ensure student account is cleared.
@@ -38,7 +38,7 @@ export function ManagerMembersAlumniDepositClearanceBox({
           href={getDepositSettlementFinanceUrl(name, phone)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 motion-safe:transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 motion-safe:transition-colors shrink-0"
           title="Open Finance Security Deposits desk in new tab"
         >
           <span>Settle Deposit ↗</span>

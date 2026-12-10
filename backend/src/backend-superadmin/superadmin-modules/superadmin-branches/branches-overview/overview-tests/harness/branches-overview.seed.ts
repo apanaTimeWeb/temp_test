@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Deterministic idempotent seed dataset for branches-overview (Rule 55 & Section 20).
-// FLOW: Standalone harness -> branches-overview.seed.ts -> fixed UUID branch records.
+// FLOW: unit tests -> branches-overview.seed.ts -> seeded in-memory state
 
-import type { BranchOverviewDomainRecord } from '../../overview-types/superadmin-branches-overview-types.ts';
+import type { BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 
 export const BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS: readonly BranchOverviewDomainRecord[] = Object.freeze([
   {

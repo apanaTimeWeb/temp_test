@@ -47,7 +47,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
           placeholder="Select Gender..."
           searchPlaceholder="Search gender..."
         />
-        {errors.gender && <p id="admission-gender-error" className="mgr-error text-rose-400 text-xs mt-1" role="alert">{errors.gender.message}</p>}
+        {errors.gender && <p id="admission-gender-error" className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.gender.message}</p>}
       </div>
 
       {/* Date of Birth */}
@@ -66,7 +66,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
             className={`mgr-input mgr-input-with-icon${errors.dob ? ' mgr-input-error' : ''}`}
           />
         </div>
-        {errors.dob && <p className="mgr-error text-rose-400 text-xs mt-1" role="alert">{errors.dob.message}</p>}
+        {errors.dob && <p className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.dob.message}</p>}
       </div>
 
       {/* Full Address */}
@@ -116,7 +116,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
             placeholder="10-digit emergency number"
           />
         </div>
-        {errors.parentPhone && <p className="mgr-error text-rose-400 text-xs mt-1" role="alert">{errors.parentPhone.message}</p>}
+        {errors.parentPhone && <p className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.parentPhone.message}</p>}
       </div>
 
       {/* College / University (Optional) */}

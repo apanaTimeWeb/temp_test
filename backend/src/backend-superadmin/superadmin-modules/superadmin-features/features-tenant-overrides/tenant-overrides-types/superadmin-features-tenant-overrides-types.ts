@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Type definitions for features-tenant-overrides.
+// FLOW: SuperadminFeaturesTenantOverridesCommandController | SuperadminFeaturesTenantOverridesQueryController | SuperadminFeaturesTenantOverridesQueryService | SuperadminFeaturesTenantOverridesSearchRepository -> superadmin-features-tenant-overrides-types.ts
+
 export type TenantOverrideStatus = 'Force_Enabled' | 'Force_Disabled';
 
 export interface TenantModuleOverrideRecord {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CoreLibraryOrganizationRepository as Repo,snapshotOrganization} from '../repositories/core-library-organization.repository.ts';
+import {CoreLibraryOrganizationRepository as Repo,snapshotOrganization} from '@/core/tenant-registry/repositories/core-library-organization.repository.js';
 const id='10000000-0000-4000-8000-000000000000';
 const valid={legalBusinessName:'Example Pvt Ltd',ownerName:'Owner',contactEmail:'owner@example.com',contactPhone:'+919876543210',address:'Main Road',state:'Bihar',postalCode:'800001',countryCode:'IN',timezone:'Asia/Kolkata',taxRegistrationNumber:null,websiteUrl:'https://example.com'};
 function fixture(change:Record<number,unknown>={}){const calls:{sql:string,p:unknown[]}[]=[];const queryRunner={isTransactionActive:true};const responses=[[{name:'master_db',isolation:'read committed',read_only:'off'}],[{id,revision:2}],[],[{valid:true}],[{id,revision:3}]];return {calls,queryRunner,tx:{queryRunner,async query(sql:string,p:unknown[]=[]){calls.push({sql,p});const i=calls.length-1;return Object.hasOwn(change,i)?change[i]:responses[i];}}};}

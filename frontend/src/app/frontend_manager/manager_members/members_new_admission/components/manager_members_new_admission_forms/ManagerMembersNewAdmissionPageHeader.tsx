@@ -28,7 +28,7 @@ export function ManagerMembersNewAdmissionPageHeader({
   return (
     <div className="mgr-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 w-full max-w-full min-w-0">
       <div className="min-w-0 flex-1">
-        <Link href={MANAGER_MEMBERS_NEW_ADMISSION_ROUTES.LIST} className="mgr-back-link inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:text-indigo-300 motion-safe:transition-colors mb-2">
+        <Link href={MANAGER_MEMBERS_NEW_ADMISSION_ROUTES.LIST} className="mgr-back-link inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 motion-safe:transition-colors mb-2">
           <ArrowLeft size={16} strokeWidth={2} />
           <span>{tManagerUi('back_to_students_6de7b0')}</span>
         </Link>
@@ -37,9 +37,9 @@ export function ManagerMembersNewAdmissionPageHeader({
         {admittedStudent && <ManagerMembersNewAdmissionSuccessBanner student={admittedStudent} onReset={onResetAdmission} />}
         {draftFeedback && <p className="mt-3 rounded-lg border border-warning bg-warning-bg p-3 text-sm text-warning" role="status" aria-live="polite" data-testid="manager-students-admission-draft-feedback">{draftFeedback}</p>}
         {conversionOrigin && (
-          <div className="mt-3 p-3.5 rounded-xl bg-indigo-500/15 border border-indigo-500/35 flex items-center justify-between text-xs text-indigo-300">
+          <div className="mt-3 p-3.5 rounded-xl bg-indigo-500/15 border border-indigo-500/35 flex items-center justify-between text-xs text-indigo-700 dark:text-indigo-300">
             <div className="flex items-center gap-2">
-              <ShieldCheck size={16} className="text-indigo-400 shrink-0" />
+              <ShieldCheck size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
               <span>Converted from Enquiry <strong>#{conversionOrigin.enquiryId}</strong>: Information pre-filled for <strong>{conversionOrigin.name}</strong>.</span>
             </div>
             <button type="button" onClick={onDismissConversionOrigin} className="text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer p-1" aria-label="Dismiss banner">

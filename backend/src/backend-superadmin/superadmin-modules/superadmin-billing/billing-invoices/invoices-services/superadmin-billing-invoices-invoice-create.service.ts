@@ -1,28 +1,37 @@
+// RESPONSIBILITY: Application service for billing-invoices (invoice create): orchestrates SuperadminBillingInvoicesAuthorizationService, SuperadminBillingInvoicesSearchRepository, SuperadminBillingInvoicesResponseMapper, BillingInvoicesIdempotencyPort, BillingInvoicesAuditPort, BillingInvoicesOutboxPort; owns no SQL (Rule 7).
+// FLOW: SuperadminBillingInvoicesCommandController | SuperadminBillingInvoicesOrchestratorService -> SuperadminBillingInvoicesInvoiceCreateService -> SuperadminBillingInvoicesAuthorizationService | SuperadminBillingInvoicesSearchRepository | SuperadminBillingInvoicesResponseMapper | BillingInvoicesIdempotencyPort | BillingInvoicesAuditPort | BillingInvoicesOutboxPort
+
+import { createHash, randomUUID } from 'node:crypto';
+
 import { Injectable, Optional } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+
 import {
   createBillingInvoicesCoreStubs,
   type BillingInvoicesAuditPort,
   type BillingInvoicesIdempotencyPort,
   type BillingInvoicesOutboxPort,
-} from '../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
-import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '../invoices-constants/superadmin-billing-invoices-events.constants.ts';
-import { computeGstSplit } from '../invoices-domain/superadmin-billing-invoices-read-model.domain.ts';
-import type { SuperadminBillingInvoicesCommandResponseDto } from '../invoices-dto/superadmin-billing-invoices-command-response.dto.ts';
-import { SuperadminBillingInvoicesCreateRequestSchema } from '../invoices-dto/superadmin-billing-invoices-invoice-create-request.dto.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/contracts/core-contracts.stub.js';
+import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-events.constants.js';
+import { computeGstSplit } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-read-model.domain.js';
+import { SuperadminBillingInvoicesCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-invoice-create-request.dto.js';
 import {
   SuperadminBillingInvoicesConflictException,
   SuperadminBillingInvoicesValidationException,
-} from '../invoices-exceptions/superadmin-billing-invoices-exceptions.ts';
-import { SuperadminBillingInvoicesResponseMapper } from '../invoices-mappers/superadmin-billing-invoices-response.mapper.ts';
-import { SuperadminBillingInvoicesSearchRepository } from '../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
+import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
+import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
+import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
+
+import type { SuperadminBillingInvoicesCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-command-response.dto.js';
 import type {
   SuperadminBillingActorContext,
   SuperadminBillingInvoiceRecord,
-} from '../invoices-types/superadmin-billing-invoices-types.ts';
-import { SuperadminBillingInvoicesAuthorizationService } from './superadmin-billing-invoices-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
+/**
+ * superadmin-billing-invoices-invoice-create.service implementation.
+ */
 @Injectable()
 export class SuperadminBillingInvoicesInvoiceCreateService {
   private readonly stubs = createBillingInvoicesCoreStubs();
@@ -48,11 +57,12 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
     }
 
     const input = parsed.data;
-    const key = idempotencyKey?.trim() || `${input.invoiceId}:${randomUUID()}`;
+    const payloadHash = createHash('sha256').update(JSON.stringify(input)).digest('hex').slice(0, 16);
+    const key = idempotencyKey?.trim() ? `${idempotencyKey.trim()}:${payloadHash}` : `${input.invoiceId}:${randomUUID()}`;
     const runner = this.idempotency ?? this.stubs.idempotency;
 
     return runner.execute(key, 'billing.invoices.create', async () => {
-      if (this.repository.findByIdOrNumber(input.invoiceId)) {
+      if (await this.repository.findByIdOrNumberAsync(input.invoiceId)) {
         throw new SuperadminBillingInvoicesConflictException(
           `BILLING.INVOICES.DUPLICATE_NUMBER:${input.invoiceId}`,
         );
@@ -64,14 +74,20 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         taxType: input.taxType,
       });
       const now = new Date().toISOString();
-      const paidAmount = input.status === 'Paid' ? tax.totalAmount : 0;
-      const balanceDue = Math.max(0, Math.round((tax.totalAmount - paidAmount) * 100) / 100);
+      // Never trust caller-manufactured Paid status or webhookVerified on invoice creation (ISSUE-070).
+      const initialStatus = input.status === 'Paid' ? 'Pending' : input.status;
+      const paidAmount = 0;
+      const balanceDue = tax.totalAmount;
       const id = randomUUID();
+
+      if (!input.libraryId) {
+        throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.LIBRARY_ID_REQUIRED');
+      }
 
       const record: SuperadminBillingInvoiceRecord = Object.freeze({
         id,
         invoiceNumber: input.invoiceId,
-        libraryId: input.libraryId ?? randomUUID(),
+        libraryId: input.libraryId,
         tenant: input.tenant,
         legalName: input.legalName,
         billingAddress: input.billingAddress,
@@ -84,7 +100,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         sgst: tax.sgst,
         igst: tax.igst,
         taxType: input.taxType,
-        status: input.status,
+        status: initialStatus,
         method: input.method,
         gateway: input.gateway ?? 'Razorpay',
         gst: input.gst ?? '27AABCU9603R1ZM',
@@ -94,7 +110,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         paidAmount,
         balanceDue,
         retryCount: 0,
-        webhookVerified: input.status === 'Paid',
+        webhookVerified: false,
         items: [
           {
             description: `${input.billingCycle} Platform Subscription`,
@@ -108,7 +124,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         updatedAt: now,
       });
 
-      this.repository.save(record);
+      await this.repository.saveAsync(record);
 
       await (this.audit ?? this.stubs.audit).record({
         actor,

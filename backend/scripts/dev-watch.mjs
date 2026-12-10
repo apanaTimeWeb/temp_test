@@ -15,7 +15,7 @@ const tscWatch = spawn('npx', ['tsc', '-p', 'tsconfig.plans-host.json', '--watch
   shell: true,
 });
 
-const serverWatch = spawn(process.execPath, ['--watch', '--env-file=.env', 'dist/main.js'], {
+const serverWatch = spawn(process.execPath, ['--watch', '--import', './src/core/runtime/register-dist-alias.mjs', '--env-file=.env', 'dist/main.js'], {
   stdio: 'inherit',
 });
 

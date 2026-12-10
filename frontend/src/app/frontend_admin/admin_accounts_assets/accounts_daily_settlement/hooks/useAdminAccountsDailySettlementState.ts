@@ -1,18 +1,38 @@
 'use client';
 
+import { fetchDailySettlements } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
 import { ADMIN_DAILY_SETTLEMENT_FIXTURES } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/config/admin_accounts_daily_settlement.demo_data';
 import type {
   DailySettlementRecord,
   SettlementStatus,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
-import { useCallback, useMemo, useState } from 'react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export type TabFilter = 'ALL' | SettlementStatus;
 
 export function useAdminAccountsDailySettlementState(
-  initialRecords: DailySettlementRecord[] = ADMIN_DAILY_SETTLEMENT_FIXTURES
+  initialRecords?: DailySettlementRecord[]
 ) {
-  const [records, setRecords] = useState<DailySettlementRecord[]>(initialRecords);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [records, setRecords] = useState<DailySettlementRecord[]>(() =>
+    initialRecords ?? (isDemoMode ? ADMIN_DAILY_SETTLEMENT_FIXTURES : [])
+  );
+
+  useEffect(() => {
+    if (isDemoMode || initialRecords !== undefined) return;
+    let active = true;
+    void fetchDailySettlements()
+      .then((rows) => {
+        if (active) setRecords(rows);
+      })
+      .catch(() => {
+        if (active) setRecords([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialRecords, isDemoMode]);
   const [tabFilter, setTabFilter] = useState<TabFilter>('ALL');
   const [branchFilter, setBranchFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');

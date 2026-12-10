@@ -56,8 +56,9 @@ export default function SuperadminBranchesOverviewSemanticTable({
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
       <div className="overflow-x-auto w-full">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead className="bg-primary-subtle border-b border-border text-primary font-bold">
+        <div className="w-full overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+          <thead className="bg-primary-subtle border-b border-border text-primary font-bold whitespace-nowrap">
             <tr>
               {/* Sticky First Column: Rule 68 */}
               <th className="sticky start-0 z-10 bg-primary-subtle border-e border-border px-4 py-3.5 text-xs font-bold uppercase tracking-wider min-w-48">
@@ -160,6 +161,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Pagination Bar */}

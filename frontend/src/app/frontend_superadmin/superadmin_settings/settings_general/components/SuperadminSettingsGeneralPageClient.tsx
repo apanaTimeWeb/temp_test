@@ -114,17 +114,17 @@ export default function SuperadminSettingsGeneralPageClient() {
       <FormProvider {...methods}>
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
           {/* Hero Header matching Superadmin Support Luxury Palette */}
-          <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/60 via-[#0a0d24] to-[#060810] p-5 sm:p-6 shadow-xl">
+          <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-50/60 dark:from-indigo-950/60 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060810] p-5 sm:p-6 shadow-xl">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1.5">
                 <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-300">
-                  <Settings size={13} className="text-amber-400" />
+                  <Settings size={13} className="text-amber-600 dark:text-amber-400" />
                   <span>Global Configuration & Governance Hub</span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-bold text-slate-100">
                   Global Platform Settings
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-400">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                   Configure platform defaults, branch rules, zero-trust security baselines, and tenant data retention policies.
                 </p>
               </div>
@@ -152,7 +152,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                 <button
                   type="submit"
                   disabled={updateSettings.isPending || isDataLoading}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs motion-safe:transition-all shadow-lg shadow-amber-950/40 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs motion-safe:transition-all shadow-lg shadow-slate-200/60 dark:shadow-amber-950/40 cursor-pointer disabled:opacity-50"
                   data-testid="settings-top-save-btn"
                 >
                   {updateSettings.isPending ? (
@@ -173,7 +173,7 @@ export default function SuperadminSettingsGeneralPageClient() {
           <nav
             role="tablist"
             aria-label="Settings Categories"
-            className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900/90 border border-indigo-500/25 backdrop-blur-md shadow-lg overflow-x-auto max-w-full hide-scrollbar"
+            className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/25 backdrop-blur-md shadow-lg overflow-x-auto max-w-full hide-scrollbar"
           >
             {SETTINGS_SECTION_PILLS.map((pill) => {
               const Icon = pill.icon;
@@ -188,11 +188,11 @@ export default function SuperadminSettingsGeneralPageClient() {
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-gradient-to-r from-indigo-500/25 to-purple-500/25 text-slate-100 border border-indigo-500/40 shadow-sm font-semibold'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/50'
                   }`}
                   data-testid={`settings-pill-${pill.id}`}
                 >
-                  <Icon size={14} aria-hidden="true" className={isSelected ? 'text-indigo-400' : 'text-slate-500'} />
+                  <Icon size={14} aria-hidden="true" className={isSelected ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'} />
                   <span>{pill.label}</span>
                 </button>
               );

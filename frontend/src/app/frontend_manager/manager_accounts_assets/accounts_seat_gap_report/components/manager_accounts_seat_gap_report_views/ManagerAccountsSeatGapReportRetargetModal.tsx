@@ -120,13 +120,13 @@ export function ManagerAccountsSeatGapReportRetargetModal({
       <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden my-4">
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border bg-surface-highlight">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 border border-purple-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 flex items-center justify-center shrink-0">
               <Target size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 id="retarget-modal-title" className="text-base font-bold text-primary">Seat Retargeting: Match Inquiries & Send Offer</h2>
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                   {seat.seatNo} • {seat.shift}
                 </span>
               </div>
@@ -140,14 +140,14 @@ export function ManagerAccountsSeatGapReportRetargetModal({
 
         <div className="px-5 py-3 bg-amber-500/10 border-b border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <Clock size={14} className="text-amber-400" />
-            <span className="text-amber-300 font-medium">Vacant duration: <strong className="text-white">{seat.gapDays} days</strong></span>
+            <Clock size={14} className="text-amber-600 dark:text-amber-400" />
+            <span className="text-amber-700 dark:text-amber-300 font-medium">Vacant duration: <strong className="text-slate-900 dark:text-white">{seat.gapDays} days</strong></span>
             <span className="text-border">•</span>
-            <span className="text-rose-300 font-medium">
+            <span className="text-rose-700 dark:text-rose-300 font-medium">
               Revenue Lost: <strong className="text-rose-200">{formatSeatGapMinorInr(seat.revenueLoss)}</strong>
             </span>
           </div>
-          <span className="text-[11px] text-amber-400 font-semibold bg-amber-500/20 px-2 py-0.5 rounded-md">
+          <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold bg-amber-500/20 px-2 py-0.5 rounded-md">
             🎯 {matchingLeads.length} Matching Student Leads Found
           </span>
         </div>
@@ -165,7 +165,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-secondary uppercase tracking-wider">3. Live WhatsApp Offer Message Preview</label>
               <button type="button" onClick={handleCopyMessage} className="text-xs text-secondary hover:text-primary flex items-center gap-1 cursor-pointer">
-                {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                {copied ? <Check size={12} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={12} />}
                 <span>{copied ? 'Copied' : 'Copy Text'}</span>
               </button>
             </div>
@@ -183,7 +183,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             Cancel
           </button>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={handleBroadcastAll} className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-xs font-semibold motion-safe:transition-colors cursor-pointer" title="Send to all matching leads">
+            <button type="button" onClick={handleBroadcastAll} className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-xs font-semibold motion-safe:transition-colors cursor-pointer" title="Send to all matching leads">
               <Megaphone size={13} />
               <span>Broadcast to All ({matchingLeads.length})</span>
             </button>

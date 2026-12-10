@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CoreIdentitySecurityHistoryRepository} from '../repositories/core-identity-security-history.repository.ts';
+import {CoreIdentitySecurityHistoryRepository} from '@/core/identity/repositories/core-identity-security-history.repository.js';
 const owner='11111111-1111-4111-8111-111111111111',id='22222222-2222-4222-8222-222222222222',id2='33333333-3333-4333-8333-333333333333';
 const time=new Date('2026-01-01T00:00:00Z');const repo=new CoreIdentitySecurityHistoryRepository('master_test');
 function fixture(rows:unknown,db='master_test',end=false){const calls:{sql:string;params?:unknown[]}[]=[],runner={isTransactionActive:true};return {calls,tx:{queryRunner:runner,async query(sql:string,params?:unknown[]){calls.push({sql,params});if(calls.length===1)return [{name:db}];if(end)runner.isTransactionActive=false;return rows;}}};}

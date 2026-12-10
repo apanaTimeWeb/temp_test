@@ -1,4 +1,8 @@
+// RESPONSIBILITY: TypeORM migration for notifications-delivery-logs: 1796477800004 SuperadminNotificationsDeliveryLogs CreateConditionalAttempts.ts.
+// FLOW: migration runner -> SuperadminNotificationsDeliveryLogsCreateConditionalAttempts1796477800004 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Unregistered candidate; no production activation. */
 export class SuperadminNotificationsDeliveryLogsCreateConditionalAttempts1796477800004 implements MigrationInterface {
   name = 'SuperadminNotificationsDeliveryLogsCreateConditionalAttempts1796477800004';

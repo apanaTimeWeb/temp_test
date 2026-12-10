@@ -1,7 +1,10 @@
+// RESPONSIBILITY: Framework-free domain rules/models for features-overview (read model).
+// FLOW: SuperadminFeaturesOverviewResponseMapper -> superadmin-features-overview-read-model.domain.ts
+
 import type {
   FeaturesOverviewKpiSummary,
   PlatformModuleStateRecord,
-} from '../overview-types/superadmin-features-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 export function computeFeaturesOverviewKpiSummary(
   modules: readonly PlatformModuleStateRecord[],

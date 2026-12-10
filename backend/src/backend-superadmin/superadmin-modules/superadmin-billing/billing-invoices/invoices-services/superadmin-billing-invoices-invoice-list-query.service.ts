@@ -1,17 +1,25 @@
+// RESPONSIBILITY: Application service for billing-invoices (invoice list query): orchestrates SuperadminBillingInvoicesAuthorizationService, SuperadminBillingInvoicesSearchRepository, SuperadminBillingInvoicesResponseMapper, SuperadminBillingInvoicesRagMapper; owns no SQL (Rule 7).
+// FLOW: SuperadminBillingInvoicesOrchestratorService | SuperadminBillingInvoicesQueryController -> SuperadminBillingInvoicesInvoiceListQueryService -> SuperadminBillingInvoicesAuthorizationService | SuperadminBillingInvoicesSearchRepository | SuperadminBillingInvoicesResponseMapper | SuperadminBillingInvoicesRagMapper
+
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
-import { SuperadminBillingInvoicesFilterSchema } from '../invoices-dto/superadmin-billing-invoices-filter.dto.ts';
-import type { SuperadminBillingInvoicesInvoiceListResponseDto } from '../invoices-dto/superadmin-billing-invoices-invoice-list-response.dto.ts';
-import { SuperadminBillingInvoicesValidationException } from '../invoices-exceptions/superadmin-billing-invoices-exceptions.ts';
+
+import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import { SuperadminBillingInvoicesFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-filter.dto.js';
+import { SuperadminBillingInvoicesValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
 import {
   SuperadminBillingInvoicesRagMapper,
   type SuperadminBillingInvoicesRagDocument,
-} from '../invoices-mappers/superadmin-billing-invoices-rag.mapper.ts';
-import { SuperadminBillingInvoicesResponseMapper } from '../invoices-mappers/superadmin-billing-invoices-response.mapper.ts';
-import { SuperadminBillingInvoicesSearchRepository } from '../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
-import type { SuperadminBillingActorContext } from '../invoices-types/superadmin-billing-invoices-types.ts';
-import { SuperadminBillingInvoicesAuthorizationService } from './superadmin-billing-invoices-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-rag.mapper.js';
+import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
+import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
+import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
+import type { SuperadminBillingInvoicesInvoiceListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-invoice-list-response.dto.js';
+import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
+
+/**
+ * superadmin-billing-invoices-invoice-list-query.service implementation.
+ */
 @Injectable()
 export class SuperadminBillingInvoicesInvoiceListQueryService {
   constructor(
@@ -33,7 +41,7 @@ export class SuperadminBillingInvoicesInvoiceListQueryService {
       throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
     }
 
-    const pageResult = this.repository.list({
+    const pageResult = await this.repository.listAsync({
       search: parsed.data.search,
       status: parsed.data.status,
       billingCycle: parsed.data.billingCycle,
@@ -47,7 +55,7 @@ export class SuperadminBillingInvoicesInvoiceListQueryService {
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItemsForSummary: this.repository.all(),
+      allItemsForSummary: await this.repository.allAsync(),
     });
 
     if (parsed.data.format === 'rag') {

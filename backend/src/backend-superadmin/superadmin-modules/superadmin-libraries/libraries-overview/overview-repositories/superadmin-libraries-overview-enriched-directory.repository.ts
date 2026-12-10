@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Read-only library directory projection over canonical master library, subscription and plan records.
-import {databaseName,invariant,uuid} from '../../../../../core/database/database-policy.ts';
-import type {LibraryTx} from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
+// FLOW: superadmin-libraries-overview-runtime.factory.ts -> SuperadminLibrariesOverviewEnrichedDirectoryRepository -> PostgreSQL (libraries, superadmin_saas_subscriptions, superadmin_saas_plans)
+
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+
+import type {LibraryTx} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+
 const statuses=['DRAFT','ACTIVE','TRIAL','MAINTENANCE','SUSPENDED'] as const;
 const tiers=['STARTER','PROFESSIONAL','ENTERPRISE','CUSTOM'] as const;
 const current=['TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED'] as const;
@@ -33,6 +37,9 @@ function map(r:Record<string,unknown>):Readonly<DirectoryItem>{
 }
 // Current association is defined by the subscription owner's unique partial index, not by inferred billing entitlement.
 const scope=" FROM public.libraries l LEFT JOIN public.superadmin_saas_subscriptions s ON s.library_id=l.id AND s.deleted_at IS NULL AND s.status IN ('TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED') LEFT JOIN public.superadmin_saas_plans p ON p.id=s.plan_id WHERE l.deleted_at IS NULL AND current_database()=$1 AND ($2::text IS NULL OR l.status=$2) AND ($3::text IS NULL OR p.tier_type=$3) AND ($4::text='' OR strpos(lower(l.name),lower($4))>0 OR strpos(lower(concat_ws(', ',l.city,l.state)),lower($4))>0 OR strpos(lower(l.code),lower($4))>0 OR ($5::boolean AND strpos(lower(l.owner_name),lower($4))>0))";
+/**
+ * superadmin-libraries-overview-enriched-directory.repository implementation.
+ */
 export class SuperadminLibrariesOverviewEnrichedDirectoryRepository {
  constructor(private readonly db:string){invariant(databaseName(db),'LIBRARY.DATABASE.INVALID');}
  async list(tx:LibraryTx,page:number,limit:number,input:unknown):Promise<Readonly<DirectoryPage>>{

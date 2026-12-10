@@ -1,6 +1,8 @@
 'use client';
 
 import { CheckCircle2, Coins, Handshake, Megaphone, Receipt, RotateCcw, Save, Send, UserX, ShieldCheck } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -28,6 +30,7 @@ const MAX_CHARS = 1024;
 
 export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: ManagerCommunicationWhatsappTemplatesRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_whatsapp_templates.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
 
   const templateLabel = (template: Template) => {
     switch (template.id) {
@@ -42,7 +45,28 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
     }
   };
 
-  const [templates, setTemplates] = useState<Template[]>(INIT);
+  const [templates, setTemplates] = useState<Template[]>(() => (isDemoMode ? INIT : []));
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/communication/whatsapp-templates', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setTemplates(rows as Template[]);
+      })
+      .catch(() => {
+        if (active) setTemplates([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [activeId, setActiveId] = useState('welcome');
   const [showTest, setShowTest] = useState(false);
   const [testPhone, setTestPhone] = useState('');
@@ -56,13 +80,14 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
   }, []);
 
   const active = templates.find((t) => t.id === activeId) || templates[0];
-  const charCount = active.body.length;
-  const activeConfig = TEMPLATE_CONFIGS[active.id] || TEMPLATE_CONFIGS.welcome;
+  const charCount = active?.body?.length ?? 0;
+  const activeConfig = TEMPLATE_CONFIGS[active?.id ?? 'welcome'] || TEMPLATE_CONFIGS.welcome;
 
   const updateBody = (body: string) =>
     setTemplates((prev) => prev.map((t) => (t.id === activeId ? { ...t, body } : t)));
 
   const insertVar = (v: string) => {
+    if (!active) return;
     const el = textareaRef.current;
     if (!el) {
       if (active.body.length + v.length <= MAX_CHARS) updateBody(active.body + v);
@@ -84,6 +109,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
   const [toastFeedback, setToastFeedback] = useState<string | null>(null);
 
   const handleSave = () => {
+    if (!active) return;
     toast.success(`Template "${templateLabel(active)}" saved successfully!`, { id: 'manager-wa-tpl-save' });
     setToastFeedback(`Template "${templateLabel(active)}" saved successfully!`);
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
@@ -101,7 +127,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
     setTestPhone('');
   };
 
-  const preview = active.body
+  const preview = (active?.body ?? '')
     .replace(/{(?:name|student_name|student)}/g, 'Rahul Sharma')
     .replace(/{(?:amount|fee|fees)}/g, DEMO_PREVIEW_AMOUNT)
     .replace(/{(?:duedate|due_date|date)}/g, '15-Apr-2026')
@@ -109,6 +135,16 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
     .replace(/{(?:libraryname|branch)}/g, 'Library OS')
     .replace(/{(?:phone|mobile)}/g, '+91 98765 43210')
     .replace(/{(?:seat|seat_no)}/g, 'S-03');
+
+  if (!active) {
+    return (
+      <div className="mgr-page-animate relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+        <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-secondary">
+          No WhatsApp templates available.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -123,7 +159,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
             <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
               {tManagerUi('whatsapp_templates')}
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
               <ShieldCheck size={13} /> Cost Protection Active
             </span>
           </div>
@@ -139,7 +175,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
             onClick={() => setShowTest(true)}
             className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-4 rounded-xl cursor-pointer hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 motion-safe:transition-all flex-1 sm:flex-initial"
           >
-            <Send size={14} className="text-emerald-400" />
+            <Send size={14} className="text-emerald-600 dark:text-emerald-400" />
             <span>{tManagerUi('send_test')}</span>
           </button>
           <button
@@ -155,7 +191,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
 
       {toastFeedback && (
         <div
-          className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs sm:text-sm font-semibold motion-safe:animate-fade-in"
+          className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm font-semibold motion-safe:animate-fade-in"
           role="status"
         >
           <CheckCircle2 size={16} className="shrink-0" />
@@ -201,7 +237,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
                 <label htmlFor="whatsapp-template-body-input" className="text-xs font-semibold text-primary">
                   {tManagerUi('message_body')}
                 </label>
-                <span className={`text-xs font-mono font-medium ${charCount > MAX_CHARS * 0.9 ? 'text-amber-400 font-bold' : 'text-secondary'}`}>
+                <span className={`text-xs font-mono font-medium ${charCount > MAX_CHARS * 0.9 ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-secondary'}`}>
                   {charCount} / {MAX_CHARS} {tManagerUi('characters')}
                 </span>
               </div>
@@ -253,7 +289,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
                 onClick={() => setShowTest(true)}
                 className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl cursor-pointer hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 motion-safe:transition-all w-full sm:w-auto"
               >
-                <Send size={13} className="text-emerald-400" />
+                <Send size={13} className="text-emerald-600 dark:text-emerald-400" />
                 <span>{tManagerUi('send_test')}</span>
               </button>
               <button

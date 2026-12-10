@@ -1,0 +1,107 @@
+// RESPONSIBILITY: Repository for TENANT_DB admin_auto_suspend_rules & automated member suspension (Rule 7).
+// FLOW: AdminFinanceAutoSuspendService -> AdminFinanceAutoSuspendRepository -> PostgreSQL (admin_auto_suspend_rules, admin_members)
+
+import { randomUUID } from 'node:crypto';
+
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminFinanceAutoSuspendRuleDomain } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-domain/admin-finance-auto-suspend.domain.js';
+
+@Injectable()
+export class AdminFinanceAutoSuspendRepository {
+  /**
+   * [Scope: TENANT_DB] Lists auto-suspend rules for tenant/branch.
+   */
+  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminFinanceAutoSuspendRuleDomain[]> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, enabled,
+              overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, updated_at
+       FROM public.admin_auto_suspend_rules
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL`,
+      [libraryId, branchId ?? null],
+    )) as Array<{
+      id: string; library_id: string; branch_id: string; enabled: boolean;
+      overdue_grace_days: number; max_consecutive_absent_days: number; release_seat_on_suspend: boolean; updated_at: Date | string;
+    }>;
+
+    return rows.map((r) => ({
+      id: r.id,
+      libraryId: r.library_id,
+      branchId: r.branch_id,
+      enabled: Boolean(r.enabled),
+      overdueGraceDays: Number(r.overdue_grace_days),
+      maxConsecutiveAbsentDays: Number(r.max_consecutive_absent_days),
+      releaseSeatOnSuspend: Boolean(r.release_seat_on_suspend),
+      updatedAt: r.updated_at instanceof Date ? r.updated_at.toISOString() : String(r.updated_at),
+    }));
+  }
+
+  /**
+   * [Scope: TENANT_DB] Upserts branch auto-suspend policy.
+   */
+  async upsertRule(
+    manager: EntityManager,
+    input: { libraryId: string; branchId: string; enabled: boolean; overdueGraceDays: number; maxConsecutiveAbsentDays: number; releaseSeatOnSuspend: boolean },
+  ): Promise<AdminFinanceAutoSuspendRuleDomain> {
+    const rows = extractReturningRows(await manager.query(
+      `INSERT INTO public.admin_auto_suspend_rules
+        (id, library_id, branch_id, enabled, overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, 0)
+       ON CONFLICT (library_id, branch_id) WHERE deleted_at IS NULL
+       DO UPDATE SET
+         enabled = EXCLUDED.enabled,
+         overdue_grace_days = EXCLUDED.overdue_grace_days,
+         max_consecutive_absent_days = EXCLUDED.max_consecutive_absent_days,
+         release_seat_on_suspend = EXCLUDED.release_seat_on_suspend,
+         revision = admin_auto_suspend_rules.revision + 1,
+         updated_at = CURRENT_TIMESTAMP
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, enabled,
+                 overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, updated_at`,
+      [randomUUID(), input.libraryId, input.branchId, input.enabled, input.overdueGraceDays, input.maxConsecutiveAbsentDays, input.releaseSeatOnSuspend],
+    )) as Array<{
+      id: string; library_id: string; branch_id: string; enabled: boolean;
+      overdue_grace_days: number; max_consecutive_absent_days: number; release_seat_on_suspend: boolean; updated_at: Date | string;
+    }>;
+    if (!rows[0]) throw new InternalServerErrorException('AUTO_SUSPEND_UPSERT_EMPTY_RESULT');
+    const r = rows[0];
+    return {
+      id: r.id,
+      libraryId: r.library_id,
+      branchId: r.branch_id,
+      enabled: Boolean(r.enabled),
+      overdueGraceDays: Number(r.overdue_grace_days),
+      maxConsecutiveAbsentDays: Number(r.max_consecutive_absent_days),
+      releaseSeatOnSuspend: Boolean(r.release_seat_on_suspend),
+      updatedAt: r.updated_at instanceof Date ? r.updated_at.toISOString() : String(r.updated_at),
+    };
+  }
+
+  /**
+   * [Scope: TENANT_DB] Suspends overdue or absent active members according to enabled branch rule.
+   */
+  async executeAutoSuspend(manager: EntityManager, libraryId: string, branchId: string): Promise<number> {
+    const rules = await this.listByLibraryId(manager, libraryId, branchId);
+    const rule = rules[0];
+    if (!rule || !rule.enabled) return 0;
+
+    const updated = extractReturningRows(await manager.query(
+      `UPDATE public.admin_members
+       SET status = 'SUSPENDED',
+           seat_id = CASE WHEN $5::boolean THEN NULL ELSE seat_id END,
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL
+         AND (
+           (due_fee_minor > 0 AND expiry_date < CURRENT_DATE - ($3::int * interval '1 day'))
+           OR consecutive_absent_days >= $4::int
+         )
+       RETURNING id::text AS id`,
+      [libraryId, branchId, rule.overdueGraceDays, rule.maxConsecutiveAbsentDays, rule.releaseSeatOnSuspend],
+    )) as Array<{ id: string }>;
+
+    return updated.length;
+  }
+}

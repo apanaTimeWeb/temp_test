@@ -1,4 +1,6 @@
 // RESPONSIBILITY: ADDITIVE / guarded reversible MASTER_DB migration indexing active creator onboarding drafts.
+// FLOW: migration runner -> SuperadminLibrariesOnboardingSetupAddCreatorActiveIndex1796479600004 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class SuperadminLibrariesOnboardingSetupAddCreatorActiveIndex1796479600004 implements MigrationInterface {

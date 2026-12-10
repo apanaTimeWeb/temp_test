@@ -1,6 +1,6 @@
 // RESPONSIBILITY: MASTER_DB persistence schema for outbox_events; owned exclusively by platform event-infrastructure.
 import { Entity, Column, Unique, Check, Index } from 'typeorm';
-import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
+import { BaseMutableEntity } from '@/core/entities/base-mutable.entity.js';
 
 /**
  * MASTER_DB persistence schema for outbox_events; owned exclusively by platform event-infrastructure.

@@ -3,9 +3,9 @@ import Link from 'next/link';
 export default function SuperadminSystemRootNotFound() {
   return (
     <div className="flex min-h-[400px] flex-col items-center justify-center p-6 text-center">
-      <div className="w-full max-w-md rounded-xl border border-slate-800 bg-slate-900/40 p-6 backdrop-blur">
-        <h2 className="text-xl font-bold text-slate-200">System View Not Found</h2>
-        <p className="mt-2 text-sm text-slate-400">
+      <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40 p-6 backdrop-blur">
+        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">System View Not Found</h2>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           The requested System management view could not be located.
         </p>
         <div className="mt-6 flex justify-center">

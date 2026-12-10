@@ -1,51 +1,48 @@
-import { Body, Controller, Get, Headers, Post, Query } from '@nestjs/common';
+// RESPONSIBILITY: HTTP boundary of subscriptions-active-subscribers: serves GET /superadmin/subscriptions/active-subscribers; verifies the actor via guards and delegates to SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService, SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminSubscriptionsActiveSubscribersQueryQueryController -> SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService | SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService -> response envelope
+
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+
 import {
   SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS,
   SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX,
-} from '../active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.ts';
-import { SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService } from '../active-subscribers-services/superadmin-subscriptions-active-subscribers-active-subscribers-query.service.ts';
-import { SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService } from '../active-subscribers-services/superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch.service.ts';
-import type { SuperadminActiveSubscribersActorContext } from '../active-subscribers-types/superadmin-subscriptions-active-subscribers-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.js';
+import { SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-active-subscribers-query.service.js';
+import { SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch.service.js';
 
-@Controller(SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX)
-export class SuperadminSubscriptionsActiveSubscribersQueryController {
+import type { SuperadminActiveSubscribersActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
+
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiTags('Superadmin - subscriptions-active-subscribers')
+@Controller([SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX, `api/v1/${SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX}`])
+export class SuperadminSubscriptionsActiveSubscribersQueryQueryController {
   constructor(
     private readonly queryService: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService,
     private readonly bulkWhatsappService: SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService,
   ) {}
 
+  @ApiOperation({ summary: 'GET subscriptions-active-subscribers (root)' })
   @Get()
   list(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query() query: Record<string, unknown>,
-  ) {
-    return this.queryService.execute(this.extractActor(headers), query);
+  
+    @Query('format') format?: string) {
+    if (format === 'rag') {
+      return Promise.resolve(this.queryService.execute(this.extractActor(req), query)).then((res) => ({ format: 'rag', data: res }));
+    }
+    return this.queryService.execute(this.extractActor(req), query);
   }
 
-  @Post('whatsapp-dispatch')
-  dispatchWhatsapp(
-    @Headers() headers: Record<string, string | undefined>,
-    @Body() body: unknown,
-  ) {
-    return this.bulkWhatsappService.execute(this.extractActor(headers), body);
-  }
-
-  private extractActor(
-    headers: Record<string, string | undefined>,
-  ): SuperadminActiveSubscribersActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [
-          SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS.VIEW,
-          SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS.DISPATCH_WHATSAPP,
-        ];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      sessionId: headers['x-session-id'] ?? 'session-default',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-      requestId: headers['x-request-id'] ?? 'req-default',
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

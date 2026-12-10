@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Request DTO and Zod schema for updating/replacing a promotion campaign (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-plans-promotions-promotion-update-request.dto.ts -> HttpBoundary / CommandService.
+// FLOW: SuperadminPlansPromotionsPromotionUpdateService -> SuperadminPlansPromotionsPromotionUpdateRequestDto
 
-import { PromotionCreateRequestSchema, SuperadminPlansPromotionsPromotionCreateRequestDto } from './superadmin-plans-promotions-promotion-create-request.dto.ts';
+import { PromotionCreateRequestSchema, SuperadminPlansPromotionsPromotionCreateRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-dto/superadmin-plans-promotions-promotion-create-request.dto.js';
 
 /**
  * Runtime Zod validation schema for replacing a promotion (`PUT /api/v1/superadmin/plans/promotions/:id`).

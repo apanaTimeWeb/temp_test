@@ -1,0 +1,17 @@
+{
+  "submodule": "communication-whatsapp-logs",
+  "role": "admin",
+  "domain": "admin-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "admin.communication.whatsapp_log.dispatched",
+    "admin.communication.whatsapp_log.status_updated"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "communication-whatsapp-logs",
+  "maxContracts": 7,
+  "contracts": []
+}

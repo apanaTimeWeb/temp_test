@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Validate immutable log and outbox evidence without exposing raw payloads.
-import {uuid} from '../../database/database-policy.ts';
-import {isResourceChangeEvent,isLibraryScopedResourceEvent,type ResourceChangeEventType} from '../../event-registry.constants.ts';
+import {uuid} from '@/core/database/database-policy.js';
+import {isResourceChangeEvent,isLibraryScopedResourceEvent,type ResourceChangeEventType} from '@/core/event-registry.constants.js';
 export interface ResourceChangeEvidence {readonly eventId:string;readonly eventType:ResourceChangeEventType;readonly aggregateId:string;readonly revision:number;readonly requestId:string;readonly libraryId?:string}
 function payload(value:unknown,library:unknown):value is {aggregateId:string;revision:number;requestId:string;libraryId?:string}{
  if(!value||typeof value!=='object'||Array.isArray(value)||Reflect.ownKeys(value).length!==(library===null?3:4))return false;

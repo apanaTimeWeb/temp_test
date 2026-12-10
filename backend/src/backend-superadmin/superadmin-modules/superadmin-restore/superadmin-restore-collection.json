@@ -1,0 +1,332 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-restore",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "SUPERADMIN_JWT",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "restore-operations",
+      "item": [
+        {
+          "name": "POST /api/v1/superadmin/restore/operations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/restore/operations",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "restore",
+                "operations"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/restore/operations/restore",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/restore/operations/restore",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "restore",
+                "operations",
+                "restore"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/restore/operations/sandbox-drill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/restore/operations/sandbox-drill",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "restore",
+                "operations",
+                "sandbox-drill"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/restore/operations/snapshots/:id/verify-checksum",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/restore/operations/snapshots/:id/verify-checksum",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "restore",
+                "operations",
+                "snapshots",
+                ":id",
+                "verify-checksum"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/restore/operations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/restore/operations?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "restore",
+                "operations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/restore/operations (format=rag)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/restore/operations?page=1&limit=20&format=rag",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "restore",
+                "operations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "format",
+                  "value": "rag"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/restore/operations/overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/restore/operations/overview",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "restore",
+                "operations",
+                "overview"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/restore/operations/snapshots",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/restore/operations/snapshots",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "restore",
+                "operations",
+                "snapshots"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/restore/operations/drills",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/restore/operations/drills",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "restore",
+                "operations",
+                "drills"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -36,7 +36,7 @@ export const SuperadminIntegrationsOverviewApiKeySecretModal: React.FC<
       aria-modal="true"
       aria-labelledby="api-secret-modal-title"
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-[#051814] via-[#090d24] to-[#050714] p-6 shadow-2xl text-slate-100 animate-in fade-in-0 zoom-in-95 motion-safe:duration-150 space-y-4">
+      <div className="relative w-full max-w-lg rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-white dark:from-[#051814] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 animate-in fade-in-0 zoom-in-95 motion-safe:duration-150 space-y-4">
         <div className="flex items-start justify-between pb-3 border-b border-indigo-500/20">
           <div className="flex items-center gap-2.5">
             <span className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
@@ -46,13 +46,13 @@ export const SuperadminIntegrationsOverviewApiKeySecretModal: React.FC<
               <h3 id="api-secret-modal-title" className="text-sm font-bold text-slate-100">
                 API Key Generated Successfully
               </h3>
-              <p className="text-xs text-slate-400">Save your secret key immediately</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Save your secret key immediately</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-100 cursor-pointer transition-colors p-1"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer transition-colors p-1"
             title="Close modal"
           >
             <X size={16} />
@@ -60,18 +60,18 @@ export const SuperadminIntegrationsOverviewApiKeySecretModal: React.FC<
         </div>
 
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 space-y-2 text-xs shadow-inner">
-          <p className="text-[11px] text-amber-300 flex items-center gap-1.5 font-medium">
-            <AlertCircle size={14} className="shrink-0 text-amber-400" />
+          <p className="text-[11px] text-amber-700 dark:text-amber-300 flex items-center gap-1.5 font-medium">
+            <AlertCircle size={14} className="shrink-0 text-amber-600 dark:text-amber-400" />
             Please copy this secret key now. You will NOT be able to see it again!
           </p>
-          <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-950/90 p-3 font-mono text-xs border border-indigo-500/25 shadow-inner">
-            <span className="text-purple-300 font-semibold break-all select-all">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-xs border border-indigo-500/25 shadow-inner">
+            <span className="text-purple-700 dark:text-purple-300 font-semibold break-all select-all">
               {newKeyResult.plainTextSecret}
             </span>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-lg bg-slate-800/80 border border-indigo-500/20 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-700/80 hover:text-white cursor-pointer shrink-0 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 border border-indigo-500/20 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0 transition-colors shadow-xs"
             >
               <Copy size={12} />
               {copied ? 'Copied!' : 'Copy'}
@@ -79,9 +79,9 @@ export const SuperadminIntegrationsOverviewApiKeySecretModal: React.FC<
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+        <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 pt-1">
           <span className="flex items-center gap-1 font-mono">
-            <Lock size={12} className="text-indigo-400" />
+            <Lock size={12} className="text-indigo-600 dark:text-indigo-400" />
             Hashed with Argon2id before storage
           </span>
           <button

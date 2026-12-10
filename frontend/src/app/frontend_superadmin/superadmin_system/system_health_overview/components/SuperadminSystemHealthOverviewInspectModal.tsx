@@ -25,7 +25,7 @@ export default function SuperadminSystemHealthOverviewInspectModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in motion-safe:duration-200">
-      <div className="relative w-full max-w-2xl rounded-2xl border border-emerald-500/30 bg-[#0c1022] p-6 shadow-2xl text-slate-100 flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-2xl rounded-2xl border border-emerald-500/30 bg-white dark:bg-[#0c1022] p-6 shadow-2xl text-slate-900 dark:text-slate-100 flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border/80">
           <div className="flex items-center gap-3">
@@ -46,13 +46,13 @@ export default function SuperadminSystemHealthOverviewInspectModal({
                   <span>{service.status}</span>
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-mono mt-0.5">{service.node} • Category: {service.category}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 font-mono mt-0.5">{service.node} • Category: {service.category}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -61,54 +61,54 @@ export default function SuperadminSystemHealthOverviewInspectModal({
 
         {/* Telemetry Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 border-b border-border/60">
-          <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-            <span className="text-[11px] text-slate-400 font-medium block">Ping Latency</span>
-            <span className="text-lg font-bold font-mono text-emerald-400">{service.latency}</span>
+          <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+            <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">Ping Latency</span>
+            <span className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">{service.latency}</span>
             <span className="text-[10px] text-emerald-500 block mt-0.5">Optimal response</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-            <span className="text-[11px] text-slate-400 font-medium block">CPU Load</span>
-            <span className={`text-lg font-bold font-mono ${service.cpu > 80 ? 'text-amber-400' : 'text-slate-100'}`}>
+          <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+            <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">CPU Load</span>
+            <span className={`text-lg font-bold font-mono ${service.cpu > 80 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-100'}`}>
               {service.cpu}%
             </span>
-            <span className="text-[10px] text-slate-400 block mt-0.5">4 vCPU alloc</span>
+            <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">4 vCPU alloc</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-            <span className="text-[11px] text-slate-400 font-medium block">Memory RSS</span>
-            <span className="text-xs font-bold font-mono text-slate-200 mt-1 block truncate">{service.memory}</span>
-            <span className="text-[10px] text-slate-400 block mt-0.5">Zero leak detected</span>
+          <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+            <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">Memory RSS</span>
+            <span className="text-xs font-bold font-mono text-slate-800 dark:text-slate-200 mt-1 block truncate">{service.memory}</span>
+            <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">Zero leak detected</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-            <span className="text-[11px] text-slate-400 font-medium block">30D Uptime</span>
-            <span className="text-lg font-bold font-mono text-emerald-400">{service.uptime}</span>
-            <span className="text-[10px] text-slate-400 block mt-0.5">Zero unhandled crash</span>
+          <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+            <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">30D Uptime</span>
+            <span className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">{service.uptime}</span>
+            <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">Zero unhandled crash</span>
           </div>
         </div>
 
         {/* Replicas & Node Specs */}
         <div className="py-3.5 space-y-2 border-b border-border/60">
-          <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Cluster Replicas & Topology</h3>
+          <h3 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Cluster Replicas & Topology</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-            <div className="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400">Pod 1 (Primary)</span>
-              <span className="text-emerald-400 font-semibold flex items-center gap-1">
+            <div className="p-2.5 rounded-lg bg-white/50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-slate-600 dark:text-slate-400">Pod 1 (Primary)</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                 Active
               </span>
             </div>
-            <div className="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400">Pod 2 (Replica A)</span>
-              <span className="text-emerald-400 font-semibold flex items-center gap-1">
+            <div className="p-2.5 rounded-lg bg-white/50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-slate-600 dark:text-slate-400">Pod 2 (Replica A)</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 In Sync
               </span>
             </div>
-            <div className="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400">Pod 3 (Replica B)</span>
-              <span className="text-emerald-400 font-semibold flex items-center gap-1">
+            <div className="p-2.5 rounded-lg bg-white/50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-slate-600 dark:text-slate-400">Pod 3 (Replica B)</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 In Sync
               </span>
@@ -117,13 +117,13 @@ export default function SuperadminSystemHealthOverviewInspectModal({
         </div>
 
         {/* Live Service Logs */}
-        <div className="mt-3 rounded-xl bg-black/80 border border-slate-800 p-3 font-mono text-[11px] text-slate-300 max-h-36 overflow-y-auto space-y-1">
-          <div className="flex items-center gap-1.5 text-slate-500 border-b border-slate-800/80 pb-1 mb-1 font-semibold uppercase tracking-wider text-[10px]">
+        <div className="mt-3 rounded-xl bg-black/80 border border-slate-200 dark:border-slate-800 p-3 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-h-36 overflow-y-auto space-y-1">
+          <div className="flex items-center gap-1.5 text-slate-500 border-b border-slate-200/80 dark:border-slate-800/80 pb-1 mb-1 font-semibold uppercase tracking-wider text-[10px]">
             <Terminal size={12} />
             <span>Streaming Node Audit Log</span>
           </div>
           {mockLogs.map((log, idx) => (
-            <div key={idx} className="text-slate-400 hover:text-slate-200">
+            <div key={idx} className="text-slate-600 dark:text-slate-400 hover:text-slate-200">
               {log}
             </div>
           ))}
@@ -134,7 +134,7 @@ export default function SuperadminSystemHealthOverviewInspectModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="px-4 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             Close
           </button>

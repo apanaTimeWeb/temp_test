@@ -10,7 +10,7 @@ export default function SuperadminUsageQuotaRequestsPage() {
     >
       <Suspense
         fallback={
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 text-xs text-slate-400">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-6 text-xs text-slate-600 dark:text-slate-400">
             Loading quota upgrade requests...
           </div>
         }

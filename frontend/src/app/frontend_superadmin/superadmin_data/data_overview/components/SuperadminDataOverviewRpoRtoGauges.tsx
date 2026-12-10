@@ -56,14 +56,14 @@ export function SuperadminDataOverviewRpoRtoGauges({
           </div>
           <div>
             <div className="text-[11px] font-semibold text-muted-foreground uppercase">Actual Current RPO</div>
-            <div className="text-xl font-black text-emerald-400 mt-0.5">
+            <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
               {displayValue(rpoRto.currentRpoMinutes)} mins
             </div>
             <div className="text-[11px] text-emerald-400/90 font-medium">Safe buffer: 10.8m margin</div>
           </div>
         </div>
 
-        <div className="text-xs text-muted-foreground bg-neutral-900/40 p-3 rounded-lg border border-border/50">
+        <div className="text-xs text-muted-foreground bg-white/40 dark:bg-neutral-900/40 p-3 rounded-lg border border-border/50">
           <span className="text-foreground font-semibold">Tenant Isolation Guarantee: </span>
           Wal logs are segmented by tenant partition namespace. Restoring a point-in-time state for any single library executes without locking or rewinding sibling tenant databases.
         </div>
@@ -103,14 +103,14 @@ export function SuperadminDataOverviewRpoRtoGauges({
           </div>
           <div>
             <div className="text-[11px] font-semibold text-muted-foreground uppercase">Tested Sandbox RTO</div>
-            <div className="text-xl font-black text-emerald-400 mt-0.5">
+            <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
               {displayValue(rpoRto.testedRtoMinutes)} mins
             </div>
             <div className="text-[11px] text-emerald-400/90 font-medium">Pass Rate: {rpoRto.lastDrillPassRate}%</div>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-neutral-900/40 p-3 rounded-lg border border-border/50">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white/40 dark:bg-neutral-900/40 p-3 rounded-lg border border-border/50">
           <div>
             <div className="text-[11px] text-muted-foreground">Next Scheduled Automated Drill:</div>
             <div className="text-xs font-semibold text-foreground">{rpoRto.nextScheduledDrill}</div>
@@ -129,7 +129,7 @@ export function SuperadminDataOverviewRpoRtoGauges({
               </>
             ) : (
               <>
-                <span className="p-1 rounded-md bg-white/20 text-white border border-white/30 group-hover:scale-110 transition-transform">
+                <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 transition-transform">
                   <Play size={12} className="fill-white" />
                 </span>
                 <span>Run Sandbox Drill</span>

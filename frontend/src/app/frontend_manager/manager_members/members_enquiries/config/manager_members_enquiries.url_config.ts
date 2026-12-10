@@ -1,6 +1,6 @@
 /** Canonical URL contract for the manager members-enquiries leaf module. */
 const ROOT = '/frontend_manager/manager_members/members_enquiries' as const;
-const API_ROOT = '/crm/enquiries' as const;
+const API_ROOT = '/api/v1/manager/members/enquiries' as const;
 const managerMembersEnquiriesView = (view: string, params: Record<string, string> = {}) =>
   `${ROOT}?${new URLSearchParams({ view, ...params }).toString()}` as const;
 

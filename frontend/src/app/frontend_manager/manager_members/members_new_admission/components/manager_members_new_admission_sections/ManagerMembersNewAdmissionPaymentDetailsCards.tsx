@@ -22,13 +22,13 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
     <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-indigo-500/25 bg-surface space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ShieldCheck size={18} className="text-indigo-400 shrink-0" />
+          <ShieldCheck size={18} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
           <div>
             <div className="flex items-center gap-2">
               <label className="mgr-label !mb-0 font-bold text-primary" htmlFor="admission-security-deposit">
                 Refundable Security Deposit
               </label>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
                 100% Refundable on Exit
               </span>
             </div>
@@ -75,7 +75,7 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
           />
         </div>
         {watchedLocker && (
-          <div className="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/25 px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0">
+          <div className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0">
             <Info size={14} />
             <span>Personal locker allotted — {formatAdmissionInr(500)} or {formatAdmissionInr(1000)} security deposit recommended.</span>
           </div>
@@ -153,7 +153,7 @@ export function ManagerMembersNewAdmissionPaymentStructureSelector({
           <div>
             <div className="flex items-center gap-1.5">
               <p className="text-xs font-bold text-foreground">Partial Payment (Token Advance)</p>
-              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400">Auto Promise</span>
+              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400">Auto Promise</span>
             </div>
             <p className="text-[11px] text-muted-foreground mt-0.5">
               Pay a token / partial amount today and auto-schedule a verified Payment Promise for the balance.
@@ -190,7 +190,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
     <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-amber-500/35 bg-amber-500/10 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-amber-500/20">
         <div className="flex items-center gap-2">
-          <AlertCircle size={18} className="text-amber-400 shrink-0" />
+          <AlertCircle size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />
           <div>
             <h4 className="text-xs font-bold text-amber-200">
               Balance Due: {formatAdmissionInr(balanceDue)} (Token Advance Received)
@@ -200,7 +200,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
             </p>
           </div>
         </div>
-        <div className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30">
+        <div className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
           DUE: {formatAdmissionInr(balanceDue)}
         </div>
       </div>
@@ -231,7 +231,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
       </div>
 
       <div className="flex items-center gap-2 text-xs text-amber-300/90 pt-1">
-        <Tag size={14} className="text-amber-400 shrink-0" />
+        <Tag size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
         <span>
           <strong>Auto-Creates Payment Promise:</strong> Saving admission will automatically record this {formatAdmissionInr(balanceDue)} promise into Finance › Payment Promises with automatic due date alerts.
         </span>

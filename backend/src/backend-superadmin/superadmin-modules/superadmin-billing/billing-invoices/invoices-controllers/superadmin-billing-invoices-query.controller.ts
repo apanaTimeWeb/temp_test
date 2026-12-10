@@ -1,14 +1,28 @@
-import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
+// RESPONSIBILITY: HTTP boundary of billing-invoices: serves GET /superadmin/billing/invoices, GET /superadmin/billing/invoices/failure-policy, GET /superadmin/billing/invoices/:invoiceId; verifies the actor via guards and delegates to SuperadminBillingInvoicesInvoiceListQueryService, SuperadminBillingInvoicesInvoiceDetailQueryService, SuperadminBillingInvoicesPaymentFailurePolicyUpdateService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminBillingInvoicesQueryController -> SuperadminBillingInvoicesInvoiceListQueryService | SuperadminBillingInvoicesInvoiceDetailQueryService | SuperadminBillingInvoicesPaymentFailurePolicyUpdateService -> response envelope
+
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+
 import {
   SUPERADMIN_BILLING_INVOICES_PERMISSIONS,
   SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX,
-} from '../invoices-constants/superadmin-billing-invoices-constants.ts';
-import { SuperadminBillingInvoicesInvoiceDetailQueryService } from '../invoices-services/superadmin-billing-invoices-invoice-detail-query.service.ts';
-import { SuperadminBillingInvoicesInvoiceListQueryService } from '../invoices-services/superadmin-billing-invoices-invoice-list-query.service.ts';
-import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '../invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.ts';
-import type { SuperadminBillingActorContext } from '../invoices-types/superadmin-billing-invoices-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import { SuperadminBillingInvoicesInvoiceDetailQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-detail-query.service.js';
+import { SuperadminBillingInvoicesInvoiceListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-list-query.service.js';
+import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.js';
 
-@Controller(SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX)
+import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
+
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiTags('Superadmin - billing-invoices')
+@Controller([SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX, `api/v1/${SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX}`])
 export class SuperadminBillingInvoicesQueryController {
   constructor(
     private readonly listQuery: SuperadminBillingInvoicesInvoiceListQueryService,
@@ -16,41 +30,35 @@ export class SuperadminBillingInvoicesQueryController {
     private readonly failurePolicyService: SuperadminBillingInvoicesPaymentFailurePolicyUpdateService,
   ) {}
 
+  @ApiOperation({ summary: 'GET billing-invoices (root)' })
   @Get()
   list(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query() query: Record<string, unknown>,
-  ) {
-    return this.listQuery.execute(this.extractActor(headers), query);
+  
+    @Query('format') format?: string) {
+    if (format === 'rag') {
+      return Promise.resolve(this.listQuery.execute(this.extractActor(req), query)).then((res) => ({ format: 'rag', data: res }));
+    }
+    return this.listQuery.execute(this.extractActor(req), query);
   }
 
+  @ApiOperation({ summary: 'GET billing-invoices (failure-policy)' })
   @Get('failure-policy')
-  getFailurePolicy(@Headers() headers: Record<string, string | undefined>) {
-    return this.failurePolicyService.getPolicy(this.extractActor(headers));
+  getFailurePolicy(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.failurePolicyService.getPolicy(this.extractActor(req));
   }
 
+  @ApiOperation({ summary: 'GET billing-invoices (:invoiceId)' })
   @Get(':invoiceId')
   detail(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Param('invoiceId') invoiceId: string,
   ) {
-    return this.detailQuery.execute(this.extractActor(headers), invoiceId);
+    return this.detailQuery.execute(this.extractActor(req), invoiceId);
   }
 
-  private extractActor(headers: Record<string, string | undefined>): SuperadminBillingActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [
-          SUPERADMIN_BILLING_INVOICES_PERMISSIONS.VIEW,
-          SUPERADMIN_BILLING_INVOICES_PERMISSIONS.DETAIL,
-        ];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      sessionId: headers['x-session-id'] ?? 'session-default',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-      requestId: headers['x-request-id'] ?? 'req-default',
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

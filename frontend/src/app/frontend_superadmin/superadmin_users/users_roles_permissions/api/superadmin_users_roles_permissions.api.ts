@@ -31,3 +31,31 @@ export async function updateRoleMatrix(payload: Record<string, unknown>): Promis
     body: JSON.stringify(payload),
   });
 }
+
+export async function deleteRole(roleKey: string): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.DELETE_ROLE(roleKey), {
+    method: 'DELETE',
+  });
+}
+
+export async function lockSecurityAccount(
+  payload: { targetUserId: string; lock: boolean; reason?: string },
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.LOCK_ACCOUNT, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function grantSecurityTempElevation(
+  payload: { targetUserId: string; permissionKey: string; durationHours: number; reason: string },
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.TEMP_ELEVATION, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    body: JSON.stringify(payload),
+  });
+}

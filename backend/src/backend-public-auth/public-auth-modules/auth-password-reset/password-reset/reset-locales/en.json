@@ -1,0 +1,10 @@
+{
+  "AUTH": {
+    "PASSWORD_RESET_SUCCESS": "Password reset successfully and active sessions revoked.",
+    "VALIDATION_FAILED": "Password reset request validation failed.",
+    "OTP_INVALID_OR_EXPIRED": "The verification code is invalid or expired.",
+    "OTP_ATTEMPTS_EXCEEDED": "Maximum verification attempts exceeded.",
+    "IDEMPOTENCY_CONFLICT": "Idempotency-Key was already used with a different reset payload.",
+    "DATABASE_UNAVAILABLE": "Password reset database is unavailable."
+  }
+}

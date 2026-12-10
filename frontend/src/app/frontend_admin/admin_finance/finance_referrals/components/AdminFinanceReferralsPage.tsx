@@ -20,14 +20,20 @@ import {
   printReferralsLeaderboard,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsExports';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { toast } from 'sonner';
 import { Download, FileSpreadsheet, Printer, RotateCcw, Search, Users2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
 export function AdminFinanceReferralsPage() {
   const t = useTranslations('ADMIN_FINANCE_REFERRALS');
-  const [referrers, setReferrers] = useState<AdminFinanceDemoReferrer[]>(ADMIN_FINANCE_DEMO_REFERRERS);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [referrers, setReferrers] = useState<AdminFinanceDemoReferrer[]>(() =>
+    isDemoMode ? ADMIN_FINANCE_DEMO_REFERRERS : []
+  );
+  const [referrerUuidMap, setReferrerUuidMap] = useState<Record<number, string>>({});
   const [redeemTarget, setRedeemTarget] = useState<AdminFinanceDemoReferrer | null>(null);
   const [payoutVouchers, setPayoutVouchers] = useState<ReferralPayoutVoucher[]>([]);
   const [activeVoucher, setActiveVoucher] = useState<ReferralPayoutVoucher | null>(null);
@@ -42,7 +48,7 @@ export function AdminFinanceReferralsPage() {
   const [timeRange, setTimeRange] = useState<AdminFinanceReferralsTimeHorizon>('this_month');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
   const timeRangeLabel = timeRange === 'all' ? 'All Time' : timeRange === 'today' ? 'Today' : timeRange === 'this_week' ? 'This Week' : timeRange === 'this_month' ? 'This Month' : 'Custom Range';
 
@@ -79,6 +85,41 @@ export function AdminFinanceReferralsPage() {
       authorizedBy: 'Smart Library Treasury & Accounts',
       notes,
     };
+
+    if (!isDemoMode) {
+      const backendId = referrerUuidMap[referrerId];
+      if (!backendId) {
+        toast.error('Unable to resolve referral account ID.', { id: 'admin-referrals-redeem-error' });
+        return;
+      }
+      void apiFetch<unknown>(`/api/v1/admin/finance/referrals/${encodeURIComponent(backendId)}/vouchers`, {
+        method: 'POST',
+        idempotencyKey: createIdempotencyKey(),
+        body: JSON.stringify({
+          amountMinor: Math.max(1, Math.round(amountMinor)),
+          mode: mode === 'cash_upi' ? 'CASH_UPI' : 'FEE_ADJUSTMENT',
+          ...(voucherMeta?.utrReference ? { utrReference: voucherMeta.utrReference } : {}),
+          authorizedBy: 'Admin',
+          ...(notes ? { notes } : {}),
+        }),
+      })
+        .then((res) => {
+          if (!res.success) {
+            toast.error(res.message || 'Failed to issue referral voucher', { id: 'admin-referrals-redeem-error' });
+            return;
+          }
+          setPayoutVouchers((prev) => [newVoucher, ...prev]);
+          setActiveVoucher(newVoucher);
+          setReferrers((prev) =>
+            prev.map((r) => (r.id === referrerId ? { ...r, redeemed: r.redeemed + amountMinor, balance: Math.max(0, r.balance - amountMinor) } : r)),
+          );
+          toast.success('Referral payout voucher issued.', { id: 'admin-referrals-redeem-success' });
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to issue referral voucher', { id: 'admin-referrals-redeem-error' });
+        });
+      return;
+    }
 
     setPayoutVouchers((prev) => [newVoucher, ...prev]);
     setActiveVoucher(newVoucher);
@@ -150,18 +191,52 @@ export function AdminFinanceReferralsPage() {
   const paginatedReferrers = useMemo(() => sortedReferrers.slice(page * pageSize, (page + 1) * pageSize), [sortedReferrers, page, pageSize]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 700);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!isFrontendDemoModeEnabled()) {
-    return (
-      <div className="rounded-lg border border-border bg-card p-6" role="status">
-        <h1 className="text-page-title font-bold text-text-primary">{t('TITLE')}</h1>
-        <p className="mt-2 text-text-secondary">{t('LIVE_UNAVAILABLE')}</p>
-      </div>
-    );
-  }
+    if (isDemoMode) {
+      const timer = setTimeout(() => setIsLoading(false), 300);
+      return () => clearTimeout(timer);
+    }
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<unknown>(`/api/v1/admin/finance/referrals${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active) return;
+        if (res.success) {
+          const rows = Array.isArray(res.data)
+            ? res.data
+            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+              ? ((res.data as { items: unknown[] }).items)
+              : [];
+          const uuidMap: Record<number, string> = {};
+          const mapped: AdminFinanceDemoReferrer[] = rows.map((raw, idx) => {
+            const r = raw as Record<string, unknown>;
+            const numericId = typeof r.id === 'number' ? r.id : idx + 1;
+            uuidMap[numericId] = String(r.id ?? numericId);
+            return {
+              id: numericId,
+              name: String(r.referrerName ?? r.referrerMemberId ?? 'Referrer'),
+              smartId: String(r.referrerCode ?? r.referrerMemberId ?? '—'),
+              referredNames: Array.isArray(r.referredMemberNames) ? (r.referredMemberNames as string[]) : [],
+              bonusEarned: r.bonusEarnedMinor !== undefined ? Number(r.bonusEarnedMinor) : Number(r.bonusEarned ?? 0),
+              redeemed: r.redeemedMinor !== undefined ? Number(r.redeemedMinor) : Number(r.redeemed ?? 0),
+              balance: r.balanceMinor !== undefined ? Number(r.balanceMinor) : Number(r.balance ?? 0),
+              branch: r.branchName ? String(r.branchName) : selectedBranch?.name,
+            };
+          });
+          setReferrerUuidMap(uuidMap);
+          setReferrers(mapped);
+        }
+        setIsLoading(false);
+      })
+      .catch(() => {
+        if (active) {
+          setReferrers([]);
+          setIsLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
 
   return (
     <div className="space-y-6">

@@ -1,5 +1,7 @@
 // RESPONSIBILITY: Request DTO and Zod schema for audited branch manager transfer (Rule 3, Rule 30, Rule 116).
-// FLOW: CommandController -> superadmin-branches-overview-manager-transfer-request.dto.ts -> ManagerTransferService.
+// FLOW: SuperadminBranchesOverviewManagerTransferService -> SuperadminBranchesOverviewManagerTransferRequestDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import { z } from 'zod';
 
@@ -14,9 +16,14 @@ export const ManagerTransferRequestSchema = z
   .strict();
 
 export class SuperadminBranchesOverviewManagerTransferRequestDto {
+  @ApiProperty()
   declare branchId: string;
+  @ApiProperty()
   declare newManagerName: string;
+  @ApiProperty()
   declare newManagerEmail: string;
+  @ApiProperty()
   declare newManagerPhone: string;
+  @ApiProperty()
   declare reason: string;
 }

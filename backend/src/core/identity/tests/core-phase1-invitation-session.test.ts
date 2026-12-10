@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CoreIdentityInvitationProofRepository,parseInvitationProof } from '../repositories/core-identity-invitation-proof.repository.ts';
-import { CoreIdentitySessionRevokeRepository } from '../repositories/core-identity-session-revoke.repository.ts';
+import { CoreIdentityInvitationProofRepository,parseInvitationProof } from '@/core/identity/repositories/core-identity-invitation-proof.repository.js';
+import { CoreIdentitySessionRevokeRepository } from '@/core/identity/repositories/core-identity-session-revoke.repository.js';
 const id='11111111-1111-4111-8111-111111111111',library='22222222-2222-4222-8222-222222222222',user='33333333-3333-4333-8333-333333333333',role='44444444-4444-4444-8444-444444444444';
 const token='v1.'+id+'.'+Buffer.alloc(32,7).toString('base64url'),digest=parseInvitationProof(token).digest;
 const repo=new CoreIdentityInvitationProofRepository('master_test',{roleId:role,roleScope:'LIBRARY',platformScope:'PLATFORM',pendingStatus:'PENDING',activeStatus:'ACTIVE'});

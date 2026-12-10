@@ -172,9 +172,9 @@ export function ManagerMembersGroupAdmissionBulkModal({
             <p className="text-xs font-bold uppercase text-secondary shrink-0">
               Preview: {parsedRows.length} Students Parsed
             </p>
-            <div className="max-h-48 overflow-y-auto overflow-x-auto border border-border rounded-lg text-xs">
+            <div className="w-full max-h-48 overflow-y-auto overflow-x-auto border border-border rounded-lg text-xs">
               <table className="w-full text-left min-w-[460px]">
-                <thead className="bg-surface-highlight border-b border-border font-semibold sticky top-0">
+                <thead className="bg-surface-highlight border-b border-border font-semibold sticky top-0 whitespace-nowrap">
                   <tr>
                     <th className="p-2">Name</th>
                     <th className="p-2">Phone</th>
@@ -190,10 +190,10 @@ export function ManagerMembersGroupAdmissionBulkModal({
                       <td className="p-2 font-mono">{row.phone}</td>
                       <td className="p-2">{row.email}</td>
                       <td className="p-2">{row.shift}</td>
-                      <td className="p-2 font-mono text-indigo-400 font-bold flex items-center gap-1.5">
-                        <Armchair size={13} className="text-indigo-400" />
+                      <td className="p-2 font-mono text-indigo-600 dark:text-indigo-400 font-bold flex items-center gap-1.5">
+                        <Armchair size={13} className="text-indigo-600 dark:text-indigo-400" />
                         <span>{row.seat || `S-${String(idx + 1).padStart(2, '0')}`}</span>
-                        {idx > 0 && <span className="text-[10px] text-emerald-400 font-sans font-normal">(Adjacent)</span>}
+                        {idx > 0 && <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-sans font-normal">(Adjacent)</span>}
                       </td>
                     </tr>
                   ))}

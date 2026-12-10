@@ -70,16 +70,16 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
   return (
     <section
       aria-labelledby="releases-controls-heading"
-      className="relative overflow-hidden rounded-3xl border border-sky-500/20 bg-gradient-to-br from-[#070b1a] via-[#090e24] to-[#050814] p-6 sm:p-7 shadow-2xl backdrop-blur-xl mb-8 flex flex-col gap-7"
+      className="relative overflow-hidden rounded-3xl border border-sky-500/20 bg-gradient-to-br from-white dark:from-[#070b1a] via-white dark:via-[#090e24] to-slate-50 dark:to-[#050814] p-6 sm:p-7 shadow-2xl backdrop-blur-xl mb-8 flex flex-col gap-7"
     >
       <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-sky-500/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl" />
 
       {/* Hero Header */}
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800/80 pb-5">
         <div className="flex items-center gap-3.5">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-400/30 bg-gradient-to-br from-sky-500/20 to-teal-500/10 shadow-inner">
-            <Rocket size={22} className="text-sky-300" aria-hidden="true" />
+            <Rocket size={22} className="text-sky-700 dark:text-sky-300" aria-hidden="true" />
           </div>
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -90,18 +90,18 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                 v2.4.1-prod (8f7b32c)
               </span>
             </div>
-            <p className="text-xs text-slate-400 max-w-2xl">
+            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-2xl">
               Real-time CI/CD release provenance, verified zero-downtime rollback controls, and autonomous telemetry circuit-breakers.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-3.5 py-2 backdrop-blur-md">
+        <div className="flex items-center gap-2.5 self-start sm:self-auto rounded-xl border border-emerald-500/30 bg-emerald-50/30 dark:bg-emerald-950/30 px-3.5 py-2 backdrop-blur-md">
           <span className="relative flex h-2.5 w-2.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
           </span>
-          <span className="text-xs font-semibold text-emerald-300">Cluster Canary: 100% Traffic Nominal</span>
+          <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Cluster Canary: 100% Traffic Nominal</span>
         </div>
       </div>
 
@@ -112,24 +112,24 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
       />
 
       {/* Feature Release Controls & Emergency Killswitches */}
-      <div className="relative z-10 flex flex-col gap-4 pt-4 border-t border-slate-800/80">
+      <div className="relative z-10 flex flex-col gap-4 pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
               <Sliders size={16} />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-200">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                 Feature Release Controls & Killswitches
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">
                 Autonomous cluster telemetry circuit-breakers & isolated subsystem cutoffs
               </p>
             </div>
           </div>
 
           <span className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-mono font-semibold text-emerald-300 shadow-xs">
-            <span className="text-emerald-400 font-bold">⏻</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-bold">⏻</span>
             Tactical Kill Switch Controls ({activeKillswitchCount}/6 Nominal)
           </span>
         </div>
@@ -152,7 +152,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-700/60">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 bg-white/80 dark:bg-slate-900/80 px-2 py-0.5 rounded border border-slate-300/60 dark:border-slate-700/60">
                           {category}
                         </span>
                         {isEmergencyKey && (
@@ -161,7 +161,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                           </span>
                         )}
                       </div>
-                      <h4 className="text-sm font-bold text-slate-100 group-hover:text-white transition-colors truncate">
+                      <h4 className="text-sm font-bold text-slate-100 group-hover:text-slate-900 dark:group-hover:text-white transition-colors truncate">
                         {label}
                       </h4>
                       <p className="text-xs text-slate-300/80 leading-relaxed mt-1">
@@ -180,9 +180,9 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                       className={`relative inline-flex h-9 w-[76px] shrink-0 cursor-pointer rounded-full border-2 p-1 transition-colors motion-safe:duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 focus:ring-offset-slate-950 shadow-inner ${
                         isEnabled
                           ? isEmergencyKey
-                            ? 'border-rose-400 bg-rose-600 shadow-rose-900/50'
-                            : 'border-emerald-400 bg-emerald-500 shadow-emerald-900/50'
-                          : 'border-slate-700 bg-slate-800'
+                            ? 'border-rose-400 bg-rose-600 shadow-slate-200/60 dark:shadow-rose-900/50'
+                            : 'border-emerald-400 bg-emerald-500 shadow-slate-200/60 dark:shadow-emerald-900/50'
+                          : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800'
                       }`}
                     >
                       <span
@@ -195,9 +195,9 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                       className={`text-[10px] font-mono font-bold uppercase tracking-wider ${
                         isEnabled
                           ? isEmergencyKey
-                            ? 'text-rose-400'
-                            : 'text-emerald-400'
-                          : 'text-slate-400'
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {isEnabled ? (isEmergencyKey ? 'ACTIVE (503)' : 'ONLINE') : 'OFFLINE'}
@@ -205,15 +205,15 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                   </div>
                 </div>
 
-                <div className="relative z-10 flex items-center justify-between pt-3.5 mt-3.5 border-t border-slate-700/50 text-[11px] font-mono">
-                  <span className="text-slate-400">Telemetry Status:</span>
+                <div className="relative z-10 flex items-center justify-between pt-3.5 mt-3.5 border-t border-slate-300/50 dark:border-slate-700/50 text-[11px] font-mono">
+                  <span className="text-slate-600 dark:text-slate-400">Telemetry Status:</span>
                   <span
                     className={`font-semibold flex items-center gap-1.5 ${
                       isEnabled
                         ? isEmergencyKey
-                          ? 'text-rose-300'
-                          : 'text-emerald-300'
-                        : 'text-amber-400'
+                          ? 'text-rose-700 dark:text-rose-300'
+                          : 'text-emerald-700 dark:text-emerald-300'
+                        : 'text-amber-600 dark:text-amber-400'
                     }`}
                   >
                     <span

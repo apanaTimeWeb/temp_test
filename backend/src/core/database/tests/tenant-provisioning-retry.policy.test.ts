@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareProvisioningRetry as retry} from '../tenant-provisioning-retry.policy.ts';
-import type {TenantRecord} from '../tenant-registry.ts';
+import {prepareProvisioningRetry as retry} from '@/core/database/tenant-provisioning-retry.policy.js';
+import type {TenantRecord} from '@/core/database/tenant-registry.js';
 const libraryId='11111111-1111-4111-8111-111111111111',attemptId='22222222-2222-4222-8222-222222222222';
 const record:TenantRecord={libraryId,attemptId,databaseIdentifier:'tenant_'+libraryId.replace(/-/g,''),status:'PROVISIONING_FAILED',revision:4,schemaVersion:null,verifiedAt:null};
 test('provisioning retry preserves immutable identity and advances revision',()=>{const out=retry(record,libraryId,4,'master_db');assert.deepEqual(out,{...record,status:'PROVISIONING',revision:5});assert.ok(Object.isFrozen(out));assert.equal(record.status,'PROVISIONING_FAILED');});

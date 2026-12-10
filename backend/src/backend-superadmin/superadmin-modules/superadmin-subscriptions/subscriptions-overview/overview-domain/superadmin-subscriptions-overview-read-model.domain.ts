@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Framework-free domain rules/models for subscriptions-overview (read model).
+// FLOW: SuperadminSubscriptionsOverviewResponseMapper | SuperadminSubscriptionsOverviewSubscriptionActionService | SuperadminSubscriptionsOverviewSubscriptionCreateService | SuperadminSubscriptionsOverviewSubscriptionMapper | +1 more -> superadmin-subscriptions-overview-read-model.domain.ts
+
 import type {
   SubscriptionBillingCycle,
   SubscriptionDisplayCycle,
@@ -5,7 +8,7 @@ import type {
   SubscriptionLifecycleStatus,
   SuperadminSubscriptionsKpiSummary,
   SuperadminSubscriptionViewRecord,
-} from '../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 export function toDisplaySubscriptionStatus(status: SubscriptionLifecycleStatus): SubscriptionDisplayStatus {
   switch (status) {

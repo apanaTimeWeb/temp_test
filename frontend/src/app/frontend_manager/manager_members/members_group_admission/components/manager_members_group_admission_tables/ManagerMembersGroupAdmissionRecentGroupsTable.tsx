@@ -102,7 +102,7 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
       </div>
       <div className="overflow-x-auto w-full">
         <table className="w-full text-xs sm:text-sm min-w-[640px]">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight text-xs text-secondary uppercase font-semibold text-left">
               {renderSortableHeader('batchId', 'Batch ID')}
               {renderSortableHeader('batchName', 'Batch / Group Name')}

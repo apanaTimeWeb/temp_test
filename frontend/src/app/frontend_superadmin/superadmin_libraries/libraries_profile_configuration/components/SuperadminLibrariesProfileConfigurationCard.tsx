@@ -27,11 +27,11 @@ export function CardHeader({ children, className = '' }: { children: React.React
 }
 
 export function CardTitle({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <h3 className={cn('text-base font-semibold text-slate-100', className)}>{children}</h3>;
+  return <h3 className={cn('text-base font-semibold text-slate-900 dark:text-slate-100', className)}>{children}</h3>;
 }
 
 export function CardDescription({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn('text-xs text-slate-400 mt-0.5', className)}>{children}</p>;
+  return <p className={cn('text-xs text-slate-600 dark:text-slate-400 mt-0.5', className)}>{children}</p>;
 }
 
 export function CardContent({ children, className = '' }: { children: React.ReactNode; className?: string }) {

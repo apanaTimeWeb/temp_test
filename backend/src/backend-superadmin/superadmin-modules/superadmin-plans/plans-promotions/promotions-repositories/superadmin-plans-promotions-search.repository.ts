@@ -1,10 +1,14 @@
 // RESPONSIBILITY: Owner-local parameterized search and filter queries on MASTER_DB superadmin_saas_promotions (Rule 7, Rule 17, Rule 92).
-// FLOW: ListQueryService -> superadmin-plans-promotions-search.repository.ts -> NumberedPage<PromotionSnapshot>.
+// FLOW: services -> SuperadminPlansPromotionsSearchRepository -> PostgreSQL (superadmin_saas_promotions)
 
-import { mapPromotion, own, type PromotionSnapshot } from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import { buildPaginationMeta, parseNumberedPage } from '../../../../../core/utils/pagination.utils.ts';
-import type { NumberedPage } from '../../../../../core/types/pagination.types.ts';
-import type { PromotionFilterCriteria } from '../promotions-types/superadmin-plans-promotions-types.ts';
+import { InternalServerErrorException } from '@nestjs/common';
+
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
+
+import { mapPromotion, own, type PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+
+import type { NumberedPage } from '@/core/types/pagination.types.js';
+import type { PromotionFilterCriteria } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 
 export interface PromotionSearchQueryRunner {
   query(sql: string, parameters?: unknown[]): Promise<unknown>;
@@ -33,7 +37,7 @@ const SORT_COLUMN_MAP: Readonly<Record<string, string>> = Object.freeze({
 export class SuperadminPlansPromotionsSearchRepository {
   constructor(private readonly masterDatabase: string) {
     if (!/^[a-z][a-z0-9_]{0,62}$/.test(masterDatabase)) {
-      throw Error('PROMOTIONS.DATABASE.CONFIG_INVALID');
+      throw new InternalServerErrorException('PROMOTIONS.DATABASE.CONFIG_INVALID');
     }
   }
 
@@ -48,7 +52,7 @@ export class SuperadminPlansPromotionsSearchRepository {
       own(rows[0], 'read_only') !== 'on' ||
       own(rows[0], 'isolation') !== 'repeatable read'
     ) {
-      throw Error('PROMOTIONS.DATABASE.IDENTITY_MISMATCH');
+      throw new InternalServerErrorException('PROMOTIONS.DATABASE.IDENTITY_MISMATCH');
     }
   }
 
@@ -81,9 +85,9 @@ export class SuperadminPlansPromotionsSearchRepository {
       `SELECT count(*)::text AS total FROM public.superadmin_saas_promotions WHERE ${whereClause}`,
       filterParams,
     );
-    if (!Array.isArray(countRows) || countRows.length !== 1) throw Error('PROMOTIONS.ROWS.INVALID');
+    if (!Array.isArray(countRows) || countRows.length !== 1) throw new InternalServerErrorException('PROMOTIONS.ROWS.INVALID');
     const rawTotal = own(countRows[0], 'total');
-    if (typeof rawTotal !== 'string' || !/^(0|[1-9][0-9]*)$/.test(rawTotal)) throw Error('PROMOTIONS.ROWS.INVALID');
+    if (typeof rawTotal !== 'string' || !/^(0|[1-9][0-9]*)$/.test(rawTotal)) throw new InternalServerErrorException('PROMOTIONS.ROWS.INVALID');
 
     const total = Number(rawTotal);
     const meta = buildPaginationMeta(total, f.page, f.limit);
@@ -91,7 +95,7 @@ export class SuperadminPlansPromotionsSearchRepository {
       `SELECT ${COLUMNS} FROM public.superadmin_saas_promotions WHERE ${whereClause} ORDER BY ${sortColumn} ${sortDir}, id ASC LIMIT $5 OFFSET $6`,
       [...filterParams, f.limit, f.offset],
     );
-    if (!Array.isArray(rows)) throw Error('PROMOTIONS.ROWS.INVALID');
+    if (!Array.isArray(rows)) throw new InternalServerErrorException('PROMOTIONS.ROWS.INVALID');
 
     const items = rows.map((row) => mapPromotion(row));
     return Object.freeze({ items: Object.freeze(items), meta });

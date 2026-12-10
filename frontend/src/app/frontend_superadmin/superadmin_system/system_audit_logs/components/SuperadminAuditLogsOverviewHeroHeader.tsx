@@ -12,7 +12,7 @@ export default function SuperadminAuditLogsOverviewHeroHeader({
   t,
 }: SuperadminAuditLogsOverviewHeroHeaderProps) {
   return (
-    <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/80 via-[#0a0d22] to-[#060810] p-5 sm:p-6 shadow-xl backdrop-blur-md">
+    <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-50/80 dark:from-indigo-950/80 via-white dark:via-[#0a0d22] to-slate-50 dark:to-[#060810] p-5 sm:p-6 shadow-xl backdrop-blur-md">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-3">
@@ -27,7 +27,7 @@ export default function SuperadminAuditLogsOverviewHeroHeader({
               HMAC SHA-256 Tamper-Proof Active
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
             Append-only immutable system ledger tracking administrative operations, tenant data lifecycle changes, and critical security events with cryptographic verification.
           </p>
         </div>

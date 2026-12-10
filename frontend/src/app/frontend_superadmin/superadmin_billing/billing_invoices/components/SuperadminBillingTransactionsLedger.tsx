@@ -1,8 +1,11 @@
 'use client';
 
 import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { fetchBillingTransactionsLedger } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
 import {
   CreditCard, Search, RotateCcw, Download, Printer, CheckCircle2,
   AlertTriangle, RefreshCw, ArrowUpRight, ShieldCheck, Zap
@@ -11,7 +14,27 @@ import type { SuperadminPaymentTransaction } from '@/app/frontend_superadmin/sup
 import { SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/mocks/fixtures/SuperadminBillingExpandedFixtures';
 
 export default function SuperadminBillingTransactionsLedger() {
-  const [transactions, setTransactions] = useState<SuperadminPaymentTransaction[]>(SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS);
+  const [transactions, setTransactions] = useState<SuperadminPaymentTransaction[]>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS : [],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void fetchBillingTransactionsLedger()
+      .then((res) => {
+        const payload = (res as { data?: { items?: unknown[] } })?.data;
+        const items = Array.isArray(payload?.items) ? payload.items : extractSuperadminArray(res);
+        if (active && items) {
+          setTransactions(items as SuperadminPaymentTransaction[]);
+        }
+      })
+      .catch((err) => {
+        if (!isFrontendDemoModeEnabled()) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load transactions ledger');
+        }
+      });
+    return () => { active = false; };
+  }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [methodFilter, setMethodFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -66,16 +89,16 @@ export default function SuperadminBillingTransactionsLedger() {
   return (
     <div className="space-y-6">
       {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-indigo-500/25 bg-gradient-to-r from-indigo-950/60 to-[#0c0f2b] backdrop-blur-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-indigo-500/25 bg-gradient-to-r from-indigo-50/60 dark:from-indigo-950/60 to-slate-50 dark:to-[#0c0f2b] backdrop-blur-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <CreditCard className="text-indigo-400" size={20} />
-            <h2 className="text-lg font-bold text-white tracking-tight">Real-Time Transactions & Payment History</h2>
+            <CreditCard className="text-indigo-600 dark:text-indigo-400" size={20} />
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Real-Time Transactions & Payment History</h2>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" /> Live Webhook Stream
             </span>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Audit-logged ledger of subscription collections, UPI intent receipts, card transactions, and gateway settlement payouts.
           </p>
         </div>
@@ -91,7 +114,7 @@ export default function SuperadminBillingTransactionsLedger() {
       </div>
 
       {/* Filter bar */}
-      <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border border-indigo-500/20 bg-[#080b22]/90">
+      <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border border-indigo-500/20 bg-white dark:bg-[#080b22]/90">
         <div className="relative flex-1 min-w-[220px]">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input maxLength={30}
@@ -99,13 +122,13 @@ export default function SuperadminBillingTransactionsLedger() {
             placeholder="Search by Transaction ID, Invoice ID, Tenant, UTR..."
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-indigo-500/20 bg-[#060818] text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-indigo-500/20 bg-white dark:bg-[#060818] text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
           />
         </div>
         <select
           value={methodFilter}
           onChange={(e) => { setMethodFilter(e.target.value); setPage(0); }}
-          className="px-3 py-1.5 rounded-lg border border-indigo-500/20 bg-[#060818] text-xs text-slate-300 focus:outline-none"
+          className="px-3 py-1.5 rounded-lg border border-indigo-500/20 bg-white dark:bg-[#060818] text-xs text-slate-700 dark:text-slate-300 focus:outline-none"
         >
           <option value="all">All Methods</option>
           <option value="upi">UPI</option>
@@ -115,7 +138,7 @@ export default function SuperadminBillingTransactionsLedger() {
         <select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
-          className="px-3 py-1.5 rounded-lg border border-indigo-500/20 bg-[#060818] text-xs text-slate-300 focus:outline-none"
+          className="px-3 py-1.5 rounded-lg border border-indigo-500/20 bg-white dark:bg-[#060818] text-xs text-slate-700 dark:text-slate-300 focus:outline-none"
         >
           <option value="all">All Statuses</option>
           <option value="success">Success</option>
@@ -126,7 +149,7 @@ export default function SuperadminBillingTransactionsLedger() {
           <button
             type="button"
             onClick={() => { setSearchQuery(''); setMethodFilter('all'); setStatusFilter('all'); setPage(0); }}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             title="Reset filters"
           >
             <RotateCcw size={14} />
@@ -135,10 +158,10 @@ export default function SuperadminBillingTransactionsLedger() {
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-[#090d29]/95 overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
+      <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#090d29]/95 overflow-hidden shadow-xl">
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="border-b border-indigo-500/20 bg-[#06081a]/95 text-slate-300 uppercase tracking-wider font-semibold text-[11px]">
+            <thead className="border-b border-indigo-500/20 bg-white dark:bg-[#06081a]/95 text-slate-700 dark:text-slate-300 uppercase tracking-wider font-semibold text-[11px] whitespace-nowrap">
               <tr>
                 <th className="p-3.5">Transaction ID</th>
                 <th className="p-3.5">Tenant Library</th>
@@ -152,23 +175,23 @@ export default function SuperadminBillingTransactionsLedger() {
                 <th className="p-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-indigo-500/10 text-slate-300">
+            <tbody className="divide-y divide-indigo-500/10 text-slate-700 dark:text-slate-300">
               {paginatedTransactions.map((t) => (
                 <tr key={t.id} className="hover:bg-indigo-500/10 transition-colors">
-                  <td className="p-3.5 font-mono font-bold text-indigo-300">
+                  <td className="p-3.5 font-mono font-bold text-indigo-700 dark:text-indigo-300">
                     {t.id}
                     <div className="text-[10px] text-slate-500 font-sans">{t.date}</div>
                   </td>
                   <td className="p-3.5 font-semibold text-slate-100">{t.tenant}</td>
-                  <td className="p-3.5 font-mono text-slate-400">{t.invoiceId}</td>
+                  <td className="p-3.5 font-mono text-slate-600 dark:text-slate-400">{t.invoiceId}</td>
                   <td className="p-3.5">
-                    <span className="font-medium text-slate-200">{t.method}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{t.method}</span>
                     <span className="text-[10px] text-slate-500 block">{t.gateway}</span>
                   </td>
-                  <td className="p-3.5 font-mono text-slate-400 text-[11px]">{t.utr}</td>
-                  <td className="p-3.5 text-right font-mono font-bold text-white">₹{t.amount.toLocaleString('en-IN')}</td>
-                  <td className="p-3.5 text-right font-mono text-slate-400">₹{t.fee.toLocaleString('en-IN')}</td>
-                  <td className="p-3.5 text-right font-mono font-bold text-emerald-400">₹{t.netAmount.toLocaleString('en-IN')}</td>
+                  <td className="p-3.5 font-mono text-slate-600 dark:text-slate-400 text-[11px]">{t.utr}</td>
+                  <td className="p-3.5 text-right font-mono font-bold text-slate-900 dark:text-white">₹{t.amount.toLocaleString('en-IN')}</td>
+                  <td className="p-3.5 text-right font-mono text-slate-600 dark:text-slate-400">₹{t.fee.toLocaleString('en-IN')}</td>
+                  <td className="p-3.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">₹{t.netAmount.toLocaleString('en-IN')}</td>
                   <td className="p-3.5 text-center">
                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
                       t.status === 'Success'
@@ -206,7 +229,7 @@ export default function SuperadminBillingTransactionsLedger() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="p-8 text-center text-slate-400">
+                  <td colSpan={10} className="p-8 text-center text-slate-600 dark:text-slate-400">
                     No transactions match the selected criteria.
                   </td>
                 </tr>

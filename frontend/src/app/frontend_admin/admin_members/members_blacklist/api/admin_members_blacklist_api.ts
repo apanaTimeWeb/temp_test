@@ -1,8 +1,8 @@
 import { ADMIN_BLACKLIST_STATUS_VALUES,ADMIN_MEMBERS_BLACKLIST_API } from '@/app/frontend_admin/admin_members/members_blacklist/config/admin_members_blacklist.url_config';
 import { AdminBlacklistApiResponseSchema } from '@/app/frontend_admin/admin_members/members_blacklist/schemas/AdminMembersBlacklistSchema';
 import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
-import { apiFetch } from '@/app/frontend_admin/lib/api';
-import { parseApiResponseData } from '@/lib/apiSchema';
+import { apiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
+import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 
 export class AdminBlacklistApiContractMissingError extends Error {
   constructor() {
@@ -15,24 +15,90 @@ export class AdminBlacklistApiContractMissingError extends Error {
 export function nonBlankAdminBlacklistDisplayValue(value: string | undefined): string { return value?.trim() || '—'; }
 const nonBlank = nonBlankAdminBlacklistDisplayValue;
 
+function mapBlacklistRecord(record: Record<string, unknown>): AdminBlacklistRecord {
+  const rawName = typeof record.studentName === 'string'
+    ? record.studentName
+    : typeof record.name === 'string'
+      ? record.name
+      : typeof record.fullName === 'string'
+        ? record.fullName
+        : undefined;
+  const rawStatus = typeof record.status === 'string' ? record.status.trim().toUpperCase() : 'BLACKLISTED';
+  return {
+    id: String(record.id),
+    name: nonBlank(rawName),
+    phone: nonBlank(typeof record.phone === 'string' ? record.phone : undefined),
+    reason: nonBlank(typeof record.reason === 'string' ? record.reason : undefined),
+    blacklistedBy: nonBlank(typeof record.blacklistedBy === 'string' ? record.blacklistedBy : undefined),
+    blacklistedOn:
+      nonBlank(typeof record.blacklistedOn === 'string' ? record.blacklistedOn : undefined) !== '—'
+        ? nonBlank(typeof record.blacklistedOn === 'string' ? record.blacklistedOn : undefined)
+        : nonBlank(typeof record.date === 'string' ? record.date : undefined),
+    previousSeat: nonBlank(typeof record.previousSeat === 'string' ? record.previousSeat : undefined),
+    status: rawStatus === 'REVOKED' || rawStatus === 'PARDONED' ? 'Pardoned' : ADMIN_BLACKLIST_STATUS_VALUES[0],
+    ...(typeof record.category === 'string' ? { category: record.category as AdminBlacklistRecord['category'] } : {}),
+    ...(typeof record.banScope === 'string' ? { banScope: record.banScope as AdminBlacklistRecord['banScope'] } : {}),
+    ...(typeof record.banDuration === 'string' ? { banDuration: record.banDuration as AdminBlacklistRecord['banDuration'] } : {}),
+    ...(typeof record.incidentDate === 'string' ? { incidentDate: record.incidentDate } : {}),
+    ...(typeof record.incidentLocation === 'string' ? { incidentLocation: record.incidentLocation } : {}),
+    ...(typeof record.firRefNo === 'string' ? { firRefNo: record.firRefNo } : {}),
+    ...(typeof record.revokedSeat === 'boolean' ? { revokedSeat: record.revokedSeat } : {}),
+    ...(typeof record.revokedLocker === 'boolean' ? { revokedLocker: record.revokedLocker } : {}),
+    ...(typeof record.blockedBiometric === 'boolean' ? { blockedBiometric: record.blockedBiometric } : {}),
+    ...(typeof record.confiscatedDeposit === 'boolean' ? { confiscatedDeposit: record.confiscatedDeposit } : {}),
+    ...(typeof record.incidentNotes === 'string' ? { incidentNotes: record.incidentNotes } : {}),
+  };
+}
+
 export async function fetchAdminBlacklist(): Promise<AdminBlacklistRecord[]> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
   if (!endpoint) throw new AdminBlacklistApiContractMissingError();
 
   const payload = parseApiResponseData(
-    await apiFetch<unknown>(endpoint),
+    normalizeArrayEnvelope(await apiFetch<unknown>(endpoint)),
     AdminBlacklistApiResponseSchema,
   );
-  return payload.map((record) => ({
-    id: String(record.id),
-    name: nonBlank(record.name) !== '—' ? nonBlank(record.name) : nonBlank(record.fullName),
-    phone: nonBlank(record.phone),
-    reason: nonBlank(record.reason),
-    blacklistedBy: nonBlank(record.blacklistedBy),
-    blacklistedOn: nonBlank(record.blacklistedOn) !== '—' ? nonBlank(record.blacklistedOn) : nonBlank(record.date),
-    previousSeat: nonBlank(record.previousSeat),
-    status: ADMIN_BLACKLIST_STATUS_VALUES[0],
-  }));
+  return payload.map((record) => mapBlacklistRecord(record as Record<string, unknown>));
+}
+
+export async function createAdminBlacklistEntry(payload: {
+  branchId?: string;
+  studentName: string;
+  phone: string;
+  reason: string;
+  blacklistedBy: string;
+  previousSeat?: string;
+  category?: string;
+  banScope?: string;
+  banDuration?: string;
+  incidentDate?: string;
+  incidentLocation?: string;
+  firRefNo?: string;
+  revokeSeat?: boolean;
+  revokeLocker?: boolean;
+  blockBiometric?: boolean;
+  confiscateDeposit?: boolean;
+  incidentNotes?: string;
+}): Promise<AdminBlacklistRecord> {
+  const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
+  if (!endpoint) throw new AdminBlacklistApiContractMissingError();
+  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(endpoint, {
+    method: 'POST',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify(payload),
+  });
+  const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
+  return mapBlacklistRecord(data);
+}
+
+export async function revokeAdminBlacklistEntry(id: string, pardonReason?: string): Promise<void> {
+  const detailFn = ADMIN_MEMBERS_BLACKLIST_API.DETAIL;
+  if (!detailFn) throw new AdminBlacklistApiContractMissingError();
+  await apiFetch(`${detailFn(id)}/revoke`, {
+    method: 'PATCH',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify({ pardonReason: pardonReason?.trim() || 'Administrative pardon' }),
+  });
 }
 
 /** Feature-scoped TanStack Query keys for admin_blacklist. Keep server-state cache ownership inside this feature. */

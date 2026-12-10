@@ -1,12 +1,16 @@
 // RESPONSIBILITY: Read-only repository for public auth sign-in against core identity/role tables (Rule 7, 39A).
 // FLOW: PublicAuthSignInService -> PublicAuthSignInReadRepository -> Master PostgreSQL DataSource
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
-import type { PublicAuthSignInUserDomain } from '../sign-in-domain/public-auth-sign-in.domain.ts';
+
 import {
   PublicAuthSignInMapper,
   type PublicAuthSignInUserDbRow,
-} from '../sign-in-mappers/public-auth-sign-in.mapper.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-mappers/public-auth-sign-in.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { PublicAuthSignInUserDomain } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in.domain.js';
+import type { SignInIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
 
 /**
  * Parameterized read repository querying `public.users`, `public.role_user_assignments`,
@@ -68,5 +72,85 @@ export class PublicAuthSignInReadRepository {
     )) as Array<{ role_name: string }>;
 
     return roleRows.map((row) => row.role_name);
+  }
+
+  /**
+   * Loads authoritative tenant scope (`libraryId`, `branchId`) and permission keys
+   * from `role_user_assignments` and `permission_role_assignments` for the signed-in role.
+   */
+  async findAuthorizationClaimsByUserAndRole(
+    manager: EntityManager,
+    userId: string,
+    roleName: string,
+  ): Promise<{ libraryId?: string; branchId?: string; permissions: string[] }> {
+    const scopeRows = (await manager.query(
+      `SELECT rua.library_id::text AS library_id, rua.branch_ref_id::text AS branch_id
+       FROM public.role_user_assignments rua
+       INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+       WHERE rua.user_id = $1::uuid
+         AND lower(r.name) = lower($2)
+         AND rua.deleted_at IS NULL
+         AND (rua.expires_at IS NULL OR rua.expires_at > clock_timestamp())
+       ORDER BY rua.created_at ASC
+       LIMIT 1`,
+      [userId, roleName],
+    )) as Array<{ library_id: string | null; branch_id: string | null }>;
+
+    const permRows = (await manager.query(
+      `SELECT DISTINCT p.permission_key
+       FROM public.role_user_assignments rua
+       INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+       INNER JOIN public.permission_role_assignments pa ON pa.role_id = r.id AND pa.deleted_at IS NULL
+       INNER JOIN public.permissions p ON p.id = pa.permission_id AND p.deleted_at IS NULL
+       WHERE rua.user_id = $1::uuid
+         AND lower(r.name) = lower($2)
+         AND rua.deleted_at IS NULL
+         AND (rua.expires_at IS NULL OR rua.expires_at > clock_timestamp())`,
+      [userId, roleName],
+    )) as Array<{ permission_key: string }>;
+
+    return {
+      libraryId: scopeRows[0]?.library_id ?? undefined,
+      branchId: scopeRows[0]?.branch_id ?? undefined,
+      permissions: permRows.map((r) => r.permission_key),
+    };
+  }
+
+  /**
+   * [Scope: MASTER_DB] Looks up an existing idempotency record for `/auth/login`.
+   */
+  async findIdempotencyRecord(
+    manager: EntityManager,
+    idempotencyKey: string,
+  ): Promise<SignInIdempotencyRecord | null> {
+    const rows = (await manager.query(
+      `SELECT idempotency_key::text AS idempotency_key,
+              btrim(request_fingerprint) AS request_fingerprint,
+              status,
+              response_status,
+              response_payload
+       FROM public.idempotency_keys
+       WHERE endpoint_key = 'POST:/auth/login'
+         AND idempotency_key = $1::uuid
+         AND (expires_at IS NULL OR expires_at > clock_timestamp())
+       LIMIT 1`,
+      [idempotencyKey],
+    )) as Array<{
+      idempotency_key: string;
+      request_fingerprint: string;
+      status: string;
+      response_status: number | null;
+      response_payload: unknown;
+    }>;
+
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      idempotencyKey: row.idempotency_key,
+      requestFingerprint: row.request_fingerprint,
+      status: row.status,
+      responseStatus: row.response_status,
+      responsePayload: row.response_payload,
+    };
   }
 }

@@ -56,9 +56,9 @@ export function SuperadminCommunicationNoticesModals({
             if (e.target === e.currentTarget) onCloseAdd();
           }}
         >
-          <div className="w-full max-w-lg rounded-3xl border border-indigo-500/30 bg-slate-950/95 p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 motion-safe:duration-200 ease-out">
+          <div className="w-full max-w-lg rounded-3xl border border-indigo-500/30 bg-slate-50/95 dark:bg-slate-950/95 p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 motion-safe:duration-200 ease-out">
             <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
-              <p className="text-base font-bold text-white flex items-center gap-2.5">
+              <p className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
                 <div className="p-1.5 rounded-lg bg-sky-500/15 text-sky-400">
                   <Plus size={18} />
                 </div>
@@ -67,7 +67,7 @@ export function SuperadminCommunicationNoticesModals({
               <button
                 type="button"
                 onClick={onCloseAdd}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 motion-safe:transition-all cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 motion-safe:transition-all cursor-pointer"
                 aria-label={tCopy('COPY.CLOSE_ADD_EDIT_NOTICE_DIALOG')}
                 data-testid="superadmin-communication-communication-notices-close-add-edit-notice-dialog-5"
               >
@@ -82,12 +82,12 @@ export function SuperadminCommunicationNoticesModals({
               data-testid="superadmin-superadmin-communication-notices-page-client-form-line-119"
             >
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5" htmlFor="notice-title">
-                  {tCopy('COPY.TITLE')} <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="notice-title">
+                  {tCopy('COPY.TITLE')} <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <input maxLength={30}
                   id="notice-title"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 motion-safe:transition-all shadow-inner"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 motion-safe:transition-all shadow-inner"
                   placeholder={tCopy('COPY.NOTICE_TITLE')}
                   aria-invalid={Boolean(errors.title)}
                   aria-describedby={errors.title ? 'notice-title-error' : undefined}
@@ -95,19 +95,19 @@ export function SuperadminCommunicationNoticesModals({
                   data-testid="superadmin-communication-communication-notices-notice-title-6"
                 />
                 {errors.title && (
-                  <p id="notice-title-error" className="mt-1 text-xs text-rose-400" role="alert">
+                  <p id="notice-title-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">
                     {translateValidationMessage(errors.title.message)}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5" htmlFor="notice-message">
-                  {tCopy('COPY.MESSAGE')} <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="notice-message">
+                  {tCopy('COPY.MESSAGE')} <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <textarea maxLength={1000}
                   id="notice-message"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 resize-none motion-safe:transition-all shadow-inner"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 resize-none motion-safe:transition-all shadow-inner"
                   rows={4}
                   placeholder={tCopy('COPY.NOTICE_MESSAGE')}
                   aria-invalid={Boolean(translateValidationMessage(errors.message?.message))}
@@ -116,20 +116,20 @@ export function SuperadminCommunicationNoticesModals({
                   data-testid="superadmin-communication-communication-notices-notice-message-7"
                 />
                 {translateValidationMessage(errors.message?.message) && (
-                  <p id="notice-message-error" className="mt-1 text-xs text-rose-400" role="alert">
+                  <p id="notice-message-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">
                     {translateValidationMessage(errors.message?.message)}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5" htmlFor="notice-valid-till">
-                  {tCopy('COPY.VALID_TILL')} <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="notice-valid-till">
+                  {tCopy('COPY.VALID_TILL')} <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <input maxLength={30}
                   id="notice-valid-till"
                   type="date"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 [color-scheme:dark] motion-safe:transition-all shadow-inner cursor-pointer"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 [color-scheme:dark] motion-safe:transition-all shadow-inner cursor-pointer"
                   min={today}
                   aria-invalid={Boolean(errors.validTill)}
                   aria-describedby={errors.validTill ? 'notice-valid-till-error' : undefined}
@@ -137,7 +137,7 @@ export function SuperadminCommunicationNoticesModals({
                   data-testid="superadmin-communication-communication-notices-notice-valid-till-8"
                 />
                 {errors.validTill && (
-                  <p id="notice-valid-till-error" className="mt-1 text-xs text-rose-400" role="alert">
+                  <p id="notice-valid-till-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">
                     {translateValidationMessage(errors.validTill.message)}
                   </p>
                 )}
@@ -147,7 +147,7 @@ export function SuperadminCommunicationNoticesModals({
                 <button
                   type="button"
                   onClick={onCloseAdd}
-                  className="px-4 py-2 rounded-xl border border-slate-700 bg-slate-800/80 text-xs font-semibold text-slate-300 hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
                   data-testid="superadmin-communication-communication-notices-cancel-9"
                 >
                   {tCopy('COPY.CANCEL')}
@@ -174,19 +174,19 @@ export function SuperadminCommunicationNoticesModals({
             if (e.target === e.currentTarget) onCancelDelete();
           }}
         >
-          <div className="w-full max-w-sm rounded-3xl border border-rose-500/30 bg-slate-950/95 p-6 shadow-2xl space-y-4 animate-in zoom-in-95 motion-safe:duration-200 ease-out">
-            <div className="flex items-center gap-2.5 text-rose-400">
+          <div className="w-full max-w-sm rounded-3xl border border-rose-500/30 bg-slate-50/95 dark:bg-slate-950/95 p-6 shadow-2xl space-y-4 animate-in zoom-in-95 motion-safe:duration-200 ease-out">
+            <div className="flex items-center gap-2.5 text-rose-600 dark:text-rose-400">
               <AlertTriangle size={20} />
-              <p className="text-base font-bold text-white">{tCopy('COPY.DELETE_NOTICE')}</p>
+              <p className="text-base font-bold text-slate-900 dark:text-white">{tCopy('COPY.DELETE_NOTICE')}</p>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed" id="notice-delete-unavailable">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" id="notice-delete-unavailable">
               {tCopy('COPY.NOTICE_DELETE_UNAVAILABLE_NO_CHANGE')}
             </p>
             <div className="flex justify-end gap-3 pt-3 border-t border-rose-500/20">
               <button
                 type="button"
                 onClick={onCancelDelete}
-                className="px-4 py-2 rounded-xl border border-slate-700 bg-slate-800/80 text-xs font-semibold text-slate-300 hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
                 data-testid="superadmin-communication-communication-notices-cancel-11"
               >
                 {tCopy('COPY.CANCEL')}
@@ -213,15 +213,15 @@ export function SuperadminCommunicationNoticesModals({
             if (e.target === e.currentTarget) onCancelBroadcast();
           }}
         >
-          <div className="w-full max-w-sm rounded-3xl border border-sky-500/30 bg-slate-950/95 p-6 shadow-2xl space-y-4 animate-in zoom-in-95 motion-safe:duration-200 ease-out">
-            <div className="flex items-center gap-2.5 text-sky-400">
+          <div className="w-full max-w-sm rounded-3xl border border-sky-500/30 bg-slate-50/95 dark:bg-slate-950/95 p-6 shadow-2xl space-y-4 animate-in zoom-in-95 motion-safe:duration-200 ease-out">
+            <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400">
               <Send size={20} />
-              <p className="text-base font-bold text-white">{tCopy('COPY.BROADCAST_VIA_WHATSAPP')}</p>
+              <p className="text-base font-bold text-slate-900 dark:text-white">{tCopy('COPY.BROADCAST_VIA_WHATSAPP')}</p>
             </div>
             <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-2.5 text-[11px] text-sky-300">
               <strong>Cost Protection Notice:</strong> Server API broadcast triggers third-party paid gateway SMS/WhatsApp. For routine announcements, use Free WhatsApp Web (Zero API Cost).
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed" id="notice-broadcast-unavailable">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" id="notice-broadcast-unavailable">
               {tCopy('COPY.NOTICE_BROADCAST_UNAVAILABLE_NO_CHANGE')}
             </p>
             <div className="pt-1">
@@ -241,7 +241,7 @@ export function SuperadminCommunicationNoticesModals({
               <button
                 type="button"
                 onClick={onCancelBroadcast}
-                className="px-4 py-2 rounded-xl border border-slate-700 bg-slate-800/80 text-xs font-semibold text-slate-300 hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
                 data-testid="superadmin-communication-communication-notices-cancel-13"
               >
                 {tCopy('COPY.CANCEL')}

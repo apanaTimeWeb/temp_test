@@ -149,8 +149,8 @@ export function ManagerSeatsMatrixModalActionsTab({
           <span
             className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${
               selectedSeat.status === 'expiring'
-                ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
             }`}
           >
             {selectedSeat.status === 'expiring' ? tManagerUi('expiring_soon') : tManagerUi('occupied')}
@@ -198,7 +198,7 @@ export function ManagerSeatsMatrixModalActionsTab({
             <button
               type="button"
               data-testid="manager-seat-swap-action-btn"
-              className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 text-xs font-bold motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 text-xs font-bold motion-safe:transition-colors cursor-pointer"
               onClick={() => onOpenSwapModal(selectedSeat)}
               title="Directly swap or relocate this seat allocation"
             >

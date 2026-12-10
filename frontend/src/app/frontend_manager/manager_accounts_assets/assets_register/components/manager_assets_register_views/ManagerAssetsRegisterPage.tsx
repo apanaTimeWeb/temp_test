@@ -19,15 +19,41 @@ import { useManagerAssetsCurrencyFormatter } from '@/app/frontend_manager/manage
 import type { ManagerAssetsRegisterMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterMainTypes';
 import { exportAssetsRegisterCsv } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterExportHelpers';
 import { Download, Plus, Printer } from 'lucide-react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsRegisterMainProps) {
   const tManagerUi = useTranslations('manager.manager_assets.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerAssetsCurrency = useManagerAssetsCurrencyFormatter();
 
-  const [assets, setAssets] = useState<ManagerAssetsRegisterAsset[]>(MANAGER_ACCOUNTING_SAMPLE_ASSETS as ManagerAssetsRegisterAsset[]);
+  const [assets, setAssets] = useState<ManagerAssetsRegisterAsset[]>(() =>
+    isDemoMode ? (MANAGER_ACCOUNTING_SAMPLE_ASSETS as ManagerAssetsRegisterAsset[]) : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/assets/register', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setAssets(rows as ManagerAssetsRegisterAsset[]);
+      })
+      .catch(() => {
+        if (active) setAssets([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [catFilter, setCatFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -62,17 +88,54 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     }
   };
 
-  const handleConfirmAddAsset = () => {
+  const handleConfirmAddAsset = async () => {
     if (!pendingNewAsset) return;
-    setAssets((prev) => [pendingNewAsset, ...prev]);
-    toast.success(`Asset "${pendingNewAsset.name}" successfully added to Library Register!`, {
-      id: `manager-assets-add-${pendingNewAsset.id}`,
+    let createdAsset = pendingNewAsset;
+    if (!isDemoMode) {
+      try {
+        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/assets/register', {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            branchId: String((pendingNewAsset as { branchId?: string }).branchId || '00000000-0000-4000-8000-000000000020'),
+            name: pendingNewAsset.name,
+            category: pendingNewAsset.category,
+            locationWithinBranch: pendingNewAsset.location || undefined,
+            purchaseDate: pendingNewAsset.purchaseDate || undefined,
+            purchaseCostMinor: Math.max(0, Math.round(Number(pendingNewAsset.purchaseValue || 0))),
+          }),
+        });
+        if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
+          createdAsset = { ...pendingNewAsset, id: ((res.data as Record<string, unknown>).id as number) || pendingNewAsset.id };
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to register asset');
+        return;
+      }
+    }
+    setAssets((prev) => [createdAsset, ...prev]);
+    toast.success(`Asset "${createdAsset.name}" successfully added to Library Register!`, {
+      id: `manager-assets-add-${createdAsset.id}`,
     });
     setPendingNewAsset(null);
   };
 
-  const handleToggleAssetStatus = (targetAsset: ManagerAssetsRegisterAsset) => {
+  const handleToggleAssetStatus = async (targetAsset: ManagerAssetsRegisterAsset) => {
     const nextStatus = targetAsset.status === 'active' ? 'maintenance' : 'active';
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/assets/register/${encodeURIComponent(String(targetAsset.id))}`, {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            status: nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE',
+          }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to update asset status');
+        return;
+      }
+    }
     setAssets((prev) => prev.map((a) => (a.id === targetAsset.id ? { ...a, status: nextStatus } : a)));
     if (selectedDetailsAsset && selectedDetailsAsset.id === targetAsset.id) {
       setSelectedDetailsAsset({ ...selectedDetailsAsset, status: nextStatus });
@@ -82,9 +145,20 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     });
   };
 
-  const handleDeleteAsset = (assetId: number) => {
+  const handleDeleteAsset = async (assetId: number) => {
     const target = assets.find((a) => a.id === assetId);
     if (!target) return;
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/assets/register/${encodeURIComponent(String(assetId))}`, {
+          method: 'DELETE',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to delete asset');
+        return;
+      }
+    }
     setAssets((prev) => prev.filter((a) => a.id !== assetId));
     toast.success(`Asset record for "${target.name}" has been removed from register.`, {
       id: `manager-assets-del-${assetId}`,
@@ -184,7 +258,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white border hover:opacity-95 motion-safe:transition-all cursor-pointer"
+            className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-900 dark:text-white border hover:opacity-95 motion-safe:transition-all cursor-pointer"
           >
             <Plus size={14} />
             <span>Add Library Asset</span>

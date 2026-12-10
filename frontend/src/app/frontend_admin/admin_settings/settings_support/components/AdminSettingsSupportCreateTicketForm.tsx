@@ -14,6 +14,8 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft,CheckCircle2,Paperclip,Send,Ticket } from 'lucide-react';
@@ -31,6 +33,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const locale = useLocale();
   const isDemoMode = isFrontendDemoModeEnabled();
+  const { selectedBranch, branches } = useAdminBranch();
   const [createdTicket, setCreatedTicket] = useState<{ id: string; category: string; priority: string; subject: string; description: string; createdAt: string } | null>(null);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<AdminSupportTicketFormValues>({
     resolver: zodResolver(AdminSupportTicketSchema),
@@ -43,7 +46,39 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
   const discardDraft = () => { const destination = pendingHref; reset({ category: 'other', priority: 'medium', subject: '', description: '' }); setPendingHref(null); setShowDiscardDialog(false); if (destination) router.push(destination); else onCancel(); };
 
   const handleCreateTicket = handleSubmit((values) => {
-    if (!isDemoMode) { toast.error(t('SUBMIT_BLOCKED'), { id: 'admin_settings-settings_support-components-AdminSettingsSupportCreateTicketForm-toast-31-1' }); return; }
+    if (!isDemoMode) {
+      const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
+      if (!targetBranchId) {
+        toast.error('No active branch selected for support ticket.', { id: 'admin_settings-settings_support-components-AdminSettingsSupportCreateTicketForm-toast-31-1' });
+        return;
+      }
+      void apiFetch<Record<string, unknown>>('/api/v1/admin/support', {
+        method: 'POST',
+        idempotencyKey: createIdempotencyKey(),
+        body: JSON.stringify({
+          branchId: targetBranchId,
+          category: values.category,
+          priority: values.priority.toUpperCase(),
+          subject: values.subject.trim(),
+          description: values.description.trim(),
+        }),
+      })
+        .then((res) => {
+          if (!res.success) {
+            toast.error(res.message || t('SUBMIT_BLOCKED'), { id: 'admin_settings-settings_support-components-AdminSettingsSupportCreateTicketForm-toast-31-1' });
+            return;
+          }
+          const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String((res.data as Record<string, unknown>).id) : `SUP-${Date.now()}`;
+          const ticket = { id: createdId, category: values.category, priority: values.priority, subject: values.subject.trim(), description: values.description.trim(), createdAt: new Date().toISOString() };
+          setCreatedTicket(ticket);
+          reset({ category: 'other', priority: 'medium', subject: '', description: '' });
+          toast.success(t('DEMO_TICKET_CREATED', { id: ticket.id }), { id: 'admin-settings-support-ticket-created' });
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : t('SUBMIT_BLOCKED'), { id: 'admin_settings-settings_support-components-AdminSettingsSupportCreateTicketForm-toast-31-1' });
+        });
+      return;
+    }
     const ticket = { id: `SUP-DEMO-${Date.now()}`, category: values.category, priority: values.priority, subject: values.subject.trim(), description: values.description.trim(), createdAt: new Date().toISOString() };
     setCreatedTicket(ticket);
     reset({ category: 'other', priority: 'medium', subject: '', description: '' });
@@ -249,11 +284,10 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             data-testid="admin_support-AdminSettingsSupportMain-control-009"
             type="submit"
             className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors cursor-pointer"
-            disabled={isSubmitting || !isDemoMode}
-            title={!isDemoMode ? t('SUBMIT_BLOCKED') : undefined}
+            disabled={isSubmitting}
           >
             <Send size={14} strokeWidth={2} aria-hidden="true" />
-            <span>{isDemoMode ? t('CREATE_TICKET_DEMO') : t('VALIDATE_SUBMISSION_UNAVAILABLE')}</span>
+            <span>{t('CREATE_TICKET_DEMO')}</span>
           </button>
         </div>
       </form>

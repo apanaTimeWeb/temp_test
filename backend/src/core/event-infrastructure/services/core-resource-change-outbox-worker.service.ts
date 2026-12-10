@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Single in-process bounded poll loop; DB SKIP LOCKED coordinates multiple instances.
-import type {DispatchResult} from './core-resource-change-outbox-dispatch.service.ts';
+import type {DispatchResult} from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
 export interface DispatchPort {dispatchOne():Promise<DispatchResult>}
 export type WorkerSignal='PUBLISHED'|'RETRY_SCHEDULED'|'DEAD_LETTER'|'DISPATCH_ERROR';
 export class CoreResourceChangeOutboxWorker {

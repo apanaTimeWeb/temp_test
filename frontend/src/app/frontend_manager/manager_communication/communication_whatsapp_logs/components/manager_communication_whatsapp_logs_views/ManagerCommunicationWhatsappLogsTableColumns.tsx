@@ -54,8 +54,8 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
               isApi
-                ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/25'
-                : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
+                ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/25'
+                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
             }`}
           >
             {isApi ? <Server size={10} /> : <MessageCircle size={10} />}
@@ -86,12 +86,12 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
               isDelivered
-                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
+                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
                 : isSent
-                ? 'bg-sky-500/10 text-sky-400 border-sky-500/25'
+                ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/25'
                 : isFailed
-                ? 'bg-rose-500/10 text-rose-400 border-rose-500/25'
-                : 'bg-amber-500/10 text-amber-400 border-amber-500/25'
+                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25'
+                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25'
             }`}
           >
             {isDelivered ? <CheckCheck size={11} /> : isSent ? <Send size={10} /> : <AlertCircle size={11} />}
@@ -108,10 +108,10 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
         <button
           type="button"
           onClick={() => onViewLog(p.data as WaLog)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 motion-safe:transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 motion-safe:transition-colors cursor-pointer"
           title="View Delivery Details"
         >
-          <Eye size={12} className="text-indigo-400" />
+          <Eye size={12} className="text-indigo-600 dark:text-indigo-400" />
           <span>View</span>
         </button>
       ),

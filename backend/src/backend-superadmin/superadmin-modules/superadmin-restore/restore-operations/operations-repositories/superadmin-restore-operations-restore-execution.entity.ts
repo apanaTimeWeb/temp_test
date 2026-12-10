@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Conditional MASTER_DB restore-execution persistence owned by restore-operations.
+// FLOW: repositories -> SuperadminRestoreOperationsRestoreExecutionEntity -> table superadmin_restore_executions
+
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
+
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_restore_executions')
 @Check("CHK_superadmin_restore_executions_target", "target_type IN ('FULL_PLATFORM','SPECIFIC_TENANT','SANDBOX_DRILL')")

@@ -45,7 +45,7 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
   };
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-xl border border-indigo-500/20 bg-slate-950/70 p-4 text-xs shadow-inner">
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-xl border border-indigo-500/20 bg-slate-50/70 dark:bg-slate-950/70 p-4 text-xs shadow-inner">
       <div className="space-y-1.5 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-semibold text-slate-100 text-xs">{apiKeyItem.name}</span>
@@ -64,41 +64,41 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
               'Revoked'
             )}
           </span>
-          <span className="text-[11px] text-slate-400">Scope: {apiKeyItem.roleScope}</span>
-          <span className="text-[11px] text-slate-400 font-mono">
+          <span className="text-[11px] text-slate-600 dark:text-slate-400">Scope: {apiKeyItem.roleScope}</span>
+          <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">
             Limit: {apiKeyItem.rateLimitRpm} RPM
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-mono text-purple-300">
-          <Key size={12} className="text-slate-400 shrink-0" />
+        <div className="flex items-center gap-2 text-[11px] font-mono text-purple-700 dark:text-purple-300">
+          <Key size={12} className="text-slate-600 dark:text-slate-400 shrink-0" />
           <span className="font-semibold">{apiKeyItem.maskedKey}</span>
           <button
             type="button"
             onClick={() => onCopy(apiKeyItem.maskedKey, apiKeyItem.id)}
-            className="text-slate-400 hover:text-slate-100 cursor-pointer transition-colors p-0.5"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer transition-colors p-0.5"
             title="Copy Key Prefix"
           >
             <Copy size={11} />
           </button>
           {copiedId === apiKeyItem.id && (
-            <span className="text-emerald-400 font-sans text-[10px] font-semibold">Copied!</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-sans text-[10px] font-semibold">Copied!</span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-[10px] text-slate-400 pt-0.5 flex-wrap">
+        <div className="flex items-center gap-2 text-[10px] text-slate-600 dark:text-slate-400 pt-0.5 flex-wrap">
           <span>Last used: {apiKeyItem.lastUsedAt}</span>
           <span>•</span>
           <div className="flex items-center gap-1 flex-wrap">
-            <Lock size={10} className="text-indigo-400" />
+            <Lock size={10} className="text-indigo-600 dark:text-indigo-400" />
             <span>IP Allowlist:</span>
             {apiKeyItem.ipAllowlist.length === 0 ? (
-              <span className="font-mono text-amber-300">0.0.0.0/0 (Open)</span>
+              <span className="font-mono text-amber-700 dark:text-amber-300">0.0.0.0/0 (Open)</span>
             ) : (
               apiKeyItem.ipAllowlist.map((ip) => (
                 <span
                   key={ip}
-                  className="rounded bg-slate-900 border border-indigo-500/20 px-1.5 py-0.2 font-mono text-slate-300"
+                  className="rounded bg-white dark:bg-slate-900 border border-indigo-500/20 px-1.5 py-0.2 font-mono text-slate-700 dark:text-slate-300"
                 >
                   {ip}
                 </span>
@@ -112,7 +112,7 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
         <button
           type="button"
           onClick={handleRotateClick}
-          className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/20 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-700/80 hover:text-white cursor-pointer transition-colors shadow-xs"
+          className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors shadow-xs"
         >
           <RotateCcw size={11} /> Rotate Secret
         </button>

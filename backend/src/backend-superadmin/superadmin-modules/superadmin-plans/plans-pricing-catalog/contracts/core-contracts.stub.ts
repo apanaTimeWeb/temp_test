@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Ambient host contract types for standalone plans-pricing-catalog compilation/testing.
-// FLOW: Local harness/tests -> core-contracts.stub.ts -> decouples standalone verification from host monolith.
+// FLOW: plans-pricing-catalog tests/harness -> core-contracts.stub.ts -> in-memory idempotency/audit/outbox ports
 
 /**
  * Verified Superadmin actor context passed by host authentication guard.

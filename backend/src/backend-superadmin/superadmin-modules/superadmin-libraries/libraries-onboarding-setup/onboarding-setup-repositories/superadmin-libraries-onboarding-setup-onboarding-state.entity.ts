@@ -1,6 +1,9 @@
 // RESPONSIBILITY: MASTER_DB schema, sole owner superadmin/libraries-onboarding-setup.
+// FLOW: SuperadminLibrariesOnboardingSetupOnboardingStateMapper -> SuperadminLibrariesOnboardingSetupOnboardingStateEntity -> table superadmin_libraries_onboarding_setups
+
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * MASTER_DB schema, sole owner superadmin/libraries-onboarding-setup.

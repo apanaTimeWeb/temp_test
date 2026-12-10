@@ -71,20 +71,31 @@ export async function apiFetch<T = any>(endpoint: string | URL | Request, option
 export async function apiFetch<T = any>(input: string | URL | Request, init?: ApiFetchOptions): Promise<T | Response> {
   const urlString = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
 
-  // Standalone frontend auth fallback when backend auth service is not running
+  // Public auth transport returns the raw Response (with parsed JSON props attached)
+  // so PublicAuth*Api clients can inspect status codes & validationErrors directly.
   if (urlString.includes('/api/auth/')) {
     try {
       const res = await fetch(input, init);
-      if (res.ok) {
-        const text = await res.clone().text();
-        const parsed = text ? JSON.parse(text) : null;
-        if (parsed && typeof parsed === 'object') {
-          Object.assign(res, parsed);
+      const contentType = res.headers.get('content-type') ?? '';
+      if (contentType.includes('application/json')) {
+        try {
+          const text = await res.clone().text();
+          const parsed = text ? JSON.parse(text) : null;
+          if (parsed && typeof parsed === 'object') {
+            Object.assign(res, parsed);
+          }
+        } catch {
+          // Leave res as-is for caller to handle invalid JSON
         }
         return res as unknown as T;
       }
-    } catch {
-      // Backend not running, fall through to synthetic mock response
+      if (frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
+        return res as unknown as T;
+      }
+    } catch (err) {
+      if (frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
+        throw err;
+      }
     }
 
     let role = 'manager';
@@ -129,10 +140,19 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   if (init?.body && typeof FormData !== 'undefined' && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
+  if (typeof window !== 'undefined' && !headers.has('Authorization')) {
+    const token = window.localStorage?.getItem('auth_token') || window.localStorage?.getItem('token');
+    if (token && token.trim().length > 0) {
+      headers.set('Authorization', `Bearer ${token.trim()}`);
+    }
+  }
   if (init?.locale) {
     headers.set('Accept-Language', resolveRequestLocale(init.locale));
   }
   if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
+  else if (MUTATING_METHODS.has(method) && !headers.has('Idempotency-Key')) {
+    headers.set('Idempotency-Key', createIdempotencyKey());
+  }
 
   const { idempotencyKey: _idempotencyKey, locale: _locale, ...requestInit } = init || {};
   const response = await fetch(finalUrl, {

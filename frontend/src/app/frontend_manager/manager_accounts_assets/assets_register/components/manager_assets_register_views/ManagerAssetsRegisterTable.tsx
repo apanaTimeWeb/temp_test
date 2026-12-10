@@ -106,9 +106,9 @@ export function ManagerAssetsRegisterTable({
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse text-left">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight/70 text-xs uppercase text-secondary font-semibold">
               {renderSortableHeader('name', tManagerUi('asset_name'), 'left')}
               {renderSortableHeader('category', tManagerUi('category'), 'left')}

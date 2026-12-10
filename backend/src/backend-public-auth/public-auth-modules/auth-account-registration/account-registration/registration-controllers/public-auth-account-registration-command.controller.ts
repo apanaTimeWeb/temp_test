@@ -1,19 +1,27 @@
 // RESPONSIBILITY: Command controller for public account registration (Rule 48, Rule 116).
 // FLOW: HTTP POST /auth/signup -> PublicAuthAccountRegistrationCommandController -> Service
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post } from '@nestjs/common';
+
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { PublicAuthRegistrationRequestDto } from '../registration-dto/public-auth-registration-request.dto.ts';
-import { PublicAuthRegistrationResponseDto } from '../registration-dto/public-auth-registration-response.dto.ts';
-import { PublicAuthAccountRegistrationService } from '../registration-services/public-auth-account-registration.service.ts';
+
+import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
+
+import { PUBLIC_AUTH_REGISTRATION_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration.constants.js';
+import { PublicAuthRegistrationRequestDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-request.dto.js';
+import { PublicAuthRegistrationResponseDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-response.dto.js';
+import { PublicAuthAccountRegistrationService } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-services/public-auth-account-registration.service.js';
+
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 
 @ApiTags('Public Auth - Account Registration')
+@Public()
 @Controller('auth')
 export class PublicAuthAccountRegistrationCommandController {
   constructor(private readonly service: PublicAuthAccountRegistrationService) {}
 
   @Post('signup')
   @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', PUBLIC_AUTH_REGISTRATION_RATE_TIER)
   @ApiOperation({ summary: 'Register a new library owner account' })
   @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'UUIDv4 idempotency key per signup intent' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Registration created', type: PublicAuthRegistrationResponseDto })

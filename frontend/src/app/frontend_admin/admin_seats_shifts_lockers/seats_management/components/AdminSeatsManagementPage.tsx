@@ -16,10 +16,12 @@ import { matchesAdminSeatsFilter } from '@/app/frontend_admin/admin_seats_shifts
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Armchair, ChevronDown, Download, FileSpreadsheet, Printer, Search, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 function renderSeatNoCell({ data }: { data: Seat }) {
   return <span className="font-mono text-sm font-semibold text-primary">{data.seatNo}</span>;
@@ -34,7 +36,75 @@ export function AdminSeatsManagementPage() {
 
   const t = useTranslations('ADMIN_SEATS');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const seats = isDemoMode ? ADMIN_SEATS_DEMO_SEATS : [];
+  const [liveSeats, setLiveSeats] = useState<Seat[]>([]);
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<unknown>(`/api/v1/admin/seats${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: Seat[] = rows.map((raw) => {
+          const r = raw as Record<string, unknown>;
+          const st = String(r.status ?? '').trim().toUpperCase();
+          const seatStatus: SeatStatus =
+            st === 'BROKEN' ? 'Broken' : st === 'MAINTENANCE' || r.isActive === false ? 'Maintenance' : 'Working';
+          return {
+            id: String(r.id ?? ''),
+            seatNo: String(r.seatNumber ?? r.seatNo ?? '—'),
+            branch: String(r.branchName ?? selectedBranch?.name ?? 'Main Branch'),
+            status: seatStatus,
+            assignedTo: String(r.student ?? r.assignedTo ?? '—'),
+            shift: String(r.shift ?? '—'),
+            lastMaintenance: String(r.lastMaintenance ?? r.updatedAt ?? '').slice(0, 10) || '—',
+          };
+        });
+        setLiveSeats(mapped);
+      })
+      .catch(() => {
+        if (active) setLiveSeats([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
+
+  const [demoSeats, setDemoSeats] = useState<Seat[]>(ADMIN_SEATS_DEMO_SEATS);
+  const seats = isDemoMode ? demoSeats : liveSeats;
+
+  const handleToggleMaintenance = useCallback((seat: Seat) => {
+    const nextUiStatus: SeatStatus = seat.status === 'Working' ? 'Maintenance' : 'Working';
+    const nextBackendStatus = nextUiStatus === 'Maintenance' ? 'MAINTENANCE' : 'FREE';
+    const today = new Date().toISOString().slice(0, 10);
+    if (!isDemoMode) {
+      void apiFetch<unknown>(`/api/v1/admin/seats/${encodeURIComponent(seat.id)}`, {
+        method: 'PATCH',
+        idempotencyKey: createIdempotencyKey(),
+        body: JSON.stringify({ status: nextBackendStatus, lastMaintenanceDate: today }),
+      })
+        .then((res) => {
+          if (!res.success) {
+            toast.error(res.message || 'Failed to update seat status');
+            return;
+          }
+          setLiveSeats((prev) => prev.map((s) => (s.id === seat.id ? { ...s, status: nextUiStatus, lastMaintenance: today } : s)));
+          toast.success(`Seat ${seat.seatNo} marked ${nextUiStatus}`);
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to update seat status');
+        });
+      return;
+    }
+    setDemoSeats((prev) => prev.map((s) => (s.id === seat.id ? { ...s, status: nextUiStatus, lastMaintenance: today } : s)));
+    toast.success(`Seat ${seat.seatNo} marked ${nextUiStatus}`);
+  }, [isDemoMode]);
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [searchInput, setSearchInput] = useState(search);
   useEffect(() => setSearchInput(search), [search]);
@@ -43,7 +113,6 @@ export function AdminSeatsManagementPage() {
     return () => window.clearTimeout(timeoutId);
   }, [searchInput, setSearch]);
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | SeatStatus>('statusFilter', 'all', { validValues: ['all', 'Working', 'Maintenance', 'Broken'] });
-  const { selectedBranch, isAllBranches } = useAdminBranch();
 
   const branchScopedSeats = useMemo(() => {
     return seats.filter((seat) => (
@@ -96,28 +165,27 @@ export function AdminSeatsManagementPage() {
       headerName: t('actions'),
       flex: 1.5,
       sortable: false,
-      cellRenderer: () => (
+      cellRenderer: ({ data }) => (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             data-testid="admin_seats-page-control-002"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-card text-text-secondary motion-safe:transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
-            title={t('maintenanceLogUnavailable')}
+            title={data.status === 'Working' ? 'Mark Maintenance' : 'Mark Working'}
             aria-label={t('viewMaintenanceLog')}
-            disabled
+            onClick={() => handleToggleMaintenance(data)}
           >
             <Wrench size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
       ),
     },
-  ], [t]);
+  ], [handleToggleMaintenance, t]);
 
   const branchLabel = selectedBranch ? selectedBranch.name : 'All Branches';
 
   return (
     <div className="min-w-0 space-y-6">
-      {!isDemoMode && <p role="status" className="mb-4 rounded-md border border-warning bg-warning-bg p-3 text-warning-text">{t('liveSeatNotice')}</p>}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">

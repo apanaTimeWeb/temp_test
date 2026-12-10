@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Enforce tenant/branch equality predicates and explicit soft-delete semantics for reads.
-import {invariant,uuid} from './database-policy.ts';
-import {TenantContext} from './tenant-context.ts';
-import {DataSourceRouter,type ManagedDataSource} from './data-source-router.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {TenantContext} from '@/core/database/tenant-context.js';
+import {DataSourceRouter,type ManagedDataSource} from '@/core/database/data-source-router.js';
 export type Scalar=string|number|boolean;
 export type Predicate=Readonly<{field:string;op:'eq';value:Scalar}|{field:string;op:'is-null'}>;
 // Adapter MUST AND every predicate, bind values, use real IsNull(), and never silently skip a predicate.
@@ -13,12 +13,12 @@ export class TenantAwareRepository<S extends ManagedDataSource,R> {
     this.fields=new Set(['id',...allowedFields]);
   }
   private predicates(filters:Readonly<Record<string,Scalar>>):readonly Predicate[] {
-    const c=this.context.current();const result:Predicate[]=[{field:'gymId',op:'eq',value:c.gymId}];
+    const c=this.context.current();const result:Predicate[]=[{field:'libraryId',op:'eq',value:c.libraryId}];
     if(this.scope==='BRANCH_SCOPED'){invariant(uuid(c.branchId),'AUTH.TENANT.BRANCH_REQUIRED');result.push({field:'branchId',op:'eq',value:c.branchId});}
     if(this.softDelete)result.push({field:'deletedAt',op:'is-null'});
     invariant(filters&&Object.getPrototypeOf(filters)===Object.prototype,'DATABASE.QUERY.FILTER_INVALID');
     for(const [field,value] of Object.entries(filters)){
-      invariant(!['gymId','branchId','deletedAt','__proto__','constructor','prototype'].includes(field)&&this.fields.has(field)&&(/^[A-Za-z][A-Za-z0-9]*$/).test(field),'DATABASE.QUERY.FILTER_DENIED');
+      invariant(!['libraryId','branchId','deletedAt','__proto__','constructor','prototype'].includes(field)&&this.fields.has(field)&&(/^[A-Za-z][A-Za-z0-9]*$/).test(field),'DATABASE.QUERY.FILTER_DENIED');
       invariant(typeof value==='string'||typeof value==='boolean'||(typeof value==='number'&&Number.isFinite(value)),'DATABASE.QUERY.FILTER_INVALID');
       result.push({field,op:'eq',value});
     }

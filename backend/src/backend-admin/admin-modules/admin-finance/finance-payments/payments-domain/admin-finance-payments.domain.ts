@@ -1,0 +1,21 @@
+// RESPONSIBILITY: Pure domain model for member fee payments (Rule 89).
+// FLOW: AdminFinancePaymentsCommandController | AdminFinancePaymentsMapper | AdminFinancePaymentsQueryController | AdminFinancePaymentsRepository | +1 more -> admin-finance-payments.domain.ts
+
+export interface AdminFinancePaymentDomain {
+  readonly id: string;
+  readonly libraryId: string;
+  readonly branchId: string;
+  readonly receiptNumber: string;
+  readonly memberId: string;
+  readonly couponId: string | null;
+  readonly paymentDate: string;
+  readonly amountMinor: string;
+  readonly lateFeeMinor: string;
+  readonly currency: string;
+  readonly mode: string;
+  readonly txnId: string | null;
+  readonly receivedBy: string | null;
+  readonly status: string;
+  readonly remark: string | null;
+  readonly createdAt: string;
+}

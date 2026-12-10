@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Bounded MASTER_DB schema/permission and Redis readiness evidence; never run DDL.
-import {databaseName} from '../../database/database-policy.ts';
+import {databaseName} from '@/core/database/database-policy.js';
 export interface HostProbeSource {readonly isInitialized:boolean;query(sql:string,params?:unknown[]):Promise<unknown>}
 export interface HostProbeRedis {readonly status:string;ping():Promise<unknown>}
 // Only columns exercised by the current Plans host; conditional schemas deliberately excluded.

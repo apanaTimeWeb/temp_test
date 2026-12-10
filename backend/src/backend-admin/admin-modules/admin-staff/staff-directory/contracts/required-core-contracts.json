@@ -1,0 +1,19 @@
+{
+  "submodule": "staff-directory",
+  "role": "admin",
+  "domain": "admin-staff",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "admin.staff.created",
+    "admin.staff.updated",
+    "admin.staff.status_changed",
+    "admin.staff.deleted"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "staff-directory",
+  "maxContracts": 7,
+  "contracts": []
+}

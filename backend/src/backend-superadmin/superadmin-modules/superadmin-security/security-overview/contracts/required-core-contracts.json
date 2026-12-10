@@ -1,0 +1,28 @@
+{
+  "submodule": "security-overview",
+  "role": "superadmin",
+  "domain": "superadmin-security",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "security-overview",
+  "maxContracts": 7,
+  "contracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ]
+}

@@ -97,8 +97,7 @@ export function AdminMembersPlansPlanCard({
           aria-label={`${t('EDIT')} ${plan.name}`}
           className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-highlight text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           onClick={() => onEdit(plan)}
-          disabled={!isDemoMode}
-          title={!isDemoMode ? t('PERSISTENCE_BLOCKED') : t('EDIT')}
+          title={t('EDIT')}
         >
           <Pencil size={15} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -108,8 +107,7 @@ export function AdminMembersPlansPlanCard({
           aria-label={`${t('DELETE')} ${plan.name}`}
           className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-highlight text-danger-text hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           onClick={() => onDelete(plan.id)}
-          disabled={!isDemoMode}
-          title={!isDemoMode ? t('DELETE_BLOCKED') : t('DELETE')}
+          title={t('DELETE')}
         >
           <Trash2 size={15} strokeWidth={2} aria-hidden="true" />
         </button>

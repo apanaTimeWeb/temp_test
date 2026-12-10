@@ -50,25 +50,25 @@ export function ManagerCommunicationComplaintsToolbar({
   > = {
     All: {
       icon: Layers,
-      iconClass: 'text-indigo-400',
+      iconClass: 'text-indigo-600 dark:text-indigo-400',
       activeClass: 'mc-tab--indigo-active',
       badgeActiveClass: 'mc-tab-badge--indigo-active',
     },
     Open: {
       icon: AlertCircle,
-      iconClass: 'text-rose-400',
+      iconClass: 'text-rose-600 dark:text-rose-400',
       activeClass: 'mc-tab--rose-active',
       badgeActiveClass: 'mc-tab-badge--rose-active',
     },
     'In-Progress': {
       icon: Clock,
-      iconClass: 'text-amber-400',
+      iconClass: 'text-amber-600 dark:text-amber-400',
       activeClass: 'mc-tab--amber-active',
       badgeActiveClass: 'mc-tab-badge--amber-active',
     },
     Resolved: {
       icon: CheckCircle2,
-      iconClass: 'text-emerald-400',
+      iconClass: 'text-emerald-600 dark:text-emerald-400',
       activeClass: 'mc-tab--emerald-active',
       badgeActiveClass: 'mc-tab-badge--emerald-active',
     },
@@ -145,7 +145,7 @@ export function ManagerCommunicationComplaintsToolbar({
             <button
               type="button"
               onClick={onExportExcel}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
               title="Export Complaints Excel"
             >
               <FileSpreadsheet size={13} />

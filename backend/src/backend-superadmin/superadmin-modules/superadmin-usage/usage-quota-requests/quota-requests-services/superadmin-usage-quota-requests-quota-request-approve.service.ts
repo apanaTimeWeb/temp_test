@@ -1,18 +1,26 @@
+// RESPONSIBILITY: Application service for usage-quota-requests (quota request approve): orchestrates SuperadminUsageQuotaRequestsAuthorizationService, SuperadminUsageQuotaRequestsSearchRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminUsageQuotaRequestsOrchestratorService -> SuperadminUsageQuotaRequestsQuotaRequestApproveService -> SuperadminUsageQuotaRequestsAuthorizationService | SuperadminUsageQuotaRequestsSearchRepository
+
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '../quota-requests-constants/superadmin-usage-quota-requests-constants.ts';
-import { SuperadminUsageQuotaRequestApproveSchema } from '../quota-requests-dto/superadmin-usage-quota-requests-quota-request-approve-request.dto.ts';
+
+import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-constants/superadmin-usage-quota-requests-constants.js';
+import { SuperadminUsageQuotaRequestApproveSchema } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-dto/superadmin-usage-quota-requests-quota-request-approve-request.dto.js';
 import {
   SuperadminUsageQuotaRequestsConflictException,
   SuperadminUsageQuotaRequestsNotFoundException,
   SuperadminUsageQuotaRequestsValidationException,
-} from '../quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.ts';
-import { SuperadminUsageQuotaRequestsSearchRepository } from '../quota-requests-repositories/superadmin-usage-quota-requests-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.js';
+import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';
+import { SuperadminUsageQuotaRequestsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-authorization.service.js';
+
 import type {
   QuotaRequestRecord,
   QuotaRequestsActorContext,
-} from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
-import { SuperadminUsageQuotaRequestsAuthorizationService } from './superadmin-usage-quota-requests-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
+/**
+ * superadmin-usage-quota-requests-quota-request-approve.service implementation.
+ */
 @Injectable()
 export class SuperadminUsageQuotaRequestsQuotaRequestApproveService {
   constructor(
@@ -20,14 +28,18 @@ export class SuperadminUsageQuotaRequestsQuotaRequestApproveService {
     private readonly repository: SuperadminUsageQuotaRequestsSearchRepository,
   ) {}
 
-  execute(actor: QuotaRequestsActorContext, rawInput: unknown): QuotaRequestRecord {
+  /**
+   * @description Executes execute operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async execute(actor: QuotaRequestsActorContext, rawInput: unknown): Promise<QuotaRequestRecord> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.APPROVE);
     const parsed = SuperadminUsageQuotaRequestApproveSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminUsageQuotaRequestsValidationException(parsed.error.message);
     }
 
-    const existing = this.repository.findById(parsed.data.requestId);
+    const existing = await this.repository.findByIdAsync(parsed.data.requestId);
     if (!existing) {
       throw new SuperadminUsageQuotaRequestsNotFoundException(parsed.data.requestId);
     }
@@ -46,7 +58,7 @@ export class SuperadminUsageQuotaRequestsQuotaRequestApproveService {
       reviewedAt: new Date().toISOString(),
       reviewedBy: actor.actorId,
     });
-    this.repository.save(updated);
+    await this.repository.saveAsync(updated);
     return updated;
   }
 }

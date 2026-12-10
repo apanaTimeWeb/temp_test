@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Conditional command orchestration tests. All host adapters are test doubles.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SuperadminPlansPromotionsWriteService as Service, type RetryTransaction, type CommandAuthority, type CommandPolicy, type CommandEffects } from '../../promotions-services/superadmin-plans-promotions-write.service.ts';
-import { validatePromotionDraft } from '../../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import type { WriteTransaction, WriteReceipt } from '../../promotions-repositories/superadmin-plans-promotions-write.repository.ts';
+
+import { SuperadminPlansPromotionsWriteService as Service, type RetryTransaction, type CommandAuthority, type CommandPolicy, type CommandEffects } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-write.service.js';
+import { validatePromotionDraft } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+
+import type { WriteTransaction, WriteReceipt } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
+
 const id='11111111-1111-4111-8111-111111111111', actor='22222222-2222-4222-8222-222222222222', scope='33333333-3333-4333-8333-333333333333', request='44444444-4444-4444-8444-444444444444', key='55555555-5555-4555-8555-555555555555';
 const draft=()=>({code:'PROMO',description:null,active:true,discount_kind:'FIXED',discount_amount_minor:'9223372036854775807',currency:'INR',discount_percent:null,expires_at:new Date('2030-01-01T00:00:00Z'),max_uses:0});
 function fixture(options:{denied?:boolean;policy?:boolean;effects?:boolean;replay?:WriteReceipt;badReceipt?:boolean;inactive?:boolean;endAfter?:'lock'|'write';wrongCurrent?:boolean;onAuth?:()=>void}={}) {

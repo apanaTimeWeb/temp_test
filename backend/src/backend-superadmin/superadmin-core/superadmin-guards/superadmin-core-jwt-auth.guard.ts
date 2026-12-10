@@ -1,3 +1,89 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-core-jwt-auth.guard.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: JWT authentication guard & TenantContext hydration for backend-superadmin (Rule 0G, Rule 39, Rule 83).
+// FLOW: callers in superadmin-core -> SuperadminJwtAuthGuard
+
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+
+import {
+  Injectable,
+  Optional,
+  UnauthorizedException,
+  type CanActivate,
+  type ExecutionContext,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
+import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
+
+interface VerifiedSuperadminJwtPayload {
+  sub?: unknown;
+  actorId?: unknown;
+  role?: unknown;
+  roles?: unknown;
+  exp?: unknown;
+}
+
+@Injectable()
+export class SuperadminJwtAuthGuard implements CanActivate {
+  constructor(@Optional() private readonly configService?: ConfigService) {}
+
+  private verifyAndDecode(token: string, secret?: string): VerifiedSuperadminJwtPayload {
+    if (!secret || secret.trim().length === 0) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
+    const [headerB64, payloadB64, sigB64] = parts;
+    const expected = createHmac('sha256', secret)
+      .update(`${headerB64}.${payloadB64}`)
+      .digest('base64url');
+    const actualBuf = Buffer.from(sigB64);
+    const expectedBuf = Buffer.from(expected);
+    if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
+    try {
+      return JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as VerifiedSuperadminJwtPayload;
+    } catch {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
+  }
+
+  canActivate(context: ExecutionContext): boolean {
+    const request = context.switchToHttp().getRequest<{
+      headers?: Record<string, string | string[] | undefined>;
+      user?: Record<string, unknown>;
+    }>();
+
+    let token: string;
+    try {
+      token = parseBearer(request?.headers?.authorization);
+    } catch {
+      throw new UnauthorizedException('AUTH.TOKEN.MISSING');
+    }
+
+    const secret = this.configService?.get<string>('JWT_SECRET');
+    const payload = this.verifyAndDecode(token, secret);
+    if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+      throw new UnauthorizedException('AUTH.TOKEN.EXPIRED');
+    }
+
+    const roles: string[] = Array.isArray(payload.roles)
+      ? payload.roles.filter((r): r is string => typeof r === 'string')
+      : typeof payload.role === 'string'
+        ? [payload.role]
+        : [];
+    const actorId = typeof payload.sub === 'string' ? payload.sub : typeof payload.actorId === 'string' ? payload.actorId : undefined;
+    const rawSessionId = (payload as { sid?: unknown; sessionId?: unknown }).sid ?? (payload as { sessionId?: unknown }).sessionId;
+    const sessionId = typeof rawSessionId === 'string' ? rawSessionId : undefined;
+    const roleId = typeof payload.role === 'string' ? payload.role : roles[0];
+    const rawPerms = (payload as { permissions?: unknown }).permissions;
+    const permissions = Array.isArray(rawPerms) ? rawPerms.filter((p): p is string => typeof p === 'string') : [];
+    const reqIdRaw = request?.headers?.['x-request-id'];
+    const requestId = (Array.isArray(reqIdRaw) ? reqIdRaw[0] : reqIdRaw) || randomUUID();
+    const expiresAtMs = typeof payload.exp === 'number' ? payload.exp * 1000 : Date.now() + 900_000;
+    request.user = { ...payload, actorId, sessionId, roleId, permissions, roles, requestId, expiresAtMs };
+    return true;
+  }
+}

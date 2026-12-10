@@ -50,7 +50,7 @@ export function SuperadminDataRestoreOperationsSandboxDrillCard({
           disabled={isTriggering}
           className="group inline-flex items-center gap-2 px-4 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-600 hover:from-emerald-500 hover:to-teal-400 disabled:opacity-50 rounded-xl shadow-lg shadow-emerald-600/30 hover:shadow-emerald-500/50 hover:scale-[1.02] active:scale-[0.97] motion-safe:transition-all motion-safe:duration-300 shrink-0 cursor-pointer"
         >
-          <span className="p-1 rounded-md bg-white/20 text-white border border-white/30 group-hover:scale-110 transition-transform">
+          <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 transition-transform">
             <Play className="w-3.5 h-3.5 fill-current" />
           </span>
           <span>{isTriggering ? 'Running Sandbox Drill...' : 'Trigger Disaster Drill'}</span>
@@ -74,7 +74,7 @@ export function SuperadminDataRestoreOperationsSandboxDrillCard({
               </span>
             )}
           </div>
-          <span className="text-[11px] text-slate-400 block mt-1">
+          <span className="text-[11px] text-slate-600 dark:text-slate-400 block mt-1">
             Last: {formatTimestamp(lastDrill?.executedAt)}
           </span>
         </div>
@@ -106,7 +106,7 @@ export function SuperadminDataRestoreOperationsSandboxDrillCard({
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span className="text-xs font-semibold text-slate-900 dark:text-white">SHA-256 Bit-Identical</span>
           </div>
-          <span className="text-[11px] text-slate-400 block mt-1">Zero bitrot or data corruption</span>
+          <span className="text-[11px] text-slate-600 dark:text-slate-400 block mt-1">Zero bitrot or data corruption</span>
         </div>
 
         {/* Tenant Isolation Drill Pass */}
@@ -116,7 +116,7 @@ export function SuperadminDataRestoreOperationsSandboxDrillCard({
             <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span className="text-xs font-semibold text-slate-900 dark:text-white">Zero Bleed Verified</span>
           </div>
-          <span className="text-[11px] text-slate-400 block mt-1">No cross-tenant foreign key leakage</span>
+          <span className="text-[11px] text-slate-600 dark:text-slate-400 block mt-1">No cross-tenant foreign key leakage</span>
         </div>
       </div>
     </div>

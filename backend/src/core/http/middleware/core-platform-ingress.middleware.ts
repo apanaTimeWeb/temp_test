@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Reject ambiguous HTTP headers and rate-limit unauthenticated peers before JWT verification.
 import {createHash,randomUUID} from 'node:crypto';
 import {isIP} from 'node:net';
-import {apiFailure} from '../services/core-api-error.service.ts';
-import type {RedisLeaseCommandPort} from '../../idempotency/services/core-idempotency-redis-lease.service.ts';
+import {apiFailure} from '@/core/http/services/core-api-error.service.js';
+import type {RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 export interface IngressRequest {readonly rawHeaders:readonly string[];readonly socket:{readonly remoteAddress?:string};readonly method?:string;readonly url?:string}
 export interface IngressResponse {setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void}}
 const singular=new Set(['authorization','idempotency-key','x-idempotency-key','if-match','content-length','transfer-encoding','content-type','host']);

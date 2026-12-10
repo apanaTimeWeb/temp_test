@@ -1,6 +1,15 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+// RESPONSIBILITY: Application service for api-access-keys (api access keys): orchestrates SuperadminApiAccessKeysReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminApiAccessKeysCommandController | SuperadminApiAccessKeysQueryController -> SuperadminApiAccessKeysService -> SuperadminApiAccessKeysReadRepository
+
 import { randomBytes, randomUUID } from 'node:crypto';
+
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
+import { SuperadminApiAccessKeysReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-repositories/superadmin-api-access-keys-read.repository.js';
 
 export const ApiAccessKeyCreateSchema = z
   .object({
@@ -10,31 +19,36 @@ export const ApiAccessKeyCreateSchema = z
   })
   .strict();
 
-export interface ApiAccessKeyMetadataRecord {
-  readonly id: string;
-  readonly libraryId: string;
-  readonly label: string;
-  readonly keyPrefix: string;
-  readonly scopes: readonly string[];
-  readonly status: 'ACTIVE' | 'REVOKED';
-  readonly createdAt: string;
-}
+import type { ApiAccessKeyMetadataRecord } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-types/superadmin-api-access-keys-record.types.js';
+export type { ApiAccessKeyMetadataRecord };
 
+/**
+ * superadmin-api-access-keys.service implementation.
+ */
 @Injectable()
 export class SuperadminApiAccessKeysService {
-  private readonly keys = new Map<string, ApiAccessKeyMetadataRecord>();
+  private readonly repo: SuperadminApiAccessKeysReadRepository;
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.api_access.keys.view')) {
-      throw new ForbiddenException('API_ACCESS.KEYS.FORBIDDEN');
-    }
-    return { total: this.keys.size, items: Array.from(this.keys.values()) };
+  constructor(@Optional() repository?: SuperadminApiAccessKeysReadRepository) {
+    this.repo = repository ?? new SuperadminApiAccessKeysReadRepository();
   }
 
-  issue(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.api_access.keys.create')) {
-      throw new ForbiddenException('API_ACCESS.KEYS.FORBIDDEN');
-    }
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.api_access.keys.view', 'API_ACCESS.KEYS.FORBIDDEN');
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
+  }
+
+  /**
+   * @description Executes issue operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async issue(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+    assertSuperadminActor(actor, 'superadmin.api_access.keys.create', 'API_ACCESS.KEYS.FORBIDDEN');
     const parsed = ApiAccessKeyCreateSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     const keyPrefix = `libos_${randomBytes(4).toString('hex')}`;
@@ -45,18 +59,30 @@ export class SuperadminApiAccessKeysService {
       status: 'ACTIVE',
       createdAt: new Date().toISOString(),
     };
-    this.keys.set(record.id, record);
-    return record;
+    return this.repo.saveAsync(record);
   }
 
-  revoke(actor: { actorId: string; roleId: string; permissions: readonly string[] }, keyId: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.api_access.keys.revoke')) {
-      throw new ForbiddenException('API_ACCESS.KEYS.FORBIDDEN');
-    }
-    const existing = this.keys.get(keyId);
+  async rotate(actor: { actorId: string; roleId: string; permissions: readonly string[] }, keyId: string) {
+    assertSuperadminActor(actor, 'superadmin.api_access.keys.create', 'API_ACCESS.KEYS.FORBIDDEN');
+    const existing = await this.repo.findByIdAsync(keyId);
+    if (!existing) throw new NotFoundException(`API_ACCESS.KEYS.NOT_FOUND:${keyId}`);
+    const rotated: ApiAccessKeyMetadataRecord = {
+      ...existing,
+      keyPrefix: `libos_${randomBytes(4).toString('hex')}`,
+      status: 'ACTIVE',
+    };
+    return this.repo.saveAsync(rotated);
+  }
+
+  /**
+   * @description Executes revoke operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async revoke(actor: { actorId: string; roleId: string; permissions: readonly string[] }, keyId: string) {
+    assertSuperadminActor(actor, 'superadmin.api_access.keys.revoke', 'API_ACCESS.KEYS.FORBIDDEN');
+    const existing = await this.repo.findByIdAsync(keyId);
     if (!existing) throw new NotFoundException(`API_ACCESS.KEYS.NOT_FOUND:${keyId}`);
     const revoked: ApiAccessKeyMetadataRecord = { ...existing, status: 'REVOKED' };
-    this.keys.set(keyId, revoked);
-    return revoked;
+    return this.repo.saveAsync(revoked);
   }
 }

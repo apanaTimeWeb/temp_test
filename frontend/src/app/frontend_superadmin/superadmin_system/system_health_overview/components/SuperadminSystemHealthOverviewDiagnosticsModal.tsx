@@ -107,7 +107,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in motion-safe:duration-200">
-      <div className="relative w-full max-w-2xl rounded-2xl border border-emerald-500/30 bg-[#0c1022] p-6 shadow-2xl text-slate-100 flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-2xl rounded-2xl border border-emerald-500/30 bg-white dark:bg-[#0c1022] p-6 shadow-2xl text-slate-900 dark:text-slate-100 flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border/80">
           <div className="flex items-center gap-3">
@@ -118,13 +118,13 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
               <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
                 Deep System Diagnostics & Heartbeat Scan
               </h2>
-              <p className="text-xs text-slate-400">Autonomous verification across all microservices, cache layers & gateways</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Autonomous verification across all microservices, cache layers & gateways</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -134,12 +134,12 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
         {/* Progress Bar */}
         <div className="py-4 border-b border-border/60">
           <div className="flex justify-between items-center text-xs font-semibold mb-2">
-            <span className="text-slate-300">
+            <span className="text-slate-700 dark:text-slate-300">
               {isRunning ? `Verifying Layer ${Math.min(currentStepIndex + 1, steps.length)} of ${steps.length}...` : 'Diagnostic Scan Completed'}
             </span>
-            <span className="text-emerald-400 font-mono">{progressPct}%</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-mono">{progressPct}%</span>
           </div>
-          <div className="h-2 w-full rounded-full bg-slate-900 overflow-hidden border border-emerald-500/20">
+          <div className="h-2 w-full rounded-full bg-white dark:bg-slate-900 overflow-hidden border border-emerald-500/20">
             <div
               className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(progressPct)))} bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 motion-safe:transition-all motion-safe:duration-300 rounded-full`}
             />
@@ -157,8 +157,8 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
                   step.status === 'running'
                     ? 'border-emerald-500/50 bg-emerald-500/10 shadow-sm'
                     : step.status === 'passed'
-                    ? 'border-emerald-500/25 bg-slate-900/60'
-                    : 'border-slate-800/60 bg-slate-900/30 opacity-60'
+                    ? 'border-emerald-500/25 bg-white/60 dark:bg-slate-900/60'
+                    : 'border-slate-200/60 dark:border-slate-800/60 bg-white/30 dark:bg-slate-900/30 opacity-60'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -168,27 +168,27 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
                         ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
                         : step.status === 'running'
                         ? 'border-sky-500/30 bg-sky-500/15 text-sky-400 motion-safe:animate-pulse'
-                        : 'border-slate-700 bg-slate-800 text-slate-500'
+                        : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-500'
                     }`}
                   >
                     <Icon size={14} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-200">{step.name}</span>
-                      <span className="px-1.5 py-0.2 rounded text-[10px] bg-slate-800 text-slate-400">{step.category}</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">{step.name}</span>
+                      <span className="px-1.5 py-0.2 rounded text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">{step.category}</span>
                     </div>
-                    <p className="text-[11px] text-slate-400">{step.details}</p>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">{step.details}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-[11px] text-slate-300">{step.latency}</span>
+                  <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300">{step.latency}</span>
                   {step.status === 'running' && (
-                    <RefreshCw size={14} className="text-sky-400 motion-safe:animate-spin" />
+                    <RefreshCw size={14} className="text-sky-600 dark:text-sky-400 motion-safe:animate-spin" />
                   )}
                   {step.status === 'passed' && (
-                    <CheckCircle2 size={16} className="text-emerald-400" />
+                    <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
                   )}
                   {step.status === 'pending' && (
                     <span className="text-[10px] text-slate-500 font-medium">Pending</span>
@@ -200,13 +200,13 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
         </div>
 
         {/* Live Terminal Log */}
-        <div className="mt-3 rounded-xl bg-black/70 border border-slate-800 p-3 font-mono text-[11px] text-slate-300 max-h-32 overflow-y-auto space-y-1">
-          <div className="flex items-center gap-1.5 text-slate-500 border-b border-slate-800/80 pb-1 mb-1 font-semibold uppercase tracking-wider text-[10px]">
+        <div className="mt-3 rounded-xl bg-black/70 border border-slate-200 dark:border-slate-800 p-3 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-h-32 overflow-y-auto space-y-1">
+          <div className="flex items-center gap-1.5 text-slate-500 border-b border-slate-200/80 dark:border-slate-800/80 pb-1 mb-1 font-semibold uppercase tracking-wider text-[10px]">
             <Terminal size={12} />
             <span>Telemetry Diagnostic Console</span>
           </div>
           {logs.map((log, idx) => (
-            <div key={idx} className={log.includes('SUCCESS') ? 'text-emerald-400' : log.includes('COMPLETE') ? 'text-teal-300 font-bold' : 'text-slate-400'}>
+            <div key={idx} className={log.includes('SUCCESS') ? 'text-emerald-600 dark:text-emerald-400' : log.includes('COMPLETE') ? 'text-teal-700 dark:text-teal-300 font-bold' : 'text-slate-600 dark:text-slate-400'}>
               {log}
             </div>
           ))}
@@ -217,7 +217,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
           <button
             type="button"
             onClick={handleDownloadLog}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/80 bg-slate-800/60 hover:bg-slate-700 text-slate-200 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/80 bg-slate-100/60 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             <Download size={13} />
             <span>Download Log</span>

@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Compose owner-authorized retry work with Redis lease and durable PostgreSQL transaction.
-import {invariant} from '../../database/database-policy.ts';
-import {prepareIdempotentCommand,snapshotIdempotencyIdentity,type CommandJson,type IdempotencyIdentity,type IdempotencyScope} from '../domain/core-idempotency-request.domain.ts';
-import type {MutationResponse,ResponseReplayPolicy} from '../domain/core-idempotency-response.domain.ts';
-import type {IdempotencyReplay} from '../repositories/core-idempotency-transaction.repository.ts';
-import type {RetryLease} from './core-idempotency-redis-lease.service.ts';
+import {invariant} from '@/core/database/database-policy.js';
+import {prepareIdempotentCommand,snapshotIdempotencyIdentity,type CommandJson,type IdempotencyIdentity,type IdempotencyScope} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
+import type {MutationResponse,ResponseReplayPolicy} from '@/core/idempotency/domain/core-idempotency-response.domain.js';
+import type {IdempotencyReplay} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import type {RetryLease} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 export interface AuthorizedResponseTransactionPort<Tx>{
  runAuthorizedResponse(identity:IdempotencyIdentity,policy:ResponseReplayPolicy,authorize:(tx:Tx)=>Promise<boolean>,work:(tx:Tx)=>Promise<MutationResponse>):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;
 }

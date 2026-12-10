@@ -1,11 +1,14 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-use-cases.test.ts.
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createUsersDirectoryHarness } from '../harness/users-directory.harness.ts';
+
+import { createUsersDirectoryHarness } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-tests/harness/users-directory.harness.js';
 
 test('users-directory lists, creates user, dispatches whatsapp, and emits RAG', async () => {
   const { userService, whatsappService, stubs, actor } = createUsersDirectoryHarness();
 
-  const dir = userService.list(actor, {});
+  const dir = await userService.list(actor, {});
   assert.ok('items' in dir);
   assert.equal(dir.total, 3);
   assert.equal(dir.summary.lockedCount, 1);
@@ -29,7 +32,7 @@ test('users-directory lists, creates user, dispatches whatsapp, and emits RAG', 
   assert.equal(wa.dispatchedCount, 1);
   assert.equal(wa.skippedCount, 1);
 
-  const rag = userService.list(actor, { format: 'rag' });
+  const rag = await userService.list(actor, { format: 'rag' });
   assert.ok('format' in rag && rag.format === 'rag');
   assert.match(rag.document, /# Superadmin Users Directory/);
 });

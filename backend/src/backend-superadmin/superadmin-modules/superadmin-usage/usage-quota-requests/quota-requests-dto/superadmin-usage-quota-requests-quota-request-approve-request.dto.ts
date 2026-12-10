@@ -1,3 +1,8 @@
+// RESPONSIBILITY: Request/response contract for usage-quota-requests (quota request approve request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminUsageQuotaRequestsQuotaRequestApproveService -> SuperadminUsageQuotaRequestsQuotaRequestApproveRequestDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
 
 export const SuperadminUsageQuotaRequestApproveSchema = z
@@ -10,8 +15,11 @@ export const SuperadminUsageQuotaRequestApproveSchema = z
   .strict();
 
 export class SuperadminUsageQuotaRequestsQuotaRequestApproveRequestDto {
+  @ApiProperty()
   declare requestId: string;
+  @ApiProperty()
   declare approvedLimit: number;
   addonFeeMonthlyInr = 0;
+  @ApiPropertyOptional()
   reviewNotes?: string;
 }

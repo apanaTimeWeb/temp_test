@@ -1,10 +1,16 @@
+// RESPONSIBILITY: NestJS module wiring for integrations-providers: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> IntegrationsProvidersModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
-import { SuperadminIntegrationsProvidersController } from './providers-controllers/superadmin-integrations-providers.controller.ts';
-import { SuperadminIntegrationsProvidersService } from './providers-services/superadmin-integrations-providers.service.ts';
+
+import { SuperadminIntegrationsProvidersQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-controllers/superadmin-integrations-providers-query.controller.js';
+import { SuperadminIntegrationsProvidersCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-controllers/superadmin-integrations-providers-command.controller.js';
+import { SuperadminIntegrationsProvidersService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-services/superadmin-integrations-providers.service.js';
+import { SuperadminIntegrationsProvidersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-read.repository.js';
 
 @Module({
-  controllers: [SuperadminIntegrationsProvidersController],
-  providers: [SuperadminIntegrationsProvidersService],
+  controllers: [SuperadminIntegrationsProvidersQueryController, SuperadminIntegrationsProvidersCommandController],
+  providers: [SuperadminIntegrationsProvidersReadRepository, SuperadminIntegrationsProvidersService],
   exports: [SuperadminIntegrationsProvidersService],
 })
 export class IntegrationsProvidersModule {}

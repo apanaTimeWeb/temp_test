@@ -1,0 +1,47 @@
+// RESPONSIBILITY: Command controller for admin branch settings mutations (Rule 48, Rule 116).
+// FLOW: HTTP request -> AdminSettingsBranchesCommandController -> AdminSettingsBranchesService -> response envelope
+
+import { Body, Controller, HttpCode, HttpStatus, Param, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+
+import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+
+import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
+import {
+  AdminSettingsBranchResponseDto,
+  AdminSettingsBranchUpsertRequestDto,
+} from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
+import { AdminSettingsBranchesService } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-services/admin-settings-branches.service.js';
+
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+
+@ApiTags('Admin Settings - Branches')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
+@Controller('api/v1/admin/settings/branches')
+export class AdminSettingsBranchesCommandController {
+  constructor(private readonly service: AdminSettingsBranchesService) {}
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Put(':branchId')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_BRANCHES_RATE_TIER)
+  @ApiOperation({ summary: 'Update operational settings for a specific branch' })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
+  @ApiParam({ name: 'branchId', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsBranchResponseDto })
+  upsertBranch(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('branchId') branchId: string,
+    @Body() body: AdminSettingsBranchUpsertRequestDto,
+  ): Promise<ApiSuccess<AdminSettingsBranchResponseDto>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId) ?? branchId;
+    return this.service.upsertBranch(libraryId, authorizedBranchId, body);
+  }
+}

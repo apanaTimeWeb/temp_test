@@ -1,7 +1,12 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-candidate-provider.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminFeaturesOverviewCandidateProvider,type FeatureSnapshotPort} from '../../overview-services/superadmin-features-overview-candidate-provider.service.ts';
-import type {PlanFeatureSnapshot} from '../../overview-domain/superadmin-features-overview-plan-entitlement.domain.ts';
+
+import {SuperadminFeaturesOverviewCandidateProvider,type FeatureSnapshotPort} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-candidate-provider.service.js';
+
+import type {PlanFeatureSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-plan-entitlement.domain.js';
+
 const now=new Date('2026-12-05T00:00:00Z'),query={libraryId:'l',featureKey:'export'};
 const snapshot:PlanFeatureSnapshot={libraryId:'l',featureId:'f',branchRefId:null,tenantActive:true,branchVerified:false,featureActive:true,platformDefault:true,tier:'CUSTOM',starterPlanAllowed:false,professionalPlanAllowed:false,enterprisePlanAllowed:false,overrides:[],subscription:{libraryId:'l',planId:'p',status:'ACTIVE',startsAt:new Date('2026-12-01'),expiresAt:null,deletedAt:null},plan:{id:'p',active:true,revision:1,deletedAt:null},featureRevision:1,explicitEntitlements:[{planId:'p',featureId:'f',planRevision:1,featureRevision:1,allowed:true,deletedAt:null}]};
 const row={featureKey:'export',observedAt:now,snapshot};
@@ -18,7 +23,7 @@ test('malformed queries fail closed without host access',async()=>{
  assert.equal(calls,0);
 });
 test('throwing query getter fails closed',async()=>{
- assert.equal(await provider().evaluate({...query,get libraryId(){throw Error('invalid');}}),false);
+ assert.equal(await provider().evaluate({...query,get libraryId():string{throw Error('invalid');}}),false);
 });
 test('snapshot read once; checked denial cannot switch to another snapshot',async()=>{
  let reads=0;const returned={...row,get snapshot(){return ++reads===1?{...snapshot,platformDefault:false}:snapshot;}};

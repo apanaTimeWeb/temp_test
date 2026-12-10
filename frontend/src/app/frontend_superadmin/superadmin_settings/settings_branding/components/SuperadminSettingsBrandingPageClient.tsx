@@ -3,8 +3,14 @@
 /** Data-Flow: canonical route -> SuperadminSettingsBrandingPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useSuperadminSettingsBrandingValidationMessage } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/hooks/useSuperadminSettingsBrandingValidationMessage';
 import { useState, useEffect, useRef } from 'react';
+import {
+  fetchBrandingSettings,
+  updateBrandingSettings,
+} from '@/app/frontend_superadmin/superadmin_settings/settings_branding/api/superadmin_settings_branding.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SuperadminSettingsBrandingSchema, type SuperadminSystemBrandingFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/schemas/SuperadminSettingsBrandingSchema';
@@ -57,7 +63,15 @@ export default function SuperadminSettingsBrandingPageClient() {
   useEffect(() => {
     setValue('primaryColor', readToken('--branding-primary-default'), { shouldValidate: true });
     setValue('accentColor', readToken('--branding-accent-default'), { shouldValidate: true });
-  }, [setValue]);
+    let active = true;
+    void fetchBrandingSettings().then((res) => {
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
+        reset({ ...SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS, ...(payloadObj as Partial<SuperadminSystemBrandingFormValues>) });
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [setValue, reset]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -98,7 +112,14 @@ export default function SuperadminSettingsBrandingPageClient() {
                 id="superadmin-system-branding-form"
                 className="space-y-5"
                 noValidate
-                onSubmit={handleSubmit(() => setValidationMessage(tCopy('COPY.BRANDING_VALUES_PASSED_LOCAL_VALIDATION_NOT_SAVED')))}
+                onSubmit={handleSubmit((data) => {
+                  void updateBrandingSettings({ libraryName: data.libraryName, tagline: data.tagline, primaryColor: data.primaryColor, accentColor: data.accentColor })
+                    .then(() => {
+                      setValidationMessage('Branding settings saved successfully.');
+                      toast.success('Branding settings saved.');
+                    })
+                    .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+                })}
                 data-testid="superadmin-superadmin-system-branding-page-client-form-line-110"
               >
                 {/* Logo Upload Box */}
@@ -119,7 +140,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                     data-testid="superadmin_settings_branding-branding-name"
                   />
                   {errors.libraryName && (
-                    <p id="branding-name-error" className="text-xs text-rose-400 font-medium mt-1" role="alert">
+                    <p id="branding-name-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium mt-1" role="alert">
                       {translateValidationMessage(errors.libraryName.message)}
                     </p>
                   )}
@@ -128,7 +149,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                 {/* Tagline */}
                 <div className="space-y-1.5">
                   <Label htmlFor="branding-tagline">
-                    {tCopy('COPY.APP_TAGLINE')}&nbsp;<span className="text-slate-400 lowercase font-normal">{tCopy('COPY.OPTIONAL')}</span>
+                    {tCopy('COPY.APP_TAGLINE')}&nbsp;<span className="text-slate-600 dark:text-slate-400 lowercase font-normal">{tCopy('COPY.OPTIONAL')}</span>
                   </Label>
                   <Input
                     id="branding-tagline"
@@ -139,7 +160,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                     data-testid="superadmin_settings_branding-branding-tagline"
                   />
                   {errors.tagline && (
-                    <p id="branding-tagline-error" className="text-xs text-rose-400 font-medium mt-1" role="alert">
+                    <p id="branding-tagline-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium mt-1" role="alert">
                       {translateValidationMessage(errors.tagline.message)}
                     </p>
                   )}
@@ -159,7 +180,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                         id="branding-primary-color"
                         value={form.primaryColor}
                         onChange={(e) => setValue('primaryColor', e.target.value, { shouldValidate: true, shouldDirty: true })}
-                        className="h-10 w-12 rounded-xl border border-indigo-500/30 bg-slate-950 cursor-pointer p-1 shrink-0"
+                        className="h-10 w-12 rounded-xl border border-indigo-500/30 bg-slate-50 dark:bg-slate-950 cursor-pointer p-1 shrink-0"
                         data-testid="superadmin-system-system-branding-branding-primary-color-2"
                       />
                     )}
@@ -175,7 +196,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                     <div className="h-10 w-10 shrink-0 sys-preview-swatch-primary" title="Primary Color Live Swatch" />
                   </div>
                   {errors.primaryColor && (
-                    <p id="branding-primary-color-error" className="text-xs text-rose-400 font-medium mt-1" role="alert">
+                    <p id="branding-primary-color-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium mt-1" role="alert">
                       {translateValidationMessage(errors.primaryColor.message)}
                     </p>
                   )}
@@ -192,7 +213,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                         id="branding-accent-color"
                         value={form.accentColor}
                         onChange={(e) => setValue('accentColor', e.target.value, { shouldValidate: true, shouldDirty: true })}
-                        className="h-10 w-12 rounded-xl border border-indigo-500/30 bg-slate-950 cursor-pointer p-1 shrink-0"
+                        className="h-10 w-12 rounded-xl border border-indigo-500/30 bg-slate-50 dark:bg-slate-950 cursor-pointer p-1 shrink-0"
                         data-testid="superadmin-system-system-branding-branding-accent-color-3"
                       />
                     )}
@@ -208,7 +229,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                     <div className="h-10 w-10 shrink-0 sys-preview-swatch-accent" title="Accent Color Live Swatch" />
                   </div>
                   {errors.accentColor && (
-                    <p id="branding-accent-color-error" className="text-xs text-rose-400 font-medium mt-1" role="alert">
+                    <p id="branding-accent-color-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium mt-1" role="alert">
                       {translateValidationMessage(errors.accentColor.message)}
                     </p>
                   )}
@@ -217,7 +238,7 @@ export default function SuperadminSettingsBrandingPageClient() {
 
               {validationMessage && (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-300 flex items-start gap-2.5 shadow-sm" role="status">
-                  <CheckCircle2 size={16} className="text-amber-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <span>{validationMessage}</span>
                 </div>
               )}
@@ -258,7 +279,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                   <CardDescription>{tCopy('COPY.SEE_HOW_YOUR_BRANDING_LOOKS_ACROSS_DIFFERENT_PARTS_OF_THE_APP')}</CardDescription>
                 </div>
                 {/* View switcher tabs */}
-                <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900/90 border border-indigo-500/25 backdrop-blur-md shadow-lg self-start sm:self-auto shrink-0">
+                <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/25 backdrop-blur-md shadow-lg self-start sm:self-auto shrink-0">
                   {(['all', 'sidebar', 'login', 'idcard'] as const).map((tab) => (
                     <button
                       key={tab}
@@ -267,7 +288,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer capitalize ${
                         activePreviewTab === tab
                           ? 'bg-gradient-to-r from-purple-500/25 to-indigo-500/25 text-purple-200 border border-purple-500/40 shadow-sm font-bold'
-                          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/50'
                       }`}
                     >
                       {tab === 'all' ? 'All Views' : tab === 'idcard' ? 'Smart ID' : tab}

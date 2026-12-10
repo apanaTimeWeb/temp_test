@@ -1,4 +1,6 @@
 // RESPONSIBILITY: ADDITIVE / guarded reversible MASTER_DB migration adding lifecycle metadata and query indexes to superadmin_saas_subscriptions.
+// FLOW: migration runner -> SuperadminSubscriptionsOverviewAddLifecycleAndIndexes1796479600008 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class SuperadminSubscriptionsOverviewAddLifecycleAndIndexes1796479600008 implements MigrationInterface {

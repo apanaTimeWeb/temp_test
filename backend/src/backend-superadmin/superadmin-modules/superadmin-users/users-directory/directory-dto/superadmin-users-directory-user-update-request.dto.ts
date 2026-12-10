@@ -1,5 +1,11 @@
+// RESPONSIBILITY: Request/response contract for users-directory (user update request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: controllers/services -> SuperadminUsersDirectoryUserUpdateRequestDto
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
-import { SUPERADMIN_USERS_ROLE_VALUES } from '../directory-constants/superadmin-users-directory-constants.ts';
+
+import { SUPERADMIN_USERS_ROLE_VALUES } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
 
 export const SuperadminUsersDirectoryUserUpdateSchema = z
   .object({
@@ -12,9 +18,14 @@ export const SuperadminUsersDirectoryUserUpdateSchema = z
   .strict();
 
 export class SuperadminUsersDirectoryUserUpdateRequestDto {
+  @ApiPropertyOptional()
   name?: string;
+  @ApiPropertyOptional()
   role?: (typeof SUPERADMIN_USERS_ROLE_VALUES)[number];
+  @ApiPropertyOptional()
   branch?: string;
+  @ApiPropertyOptional()
   twoFactor?: boolean;
+  @ApiPropertyOptional()
   status?: 'Active' | 'Locked' | 'Suspended';
 }

@@ -56,7 +56,7 @@ export function ManagerAssetsRegisterCategorySelector({
             >
               <Icon size={16} className="mb-1 shrink-0" />
               <span className="text-xs font-bold leading-tight">{cat.label}</span>
-              <span className={`text-[9px] mt-0.5 ${isSelected && cat.id === 'Furniture' ? 'text-black' : isSelected ? 'text-white opacity-80' : 'text-secondary'}`}>
+              <span className={`text-[9px] mt-0.5 ${isSelected && cat.id === 'Furniture' ? 'text-black' : isSelected ? 'text-slate-900 dark:text-white opacity-80' : 'text-secondary'}`}>
                 {cat.sub}
               </span>
             </button>
@@ -102,7 +102,7 @@ export function ManagerAssetsRegisterStatusSelector({
             >
               <Icon size={15} className="mb-1 shrink-0" />
               <span className="text-xs font-bold leading-tight">{st.label}</span>
-              <span className={`text-[9px] mt-0.5 ${isSelected && st.id === 'maintenance' ? 'text-black' : isSelected ? 'text-white opacity-80' : 'text-secondary'}`}>
+              <span className={`text-[9px] mt-0.5 ${isSelected && st.id === 'maintenance' ? 'text-black' : isSelected ? 'text-slate-900 dark:text-white opacity-80' : 'text-secondary'}`}>
                 {st.sub}
               </span>
             </button>

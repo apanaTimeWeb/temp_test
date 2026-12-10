@@ -91,7 +91,7 @@
     },
     {
       "from": "branches",
-      "column": "gym_id",
+      "column": "library_id",
       "to": "libraries",
       "nullable": false,
       "sourceDatabase": "TENANT_DB",
@@ -109,7 +109,7 @@
     },
     {
       "from": "branch_manager_assignments",
-      "column": "gym_id",
+      "column": "library_id",
       "to": "libraries",
       "nullable": false,
       "sourceDatabase": "TENANT_DB",
@@ -139,7 +139,7 @@
       "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
       "constraintName": "FK_branch_manager_assignments_branches_branch_id",
       "status": "NOT_VERIFIED",
-      "additionalGuard": "Composite tenant-consistency constraint (gym_id,branch_id) must be validated before DDL.",
+      "additionalGuard": "Composite tenant-consistency constraint (library_id,branch_id) must be validated before DDL.",
       "fromPhysicalTable": "branch_manager_assignments",
       "toPhysicalTable": "branches"
     },

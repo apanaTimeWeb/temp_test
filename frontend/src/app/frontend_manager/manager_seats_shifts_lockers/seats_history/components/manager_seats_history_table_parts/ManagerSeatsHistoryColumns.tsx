@@ -115,7 +115,7 @@ export function buildManagerSeatsHistoryColumns(
           <span
             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
               isActive
-                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                 : 'bg-surface text-secondary border border-border'
             }`}
           >

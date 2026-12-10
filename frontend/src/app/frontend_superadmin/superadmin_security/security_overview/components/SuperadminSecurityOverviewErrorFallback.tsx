@@ -30,7 +30,7 @@ export default function SuperadminSecurityOverviewErrorFallback({ reset }: Super
           <AlertCircle size={28} aria-hidden="true" />
         </div>
         <h2 className="text-lg sm:text-xl font-bold text-slate-100">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
-        <p className="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
+        <p className="mt-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
         <div className="mt-6 flex justify-center">
           <button
             type="button"

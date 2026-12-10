@@ -57,22 +57,22 @@ export function SuperadminFeaturesToggleSwitch({
         checked ? 'sa-toggle-switch--checked' : ''
       } ${
         disabled
-          ? 'opacity-40 cursor-not-allowed bg-slate-800 border border-slate-700'
+          ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700'
           : checked
-          ? 'bg-[#16a34a] hover:bg-[#15803d] border border-emerald-400/40 shadow-md shadow-emerald-500/25 active:scale-95'
+          ? 'bg-white dark:bg-[#16a34a] hover:bg-slate-100 dark:hover:bg-[#15803d] border border-emerald-400/40 shadow-md shadow-emerald-500/25 active:scale-95'
           : 'bg-slate-700 hover:bg-slate-600 border border-slate-600/80 shadow-inner active:scale-95'
       } ${className}`}
     >
       {/* Background Labels */}
       {checked ? (
         <span
-          className={`sa-toggle-switch-label-on--${size} absolute font-black tracking-wider text-white select-none pointer-events-none uppercase leading-none drop-shadow-xs`}
+          className={`sa-toggle-switch-label-on--${size} absolute font-black tracking-wider text-slate-900 dark:text-white select-none pointer-events-none uppercase leading-none drop-shadow-xs`}
         >
           {labelOn}
         </span>
       ) : (
         <span
-          className={`sa-toggle-switch-label-off--${size} absolute font-black tracking-wider text-slate-200 select-none pointer-events-none uppercase leading-none`}
+          className={`sa-toggle-switch-label-off--${size} absolute font-black tracking-wider text-slate-800 dark:text-slate-200 select-none pointer-events-none uppercase leading-none`}
         >
           {labelOff}
         </span>

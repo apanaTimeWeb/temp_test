@@ -122,13 +122,13 @@
   "ledgerResolution": {
     "status": "CONTRACT_CONFLICT",
     "facts": [
-      "Rule 39A explicitly lists tenant ledger_entries in TENANT_DB; Rule 119 requires gym_id and balanced immutable entries; Rule 39B forbids cross-DB physical FK; rule taxonomy gives Accounting financial ledgers, Billing invoices.",
-      "R3 proposed MASTER_DB ledger_accounts/journals/entries at core:platform-financial-ledger without gym_id; original ZIP has no superadmin accounting domain and billing screen has member invoice/receipt aliases."
+      "Rule 39A explicitly lists tenant ledger_entries in TENANT_DB; Rule 119 requires library_id and balanced immutable entries; Rule 39B forbids cross-DB physical FK; rule taxonomy gives Accounting financial ledgers, Billing invoices.",
+      "R3 proposed MASTER_DB ledger_accounts/journals/entries at core:platform-financial-ledger without library_id; original ZIP has no superadmin accounting domain and billing screen has member invoice/receipt aliases."
     ],
     "proposedResolution": [
       "Keep current platform SaaS draft invoices as MASTER_DB platform-scoped records. Do not use them as member invoices.",
-      "Separate operational TENANT_DB ledger_entries (canonical gym_id scope) under verified Accounting owner from any explicitly approved platform SaaS accounting aggregate; distinct physical names and owner boundaries, no cross-DB FKs.",
-      "If a master SaaS accounting ledger is authorized, define dedicated Accounting owner/route boundary and a tenant-keyed chart/journal schema using canonical library identity mapped to gym_id, exact same-currency balanced postings, immutable rows, reversal-only corrections and atomic idempotency; do not reuse tenant ledger names or treat core as business owner. Alternative cross-DB financial workflows require approved outbox/saga, not a single distributed ACID transaction."
+      "Separate operational TENANT_DB ledger_entries (canonical library_id scope) under verified Accounting owner from any explicitly approved platform SaaS accounting aggregate; distinct physical names and owner boundaries, no cross-DB FKs.",
+      "If a master SaaS accounting ledger is authorized, define dedicated Accounting owner/route boundary and a tenant-keyed chart/journal schema using canonical library identity mapped to library_id, exact same-currency balanced postings, immutable rows, reversal-only corrections and atomic idempotency; do not reuse tenant ledger names or treat core as business owner. Alternative cross-DB financial workflows require approved outbox/saga, not a single distributed ACID transaction."
     ],
     "unresolved": [
       "Authoritative platform-vs-tenant posting owner and approved chart/account codes",

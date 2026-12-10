@@ -1,7 +1,10 @@
+// RESPONSIBILITY: Framework-free domain rules/models for subscriptions-active-subscribers (read model).
+// FLOW: SuperadminSubscriptionsActiveSubscribersResponseMapper -> superadmin-subscriptions-active-subscribers-read-model.domain.ts
+
 import type {
   SuperadminActiveSubscriberRecord,
   SuperadminActiveSubscribersKpiSummary,
-} from '../active-subscribers-types/superadmin-subscriptions-active-subscribers-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
 export function computeActiveSubscribersKpiSummary(
   records: readonly SuperadminActiveSubscriberRecord[],

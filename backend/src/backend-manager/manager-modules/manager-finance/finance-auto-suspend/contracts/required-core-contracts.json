@@ -1,0 +1,17 @@
+{
+  "submodule": "finance-auto-suspend",
+  "role": "manager",
+  "domain": "manager-finance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.finance.auto_suspend.suspended",
+    "manager.finance.auto_suspend.reinstated"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-auto-suspend",
+  "maxContracts": 7,
+  "contracts": []
+}

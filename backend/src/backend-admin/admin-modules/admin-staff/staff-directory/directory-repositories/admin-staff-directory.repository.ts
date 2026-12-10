@@ -1,0 +1,106 @@
+// RESPONSIBILITY: Parameterized SQL repository for admin_staff CRUD & branch verification.
+// FLOW: AdminStaffDirectoryService -> AdminStaffDirectoryRepository -> PostgreSQL (branches, admin_staff)
+
+import { Injectable } from '@nestjs/common';
+
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import {
+  AdminStaffDirectoryConflictException,
+  AdminStaffDirectoryNotFoundException,
+  AdminStaffDirectoryValidationException,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
+import { type AdminStaffSqlRow, mapAdminStaffRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
+import { AdminStaffDirectoryRepositoryBase } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-base.repository.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminStaffAccountStatus,
+  AdminStaffBankDetailsDomain,
+  AdminStaffDirectoryDomain,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+
+/**
+ * [Scope: TENANT_DB] admin-staff-directory.repository implementation.
+ */
+@Injectable()
+export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepositoryBase {
+
+  async updateStaff(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+    patch: {
+      branchId?: string;
+      name?: string;
+      phone?: string;
+      roleLabel?: string;
+      status?: AdminStaffAccountStatus;
+      baseSalaryMinor?: string;
+      bankDetails?: AdminStaffBankDetailsDomain;
+    },
+    authorizedBranchId?: string,
+  ): Promise<AdminStaffDirectoryDomain> {
+    if (patch.branchId) {
+      const branchCheck = (await manager.query(
+        `SELECT id FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+        [patch.branchId, libraryId],
+      )) as Array<{ id: string }>;
+      if (branchCheck.length === 0) {
+        throw new AdminStaffDirectoryValidationException('Referenced branchId does not exist for this gym');
+      }
+    }
+
+    const sets: string[] = ['updated_at = NOW()', 'revision = revision + 1'];
+    const params: unknown[] = [libraryId, id];
+
+    if (patch.branchId !== undefined) {
+      params.push(patch.branchId);
+      sets.push(`branch_id = $${params.length}::uuid`);
+    }
+    if (patch.name !== undefined) {
+      params.push(patch.name);
+      sets.push(`name = $${params.length}`);
+    }
+    if (patch.phone !== undefined) {
+      params.push(patch.phone);
+      sets.push(`phone = $${params.length}`);
+    }
+    if (patch.roleLabel !== undefined) {
+      params.push(patch.roleLabel);
+      sets.push(`role_label = $${params.length}`);
+    }
+    if (patch.status !== undefined) {
+      params.push(patch.status);
+      sets.push(`status = $${params.length}`);
+    }
+    if (patch.baseSalaryMinor !== undefined) {
+      params.push(patch.baseSalaryMinor);
+      sets.push(`base_salary_minor = $${params.length}::bigint`);
+    }
+    if (patch.bankDetails !== undefined) {
+      params.push(JSON.stringify(patch.bankDetails));
+      sets.push(`bank_details = $${params.length}::jsonb`);
+    }
+
+    params.push(authorizedBranchId ?? null);
+    const branchPred = `$${params.length}::uuid`;
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_staff SET ${sets.join(', ')} WHERE library_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL RETURNING *`,
+      params,
+    )) as AdminStaffSqlRow[];
+    if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
+    return mapAdminStaffRowToDomain(rows[0]!);
+  }
+
+
+  async softDeleteStaff(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ id: string }> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_staff SET deleted_at = NOW(), status = 'DEACTIVATED', updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string }>;
+    if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
+    return { id: rows[0]!.id };
+  }
+}

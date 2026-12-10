@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Bounded recovery pass for durable tenant provisioning, using the existing exclusive orchestrator.
 // Internal trusted scheduler only; never a public endpoint or privileged database creator.
-import {invariant,uuid} from './database-policy.ts';
-import type {TenantRecord} from './tenant-registry.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import type {TenantRecord} from '@/core/database/tenant-registry.js';
 export interface ProvisioningCandidate {readonly libraryId:string;readonly attemptId:string}
 export interface ProvisioningCandidateReader {listProvisioningCandidates(after:string|null,limit:number):Promise<readonly ProvisioningCandidate[]>}
 export interface ProvisioningResumer {resumeTenant(libraryId:string,attemptId:string):Promise<Readonly<TenantRecord>>}

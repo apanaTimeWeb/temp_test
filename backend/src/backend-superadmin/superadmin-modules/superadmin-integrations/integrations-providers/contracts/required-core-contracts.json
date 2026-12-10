@@ -1,0 +1,28 @@
+{
+  "submodule": "integrations-providers",
+  "role": "superadmin",
+  "domain": "superadmin-integrations",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "integrations-providers",
+  "maxContracts": 7,
+  "contracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ]
+}

@@ -50,8 +50,8 @@ export default function SuperadminPlansPricingCatalogTierCards({
             key={p.id}
             className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br via-slate-900/90 to-slate-900/90 p-5 sm:p-6 shadow-xl backdrop-blur-md motion-safe:transition-all hover:scale-[1.01] ${
               isPop
-                ? 'border-indigo-400 shadow-indigo-500/15 ring-1 ring-indigo-400/40 from-indigo-950/40'
-                : 'border-indigo-500/20 from-slate-950/40'
+                ? 'border-indigo-400 shadow-indigo-500/15 ring-1 ring-indigo-400/40 from-indigo-50/40 dark:from-indigo-950/40'
+                : 'border-indigo-500/20 from-slate-50 dark:from-slate-950/40'
             }`}
           >
             {isPop && (
@@ -68,7 +68,7 @@ export default function SuperadminPlansPricingCatalogTierCards({
                 </div>
                 <div>
                   <h3 className="text-xl font-bold text-slate-100">{p.name}</h3>
-                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">
+                  <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">
                     {p.tierType ?? (p.branches === 1 ? 'Starter Tier' : p.branches <= 3 ? 'Pro Tier' : 'Enterprise Tier')}
                   </span>
                 </div>
@@ -82,12 +82,12 @@ export default function SuperadminPlansPricingCatalogTierCards({
                   <span className="text-xs font-semibold text-indigo-400/80">{cycleUnit}</span>
                 </div>
                 {effectiveMonthly && (
-                  <span className="text-[11px] text-emerald-400 font-medium mt-0.5">
+                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
                     Effective {effectiveMonthly}
                   </span>
                 )}
                 {p.freeTrial && (
-                  <span className="text-[10px] text-amber-300 font-medium mt-1">
+                  <span className="text-[10px] text-amber-700 dark:text-amber-300 font-medium mt-1">
                     ✓ {p.trialDays ?? 14}-Day Free Trial Included
                   </span>
                 )}
@@ -95,32 +95,32 @@ export default function SuperadminPlansPricingCatalogTierCards({
 
               {/* Core Limits Specification */}
               <div className="space-y-2.5 mb-4 text-xs">
-                <div className="flex items-center justify-between text-slate-300">
-                  <span className="flex items-center gap-1.5 text-slate-400">
-                    <Building2 className="h-3.5 w-3.5 text-indigo-400" />
+                <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
+                  <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                    <Building2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span>Max Branches:</span>
                   </span>
                   <span className="font-bold text-slate-100 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
                     {p.branches} {p.branches === 1 ? 'Branch' : 'Branches'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-slate-300">
-                  <span className="flex items-center gap-1.5 text-slate-400">
-                    <Users className="h-3.5 w-3.5 text-sky-400" />
+                <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
+                  <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                    <Users className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                     <span>Max Members:</span>
                   </span>
                   <span className="font-semibold text-slate-100">{p.members.toLocaleString()}</span>
                 </div>
-                <div className="flex items-center justify-between text-slate-300">
-                  <span className="flex items-center gap-1.5 text-slate-400">
-                    <Shield className="h-3.5 w-3.5 text-purple-400" />
+                <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
+                  <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                    <Shield className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
                     <span>Admin / Staff:</span>
                   </span>
                   <span className="font-semibold text-slate-100">{p.adminUsers ?? 1} Admin · {p.staffUsers ?? 3} Staff</span>
                 </div>
-                <div className="flex items-center justify-between text-slate-300">
-                  <span className="flex items-center gap-1.5 text-slate-400">
-                    <MessageSquare className="h-3.5 w-3.5 text-amber-400" />
+                <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
+                  <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                    <MessageSquare className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                     <span>SMS / WhatsApp:</span>
                   </span>
                   <span className="font-semibold text-slate-100">{p.smsCredits ?? 500} / {p.whatsappCredits ?? 200} mo</span>
@@ -129,13 +129,13 @@ export default function SuperadminPlansPricingCatalogTierCards({
 
               {/* Entitlement Badges */}
               <div className="mb-4 pt-3 border-t border-indigo-500/15 flex flex-wrap gap-1.5">
-                <span className={`text-[10px] px-2 py-0.5 rounded-md font-medium border flex items-center gap-1 ${p.apiAccess ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' : 'bg-slate-800/50 text-slate-500 border-slate-700/50'}`}>
+                <span className={`text-[10px] px-2 py-0.5 rounded-md font-medium border flex items-center gap-1 ${p.apiAccess ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' : 'bg-slate-100/50 dark:bg-slate-800/50 text-slate-500 border-slate-300/50 dark:border-slate-700/50'}`}>
                   {p.apiAccess ? <Check size={10} /> : '✕'} API Access
                 </span>
-                <span className={`text-[10px] px-2 py-0.5 rounded-md font-medium border flex items-center gap-1 ${p.exportAccess !== false ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' : 'bg-slate-800/50 text-slate-500 border-slate-700/50'}`}>
+                <span className={`text-[10px] px-2 py-0.5 rounded-md font-medium border flex items-center gap-1 ${p.exportAccess !== false ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' : 'bg-slate-100/50 dark:bg-slate-800/50 text-slate-500 border-slate-300/50 dark:border-slate-700/50'}`}>
                   <Check size={10} /> Data Export
                 </span>
-                <span className={`text-[10px] px-2 py-0.5 rounded-md font-medium border flex items-center gap-1 ${p.advancedReports ? 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20' : 'bg-slate-800/50 text-slate-500 border-slate-700/50'}`}>
+                <span className={`text-[10px] px-2 py-0.5 rounded-md font-medium border flex items-center gap-1 ${p.advancedReports ? 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20' : 'bg-slate-100/50 dark:bg-slate-800/50 text-slate-500 border-slate-300/50 dark:border-slate-700/50'}`}>
                   {p.advancedReports ? <Check size={10} /> : '✕'} Adv. Reports
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-md font-medium bg-purple-500/10 text-purple-300 border border-purple-500/20">

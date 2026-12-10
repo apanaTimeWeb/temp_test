@@ -1,17 +1,25 @@
+// RESPONSIBILITY: Application service for subscriptions-overview (subscription history): orchestrates SuperadminSubscriptionsOverviewAuthorizationService, SuperadminSubscriptionsOverviewSearchRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSubscriptionsOverviewOrchestratorService | SuperadminSubscriptionsOverviewQueryController -> SuperadminSubscriptionsOverviewSubscriptionHistoryService -> SuperadminSubscriptionsOverviewAuthorizationService | SuperadminSubscriptionsOverviewSearchRepository
+
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
-import { SuperadminSubscriptionsOverviewHistoryRequestSchema } from '../overview-dto/superadmin-subscriptions-overview-subscription-history-request.dto.ts';
+
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
+import { SuperadminSubscriptionsOverviewHistoryRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-history-request.dto.js';
 import {
   SuperadminSubscriptionsOverviewNotFoundException,
   SuperadminSubscriptionsOverviewValidationException,
-} from '../overview-exceptions/superadmin-subscriptions-overview-exceptions.ts';
-import { SuperadminSubscriptionsOverviewSearchRepository } from '../overview-repositories/superadmin-subscriptions-overview-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
+import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
+import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+
 import type {
   SuperadminActorContext,
   SuperadminSubscriptionHistoryEntry,
-} from '../overview-types/superadmin-subscriptions-overview-types.ts';
-import { SuperadminSubscriptionsOverviewAuthorizationService } from './superadmin-subscriptions-overview-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
+/**
+ * superadmin-subscriptions-overview-subscription-history.service implementation.
+ */
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionHistoryService {
   constructor(

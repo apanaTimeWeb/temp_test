@@ -1,7 +1,8 @@
 'use client';
 /** Responsibility: Superadmin Dashboard Main; owns the dashboard route composition boundary, global telemetry filters, and modular operational sections. */
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { Activity, LayoutDashboard, ShieldCheck, RefreshCw, AlertCircle, Building2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -15,22 +16,66 @@ import SuperadminDashboardOverviewRecentLibrariesTable from '@/app/frontend_supe
 import SuperadminDashboardOverviewRecentBranchesTable from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/components/SuperadminDashboardOverviewRecentBranchesTable';
 import SuperadminDashboardOverviewRecentActivityFeed from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/components/SuperadminDashboardOverviewRecentActivityFeed';
 
-import { useSuperadminDashboardOverviewAvailability } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/hooks/useSuperadminDashboardOverviewAvailability';
+import { fetchSuperadminDashboardOverview } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/api/superadmin_dashboard_overview.api';
 import { SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/config/superadmin_dashboard_overview.url_config';
-import {
-  SUPERADMIN_DASHBOARD_12_KPIS,
-  SUPERADMIN_DASHBOARD_INITIAL_DATA,
-  SUPERADMIN_DASHBOARD_PENDING_BRANCHES,
-  SUPERADMIN_DASHBOARD_PENDING_UPGRADES,
-  SUPERADMIN_DASHBOARD_PLATFORM_ALERTS,
-  SUPERADMIN_DASHBOARD_INFRA_HEALTH,
-  SUPERADMIN_DASHBOARD_ADMIN_LOGINS,
-  SUPERADMIN_DASHBOARD_SUPERADMIN_ACTIVITIES,
-  SUPERADMIN_DASHBOARD_RECENT_BRANCHES,
-  SUPERADMIN_DASHBOARD_OPEN_TICKETS,
-  SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES,
-} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewData';
-import type { SuperadminDashboardFilterState } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
+import type {
+  SuperadminDashboardFilterState,
+  SuperadminDashboardOverviewKpiCard,
+  SuperadminDashboardRecentLibrary,
+  SuperadminDashboardRecentBranch,
+  SuperadminDashboardPendingBranchRequest,
+  SuperadminDashboardPendingUpgradeRequest,
+  SuperadminDashboardPlatformAlert,
+  SuperadminDashboardInfrastructureHealthExtended,
+  SuperadminDashboardSupportTicketItem,
+  SuperadminDashboardAdminLoginRecord,
+  SuperadminDashboardAuditRecord,
+  SuperadminDashboardRecentActivityItem,
+} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
+
+interface LiveDashboardPayload {
+  activeLibraries?: number;
+  activeSubscriptions?: number;
+  totalMrrInr?: number;
+  openSupportTickets?: number;
+  systemHealthScore?: number;
+  counts?: {
+    totalLibraries?: number;
+    activeLibraries?: number;
+    suspendedLibraries?: number;
+    totalBranches?: number;
+    activeBranches?: number;
+    totalAdmins?: number;
+    totalStaff?: number;
+    activeUsers?: number;
+  };
+  infraHealth?: SuperadminDashboardInfrastructureHealthExtended;
+  recentLibraries?: SuperadminDashboardRecentLibrary[];
+  recentBranches?: SuperadminDashboardRecentBranch[];
+  pendingBranches?: SuperadminDashboardPendingBranchRequest[];
+  pendingUpgrades?: SuperadminDashboardPendingUpgradeRequest[];
+  alerts?: SuperadminDashboardPlatformAlert[];
+  openTickets?: SuperadminDashboardSupportTicketItem[];
+  adminLogins?: SuperadminDashboardAdminLoginRecord[];
+  superadminActivities?: SuperadminDashboardAuditRecord[];
+  recentActivities?: SuperadminDashboardRecentActivityItem[];
+}
+
+const DEFAULT_INFRA_HEALTH: SuperadminDashboardInfrastructureHealthExtended = {
+  uptime: '—',
+  activeUsers: 0,
+  apiLatency: '—',
+  lastBackup: '—',
+  serverStatus: 'healthy',
+  apiErrorRate: '0%',
+  databaseStatus: 'healthy',
+  dbConnections: '—',
+  dbReadLatency: '—',
+  dbWriteLatency: '—',
+  backupSize: '—',
+  backupStatus: 'success',
+  failedJobsCount: 0,
+};
 
 const INITIAL_FILTERS: SuperadminDashboardFilterState = {
   timeRange: '30d',
@@ -42,46 +87,133 @@ const INITIAL_FILTERS: SuperadminDashboardFilterState = {
 
 export default function SuperadminDashboardOverviewMain() {
   const t = useTranslations('SUPERADMIN_DASHBOARD');
-  const { available } = useSuperadminDashboardOverviewAvailability();
-  const [refreshing, setRefreshing] = useState(false);
   const [filters, setFilters] = useState<SuperadminDashboardFilterState>(INITIAL_FILTERS);
-  const refreshTimerRef = useRef<number | null>(null);
 
-  useEffect(() => () => { if (refreshTimerRef.current !== null) window.clearTimeout(refreshTimerRef.current); }, []);
+  const { data: overviewEnvelope, isFetching, isError, refetch } = useQuery({
+    queryKey: ['superadmin', 'dashboard', 'overview'],
+    queryFn: () => fetchSuperadminDashboardOverview(),
+  });
+
+  const liveData = ((overviewEnvelope as { data?: LiveDashboardPayload } | undefined)?.data ?? overviewEnvelope ?? {}) as LiveDashboardPayload;
+  const available = !isError;
+  const refreshing = isFetching;
 
   const handleRefresh = () => {
-    setRefreshing(true);
-    if (refreshTimerRef.current !== null) window.clearTimeout(refreshTimerRef.current);
-    refreshTimerRef.current = window.setTimeout(() => setRefreshing(false), 600);
+    void refetch();
   };
 
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTERS);
   };
 
-  // Filter KPI cards or tables when dimension filters are selected
-  const activeKpis = useMemo(() => {
-    if (filters.status === 'suspended') {
-      return SUPERADMIN_DASHBOARD_12_KPIS.map((kpi) =>
-        kpi.icon === 'power_off' ? { ...kpi, alert: '12 Filtered Suspended' } : kpi
-      );
-    }
-    return SUPERADMIN_DASHBOARD_12_KPIS;
-  }, [filters]);
+  const counts = liveData.counts ?? {};
+  const activeKpis = useMemo<SuperadminDashboardOverviewKpiCard[]>(() => [
+    {
+      title: 'Total Library Accounts',
+      value: String(counts.totalLibraries ?? 0),
+      icon: 'building',
+      subtitle: 'Total created libraries',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES,
+      colorTheme: 'indigo',
+    },
+    {
+      title: 'Active Accounts',
+      value: String(counts.activeLibraries ?? liveData.activeLibraries ?? 0),
+      icon: 'check_circle',
+      subtitle: 'Currently operational',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES,
+      colorTheme: 'emerald',
+    },
+    {
+      title: 'Suspended Accounts',
+      value: String(counts.suspendedLibraries ?? 0),
+      icon: 'power_off',
+      subtitle: 'Blocked / compliance hold',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES,
+      colorTheme: 'rose',
+    },
+    {
+      title: 'Total Branches',
+      value: String(counts.totalBranches ?? 0),
+      icon: 'git_branch',
+      subtitle: 'All libraries total branches',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BRANCHES,
+      colorTheme: 'cyan',
+    },
+    {
+      title: 'Active Branches',
+      value: String(counts.activeBranches ?? 0),
+      icon: 'store',
+      subtitle: 'Operational branches',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BRANCHES,
+      colorTheme: 'teal',
+    },
+    {
+      title: 'Total Admins',
+      value: String(counts.totalAdmins ?? 0),
+      icon: 'shield_check',
+      subtitle: 'Library Admin accounts',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.USERS,
+      colorTheme: 'purple',
+    },
+    {
+      title: 'Total Managers / Staff',
+      value: String(counts.totalStaff ?? 0),
+      icon: 'user_check',
+      subtitle: 'Assigned branch managers',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.USERS,
+      colorTheme: 'violet',
+    },
+    {
+      title: 'Active Subscriptions',
+      value: String(liveData.activeSubscriptions ?? 0),
+      icon: 'credit_card',
+      subtitle: 'Live tenant plans',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SUBSCRIPTIONS,
+      colorTheme: 'blue',
+    },
+    {
+      title: 'Monthly Recurring Revenue',
+      value: `₹${Number(liveData.totalMrrInr ?? 0).toLocaleString('en-IN')}`,
+      icon: 'indian_rupee',
+      subtitle: 'Platform MRR (INR)',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BILLING,
+      colorTheme: 'amber',
+    },
+    {
+      title: 'Active Sessions',
+      value: String(counts.activeUsers ?? 0),
+      icon: 'groups',
+      subtitle: 'Currently active sessions',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SECURITY,
+      colorTheme: 'sky',
+    },
+    {
+      title: 'Open Support Tickets',
+      value: String(liveData.openSupportTickets ?? 0),
+      icon: 'life_buoy',
+      subtitle: 'Pending resolution',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SUPPORT_TICKETS,
+      colorTheme: 'orange',
+    },
+    {
+      title: 'System Health Score',
+      value: `${liveData.systemHealthScore ?? 100}%`,
+      icon: 'activity',
+      subtitle: 'Database & API status',
+      href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SYSTEM_HEALTH,
+      colorTheme: 'emerald',
+    },
+  ], [counts, liveData]);
 
   const activeLibraries = useMemo(() => {
-    if (filters.plan !== 'all') {
-      return SUPERADMIN_DASHBOARD_INITIAL_DATA.recentLibraries.filter(
-        (lib) => lib.plan.toLowerCase() === filters.plan.toLowerCase()
-      );
-    }
-    if (filters.status !== 'all') {
-      return SUPERADMIN_DASHBOARD_INITIAL_DATA.recentLibraries.filter(
-        (lib) => lib.status.toLowerCase() === filters.status.toLowerCase()
-      );
-    }
-    return SUPERADMIN_DASHBOARD_INITIAL_DATA.recentLibraries;
-  }, [filters]);
+    const libs = liveData.recentLibraries ?? [];
+    return libs.filter((lib) => {
+      if (filters.plan !== 'all' && lib.plan.toLowerCase() !== filters.plan.toLowerCase()) return false;
+      if (filters.status !== 'all' && lib.status.toLowerCase() !== filters.status.toLowerCase()) return false;
+      return true;
+    });
+  }, [liveData.recentLibraries, filters]);
 
   return (
     <main className="w-full max-w-full min-w-0 pb-12">
@@ -178,34 +310,34 @@ export default function SuperadminDashboardOverviewMain() {
 
       {/* ─── Pending Requests: Branch Creation & Upgrade Requests ─── */}
       <SuperadminDashboardOverviewPendingRequests
-        branchRequests={SUPERADMIN_DASHBOARD_PENDING_BRANCHES}
-        upgradeRequests={SUPERADMIN_DASHBOARD_PENDING_UPGRADES}
+        branchRequests={liveData.pendingBranches ?? []}
+        upgradeRequests={liveData.pendingUpgrades ?? []}
       />
 
       {/* ─── Critical Operational Alerts (Payment Failures, Expiring Subs, Failed Logins, Job Failures) ─── */}
-      <SuperadminDashboardOverviewCriticalAlerts alerts={SUPERADMIN_DASHBOARD_PLATFORM_ALERTS} />
+      <SuperadminDashboardOverviewCriticalAlerts alerts={liveData.alerts ?? []} />
 
       {/* ─── Infrastructure Health (Server, DB, Backup) & Open Support Tickets with SLA ─── */}
       <SuperadminDashboardOverviewInfrastructureHealth
-        health={SUPERADMIN_DASHBOARD_INFRA_HEALTH}
-        tickets={SUPERADMIN_DASHBOARD_OPEN_TICKETS}
+        health={liveData.infraHealth ?? DEFAULT_INFRA_HEALTH}
+        tickets={liveData.openTickets ?? []}
       />
 
       {/* ─── Latest Admin Logins & Root SuperAdmin Activity Audit ─── */}
       <SuperadminDashboardOverviewRecentActivityAudit
-        adminLogins={SUPERADMIN_DASHBOARD_ADMIN_LOGINS}
-        superadminActivities={SUPERADMIN_DASHBOARD_SUPERADMIN_ACTIVITIES}
+        adminLogins={liveData.adminLogins ?? []}
+        superadminActivities={liveData.superadminActivities ?? []}
       />
 
       {/* ─── Recent Tables: Recent Libraries & Recently Created Branches ─── */}
       <section className="space-y-6 mb-6" aria-label="Tenant Registrations and Branch Deployments">
         <SuperadminDashboardOverviewRecentLibrariesTable data={activeLibraries} />
-        <SuperadminDashboardOverviewRecentBranchesTable branches={SUPERADMIN_DASHBOARD_RECENT_BRANCHES} />
+        <SuperadminDashboardOverviewRecentBranchesTable branches={liveData.recentBranches ?? []} />
       </section>
 
       {/* ─── Platform Activity Event Stream ─── */}
       <section aria-label="Platform Event Audit Log">
-        <SuperadminDashboardOverviewRecentActivityFeed items={SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES} />
+        <SuperadminDashboardOverviewRecentActivityFeed items={liveData.recentActivities ?? []} />
       </section>
     </main>
   );

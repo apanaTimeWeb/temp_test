@@ -1,0 +1,38 @@
+// RESPONSIBILITY: Pure mapper for admin_branch_settings (Rule 89).
+// FLOW: AdminSettingsBranchesReadRepository | AdminSettingsBranchesService | AdminSettingsBranchesWriteRepository -> AdminSettingsBranchesMapper -> mapped output
+
+import { Injectable } from '@nestjs/common';
+
+import type { AdminSettingsBranchDomain } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-domain/admin-settings-branches.domain.js';
+import type { AdminSettingsBranchResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
+
+export interface AdminSettingsBranchDbRow {
+  readonly id: string;
+  readonly library_id: string;
+  readonly branch_id: string;
+  readonly manager_name: string | null;
+  readonly timing_label: string | null;
+  readonly total_capacity: number;
+  readonly status: 'ACTIVE' | 'INACTIVE';
+  readonly updated_at: Date | string;
+}
+
+@Injectable()
+export class AdminSettingsBranchesMapper {
+  toDomain(row: AdminSettingsBranchDbRow): AdminSettingsBranchDomain {
+    return {
+      id: row.id,
+      libraryId: row.library_id,
+      branchId: row.branch_id,
+      managerName: row.manager_name,
+      timingLabel: row.timing_label,
+      totalCapacity: Number(row.total_capacity ?? 0),
+      status: row.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
+      updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+    };
+  }
+
+  toResponseDto(domain: AdminSettingsBranchDomain): AdminSettingsBranchResponseDto {
+    return { ...domain };
+  }
+}

@@ -103,7 +103,7 @@ export function ManagerCommunicationComplaintsResolveModal({
         <div className="flex items-start justify-between pb-3 border-b border-border">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+              <span className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/30">
                 <CheckCircle2 size={18} />
               </span>
               <div>
@@ -127,7 +127,7 @@ export function ManagerCommunicationComplaintsResolveModal({
         <div className="p-3.5 rounded-xl bg-surface/40 border border-border space-y-2 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-bold text-primary text-sm">{complaint.title}</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 font-mono text-[10px] font-bold border border-amber-500/25">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-bold border border-amber-500/25">
               <Armchair size={11} /> {locationTag}
             </span>
           </div>
@@ -164,7 +164,7 @@ export function ManagerCommunicationComplaintsResolveModal({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-secondary flex items-center gap-1">
-              <MessageSquare size={12} className="text-emerald-400" />
+              <MessageSquare size={12} className="text-emerald-600 dark:text-emerald-400" />
               <span>Student WhatsApp Preview</span>
             </span>
             <label className="flex items-center gap-1.5 text-xs text-secondary cursor-pointer select-none">
@@ -179,7 +179,7 @@ export function ManagerCommunicationComplaintsResolveModal({
           </div>
 
           <div className="mc-whatsapp-preview-box rounded-xl border border-emerald-500/30 p-3 text-[11px] text-slate-100 space-y-1 shadow-inner font-sans">
-            <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-semibold mb-1">
+            <div className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mb-1">
               <CheckCircle2 size={12} />
               <span>Resolution WhatsApp Message</span>
             </div>

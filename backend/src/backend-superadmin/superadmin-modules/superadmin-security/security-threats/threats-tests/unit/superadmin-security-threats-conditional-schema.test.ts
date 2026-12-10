@@ -1,7 +1,11 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-security-threats-conditional-schema.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SuperadminSecurityThreatsCreateConditionalSchema1796477400005} from '../../threats-migrations/1796477400005-SuperadminSecurityThreats-CreateConditionalSchema.ts';
+
+import {SuperadminSecurityThreatsCreateConditionalSchema1796477400005} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796477400005-SuperadminSecurityThreats-CreateConditionalSchema.js';
+
 const table='public.superadmin_security_threat_records';
 const expected=["PK_superadmin_security_threat_records","FK_superadmin_security_threat_records_actor","CHK_superadmin_security_threat_records_category","CHK_superadmin_security_threat_records_severity","CHK_superadmin_security_threat_records_status","CHK_superadmin_security_threat_records_revision","CHK_superadmin_security_threat_records_not_deleted","IDX_superadmin_security_threat_records_actor","IDX_superadmin_security_threat_records_status_time","IDX_superadmin_security_threat_records_detected"];
 const entity=readFileSync(new URL('../../threats-repositories/superadmin-security-threats-threat-record.entity.ts',import.meta.url),'utf8');

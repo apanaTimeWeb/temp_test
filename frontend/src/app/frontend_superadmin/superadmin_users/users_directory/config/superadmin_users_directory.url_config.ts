@@ -14,6 +14,8 @@ export const SUPERADMIN_USERS_DIRECTORY_ROUTES = {
 export const SUPERADMIN_USERS_DIRECTORY_API = {
   LIST: '/api/v1/superadmin/users/directory',
   CREATE: '/api/v1/superadmin/users/directory',
+  UPDATE: (id: string) => `/api/v1/superadmin/users/directory/${id}`,
+  UPDATE_STATUS: (id: string) => `/api/v1/superadmin/users/directory/${id}/status`,
   WHATSAPP_DISPATCH: '/api/v1/superadmin/users/directory/whatsapp-dispatch',
 } as const;
 

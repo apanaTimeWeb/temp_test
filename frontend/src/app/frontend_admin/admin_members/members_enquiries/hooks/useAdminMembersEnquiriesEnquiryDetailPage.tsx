@@ -1,5 +1,6 @@
 'use client';
 // DATA FLOW: members_enquiries route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
+import { fetchAdminEnquiryById } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
 import { ADMIN_ENQUIRIES_ENQUIRY_STATUS_BADGE } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import { getEnquiries } from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesPage';
 import type { AdminEnquiriesEnquiryDetail,EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
@@ -16,8 +17,20 @@ export default function useAdminEnquiriesEnquiryDetailPage(params: Promise<{ id:
   const [enquiry, setEnquiry] = useState<AdminEnquiriesEnquiryDetail | null>(null); const [loading, setLoading] = useState(true);
   useEffect(() => {
     let active = true;
-    // Browser storage is demo-only; never read fixture records through a production detail route.
-    if (!isDemoMode) { setEnquiry(null); setLoading(false); return () => { active = false; }; }
+    if (!isDemoMode) {
+      void fetchAdminEnquiryById(id)
+        .then((record) => {
+          if (!active) return;
+          setEnquiry(record);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (!active) return;
+          setEnquiry(null);
+          setLoading(false);
+        });
+      return () => { active = false; };
+    }
     const found = getEnquiries().find((item) => item.id === id);
     if (!active) return;
     if (found) setEnquiry({ ...found, source: found.source?.trim() ?? '', preferredBranch: found.preferredBranch?.trim() ?? '', enquiryDate: found.enquiryDate || found.addedDate, followUps: found.followUps || [], isOverdue: Boolean(found.isOverdue), isToday: Boolean(found.isToday), isUpcoming: Boolean(found.isUpcoming), handledBy: found.handledBy || 'Unassigned' });

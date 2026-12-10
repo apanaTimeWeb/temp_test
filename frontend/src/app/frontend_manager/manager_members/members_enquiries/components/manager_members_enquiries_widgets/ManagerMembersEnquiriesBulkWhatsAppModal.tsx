@@ -104,7 +104,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-surface-hover motion-safe:transition-colors text-white cursor-pointer"
+            className="p-1.5 rounded-xl hover:bg-surface-hover motion-safe:transition-colors text-slate-900 dark:text-white cursor-pointer"
             title="Close dialog"
           >
             <X size={20} />

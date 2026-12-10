@@ -50,19 +50,19 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
                     <span
                       className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase ${
                         lead.intent === 'Hot'
-                          ? 'bg-rose-500/20 text-rose-400'
+                          ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400'
                           : lead.intent === 'Trial'
-                          ? 'bg-sky-500/20 text-sky-400'
-                          : 'bg-amber-500/20 text-amber-400'
+                          ? 'bg-sky-500/20 text-sky-600 dark:text-sky-400'
+                          : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
                       }`}
                     >
                       {lead.intent}
                     </span>
                   </div>
                   <p className="text-[10px] text-secondary">{lead.phone} • Inquired: {lead.inquiryDate}</p>
-                  <p className="text-[10px] text-purple-300 opacity-80">Prefers: {lead.preferredShift} ({lead.budget})</p>
+                  <p className="text-[10px] text-purple-700 dark:text-purple-300 opacity-80">Prefers: {lead.preferredShift} ({lead.budget})</p>
                 </div>
-                {isSelected && <CheckCircle2 size={16} className="text-purple-400 shrink-0" />}
+                {isSelected && <CheckCircle2 size={16} className="text-purple-600 dark:text-purple-400 shrink-0" />}
               </button>
             );
           })}
@@ -83,7 +83,7 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
                 type="button"
                 onClick={() => onSelectOfferType(offer.id)}
                 className={`p-2.5 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
-                  isSelected ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-400 font-bold shadow-xs' : 'border-border bg-card hover:bg-surface-hover text-secondary'
+                  isSelected ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold shadow-xs' : 'border-border bg-card hover:bg-surface-hover text-secondary'
                 }`}
               >
                 <Icon size={16} className="mx-auto mb-1" />

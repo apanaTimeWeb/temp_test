@@ -19,6 +19,8 @@ Send,
 UploadCloud,
 X,
 } from 'lucide-react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -55,9 +57,31 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
     });
   };
 
-  const onSubmit = (data: ManagerSettingsHelpSupportTicketDraft) => {
+  const onSubmit = async (data: ManagerSettingsHelpSupportTicketDraft) => {
+    let ticketCode = `TKT-${Date.now().toString().slice(-4)}`;
+    if (!isFrontendDemoModeEnabled()) {
+      try {
+        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/settings/help-support/tickets', {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            branchId: '00000000-0000-4000-8000-000000000020',
+            category: data.category,
+            subject: data.subject,
+            description: data.description,
+            priority: data.priority,
+          }),
+        });
+        if (res.success && res.data && typeof res.data === 'object' && 'ticketNumber' in res.data) {
+          ticketCode = String((res.data as Record<string, unknown>).ticketNumber || ticketCode);
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to submit support ticket');
+        return;
+      }
+    }
     toast.success(
-      `Support ticket "${data.subject}" submitted successfully. Ticket ID: TKT-${Date.now().toString().slice(-4)}`,
+      `Support ticket "${data.subject}" submitted successfully. Ticket ID: ${ticketCode}`,
       { id: 'manager-support-ticket-submit' }
     );
     onCancel();
@@ -76,11 +100,11 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
                 htmlFor="manager-ticket-category"
                 className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer"
               >
-                <span className="w-5 h-5 rounded-md bg-indigo-500/10 border border-indigo-500/25 text-indigo-400 flex items-center justify-center shrink-0">
+                <span className="w-5 h-5 rounded-md bg-indigo-500/10 border border-indigo-500/25 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                   <Layers size={12} />
                 </span>
                 <span>{tManagerUi('category')}</span>
-                <span className="text-rose-400 font-bold">*</span>
+                <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
               </label>
               <span className="text-xs text-secondary font-normal">Department</span>
             </div>
@@ -104,7 +128,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
             {errors.category && (
               <p
                 id="manager-ticket-category-error"
-                className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5"
+                className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 mt-1.5"
                 role="alert"
               >
                 <AlertCircle size={13} className="shrink-0" />
@@ -120,11 +144,11 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
                 htmlFor="manager-ticket-priority"
                 className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer"
               >
-                <span className="w-5 h-5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center shrink-0">
+                <span className="w-5 h-5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <Flame size={12} />
                 </span>
                 <span>{tManagerUi('priority')}</span>
-                <span className="text-rose-400 font-bold">*</span>
+                <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
               </label>
               <span className="text-xs text-secondary font-normal">Urgency Level</span>
             </div>
@@ -146,7 +170,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
             {errors.priority && (
               <p
                 id="manager-ticket-priority-error"
-                className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5"
+                className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 mt-1.5"
                 role="alert"
               >
                 <AlertCircle size={13} className="shrink-0" />
@@ -163,11 +187,11 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
               htmlFor="manager-ticket-subject"
               className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer"
             >
-              <span className="w-5 h-5 rounded-md bg-sky-500/10 border border-sky-500/25 text-sky-400 flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-md bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                 <PenLine size={12} />
               </span>
               <span>{tManagerUi('subject')}</span>
-              <span className="text-rose-400 font-bold">*</span>
+              <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
             </label>
             <span className="text-xs text-secondary font-normal">Brief summary</span>
           </div>
@@ -188,7 +212,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
           {errors.subject && (
             <p
               id="manager-ticket-subject-error"
-              className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5"
+              className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 mt-1.5"
               role="alert"
             >
               <AlertCircle size={13} className="shrink-0" />
@@ -204,11 +228,11 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
               htmlFor="manager-ticket-description"
               className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer"
             >
-              <span className="w-5 h-5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <AlignLeft size={12} />
               </span>
               <span>{tManagerUi('description')}</span>
-              <span className="text-rose-400 font-bold">*</span>
+              <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
             </label>
             <span className="text-xs text-secondary font-normal">Step-by-step details</span>
           </div>
@@ -229,7 +253,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
           {errors.description && (
             <p
               id="manager-ticket-description-error"
-              className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5"
+              className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 mt-1.5"
               role="alert"
             >
               <AlertCircle size={13} className="shrink-0" />
@@ -242,7 +266,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
         <div className="flex flex-col">
           <div className="flex items-center justify-between mb-1.5">
             <label className="flex items-center gap-2 text-sm font-semibold text-primary">
-              <span className="w-5 h-5 rounded-md bg-violet-500/10 border border-violet-500/25 text-violet-400 flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-md bg-violet-500/10 border border-violet-500/25 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
                 <Paperclip size={12} />
               </span>
               <span>{tManagerUi('attachment_optional')}</span>
@@ -253,7 +277,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
           </div>
 
           <div className="border-2 border-dashed border-border hover:border-violet-500/40 rounded-xl p-6 flex flex-col items-center justify-center text-center bg-surface/30 hover:bg-surface/50 motion-safe:transition-all cursor-pointer">
-            <div className="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-2.5">
+            <div className="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-600 dark:text-violet-400 mb-2.5">
               <UploadCloud size={22} />
             </div>
             <p className="text-sm font-semibold text-primary mb-1">

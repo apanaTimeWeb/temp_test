@@ -72,7 +72,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-primary">Seat Available for Allocation</h3>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shrink-0">
               {tManagerUi('free')}
             </span>
           </div>
@@ -133,7 +133,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
                       <p className="text-[11px] text-secondary font-mono">{selectedCandidate.smartId} · {selectedCandidate.exam}</p>
                     </div>
                   </div>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                     {selectedCandidate.gender}
                   </span>
                 </div>

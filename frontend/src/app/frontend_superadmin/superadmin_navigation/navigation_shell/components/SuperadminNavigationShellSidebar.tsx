@@ -73,17 +73,17 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
             className="flex items-center gap-3 w-full no-underline group"
           >
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-cyan-500 p-[1.5px] shadow-[0_0_18px_rgba(99,102,241,0.4)] transition-transform motion-safe:duration-300 group-hover:scale-105 shrink-0">
-              <div className="w-full h-full rounded-[10px] bg-neutral-950/90 flex items-center justify-center">
+              <div className="w-full h-full rounded-[10px] bg-slate-50/90 dark:bg-neutral-950/90 flex items-center justify-center">
                 <BookOpen
                   size={18}
                   strokeWidth={2.2}
-                  className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
+                  className="text-slate-900 dark:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
                 />
               </div>
             </div>
             <div className="flex flex-col min-w-0 justify-center">
               <div className="flex items-center leading-none">
-                <span className="text-[16px] font-extrabold tracking-tight text-white">
+                <span className="text-[16px] font-extrabold tracking-tight text-slate-900 dark:text-white">
                   Library
                 </span>
                 <span className="text-[16px] bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent font-black ml-0.5">
@@ -91,7 +91,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                 </span>
               </div>
               <div className="mt-1 flex items-center gap-1.5">
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-widest bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-widest bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                   Super Admin
                 </span>
               </div>
@@ -100,11 +100,11 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
         </div>
 
         {/* Compact Expand/Collapse Action Row (where it was originally) */}
-        <div className="px-3.5 py-1.5 flex items-center justify-end bg-white/[0.02] border-t border-white/[0.04]">
+        <div className="px-3.5 py-1.5 flex items-center justify-end bg-slate-50/70 dark:bg-white/[0.02] border-t border-slate-200/70 dark:border-white/[0.04]">
           <button
             type="button"
             onClick={toggleAll}
-            className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-400/10 border border-indigo-400/20 motion-safe:transition-all cursor-pointer"
+            className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-400/10 border border-indigo-400/20 motion-safe:transition-all cursor-pointer"
             title={allExpanded ? 'Collapse all sub-modules' : 'Expand all sub-modules'}
             aria-label={allExpanded ? 'Collapse all sub-modules' : 'Expand all sub-modules'}
           >
@@ -142,8 +142,8 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
               <div
                 className={`relative flex items-center justify-between rounded-xl motion-safe:transition-all motion-safe:duration-200 border ${
                   isModuleActive
-                    ? 'bg-gradient-to-r from-white/[0.09] via-white/[0.05] to-transparent border-white/15 shadow-[0_2px_12px_rgba(0,0,0,0.4)]'
-                    : 'border-transparent hover:bg-white/[0.05] hover:border-white/5'
+                    ? 'bg-gradient-to-r from-indigo-50/90 via-slate-50/70 to-transparent dark:from-white/[0.09] dark:via-white/[0.05] dark:to-transparent border-slate-200 dark:border-white/15 shadow-sm dark:shadow-[0_2px_12px_rgba(0,0,0,0.4)]'
+                    : 'border-transparent hover:bg-slate-100 dark:hover:bg-white/[0.05] hover:border-slate-200/80 dark:hover:border-white/5'
                 }`}
               >
                 {/* Glowing Active Border Pip */}
@@ -178,8 +178,8 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                     <span
                       className={`truncate tracking-tight transition-colors ${
                         isModuleActive
-                          ? 'text-white font-bold'
-                          : 'text-neutral-200 group-hover/mod:text-white font-medium'
+                          ? 'text-slate-900 dark:text-white font-bold'
+                          : 'text-slate-800 dark:text-neutral-200 group-hover/mod:text-slate-950 dark:group-hover/mod:text-white font-medium'
                       }`}
                     >
                       {item.label}
@@ -195,8 +195,8 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                   <button
                     type="button"
                     onClick={(e) => toggleModule(item.id, e)}
-                    className={`p-1.5 mr-1 text-neutral-400 hover:text-white rounded-lg hover:bg-white/10 transition-transform motion-safe:duration-200 cursor-pointer ${
-                      isExpanded ? 'rotate-0 text-amber-400' : '-rotate-90'
+                    className={`p-1.5 mr-1 text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 transition-transform motion-safe:duration-200 cursor-pointer ${
+                      isExpanded ? 'rotate-0 text-amber-600 dark:text-amber-400' : '-rotate-90'
                     }`}
                     aria-label={`Toggle ${item.label} sub-items`}
                   >
@@ -207,7 +207,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
 
               {/* Sub-modules List */}
               {isExpanded && item.subItems && item.subItems.length > 0 && (
-                <div className="ml-5 pl-3 my-1 border-l-2 border-white/10 space-y-0.5">
+                <div className="ml-5 pl-3 my-1 border-l-2 border-slate-200 dark:border-white/10 space-y-0.5">
                   {item.subItems.map((sub) => {
                     const subBasePath = sub.href.split('?')[0];
                     const isSubActive =
@@ -220,8 +220,8 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                         href={sub.href}
                         className={`group flex items-center gap-2 py-1.5 px-2.5 text-[11px] rounded-lg motion-safe:transition-all no-underline ${
                           isSubActive
-                            ? 'text-amber-300 font-bold bg-amber-500/15 border border-amber-500/30 shadow-[0_0_12px_rgba(245,158,11,0.15)]'
-                            : 'text-neutral-300 hover:text-white hover:bg-white/[0.06]'
+                            ? 'text-amber-700 dark:text-amber-300 font-bold bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 shadow-sm dark:shadow-[0_0_12px_rgba(245,158,11,0.15)]'
+                            : 'text-slate-700 dark:text-neutral-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]'
                         }`}
                       >
                         <span
@@ -243,17 +243,17 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
       </nav>
 
       {/* ─── Bottom Status / Profile Bar ─── */}
-      <div className="shrink-0 p-3 border-t border-white/[0.08] bg-black/40 backdrop-blur-xl flex items-center justify-between">
+      <div className="shrink-0 p-3 border-t border-slate-200 dark:border-white/[0.08] bg-slate-50/90 dark:bg-black/40 backdrop-blur-xl flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 via-orange-500 to-indigo-600 flex items-center justify-center text-white font-black text-xs shadow-md shrink-0">
             SA
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-bold text-white truncate flex items-center gap-1.5">
+            <div className="text-xs font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5">
               <span>Platform Master</span>
-              <ShieldCheck size={12} className="text-amber-400" />
+              <ShieldCheck size={12} className="text-amber-600 dark:text-amber-400" />
             </div>
-            <div className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
+            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
               Online (Master Scope)
             </div>

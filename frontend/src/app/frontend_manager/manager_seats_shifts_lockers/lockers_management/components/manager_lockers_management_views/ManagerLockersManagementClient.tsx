@@ -15,14 +15,67 @@ import { sanitizeManagerLockersCsvCell } from '@/app/frontend_manager/manager_se
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, DoorClosed, Download, LayoutGrid, List, Plus } from 'lucide-react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 export function ManagerLockersManagementClient() {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
-  const [lockers, setLockers] = useState<Locker[]>([...MANAGER_LOCKERS_SAMPLE_DATA]);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [lockers, setLockers] = useState<Locker[]>(() =>
+    isDemoMode ? [...MANAGER_LOCKERS_SAMPLE_DATA] : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/lockers', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: Locker[] = rows.map((raw) => {
+          const r = raw as Record<string, unknown>;
+          const st = String(r.status ?? 'FREE').trim().toUpperCase();
+          const status: Locker['status'] =
+            st === 'OCCUPIED'
+              ? 'Occupied'
+              : st === 'EXPIRED'
+                ? 'Expired'
+                : st === 'MAINTENANCE' || st === 'REPAIR'
+                  ? 'Maintenance'
+                  : 'Free';
+          const lockerNo = String(r.lockerNumber ?? r.lockerCode ?? r.id ?? '');
+          const studentName = r.studentName ? String(r.studentName) : r.student ? String(r.student) : '';
+          return {
+            id: lockerNo,
+            lockerId: lockerNo,
+            status,
+            assignedTo: studentName,
+            studentId: r.smartId ? String(r.smartId) : r.memberCode ? String(r.memberCode) : '',
+            assignedSince: r.assignedSince ? String(r.assignedSince).slice(0, 10) : '',
+            student: studentName || undefined,
+            smartId: r.smartId ? String(r.smartId) : r.memberCode ? String(r.memberCode) : undefined,
+            keyNo: r.keyNumber ? String(r.keyNumber) : r.keyNo ? String(r.keyNo) : undefined,
+            deposit: r.depositMinor !== undefined ? Math.round(Number(r.depositMinor) / 100) : typeof r.deposit === 'number' ? r.deposit : undefined,
+            expiry: r.expiryDate ? String(r.expiryDate).slice(0, 10) : r.expiry ? String(r.expiry).slice(0, 10) : undefined,
+          };
+        });
+        setLockers(mapped);
+      })
+      .catch(() => {
+        if (active) setLockers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [selectedLockerStudent, setSelectedLockerStudent] = useState<Locker | null>(null);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -56,8 +109,23 @@ export function ManagerLockersManagementClient() {
   const newLockerId = watch('lockerId');
   const addError = formState.errors.lockerId?.message;
 
-  const handleAssignLocker = (studentName: string, studentId: string, keyNumber?: string, expiryDate?: string) => {
+  const handleAssignLocker = async (studentName: string, studentId: string, keyNumber?: string, expiryDate?: string) => {
     if (!showAssign) return;
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/lockers/${encodeURIComponent(showAssign.lockerId)}/allot`, {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            memberId: studentId || showAssign.lockerId,
+            expiryDate: expiryDate || undefined,
+          }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : `Failed to allot locker #${showAssign.lockerId}`);
+        return;
+      }
+    }
     setLockers((prev) =>
       prev.map((l) =>
         l.lockerId === showAssign.lockerId
@@ -81,7 +149,21 @@ export function ManagerLockersManagementClient() {
     setShowAssign(null);
   };
 
-  const handleConfirmLostKey = (lockerId: string, fineAmount: number, _deductFromDeposit: boolean, vacateNow: boolean) => {
+  const handleConfirmLostKey = async (lockerId: string, fineAmount: number, _deductFromDeposit: boolean, vacateNow: boolean) => {
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/lockers/${encodeURIComponent(lockerId)}/report-lost-key`, {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            fineMinor: Math.max(0, Math.round(Number(fineAmount || 0) * 100)),
+          }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : `Failed to report lost key for locker #${lockerId}`);
+        return;
+      }
+    }
     setLockers((prev) =>
       prev.map((l) => {
         if (l.lockerId !== lockerId) return l;
@@ -100,8 +182,19 @@ export function ManagerLockersManagementClient() {
     setLostKeyTarget(null);
   };
 
-  const handleConfirmVacateLocker = () => {
+  const handleConfirmVacateLocker = async () => {
     if (!freeTarget) return;
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/lockers/${encodeURIComponent(freeTarget.lockerId)}/release`, {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : `Failed to release locker #${freeTarget.lockerId}`);
+        return;
+      }
+    }
     const netRefund = keyStatus === 'lost' ? 350 : 500;
     setLockers((prev) =>
       prev.map((l) => (l.lockerId === freeTarget.lockerId ? { ...l, status: 'Free' as const, assignedTo: '-', assignedSince: '-' } : l))
@@ -221,12 +314,12 @@ export function ManagerLockersManagementClient() {
           <ManagerLockersManagementToolbar lockers={lockers} statusFilter={statusFilter} setStatusFilter={setStatusFilter} mainTableSearch={mainTableSearch} setMainTableSearch={setMainTableSearch} tManagerUi={tManagerUi} />
 
           {expiredLockersCount > 0 && statusFilter !== 'Expired' && (
-            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
+            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
               <div className="flex items-center gap-2">
-                <AlertTriangle size={16} className="text-amber-400 shrink-0" />
+                <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
                 <span><strong>{expiredLockersCount} Locker(s) with Expired Seat Plans:</strong> Student library tenures have ended, but physical keys are unreturned.</span>
               </div>
-              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer shrink-0">
+              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer shrink-0">
                 View Expired Lockers
               </button>
             </div>

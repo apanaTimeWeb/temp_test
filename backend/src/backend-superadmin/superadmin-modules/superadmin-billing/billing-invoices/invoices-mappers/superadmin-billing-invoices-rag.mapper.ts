@@ -1,5 +1,9 @@
+// RESPONSIBILITY: Pure mapping for billing-invoices (rag); no I/O, no framework state (Rule 89).
+// FLOW: SuperadminBillingInvoicesInvoiceListQueryService -> SuperadminBillingInvoicesRagMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
-import type { SuperadminBillingInvoicesInvoiceListResponseDto } from '../invoices-dto/superadmin-billing-invoices-invoice-list-response.dto.ts';
+
+import type { SuperadminBillingInvoicesInvoiceListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-invoice-list-response.dto.js';
 
 export interface SuperadminBillingInvoicesRagDocument {
   readonly format: 'rag';

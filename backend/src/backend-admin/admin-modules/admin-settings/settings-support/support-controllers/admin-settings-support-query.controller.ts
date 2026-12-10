@@ -1,0 +1,66 @@
+// RESPONSIBILITY: Query controller for admin support tickets (Rule 48, Rule 116).
+// FLOW: HTTP request -> AdminSettingsSupportQueryController -> AdminSettingsSupportService -> response envelope
+
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+
+import { mapAdminSettingsSupportListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support-rag.mapper.js';
+import { ADMIN_SETTINGS_SUPPORT_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support.constants.js';
+import { AdminSettingsSupportService } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-services/admin-settings-support.service.js';
+
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
+
+@ApiTags('Admin Settings - Support')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
+@Controller('api/v1/admin/support')
+export class AdminSettingsSupportQueryController {
+  constructor(private readonly service: AdminSettingsSupportService) {}
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
+  @ApiOperation({ summary: 'List support tickets for tenant' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'format', required: false })
+  async listTickets(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query('branchId') branchId?: string,
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]> | unknown> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    const res = await this.service.listTickets(libraryId, authorizedBranchId);
+    if (format === 'rag') {
+      return mapAdminSettingsSupportListToRag(res.data);
+    }
+    return res;
+  }
+
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
+  @ApiOperation({ summary: 'Get support ticket detail by ID' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiQuery({ name: 'format', required: false })
+  async getTicket(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id') id: string,
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain> | unknown> {
+    const res = await this.service.getTicket(libraryId, id, tenantContext?.branchId);
+    if (format === 'rag') {
+      return mapAdminSettingsSupportListToRag([res.data]);
+    }
+    return res;
+  }
+}

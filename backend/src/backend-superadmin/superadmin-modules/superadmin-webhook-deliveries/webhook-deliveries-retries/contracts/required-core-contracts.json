@@ -1,0 +1,28 @@
+{
+  "submodule": "webhook-deliveries-retries",
+  "role": "superadmin",
+  "domain": "superadmin-webhook-deliveries",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "webhook-deliveries-retries",
+  "maxContracts": 7,
+  "contracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ]
+}

@@ -1,0 +1,398 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-users",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "SUPERADMIN_JWT",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "users-directory",
+      "item": [
+        {
+          "name": "POST /api/v1/superadmin/users/directory",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"search\": \"\",\n  \"role\": \"\",\n  \"status\": \"\",\n  \"page\": \"\",\n  \"limit\": \"\",\n  \"format\": \"\",\n  \"name\": \"\",\n  \"username\": \"\",\n  \"email\": \"\",\n  \"phone\": \"\",\n  \"branch\": \"\",\n  \"twoFactor\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/users/directory",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "directory"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/users/directory/whatsapp-dispatch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userIds\": \"\",\n  \"message\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/users/directory/whatsapp-dispatch",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "directory",
+                "whatsapp-dispatch"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/users/directory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/users/directory?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "directory"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/users/directory (format=rag)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/users/directory?page=1&limit=20&format=rag",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "directory"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "format",
+                  "value": "rag"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "users-roles-permissions",
+      "item": [
+        {
+          "name": "POST /api/v1/superadmin/users/roles-permissions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"description\": \"\",\n  \"baseRoleKey\": \"\",\n  \"roleKey\": \"\",\n  \"permissions\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/users/roles-permissions",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "roles-permissions"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/superadmin/users/roles-permissions/matrix",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"description\": \"\",\n  \"baseRoleKey\": \"\",\n  \"roleKey\": \"\",\n  \"permissions\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/users/roles-permissions/matrix",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "roles-permissions",
+                "matrix"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/users/roles-permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/users/roles-permissions?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "roles-permissions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/users/roles-permissions (format=rag)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/users/roles-permissions?page=1&limit=20&format=rag",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "roles-permissions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "format",
+                  "value": "rag"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "users-security-accounts",
+      "item": [
+        {
+          "name": "POST /api/v1/superadmin/users/security-accounts/lock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/users/security-accounts/lock",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "security-accounts",
+                "lock"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/users/security-accounts/temp-elevation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/users/security-accounts/temp-elevation",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "security-accounts",
+                "temp-elevation"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

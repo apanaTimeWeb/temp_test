@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Ambient host contract types for standalone branches-overview compilation/testing.
-// FLOW: Local harness/tests -> core-contracts.stub.ts -> decouples standalone verification from host monolith.
+// FLOW: branches-overview tests/harness -> core-contracts.stub.ts -> in-memory idempotency/audit/outbox ports
 
 export interface StandalonePlatformActorContext {
   readonly actorId: string;

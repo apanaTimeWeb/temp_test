@@ -202,14 +202,14 @@ export default function ManagerNavigationSidebar({
               onClick={mobileOpen ? onMobileClose : undefined}
             >
               <span className="mgr-sidebar-brand-mark" aria-hidden="true">
-                <BookOpen size={18} strokeWidth={2.2} className="mgr-nav-brand-icon-shadow text-white motion-safe:transition-transform motion-safe:duration-slow group-hover:scale-110" />
+                <BookOpen size={18} strokeWidth={2.2} className="mgr-nav-brand-icon-shadow text-slate-900 dark:text-white motion-safe:transition-transform motion-safe:duration-slow group-hover:scale-110" />
               </span>
               <div className="flex flex-col min-w-0 justify-center">
                 <span className="mgr-sidebar-brand-name flex items-center leading-none">
                   <span className="text-[var(--color-text-primary)] font-extrabold tracking-tight">Library</span>
                   <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent font-black ml-0.5">OS</span>
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400 leading-none mt-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 leading-none mt-1">
                   Manager
                 </span>
               </div>

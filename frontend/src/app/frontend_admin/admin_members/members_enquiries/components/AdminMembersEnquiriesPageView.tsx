@@ -104,12 +104,11 @@ export default function AdminEnquiriesPageView() {
   );
 
   const downloadCsv = () => {
-    if (!isDemoMode) { toast.error(t('LIVE_EXPORT_UNAVAILABLE'), { id: 'admin-enquiries-export-live-err' }); return; }
     const blob = new Blob([buildAdminEnquiriesCsv(timeFiltered)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'admin-crm-demo-enquiries.csv';
+    anchor.download = isDemoMode ? 'admin-crm-demo-enquiries.csv' : 'admin-crm-enquiries.csv';
     anchor.hidden = true;
     document.body.append(anchor);
     anchor.click();
@@ -119,19 +118,9 @@ export default function AdminEnquiriesPageView() {
   };
 
   const downloadExcel = () => {
-    if (!isDemoMode) { toast.error(t('LIVE_EXPORT_UNAVAILABLE'), { id: 'admin-enquiries-export-live-err' }); return; }
     downloadAdminEnquiriesExcel(timeFiltered, 'admin-crm-enquiries.xls');
     toast.success(`Exported ${timeFiltered.length} enquiries to Excel (.xls)`, { id: 'admin-enquiries-export-excel' });
   };
-
-  if (!isFrontendDemoModeEnabled()) {
-    return (
-      <section className="space-y-3 rounded-lg border border-warning bg-card p-6">
-        <h1 className="text-section-title font-semibold text-text-primary">{t('CRM_UNAVAILABLE_TITLE')}</h1>
-        <p role="status" className="text-warning-text">{t('CRM_UNAVAILABLE_DESC')}</p>
-      </section>
-    );
-  }
 
   return (
     <div className="w-full space-y-6 text-text-primary pb-10">
@@ -155,7 +144,7 @@ export default function AdminEnquiriesPageView() {
               maxLength={100}
               type="text"
               aria-label={t('SEARCH_ARIA')}
-              disabled={!isDemoMode}
+              disabled={false}
               className="min-h-9 w-full rounded-xl border border-border bg-input px-3 py-1.5 pl-9 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               placeholder={t('SEARCH_PLACEHOLDER')}
               value={search}
@@ -165,7 +154,6 @@ export default function AdminEnquiriesPageView() {
           <select
             data-testid="admin_enquiries-AdminEnquiriesPageView-control-009"
             aria-label={t('FILTER_ARIA')}
-            disabled={!isDemoMode}
             className="min-h-9 rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -208,10 +196,10 @@ export default function AdminEnquiriesPageView() {
             <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-003" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-1.5 text-xs font-medium text-warning-text hover:opacity-90 motion-safe:transition-opacity" type="button" onClick={() => setIsImportModalOpen(true)} title={t('IMPORT_TITLE')}>
               <Upload size={14} strokeWidth={2} aria-hidden="true" /> {t('IMPORT')}
             </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-004" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={!isDemoMode || timeFiltered.length === 0} title={isDemoMode ? t('EXPORT_DEMO_TITLE') : t('EXPORT_LIVE_TITLE')} onClick={downloadCsv}>
+            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-004" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title={t('EXPORT_DEMO_TITLE')} onClick={downloadCsv}>
               <Download size={14} strokeWidth={2} aria-hidden="true" /> {t('CSV')}
             </button>
-            <button className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={!isDemoMode || timeFiltered.length === 0} title="Export Excel spreadsheet (.xls)" onClick={downloadExcel}>
+            <button className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title="Export Excel spreadsheet (.xls)" onClick={downloadExcel}>
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" /> Excel
             </button>
             <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-005" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" onClick={() => printAdminEnquiriesRoster(timeFiltered)}>
@@ -231,9 +219,7 @@ export default function AdminEnquiriesPageView() {
         </div>
 
         {view === 'kanban' && (
-          !isDemoMode ? (
-            <p data-testid="admin_enquiries-AdminEnquiriesPageView-state-live-unavailable" role="status" className="mt-12 rounded-xl border border-warning bg-warning-bg p-4 text-warning-text">{t('LIVE_WARNING')}</p>
-          ) : timeFiltered.length === 0 ? (
+          timeFiltered.length === 0 ? (
             <div data-testid="admin_enquiries-AdminEnquiriesPageView-state-010" className="mt-12"><AdminEmptyState showIcon={false} title={t('NO_ENQUIRIES')} description={t('NO_MATCHING_ENQUIRIES')} /></div>
           ) : (
             <div className="grid min-w-0 grid-cols-[repeat(5,minmax(15rem,84vw))] gap-4 overflow-x-auto pb-2 md:grid-cols-[repeat(5,minmax(15rem,1fr))]">

@@ -1,19 +1,27 @@
 // RESPONSIBILITY: Command controller for public password reset (Rule 48, Rule 116).
 // FLOW: HTTP POST /auth/reset-password -> PublicAuthPasswordResetCommandController -> Service
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post } from '@nestjs/common';
+
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { PublicAuthPasswordResetRequestDto } from '../reset-dto/public-auth-password-reset-request.dto.ts';
-import { PublicAuthPasswordResetResponseDto } from '../reset-dto/public-auth-password-reset-response.dto.ts';
-import { PublicAuthPasswordResetService } from '../reset-services/public-auth-password-reset.service.ts';
+
+import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
+
+import { PUBLIC_AUTH_PASSWORD_RESET_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-constants/public-auth-password-reset.constants.js';
+import { PublicAuthPasswordResetRequestDto } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-dto/public-auth-password-reset-request.dto.js';
+import { PublicAuthPasswordResetResponseDto } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-dto/public-auth-password-reset-response.dto.js';
+import { PublicAuthPasswordResetService } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-services/public-auth-password-reset.service.js';
+
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 
 @ApiTags('Public Auth - Password Reset')
+@Public()
 @Controller('auth')
 export class PublicAuthPasswordResetCommandController {
   constructor(private readonly service: PublicAuthPasswordResetService) {}
 
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', PUBLIC_AUTH_PASSWORD_RESET_RATE_TIER)
   @ApiOperation({ summary: 'Verify 6-digit OTP, reset password, and revoke active sessions' })
   @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'UUIDv4 idempotency key' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Password reset succeeded', type: PublicAuthPasswordResetResponseDto })

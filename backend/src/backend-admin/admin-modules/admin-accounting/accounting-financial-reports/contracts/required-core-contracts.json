@@ -1,0 +1,16 @@
+{
+  "submodule": "accounting-financial-reports",
+  "role": "admin",
+  "domain": "admin-accounting",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "admin.accounting.financial_report.generated"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "accounting-financial-reports",
+  "maxContracts": 7,
+  "contracts": []
+}

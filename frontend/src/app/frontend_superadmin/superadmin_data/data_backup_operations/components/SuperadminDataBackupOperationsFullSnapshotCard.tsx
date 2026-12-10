@@ -35,10 +35,10 @@ export function SuperadminDataBackupOperationsFullSnapshotCard({
             <Cloud size={12} className="text-pink-400" /> Dual-Region Cloud Sync
           </span>
           <span className="inline-flex items-center gap-1">
-            <Lock size={12} className="text-emerald-400" /> AES-256-GCM Encrypted
+            <Lock size={12} className="text-emerald-600 dark:text-emerald-400" /> AES-256-GCM Encrypted
           </span>
           <span className="inline-flex items-center gap-1">
-            <Server size={12} className="text-sky-400" /> Zero Tenant Bleed Partition
+            <Server size={12} className="text-sky-600 dark:text-sky-400" /> Zero Tenant Bleed Partition
           </span>
         </div>
       </div>
@@ -49,7 +49,7 @@ export function SuperadminDataBackupOperationsFullSnapshotCard({
         className="group inline-flex items-center gap-2.5 px-5 py-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 hover:from-pink-500 hover:to-rose-400 text-white motion-safe:transition-all motion-safe:duration-300 shadow-lg shadow-pink-600/30 hover:shadow-pink-500/50 hover:scale-[1.02] active:scale-[0.97] shrink-0 cursor-pointer"
         data-testid="data_backup-trigger-full-btn"
       >
-        <span className="p-1 rounded-md bg-white/20 text-white border border-white/30 group-hover:scale-110 transition-transform">
+        <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 transition-transform">
           <Play size={13} className="fill-white" />
         </span>
         <span>Trigger Full Platform Backup</span>

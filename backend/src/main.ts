@@ -1,31 +1,31 @@
 // RESPONSIBILITY: Start the approved, loopback-only Plans Nest host with fail-closed readiness and cleanup.
 // No automatic DDL, tenant connection creation, financial lifecycle, or credential issuance.
 import 'reflect-metadata';
-import { LibrariesOverviewModule } from './backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/libraries-overview.module.ts';
-import { bindLibraryRuntime } from './backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.ts';
-import { CorePlatformAccessTokenService } from './core/identity/services/core-platform-access-token.service.ts';
-import { CorePlatformRequestService } from './core/http/services/core-platform-request.service.ts';
-import { CorePlatformRateLimitService } from './core/http/services/core-platform-rate-limit.service.ts';
-import { Logger } from '@nestjs/common';
+import { LibrariesOverviewModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/libraries-overview.module.js';
+import { bindLibraryRuntime } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.js';
+import { CorePlatformAccessTokenService } from '@/core/identity/services/core-platform-access-token.service.js';
+import { CorePlatformRequestService } from '@/core/http/services/core-platform-request.service.js';
+import { CorePlatformRateLimitService } from '@/core/http/services/core-platform-rate-limit.service.js';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { JwtService } from '@nestjs/jwt';
 import { Redis } from 'ioredis';
 import helmet from 'helmet';
 import { pathToFileURL } from 'node:url';
-import { AppModule } from './app.module.ts';
-import { readPlansHostConfig } from './core/host/config/core-plans-host.config.ts';
-import { createMasterDataSource } from './core/database/typeorm-master-data-source.ts';
-import { CoreHostReadinessService } from './core/host/services/core-host-readiness.service.ts';
-import { CorePlatformIngressMiddleware, type IngressRequest, type IngressResponse } from './core/http/middleware/core-platform-ingress.middleware.ts';
-import { CoreApiExceptionFilter } from './core/http/filters/core-api-exception.filter.ts';
-import { CoreIoredisCommandAdapter, type IoredisCommandClient } from './core/redis/adapters/core-ioredis-command.adapter.ts';
-import { CoreNoopRedisCommandAdapter } from './core/redis/adapters/core-noop-command.adapter.ts';
-import type { RedisLeaseCommandPort } from './core/idempotency/services/core-idempotency-redis-lease.service.ts';
-import { CoreResourceChangeOutboxDispatchService } from './core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.ts';
-import { CoreResourceChangeOutboxWorker } from './core/event-infrastructure/services/core-resource-change-outbox-worker.service.ts';
-import { SuperadminPlansModule } from './backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.ts';
-import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from './backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.ts';
+import { AppModule } from '@/app.module.js';
+import { readPlansHostConfig } from '@/core/host/config/core-plans-host.config.js';
+import { createMasterDataSource } from '@/core/database/typeorm-master-data-source.js';
+import { CoreHostReadinessService } from '@/core/host/services/core-host-readiness.service.js';
+import { CorePlatformIngressMiddleware, type IngressRequest, type IngressResponse } from '@/core/http/middleware/core-platform-ingress.middleware.js';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
+import { CoreIoredisCommandAdapter, type IoredisCommandClient } from '@/core/redis/adapters/core-ioredis-command.adapter.js';
+import { CoreNoopRedisCommandAdapter } from '@/core/redis/adapters/core-noop-command.adapter.js';
+import type { RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import { CoreResourceChangeOutboxDispatchService } from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
+import { CoreResourceChangeOutboxWorker } from '@/core/event-infrastructure/services/core-resource-change-outbox-worker.service.js';
+import { SuperadminPlansModule } from '@/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.js';
+import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.js';
 export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
     const c = readPlansHostConfig(process.env), logger = new Logger('PlansHost'), source = createMasterDataSource(c.database, c.master);
     const useRedis = process.env.REDIS_ENABLED !== 'false' && Boolean(c.redis?.url);
@@ -84,11 +84,11 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         });
         app.set('trust proxy', false); app.use(helmet());
         app.use((req: IngressRequest, res: IngressResponse, next: () => void) => { void gate.handle(req, res, next); });
-        app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter());
+        app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter()); app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
         const server = app.getHttpServer() as import('node:http').Server; server.headersTimeout = 10000; server.requestTimeout = 30000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 100;
         await app.listen(c.port, '127.0.0.1');
         if (c.outbox.enabled) { worker = new CoreResourceChangeOutboxWorker(new CoreResourceChangeOutboxDispatchService(source, command, c.outbox), c.outbox, signal => { if (signal !== 'PUBLISHED') logger.warn(signal); }); worker.start(); }
         logger.log('PLANS.HOST.STARTED_LOOPBACK'); return Object.freeze({ stop });
-    } catch { try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }
+    } catch (err) { logger.error(err instanceof Error ? err.stack ?? err.message : String(err)); try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { bootstrapPlansHost().then(host => { const stop = () => { void host.stop().then(() => { process.exitCode = 0; }, () => { process.exitCode = 1; }); }; process.once('SIGTERM', stop); process.once('SIGINT', stop); }).catch(() => { new Logger('PlansHost').error('HOST.STARTUP.FAILED'); process.exitCode = 1; }); }

@@ -140,11 +140,11 @@ export function ManagerSeatsMatrixGridView({
                         : 'hover:scale-105 active:scale-95'
                   } ${
                     seat.status === 'free'
-                      ? 'bg-surface border border-emerald-500/70 text-emerald-400 hover:bg-emerald-500/15 hover:border-emerald-400 hover:shadow-[0_0_12px_rgba(16,185,129,0.3)]'
+                      ? 'bg-surface border border-emerald-500/70 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15 hover:border-emerald-400 hover:shadow-[0_0_12px_rgba(16,185,129,0.3)]'
                       : seat.status === 'occupied'
-                        ? 'bg-surface border border-rose-500/70 text-rose-400 hover:bg-rose-500/15 hover:border-rose-400 hover:shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                        ? 'bg-surface border border-rose-500/70 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 hover:border-rose-400 hover:shadow-[0_0_12px_rgba(244,63,94,0.3)]'
                         : seat.status === 'expiring'
-                          ? 'bg-surface border border-amber-400 text-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.2)] hover:bg-amber-500/15 hover:border-amber-300 hover:shadow-[0_0_14px_rgba(251,191,36,0.4)]'
+                          ? 'bg-surface border border-amber-400 text-amber-600 dark:text-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.2)] hover:bg-amber-500/15 hover:border-amber-300 hover:shadow-[0_0_14px_rgba(251,191,36,0.4)]'
                           : 'bg-floating border border-dashed border-border text-secondary opacity-60 hover:opacity-90'
                   }`}
                   title={
@@ -162,7 +162,7 @@ export function ManagerSeatsMatrixGridView({
                   {seat.student ? (
                     <span
                       className={`text-[10px] truncate max-w-full leading-none px-1 ${
-                        seat.status === 'expiring' ? 'text-amber-400 font-bold' : 'text-secondary font-medium'
+                        seat.status === 'expiring' ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-secondary font-medium'
                       }`}
                     >
                       {seat.student.split(' ')[0]}
@@ -172,7 +172,7 @@ export function ManagerSeatsMatrixGridView({
                   ) : seat.status === 'unknown' ? (
                     <span className="text-[10px] text-secondary italic">Unknown</span>
                   ) : (
-                    <span className="text-[10px] text-emerald-400 font-bold">Free</span>
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Free</span>
                   )}
 
                   <div className="flex items-center justify-center gap-1 w-full pt-1 border-t border-border">

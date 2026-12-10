@@ -1,0 +1,14 @@
+{
+  "submodule": "accounting-seat-gap-report",
+  "role": "manager",
+  "domain": "manager-accounting",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "accounting-seat-gap-report",
+  "maxContracts": 7,
+  "contracts": []
+}

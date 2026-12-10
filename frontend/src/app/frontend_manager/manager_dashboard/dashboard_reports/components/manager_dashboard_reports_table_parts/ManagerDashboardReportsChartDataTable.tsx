@@ -14,11 +14,13 @@ export function ManagerDashboardReportsChartDataTable({ caption, rows }: Manager
   return (
     <details className="mgr-chart-data-details">
       <summary>{tManagerUi('view_chart_data')}</summary>
+      <div className="w-full overflow-x-auto">
       <table className="mgr-chart-data-table">
         <caption className="sr-only">{caption}</caption>
-        <thead><tr><th scope="col">{tManagerUi('chart_category')}</th><th scope="col">{tManagerUi('chart_value')}</th></tr></thead>
+        <thead className="whitespace-nowrap"><tr><th scope="col">{tManagerUi('chart_category')}</th><th scope="col">{tManagerUi('chart_value')}</th></tr></thead>
         <tbody>{rows.map((row, index) => <tr key={`${row.label}-${index}`}><th scope="row">{row.label}</th><td>{row.value}</td></tr>)}</tbody>
       </table>
+      </div>
     </details>
   );
 }

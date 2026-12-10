@@ -1,10 +1,16 @@
+// RESPONSIBILITY: NestJS module wiring for notifications-overview-dispatch: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> NotificationsOverviewDispatchModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
-import { SuperadminNotificationsOverviewDispatchController } from './overview-dispatch-controllers/superadmin-notifications-overview-dispatch.controller.ts';
-import { SuperadminNotificationsOverviewDispatchService } from './overview-dispatch-services/superadmin-notifications-overview-dispatch.service.ts';
+
+import { SuperadminNotificationsOverviewDispatchQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-controllers/superadmin-notifications-overview-dispatch-query.controller.js';
+import { SuperadminNotificationsOverviewDispatchCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-controllers/superadmin-notifications-overview-dispatch-command.controller.js';
+import { SuperadminNotificationsOverviewDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-services/superadmin-notifications-overview-dispatch.service.js';
+import { SuperadminNotificationsOverviewDispatchReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-read.repository.js';
 
 @Module({
-  controllers: [SuperadminNotificationsOverviewDispatchController],
-  providers: [SuperadminNotificationsOverviewDispatchService],
+  controllers: [SuperadminNotificationsOverviewDispatchQueryController, SuperadminNotificationsOverviewDispatchCommandController],
+  providers: [SuperadminNotificationsOverviewDispatchReadRepository, SuperadminNotificationsOverviewDispatchService],
   exports: [SuperadminNotificationsOverviewDispatchService],
 })
 export class NotificationsOverviewDispatchModule {}

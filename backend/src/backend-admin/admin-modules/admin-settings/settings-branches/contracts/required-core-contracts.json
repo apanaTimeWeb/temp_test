@@ -1,0 +1,16 @@
+{
+  "submodule": "settings-branches",
+  "role": "admin",
+  "domain": "admin-settings",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "ADMIN.SETTINGS_BRANCHES.UPDATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "settings-branches",
+  "maxContracts": 7,
+  "contracts": []
+}

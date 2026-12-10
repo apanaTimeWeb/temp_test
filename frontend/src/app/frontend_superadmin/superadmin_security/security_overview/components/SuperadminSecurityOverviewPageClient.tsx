@@ -2,6 +2,11 @@
 /** Responsibility: Security center landing overview orchestrator assembling compliance, metrics, tenant isolation, governance safeguards, and threat logs. */
 /** Data-Flow: Local security fixtures -> summary metrics & interactive isolation/governance cards -> threat telemetry. */
 import { useState, useEffect, useRef } from 'react';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import {
+  fetchSecurityOverview,
+} from '@/app/frontend_superadmin/superadmin_security/security_overview/api/superadmin_security_overview.api';
 import { toast } from 'sonner';
 import {
   Activity,
@@ -47,6 +52,18 @@ export default function SuperadminSecurityOverviewPageClient() {
   const [severityFilter, setSeverityFilter] = useState<string>('All');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
+  const [remoteOverview, setRemoteOverview] = useState<{ failedLoginsCount?: number; activeSessionsCount?: number; blockedIpsCount?: number } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchSecurityOverview().then((res) => {
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
+        setRemoteOverview(payloadObj as { failedLoginsCount?: number; activeSessionsCount?: number; blockedIpsCount?: number });
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -63,7 +80,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     {
       id: 'failed-logins',
       label: t('COPY.FAILED_LOGIN_ATTEMPTS'),
-      count: SUPERADMIN_SECURITY_FAILED_LOGINS.length,
+      count: remoteOverview?.failedLoginsCount ?? (isFrontendDemoModeEnabled() ? SUPERADMIN_SECURITY_FAILED_LOGINS.length : 0),
       icon: ShieldAlert,
       theme: 'rose',
       bgGlow: 'from-rose-500/10 to-transparent',
@@ -76,7 +93,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     {
       id: 'active-sessions',
       label: t('COPY.ACTIVE_SESSION_COUNT'),
-      count: SUPERADMIN_SECURITY_SESSIONS.length,
+      count: remoteOverview?.activeSessionsCount ?? (isFrontendDemoModeEnabled() ? SUPERADMIN_SECURITY_SESSIONS.length : 0),
       icon: Activity,
       theme: 'emerald',
       bgGlow: 'from-emerald-500/10 to-transparent',
@@ -102,7 +119,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     {
       id: 'firewall-rules',
       label: t('COPY.IP_FIREWALL_RULE_COUNT'),
-      count: SUPERADMIN_SECURITY_IP_RULES.length,
+      count: remoteOverview?.blockedIpsCount ?? (isFrontendDemoModeEnabled() ? SUPERADMIN_SECURITY_IP_RULES.length : 0),
       icon: Globe,
       theme: 'purple',
       bgGlow: 'from-purple-500/10 to-transparent',
@@ -161,14 +178,14 @@ export default function SuperadminSecurityOverviewPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {/* Notice Callout */}
       <div className="flex items-start gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm text-amber-200/90 backdrop-blur-md" role="status">
-        <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-400" aria-hidden="true" />
+        <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <p className="min-w-0 flex-1 leading-relaxed">
           {t('COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS')}
         </p>
       </div>
 
       {/* Hero Header */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/80 via-[#0a0d22] to-[#060810] p-5 sm:p-6 shadow-xl backdrop-blur-md">
+      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-50/80 dark:from-indigo-950/80 via-white dark:via-[#0a0d22] to-slate-50 dark:to-[#060810] p-5 sm:p-6 shadow-xl backdrop-blur-md">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-3">
@@ -183,7 +200,7 @@ export default function SuperadminSecurityOverviewPageClient() {
                 Security Engine Active
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
               {t('COPY.SECURITY_OVERVIEW_SUMMARY')}
             </p>
           </div>

@@ -1,6 +1,14 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import {
+  fetchBillingInvoices,
+  createBillingInvoice,
+  issueCreditNote,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
 import { toast } from 'sonner';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -36,7 +44,24 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
 
   const urlTab = (searchParams?.get('tab') as BillingTab) || 'invoices';
   const [activeTab, setActiveTab] = useState<BillingTab>(urlTab);
-  const [invoices, setInvoices] = useState<SuperadminBillingInvoiceSample[]>(() => [...SUPERADMIN_BILLING_SAMPLE_INVOICES]);
+  const [invoices, setInvoices] = useState<SuperadminBillingInvoiceSample[]>(() =>
+    isFrontendDemoModeEnabled() ? [...SUPERADMIN_BILLING_SAMPLE_INVOICES] : [],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void fetchBillingInvoices().then((res) => {
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setInvoices(items as any);
+      }
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load billing invoices');
+      }
+    });
+    return () => { active = false; };
+  }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState(initialFilter === 'outstanding' ? 'Overdue' : 'all');
   const [methodFilter, setMethodFilter] = useState('all');
@@ -48,9 +73,33 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
 
   const showToast = useCallback((msg: string) => { toast.message(msg, { id: 'superadmin:superadmin_billing:feedback' }); }, []);
   const handleOpenDetail = useCallback((inv: SuperadminBillingInvoiceSample) => { setSelectedInvoice(inv); setIsDetailOpen(true); }, []);
+  const toCreateInvoicePayload = (inv: SuperadminBillingInvoiceSample) => ({
+    invoiceId: /^INV-2026-\d{4}$/.test(inv.id) ? inv.id : `INV-2026-${String(Math.floor(1000 + Math.random() * 9000))}`,
+    tenant: inv.tenant,
+    ...(inv.legalName ? { legalName: inv.legalName } : {}),
+    ...(inv.billingAddress ? { billingAddress: inv.billingAddress } : {}),
+    ...(inv.cityStatePin ? { cityStatePin: inv.cityStatePin } : {}),
+    ...(inv.gst && inv.gst.trim().length === 15 ? { gst: inv.gst.trim() } : {}),
+    subtotal: Number(inv.subtotal || inv.amount || 1),
+    discount: 0,
+    taxType: (inv.igst ?? 0) > 0 ? 'inter' : 'intra',
+    method: inv.method || 'UPI',
+    status: inv.status || 'Pending',
+    billingCycle: inv.billingCycle === 'Annual' ? 'Yearly' : 'Monthly',
+    ...(inv.email ? { email: inv.email } : {}),
+    ...(inv.phone ? { phone: inv.phone } : {}),
+  });
+
   const handleCreateInvoice = useCallback((newInv: SuperadminBillingInvoiceSample) => {
     setInvoices((prev) => [newInv, ...prev]);
-    showToast(`Created Platform Tax Invoice ${newInv.id} for ${newInv.tenant}`);
+    void createBillingInvoice(toCreateInvoicePayload(newInv), createIdempotencyKey())
+      .then(() => {
+        showToast(`Created Platform Tax Invoice ${newInv.id} for ${newInv.tenant}`);
+      })
+      .catch((err) => {
+        setInvoices((prev) => prev.filter((item) => item.id !== newInv.id));
+        toast.error(err instanceof Error ? err.message : 'Failed to create billing invoice');
+      });
   }, [showToast]);
 
   const handleRunAutoInvoice = () => {
@@ -78,6 +127,10 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
       items: [{ description: 'Monthly SaaS Recurring Subscription', quantity: 1, rate: 4236.44, amount: 4236.44, sacCode: '998313' }],
     };
     setInvoices((prev) => [autoInv, ...prev]);
+    void createBillingInvoice(toCreateInvoicePayload(autoInv), createIdempotencyKey()).catch((err) => {
+      setInvoices((prev) => prev.filter((item) => item.id !== autoInv.id));
+      toast.error(err instanceof Error ? err.message : 'Failed to persist auto-generated invoice');
+    });
     showToast(`⚡ Generated recurring billing cycle invoice ${autoInv.id} for Takshashila Study Hall`);
   };
 
@@ -105,7 +158,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {/* Hero Header */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/80 via-[#0a0d24] to-[#060810] p-5 sm:p-6 shadow-xl backdrop-blur-md">
+      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-50/80 dark:from-indigo-950/80 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060810] p-5 sm:p-6 shadow-xl backdrop-blur-md">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-3">
@@ -119,7 +172,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" /> SAC 998313 GST Ready
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
               Multi-tenant recurring invoice generation, UPI/Card/Netbanking gateway settlement, automated dunning, and GST compliance.
             </p>
           </div>
@@ -152,7 +205,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
                 type="button"
                 onClick={() => handleTabChange(tab.id as BillingTab)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl motion-safe:transition-all cursor-pointer whitespace-nowrap ${
-                  active ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200 hover:bg-indigo-950/40'
+                  active ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-indigo-950/40'
                 }`}
               >
                 <Icon size={14} /> <span>{tab.label}</span>
@@ -164,7 +217,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
 
       {/* Cost Protection Banner */}
       <div className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs font-medium text-indigo-300">
-        <ShieldCheck className="h-4 w-4 text-indigo-400 shrink-0" />
+        <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
         <span><strong>Platform Billing Cost Protection:</strong> Automated 1x recurring invoices are generated by billing engine. Manual re-sends and payment reminders use Free WhatsApp Web / Email Client (Zero API Cost).</span>
       </div>
 
@@ -211,7 +264,16 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
           invoice={creditNoteInvoice}
           onClose={() => setCreditNoteInvoice(null)}
           onCreditNoteIssued={(cnId, amt, rsn) => {
-            showToast(`Issued Credit Note ${cnId} for ₹${amt.toLocaleString('en-IN')} (${rsn})`);
+            void issueCreditNote(
+              { invoiceId: creditNoteInvoice.id, creditAmount: Math.max(1, Number(amt) || 1), reason: (rsn && rsn.trim().length >= 3 ? rsn.trim() : 'Billing adjustment credit note') },
+              createIdempotencyKey(),
+            )
+              .then(() => {
+                showToast(`Issued Credit Note ${cnId} for ₹${amt.toLocaleString('en-IN')} (${rsn})`);
+              })
+              .catch((err) => {
+                toast.error(err instanceof Error ? err.message : 'Failed to issue credit note');
+              });
           }}
         />
       )}

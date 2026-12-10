@@ -176,7 +176,7 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
               ))}
             </div>
 
-            <div className="hidden overflow-x-auto md:block rounded-xl border border-border">
+            <div className="w-full hidden overflow-x-auto md:block rounded-xl border border-border">
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="h-11 bg-surface-highlight uppercase text-badge text-text-secondary font-bold border-b border-border">

@@ -1,20 +1,26 @@
 // RESPONSIBILITY: Bind internal notice metadata services to verified platform identity and shared retry/audit/outbox; no public route or audience authority.
-import type {DataSource} from 'typeorm';
+// FLOW: callers in communication-notices -> superadmin-communication-notices-runtime.factory.ts
+
 import {isIP} from 'node:net';
-import {invariant,uuid} from '../../../../../core/database/database-policy.ts';
-import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import {CorePlatformPermissionEvidenceRepository} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
-import {CoreIdempotencyTransactionRepository} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {withIdempotencyLease} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
-import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '../../../../../core/idempotency/services/core-idempotency-redis-lease.service.ts';
-import {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/core-audit-append.repository.ts';
-import {CoreResourceChangeOutboxRepository} from '../../../../../core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts';
-import {SuperadminCommunicationNoticesReadRepository} from '../notices-repositories/superadmin-communication-notices-read.repository.ts';
-import {SuperadminCommunicationNoticesWriteRepository} from '../notices-repositories/superadmin-communication-notices-write.repository.ts';
-import {SuperadminCommunicationNoticesCommandService,type NoticeAction,type NoticeCommandHost,type NoticeCommandIdentity} from './superadmin-communication-notices-command.service.ts';
-import {SuperadminCommunicationNoticesQueryService} from './superadmin-communication-notices-query.service.ts';
-import type {NoticeTransaction} from '../notices-repositories/superadmin-communication-notices-transaction.repository.ts';
-import type {NoticeMetadata} from '../notices-domain/superadmin-communication-notices-metadata.domain.ts';
+
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+import {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import {withIdempotencyLease} from '@/core/idempotency/services/core-idempotency-command.service.js';
+import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
+import {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
+
+import {SuperadminCommunicationNoticesReadRepository} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-read.repository.js';
+import {SuperadminCommunicationNoticesWriteRepository} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-write.repository.js';
+import {SuperadminCommunicationNoticesCommandService,type NoticeAction,type NoticeCommandHost,type NoticeCommandIdentity} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices-command.service.js';
+import {SuperadminCommunicationNoticesQueryService} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices-query.service.js';
+
+import type {DataSource} from 'typeorm';
+import type {NoticeTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.js';
+import type {NoticeMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
+
 export interface NoticeRuntimeConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<NoticeAction|'LIST'|'DETAIL',string>>;readonly redis:{namespace:string;ttlMs:number}}
 export interface NoticeRequestContext {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}
 const events=Object.freeze({CREATE:'COMMUNICATION.NOTICE.CREATED',REPLACE:'COMMUNICATION.NOTICE.UPDATED',DELETE:'COMMUNICATION.NOTICE.DELETED'} as const);

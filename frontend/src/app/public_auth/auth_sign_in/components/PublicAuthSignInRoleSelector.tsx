@@ -19,15 +19,15 @@ const ROLE_DEST_LABEL: Record<PublicAuthRole, string> = {
 };
 
 const ROLE_ICONS: Record<PublicAuthRole, ReactNode> = {
-  superadmin: <Shield size={15} className="text-violet-400" />,
-  admin: <Zap size={15} className="text-cyan-400" />,
-  manager: <Users size={15} className="text-emerald-400" />,
+  superadmin: <Shield size={15} className="text-violet-600 dark:text-violet-400" />,
+  admin: <Zap size={15} className="text-cyan-600 dark:text-cyan-400" />,
+  manager: <Users size={15} className="text-emerald-600 dark:text-emerald-400" />,
 };
 
 const ROLE_BANNER_COLORS: Record<PublicAuthRole, string> = {
-  superadmin: 'from-violet-950/70 via-purple-950/40 to-transparent border-violet-500/30 text-violet-300',
-  admin: 'from-cyan-950/70 via-blue-950/40 to-transparent border-cyan-500/30 text-cyan-300',
-  manager: 'from-emerald-950/70 via-teal-950/40 to-transparent border-emerald-500/30 text-emerald-300',
+  superadmin: 'from-violet-50/70 dark:from-violet-950/70 via-white dark:via-purple-950/40 to-transparent border-violet-500/30 text-violet-700 dark:text-violet-300',
+  admin: 'from-cyan-50/70 dark:from-cyan-950/70 via-white dark:via-blue-950/40 to-transparent border-cyan-500/30 text-cyan-700 dark:text-cyan-300',
+  manager: 'from-emerald-50/70 dark:from-emerald-950/70 via-white dark:via-teal-950/40 to-transparent border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
 };
 
 interface PublicAuthSignInRoleSelectorProps {
@@ -74,8 +74,8 @@ export default function PublicAuthSignInRoleSelector({
       >
         <span className="text-sm shrink-0">{selectedRole.icon}</span>
         <div className="min-w-0 flex-1">
-          <span className="font-bold text-white text-xs block truncate">{selectedRole.label} Portal</span>
-          <span className="text-xs text-slate-400 block truncate">
+          <span className="font-bold text-slate-900 dark:text-white text-xs block truncate">{selectedRole.label} Portal</span>
+          <span className="text-xs text-slate-600 dark:text-slate-400 block truncate">
             Destination: {ROLE_DEST_LABEL[selectedRole.id]}
           </span>
         </div>

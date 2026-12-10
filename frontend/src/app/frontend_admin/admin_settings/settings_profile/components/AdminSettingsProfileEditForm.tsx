@@ -4,6 +4,8 @@
 import { ADMIN_PROFILE_DEMO_ACCOUNT } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
 import { AdminProfileEditSchema,getAdminProfileValidationMessageKey,type AdminProfileEditFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
 import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2,FileText,Mail,Phone,User,UserCog } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -26,7 +28,31 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
   });
   useEffect(() => { onDirtyChange(isDirty); }, [isDirty, onDirtyChange]);
 
-  const handleValidateDraft = handleSubmit(() => {
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const handleValidateDraft = handleSubmit((values) => {
+    if (!isDemoMode) {
+      void apiFetch<unknown>('/api/v1/admin/settings/profile', {
+        method: 'PATCH',
+        idempotencyKey: createIdempotencyKey(),
+        body: JSON.stringify({
+          libraryName: values.fullName.trim(),
+          contactEmail: values.email.trim(),
+          contactPhone: values.phone.trim(),
+        }),
+      })
+        .then((res) => {
+          if (!res.success) {
+            toast.error(res.message || t('EDIT_DRAFT_VALIDATED_BLOCKED'), { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
+            return;
+          }
+          reset(values);
+          toast.success('Profile settings saved successfully.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
+        })
+        .catch(() => {
+          toast.error('Failed to save profile settings.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
+        });
+      return;
+    }
     toast.info(t('EDIT_DRAFT_VALIDATED_BLOCKED'), { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
   });
 

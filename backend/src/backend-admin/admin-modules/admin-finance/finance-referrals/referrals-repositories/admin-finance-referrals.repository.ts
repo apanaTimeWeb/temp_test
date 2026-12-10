@@ -1,0 +1,177 @@
+// RESPONSIBILITY: Repository for TENANT_DB admin_referrals & admin_referral_vouchers (Rule 7).
+// FLOW: AdminFinanceReferralsService -> AdminFinanceReferralsRepository -> PostgreSQL (admin_referrals, ledger_entries, admin_referral_payout_vouchers)
+
+import { randomInt, randomUUID } from 'node:crypto';
+
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminFinanceReferralDomain,
+  AdminFinanceReferralVoucherDomain,
+} from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-domain/admin-finance-referrals.domain.js';
+
+@Injectable()
+export class AdminFinanceReferralsRepository {
+  /**
+   * [Scope: TENANT_DB] Lists referral bonus accounts for tenant/branch.
+   */
+  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminFinanceReferralDomain[]> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+              referrer_member_id::text AS referrer_member_id, referred_member_names,
+              bonus_earned_minor::text AS bonus_earned_minor, redeemed_minor::text AS redeemed_minor,
+              balance_minor::text AS balance_minor, currency, created_at
+       FROM public.admin_referrals
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
+       ORDER BY created_at DESC LIMIT 300`,
+      [libraryId, branchId ?? null],
+    )) as Array<{
+      id: string; library_id: string; branch_id: string; referrer_member_id: string;
+      referred_member_names: string[]; bonus_earned_minor: string; redeemed_minor: string;
+      balance_minor: string; currency: string; created_at: Date | string;
+    }>;
+
+    return rows.map((r) => ({
+      id: r.id,
+      libraryId: r.library_id,
+      branchId: r.branch_id,
+      referrerMemberId: r.referrer_member_id,
+      referredMemberNames: Array.isArray(r.referred_member_names) ? r.referred_member_names : [],
+      bonusEarnedMinor: String(r.bonus_earned_minor),
+      redeemedMinor: String(r.redeemed_minor),
+      balanceMinor: String(r.balance_minor),
+      currency: r.currency,
+      createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+    }));
+  }
+
+  /**
+   * [Scope: TENANT_DB] Creates a referral bonus account.
+   */
+  async createReferral(
+    manager: EntityManager,
+    input: { libraryId: string; branchId: string; referrerMemberId: string; referredMemberNames: string[]; bonusEarnedMinor: number; currency: string },
+  ): Promise<AdminFinanceReferralDomain> {
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_referrals
+        (id, library_id, branch_id, referrer_member_id, referred_member_names, bonus_earned_minor, redeemed_minor, balance_minor, currency, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::jsonb, $6::bigint, 0, $6::bigint, $7, 0)
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+                 referrer_member_id::text AS referrer_member_id, referred_member_names,
+                 bonus_earned_minor::text AS bonus_earned_minor, redeemed_minor::text AS redeemed_minor,
+                 balance_minor::text AS balance_minor, currency, created_at`,
+      [randomUUID(), input.libraryId, input.branchId, input.referrerMemberId, JSON.stringify(input.referredMemberNames), String(input.bonusEarnedMinor), input.currency],
+    )) as Array<{
+      id: string; library_id: string; branch_id: string; referrer_member_id: string;
+      referred_member_names: string[]; bonus_earned_minor: string; redeemed_minor: string;
+      balance_minor: string; currency: string; created_at: Date | string;
+    }>;
+    if (!rows[0]) throw new InternalServerErrorException('REFERRAL_INSERT_EMPTY_RESULT');
+    const r = rows[0];
+    if (BigInt(input.bonusEarnedMinor) > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), input.libraryId, journalId, String(input.bonusEarnedMinor), input.currency, randomUUID()],
+      );
+    }
+    return {
+      id: r.id,
+      libraryId: r.library_id,
+      branchId: r.branch_id,
+      referrerMemberId: r.referrer_member_id,
+      referredMemberNames: Array.isArray(r.referred_member_names) ? r.referred_member_names : [],
+      bonusEarnedMinor: String(r.bonus_earned_minor),
+      redeemedMinor: String(r.redeemed_minor),
+      balanceMinor: String(r.balance_minor),
+      currency: r.currency,
+      createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+    };
+  }
+
+  /**
+   * [Scope: TENANT_DB] Atomically debits referral balance and issues a payout voucher.
+   */
+  async issueVoucher(
+    manager: EntityManager,
+    libraryId: string,
+    referralId: string,
+    input: { amountMinor: number; mode: string; utrReference: string | null; authorizedBy: string; notes: string | null },
+    branchId?: string,
+  ): Promise<AdminFinanceReferralVoucherDomain | null> {
+    const debited = extractReturningRows(await manager.query(
+      `UPDATE public.admin_referrals
+       SET redeemed_minor = redeemed_minor + $3::bigint,
+           balance_minor = balance_minor - $3::bigint,
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND balance_minor >= $3::bigint AND deleted_at IS NULL
+       RETURNING currency, branch_id::text AS branch_id`,
+      [libraryId, referralId, String(input.amountMinor), branchId ?? null],
+    )) as Array<{ currency: string; branch_id: string }>;
+    if (!debited[0]) return null;
+
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_referral_payout_vouchers
+        (id, library_id, branch_id, referral_id, amount_minor, currency, mode, utr_reference, authorized_by, notes, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7, $8, $9, $10, 0)
+       RETURNING id::text AS id, branch_id::text AS branch_id, referral_id::text AS referral_id,
+                 amount_minor::text AS amount_minor, currency, mode, utr_reference, authorized_by, notes, created_at`,
+      [
+        randomUUID(),
+        libraryId,
+        debited[0].branch_id,
+        referralId,
+        String(input.amountMinor),
+        debited[0].currency,
+        input.mode,
+        input.utrReference,
+        input.authorizedBy,
+        input.notes,
+      ],
+    )) as Array<{
+      id: string;
+      branch_id: string;
+      referral_id: string;
+      amount_minor: string;
+      currency: string;
+      mode: string;
+      utr_reference: string | null;
+      authorized_by: string;
+      notes: string | null;
+      created_at: Date | string;
+    }>;
+    if (!rows[0]) throw new InternalServerErrorException('VOUCHER_INSERT_EMPTY_RESULT');
+    const v = rows[0];
+    if (BigInt(input.amountMinor) > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'REFERRAL_VOUCHER_PAYOUT', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), libraryId, journalId, String(input.amountMinor), v.currency, randomUUID()],
+      );
+    }
+    return {
+      id: v.id,
+      referralId: v.referral_id,
+      branchId: v.branch_id,
+      amountMinor: String(v.amount_minor),
+      currency: v.currency,
+      mode: v.mode,
+      utrReference: v.utr_reference,
+      authorizedBy: v.authorized_by,
+      notes: v.notes,
+      issuedAt: v.created_at instanceof Date ? v.created_at.toISOString() : String(v.created_at),
+    };
+  }
+}

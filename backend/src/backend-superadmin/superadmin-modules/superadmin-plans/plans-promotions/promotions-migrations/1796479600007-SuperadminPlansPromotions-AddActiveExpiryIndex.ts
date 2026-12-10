@@ -1,4 +1,6 @@
 // RESPONSIBILITY: ADDITIVE / guarded reversible MASTER_DB migration indexing active non-deleted SaaS promotions by expiry.
+// FLOW: migration runner -> SuperadminPlansPromotionsAddActiveExpiryIndex1796479600007 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class SuperadminPlansPromotionsAddActiveExpiryIndex1796479600007 implements MigrationInterface {

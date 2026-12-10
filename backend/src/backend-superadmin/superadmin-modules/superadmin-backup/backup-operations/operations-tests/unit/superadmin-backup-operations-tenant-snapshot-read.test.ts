@@ -1,6 +1,10 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-backup-operations-tenant-snapshot-read.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminBackupOperationsTenantSnapshotReadRepository as Repository} from '../../operations-repositories/superadmin-backup-operations-tenant-snapshot-read.repository.ts';
+
+import {SuperadminBackupOperationsTenantSnapshotReadRepository as Repository} from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-tenant-snapshot-read.repository.js';
+
 const library='00000000-0000-4000-8000-000000000001',record='00000000-0000-4000-8000-000000000002',actor='00000000-0000-4000-8000-000000000004';
 const row={id:record,library_id:library,...{"scope":"TENANT_ISOLATED","verification_status":"UNTESTED","size_bytes":"9007199254740993"},storage_ref:'must-not-leak'};
 const scope={actorId:actor,libraryId:library,recordId:record};

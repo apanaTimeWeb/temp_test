@@ -69,7 +69,7 @@
   },
   "decisions": [
     "Do not manufacture four remaining table candidates; explicit external contract decisions listed below.",
-    "Implement existing registered Branches TENANT_DB read source only, not new public API. Internal record uses libraryId from verified gym_id and preserves unknown capacity as null. No fake manager or metrics.",
+    "Implement existing registered Branches TENANT_DB read source only, not new public API. Internal record uses libraryId from verified library_id and preserves unknown capacity as null. No fake manager or metrics.",
     "Proposed internal auth and read-lease ports are not verified host bindings. TenantRegistry.active is source-inspected compatible. Host must supply trusted signed actor, RBAC, tenant lease and same-connection read-only transaction, with revocation semantics.",
     "Filter input snapshot, literal allowlisted sorting, bounded page/limit, parameterized search, soft-delete predicate, identity session check plus SQL predicate, fail-closed cross-tenant/malformed/duplicate rows, registry snapshot recheck. No claim of eliminating all authorization/registry races.",
     "Preserve original frontend; no cross-role public route or write authority."

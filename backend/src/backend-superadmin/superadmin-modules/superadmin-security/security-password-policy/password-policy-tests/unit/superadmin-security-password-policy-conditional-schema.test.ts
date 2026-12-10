@@ -1,7 +1,11 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-security-password-policy-conditional-schema.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SuperadminSecurityPasswordPolicyCreateConditionalSchema1796477400003} from '../../password-policy-migrations/1796477400003-SuperadminSecurityPasswordPolicy-CreateConditionalSchema.ts';
+
+import {SuperadminSecurityPasswordPolicyCreateConditionalSchema1796477400003} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/1796477400003-SuperadminSecurityPasswordPolicy-CreateConditionalSchema.js';
+
 const table='public.superadmin_security_password_policies';
 const expected=["PK_superadmin_security_password_policies","FK_superadmin_security_password_policies_actor","CHK_superadmin_security_password_policies_scope","CHK_superadmin_security_password_policies_length","CHK_superadmin_security_password_policies_expiry","CHK_superadmin_security_password_policies_revision","CHK_superadmin_security_password_policies_not_deleted","UQ_superadmin_security_password_policies_scope","IDX_superadmin_security_password_policies_actor"];
 const entity=readFileSync(new URL('../../password-policy-repositories/superadmin-security-password-policy-password-policy.entity.ts',import.meta.url),'utf8');

@@ -1,0 +1,12 @@
+{
+  "AUTH": {
+    "REGISTRATION_CREATED": "Account registered successfully.",
+    "REGISTRATION_REPLAYED": "Account registration replayed from idempotency cache.",
+    "VALIDATION_FAILED": "Registration payload validation failed.",
+    "EMAIL_ALREADY_REGISTERED": "An account with this email already exists.",
+    "PHONE_ALREADY_REGISTERED": "An account with this phone number already exists.",
+    "IDEMPOTENCY_CONFLICT": "Idempotency-Key was already used with a different registration payload.",
+    "ROLE_PROVISIONING_FAILED": "Required default admin role could not be assigned.",
+    "DATABASE_UNAVAILABLE": "Registration database is unavailable."
+  }
+}

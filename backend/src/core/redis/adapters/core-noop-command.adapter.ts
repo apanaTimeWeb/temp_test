@@ -1,5 +1,5 @@
 // RESPONSIBILITY: In-memory fallback command adapter when Redis is disabled or unavailable.
-import type { RedisLeaseCommandPort } from '../../idempotency/services/core-idempotency-redis-lease.service.ts';
+import type { RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 
 export class CoreNoopRedisCommandAdapter implements RedisLeaseCommandPort {
   private readonly store = new Map<string, string>();
@@ -16,6 +16,14 @@ export class CoreNoopRedisCommandAdapter implements RedisLeaseCommandPort {
       return 'OK';
     }
     if (name === 'EVAL') {
+      const [script, numKeys, key, token] = args;
+      if (numKeys === '1' && key && token !== undefined && script?.includes('DEL')) {
+        if (this.store.get(key) === token) {
+          this.store.delete(key);
+          return 1;
+        }
+        return 0;
+      }
       return 1;
     }
     if (name === 'XADD') {

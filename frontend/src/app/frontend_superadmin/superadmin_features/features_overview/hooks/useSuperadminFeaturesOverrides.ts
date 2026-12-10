@@ -1,5 +1,13 @@
 // RESPONSIBILITY: Level 3 custom tenant/branch override mutations and bulk governance operations.
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { toast } from 'sonner';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import {
+  fetchTenantOverrides,
+  saveTenantOverride,
+  deleteTenantOverride,
+} from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
 import type {
   PlatformModuleState,
   TenantModuleOverride,
@@ -35,7 +43,20 @@ export function useSuperadminFeaturesOverrides({
   togglePlatformDefault,
   showNotification,
 }: UseOverridesProps) {
-  const [overrides, setOverrides] = useState<TenantModuleOverride[]>(INITIAL_TENANT_OVERRIDES);
+  const [overrides, setOverrides] = useState<TenantModuleOverride[]>(() =>
+    isFrontendDemoModeEnabled() ? INITIAL_TENANT_OVERRIDES : [],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void fetchTenantOverrides().then((res) => {
+      const items = extractSuperadminArray<TenantModuleOverride>(res);
+      if (active && items) {
+        setOverrides(items);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   const saveOverride = useCallback(
     (override: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>) => {
@@ -49,6 +70,8 @@ export function useSuperadminFeaturesOverrides({
         newOverride,
         ...filterOutOverride(prev, override.tenantId, override.branchId, override.moduleId),
       ]);
+      const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...strictPayload } = newOverride;
+      void saveTenantOverride(strictPayload).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       showNotification(`Custom override saved for ${override.moduleName}.`, 'success');
     },
     [showNotification]
@@ -57,6 +80,7 @@ export function useSuperadminFeaturesOverrides({
   const removeOverride = useCallback(
     (overrideId: string) => {
       setOverrides((prev) => prev.filter((o) => o.id !== overrideId));
+      void deleteTenantOverride(overrideId).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       showNotification('Custom override removed. Default governance restored.', 'info');
     },
     [showNotification]
@@ -93,6 +117,8 @@ export function useSuperadminFeaturesOverrides({
         newOverride,
         ...filterOutOverride(prev, selectedTenant.id, branchTarget?.id, moduleId),
       ]);
+      const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...strictPayload } = newOverride;
+      void saveTenantOverride(strictPayload).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
 
       const label = newOverride.overrideStatus === 'Force_Enabled' ? 'Enabled' : 'Disabled';
       showNotification(`${mod.name} is now ${label} for ${selectedTenant.name}.`, 'success');
@@ -104,7 +130,11 @@ export function useSuperadminFeaturesOverrides({
     (moduleId: string) => {
       if (selectedTenantId === 'global' || !selectedTenant) return;
       const branchTargetId = selectedBranchId !== 'all' ? selectedBranchId : undefined;
+      const matching = overrides.find(
+        (o) => o.tenantId === selectedTenant.id && o.branchId === branchTargetId && o.moduleId === moduleId
+      );
       setOverrides((prev) => filterOutOverride(prev, selectedTenant.id, branchTargetId, moduleId));
+      if (matching) void deleteTenantOverride(matching.id).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       const mod = ALL_16_LIBRARY_MODULES.find((m) => m.id === moduleId);
       showNotification(`${mod?.name ?? 'Module'} reset to plan defaults.`, 'info');
     },

@@ -45,18 +45,18 @@ export function ManagerSettingsSecurityTwoFactorSetup({
               </div>
             )}
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-600 dark:text-slate-400">
             Scan with <strong>Google Authenticator</strong> or <strong>Microsoft Authenticator</strong>
           </p>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 block mb-1">
+            <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">
               Or enter Secret Key manually:
             </label>
             <div className="flex items-center gap-1.5">
-              <div className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs font-bold tracking-wider text-indigo-300">
+              <div className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono text-xs font-bold tracking-wider text-indigo-700 dark:text-indigo-300">
                 {secretKey}
               </div>
               <button
@@ -64,16 +64,16 @@ export function ManagerSettingsSecurityTwoFactorSetup({
                 onClick={onCopySecret}
                 title="Copy Secret Key"
                 aria-label="Copy Secret Key"
-                className="rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs text-slate-300 motion-safe:transition-colors cursor-pointer"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 motion-safe:transition-colors cursor-pointer"
               >
-                {copiedSecret ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                {copiedSecret ? <Check size={13} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={13} />}
               </button>
             </div>
           </div>
 
           <form onSubmit={onSubmitVerify} className="space-y-3 pt-1">
             <div>
-              <label htmlFor="twoFactorCode" className="text-xs font-semibold text-slate-300 block mb-1">
+              <label htmlFor="twoFactorCode" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Enter 6-digit Code from App:
               </label>
               <input
@@ -84,11 +84,11 @@ export function ManagerSettingsSecurityTwoFactorSetup({
                 value={verificationCode}
                 onChange={(e) => onVerificationCodeChange(e.target.value)}
                 placeholder="000000"
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-center font-mono text-base font-bold tracking-widest text-white placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-center font-mono text-base font-bold tracking-widest text-slate-900 dark:text-white placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 required
               />
               {verificationError && (
-                <p className="text-xs text-rose-400 mt-1">{verificationError}</p>
+                <p className="text-xs text-rose-600 dark:text-rose-400 mt-1">{verificationError}</p>
               )}
             </div>
 

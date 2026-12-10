@@ -1,5 +1,12 @@
 // RESPONSIBILITY: Comprehensive state orchestration for SuperAdmin Feature & Module Governance.
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { toast } from 'sonner';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import {
+  fetchPlatformModuleStates,
+  updatePlatformToggle,
+} from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
 import type {
   PlatformModuleState,
   ModuleDefinition,
@@ -16,7 +23,20 @@ import { computeEffectiveAccess } from '@/app/frontend_superadmin/superadmin_fea
 import { useSuperadminFeaturesOverrides } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverrides';
 
 export function useSuperadminFeaturesOverviewState() {
-  const [platformStates, setPlatformStates] = useState<PlatformModuleState[]>(INITIAL_PLATFORM_MODULE_STATES);
+  const [platformStates, setPlatformStates] = useState<PlatformModuleState[]>(() =>
+    isFrontendDemoModeEnabled() ? INITIAL_PLATFORM_MODULE_STATES : [],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void fetchPlatformModuleStates().then((res) => {
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setPlatformStates(items as any);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const [selectedTenantId, setSelectedTenantId] = useState<string>('global');
   const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -45,16 +65,31 @@ export function useSuperadminFeaturesOverviewState() {
   );
 
   const togglePlatformDefault = useCallback((moduleId: string) => {
-    setPlatformStates((prev) => prev.map((s) => (s.moduleId === moduleId ? { ...s, platformDefault: !s.platformDefault } : s)));
+    setPlatformStates((prev) => prev.map((s) => {
+      if (s.moduleId !== moduleId) return s;
+      const next = !s.platformDefault;
+      void updatePlatformToggle(moduleId, 'platformDefault', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+      return { ...s, platformDefault: next };
+    }));
     showNotification('Platform default killswitch updated.', 'info');
   }, [showNotification]);
 
   const togglePlanEntitlement = useCallback((moduleId: string, planTier: 'Starter' | 'Professional' | 'Enterprise') => {
     setPlatformStates((prev) => prev.map((s) => {
       if (s.moduleId !== moduleId) return s;
-      if (planTier === 'Starter') return { ...s, starterPlanAllowed: !s.starterPlanAllowed };
-      if (planTier === 'Professional') return { ...s, professionalPlanAllowed: !s.professionalPlanAllowed };
-      return { ...s, enterprisePlanAllowed: !s.enterprisePlanAllowed };
+      if (planTier === 'Starter') {
+        const next = !s.starterPlanAllowed;
+        void updatePlatformToggle(moduleId, 'starterPlanAllowed', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+        return { ...s, starterPlanAllowed: next };
+      }
+      if (planTier === 'Professional') {
+        const next = !s.professionalPlanAllowed;
+        void updatePlatformToggle(moduleId, 'professionalPlanAllowed', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+        return { ...s, professionalPlanAllowed: next };
+      }
+      const next = !s.enterprisePlanAllowed;
+      void updatePlatformToggle(moduleId, 'enterprisePlanAllowed', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+      return { ...s, enterprisePlanAllowed: next };
     }));
     showNotification(`Plan entitlement for ${planTier} tier updated.`, 'info');
   }, [showNotification]);

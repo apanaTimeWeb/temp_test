@@ -3,9 +3,10 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SuperadminLibrariesProfileConfigurationAuthorizationService } from '../../profile-configuration-services/superadmin-libraries-profile-configuration-authorization.service.ts';
-import { SuperadminLibrariesProfileConfigurationLibraryProfileQueryService } from '../../profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-query.service.ts';
-import { SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService } from '../../profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-update.service.ts';
+
+import { SuperadminLibrariesProfileConfigurationAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-authorization.service.js';
+import { SuperadminLibrariesProfileConfigurationLibraryProfileQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-query.service.js';
+import { SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-update.service.js';
 
 test('profile query & update services enforce DTO validation, auth, and RAG projection', async () => {
   const auth = new SuperadminLibrariesProfileConfigurationAuthorizationService();

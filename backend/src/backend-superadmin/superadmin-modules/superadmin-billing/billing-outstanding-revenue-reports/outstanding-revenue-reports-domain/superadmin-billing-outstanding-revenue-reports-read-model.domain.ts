@@ -1,7 +1,10 @@
+// RESPONSIBILITY: Framework-free domain rules/models for billing-outstanding-revenue-reports (read model).
+// FLOW: SuperadminBillingOutstandingRevenueReportsResponseMapper -> superadmin-billing-outstanding-revenue-reports-read-model.domain.ts
+
 import type {
   OutstandingRevenueBucketRecord,
   OutstandingRevenueProjection,
-} from '../outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.js';
 
 export function computeOutstandingRevenueProjection(
   items: readonly OutstandingRevenueBucketRecord[],

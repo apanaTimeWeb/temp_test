@@ -1,0 +1,355 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-features",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "SUPERADMIN_JWT",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "features-overview",
+      "item": [
+        {
+          "name": "POST /api/v1/superadmin/features/overview/toggle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"moduleId\": \"\",\n  \"level\": \"\",\n  \"enabled\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/features/overview/toggle",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "features",
+                "overview",
+                "toggle"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/superadmin/features/overview/plan-entitlements",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"moduleId\": \"\",\n  \"starterPlanAllowed\": \"\",\n  \"professionalPlanAllowed\": \"\",\n  \"enterprisePlanAllowed\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/features/overview/plan-entitlements",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "features",
+                "overview",
+                "plan-entitlements"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/features/overview/simulate-guard",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"moduleId\": \"\",\n  \"endpoint\": \"\",\n  \"method\": \"\",\n  \"planTier\": \"\",\n  \"tenantOverride\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/features/overview/simulate-guard",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "features",
+                "overview",
+                "simulate-guard"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/features/overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/features/overview?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "features",
+                "overview"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/features/overview (format=rag)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/features/overview?page=1&limit=20&format=rag",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "features",
+                "overview"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "format",
+                  "value": "rag"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "features-tenant-overrides",
+      "item": [
+        {
+          "name": "POST /api/v1/superadmin/features/tenant-overrides",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"\",\n  \"tenantName\": \"\",\n  \"branchId\": \"\",\n  \"branchName\": \"\",\n  \"moduleId\": \"\",\n  \"moduleName\": \"\",\n  \"overrideStatus\": \"\",\n  \"reason\": \"\",\n  \"expiresAt\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/features/tenant-overrides",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "features",
+                "tenant-overrides"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/superadmin/features/tenant-overrides/:overrideId",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"\",\n  \"tenantName\": \"\",\n  \"branchId\": \"\",\n  \"branchName\": \"\",\n  \"moduleId\": \"\",\n  \"moduleName\": \"\",\n  \"overrideStatus\": \"\",\n  \"reason\": \"\",\n  \"expiresAt\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/features/tenant-overrides/:overrideId",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "features",
+                "tenant-overrides",
+                ":overrideId"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/features/tenant-overrides",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/features/tenant-overrides?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "features",
+                "tenant-overrides"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/features/tenant-overrides (format=rag)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/features/tenant-overrides?page=1&limit=20&format=rag",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "features",
+                "tenant-overrides"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "format",
+                  "value": "rag"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

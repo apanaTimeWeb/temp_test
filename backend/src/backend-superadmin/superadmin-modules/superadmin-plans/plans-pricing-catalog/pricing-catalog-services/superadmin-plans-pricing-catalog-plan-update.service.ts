@@ -1,12 +1,14 @@
 // RESPONSIBILITY: Use-case command service for replacing/updating pricing catalog plans (Rule 1, Rule 41, Rule 103).
-// FLOW: CommandController -> superadmin-plans-pricing-catalog-plan-update.service.ts -> ActivationService.
+// FLOW: controller/service callers -> SuperadminPlansPricingCatalogPlanUpdateService -> SuperadminPlansPricingCatalogAuthorizationService | PlanUpdateExecutor
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import { PlanUpdateRequestSchema } from '../pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-update-request.dto.ts';
-import { SuperadminPlansPricingCatalogAuthorizationService } from './superadmin-plans-pricing-catalog-authorization.service.ts';
-import { SuperadminPlansPricingCatalogException } from '../pricing-catalog-exceptions/superadmin-plans-pricing-catalog-exceptions.ts';
-import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '../pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.ts';
+
+import { PlanUpdateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-update-request.dto.js';
+import { SuperadminPlansPricingCatalogAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-authorization.service.js';
+import { SuperadminPlansPricingCatalogException } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-exceptions/superadmin-plans-pricing-catalog-exceptions.js';
+import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.js';
 
 export interface PlanUpdateExecutor {
   replace(

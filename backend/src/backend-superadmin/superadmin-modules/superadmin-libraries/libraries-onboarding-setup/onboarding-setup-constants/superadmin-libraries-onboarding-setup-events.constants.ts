@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Local domain event names for libraries-onboarding-setup (Rule 50).
-// FLOW: Onboarding services -> superadmin-libraries-onboarding-setup-events.constants.ts -> outbox metadata.
+// FLOW: controllers/services -> superadmin-libraries-onboarding-setup-events.constants.ts
 
 export const SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_EVENTS = Object.freeze({
   ONBOARDING_SAVED: 'LIBRARIES.ONBOARDING.SAVED',

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Validated request DTO for password recovery (Rule 3, Rule 37, Rule 116).
 // FLOW: HTTP Body -> PublicAuthPasswordRecoveryRequestDto -> Controller -> Service
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class PublicAuthPasswordRecoveryRequestDto {

@@ -122,7 +122,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/25 bg-slate-900/95 p-6 shadow-2xl shadow-black/40 backdrop-blur-md"
+        className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/25 bg-white/95 dark:bg-slate-900/95 p-6 shadow-2xl shadow-black/40 backdrop-blur-md"
         role="dialog"
         aria-modal="true"
         aria-labelledby="superadmin-user-modal-title"
@@ -140,13 +140,13 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
             type="button"
             aria-label={t("COPY.CLOSE_USER_DIALOG")}
             onClick={() => requestCloseRef.current()}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-200 transition-colors cursor-pointer"
             data-testid="superadmin-users-users-close-user-dialog-1"
           >
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        <p id="superadmin-user-modal-description" className="mb-4 text-xs sm:text-sm text-slate-400">
+        <p id="superadmin-user-modal-description" className="mb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
           {t("COPY.CHANGES_IN_THIS_SCREEN_UPDATE_SAMPLE_DATA_IN_THIS_PAGE_ONLY_NO_USER_ACCOUNT_IS_CREATED_OR_CHANGED_ON_THE_SERVER")}
         </p>
 
@@ -154,11 +154,11 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
           <div className="space-y-4 mb-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="superadmin-user-full-name" className="text-xs font-semibold text-slate-300 block mb-1">{t("COPY.FULL_NAME")}</label>
+                <label htmlFor="superadmin-user-full-name" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t("COPY.FULL_NAME")}</label>
                 <input maxLength={30}
                   id="superadmin-user-full-name"
                   autoComplete="name"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? 'superadmin-user-full-name-error' : undefined}
                   {...nameRegister}
@@ -168,70 +168,70 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                   }}
                   data-testid="superadmin-users-users-superadmin-user-full-name-2"
                 />
-                {errors.name?.message && <p id="superadmin-user-full-name-error" className="mt-1 text-xs text-rose-400" role="alert">{translateValidationMessage(errors.name.message)}</p>}
+                {errors.name?.message && <p id="superadmin-user-full-name-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.name.message)}</p>}
               </div>
               <div>
-                <label htmlFor="superadmin-user-username" className="text-xs font-semibold text-slate-300 block mb-1">{t("COPY.USERNAME")}</label>
+                <label htmlFor="superadmin-user-username" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t("COPY.USERNAME")}</label>
                 <input maxLength={30}
                   id="superadmin-user-username"
                   autoComplete="username"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   aria-invalid={Boolean(errors.username)}
                   aria-describedby={errors.username ? 'superadmin-user-username-error' : undefined}
                   {...register('username')}
                   data-testid="superadmin-users-users-superadmin-user-username-3"
                 />
-                {errors.username?.message && <p id="superadmin-user-username-error" className="mt-1 text-xs text-rose-400" role="alert">{translateValidationMessage(errors.username.message)}</p>}
+                {errors.username?.message && <p id="superadmin-user-username-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.username.message)}</p>}
               </div>
             </div>
             <div>
-              <label htmlFor="superadmin-user-email" className="text-xs font-semibold text-slate-300 block mb-1">{t("COPY.EMAIL_ADDRESS")}</label>
+              <label htmlFor="superadmin-user-email" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t("COPY.EMAIL_ADDRESS")}</label>
               <input maxLength={30}
                 id="superadmin-user-email"
                 type="email"
                 autoComplete="email"
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? 'superadmin-user-email-error' : undefined}
                 {...register('email')}
                 data-testid="superadmin-users-users-superadmin-user-email-4"
               />
-              {errors.email?.message && <p id="superadmin-user-email-error" className="mt-1 text-xs text-rose-400" role="alert">{translateValidationMessage(errors.email.message)}</p>}
+              {errors.email?.message && <p id="superadmin-user-email-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.email.message)}</p>}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="superadmin-user-role" className="text-xs font-semibold text-slate-300 block mb-1">{t("COPY.ROLE_TYPE")}</label>
+                <label htmlFor="superadmin-user-role" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t("COPY.ROLE_TYPE")}</label>
                 <select
                   id="superadmin-user-role"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   aria-invalid={Boolean(errors.role)}
                   aria-describedby={errors.role ? 'superadmin-user-role-error' : undefined}
                   {...register('role')}
                   data-testid="superadmin-users-users-superadmin-user-role-5"
                 >
-                  {SUPERADMIN_USERS_ROLE_OPTIONS.map((option) => <option key={option.value} value={option.value} className="bg-slate-900 text-slate-100">{t(option.labelKey)}</option>)}
+                  {SUPERADMIN_USERS_ROLE_OPTIONS.map((option) => <option key={option.value} value={option.value} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">{t(option.labelKey)}</option>)}
                 </select>
-                {errors.role?.message && <p id="superadmin-user-role-error" className="mt-1 text-xs text-rose-400" role="alert">{translateValidationMessage(errors.role.message)}</p>}
+                {errors.role?.message && <p id="superadmin-user-role-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.role.message)}</p>}
               </div>
               <div>
-                <label htmlFor="superadmin-user-branch" className="text-xs font-semibold text-slate-300 block mb-1">{t("COPY.ASSIGNED_TENANT_BRANCH")}</label>
+                <label htmlFor="superadmin-user-branch" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t("COPY.ASSIGNED_TENANT_BRANCH")}</label>
                 <input maxLength={30}
                   id="superadmin-user-branch"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   aria-invalid={Boolean(errors.branch)}
                   aria-describedby={errors.branch ? 'superadmin-user-branch-error' : undefined}
                   {...register('branch')}
                   data-testid="superadmin-users-users-superadmin-user-branch-6"
                 />
-                {errors.branch?.message && <p id="superadmin-user-branch-error" className="mt-1 text-xs text-rose-400" role="alert">{translateValidationMessage(errors.branch.message)}</p>}
+                {errors.branch?.message && <p id="superadmin-user-branch-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.branch.message)}</p>}
               </div>
             </div>
-            <div className="mt-4 p-4 border border-indigo-500/20 rounded-xl bg-slate-900/50 flex items-center justify-between gap-3">
+            <div className="mt-4 p-4 border border-indigo-500/20 rounded-xl bg-white/50 dark:bg-slate-900/50 flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
-                  <ShieldCheck size={16} aria-hidden="true" className="text-emerald-400" /> {t("COPY.ENFORCE_2FA")}
+                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                  <ShieldCheck size={16} aria-hidden="true" className="text-emerald-600 dark:text-emerald-400" /> {t("COPY.ENFORCE_2FA")}
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">{t("COPY.REQUIRE_TWO_FACTOR_AUTHENTICATION_ON_NEXT_LOGIN_PREVIEW_ONLY")}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{t("COPY.REQUIRE_TWO_FACTOR_AUTHENTICATION_ON_NEXT_LOGIN_PREVIEW_ONLY")}</p>
               </div>
               <label className="sa-toggle cursor-pointer" htmlFor="superadmin-user-two-factor">
                 <span className="sr-only">{t("COPY.ENFORCE_TWO_FACTOR_AUTHENTICATION")}</span>

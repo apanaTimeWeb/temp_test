@@ -1,6 +1,6 @@
 // RESPONSIBILITY: MASTER_DB persistence schema for libraries; owned exclusively by platform tenant-registry.
 import { Entity, Column, Unique, Check, Index, OneToMany } from 'typeorm';
-import { BaseMasterEntity } from '../../entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * MASTER_DB persistence schema for libraries; owned exclusively by platform tenant-registry.

@@ -1,0 +1,32 @@
+{
+  "submodule": "libraries-onboarding-setup",
+  "role": "superadmin",
+  "domain": "superadmin-libraries",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [
+    "LIBRARIES.ONBOARDING.SAVED",
+    "LIBRARIES.ONBOARDING.COMPLETED",
+    "LIBRARIES.ONBOARDING.SKIPPED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "libraries-onboarding-setup",
+  "maxContracts": 7,
+  "contracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ]
+}

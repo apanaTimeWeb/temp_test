@@ -1,0 +1,14 @@
+{
+  "submodule": "seats-matrix",
+  "role": "admin",
+  "domain": "admin-seats",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "seats-matrix",
+  "maxContracts": 7,
+  "contracts": []
+}

@@ -104,7 +104,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
 
           {/* Search input */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input maxLength={100}
               type="text"
               value={searchQuery}
@@ -117,9 +117,9 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <th className="py-3 px-4">Snapshot ID</th>
               <th className="py-3 px-4">Scope & Partition</th>
@@ -143,7 +143,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                       <span className="font-semibold text-slate-900 dark:text-white">
                         {s.snapshotNumber}
                       </span>
-                      <span className="text-[10px] text-slate-400 block font-mono">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block font-mono">
                         {s.metadata.databaseVersion}
                       </span>
                     </div>

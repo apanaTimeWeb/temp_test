@@ -97,9 +97,9 @@ export function ManagerAttendanceMonthlyHistoryRegister({
       />
 
       <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead>
+            <thead className="whitespace-nowrap">
               <tr className="bg-muted text-secondary uppercase tracking-wider text-[11px] border-b border-border">
                 <th className="py-3 px-4 font-semibold">Student Name &amp; ID</th>
                 <th className="py-3 px-4 font-semibold">Shift &amp; Seat</th>

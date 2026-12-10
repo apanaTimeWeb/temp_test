@@ -61,9 +61,9 @@ def _sample_plan_payload(suffix: str) -> dict:
         "advancedReports": True,
         "freeTrial": True,
         "trialDays": 14,
-        "backupPolicy": "Daily",
-        "supportLevel": "Priority",
-        "tierType": "Professional",
+        "backupPolicy": "DAILY",
+        "supportLevel": "PRIORITY",
+        "tierType": "PROFESSIONAL",
         "isPopular": True,
         "active": True,
     }
@@ -157,4 +157,5 @@ class TestSuperadminPlansPricingCatalogE2E:
 
         # RAG projection
         rag = requests.get(f"{ENDPOINT}?format=rag", headers=_auth_headers(), timeout=10)
-        _assert_envelope(rag, HTTPStatus.OK)
+        assert rag.status_code == HTTPStatus.OK, rag.text
+        assert len(rag.text.strip()) > 0

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Create a non-active global user for the authorized library account workflow.
 import {randomUUID} from 'node:crypto';
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
-import type {InvitationTx} from './core-identity-library-invitation.repository.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import type {InvitationTx} from '@/core/identity/repositories/core-identity-library-invitation.repository.js';
 export interface PendingUserInput {readonly displayName:string;readonly email:string;readonly phone:string|null}
 const invalid='IDENTITY.PENDING_USER.INVALID';
 export function snapshotPendingUser(input:unknown):Readonly<PendingUserInput>{

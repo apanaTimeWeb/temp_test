@@ -175,8 +175,8 @@ export default function ManagerCommunicationComplaintsAddModal({
 
           <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-2">
             <div className="flex items-center justify-between">
-              <label className="font-bold text-amber-300 flex items-center gap-1.5">
-                <Armchair size={13} className="text-amber-400" />
+              <label className="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                <Armchair size={13} className="text-amber-600 dark:text-amber-400" />
                 <span>Seat / Hall / Cabin Location Tag *</span>
               </label>
               <span className="text-[10px] text-amber-200">e.g. Seat S-14 (Hall A)</span>

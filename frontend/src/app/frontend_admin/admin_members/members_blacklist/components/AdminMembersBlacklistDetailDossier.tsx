@@ -88,7 +88,6 @@ export function AdminMembersBlacklistDetailDossier({
           {!isPardoned && (
             <button
               type="button"
-              disabled={!isDemoMode}
               onClick={() => onPardon(record)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-1.5 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity shadow-card disabled:opacity-40"
               title="Pardon student and revoke ban"

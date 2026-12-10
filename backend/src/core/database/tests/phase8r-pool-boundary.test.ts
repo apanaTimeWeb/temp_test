@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Regression tests for shared pool configuration and routing boundaries.
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {validatePolicy,type DatabasePolicy} from '../database-policy.ts';
-import {TenantPoolBudget} from '../tenant-pool-budget.ts';
-import {DataSourceRouter,type ManagedDataSource,type DataSourceFactory} from '../data-source-router.ts';
-import type {TenantContext,TenantScope} from '../tenant-context.ts';
-import type {TenantRegistry,TenantRecord} from '../tenant-registry.ts';
+import {validatePolicy,type DatabasePolicy} from '@/core/database/database-policy.js';
+import {TenantPoolBudget} from '@/core/database/tenant-pool-budget.js';
+import {DataSourceRouter,type ManagedDataSource,type DataSourceFactory} from '@/core/database/data-source-router.js';
+import type {TenantContext,TenantScope} from '@/core/database/tenant-context.js';
+import type {TenantRegistry,TenantRecord} from '@/core/database/tenant-registry.js';
 const policy:DatabasePolicy={masterDatabase:'library_master',schemaVersion:'v1',totalConnections:4,masterPool:2,tenantPool:2,maxTenantPools:1,acquireMs:100,idleMs:1000,statementMs:100,transactionMs:200};
-const gymId='11111111-1111-4111-8111-111111111111';
+const libraryId='11111111-1111-4111-8111-111111111111';
 function fixture(){
-  const scope:Readonly<TenantScope>=Object.freeze({subject:'22222222-2222-4222-8222-222222222222',gymId,expiresAtMs:Date.now()+60000,databaseIdentifier:'tenant_a',registryRevision:0});
-  const record:Readonly<TenantRecord>=Object.freeze({libraryId:gymId,databaseIdentifier:'tenant_a',revision:0,status:'ACTIVE',attemptId:'33333333-3333-4333-8333-333333333333',schemaVersion:'v1',verifiedAt:'2026-01-01T00:00:00Z'});
+  const scope:Readonly<TenantScope>=Object.freeze({subject:'22222222-2222-4222-8222-222222222222',libraryId,expiresAtMs:Date.now()+60000,databaseIdentifier:'tenant_a',registryRevision:0});
+  const record:Readonly<TenantRecord>=Object.freeze({libraryId:libraryId,databaseIdentifier:'tenant_a',revision:0,status:'ACTIVE',attemptId:'33333333-3333-4333-8333-333333333333',schemaVersion:'v1',verifiedAt:'2026-01-01T00:00:00Z'});
   const context={current:()=>scope} as unknown as TenantContext;
   const sources:{databaseIdentifier:string;close():Promise<void>}[]=[];
   const factory:DataSourceFactory<ManagedDataSource>={async open(request){const s={databaseIdentifier:request.databaseIdentifier,async close(){}};sources.push(s);return s;}};

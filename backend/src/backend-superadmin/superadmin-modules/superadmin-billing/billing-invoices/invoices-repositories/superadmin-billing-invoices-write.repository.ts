@@ -1,9 +1,17 @@
 // RESPONSIBILITY: Persist validated draft header+lines inside host-owned idempotent transaction; no issuance.
+// FLOW: SuperadminBillingInvoicesDraftCreateService -> SuperadminBillingInvoicesWriteRepository -> PostgreSQL (libraries, superadmin_saas_subscriptions, superadmin_billing_invoices, superadmin_billing_invoice_items)
+
 import {randomUUID} from 'node:crypto';
+
+import {snapshotInvoiceDraft,type InvoiceDraft} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-invoice.domain.js';
+import {SuperadminBillingInvoicesDraftPersistenceError,type DraftReceipt} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-draft-persistence.domain.js';
+
 import type {EntityManager} from 'typeorm';
-import {snapshotInvoiceDraft,type InvoiceDraft} from '../invoices-domain/superadmin-billing-invoices-invoice.domain.js';
-import {SuperadminBillingInvoicesDraftPersistenceError,type DraftReceipt} from '../invoices-domain/superadmin-billing-invoices-draft-persistence.domain.js';
+
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+/**
+ * superadmin-billing-invoices-write.repository implementation.
+ */
 export class SuperadminBillingInvoicesWriteRepository {
  async insert(manager:EntityManager,libraryId:string,subscriptionId:string|null,input:InvoiceDraft):Promise<DraftReceipt>{
   if(manager.queryRunner?.isTransactionActive!==true||typeof libraryId!=='string'||!uuid.test(libraryId)||(subscriptionId!==null&&(typeof subscriptionId!=='string'||!uuid.test(subscriptionId))))throw new SuperadminBillingInvoicesDraftPersistenceError('BILLING.DRAFT.SCOPE_INVALID');

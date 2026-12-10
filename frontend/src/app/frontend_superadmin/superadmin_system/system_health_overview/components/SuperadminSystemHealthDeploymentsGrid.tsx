@@ -18,11 +18,11 @@ export default function SuperadminSystemHealthDeploymentsGrid({
   return (
     <div className="relative z-10 flex flex-col gap-3.5">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-          <GitBranch size={15} className="text-sky-400" />
+        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
+          <GitBranch size={15} className="text-sky-600 dark:text-sky-400" />
           <span>Recent Production Deployments</span>
         </h3>
-        <span className="text-[11px] font-mono text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded-md border border-slate-800">
+        <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400 bg-white/80 dark:bg-slate-900/80 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800">
           Auto-rollback on 5xx spike
         </span>
       </div>
@@ -36,15 +36,15 @@ export default function SuperadminSystemHealthDeploymentsGrid({
               key={dep.commitSha}
               className={`group relative overflow-hidden rounded-2xl p-4 motion-safe:transition-all motion-safe:duration-300 flex flex-col justify-between ${
                 isLive
-                  ? 'border border-emerald-500/40 bg-gradient-to-br from-emerald-950/30 via-slate-900/80 to-[#080d1e] shadow-lg shadow-emerald-500/5'
-                  : 'border border-slate-800/80 bg-slate-900/50 hover:border-slate-700/80 hover:bg-slate-900/70'
+                  ? 'border border-emerald-500/40 bg-gradient-to-br from-emerald-50/30 dark:from-emerald-950/30 via-white dark:via-slate-900/80 to-slate-50 dark:to-[#080d1e] shadow-lg shadow-emerald-500/5'
+                  : 'border border-slate-200/80 dark:border-slate-800/80 bg-white/50 dark:bg-slate-900/50 hover:border-slate-300 dark:hover:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-900/70'
               }`}
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Tag size={13} className={isLive ? 'text-emerald-400' : 'text-slate-500'} />
+                  <Tag size={13} className={isLive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'} />
                   <span className="font-mono text-xs font-bold text-slate-100">{dep.version}</span>
-                  <span className="rounded-md border border-slate-700/60 bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                  <span className="rounded-md border border-slate-300/60 dark:border-slate-700/60 bg-slate-100/80 dark:bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-700 dark:text-slate-300">
                     {dep.commitSha}
                   </span>
                 </div>
@@ -53,18 +53,18 @@ export default function SuperadminSystemHealthDeploymentsGrid({
                   className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider border shrink-0 ${
                     isLive
                       ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300 shadow-xs'
-                      : 'border-slate-700 bg-slate-800/70 text-slate-400'
+                      : 'border-slate-300 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   {dep.status}
                 </span>
               </div>
 
-              <p className="text-xs text-slate-300 mb-3 leading-relaxed">{dep.notes}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-300 mb-3 leading-relaxed">{dep.notes}</p>
 
-              <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono pt-2.5 border-t border-slate-800/60">
+              <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 font-mono pt-2.5 border-t border-slate-200/60 dark:border-slate-800/60">
                 <span className="truncate text-[10px]">
-                  By <strong className="text-slate-300 font-medium">{dep.author}</strong>
+                  By <strong className="text-slate-700 dark:text-slate-300 font-medium">{dep.author}</strong>
                 </span>
 
                 {!isLive ? (
@@ -79,7 +79,7 @@ export default function SuperadminSystemHealthDeploymentsGrid({
                     <span>{isRolling ? 'Rolling...' : 'Rollback'}</span>
                   </button>
                 ) : (
-                  <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                     <CheckCircle2 size={11} /> Active Build
                   </span>
                 )}

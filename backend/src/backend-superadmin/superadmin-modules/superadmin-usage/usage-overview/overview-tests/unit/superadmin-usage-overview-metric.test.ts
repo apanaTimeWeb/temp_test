@@ -1,6 +1,10 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-metric.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {metricSeverity,projectUsage,type MetricSnapshot} from '../../overview-domain/superadmin-usage-overview-metric.domain.ts';
+
+import {metricSeverity,projectUsage,type MetricSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-domain/superadmin-usage-overview-metric.domain.js';
+
 const now=new Date('2026-12-05T00:00:00Z');
 const row:MetricSnapshot={libraryId:'l',planId:'p',resource:'BRANCH',unit:'branches',current:'8',limit:'10',windowKey:'instant',observedAt:now,sourceRevision:'s1'};
 const input={libraryId:'l',planId:'p',now,maxAgeMs:1000,expected:{BRANCH:{unit:'branches',windowKey:'instant'}},snapshots:[row]};

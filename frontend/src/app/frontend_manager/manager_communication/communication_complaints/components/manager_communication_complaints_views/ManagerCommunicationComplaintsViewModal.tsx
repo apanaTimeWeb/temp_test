@@ -86,7 +86,7 @@ export function ManagerCommunicationComplaintsViewModal({
               </span>
               {statusBadge(viewItem.status)}
               {viewItem.priority === 'Urgent' && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                   URGENT
                 </span>
               )}
@@ -118,10 +118,10 @@ export function ManagerCommunicationComplaintsViewModal({
             </div>
 
             <div className="flex items-center gap-2 min-w-0">
-              <Armchair size={14} className="text-amber-400 shrink-0" />
+              <Armchair size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] text-amber-300 font-semibold block">Seat / Location</span>
-                <p className="font-mono font-bold text-amber-300 truncate text-xs">{locationTag}</p>
+                <span className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold block">Seat / Location</span>
+                <p className="font-mono font-bold text-amber-700 dark:text-amber-300 truncate text-xs">{locationTag}</p>
               </div>
             </div>
 
@@ -147,11 +147,11 @@ export function ManagerCommunicationComplaintsViewModal({
           {/* Resolution Card if resolved */}
           {viewItem.resolvedNote && (
             <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
-              <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-xs">
+              <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
                 <CheckCircle2 size={13} />
                 <span>{tManagerUi('resolution')}</span>
               </div>
-              <p className="text-xs text-emerald-300 leading-relaxed">{viewItem.resolvedNote}</p>
+              <p className="text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">{viewItem.resolvedNote}</p>
               {viewItem.resolvedBy && (
                 <span className="text-[11px] text-emerald-400/80 block mt-1">
                   Resolved by {viewItem.resolvedBy}
@@ -191,7 +191,7 @@ export function ManagerCommunicationComplaintsViewModal({
                   onClose();
                   onResolveClick(viewItem);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer"
               >
                 <CheckCircle2 size={13} />
                 <span>Resolve Ticket</span>

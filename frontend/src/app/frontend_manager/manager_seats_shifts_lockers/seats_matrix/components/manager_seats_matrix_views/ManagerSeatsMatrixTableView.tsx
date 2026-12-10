@@ -93,9 +93,9 @@ export function ManagerSeatsMatrixTableView({
         </span>
       </div>
 
-      <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+      <div className="w-full overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
         <table className="mgr-table min-w-[680px] w-full text-left text-sm">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-floating text-secondary text-xs uppercase font-semibold">
               {renderSortableHeader('id', 'Seat ID', 'w-1/12')}
               {renderSortableHeader('wing', 'Wing / Zone', 'w-2/12')}
@@ -122,11 +122,11 @@ export function ManagerSeatsMatrixTableView({
                   <td className="py-3 px-4">
                     <span
                       className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${seat.status === 'free'
-                        ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                         : seat.status === 'occupied'
-                          ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
                           : seat.status === 'expiring'
-                            ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
                             : seat.status === 'maintenance'
                               ? 'bg-secondary/15 text-secondary border border-border'
                               : 'bg-floating text-secondary border border-border'
@@ -162,7 +162,7 @@ export function ManagerSeatsMatrixTableView({
                             type="button"
                             onClick={() => onViewStudentProfile(seat)}
                             title={`Directly View Profile & KYC of ${seat.student}`}
-                            className="opacity-70 group-hover:opacity-100 p-1 rounded-md text-indigo-400 hover:bg-indigo-500/15 hover:text-indigo-300 motion-safe:transition-all cursor-pointer ml-1.5 shrink-0"
+                            className="opacity-70 group-hover:opacity-100 p-1 rounded-md text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/15 hover:text-indigo-300 motion-safe:transition-all cursor-pointer ml-1.5 shrink-0"
                           >
                             <ShieldCheck size={14} />
                           </button>
@@ -192,7 +192,7 @@ export function ManagerSeatsMatrixTableView({
                         <button
                           type="button"
                           onClick={() => onViewStudentProfile(seat)}
-                          className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/15 border border-indigo-500/20 motion-safe:transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/15 border border-indigo-500/20 motion-safe:transition-all cursor-pointer"
                           title={`Direct Profile & KYC of ${seat.student}`}
                         >
                           <ShieldCheck size={12} />

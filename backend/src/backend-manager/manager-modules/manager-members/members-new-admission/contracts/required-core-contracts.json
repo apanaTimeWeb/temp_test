@@ -1,0 +1,16 @@
+{
+  "submodule": "members-new-admission",
+  "role": "manager",
+  "domain": "manager-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.members.new_admission.created"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-new-admission",
+  "maxContracts": 7,
+  "contracts": []
+}

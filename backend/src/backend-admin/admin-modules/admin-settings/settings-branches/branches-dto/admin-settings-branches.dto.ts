@@ -1,0 +1,68 @@
+// RESPONSIBILITY: Request & response DTOs for branch settings (Rule 37, Rule 116).
+// FLOW: AdminSettingsBranchesCommandController | AdminSettingsBranchesMapper | AdminSettingsBranchesQueryController | AdminSettingsBranchesService -> AdminSettingsBranchUpsertRequestDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+export class AdminSettingsBranchUpsertRequestDto {
+  @ApiPropertyOptional({ example: 'Vikram Singh', maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare managerName?: string;
+
+  @ApiPropertyOptional({ example: '06:00 AM - 11:00 PM', maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare timingLabel?: string;
+
+  @ApiPropertyOptional({ example: '06:00 AM - 11:00 PM', maxLength: 120, description: 'Alias for timingLabel' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare workingHours?: string;
+
+  @ApiPropertyOptional({ default: 60, minimum: 0, maximum: 50000 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(50000)
+  declare totalCapacity?: number;
+
+  @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'], default: 'ACTIVE' })
+  @IsOptional()
+  @IsIn(['ACTIVE', 'INACTIVE'])
+  declare status?: 'ACTIVE' | 'INACTIVE';
+}
+
+export class AdminSettingsBranchResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  declare id: string;
+
+  @ApiProperty({ format: 'uuid' })
+  declare libraryId: string;
+
+  @ApiProperty({ format: 'uuid' })
+  declare branchId: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare managerName: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare timingLabel: string | null;
+
+  @ApiProperty()
+  declare totalCapacity: number;
+
+  @ApiProperty({ enum: ['ACTIVE', 'INACTIVE'] })
+  declare status: 'ACTIVE' | 'INACTIVE';
+
+  @ApiProperty({ format: 'date-time' })
+  declare updatedAt: string;
+}
+
+export class AdminSettingsBranchesListQueryDto extends PaginationQueryDto {}

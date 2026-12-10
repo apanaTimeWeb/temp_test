@@ -1,3 +1,6 @@
+/**
+ * superadmin-analytics-usage-reports-execution-authorization.service module.
+ */
 // RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-analytics-usage-reports-execution-authorization.service.ts.
 // FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
 // STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

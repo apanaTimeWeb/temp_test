@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Conditional MASTER_DB archive-record persistence owned by data-archival-retention-policy.
+// FLOW: repositories -> SuperadminDataArchivalRetentionPolicyArchiveRecordEntity -> table superadmin_archive_records
+
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
+
 import { Entity, Column, Check, Index, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_archive_records')
 @Check("CHK_superadmin_archive_records_type", "entity_type IN ('CLOSED_PATRONS','EXPIRED_CIRCULATION_LOGS','INACTIVE_FINANCIAL_INVOICES','SECURITY_AUDIT_TRAILS','ARCHIVED_SEAT_LOGS')")

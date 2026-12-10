@@ -1,0 +1,16 @@
+{
+  "submodule": "accounting-daily-settlement",
+  "role": "manager",
+  "domain": "manager-accounting",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.accounting.daily_settlement.settled"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "accounting-daily-settlement",
+  "maxContracts": 7,
+  "contracts": []
+}

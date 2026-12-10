@@ -1,12 +1,57 @@
 'use client';
 // RESPONSIBILITY: Own state and lifecycle for Branch Management (Module 03).
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { toast } from 'sonner';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import {
+  fetchSuperadminBranchesApi,
+  createSuperadminBranchApi,
+  updateSuperadminBranchApi,
+  updateSuperadminBranchStatusApi,
+  transferSuperadminBranchManagerApi,
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api';
 import type { SuperadminBranchRecord, BranchAuditLog, BranchOperatingStatus } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import { INITIAL_BRANCHES_DATA, INITIAL_BRANCH_AUDIT_LOGS, SUPERADMIN_AVAILABLE_LIBRARIES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/constants/SuperadminBranchesOverviewData';
 
 export function useSuperadminBranchesOverview() {
-  const [branches, setBranches] = useState<SuperadminBranchRecord[]>(INITIAL_BRANCHES_DATA);
-  const [auditLogs, setAuditLogs] = useState<BranchAuditLog[]>(INITIAL_BRANCH_AUDIT_LOGS);
+  const [branches, setBranches] = useState<SuperadminBranchRecord[]>(() =>
+    isFrontendDemoModeEnabled() ? INITIAL_BRANCHES_DATA : [],
+  );
+  const [auditLogs, setAuditLogs] = useState<BranchAuditLog[]>(() =>
+    isFrontendDemoModeEnabled() ? INITIAL_BRANCH_AUDIT_LOGS : [],
+  );
+
+  const [availableLibraries, setAvailableLibraries] = useState<typeof SUPERADMIN_AVAILABLE_LIBRARIES>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_AVAILABLE_LIBRARIES : [],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void fetchSuperadminBranchesApi().then((res) => {
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setBranches(items as any);
+      }
+    }).catch(() => undefined);
+    void apiFetch<unknown>('/api/v1/superadmin/libraries', { method: 'GET' }).then((res) => {
+      const items = extractSuperadminArray(res);
+      if (!active || !items || items.length === 0) return;
+      const mapped = items.map((raw) => {
+        const lib = raw as Record<string, unknown>;
+        return {
+          id: String(lib.id ?? ''),
+          name: String(lib.name ?? lib.libraryName ?? 'Library'),
+          plan: String(lib.plan ?? 'Pro'),
+          maxBranchesAllowed: Number(lib.maxBranchesAllowed ?? lib.maxBranches ?? 10),
+          currentBranchCount: Number(lib.branches ?? lib.currentBranchCount ?? 0),
+        };
+      }).filter((l) => Boolean(l.id));
+      if (mapped.length > 0) setAvailableLibraries(mapped);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const [search, setSearch] = useState('');
   const [selectedLibraryId, setSelectedLibraryId] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | BranchOperatingStatus>('all');
@@ -21,7 +66,7 @@ export function useSuperadminBranchesOverview() {
   }, []);
 
   const createBranch = useCallback((data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>): { success: boolean; error?: string } => {
-    const parentLib = SUPERADMIN_AVAILABLE_LIBRARIES.find((l) => l.id === data.libraryId);
+    const parentLib = availableLibraries.find((l) => l.id === data.libraryId);
     if (parentLib && parentLib.currentBranchCount >= parentLib.maxBranchesAllowed) {
       return {
         success: false,
@@ -40,22 +85,70 @@ export function useSuperadminBranchesOverview() {
       lastAuditAction: 'Branch Created (SuperAdmin)',
     };
     setBranches((prev) => [newBranch, ...prev]);
+    const allowedModuleList = Object.entries(data.allowedModules ?? {})
+      .filter(([, enabled]) => Boolean(enabled))
+      .map(([key]) => key);
+    const backendPayload = {
+      name: data.name.trim(),
+      code: data.code.trim().toUpperCase(),
+      libraryId: data.libraryId,
+      city: data.city.trim(),
+      address: data.address.trim(),
+      capacity: Math.max(1, Number(data.capacity) || 1),
+      shifts: Number((data as unknown as Record<string, unknown>).shifts) || 2,
+      managerName: data.managerName.trim(),
+      managerPhone: data.managerPhone.trim(),
+      managerEmail: data.managerEmail.trim(),
+      openingDate: data.openingDate,
+      workingHours: data.workingHours,
+      weeklyHolidays: data.weeklyHolidays,
+      status: 'active' as const,
+      allowedModules: allowedModuleList.length > 0 ? allowedModuleList : ['catalog', 'circulation', 'seats', 'fees'],
+    };
+    void createSuperadminBranchApi(
+      backendPayload as unknown as Omit<SuperadminBranchRecord, 'id' | 'createdAt'>,
+      createIdempotencyKey(),
+    )
+      .then((res) => {
+        const createdId = res.success && res.data && typeof res.data === 'object' && 'id' in res.data ? String(res.data.id) : undefined;
+        if (createdId) {
+          setBranches((prev) => prev.map((b) => (b.id === newBranch.id ? { ...b, id: createdId } : b)));
+        }
+      })
+      .catch((err) => {
+        setBranches((prev) => prev.filter((b) => b.id !== newBranch.id));
+        toast.error(err instanceof Error ? err.message : 'Failed to create branch on server');
+      });
     recordAudit({
       branchId: newBranch.id, branchCode: newBranch.code, branchName: newBranch.name,
       action: 'CREATE', performedBy: 'SuperAdmin',
       details: `Created under tenant "${data.libraryName}" with capacity ${data.capacity}`,
     });
     return { success: true };
-  }, [branches, recordAudit]);
+  }, [availableLibraries, branches, recordAudit]);
 
   const updateBranch = useCallback((id: string, updates: Partial<SuperadminBranchRecord>) => {
     setBranches((prev) => prev.map((b) => b.id === id ? { ...b, ...updates, lastAuditAction: 'Details Updated' } : b));
+    void updateSuperadminBranchApi(id, {
+      ...(updates.name !== undefined ? { name: updates.name } : {}),
+      ...(updates.city !== undefined ? { city: updates.city } : {}),
+      ...(updates.address !== undefined ? { address: updates.address } : {}),
+      ...(updates.capacity !== undefined ? { capacity: Number(updates.capacity) } : {}),
+      ...(updates.workingHours !== undefined ? { workingHours: updates.workingHours } : {}),
+      ...(updates.weeklyHolidays !== undefined ? { weeklyHolidays: updates.weeklyHolidays } : {}),
+      ...(updates.allowedModules !== undefined ? { allowedModules: updates.allowedModules } : {}),
+    }, createIdempotencyKey()).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update branch details');
+    });
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'EDIT', performedBy: 'SuperAdmin', details: 'Address, contact or operational settings updated' });
   }, [branches, recordAudit]);
 
   const updateStatus = useCallback((id: string, status: BranchOperatingStatus, action: BranchAuditLog['action'], details: string, reason?: string, isArchived?: boolean) => {
     setBranches((prev) => prev.map((b) => b.id === id ? { ...b, status, ...(isArchived !== undefined ? { isArchived } : {}), lastAuditAction: details } : b));
+    void updateSuperadminBranchStatusApi(id, status, reason, createIdempotencyKey()).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update branch status');
+    });
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action, performedBy: 'SuperAdmin', details, reason });
   }, [branches, recordAudit]);
@@ -87,6 +180,12 @@ export function useSuperadminBranchesOverview() {
 
   const transferManager = useCallback((id: string, newManager: { name: string; email: string; phone: string }, reason: string) => {
     setBranches((prev) => prev.map((b) => b.id === id ? { ...b, managerName: newManager.name, managerEmail: newManager.email, managerPhone: newManager.phone, lastAuditAction: `Manager Transferred to ${newManager.name}` } : b));
+    void transferSuperadminBranchManagerApi(id, newManager.name, newManager.email, createIdempotencyKey(), {
+      managerPhone: newManager.phone,
+      reason,
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to transfer branch manager');
+    });
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'TRANSFER_MANAGER', performedBy: 'SuperAdmin', details: `Manager changed from "${target.managerName}" to "${newManager.name}"`, reason });
   }, [branches, recordAudit]);
@@ -120,7 +219,7 @@ export function useSuperadminBranchesOverview() {
   return {
     branches, filteredBranches, auditLogs, search, setSearch,
     selectedLibraryId, setSelectedLibraryId, statusFilter, setStatusFilter,
-    availableLibraries: SUPERADMIN_AVAILABLE_LIBRARIES,
+    availableLibraries,
     createBranch, updateBranch, activateBranch, suspendBranch,
     deactivateBranch, closeBranch, restoreBranch, transferManager,
     changeAdmin, changePlan,

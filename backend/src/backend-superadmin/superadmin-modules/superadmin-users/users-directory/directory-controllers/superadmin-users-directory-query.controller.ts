@@ -1,33 +1,43 @@
-import { Controller, Get, Headers, Query } from '@nestjs/common';
+// RESPONSIBILITY: HTTP boundary of users-directory: serves GET /superadmin/users/directory; verifies the actor via guards and delegates to SuperadminUsersDirectoryUserCreateService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminUsersDirectoryQueryController -> SuperadminUsersDirectoryUserCreateService -> response envelope
+
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+
 import {
   SUPERADMIN_USERS_DIRECTORY_PERMISSIONS,
   SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX,
-} from '../directory-constants/superadmin-users-directory-constants.ts';
-import { SuperadminUsersDirectoryUserCreateService } from '../directory-services/superadmin-users-directory-user-create.service.ts';
-import type { UsersDirectoryActorContext } from '../directory-types/superadmin-users-directory-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
+import { SuperadminUsersDirectoryUserCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-create.service.js';
 
-@Controller(SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX)
+import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
+
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiTags('Superadmin - users-directory')
+@Controller([SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX, `api/v1/${SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX}`])
 export class SuperadminUsersDirectoryQueryController {
   constructor(private readonly service: SuperadminUsersDirectoryUserCreateService) {}
 
+  @ApiOperation({ summary: 'GET users-directory (root)' })
   @Get()
   list(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query() query: Record<string, unknown>,
-  ) {
-    return this.service.list(this.extractActor(headers), query);
+  
+    @Query('format') format?: string) {
+    if (format === 'rag') {
+      return Promise.resolve(this.service.list(this.extractActor(req), query)).then((res) => ({ format: 'rag', data: res }));
+    }
+    return this.service.list(this.extractActor(req), query);
   }
 
-  private extractActor(headers: Record<string, string | undefined>): UsersDirectoryActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.VIEW];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-      requestId: headers['x-request-id'] ?? 'req-default',
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

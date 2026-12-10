@@ -1,8 +1,10 @@
 // RESPONSIBILITY: Translates raw master DB user rows into domain models and response DTOs (Rule 89).
 // FLOW: PublicAuthSignInReadRepository -> PublicAuthSignInMapper -> PublicAuthSignInDomain / ResponseDto
+
 import { Injectable } from '@nestjs/common';
-import type { PublicAuthSignInSessionDomain, PublicAuthSignInUserDomain } from '../sign-in-domain/public-auth-sign-in.domain.ts';
-import type { PublicAuthSignInResponseDto } from '../sign-in-dto/public-auth-sign-in-response.dto.ts';
+
+import type { PublicAuthSignInSessionDomain, PublicAuthSignInUserDomain } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in.domain.js';
+import type { PublicAuthSignInResponseDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-response.dto.js';
 
 export interface PublicAuthSignInUserDbRow {
   readonly id: string;
@@ -36,6 +38,7 @@ export class PublicAuthSignInMapper {
   toResponseDto(domain: PublicAuthSignInSessionDomain): PublicAuthSignInResponseDto {
     return {
       sessionId: domain.sessionId,
+      accessToken: domain.accessToken,
       userId: domain.userId,
       email: domain.email,
       displayName: domain.displayName,

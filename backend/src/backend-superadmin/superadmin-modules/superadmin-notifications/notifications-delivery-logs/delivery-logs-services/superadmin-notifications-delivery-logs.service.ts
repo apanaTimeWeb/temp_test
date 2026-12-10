@@ -1,5 +1,11 @@
-import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
-import { SuperadminNotificationsDeliveryLogsRepository } from '../delivery-logs-repositories/superadmin-notifications-delivery-logs.repository.ts';
+// RESPONSIBILITY: Application service for notifications-delivery-logs (notifications delivery logs): orchestrates SuperadminNotificationsDeliveryLogsRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminNotificationsDeliveryLogsController -> SuperadminNotificationsDeliveryLogsService -> SuperadminNotificationsDeliveryLogsRepository
+
+import { Injectable, Optional } from '@nestjs/common';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
+import { SuperadminNotificationsDeliveryLogsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs.repository.js';
 
 export interface NotificationDeliveryLogRecord {
   readonly id: string;
@@ -9,6 +15,9 @@ export interface NotificationDeliveryLogRecord {
   readonly sentAt: string;
 }
 
+/**
+ * superadmin-notifications-delivery-logs.service implementation.
+ */
 @Injectable()
 export class SuperadminNotificationsDeliveryLogsService {
   private readonly repo: SuperadminNotificationsDeliveryLogsRepository;
@@ -17,14 +26,20 @@ export class SuperadminNotificationsDeliveryLogsService {
     this.repo = repository ?? new SuperadminNotificationsDeliveryLogsRepository();
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly NotificationDeliveryLogRecord[]): void {
     this.repo.seed(items);
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, channel?: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.notifications.delivery_logs.view')) {
-      throw new ForbiddenException('NOTIFICATIONS.DELIVERY_LOGS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.notifications.delivery_logs.view', 'NOTIFICATIONS.DELIVERY_LOGS.FORBIDDEN');
     const items = this.repo.findByChannel(channel);
     return { total: items.length, items };
   }

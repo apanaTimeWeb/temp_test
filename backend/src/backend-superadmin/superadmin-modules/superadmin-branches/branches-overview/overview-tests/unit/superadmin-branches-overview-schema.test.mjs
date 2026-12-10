@@ -15,17 +15,17 @@ const cases=[
       "CHK_branches_capacity",
       "CHK_branches_status",
       "CHK_branches_revision",
-      "UQ_branches_gym_id_code",
-      "UQ_branches_gym_id_id",
-      "IDX_branches_gym_id_status",
-      "IDX_branches_gym_id_created_at"
+      "UQ_branches_library_id_code",
+      "UQ_branches_library_id_id",
+      "IDX_branches_library_id_status",
+      "IDX_branches_library_id_created_at"
     ],
     "columns": [
       "id",
       "created_at",
       "updated_at",
       "deleted_at",
-      "gym_id",
+      "library_id",
       "code",
       "name",
       "city",
@@ -51,18 +51,18 @@ const cases=[
     "constraints": [
       "CHK_branch_manager_assignments_interval",
       "CHK_branch_manager_assignments_reason",
-      "IDX_branch_manager_assignments_gym_id_branch_id_starts_at",
+      "IDX_branch_manager_assignments_library_id_branch_id_starts_at",
       "IDX_branch_manager_assignments_user_id",
-      "IDX_branch_manager_assignments_gym_id_user_id",
+      "IDX_branch_manager_assignments_library_id_user_id",
       "UQ_branch_manager_assignments_active",
-      "FK_branch_manager_assignments_branches_gym_id_branch_id"
+      "FK_branch_manager_assignments_branches_library_id_branch_id"
     ],
     "columns": [
       "id",
       "created_at",
       "updated_at",
       "deleted_at",
-      "gym_id",
+      "library_id",
       "branch_id",
       "user_id",
       "starts_at",
@@ -70,7 +70,7 @@ const cases=[
       "reason"
     ],
     "foreignKeys": [
-      "FK_branch_manager_assignments_branches_gym_id_branch_id"
+      "FK_branch_manager_assignments_branches_library_id_branch_id"
     ]
   }
 ];

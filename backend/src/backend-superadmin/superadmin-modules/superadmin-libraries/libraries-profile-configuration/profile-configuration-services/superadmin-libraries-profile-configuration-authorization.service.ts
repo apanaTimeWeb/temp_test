@@ -1,11 +1,16 @@
 // RESPONSIBILITY: Actor authorization guard helpers for libraries-profile-configuration (Rule 83).
-// FLOW: Services -> superadmin-libraries-profile-configuration-authorization.service.ts -> fail-closed actor check.
+// FLOW: SuperadminLibrariesProfileConfigurationLibraryProfileQueryService | SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService -> SuperadminLibrariesProfileConfigurationAuthorizationService -> domain rules only
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import { SuperadminLibrariesProfileConfigurationException } from '../profile-configuration-exceptions/superadmin-libraries-profile-configuration-exceptions.ts';
-import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '../profile-configuration-constants/superadmin-libraries-profile-configuration-constants.ts';
 
+import { SuperadminLibrariesProfileConfigurationException } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-exceptions/superadmin-libraries-profile-configuration-exceptions.js';
+import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-constants/superadmin-libraries-profile-configuration-constants.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
+
+/**
+ * superadmin-libraries-profile-configuration-authorization.service implementation.
+ */
 @Injectable()
 export class SuperadminLibrariesProfileConfigurationAuthorizationService {
   assertAuthorized(context: StandalonePlatformActorContext, nowMs: number = Date.now()): void {

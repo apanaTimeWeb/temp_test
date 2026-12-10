@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Deterministic idempotent seed dataset for plans-pricing-catalog (Rule 55 & Section 20).
-// FLOW: Standalone harness -> plans-pricing-catalog.seed.ts -> fixed UUID plan records.
+// FLOW: unit tests -> plans-pricing-catalog.seed.ts -> seeded in-memory state
 
-import type { PricingPlanDomainRecord } from '../../pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts';
+import type { PricingPlanDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
 
 /**
  * Deterministic fixed-ID seed records for standalone `plans-pricing-catalog` testing.

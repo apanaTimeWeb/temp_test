@@ -51,9 +51,9 @@ export function AdminMembersDirectoryDetailPaymentTab({
         <div className="rounded-xl border border-success bg-success-bg p-4"><p className="text-xs font-semibold uppercase text-success-text">{t('PAYMENT_BALANCE_DUE')}</p><p className="mt-1 text-2xl font-bold text-success-text font-mono">{formatAdminMembersDirectoryCurrency(0, locale, 2)}</p><p className="text-xs text-success-text font-semibold mt-0.5">{t('PAYMENT_NO_DUES_SUB')}</p></div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+      <div className="w-full overflow-x-auto rounded-xl border border-border bg-card">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase">
+          <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase whitespace-nowrap">
             <tr><th className="p-3 font-semibold">Receipt / Memo No</th><th className="p-3 font-semibold">Date</th><th className="p-3 font-semibold">Particulars</th><th className="p-3 font-semibold">Amount</th><th className="p-3 font-semibold">Mode & Ref</th><th className="p-3 font-semibold">Status</th><th className="p-3 font-semibold">Actions</th></tr>
           </thead>
           <tbody className="divide-y divide-border">

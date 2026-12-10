@@ -1,0 +1,14 @@
+{
+  "submodule": "finance-payments",
+  "role": "admin",
+  "domain": "admin-finance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-payments",
+  "maxContracts": 7,
+  "contracts": []
+}

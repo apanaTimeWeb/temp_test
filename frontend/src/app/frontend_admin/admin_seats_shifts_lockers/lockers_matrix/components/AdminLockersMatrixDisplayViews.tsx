@@ -95,9 +95,9 @@ export function AdminLockersMatrixDisplayViews({
   }
 
   return (
-    <div className="border border-border rounded-xl overflow-x-auto bg-surface-highlight">
+    <div className="w-full border border-border rounded-xl overflow-x-auto bg-surface-highlight">
       <table className="w-full text-xs text-left">
-        <thead className="bg-card border-b border-border font-bold text-text-secondary uppercase tracking-wider">
+        <thead className="bg-card border-b border-border font-bold text-text-secondary uppercase tracking-wider whitespace-nowrap">
           <tr>
             <th className="p-3">Locker No</th>
             <th className="p-3">Branch</th>

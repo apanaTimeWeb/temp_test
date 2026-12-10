@@ -137,7 +137,7 @@ export default function PublicAuthRegistrationPage() {
   };
 
   return (
-    <main className="reg-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-white overflow-hidden">
+    <main className="reg-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-slate-900 dark:text-white overflow-hidden">
       <div className="absolute inset-0 reg-dot-grid opacity-50" />
       <div className="reg-aurora-orb-1" />
       <div className="reg-aurora-orb-2" />
@@ -167,9 +167,9 @@ export default function PublicAuthRegistrationPage() {
           />
 
           <div className="mt-8 pt-6 border-t border-white/5 text-center">
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               {t('SIGNUP.alreadyAccount')}{' '}
-              <Link data-testid="auth-signup-back-to-login-link" href={PUBLIC_AUTH_REGISTRATION_URLS.LOGIN} className="font-bold text-indigo-400 hover:text-indigo-300 motion-safe:transition-colors">
+              <Link data-testid="auth-signup-back-to-login-link" href={PUBLIC_AUTH_REGISTRATION_URLS.LOGIN} className="font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 motion-safe:transition-colors">
                 {t('SIGNUP.login')}
               </Link>
             </p>

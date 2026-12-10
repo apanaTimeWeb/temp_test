@@ -1,0 +1,17 @@
+{
+  "submodule": "finance-fines-payments",
+  "role": "manager",
+  "domain": "manager-finance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.finance.fines.waived",
+    "manager.finance.fines.collected"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-fines-payments",
+  "maxContracts": 7,
+  "contracts": []
+}

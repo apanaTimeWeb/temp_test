@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Unregistered MASTER_DB candidate metadata owned by import-migration.
+// FLOW: repositories -> SuperadminImportMigrationImportValidationIssueEntity -> table superadmin_import_validation_issues
+
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_import_validation_issues')
 @Check("CHK_superadmin_import_validation_issues_parent", "(preflight_id IS NOT NULL) <> (batch_id IS NOT NULL)")

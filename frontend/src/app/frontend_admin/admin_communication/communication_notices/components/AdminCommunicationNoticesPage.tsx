@@ -8,6 +8,10 @@ import { AdminCommunicationNoticesConfirmDialogs } from '@/app/frontend_admin/ad
 import { AdminCommunicationNoticesEmergencyBanner } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesEmergencyBanner';
 import { AdminCommunicationNoticesKpiGrid } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesKpiGrid';
 import { ADMIN_COMMUNICATION_NOTICE_DEMO_DATA } from '@/app/frontend_admin/admin_communication/communication_notices/config/admin_communication_notices.demo_data';
+import {
+  createAdminCommunicationNotice,
+  deleteAdminCommunicationNotice,
+} from '@/app/frontend_admin/admin_communication/communication_notices/api/admin_communication_notices_api';
 import useAdminCommunicationNoticesQuery from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesQuery';
 import useAdminCommunicationNoticesUnsavedChangesGuard from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesUnsavedChangesGuard';
 import { createAdminCommunicationNoticeSchema, type AdminCommunicationNoticeFormValues } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
@@ -160,8 +164,7 @@ export function AdminCommunicationNoticesPage() {
     setEditItem(n); setShowAdd(true);
   }, [noticeForm]);
 
-  const handleSave = (values: AdminCommunicationNoticeFormValues) => {
-    if (!isDemoMode) { showToast(t('NOTICE_CREATE_BLOCKED_TOAST')); return; }
+  const handleSave = async (values: AdminCommunicationNoticeFormValues) => {
     const postedDate = new Date().toISOString().slice(0, 10);
     const validTill = values.validTill;
     const targetBranch = values.targetBranch?.trim() || 'All Branches';
@@ -171,6 +174,27 @@ export function AdminCommunicationNoticesPage() {
     if (values.sendSms) channels.push('sms');
     const isEmerg = isEmergencyMode || values.isEmergency || values.priority === 'EMERGENCY';
     const priority = isEmerg ? 'EMERGENCY' : (values.priority || 'STANDARD');
+
+    if (!isDemoMode) {
+      try {
+        const matchedBranch = branches.find((b) => b.name.toLowerCase() === targetBranch.toLowerCase());
+        await createAdminCommunicationNotice({
+          branchId: matchedBranch?.id ?? selectedBranch?.id ?? branches[0]?.id ?? '00000000-0000-4000-8000-000000000001',
+          title: values.title.trim(),
+          message: values.message.trim(),
+          validTill,
+          priority: isEmerg ? 'URGENT' : priority === 'URGENT' ? 'IMPORTANT' : 'STANDARD',
+          channels: channels.length > 0 ? channels.map((c) => c.toUpperCase()) : ['WHATSAPP'],
+        });
+        await noticesQuery.refetch();
+        showToast(t('NOTICE_DEMO_CREATED', { title: values.title.trim() }));
+        setShowAdd(false); setEditItem(null); setIsEmergencyMode(false);
+        noticeForm.reset(BLANK_NOTICE_DEFAULTS);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : t('NOTICE_CREATE_BLOCKED_TOAST'));
+      }
+      return;
+    }
 
     if (editItem) {
       setDemoNotices((current) => current.map((notice) => notice.id === editItem.id ? { ...notice, title: values.title.trim(), message: values.message.trim(), validTill, targetBranch, channels, priority, isEmergency: isEmerg, status: getAdminCommunicationNoticeStatus(validTill) } : notice));
@@ -189,9 +213,19 @@ export function AdminCommunicationNoticesPage() {
     noticeForm.reset(BLANK_NOTICE_DEFAULTS);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteItem) return;
-    if (!isDemoMode) { showToast(t('NOTICE_DELETE_BLOCKED_TOAST')); return; }
+    if (!isDemoMode) {
+      try {
+        await deleteAdminCommunicationNotice(deleteItem.id);
+        await noticesQuery.refetch();
+        showToast(t('NOTICE_DEMO_DELETED', { title: deleteItem.title }));
+        setDeleteItem(null);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : t('NOTICE_DELETE_BLOCKED_TOAST'));
+      }
+      return;
+    }
     setDemoNotices((current) => current.filter((notice) => notice.id !== deleteItem.id));
     showToast(t('NOTICE_DEMO_DELETED', { title: deleteItem.title }));
     setDeleteItem(null);

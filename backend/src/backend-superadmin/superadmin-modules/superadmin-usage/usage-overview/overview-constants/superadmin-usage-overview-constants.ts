@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Route prefix, permission codes, limits and event names for usage-overview.
+// FLOW: SuperadminUsageOverviewFilterDto | SuperadminUsageOverviewLibraryUsageDetailQueryService | SuperadminUsageOverviewQueryController | SuperadminUsageOverviewSystemUsageSummaryQueryService | +1 more -> superadmin-usage-overview-constants.ts
+
 export const SUPERADMIN_USAGE_OVERVIEW_MODULE = 'superadmin-usage-overview' as const;
 export const SUPERADMIN_USAGE_OVERVIEW_ROUTE_PREFIX = 'superadmin/usage/overview' as const;
 

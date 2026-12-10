@@ -1,6 +1,9 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-use-cases.test.ts.
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createUsageOverviewHarness } from '../harness/usage-overview.harness.ts';
+
+import { createUsageOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-tests/harness/usage-overview.harness.js';
 
 test('usage-overview lists 12-resource records, computes system aggregates, detail, and RAG output', async () => {
   const { listQuery, detailQuery, summaryQuery, actor } = createUsageOverviewHarness();
@@ -12,10 +15,10 @@ test('usage-overview lists 12-resource records, computes system aggregates, deta
   assert.equal(list.summary.warningOrCriticalCount, 1);
   assert.equal(list.summary.pendingQuotaRequestsCount, 1);
 
-  const detail = detailQuery.execute(actor, '20000000-0000-4000-8000-000000000002');
+  const detail = await detailQuery.execute(actor, '20000000-0000-4000-8000-000000000002');
   assert.equal(detail.library.name, 'Nalanda Study Hub');
 
-  const summary = summaryQuery.execute(actor);
+  const summary = await summaryQuery.execute(actor);
   assert.equal(summary.summary.totalBranchesUsed, 9);
 
   const rag = await listQuery.execute(actor, { format: 'rag' });

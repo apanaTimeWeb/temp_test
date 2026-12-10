@@ -32,8 +32,8 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
               <span
                 className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                   row.status === 'Delivered'
-                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                    : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
                 }`}
               >
                 {row.status}
@@ -60,9 +60,9 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
             <div>
               <span className="text-[11px] text-secondary font-semibold">Channel</span>
               <p className="font-bold text-primary mt-0.5 flex items-center gap-1.5">
-                {row.channel === 'WhatsApp' && <Smartphone size={13} className="text-emerald-400" />}
-                {row.channel === 'SMS' && <MessageSquare size={13} className="text-amber-400" />}
-                {row.channel === 'Email' && <Mail size={13} className="text-sky-400" />}
+                {row.channel === 'WhatsApp' && <Smartphone size={13} className="text-emerald-600 dark:text-emerald-400" />}
+                {row.channel === 'SMS' && <MessageSquare size={13} className="text-amber-600 dark:text-amber-400" />}
+                {row.channel === 'Email' && <Mail size={13} className="text-sky-600 dark:text-sky-400" />}
                 <span>{row.channel}</span>
               </p>
             </div>

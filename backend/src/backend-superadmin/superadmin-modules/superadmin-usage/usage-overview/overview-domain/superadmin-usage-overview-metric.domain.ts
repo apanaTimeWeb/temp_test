@@ -1,4 +1,8 @@
 // RESPONSIBILITY: Read-only exact-integer usage projection; no quota enforcement or invented telemetry.
+// FLOW: SuperadminUsageOverviewReadService -> superadmin-usage-overview-metric.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export const resourceKeys=['BRANCH','ADMIN','STAFF','MEMBER','STORAGE','FILE_UPLOAD','SMS','WHATSAPP','EMAIL','API','EXPORT','BACKUP'] as const;
 export type ResourceKey=typeof resourceKeys[number];
 export type Severity='NORMAL'|'WARNING_80'|'CRITICAL_90'|'EXCEEDED_100';
@@ -14,7 +18,7 @@ function quantity(value:unknown):bigint|null {
   const n=BigInt(value);return n<=max?n:null;
 }
 export function metricSeverity(current:bigint,limit:bigint):Severity {
-  if(current<0n||limit<0n) throw Error('INVALID_METRIC');
+  if(current<0n||limit<0n) throw new InternalServerErrorException('INVALID_METRIC');
   if(limit===0n||current>=limit) return 'EXCEEDED_100';
   if(current*100n>=limit*90n) return 'CRITICAL_90';
   if(current*100n>=limit*80n) return 'WARNING_80';
@@ -22,8 +26,8 @@ export function metricSeverity(current:bigint,limit:bigint):Severity {
 }
 export function projectUsage(input:{libraryId:string;planId:string;now:Date;maxAgeMs:number;expected:Readonly<Partial<Record<ResourceKey,{unit:string;windowKey:string}>>>;snapshots:readonly MetricSnapshot[]}):MetricResult[] {
   const now=input.now.getTime();
-  if(!input.libraryId||!input.planId||!Number.isFinite(now)||!Number.isSafeInteger(input.maxAgeMs)||input.maxAgeMs<0) throw Error('INVALID_PROJECTION_SCOPE');
-  if(input.snapshots.some(s=>s.libraryId!==input.libraryId||s.planId!==input.planId||!resourceKeys.includes(s.resource))) throw Error('USAGE_SCOPE_MISMATCH');
+  if(!input.libraryId||!input.planId||!Number.isFinite(now)||!Number.isSafeInteger(input.maxAgeMs)||input.maxAgeMs<0) throw new InternalServerErrorException('INVALID_PROJECTION_SCOPE');
+  if(input.snapshots.some(s=>s.libraryId!==input.libraryId||s.planId!==input.planId||!resourceKeys.includes(s.resource))) throw new InternalServerErrorException('USAGE_SCOPE_MISMATCH');
   return resourceKeys.map(resource=>{
     const unavailable={resource,state:'UNAVAILABLE'} as const;
     const rows=input.snapshots.filter(s=>s.resource===resource), expected=input.expected[resource];

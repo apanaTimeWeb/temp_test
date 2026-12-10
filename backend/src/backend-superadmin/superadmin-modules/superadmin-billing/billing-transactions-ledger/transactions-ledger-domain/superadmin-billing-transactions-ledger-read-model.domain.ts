@@ -1,7 +1,10 @@
+// RESPONSIBILITY: Framework-free domain rules/models for billing-transactions-ledger (read model).
+// FLOW: SuperadminBillingTransactionsLedgerResponseMapper -> superadmin-billing-transactions-ledger-read-model.domain.ts
+
 import type {
   SuperadminPaymentTransactionRecord,
   TransactionsLedgerProjection,
-} from '../transactions-ledger-types/superadmin-billing-transactions-ledger-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-types/superadmin-billing-transactions-ledger-types.js';
 
 export function computeTransactionsLedgerProjection(
   items: readonly SuperadminPaymentTransactionRecord[],

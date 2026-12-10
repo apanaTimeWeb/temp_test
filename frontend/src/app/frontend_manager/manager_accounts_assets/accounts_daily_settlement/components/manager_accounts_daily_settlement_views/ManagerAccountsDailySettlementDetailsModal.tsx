@@ -66,8 +66,8 @@ export function ManagerAccountsDailySettlementDetailsModal({
             <div
               className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
                 isSettled
-                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                  : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
               }`}
             >
               <Scale size={22} />
@@ -80,8 +80,8 @@ export function ManagerAccountsDailySettlementDetailsModal({
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${
                     isSettled
-                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
                   }`}
                 >
                   {isSettled ? 'Verified & Closed' : 'Pending Verification'}
@@ -108,8 +108,8 @@ export function ManagerAccountsDailySettlementDetailsModal({
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
               isSettled
-                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
             }`}
           >
             {isSettled ? (
@@ -139,27 +139,27 @@ export function ManagerAccountsDailySettlementDetailsModal({
 
             <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
               <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-                <Coins size={12} className="text-emerald-400" /> Physical Cash Collected (+)
+                <Coins size={12} className="text-emerald-600 dark:text-emerald-400" /> Physical Cash Collected (+)
               </span>
-              <p className="font-semibold text-emerald-400 font-mono text-sm">
+              <p className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono text-sm">
                 {formatCurrency(entry.cashCollected)}
               </p>
             </div>
 
             <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
               <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-                <QrCode size={12} className="text-indigo-400" /> UPI / QR Payments (+)
+                <QrCode size={12} className="text-indigo-600 dark:text-indigo-400" /> UPI / QR Payments (+)
               </span>
-              <p className="font-semibold text-indigo-400 font-mono text-sm">
+              <p className="font-semibold text-indigo-600 dark:text-indigo-400 font-mono text-sm">
                 {formatCurrency(entry.upiCollected)}
               </p>
             </div>
 
             <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
               <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-                <TrendingDown size={12} className="text-rose-400" /> Counter Petty Expenses (-)
+                <TrendingDown size={12} className="text-rose-600 dark:text-rose-400" /> Counter Petty Expenses (-)
               </span>
-              <p className="font-semibold text-rose-400 font-mono text-sm">
+              <p className="font-semibold text-rose-600 dark:text-rose-400 font-mono text-sm">
                 {formatCurrency(entry.expenses)}
               </p>
             </div>

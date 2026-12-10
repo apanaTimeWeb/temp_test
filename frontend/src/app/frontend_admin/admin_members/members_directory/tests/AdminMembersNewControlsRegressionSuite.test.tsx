@@ -5,9 +5,15 @@ import { ADMIN_MEMBERS_FIXTURES } from '@/app/frontend_admin/admin_members/membe
 import adminMembersMessages from '@/app/frontend_admin/admin_members/members_directory/locales/admin_members_directory_en.json';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('Admin Members Directory - Newly Added Controls Regression Suite', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'true');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   describe('Bulk Import Students Modal (Directory)', () => {
     it('renders modal when open and offers download sample CSV template', () => {
       const onClose = vi.fn();

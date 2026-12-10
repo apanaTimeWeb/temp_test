@@ -1,3 +1,62 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-security-ip-firewall-read.repository.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Persists and queries superadmin IP firewall rules in PostgreSQL.
+// FLOW: SuperadminSecurityIpFirewallService -> SuperadminSecurityIpFirewallReadRepository -> PostgreSQL (superadmin_security_ip_firewall_records)
+
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+
+import type { DataSource } from 'typeorm';
+import type { IpFirewallRuleRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-types/superadmin-security-ip-firewall-record.types.js';
+
+@Injectable()
+export class SuperadminSecurityIpFirewallReadRepository {
+  private readonly rules = new Map<string, IpFirewallRuleRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_security_ip_firewall_records (
+        id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_security_ip_firewall_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
+    this.schemaEnsured = true;
+    return true;
+  }
+
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async findAllAsync(): Promise<IpFirewallRuleRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_security_ip_firewall_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+      )) as Array<{ payload: IpFirewallRuleRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+    }
+    return Array.from(this.rules.values());
+  }
+
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async saveAsync(record: IpFirewallRuleRecord): Promise<IpFirewallRuleRecord> {
+    this.rules.set(record.id, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_security_ip_firewall_records (id, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.id, JSON.stringify(record)],
+      );
+    }
+    return record;
+  }
+}

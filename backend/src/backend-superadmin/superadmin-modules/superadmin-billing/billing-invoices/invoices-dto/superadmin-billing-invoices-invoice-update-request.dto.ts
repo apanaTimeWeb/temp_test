@@ -1,5 +1,11 @@
+// RESPONSIBILITY: Request/response contract for billing-invoices (invoice update request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminBillingInvoicesInvoiceUpdateService -> SuperadminBillingInvoicesInvoiceUpdateRequestDto
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
-import { SUPERADMIN_BILLING_INVOICE_STATUSES } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+
+import { SUPERADMIN_BILLING_INVOICE_STATUSES } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 
 export const SuperadminBillingInvoicesUpdateRequestSchema = z
   .object({
@@ -14,11 +20,18 @@ export const SuperadminBillingInvoicesUpdateRequestSchema = z
   .strict();
 
 export class SuperadminBillingInvoicesInvoiceUpdateRequestDto {
+  @ApiPropertyOptional()
   status?: (typeof SUPERADMIN_BILLING_INVOICE_STATUSES)[number];
+  @ApiPropertyOptional()
   paidAmount?: number;
+  @ApiPropertyOptional()
   method?: string;
+  @ApiPropertyOptional()
   gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer';
+  @ApiPropertyOptional()
   failureReason?: string;
+  @ApiPropertyOptional()
   webhookVerified?: boolean;
+  @ApiPropertyOptional()
   expectedRevision?: number;
 }

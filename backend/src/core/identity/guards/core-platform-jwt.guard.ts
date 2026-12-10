@@ -1,8 +1,8 @@
 // RESPONSIBILITY: NestJS guard for the candidate platform API; never trusts client actor or role fields.
 import {Inject,Injectable,type CanActivate,type ExecutionContext} from '@nestjs/common';
-import type {VerifiedPlatformIdentityPort} from '../../authorization/services/core-platform-command-policy.service.ts';
-import {parseBearer} from '../../http/services/core-platform-request.service.ts';
-import {uuid} from '../../database/database-policy.ts';
+import type {VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import {parseBearer} from '@/core/http/services/core-platform-request.service.js';
+import {uuid} from '@/core/database/database-policy.js';
 export const PLATFORM_IDENTITY=Symbol('PLATFORM_IDENTITY');
 @Injectable()
 export class CorePlatformJwtGuard implements CanActivate {

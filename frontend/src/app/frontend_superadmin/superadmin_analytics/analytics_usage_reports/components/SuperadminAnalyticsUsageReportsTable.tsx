@@ -36,30 +36,30 @@ export function SuperadminAnalyticsUsageReportsTable({
 
   return (
     <div
-      className="rounded-2xl border border-indigo-500/25 bg-[#0a0d24]/90 backdrop-blur-md overflow-hidden shadow-2xl shadow-indigo-950/40"
+      className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 backdrop-blur-md overflow-hidden shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/40"
       data-testid="usage-reports-table-container"
     >
       {/* ── Table Header Banner ── */}
-      <div className="p-4 sm:p-5 border-b border-indigo-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/40">
+      <div className="p-4 sm:p-5 border-b border-indigo-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/40 dark:bg-slate-950/40">
         <div>
-          <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <span>Library Resource Consumption & Usage</span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[11px] font-semibold">
               {records.length} accounts
             </span>
           </h3>
-          <p className="text-[11px] text-slate-400 mt-0.5">Key telemetry of members, cloud storage, and operating status</p>
+          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Key telemetry of members, cloud storage, and operating status</p>
         </div>
-        <span className="text-xs text-slate-400 font-medium">
-          Page <span className="text-white font-semibold">{currentPage}</span> of <span className="text-white font-semibold">{totalPages}</span>
+        <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+          Page <span className="text-slate-900 dark:text-white font-semibold">{currentPage}</span> of <span className="text-slate-900 dark:text-white font-semibold">{totalPages}</span>
         </span>
       </div>
 
       {/* ── Focused Essential Columns Table ── */}
-      <div className="overflow-x-auto scrollbar-thin">
+      <div className="w-full overflow-x-auto scrollbar-thin">
         <table className="w-full text-left text-xs" data-testid="usage-reports-table">
-          <thead>
-            <tr className="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-indigo-500/20 font-bold">
+          <thead className="whitespace-nowrap">
+            <tr className="bg-slate-50/80 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase text-[10px] tracking-wider border-b border-indigo-500/20 font-bold">
               <th className="py-3.5 px-4">Library & Branch</th>
               <th className="py-3.5 px-4">Subscription Plan</th>
               <th className="py-3.5 px-4 text-center">Status</th>
@@ -82,9 +82,9 @@ export function SuperadminAnalyticsUsageReportsTable({
                   {/* Library & Branch */}
                   <td className="py-3.5 px-4">
                     <div>
-                      <p className="font-bold text-white leading-tight">{r.libraryName}</p>
-                      <p className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
-                        <span className="font-mono text-emerald-400 font-semibold">{r.libraryCode}</span>
+                      <p className="font-bold text-slate-900 dark:text-white leading-tight">{r.libraryName}</p>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
+                        <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">{r.libraryCode}</span>
                         <span>•</span>
                         <span>{r.branchName}</span>
                       </p>
@@ -93,7 +93,7 @@ export function SuperadminAnalyticsUsageReportsTable({
 
                   {/* Plan */}
                   <td className="py-3.5 px-4">
-                    <span className="font-medium text-slate-200">{r.plan}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{r.plan}</span>
                   </td>
 
                   {/* Operating Status */}
@@ -112,12 +112,12 @@ export function SuperadminAnalyticsUsageReportsTable({
                   </td>
 
                   {/* Members */}
-                  <td className="py-3.5 px-4 text-right font-mono font-bold text-white text-xs whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white text-xs whitespace-nowrap">
                     {formatUsageNumber(r.membersCount)}
                   </td>
 
                   {/* Storage */}
-                  <td className="py-3.5 px-4 text-right font-mono font-bold text-purple-400 text-xs whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-right font-mono font-bold text-purple-600 dark:text-purple-400 text-xs whitespace-nowrap">
                     {formatStorageSize(r.storageMb)}
                   </td>
 
@@ -141,9 +141,9 @@ export function SuperadminAnalyticsUsageReportsTable({
       </div>
 
       {/* ── Table Footer & Pagination ── */}
-      <div className="p-3.5 border-t border-indigo-500/20 bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div className="p-3.5 border-t border-indigo-500/20 bg-slate-50/40 dark:bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
         <div>
-          Showing <span className="text-white font-medium">{records.length}</span> of <span className="text-white font-medium">{totalCount}</span> monitored library accounts
+          Showing <span className="text-slate-900 dark:text-white font-medium">{records.length}</span> of <span className="text-slate-900 dark:text-white font-medium">{totalCount}</span> monitored library accounts
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -151,7 +151,7 @@ export function SuperadminAnalyticsUsageReportsTable({
             type="button"
             onClick={() => onPageChange(Math.max(1, currentPage - 1))}
             disabled={currentPage <= 1}
-            className="p-1.5 rounded-xl border border-indigo-500/25 bg-slate-900/80 hover:bg-indigo-500/20 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
+            className="p-1.5 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
             aria-label="Previous page"
           >
             <ChevronLeft size={14} />
@@ -163,7 +163,7 @@ export function SuperadminAnalyticsUsageReportsTable({
             type="button"
             onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage >= totalPages}
-            className="p-1.5 rounded-xl border border-indigo-500/25 bg-slate-900/80 hover:bg-indigo-500/20 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
+            className="p-1.5 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
             aria-label="Next page"
           >
             <ChevronRight size={14} />

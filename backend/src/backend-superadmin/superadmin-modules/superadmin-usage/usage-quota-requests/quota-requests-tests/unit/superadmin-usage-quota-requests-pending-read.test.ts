@@ -1,6 +1,10 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-pending-read.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminUsageQuotaRequestsPendingReadRepository} from '../../quota-requests-repositories/superadmin-usage-quota-requests-pending-read.repository.ts';
+
+import {SuperadminUsageQuotaRequestsPendingReadRepository} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-pending-read.repository.js';
+
 const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const row={id:id(2),library_id:id(1),resource_type:'STORAGE',unit:'bytes',current_limit:'9007199254740993',requested_limit:'9223372036854775807',status:'PENDING',revision:2,submitted_by_id:id(3)};
 const auth={actorId:id(4),libraryId:id(1),requestId:id(2)};

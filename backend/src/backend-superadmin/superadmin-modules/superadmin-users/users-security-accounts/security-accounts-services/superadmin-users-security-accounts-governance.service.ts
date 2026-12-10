@@ -1,6 +1,13 @@
-import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
+// RESPONSIBILITY: Application service for users-security-accounts (governance): orchestrates SuperadminUsersSecurityAccountsGovernanceRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminUsersSecurityAccountsController -> SuperadminUsersSecurityAccountsGovernanceService -> SuperadminUsersSecurityAccountsGovernanceRepository
+
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
-import { SuperadminUsersSecurityAccountsGovernanceRepository } from '../security-accounts-repositories/superadmin-users-security-accounts-governance.repository.ts';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
+import { SuperadminUsersSecurityAccountsGovernanceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-repositories/superadmin-users-security-accounts-governance.repository.js';
 
 export const SuperadminAccountLockSchema = z
   .object({
@@ -18,6 +25,9 @@ export const SuperadminAccountTempElevationSchema = z
   })
   .strict();
 
+/**
+ * superadmin-users-security-accounts-governance.service implementation.
+ */
 @Injectable()
 export class SuperadminUsersSecurityAccountsGovernanceService {
   private readonly repo: SuperadminUsersSecurityAccountsGovernanceRepository;
@@ -27,12 +37,14 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
   }
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes(perm)) {
-      throw new ForbiddenException('USERS.SECURITY_ACCOUNTS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, perm, 'USERS.SECURITY_ACCOUNTS.FORBIDDEN');
   }
 
-  lockAccount(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  /**
+   * @description Executes lockAccount operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async lockAccount(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.users.security_accounts.lock');
     const parsed = SuperadminAccountLockSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -41,10 +53,14 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
       reason: parsed.data.reason,
       lockedAt: new Date().toISOString(),
     };
-    return this.repo.saveLock(entry);
+    return this.repo.saveLockAsync(entry);
   }
 
-  grantTempElevation(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  /**
+   * @description Executes grantTempElevation operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async grantTempElevation(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.users.security_accounts.elevate');
     const parsed = SuperadminAccountTempElevationSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -55,6 +71,6 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
       expiresAt,
       justification: parsed.data.justification,
     };
-    return this.repo.saveElevation(entry);
+    return this.repo.saveElevationAsync(entry);
   }
 }

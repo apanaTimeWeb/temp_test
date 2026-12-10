@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Additive transactional MASTER_DB migration; no production invocation.
+// FLOW: migration runner -> SuperadminBillingInvoicesCreateDraftInvoices1796476400002 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class SuperadminBillingInvoicesCreateDraftInvoices1796476400002 implements MigrationInterface {
   public readonly name = 'SuperadminBillingInvoicesCreateDraftInvoices1796476400002';
   public async up(queryRunner: QueryRunner): Promise<void> {

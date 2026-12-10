@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Shared MASTER_DB retry-safe transaction owner; no feature-specific SQL or response bodies.
 import {randomUUID} from 'node:crypto';
 import type {DataSource,EntityManager} from 'typeorm';
-import {databaseName,invariant,uuid} from '../../database/database-policy.js';
-import {snapshotMutationResponse,type MutationResponse,type ResponseReplayPolicy} from '../domain/core-idempotency-response.domain.js';
-import {snapshotIdempotencyIdentity,type IdempotencyIdentity} from '../domain/core-idempotency-request.domain.ts';
-export type {IdempotencyIdentity} from '../domain/core-idempotency-request.domain.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import {snapshotMutationResponse,type MutationResponse,type ResponseReplayPolicy} from '@/core/idempotency/domain/core-idempotency-response.domain.js';
+import {snapshotIdempotencyIdentity,type IdempotencyIdentity} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
+export type {IdempotencyIdentity} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
 export interface IdempotencyResource {readonly id:string;readonly revision:number}
 export interface IdempotencyReplay<T> {readonly value:T;readonly replayed:boolean;readonly cacheHeader:'IDEMPOTENCY_HIT'|null}
 interface Completion<T> {parse(value:unknown):T;stored(value:T):{status:number|null;payload:unknown};replay(row:Record<string,unknown>):T;fullResponse:boolean;authorize?:(manager:EntityManager)=>Promise<boolean>}

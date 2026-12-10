@@ -1,6 +1,15 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+// RESPONSIBILITY: Application service for security-threats (security threats): orchestrates SuperadminSecurityThreatsReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSecurityThreatsCommandController | SuperadminSecurityThreatsQueryController -> SuperadminSecurityThreatsService -> SuperadminSecurityThreatsReadRepository
+
 import { randomUUID } from 'node:crypto';
+
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
+import { SuperadminSecurityThreatsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-read.repository.js';
 
 export const SuperadminSecurityThreatCreateSchema = z
   .object({
@@ -10,31 +19,39 @@ export const SuperadminSecurityThreatCreateSchema = z
   })
   .strict();
 
-export interface SecurityThreatRecord {
-  readonly id: string;
-  readonly severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-  readonly sourceIp: string;
-  readonly description: string;
-  readonly status: 'OPEN' | 'MITIGATED';
-  readonly detectedAt: string;
-}
+import type { SecurityThreatRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-types/superadmin-security-threats-record.types.js';
+export type { SecurityThreatRecord };
 
+/**
+ * superadmin-security-threats.service implementation.
+ */
 @Injectable()
 export class SuperadminSecurityThreatsService {
-  private readonly threats = new Map<string, SecurityThreatRecord>();
+  private readonly repo: SuperadminSecurityThreatsReadRepository;
+
+  constructor(@Optional() repository?: SuperadminSecurityThreatsReadRepository) {
+    this.repo = repository ?? new SuperadminSecurityThreatsReadRepository();
+  }
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes(perm)) {
-      throw new ForbiddenException('SECURITY.THREATS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, perm, 'SECURITY.THREATS.FORBIDDEN');
   }
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.security.threats.view');
-    return { total: this.threats.size, items: Array.from(this.threats.values()) };
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
   }
 
-  report(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  /**
+   * @description Executes report operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async report(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.security.threats.create');
     const parsed = SuperadminSecurityThreatCreateSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -44,7 +61,6 @@ export class SuperadminSecurityThreatsService {
       status: 'OPEN',
       detectedAt: new Date().toISOString(),
     };
-    this.threats.set(threat.id, threat);
-    return threat;
+    return this.repo.saveAsync(threat);
   }
 }

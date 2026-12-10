@@ -37,7 +37,7 @@ export function ManagerAccountsDailySettlementTimeHorizonBar({
   return (
     <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
           <Calendar size={16} />
         </div>
         <div>
@@ -46,7 +46,7 @@ export function ManagerAccountsDailySettlementTimeHorizonBar({
           </span>
           <span className="text-[11px] font-semibold text-primary">
             Filtering drawer logs for:{' '}
-            <strong className="text-indigo-400">
+            <strong className="text-indigo-600 dark:text-indigo-400">
               {timeHorizon === 'custom' ? settlementDate : horizonOptions.find((h) => h.id === timeHorizon)?.label || 'All Dates'}
             </strong>
           </span>
@@ -83,7 +83,7 @@ export function ManagerAccountsDailySettlementTimeHorizonBar({
               : 'bg-surface-highlight/80 border-border'
           }`}
         >
-          <Calendar size={13} className={isCustomActive ? 'text-amber-400 ml-1' : 'text-secondary ml-1'} />
+          <Calendar size={13} className={isCustomActive ? 'text-amber-600 dark:text-amber-400 ml-1' : 'text-secondary ml-1'} />
           <input maxLength={100}
             type="date"
             className="px-2 py-1 bg-card border border-border rounded-lg text-xs font-semibold text-primary outline-none focus:border-primary cursor-pointer"

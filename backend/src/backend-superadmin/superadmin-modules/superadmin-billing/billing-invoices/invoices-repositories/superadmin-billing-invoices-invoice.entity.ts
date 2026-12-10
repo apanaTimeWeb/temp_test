@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Owner-local MASTER_DB draft invoice persistence; no issuance/payment authority.
+// FLOW: SuperadminBillingInvoicesInvoiceMapper | SuperadminBillingInvoicesReadRepository -> SuperadminBillingInvoicesInvoiceEntity -> table superadmin_billing_invoices
+
 import { Entity, Column, Check, Index, Unique, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Owner-local MASTER_DB draft invoice persistence; no issuance/payment authority.

@@ -1,0 +1,17 @@
+{
+  "submodule": "accounting-expenses",
+  "role": "manager",
+  "domain": "manager-accounting",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.accounting.expenses.created",
+    "manager.accounting.expenses.deleted"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "accounting-expenses",
+  "maxContracts": 7,
+  "contracts": []
+}

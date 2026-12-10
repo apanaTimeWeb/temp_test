@@ -1,4 +1,8 @@
+// RESPONSIBILITY: TypeORM migration for notifications-overview-dispatch: 1796477800003 SuperadminNotificationsOverviewDispatch CreateConditionalDispatch.ts.
+// FLOW: migration runner -> SuperadminNotificationsOverviewDispatchCreateConditionalDispatch1796477800003 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Unregistered candidate; no production activation. */
 export class SuperadminNotificationsOverviewDispatchCreateConditionalDispatch1796477800003 implements MigrationInterface {
   name = 'SuperadminNotificationsOverviewDispatchCreateConditionalDispatch1796477800003';

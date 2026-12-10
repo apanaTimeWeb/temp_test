@@ -141,14 +141,14 @@ export function ManagerMembersNewAdmissionSuccessBanner({
         {student.isPartialPayment && Number(student.balanceDue) > 0 && (
           <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-200">
             <div className="flex items-center gap-2">
-              <AlertCircle size={16} className="text-amber-400 shrink-0" />
+              <AlertCircle size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
               <span>
                 Token advance of <strong>{formatAdmissionInr(Number(student.amountPaid))}</strong> received. Balance of <strong>{formatAdmissionInr(Number(student.balanceDue))}</strong> auto-scheduled in Payment Promises for <strong>{student.promiseDueDate || '7 days'}</strong>.
               </span>
             </div>
             <Link
               href={`/frontend_manager/manager_finance/finance_payment_promises?smartId=${encodeURIComponent(student.smartId)}`}
-              className="inline-flex items-center gap-1 font-bold text-amber-300 hover:text-amber-100 underline shrink-0"
+              className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-300 hover:text-amber-100 underline shrink-0"
             >
               View in Payment Promises →
             </Link>
@@ -157,7 +157,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
         {/* Refundable Security Deposit Tag */}
         {student.securityDeposit && Number(student.securityDeposit) > 0 && (
-          <div className="text-xs text-indigo-300 flex items-center gap-2 px-1">
+          <div className="text-xs text-indigo-700 dark:text-indigo-300 flex items-center gap-2 px-1">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0" />
             <span>
               Refundable Security Deposit of <strong>{formatAdmissionInr(Number(student.securityDeposit))}</strong> recorded in Security Deposits ledger.

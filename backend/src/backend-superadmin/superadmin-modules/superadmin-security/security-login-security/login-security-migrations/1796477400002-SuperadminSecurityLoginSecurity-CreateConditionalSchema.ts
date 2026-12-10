@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Owner-local conditional security DDL; excluded from active migration registries.
+// FLOW: migration runner -> SuperadminSecurityLoginSecurityCreateConditionalSchema1796477400002 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class SuperadminSecurityLoginSecurityCreateConditionalSchema1796477400002 implements MigrationInterface {
   name='SuperadminSecurityLoginSecurityCreateConditionalSchema1796477400002';
   async up(q:QueryRunner):Promise<void>{

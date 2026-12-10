@@ -1,4 +1,12 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-messaging-wallets.module.ts.
-// FLOW: Pure aggregator registration pending; no runtime wiring.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+// RESPONSIBILITY: Domain aggregator module for superadmin-messaging-wallets.
+// FLOW: superadmin domain aggregator module -> SuperadminMessagingWalletsModule -> controllers/providers
+
+import { Module } from '@nestjs/common';
+
+import { MessagingWalletsCreditOverviewModule } from '@/backend-superadmin/superadmin-modules/superadmin-messaging-wallets/messaging-wallets-credit-overview/messaging-wallets-credit-overview.module.js';
+
+@Module({
+  imports: [MessagingWalletsCreditOverviewModule],
+  exports: [MessagingWalletsCreditOverviewModule],
+})
+export class SuperadminMessagingWalletsModule {}

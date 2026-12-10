@@ -1,6 +1,15 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+// RESPONSIBILITY: Application service for security-ip-firewall (security ip firewall): orchestrates SuperadminSecurityIpFirewallReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSecurityIpFirewallCommandController | SuperadminSecurityIpFirewallQueryController -> SuperadminSecurityIpFirewallService -> SuperadminSecurityIpFirewallReadRepository
+
 import { randomUUID } from 'node:crypto';
+
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
+import { SuperadminSecurityIpFirewallReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-read.repository.js';
 
 export const SuperadminSecurityIpRuleSchema = z
   .object({
@@ -10,30 +19,39 @@ export const SuperadminSecurityIpRuleSchema = z
   })
   .strict();
 
-export interface IpFirewallRuleRecord {
-  readonly id: string;
-  readonly cidr: string;
-  readonly action: 'ALLOW' | 'BLOCK';
-  readonly reason: string;
-  readonly createdAt: string;
-}
+import type { IpFirewallRuleRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-types/superadmin-security-ip-firewall-record.types.js';
+export type { IpFirewallRuleRecord };
 
+/**
+ * superadmin-security-ip-firewall.service implementation.
+ */
 @Injectable()
 export class SuperadminSecurityIpFirewallService {
-  private readonly rules = new Map<string, IpFirewallRuleRecord>();
+  private readonly repo: SuperadminSecurityIpFirewallReadRepository;
+
+  constructor(@Optional() repository?: SuperadminSecurityIpFirewallReadRepository) {
+    this.repo = repository ?? new SuperadminSecurityIpFirewallReadRepository();
+  }
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes(perm)) {
-      throw new ForbiddenException('SECURITY.IP_FIREWALL.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, perm, 'SECURITY.IP_FIREWALL.FORBIDDEN');
   }
 
-  listRules(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  /**
+   * @description Executes listRules operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async listRules(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.security.ip_firewall.view');
-    return { total: this.rules.size, items: Array.from(this.rules.values()) };
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
   }
 
-  addRule(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  /**
+   * @description Executes addRule operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async addRule(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.security.ip_firewall.manage');
     const parsed = SuperadminSecurityIpRuleSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -42,7 +60,6 @@ export class SuperadminSecurityIpFirewallService {
       ...parsed.data,
       createdAt: new Date().toISOString(),
     };
-    this.rules.set(rule.id, rule);
-    return rule;
+    return this.repo.saveAsync(rule);
   }
 }

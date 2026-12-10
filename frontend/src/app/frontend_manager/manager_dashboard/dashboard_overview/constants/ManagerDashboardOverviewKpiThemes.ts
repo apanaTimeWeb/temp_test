@@ -16,7 +16,7 @@ export interface ManagerDashboardKpiTheme {
 }
 
 const INDIGO_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--indigo border-indigo-500/40 shadow-lg shadow-indigo-950/10 dark:shadow-indigo-950/40 hover:border-indigo-400/60 hover:shadow-indigo-950/20 dark:hover:shadow-indigo-950/60',
+  cardBg: 'mgr-kpi-surface--indigo border-indigo-500/40 shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/10 dark:shadow-indigo-950/40 hover:border-indigo-400/60 hover:shadow-indigo-950/20 dark:hover:shadow-indigo-950/60',
   iconBox: 'bg-indigo-500/15 dark:bg-indigo-500/20 border-indigo-500/30 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-400',
   badge: 'bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 dark:border-indigo-500/40',
   valColor: 'text-slate-900 dark:text-white',
@@ -29,7 +29,7 @@ const INDIGO_THEME: ManagerDashboardKpiTheme = {
 };
 
 const AMBER_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--amber border-amber-500/40 shadow-lg shadow-amber-950/10 dark:shadow-amber-950/40 hover:border-amber-400/60 hover:shadow-amber-950/20 dark:hover:shadow-amber-950/60',
+  cardBg: 'mgr-kpi-surface--amber border-amber-500/40 shadow-lg shadow-slate-200/60 dark:shadow-amber-950/10 dark:shadow-amber-950/40 hover:border-amber-400/60 hover:shadow-amber-950/20 dark:hover:shadow-amber-950/60',
   iconBox: 'bg-amber-500/15 dark:bg-amber-500/20 border-amber-500/30 dark:border-amber-500/40 text-amber-700 dark:text-amber-400',
   badge: 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/30 dark:border-amber-500/40',
   valColor: 'text-amber-700 dark:text-amber-400',
@@ -42,7 +42,7 @@ const AMBER_THEME: ManagerDashboardKpiTheme = {
 };
 
 const EMERALD_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--emerald border-emerald-500/40 shadow-lg shadow-emerald-950/10 dark:shadow-emerald-950/40 hover:border-emerald-400/60 hover:shadow-emerald-950/20 dark:hover:shadow-emerald-950/60',
+  cardBg: 'mgr-kpi-surface--emerald border-emerald-500/40 shadow-lg shadow-slate-200/60 dark:shadow-emerald-950/10 dark:shadow-emerald-950/40 hover:border-emerald-400/60 hover:shadow-emerald-950/20 dark:hover:shadow-emerald-950/60',
   iconBox: 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/30 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-400',
   badge: 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 dark:border-emerald-500/40',
   valColor: 'text-emerald-700 dark:text-emerald-400',
@@ -55,7 +55,7 @@ const EMERALD_THEME: ManagerDashboardKpiTheme = {
 };
 
 const SKY_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--sky border-sky-500/40 shadow-lg shadow-sky-950/10 dark:shadow-sky-950/40 hover:border-sky-400/60 hover:shadow-sky-950/20 dark:hover:shadow-sky-950/60',
+  cardBg: 'mgr-kpi-surface--sky border-sky-500/40 shadow-lg shadow-slate-200/60 dark:shadow-sky-950/10 dark:shadow-sky-950/40 hover:border-sky-400/60 hover:shadow-sky-950/20 dark:hover:shadow-sky-950/60',
   iconBox: 'bg-sky-500/15 dark:bg-sky-500/20 border-sky-500/30 dark:border-sky-500/40 text-sky-700 dark:text-sky-400',
   badge: 'bg-sky-500/15 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-500/30 dark:border-sky-500/40',
   valColor: 'text-sky-700 dark:text-sky-400',
@@ -68,7 +68,7 @@ const SKY_THEME: ManagerDashboardKpiTheme = {
 };
 
 const PURPLE_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--purple border-purple-500/40 shadow-lg shadow-purple-950/10 dark:shadow-purple-950/40 hover:border-purple-400/60 hover:shadow-purple-950/20 dark:hover:shadow-purple-950/60',
+  cardBg: 'mgr-kpi-surface--purple border-purple-500/40 shadow-lg shadow-slate-200/60 dark:shadow-purple-950/10 dark:shadow-purple-950/40 hover:border-purple-400/60 hover:shadow-purple-950/20 dark:hover:shadow-purple-950/60',
   iconBox: 'bg-purple-500/15 dark:bg-purple-500/20 border-purple-500/30 dark:border-purple-500/40 text-purple-700 dark:text-purple-400',
   badge: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300 border-purple-500/30 dark:border-purple-500/40',
   valColor: 'text-purple-700 dark:text-purple-300',

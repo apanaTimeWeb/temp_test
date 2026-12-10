@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure TypeScript contracts for libraries-overview (Rule 4).
-// FLOW: Domain/DTO/Mapper layers -> superadmin-libraries-overview-types.ts -> ORM-free data contracts.
+// FLOW: SuperadminLibrariesOverviewCommandResponseDto | SuperadminLibrariesOverviewLibraryDetailResponseDto | superadmin-libraries-overview-rag.mapper.ts | superadmin-libraries-overview-read-model.domain.ts -> superadmin-libraries-overview-types.ts
 
 /**
  * Canonical UI lifecycle status for a library tenant.

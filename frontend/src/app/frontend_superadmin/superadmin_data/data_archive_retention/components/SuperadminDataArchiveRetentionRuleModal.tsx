@@ -91,7 +91,7 @@ export function SuperadminDataArchiveRetentionRuleModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+            className="p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -167,14 +167,14 @@ export function SuperadminDataArchiveRetentionRuleModal({
               className={`relative flex items-center w-[68px] h-[30px] p-[3px] rounded-full border-0 cursor-pointer box-border motion-safe:transition-all motion-safe:duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                 watch('isEnabled')
                   ? 'bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.45),inset_0_1px_2px_rgba(0,0,0,0.25)]'
-                  : 'bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)] border border-slate-700/80 hover:border-slate-600'
+                  : 'bg-gradient-to-r from-slate-50 dark:from-slate-900 via-slate-100 dark:via-slate-800 to-slate-100 dark:to-slate-900 shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)] border border-slate-300/80 dark:border-slate-700/80 hover:border-slate-600'
               }`}
             >
               <div
                 className={`pointer-events-none absolute inset-x-2.5 top-1/2 -translate-y-1/2 h-1.5 rounded-full motion-safe:transition-all motion-safe:duration-300 ${
                   watch('isEnabled')
                     ? 'bg-gradient-to-r from-emerald-300 to-teal-200 opacity-70 shadow-[0_0_4px_rgba(16,185,129,0.8)]'
-                    : 'bg-slate-950/80 opacity-40'
+                    : 'bg-slate-50/80 dark:bg-slate-950/80 opacity-40'
                 }`}
               />
               <span

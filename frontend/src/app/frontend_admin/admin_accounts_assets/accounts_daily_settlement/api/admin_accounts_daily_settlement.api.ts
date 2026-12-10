@@ -11,11 +11,69 @@ DailySettlementKpiSummary,
 DailySettlementRecord,
 FlagDiscrepancyPayload,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { parseApiResponseData } from '@/lib/apiSchema';
 import { z } from 'zod';
 
 const DailySettlementListResponseSchema = z.array(DailySettlementRecordSchema);
+
+function toNonNegInt(value: unknown): number {
+  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
+  return Number.isFinite(n) && n >= 0 ? Math.trunc(n) : 0;
+}
+
+function toSignedInt(value: unknown): number {
+  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
+  return Number.isFinite(n) ? Math.trunc(n) : 0;
+}
+
+function normalizeSettlementItem(item: unknown): unknown {
+  if (!item || typeof item !== 'object') return item;
+  const r = item as Record<string, unknown>;
+  return {
+    ...r,
+    date: r.date ?? r.settlementDate ?? '',
+    branchName: typeof r.branchName === 'string' && r.branchName.trim() ? r.branchName : 'Main Branch',
+    managerName: typeof r.managerName === 'string' && r.managerName.trim() ? r.managerName : 'Branch Manager',
+    openingCash: r.openingCash ?? toNonNegInt(r.openingCashMinor),
+    cashCollected: r.cashCollected ?? toNonNegInt(r.cashCollectedMinor),
+    upiCollected: r.upiCollected ?? toNonNegInt(r.upiCollectedMinor),
+    expensesPaid: r.expensesPaid ?? toNonNegInt(r.expensesPaidMinor),
+    expectedClosingCash: r.expectedClosingCash ?? toSignedInt(r.expectedClosingCashMinor),
+    actualHandoverCash: r.actualHandoverCash ?? toNonNegInt(r.actualHandoverCashMinor),
+    difference: r.difference ?? toSignedInt(r.differenceMinor),
+  };
+}
+
+function normalizeSettlementEnvelope(rawPayload: unknown, isList: boolean): unknown {
+  if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
+  const env = rawPayload as Record<string, unknown>;
+  if (isList && Array.isArray(env.data)) {
+    return { ...env, data: env.data.map(normalizeSettlementItem) };
+  }
+  if (!isList && env.data && typeof env.data === 'object') {
+    return { ...env, data: normalizeSettlementItem(env.data) };
+  }
+  return rawPayload;
+}
+
+function normalizeSettlementKpiEnvelope(rawPayload: unknown): unknown {
+  if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
+  const env = rawPayload as Record<string, unknown>;
+  if (!env.data || typeof env.data !== 'object') return rawPayload;
+  const k = env.data as Record<string, unknown>;
+  return {
+    ...env,
+    data: {
+      expectedCashToday: k.expectedCashToday ?? toSignedInt(k.expectedCashMinor ?? k.expectedClosingCashMinor),
+      clearedCashToday: k.clearedCashToday ?? toSignedInt(k.clearedCashMinor ?? k.approvedCashMinor),
+      pendingHandoverAmount: k.pendingHandoverAmount ?? toSignedInt(k.pendingHandoverMinor ?? k.pendingAmountMinor),
+      discrepancyShortageAmount: k.discrepancyShortageAmount ?? toSignedInt(k.discrepancyShortageMinor ?? k.shortageAmountMinor),
+      totalPendingCount: toNonNegInt(k.totalPendingCount ?? k.pendingCount),
+      totalFlaggedCount: toNonNegInt(k.totalFlaggedCount ?? k.flaggedCount),
+    },
+  };
+}
 
 function buildQueryString(params?: DailySettlementFilterParams): string {
   if (!params) return '';
@@ -35,26 +93,27 @@ function buildQueryString(params?: DailySettlementFilterParams): string {
 export async function fetchDailySettlements(params?: DailySettlementFilterParams): Promise<DailySettlementRecord[]> {
   const url = `${ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.list}${buildQueryString(params)}`;
   const payload = await apiFetch<unknown>(url);
-  return parseApiResponseData(payload, DailySettlementListResponseSchema);
+  return parseApiResponseData(normalizeSettlementEnvelope(payload, true), DailySettlementListResponseSchema);
 }
 
 /** Fetches a single daily settlement record by ID */
 export async function fetchDailySettlementDetail(id: string): Promise<DailySettlementRecord> {
   const payload = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.detail(id));
-  return parseApiResponseData(payload, DailySettlementRecordSchema);
+  return parseApiResponseData(normalizeSettlementEnvelope(payload, false), DailySettlementRecordSchema);
 }
 
 /** Fetches aggregated KPI summary for daily settlements across all branches */
 export async function fetchDailySettlementKpis(): Promise<DailySettlementKpiSummary> {
   const payload = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.kpis);
-  return parseApiResponseData(payload, DailySettlementKpiSummarySchema);
+  return parseApiResponseData(normalizeSettlementKpiEnvelope(payload), DailySettlementKpiSummarySchema);
 }
 
 /** Approves a manager cash handover with verified cash amount */
 export async function approveDailySettlement(payload: ApproveSettlementPayload): Promise<DailySettlementRecord> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `adm-appr-${Date.now()}`;
+  const idempotencyKey = createIdempotencyKey();
   const response = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.approve(payload.settlementId), {
-    method: 'POST',
+    method: 'PATCH',
+    idempotencyKey,
     headers: {
       'Content-Type': 'application/json',
       'Idempotency-Key': idempotencyKey,
@@ -64,14 +123,15 @@ export async function approveDailySettlement(payload: ApproveSettlementPayload):
       adminNotes: payload.adminNotes,
     }),
   });
-  return parseApiResponseData(response, DailySettlementRecordSchema);
+  return parseApiResponseData(normalizeSettlementEnvelope(response, false), DailySettlementRecordSchema);
 }
 
 /** Flags a discrepancy on a manager handover requiring audit/reconciliation */
 export async function flagSettlementDiscrepancy(payload: FlagDiscrepancyPayload): Promise<DailySettlementRecord> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `adm-flag-${Date.now()}`;
+  const idempotencyKey = createIdempotencyKey();
   const response = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.flagDiscrepancy(payload.settlementId), {
-    method: 'POST',
+    method: 'PATCH',
+    idempotencyKey,
     headers: {
       'Content-Type': 'application/json',
       'Idempotency-Key': idempotencyKey,
@@ -81,6 +141,6 @@ export async function flagSettlementDiscrepancy(payload: FlagDiscrepancyPayload)
       adminNotes: payload.adminNotes,
     }),
   });
-  return parseApiResponseData(response, DailySettlementRecordSchema);
+  return parseApiResponseData(normalizeSettlementEnvelope(response, false), DailySettlementRecordSchema);
 }
 

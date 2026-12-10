@@ -42,7 +42,7 @@ export function ManagerAttendanceAbsenteeLeaveSection({
           <button
             type="button"
             onClick={() => onRevokeExcused?.(smartId)}
-            className="text-[11px] text-rose-400 hover:underline cursor-pointer"
+            className="text-[11px] text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
           >
             Revoke Excused Status
           </button>

@@ -1,5 +1,7 @@
 // RESPONSIBILITY: Request DTO and Zod schema for creating a library tenant (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-libraries-overview-library-create-request.dto.ts -> LibraryCreateService.
+// FLOW: controllers/services -> SuperadminLibrariesOverviewLibraryCreateRequestDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
 
@@ -26,14 +28,24 @@ export const LibraryCreateRequestSchema = z
  * AI Notes: OpenAPI schema contract per Rule 116.
  */
 export class SuperadminLibrariesOverviewLibraryCreateRequestDto {
+  @ApiProperty()
   declare name: string;
+  @ApiProperty()
   declare libraryCode: string;
+  @ApiProperty()
   declare owner: string;
+  @ApiProperty()
   declare email: string;
+  @ApiProperty()
   declare phone: string;
+  @ApiPropertyOptional()
   declare gstNumber?: string;
+  @ApiProperty()
   declare location: string;
+  @ApiProperty()
   declare city: string;
+  @ApiProperty()
   declare planId: string;
+  @ApiProperty()
   declare adminPanelEnabled: boolean;
 }

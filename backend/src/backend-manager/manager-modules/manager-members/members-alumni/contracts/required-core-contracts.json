@@ -1,0 +1,16 @@
+{
+  "submodule": "members-alumni",
+  "role": "manager",
+  "domain": "manager-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.members.alumni.recorded"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-alumni",
+  "maxContracts": 7,
+  "contracts": []
+}

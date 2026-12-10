@@ -3,8 +3,11 @@
 import { fetchManagerSeatsMatrix } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/api/manager_seats_matrix.api';
 import { MANAGER_SEATS_MATRIX_QUERY_KEYS } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/api/manager_seats_matrix.query_keys';
 import type { SeatData,ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo,useState } from 'react';
+import { toast } from 'sonner';
 
 /** DATA FLOW: Feature-owned inputs/state -> hook result for its caller; no backend/API flow is inferred without source evidence. */
 
@@ -71,6 +74,30 @@ export function useManagerSeatsMatrix() {
   };
 
   const updateSeat = (seatId: string, updates: Partial<SeatData>) => {
+    if (!isFrontendDemoModeEnabled()) {
+      if (updates.status === 'free') {
+        void apiFetch(`/api/v1/manager/seats/matrix/${encodeURIComponent(seatId)}/release`, {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+        }).catch((err) => {
+          toast.error(err instanceof Error ? err.message : `Failed to release seat ${seatId}`);
+        });
+      } else if (updates.status === 'occupied' && updates.student) {
+        const target = allSeats.find((s) => s.id === seatId);
+        void apiFetch('/api/v1/manager/seats/matrix/allocate', {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            branchId: String((target as { branchId?: string } | undefined)?.branchId || '00000000-0000-4000-8000-000000000020'),
+            seatId,
+            memberId: String(updates.smartId || seatId),
+            shiftId: String((target as { shiftId?: string } | undefined)?.shiftId || seatId),
+          }),
+        }).catch((err) => {
+          toast.error(err instanceof Error ? err.message : `Failed to allocate seat ${seatId}`);
+        });
+      }
+    }
     setOverrides((prev) => ({ ...prev, [seatId]: { ...(prev[seatId] ?? {}), ...updates } }));
     if (selectedSeat && selectedSeat.id === seatId) {
       setSelectedSeat((prev) => (prev ? { ...prev, ...updates } : null));

@@ -1,10 +1,15 @@
+// RESPONSIBILITY: Pure mapping for subscriptions-overview (subscription); no I/O, no framework state (Rule 89).
+// FLOW: services -> SuperadminSubscriptionsOverviewSubscriptionMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
-import type { SubscriptionSnapshot } from '../overview-domain/superadmin-subscriptions-overview-subscription.domain.ts';
+
 import {
   toDisplayBillingCycle,
   toDisplaySubscriptionStatus,
-} from '../overview-domain/superadmin-subscriptions-overview-read-model.domain.ts';
-import type { SuperadminSubscriptionViewRecord } from '../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-read-model.domain.js';
+
+import type { SubscriptionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-subscription.domain.js';
+import type { SuperadminSubscriptionViewRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionMapper {

@@ -1,16 +1,25 @@
 // RESPONSIBILITY: Compose authorized role-description changes; no role privilege or scope mutation.
+// FLOW: controller/service callers -> SuperadminUsersRoleUpdateService -> CoreAuthorizationRoleDescriptionWriteRepository | VerifiedPlatformIdentityPort | CorePlatformCommandPolicyService | CoreIdempotencyTransactionRepository | RetryLeasePort | CoreAuditAppendRepository | RoleDescriptionEventPort
+
 // Conditional candidate. An approved role-update event contract must be bound before any write.
+
 import {isIP} from 'node:net';
-import {invariant,uuid} from '../../../../../core/database/database-policy.ts';
-import {CoreAuthorizationRoleDescriptionWriteRepository,snapshotRoleDescription} from '../../../../../core/authorization/repositories/core-authorization-role-description-write.repository.ts';
-import type {CorePlatformCommandPolicyService,VerifiedPlatformIdentityPort} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import type {CoreIdempotencyTransactionRepository} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {prepareIdempotentCommand} from '../../../../../core/idempotency/domain/core-idempotency-request.domain.ts';
-import {withIdempotencyLease,type RetryLeasePort} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
-import type {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/core-audit-append.repository.ts';
-import type {PermissionTransaction} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
+
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {CoreAuthorizationRoleDescriptionWriteRepository,snapshotRoleDescription} from '@/core/authorization/repositories/core-authorization-role-description-write.repository.js';
+import {prepareIdempotentCommand} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
+import {withIdempotencyLease,type RetryLeasePort} from '@/core/idempotency/services/core-idempotency-command.service.js';
+
+import type {CorePlatformCommandPolicyService,VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import type {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import type {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
+import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+
 // Proposed owner integration port only, not a verified event binding.
 export interface RoleDescriptionEventPort {append(tx:PermissionTransaction,roleId:string,revision:number,requestId:string):Promise<void>}
+/**
+ * superadmin-users-roles-permissions-role-update.service implementation.
+ */
 export class SuperadminUsersRoleUpdateService {
  constructor(private readonly owner:CoreAuthorizationRoleDescriptionWriteRepository,private readonly identity:VerifiedPlatformIdentityPort,private readonly policy:CorePlatformCommandPolicyService,private readonly retry:CoreIdempotencyTransactionRepository,private readonly leases:RetryLeasePort,private readonly audit:CoreAuditAppendRepository,private readonly permission:string,private readonly report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void,private readonly event?:RoleDescriptionEventPort){}
  async replaceDescription(request:{token:string;requestId:string;ipAddress:string|null},id:string,expected:number,key:string,input:unknown){

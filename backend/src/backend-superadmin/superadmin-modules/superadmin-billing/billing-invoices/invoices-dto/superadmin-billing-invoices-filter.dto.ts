@@ -1,9 +1,15 @@
+// RESPONSIBILITY: Request/response contract for billing-invoices (filter); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminBillingInvoicesInvoiceListQueryService -> SuperadminBillingInvoicesFilterDto
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
+
 import {
   SUPERADMIN_BILLING_CYCLES,
   SUPERADMIN_BILLING_INVOICES_LIMITS,
   SUPERADMIN_BILLING_INVOICE_STATUSES,
-} from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 
 export const SuperadminBillingInvoicesFilterSchema = z.object({
   search: z.string().trim().max(120).optional(),
@@ -25,11 +31,16 @@ export type SuperadminBillingInvoicesFilterInput = z.infer<
 >;
 
 export class SuperadminBillingInvoicesFilterDto {
+  @ApiPropertyOptional()
   search?: string;
+  @ApiPropertyOptional()
   status?: (typeof SUPERADMIN_BILLING_INVOICE_STATUSES)[number] | 'ALL';
+  @ApiPropertyOptional()
   billingCycle?: (typeof SUPERADMIN_BILLING_CYCLES)[number] | 'ALL';
+  @ApiPropertyOptional()
   gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer' | 'ALL';
   page = SUPERADMIN_BILLING_INVOICES_LIMITS.DEFAULT_PAGE;
   limit = SUPERADMIN_BILLING_INVOICES_LIMITS.DEFAULT_LIMIT;
+  @ApiPropertyOptional()
   format?: 'json' | 'rag';
 }

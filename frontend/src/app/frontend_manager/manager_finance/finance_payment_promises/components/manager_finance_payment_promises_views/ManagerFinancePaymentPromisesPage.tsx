@@ -22,6 +22,8 @@ import {
   openPromiseWhatsAppReminder,
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { Download, Plus, Printer, Search, X } from 'lucide-react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -33,9 +35,31 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   // Formats Finance-facing dates: formatDate(p.expectedDate) and p.fulfilledDate ? formatDate(p.fulfilledDate) : '—'
   const { confirm, dialog: confirmDialog } = useManagerFinancePaymentPromisesConfirm();
 
-  const [promisesList, setPromisesList] = useState<ManagerFinancePaymentPromisesPaymentPromiseSample[]>(
-    MANAGER_FINANCE_PAYMENT_PROMISE_SAMPLE_FIXTURES
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [promisesList, setPromisesList] = useState<ManagerFinancePaymentPromisesPaymentPromiseSample[]>(() =>
+    isDemoMode ? MANAGER_FINANCE_PAYMENT_PROMISE_SAMPLE_FIXTURES : []
   );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/finance/payment-promises', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setPromisesList(rows as ManagerFinancePaymentPromisesPaymentPromiseSample[]);
+      })
+      .catch(() => {
+        if (active) setPromisesList([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState(() => _routeQuery.name || _routeQuery.smartId || _routeQuery.phone || '');
   const [timeHorizon, setTimeHorizon] = useState<ManagerPromisesTimeHorizon>('all');
@@ -116,6 +140,22 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
     const formattedAmt = formatCurrency(promise.promisedAmount);
     const ok = await confirm(`Mark payment commitment for ${promise.studentName} (${formattedAmt}) as fulfilled / paid?`, 'Cancel', 'Confirm Mark Paid');
     if (!ok) return;
+    if (!isDemoMode) {
+      try {
+        const res = await apiFetch<unknown>(`/api/v1/manager/finance/payment-promises/${encodeURIComponent(String(promise.id))}/mark-paid`, {
+          method: 'POST',
+          idempotencyKey: createIdempotencyKey(),
+          body: JSON.stringify({}),
+        });
+        if (!res.success) {
+          showNotice(res.message || 'Failed to mark promise paid.');
+          return;
+        }
+      } catch (err) {
+        showNotice(err instanceof Error ? err.message : 'Failed to mark promise paid.');
+        return;
+      }
+    }
     setPromisesList((prev) => prev.map((item) => item.id === promise.id ? { ...item, status: 'fulfilled', fulfilledDate: todayDateStr, daysUntilDue: 0 } : item));
     showNotice(`Promise marked as PAID for ${promise.studentName} (${formattedAmt})!`);
   };

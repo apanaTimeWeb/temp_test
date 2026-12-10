@@ -73,8 +73,8 @@ export default function SuperadminLibrariesCreateStepBranches({
       {/* Header and Branch Quota Info */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-indigo-500/20">
         <div className="flex items-center gap-2">
-          <GitBranch size={18} className="text-cyan-400" />
-          <h3 className="text-sm font-bold text-white">Section C: Branch Provisioning</h3>
+          <GitBranch size={18} className="text-cyan-600 dark:text-cyan-400" />
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Section C: Branch Provisioning</h3>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
@@ -94,7 +94,7 @@ export default function SuperadminLibrariesCreateStepBranches({
       </div>
 
       {/* Branch Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-2 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto">
         {branches.map((b, idx) => (
           <button
             key={b.id || idx}
@@ -103,7 +103,7 @@ export default function SuperadminLibrariesCreateStepBranches({
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 motion-safe:transition-all cursor-pointer shrink-0 ${
               activeTab === idx
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
             }`}
           >
             <span>{b.branchName || `Branch ${idx + 1}`}</span>
@@ -128,8 +128,8 @@ export default function SuperadminLibrariesCreateStepBranches({
         <div className="space-y-4 pt-1">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Branch Name <span className="text-rose-400">*</span>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Branch Name <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <input maxLength={100}
                 type="text"
@@ -137,13 +137,13 @@ export default function SuperadminLibrariesCreateStepBranches({
                 placeholder="e.g. South Extension Main Branch"
                 value={currentBranch.branchName}
                 onChange={(e) => updateCurrent({ branchName: e.target.value })}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3.5 py-2 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Unique Branch Code <span className="text-rose-400">*</span>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Unique Branch Code <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <input maxLength={30}
                 type="text"
@@ -151,14 +151,14 @@ export default function SuperadminLibrariesCreateStepBranches({
                 placeholder="e.g. APX-BR01"
                 value={currentBranch.branchCode}
                 onChange={(e) => updateCurrent({ branchCode: e.target.value.toUpperCase() })}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3.5 py-2 text-xs font-mono font-bold text-cyan-300 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2 text-xs font-mono font-bold text-cyan-700 dark:text-cyan-300 focus:border-cyan-400 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Branch Address <span className="text-rose-400">*</span>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Branch Address <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <input maxLength={250}
               type="text"
@@ -166,68 +166,68 @@ export default function SuperadminLibrariesCreateStepBranches({
               placeholder="e.g. 2nd Floor, Apex Plaza, Main Market, South Ext Part 1"
               value={currentBranch.branchAddress}
               onChange={(e) => updateCurrent({ branchAddress: e.target.value })}
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3.5 py-2 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Contact Number</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Contact Number</label>
               <input maxLength={15}
                 type="tel"
                 placeholder="+91 98765 11111"
                 value={currentBranch.contactNumber}
                 onChange={(e) => updateCurrent({ contactNumber: e.target.value })}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-cyan-400 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Branch Email</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Branch Email</label>
               <input maxLength={254}
                 type="email"
                 placeholder="branch1@apexlibrary.in"
                 value={currentBranch.branchEmail}
                 onChange={(e) => updateCurrent({ branchEmail: e.target.value })}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-cyan-400 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Branch Manager</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Branch Manager</label>
               <input maxLength={100}
                 type="text"
                 placeholder="e.g. Vikram Mehta"
                 value={currentBranch.branchManager}
                 onChange={(e) => updateCurrent({ branchManager: e.target.value })}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-cyan-400 focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Working Hours</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Working Hours</label>
               <input maxLength={100}
                 type="text"
                 value={currentBranch.workingHours}
                 onChange={(e) => updateCurrent({ workingHours: e.target.value })}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-cyan-400 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Weekly Holidays</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Weekly Holidays</label>
               <input maxLength={30}
                 type="text"
                 value={currentBranch.weeklyHolidays}
                 onChange={(e) => updateCurrent({ weeklyHolidays: e.target.value })}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-cyan-400 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Branch Status</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Branch Status</label>
               <select
                 value={currentBranch.status}
                 onChange={(e) => updateCurrent({ status: e.target.value as 'Active' | 'Setup' | 'Maintenance' })}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 focus:border-cyan-400 focus:outline-none cursor-pointer"
+                className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-cyan-400 focus:outline-none cursor-pointer"
               >
                 <option value="Active">Active</option>
                 <option value="Setup">Setup / In Progress</option>
@@ -237,23 +237,23 @@ export default function SuperadminLibrariesCreateStepBranches({
           </div>
 
           {/* Allowed Modules & Branch Specific Settings */}
-          <div className="p-3.5 rounded-xl border border-cyan-500/20 bg-slate-900/60 space-y-2.5">
-            <span className="text-xs font-bold text-cyan-300 block">Allowed Modules for this Branch</span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-300">
+          <div className="p-3.5 rounded-xl border border-cyan-500/20 bg-white/60 dark:bg-slate-900/60 space-y-2.5">
+            <span className="text-xs font-bold text-cyan-700 dark:text-cyan-300 block">Allowed Modules for this Branch</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-700 dark:text-slate-300">
               {Object.entries(currentBranch.allowedModules).map(([modKey, isAllowed]) => (
                 <label key={modKey} className="flex items-center gap-2 cursor-pointer capitalize">
                   <input
                     type="checkbox"
                     checked={isAllowed}
                     onChange={() => toggleModule(modKey as keyof LibraryBranchCreationItem['allowedModules'])}
-                    className="rounded border-slate-700 text-cyan-500 focus:ring-cyan-400"
+                    className="rounded border-slate-300 dark:border-slate-700 text-cyan-500 focus:ring-cyan-400"
                   />
                   <span>{modKey}</span>
                 </label>
               ))}
             </div>
 
-            <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300 flex-wrap gap-2">
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <span>Capacity:</span>
                 <input
@@ -262,7 +262,7 @@ export default function SuperadminLibrariesCreateStepBranches({
                   max={5000}
                   value={currentBranch.capacitySeats}
                   onChange={(e) => updateCurrent({ capacitySeats: Number(e.target.value) })}
-                  className="w-20 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white font-bold"
+                  className="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs text-slate-900 dark:text-white font-bold"
                 />
                 <span>Seats</span>
               </div>
@@ -272,7 +272,7 @@ export default function SuperadminLibrariesCreateStepBranches({
                     type="checkbox"
                     checked={currentBranch.hasAirConditioning}
                     onChange={(e) => updateCurrent({ hasAirConditioning: e.target.checked })}
-                    className="rounded border-slate-700 text-cyan-500"
+                    className="rounded border-slate-300 dark:border-slate-700 text-cyan-500"
                   />
                   <span>AC Cooling</span>
                 </label>
@@ -281,7 +281,7 @@ export default function SuperadminLibrariesCreateStepBranches({
                     type="checkbox"
                     checked={currentBranch.hasLockers}
                     onChange={(e) => updateCurrent({ hasLockers: e.target.checked })}
-                    className="rounded border-slate-700 text-cyan-500"
+                    className="rounded border-slate-300 dark:border-slate-700 text-cyan-500"
                   />
                   <span>Lockers</span>
                 </label>

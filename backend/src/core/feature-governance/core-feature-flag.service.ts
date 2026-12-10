@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Shared Rule 108 evaluation plumbing; no feature business rules, grants, or environment toggles.
 // FLOW: Validate canonical scope, copy only contract fields, delegate dynamically, deny on failure.
-import {uuid} from '../database/database-policy.ts';
+import {uuid} from '@/core/database/database-policy.js';
 export interface FeatureFlagQuery {libraryId:string; featureKey:string; branchRefId?:string}
 export interface FeatureFlagProvider {evaluate(query:Readonly<FeatureFlagQuery>):Promise<boolean>}
 export function normalizeFeatureFlagQuery(input:unknown):Readonly<FeatureFlagQuery>|null {

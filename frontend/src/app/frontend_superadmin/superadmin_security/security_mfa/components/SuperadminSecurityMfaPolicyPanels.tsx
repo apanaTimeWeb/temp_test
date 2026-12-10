@@ -28,7 +28,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       title: 'Authenticator App (TOTP)',
       desc: 'Google Authenticator, Authy, 1Password. 6-digit rolling code (Recommended)',
       icon: Smartphone,
-      iconColor: 'text-indigo-400',
+      iconColor: 'text-indigo-600 dark:text-indigo-400',
       badge: 'Most Secure',
       badgeColor: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
     },
@@ -37,7 +37,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       title: 'FIDO2 / WebAuthn Hardware Key',
       desc: 'YubiKey, Apple Touch ID, Windows Hello physical hardware token',
       icon: Key,
-      iconColor: 'text-cyan-400',
+      iconColor: 'text-cyan-600 dark:text-cyan-400',
       badge: 'Phishing-Proof',
       badgeColor: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
     },
@@ -46,7 +46,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       title: 'Email One-Time Password',
       desc: '6-digit verification code sent to verified registered primary email address',
       icon: Mail,
-      iconColor: 'text-sky-400',
+      iconColor: 'text-sky-600 dark:text-sky-400',
       badge: 'Fallback',
       badgeColor: 'border-sky-500/30 bg-sky-500/10 text-sky-300',
     },
@@ -55,7 +55,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       title: 'SMS One-Time Password',
       desc: 'SMS text message sent via telephony provider (+91 / +1 / International)',
       icon: MessageSquare,
-      iconColor: 'text-amber-400',
+      iconColor: 'text-amber-600 dark:text-amber-400',
       badge: 'Convenient',
       badgeColor: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
     },
@@ -66,7 +66,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-5xl space-y-6 motion-safe:animate-fade-in motion-reduce:animate-none">
       {/* 1. Mandatory SuperAdmin MFA Enforcement Hero */}
-      <div className="rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-950/20 via-card/90 to-card/70 p-4 sm:p-5 shadow-md backdrop-blur-md">
+      <div className="rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-50/20 dark:from-emerald-950/20 via-card/90 to-card/70 p-4 sm:p-5 shadow-md backdrop-blur-md">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/50 bg-emerald-500/20 text-emerald-400">
@@ -79,7 +79,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
                   Zero Trust Mandate
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-0.5 leading-relaxed max-w-xl">
+              <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed max-w-xl">
                 Mandates multi-factor authentication on every login for all SuperAdmin accounts. Unenrolled accounts are forced to complete TOTP setup before console access.
               </p>
             </div>
@@ -100,10 +100,10 @@ export default function SuperadminSecurityMfaPolicyPanels({
         {/* Enforcement Toggles */}
         {twoFA.enabled && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3.5 mt-3.5 border-t border-emerald-500/20 text-xs">
-            <div className="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-950/20">
+            <div className="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-50/20 dark:bg-emerald-950/20">
               <div>
                 <p className="font-bold text-slate-100">Enforce SuperAdmin Only</p>
-                <p className="text-[10px] text-slate-400">Mandatory for CSO & Root</p>
+                <p className="text-[10px] text-slate-600 dark:text-slate-400">Mandatory for CSO & Root</p>
               </div>
               <input
                 type="checkbox"
@@ -113,10 +113,10 @@ export default function SuperadminSecurityMfaPolicyPanels({
               />
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-950/20">
+            <div className="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-50/20 dark:bg-emerald-950/20">
               <div>
                 <p className="font-bold text-slate-100">Require Library Admins</p>
-                <p className="text-[10px] text-slate-400">7-day onboarding grace</p>
+                <p className="text-[10px] text-slate-600 dark:text-slate-400">7-day onboarding grace</p>
               </div>
               <input
                 type="checkbox"
@@ -126,10 +126,10 @@ export default function SuperadminSecurityMfaPolicyPanels({
               />
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-950/20">
+            <div className="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-50/20 dark:bg-emerald-950/20">
               <div>
                 <p className="font-bold text-slate-100">Step-Up Authentication</p>
-                <p className="text-[10px] text-slate-400">Prompts on critical actions</p>
+                <p className="text-[10px] text-slate-600 dark:text-slate-400">Prompts on critical actions</p>
               </div>
               <input
                 type="checkbox"
@@ -144,13 +144,13 @@ export default function SuperadminSecurityMfaPolicyPanels({
 
       {/* 2. Primary Authenticator Method Selection */}
       {twoFA.enabled && (
-        <div className="p-4 sm:p-5 border border-indigo-500/20 bg-gradient-to-b from-[#0f143a]/75 to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-md space-y-3">
+        <div className="p-4 sm:p-5 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-md space-y-3">
           <div className="border-b border-indigo-500/20 pb-2.5">
             <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-              <Smartphone size={16} className="text-indigo-400" />
+              <Smartphone size={16} className="text-indigo-600 dark:text-indigo-400" />
               <span>Primary Approved Authenticator Methods</span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Select the primary authentication factor recommended and enforced for SuperAdmins across the platform.
             </p>
           </div>
@@ -164,8 +164,8 @@ export default function SuperadminSecurityMfaPolicyPanels({
                   onClick={() => onSelectMethod?.(value)}
                   className={`flex flex-col justify-between p-3.5 rounded-xl border motion-safe:transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-indigo-400 bg-gradient-to-b from-indigo-950/70 to-indigo-900/40 shadow-md'
-                      : 'border-indigo-500/20 bg-[#07091a]/80 hover:border-indigo-500/40'
+                      ? 'border-indigo-400 bg-gradient-to-b from-indigo-50/70 dark:from-indigo-950/70 to-indigo-100/70 dark:to-indigo-900/40 shadow-md'
+                      : 'border-indigo-500/20 bg-white dark:bg-[#07091a]/80 hover:border-indigo-500/40'
                   }`}
                   data-testid={`superadmin-mfa-method-${value}`}
                 >
@@ -190,7 +190,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
                       className="accent-indigo-500 mt-1"
                     />
                   </div>
-                  <p className="text-[11px] text-slate-300 leading-relaxed">{desc}</p>
+                  <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">{desc}</p>
                 </label>
               );
             })}
@@ -199,7 +199,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       )}
 
       {/* 3. Emergency Backup Recovery Codes */}
-      <div className="p-4 sm:p-5 border border-amber-500/25 bg-gradient-to-b from-[#1c1208]/85 to-[#0a0710]/95 rounded-2xl shadow-xl backdrop-blur-md">
+      <div className="p-4 sm:p-5 border border-amber-500/25 bg-gradient-to-b from-white dark:from-[#1c1208]/85 to-slate-50 dark:to-[#0a0710]/95 rounded-2xl shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/15 text-amber-400">
@@ -209,7 +209,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
               <h3 className="text-sm font-bold text-slate-100">
                 Emergency Break-Glass Recovery Codes
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Generate 10 cryptographically hashed, single-use recovery codes for emergency account restoration.
               </p>
             </div>
@@ -231,7 +231,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
             <button
               type="button"
               onClick={() => setShowRecoveryModal(true)}
-              className="inline-flex items-center rounded-xl border border-slate-700/80 bg-slate-800/80 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 active:scale-95 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 active:scale-95 motion-safe:transition-all cursor-pointer"
               data-testid="superadmin-mfa-view-codes-button"
             >
               <span>View Codes</span>

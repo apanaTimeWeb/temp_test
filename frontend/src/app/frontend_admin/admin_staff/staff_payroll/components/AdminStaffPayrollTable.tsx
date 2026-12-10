@@ -103,7 +103,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead className="border-b border-border bg-surface text-[11px] font-bold uppercase tracking-wider text-text-secondary">
             <tr>

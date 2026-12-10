@@ -10,10 +10,18 @@ export interface AdminAccountingFinancialReportPeriodRow {
 
 export type AdminAccountingFinancialReportPeriod = 'monthly' | 'quarterly' | 'yearly' | 'custom';
 
+export interface AdminAccountingFinancialReportCategoryRow {
+  category: string;
+  amountMinor: number;
+  pct: number;
+}
+
 export interface AdminAccountsFinancialReportsDashboardProps {
   period: AdminAccountingFinancialReportPeriod;
   customStartDate?: string;
   customEndDate?: string;
+  monthlyRows?: readonly AdminAccountingFinancialReportPeriodRow[];
+  categories?: readonly AdminAccountingFinancialReportCategoryRow[];
 }
 
 export interface AdminAccountsFinancialReportsKpiCardsProps {

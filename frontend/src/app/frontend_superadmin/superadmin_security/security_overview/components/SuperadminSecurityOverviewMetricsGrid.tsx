@@ -33,10 +33,10 @@ export const SuperadminSecurityOverviewMetricsGrid: React.FC<
         return (
           <article
             key={metric.id}
-            className={`relative overflow-hidden rounded-2xl border ${metric.borderColor} bg-gradient-to-b ${metric.bgGlow} bg-[#0c0f2b]/95 p-5 shadow-xl backdrop-blur-xl motion-safe:transition-all motion-safe:duration-200 hover:shadow-2xl hover:border-opacity-60`}
+            className={`relative overflow-hidden rounded-2xl border ${metric.borderColor} bg-gradient-to-b ${metric.bgGlow} bg-white dark:bg-[#0c0f2b]/95 p-5 shadow-xl backdrop-blur-xl motion-safe:transition-all motion-safe:duration-200 hover:shadow-2xl hover:border-opacity-60`}
           >
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                 {metric.label}
               </span>
               <div className={`p-2 rounded-xl ${metric.iconBoxBg}`}>
@@ -56,7 +56,7 @@ export const SuperadminSecurityOverviewMetricsGrid: React.FC<
             </div>
 
             <div className="mt-4">
-              <div className="h-1.5 w-full rounded-full bg-slate-800/80 overflow-hidden">
+              <div className="h-1.5 w-full rounded-full bg-slate-100/80 dark:bg-slate-800/80 overflow-hidden">
                 <div
                   className={`h-full sa-w-${Math.max(25, Math.min(100, Math.round(metric.count * 15)))} rounded-full ${metric.barColor}`}
                 />

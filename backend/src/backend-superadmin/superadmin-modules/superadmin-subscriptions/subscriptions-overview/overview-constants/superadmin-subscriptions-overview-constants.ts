@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Route prefix, permission codes, limits and event names for subscriptions-overview.
+// FLOW: SuperadminSubscriptionsOverviewCommandController | SuperadminSubscriptionsOverviewFilterDto | SuperadminSubscriptionsOverviewQueryController | SuperadminSubscriptionsOverviewSubscriptionActionRequestDto | +8 more -> superadmin-subscriptions-overview-constants.ts
+
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_MODULE = 'superadmin-subscriptions-overview' as const;
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_RESOURCE = 'SUBSCRIPTION' as const;
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX = 'superadmin/subscriptions/overview' as const;

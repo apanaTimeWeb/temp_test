@@ -1,10 +1,16 @@
+// RESPONSIBILITY: NestJS module wiring for webhooks-endpoints: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> WebhooksEndpointsModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
-import { SuperadminWebhooksEndpointsController } from './endpoints-controllers/superadmin-webhooks-endpoints.controller.ts';
-import { SuperadminWebhooksEndpointsService } from './endpoints-services/superadmin-webhooks-endpoints.service.ts';
+
+import { SuperadminWebhooksEndpointsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-controllers/superadmin-webhooks-endpoints-query.controller.js';
+import { SuperadminWebhooksEndpointsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-controllers/superadmin-webhooks-endpoints-command.controller.js';
+import { SuperadminWebhooksEndpointsService } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-services/superadmin-webhooks-endpoints.service.js';
+import { SuperadminWebhooksEndpointsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-read.repository.js';
 
 @Module({
-  controllers: [SuperadminWebhooksEndpointsController],
-  providers: [SuperadminWebhooksEndpointsService],
+  controllers: [SuperadminWebhooksEndpointsQueryController, SuperadminWebhooksEndpointsCommandController],
+  providers: [SuperadminWebhooksEndpointsReadRepository, SuperadminWebhooksEndpointsService],
   exports: [SuperadminWebhooksEndpointsService],
 })
 export class WebhooksEndpointsModule {}

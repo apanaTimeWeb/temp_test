@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional owner-local metadata; no outbound or retry authority.
+// FLOW: repositories -> SuperadminWebhookDeliveriesRetriesWebhookDeliveryAttemptEntity -> table superadmin_webhook_deliveries_webhook_delivery_attempts
+
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
-import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base.entity.js';
+
+import { ImmutableBaseEntity } from '@/core/entities/immutable-base.entity.js';
+
 /**
  * Conditional owner-local metadata; no outbound or retry authority.
  * Maps persistence table `superadmin_webhook_deliveries_webhook_delivery_attempts`.

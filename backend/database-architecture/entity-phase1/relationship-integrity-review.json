@@ -6,7 +6,7 @@
         "branches",
         "branch_manager_assignments"
       ],
-      "proposal": "Branch assignment must enforce same gym_id as referenced branch, not just branch_id. Composite UQ(branches.gym_id,id) and FK(branch_manager_assignments.gym_id,branch_id) -> branches(gym_id,id) candidate; explicit constraint names and tenant owner approval required.",
+      "proposal": "Branch assignment must enforce same library_id as referenced branch, not just branch_id. Composite UQ(branches.library_id,id) and FK(branch_manager_assignments.library_id,branch_id) -> branches(library_id,id) candidate; explicit constraint names and tenant owner approval required.",
       "status": "NOT_VERIFIED"
     },
     {

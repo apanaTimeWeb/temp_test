@@ -34,7 +34,7 @@ export function useSuperadminBillingInvoicesColumns({
       cellRenderer: (p: ICellRendererParams<SuperadminBillingInvoiceSample>) => (
         <div>
           <span className="font-semibold text-slate-100">{p.data?.tenant}</span>
-          {p.data?.legalName && <div className="text-[10px] text-slate-400 truncate">{p.data.legalName}</div>}
+          {p.data?.legalName && <div className="text-[10px] text-slate-600 dark:text-slate-400 truncate">{p.data.legalName}</div>}
         </div>
       ),
     },
@@ -44,7 +44,7 @@ export function useSuperadminBillingInvoicesColumns({
       field: 'amount',
       flex: 1,
       cellRenderer: (p: ICellRendererParams<SuperadminBillingInvoiceSample>) => (
-        <span className="text-xs font-bold text-emerald-400 font-mono">₹{Number(p.value ?? 0).toLocaleString('en-IN')}</span>
+        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">₹{Number(p.value ?? 0).toLocaleString('en-IN')}</span>
       ),
     },
     {

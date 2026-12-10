@@ -20,41 +20,37 @@ export function useAdminSeatMatrixSeatMatrix() {
       if (isDemo) {
         return generateFallbackSeatMatrix();
       }
-      try {
-        const records = await fetchAdminSeatMatrixSeatMatrix();
-        if (!records || records.length === 0) {
-          return generateFallbackSeatMatrix();
-        }
-        return records.map((item) => {
-          const normalizedStatus = typeof item.status === 'string' ? item.status.trim().toLowerCase() : '';
-          const canonicalStatus =
-            normalizedStatus === 'working' ? 'free' : normalizedStatus === 'assigned' ? 'occupied' : normalizedStatus;
-          const status =
-            !item.isActive || canonicalStatus === 'maintenance'
-              ? ADMIN_SEAT_MATRIX_STATUS.MAINTENANCE
-              : canonicalStatus === 'occupied' || canonicalStatus === 'expiring' || canonicalStatus === 'free'
-                ? canonicalStatus
-                : 'unknown';
-
-          return {
-            uuid: item.id !== undefined ? String(item.id) : undefined,
-            id: item.seatNumber.replace(/^S-/, ''),
-            status,
-            student: typeof item.student === 'string' ? item.student : undefined,
-            smartId: typeof item.smartId === 'string' ? item.smartId : undefined,
-            phone: typeof item.phone === 'string' ? item.phone : undefined,
-            shift: typeof item.shift === 'string' ? item.shift : undefined,
-            plan: typeof item.plan === 'string' ? item.plan : undefined,
-            locker: typeof item.locker === 'string' ? item.locker : undefined,
-            validFrom: typeof item.validFrom === 'string' ? item.validFrom : undefined,
-            expiry: typeof item.expiry === 'string' ? item.expiry : undefined,
-            branchId: typeof (item as Record<string, unknown>).branchId === 'string' ? ((item as Record<string, unknown>).branchId as string) : undefined,
-            branchName: typeof (item as Record<string, unknown>).branchName === 'string' ? ((item as Record<string, unknown>).branchName as string) : undefined,
-          };
-        });
-      } catch {
-        return generateFallbackSeatMatrix();
+      const records = await fetchAdminSeatMatrixSeatMatrix();
+      if (!records || records.length === 0) {
+        return [];
       }
+      return records.map((item) => {
+        const normalizedStatus = typeof item.status === 'string' ? item.status.trim().toLowerCase() : '';
+        const canonicalStatus =
+          normalizedStatus === 'working' ? 'free' : normalizedStatus === 'assigned' ? 'occupied' : normalizedStatus;
+        const status =
+          !item.isActive || canonicalStatus === 'maintenance'
+            ? ADMIN_SEAT_MATRIX_STATUS.MAINTENANCE
+            : canonicalStatus === 'occupied' || canonicalStatus === 'expiring' || canonicalStatus === 'free'
+              ? canonicalStatus
+              : 'unknown';
+
+        return {
+          uuid: item.id !== undefined ? String(item.id) : undefined,
+          id: item.seatNumber.replace(/^S-/, ''),
+          status,
+          student: typeof item.student === 'string' ? item.student : undefined,
+          smartId: typeof item.smartId === 'string' ? item.smartId : undefined,
+          phone: typeof item.phone === 'string' ? item.phone : undefined,
+          shift: typeof item.shift === 'string' ? item.shift : undefined,
+          plan: typeof item.plan === 'string' ? item.plan : undefined,
+          locker: typeof item.locker === 'string' ? item.locker : undefined,
+          validFrom: typeof item.validFrom === 'string' ? item.validFrom : undefined,
+          expiry: typeof item.expiry === 'string' ? item.expiry : undefined,
+          branchId: typeof (item as Record<string, unknown>).branchId === 'string' ? ((item as Record<string, unknown>).branchId as string) : undefined,
+          branchName: typeof (item as Record<string, unknown>).branchName === 'string' ? ((item as Record<string, unknown>).branchName as string) : undefined,
+        };
+      });
     },
   });
 }

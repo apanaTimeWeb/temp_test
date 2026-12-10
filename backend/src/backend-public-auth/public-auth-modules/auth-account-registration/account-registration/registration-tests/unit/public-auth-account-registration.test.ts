@@ -1,65 +1,90 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { DataSource } from 'typeorm';
+
 import {
   PublicAuthRegistrationDatabaseUnavailableException,
   PublicAuthRegistrationEmailConflictException,
+  PublicAuthRegistrationIdempotencyConflictException,
   PublicAuthRegistrationPhoneConflictException,
-} from '../../registration-exceptions/public-auth-registration.exceptions.ts';
-import { PublicAuthAccountRegistrationService } from '../../registration-services/public-auth-account-registration.service.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-exceptions/public-auth-registration.exceptions.js';
+import { PublicAuthAccountRegistrationService } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-services/public-auth-account-registration.service.js';
+
+import type { DataSource } from 'typeorm';
 
 function createRegistrationDataSource() {
   const usersByEmail = new Map<string, { id: string; email: string; phone: string }>();
   const regsByKey = new Map<string, Record<string, unknown>>();
+  const idempotency = new Map<string, { requestFingerprint: string; responseStatus: number; responsePayload: unknown }>();
+  const outbox: Array<{ eventType: string }> = [];
+
+  const query = async (sql: string, params: unknown[] = []) => {
+    if (sql.includes('FROM public.idempotency_keys')) {
+      const hit = idempotency.get(String(params[0]));
+      return hit
+        ? [{ idempotency_key: String(params[0]), request_fingerprint: hit.requestFingerprint, response_status: hit.responseStatus, response_payload: hit.responsePayload }]
+        : [];
+    }
+    if (sql.includes('INSERT INTO public.idempotency_keys')) {
+      idempotency.set(String(params[2]), {
+        requestFingerprint: String(params[3]),
+        responseStatus: Number(params[4]),
+        responsePayload: JSON.parse(String(params[5])),
+      });
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.outbox_events')) {
+      outbox.push({ eventType: String(params[2]) });
+      return [];
+    }
+    if (sql.includes('FROM public.public_auth_registrations')) {
+      const hit = regsByKey.get(String(params[0]));
+      return hit ? [hit] : [];
+    }
+    if (sql.includes('FROM public.users') && sql.includes('email')) {
+      const hit = usersByEmail.get(String(params[0]));
+      return hit ? [{ id: hit.id }] : [];
+    }
+    if (sql.includes('FROM public.users') && sql.includes('phone')) {
+      const hit = [...usersByEmail.values()].find((u) => u.phone === String(params[0]));
+      return hit ? [{ id: hit.id }] : [];
+    }
+    if (sql.includes('INSERT INTO public.users')) {
+      usersByEmail.set(String(params[2]), { id: String(params[0]), email: String(params[2]), phone: String(params[3]) });
+      return [];
+    }
+    if (sql.includes('FROM public.roles')) {
+      return [{ id: '22222222-2222-2222-2222-222222222222' }];
+    }
+    if (sql.includes('INSERT INTO public.public_auth_registrations')) {
+      const row = {
+        id: String(params[0]),
+        owner_name: String(params[1]),
+        library_name: String(params[2]),
+        email: String(params[3]),
+        phone: String(params[4]),
+        status: 'PENDING_WIZARD',
+        idempotency_key: String(params[5]),
+        user_id: String(params[6]),
+        created_at: new Date('2026-12-07T00:00:00.000Z'),
+      };
+      regsByKey.set(String(params[5]), row);
+      return [row];
+    }
+    return [];
+  };
+
   const dataSource = {
     isInitialized: true,
-    async transaction<T>(fn: (manager: { query: (sql: string, params?: unknown[]) => Promise<unknown[]> }) => Promise<T>): Promise<T> {
-      return fn({
-        async query(sql: string, params: unknown[] = []) {
-          if (sql.includes('FROM public.public_auth_registrations')) {
-            const hit = regsByKey.get(String(params[0]));
-            return hit ? [hit] : [];
-          }
-          if (sql.includes('FROM public.users') && sql.includes('email')) {
-            const hit = usersByEmail.get(String(params[0]));
-            return hit ? [{ id: hit.id }] : [];
-          }
-          if (sql.includes('FROM public.users') && sql.includes('phone')) {
-            const hit = [...usersByEmail.values()].find((u) => u.phone === String(params[0]));
-            return hit ? [{ id: hit.id }] : [];
-          }
-          if (sql.includes('INSERT INTO public.users')) {
-            usersByEmail.set(String(params[2]), { id: String(params[0]), email: String(params[2]), phone: String(params[3]) });
-            return [];
-          }
-          if (sql.includes('FROM public.roles')) {
-            return [{ id: '22222222-2222-2222-2222-222222222222' }];
-          }
-          if (sql.includes('INSERT INTO public.public_auth_registrations')) {
-            const row = {
-              id: String(params[0]),
-              owner_name: String(params[1]),
-              library_name: String(params[2]),
-              email: String(params[3]),
-              phone: String(params[4]),
-              status: 'PENDING_WIZARD',
-              idempotency_key: String(params[5]),
-              user_id: String(params[6]),
-              created_at: new Date('2026-12-07T00:00:00.000Z'),
-            };
-            regsByKey.set(String(params[5]), row);
-            return [row];
-          }
-          return [];
-        },
-      });
+    manager: { query },
+    async transaction<T>(fn: (manager: { query: typeof query }) => Promise<T>): Promise<T> {
+      return fn({ query });
     },
   } as unknown as DataSource;
-  return { dataSource };
+  return { dataSource, outbox };
 }
 
-test('auth-account-registration persists user & registration via repositories, deduplicates idempotency, and blocks duplicate email/phone', async () => {
-  const { dataSource } = createRegistrationDataSource();
+test('auth-account-registration persists user & registration, binds idempotency to payload, and blocks duplicate email/phone', async () => {
+  const { dataSource, outbox } = createRegistrationDataSource();
   const service = new PublicAuthAccountRegistrationService(dataSource);
   const payload = {
     ownerName: 'Aarav Mehta',
@@ -68,27 +93,36 @@ test('auth-account-registration persists user & registration via repositories, d
     phone: '+91 9876543210',
     password: 'Password123',
   };
+  const key1 = '11111111-1111-4111-8111-111111111111';
+  const key2 = '22222222-2222-4222-8222-222222222222';
+  const key3 = '33333333-3333-4333-8333-333333333333';
 
-  const first = await service.register(payload, 'idem-reg-1');
-  const replay = await service.register(payload, 'idem-reg-1');
+  const first = await service.register(payload, key1);
+  const replay = await service.register(payload, key1);
   assert.equal(first.success, true);
   assert.ok(first.requestId.length > 0);
   assert.equal(first.data.registrationId, replay.data.registrationId);
   assert.equal(first.data.status, 'PENDING_WIZARD');
+  assert.equal(outbox.some((e) => e.eventType === 'AUTH.REGISTRATION.CREATED'), true);
 
   await assert.rejects(
-    () => service.register(payload, 'idem-reg-2'),
+    () => service.register({ ...payload, libraryName: 'Changed Library' }, key1),
+    (err: unknown) => err instanceof PublicAuthRegistrationIdempotencyConflictException,
+  );
+
+  await assert.rejects(
+    () => service.register(payload, key2),
     (err: unknown) => err instanceof PublicAuthRegistrationEmailConflictException,
   );
 
   await assert.rejects(
-    () => service.register({ ...payload, email: 'other@takshila.org' }, 'idem-reg-3'),
+    () => service.register({ ...payload, email: 'other@takshila.org' }, key3),
     (err: unknown) => err instanceof PublicAuthRegistrationPhoneConflictException,
   );
 
   const unconfigured = new PublicAuthAccountRegistrationService();
   await assert.rejects(
-    () => unconfigured.register(payload, 'idem-reg-4'),
+    () => unconfigured.register(payload, key1),
     (err: unknown) => err instanceof PublicAuthRegistrationDatabaseUnavailableException,
   );
 });

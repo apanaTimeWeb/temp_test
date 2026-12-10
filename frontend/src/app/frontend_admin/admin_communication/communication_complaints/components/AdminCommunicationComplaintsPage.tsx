@@ -8,6 +8,10 @@ import { AdminCommunicationComplaintsKpiGrid } from '@/app/frontend_admin/admin_
 import { AdminCommunicationComplaintsTable } from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintsTable';
 import { ADMIN_COMMUNICATION_DEMO_COMPLAINTS } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.demo_data';
 import { ADMIN_COMMUNICATION_COMPLAINT_STATUS, getAdminCommunicationComplaintStatus } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.url_config';
+import {
+  createAdminCommunicationComplaint,
+  updateAdminCommunicationComplaintStatus,
+} from '@/app/frontend_admin/admin_communication/communication_complaints/api/admin_communication_complaints_api';
 import useAdminCommunicationComplaintsQuery from '@/app/frontend_admin/admin_communication/communication_complaints/hooks/useAdminCommunicationComplaintsQuery';
 import { createAdminCommunicationComplaintSchema, type AdminCommunicationComplaintFormValues } from '@/app/frontend_admin/admin_communication/communication_complaints/schemas/AdminCommunicationComplaintsSchema';
 import type { CStatus, Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
@@ -123,8 +127,24 @@ export function AdminCommunicationComplaintsPage() {
     return list;
   }, [tab, branchFiltered, search]);
 
-  const handleAdd = (values: AdminCommunicationComplaintFormValues) => {
-    if (!isDemoMode) { showToast(t('COMPLAINT_SUBMISSION_BLOCKED')); return; }
+  const handleAdd = async (values: AdminCommunicationComplaintFormValues) => {
+    if (!isDemoMode) {
+      try {
+        await createAdminCommunicationComplaint({
+          branchId: selectedBranch?.id ?? '00000000-0000-4000-8000-000000000001',
+          subject: values.title.trim(),
+          description: values.description.trim(),
+          anonymous: values.anonymous,
+        });
+        await complaintsQuery.refetch();
+        setShowAdd(false);
+        complaintForm.reset({ student: '', anonymous: false, title: '', description: '' });
+        showToast(t('COMPLAINT_DEMO_CREATED', { title: values.title.trim() }));
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : t('COMPLAINT_SUBMISSION_BLOCKED'));
+      }
+      return;
+    }
     const complaint: Complaint = {
       id: `CMP-DEMO-${Date.now()}`,
       title: values.title.trim(),
@@ -144,15 +164,38 @@ export function AdminCommunicationComplaintsPage() {
     showToast(t('COMPLAINT_DEMO_CREATED', { title: complaint.title }));
   };
 
-  const markInProgress = (id: string) => {
-    if (!isDemoMode) { showToast(t('COMPLAINT_STATUS_UPDATE_BLOCKED')); return; }
+  const markInProgress = async (id: string) => {
+    if (!isDemoMode) {
+      try {
+        await updateAdminCommunicationComplaintStatus(id, { status: 'IN_PROGRESS' });
+        await complaintsQuery.refetch();
+        showToast(t('COMPLAINT_DEMO_STATUS_UPDATED'));
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : t('COMPLAINT_STATUS_UPDATE_BLOCKED'));
+      }
+      return;
+    }
     setDemoComplaints((current) => current.map((complaint) => complaint.id === id ? { ...complaint, status: ADMIN_COMMUNICATION_COMPLAINT_STATUS.IN_PROGRESS } : complaint));
     showToast(t('COMPLAINT_DEMO_STATUS_UPDATED'));
   };
 
-  const handleResolve = () => {
+  const handleResolve = async () => {
     if (!resolveItem || !resolveNote.trim()) return;
-    if (!isDemoMode) { showToast(t('COMPLAINT_RESOLUTION_BLOCKED')); return; }
+    if (!isDemoMode) {
+      try {
+        await updateAdminCommunicationComplaintStatus(resolveItem.id, {
+          status: 'RESOLVED',
+          resolvedNote: resolveNote.trim(),
+        });
+        await complaintsQuery.refetch();
+        showToast(t('COMPLAINT_DEMO_RESOLVED', { title: resolveItem.title }));
+        setResolveItem(null);
+        setResolveNote('');
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : t('COMPLAINT_RESOLUTION_BLOCKED'));
+      }
+      return;
+    }
     const resolvedDate = format(new Date(), 'yyyy-MM-dd');
     setDemoComplaints((current) => current.map((complaint) => complaint.id === resolveItem.id ? { ...complaint, status: ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED, resolvedBy: t('DEMO_AUTHOR'), resolvedDate, resolvedNote: resolveNote.trim() } : complaint));
     showToast(t('COMPLAINT_DEMO_RESOLVED', { title: resolveItem.title }));

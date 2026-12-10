@@ -1,14 +1,18 @@
-import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS } from '../../active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.ts';
-import { SuperadminSubscriptionsActiveSubscribersRagMapper } from '../../active-subscribers-mappers/superadmin-subscriptions-active-subscribers-rag.mapper.ts';
-import { SuperadminSubscriptionsActiveSubscribersResponseMapper } from '../../active-subscribers-mappers/superadmin-subscriptions-active-subscribers-response.mapper.ts';
-import { SuperadminSubscriptionsActiveSubscribersReadRepository } from '../../active-subscribers-repositories/superadmin-subscriptions-active-subscribers-read.repository.ts';
-import { SuperadminSubscriptionsActiveSubscribersSearchRepository } from '../../active-subscribers-repositories/superadmin-subscriptions-active-subscribers-search.repository.ts';
-import { SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService } from '../../active-subscribers-services/superadmin-subscriptions-active-subscribers-active-subscribers-query.service.ts';
-import { SuperadminSubscriptionsActiveSubscribersAuthorizationService } from '../../active-subscribers-services/superadmin-subscriptions-active-subscribers-authorization.service.ts';
-import { SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService } from '../../active-subscribers-services/superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch.service.ts';
-import type { SuperadminActiveSubscribersActorContext } from '../../active-subscribers-types/superadmin-subscriptions-active-subscribers-types.ts';
-import { createActiveSubscribersCoreStubs } from '../../contracts/core-contracts.stub.ts';
-import { seedActiveSubscribersRepository } from './subscriptions-active-subscribers.seed.ts';
+// RESPONSIBILITY: Standalone harness for subscriptions-active-subscribers (offline test execution).
+// FLOW: unit tests -> subscriptions-active-subscribers.harness.ts -> seeded in-memory state
+
+import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.js';
+import { SuperadminSubscriptionsActiveSubscribersRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-mappers/superadmin-subscriptions-active-subscribers-rag.mapper.js';
+import { SuperadminSubscriptionsActiveSubscribersResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-mappers/superadmin-subscriptions-active-subscribers-response.mapper.js';
+import { SuperadminSubscriptionsActiveSubscribersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-repositories/superadmin-subscriptions-active-subscribers-read.repository.js';
+import { SuperadminSubscriptionsActiveSubscribersSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-repositories/superadmin-subscriptions-active-subscribers-search.repository.js';
+import { SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-active-subscribers-query.service.js';
+import { SuperadminSubscriptionsActiveSubscribersAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-authorization.service.js';
+import { SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch.service.js';
+import { createActiveSubscribersCoreStubs } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/contracts/core-contracts.stub.js';
+import { seedActiveSubscribersRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-tests/harness/subscriptions-active-subscribers.seed.js';
+
+import type { SuperadminActiveSubscribersActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
 export function createActiveSubscribersHarness() {
   const readRepository = new SuperadminSubscriptionsActiveSubscribersReadRepository();

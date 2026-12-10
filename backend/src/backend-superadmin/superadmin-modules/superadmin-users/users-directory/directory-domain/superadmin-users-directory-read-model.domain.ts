@@ -1,7 +1,10 @@
+// RESPONSIBILITY: Framework-free domain rules/models for users-directory (read model).
+// FLOW: SuperadminUsersDirectoryResponseMapper -> superadmin-users-directory-read-model.domain.ts
+
 import type {
   SuperadminDirectoryUserRecord,
   UsersDirectoryKpiSummary,
-} from '../directory-types/superadmin-users-directory-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 export function computeUsersDirectoryKpiSummary(
   users: readonly SuperadminDirectoryUserRecord[],

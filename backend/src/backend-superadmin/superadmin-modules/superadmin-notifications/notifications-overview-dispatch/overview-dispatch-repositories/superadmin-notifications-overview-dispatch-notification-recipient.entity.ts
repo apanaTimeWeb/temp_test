@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Unregistered persistence candidate only; no audience, dispatch, logging or access authority.
+// FLOW: repositories -> SuperadminNotificationsOverviewDispatchNotificationRecipientEntity -> table superadmin_notifications_notification_recipients
+
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Unregistered persistence candidate only; no audience, dispatch, logging or access authority.

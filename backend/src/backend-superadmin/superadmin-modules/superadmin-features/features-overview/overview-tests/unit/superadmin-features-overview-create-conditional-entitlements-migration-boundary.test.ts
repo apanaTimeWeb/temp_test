@@ -1,6 +1,10 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-create-conditional-entitlements-migration-boundary.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminFeaturesOverviewCreateConditionalEntitlements1796477300001} from '../../overview-migrations/1796477300001-SuperadminFeaturesOverview-CreateConditionalEntitlements.ts';
+
+import {SuperadminFeaturesOverviewCreateConditionalEntitlements1796477300001} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477300001-SuperadminFeaturesOverview-CreateConditionalEntitlements.js';
+
 const table='public.superadmin_plan_feature_entitlements';
 const collect=(active:boolean)=>{const queries:string[]=[];return {queries,runner:{isTransactionActive:active,query:async(sql:string)=>{queries.push(sql);return [];}} as never};};
 test('candidate up and down reject inactive transactions before SQL',async()=>{const {queries,runner}=collect(false);const migration=new SuperadminFeaturesOverviewCreateConditionalEntitlements1796477300001();await assert.rejects(migration.up(runner),/requires transaction/);await assert.rejects(migration.down(runner),/requires transaction/);assert.deepEqual(queries,[]);});

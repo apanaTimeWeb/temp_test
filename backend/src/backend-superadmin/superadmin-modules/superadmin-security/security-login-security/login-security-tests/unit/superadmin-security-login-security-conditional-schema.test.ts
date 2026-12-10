@@ -1,7 +1,11 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-security-login-security-conditional-schema.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SuperadminSecurityLoginSecurityCreateConditionalSchema1796477400002} from '../../login-security-migrations/1796477400002-SuperadminSecurityLoginSecurity-CreateConditionalSchema.ts';
+
+import {SuperadminSecurityLoginSecurityCreateConditionalSchema1796477400002} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796477400002-SuperadminSecurityLoginSecurity-CreateConditionalSchema.js';
+
 const table='public.superadmin_security_login_policies';
 const expected=["PK_superadmin_security_login_policies","FK_superadmin_security_login_policies_actor","CHK_superadmin_security_login_policies_scope","CHK_superadmin_security_login_policies_failed","CHK_superadmin_security_login_policies_lock","CHK_superadmin_security_login_policies_timeout","CHK_superadmin_security_login_policies_revision","CHK_superadmin_security_login_policies_not_deleted","UQ_superadmin_security_login_policies_scope","IDX_superadmin_security_login_policies_actor"];
 const entity=readFileSync(new URL('../../login-security-repositories/superadmin-security-login-security-login-policy.entity.ts',import.meta.url),'utf8');

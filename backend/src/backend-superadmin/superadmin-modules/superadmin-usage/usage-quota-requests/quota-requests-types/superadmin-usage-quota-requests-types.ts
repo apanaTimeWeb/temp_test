@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Type definitions for usage-quota-requests.
+// FLOW: SuperadminUsageQuotaRequestsAuthorizationService | SuperadminUsageQuotaRequestsCommandController | SuperadminUsageQuotaRequestsOrchestratorService | SuperadminUsageQuotaRequestsQueryController | +7 more -> superadmin-usage-quota-requests-types.ts
+
 export type QuotaRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface QuotaRequestRecord {

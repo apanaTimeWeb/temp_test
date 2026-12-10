@@ -1,8 +1,11 @@
 'use client';
 
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ShieldCheck } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 import { ManagerSettingsSecurityActiveSessionsPanel } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityActiveSessionsPanel';
 import { ManagerSettingsSecurityHeader } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityHeader';
@@ -40,10 +43,51 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
       ? tabFromQuery
       : 'password';
 
+  const isDemoMode = isFrontendDemoModeEnabled();
   const [activeTab, setActiveTab] = useState<ManagerSecurityTab>(initialResolvedTab);
   const [twoFactor, setTwoFactor] = useState<ManagerTwoFactorConfig>(INITIAL_TWO_FACTOR_CONFIG);
-  const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>(INITIAL_ACTIVE_SESSIONS);
-  const [loginHistory] = useState(INITIAL_LOGIN_HISTORY);
+  const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>(() => (isDemoMode ? INITIAL_ACTIVE_SESSIONS : []));
+  const [loginHistory, setLoginHistory] = useState(() => (isDemoMode ? INITIAL_LOGIN_HISTORY : []));
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<Record<string, unknown>>('/api/v1/manager/settings/security', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
+        const d = res.data as Record<string, unknown>;
+        if (typeof d.mfaRequired === 'boolean') {
+          setTwoFactor((prev) => ({ ...prev, enabled: Boolean(d.mfaRequired) }));
+        }
+        if (Array.isArray(d.activeSessions)) {
+          setActiveSessions(d.activeSessions as ManagerActiveSession[]);
+        }
+        if (Array.isArray(d.loginHistory)) {
+          setLoginHistory(d.loginHistory as typeof INITIAL_LOGIN_HISTORY);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
+
+  const handleUpdateTwoFactor = async (next: ManagerTwoFactorConfig) => {
+    if (!isDemoMode && next.enabled !== twoFactor.enabled) {
+      try {
+        await apiFetch('/api/v1/manager/settings/security', {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({ mfaRequired: next.enabled }),
+        });
+        toast.success('Security policy updated.');
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to update security policy');
+        return;
+      }
+    }
+    setTwoFactor(next);
+  };
 
   useEffect(() => {
     if (tabFromQuery && validTabs.includes(tabFromQuery)) {
@@ -76,7 +120,7 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-border">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-primary flex items-center gap-2.5 tracking-tight">
-            <ShieldCheck className="text-indigo-400 shrink-0" size={24} />
+            <ShieldCheck className="text-indigo-600 dark:text-indigo-400 shrink-0" size={24} />
             <span>Security & Authentication</span>
           </h1>
           <p className="text-xs text-secondary mt-0.5">
@@ -109,7 +153,7 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
           {activeTab === '2fa' && (
             <ManagerSettingsSecurityTwoFactorPanel
               twoFactor={twoFactor}
-              onUpdateTwoFactor={setTwoFactor}
+              onUpdateTwoFactor={handleUpdateTwoFactor}
             />
           )}
 

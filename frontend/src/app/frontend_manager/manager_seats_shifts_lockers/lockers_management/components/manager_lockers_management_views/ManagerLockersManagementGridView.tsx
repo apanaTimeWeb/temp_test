@@ -38,7 +38,7 @@ export function ManagerLockersManagementGridView({
             <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
             <span>Occupied (Click for Student Detail)</span>
           </div>
-          <div className="flex items-center gap-1.5 font-medium text-amber-400">
+          <div className="flex items-center gap-1.5 font-medium text-amber-600 dark:text-amber-400">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500 motion-safe:animate-pulse" />
             <span>Plan Expired / Overdue</span>
           </div>
@@ -132,19 +132,19 @@ export function ManagerLockersManagementGridView({
               <div className="space-y-1">
                 {isExpired ? (
                   <>
-                    <div className="flex items-center gap-1 text-xs font-bold text-amber-400 truncate">
-                      <User size={12} className="shrink-0 text-amber-400" />
+                    <div className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 truncate">
+                      <User size={12} className="shrink-0 text-amber-600 dark:text-amber-400" />
                       <span className="truncate">{locker.assignedTo}</span>
                     </div>
                     <div className="text-[10px] font-semibold text-amber-500 truncate">
                       ⚠️ Plan Ended {locker.expiryDate}
                     </div>
                     {locker.lostKeyReported && (
-                      <div className="text-[10px] font-bold text-rose-400">
+                      <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400">
                         🚨 Key Lost (-{formatManagerLockerInr(locker.lostKeyFine || 150)})
                       </div>
                     )}
-                    <div className="pt-1.5 text-[10px] font-bold text-amber-400 group-hover:underline flex items-center gap-1">
+                    <div className="pt-1.5 text-[10px] font-bold text-amber-600 dark:text-amber-400 group-hover:underline flex items-center gap-1">
                       <span>Action required</span>
                       <span aria-hidden="true">→</span>
                     </div>
@@ -159,7 +159,7 @@ export function ManagerLockersManagementGridView({
                       {locker.studentId && locker.studentId !== '—' ? locker.studentId : 'Assigned'}
                     </div>
                     {locker.lostKeyReported && (
-                      <div className="text-[10px] font-bold text-rose-400">
+                      <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400">
                         🚨 Key Lost (-{formatManagerLockerInr(locker.lostKeyFine || 150)})
                       </div>
                     )}

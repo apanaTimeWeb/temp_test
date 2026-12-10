@@ -119,9 +119,9 @@ export function ManagerFinanceTrustScoresTable({
   };
 
   return (
-    <div className="fin-card overflow-x-auto">
+    <div className="w-full fin-card overflow-x-auto">
       <table className="w-full min-w-[850px]">
-        <thead>
+        <thead className="whitespace-nowrap">
           <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-secondary font-semibold">
             {renderSortableHeader('rank', tManagerUi('rank'), 'left')}
             {renderSortableHeader('studentName', tManagerUi('student'), 'left')}

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Unregistered persistence candidate only; no audience, dispatch, logging or access authority.
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
-import { ImmutableBaseEntity } from '../../entities/immutable-base.entity.js';
+import { ImmutableBaseEntity } from '@/core/entities/immutable-base.entity.js';
 
 export enum CoreObservabilityIntegrationDiagnosticEventDirection {INBOUND="INBOUND", OUTBOUND="OUTBOUND"}
 export enum CoreObservabilityIntegrationDiagnosticEventMethod {GET="GET", POST="POST", PUT="PUT", PATCH="PATCH", DELETE="DELETE", HEAD="HEAD", OPTIONS="OPTIONS"}

@@ -1,5 +1,11 @@
+// RESPONSIBILITY: Request/response contract for subscriptions-overview (subscription update request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminSubscriptionsOverviewSubscriptionUpdateService -> SuperadminSubscriptionsOverviewSubscriptionUpdateRequestDto
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
-import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
+
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 
 export const SuperadminSubscriptionsOverviewUpdateRequestSchema = z
   .object({
@@ -33,12 +39,20 @@ export type SuperadminSubscriptionsOverviewUpdateRequestInput = z.infer<
 >;
 
 export class SuperadminSubscriptionsOverviewSubscriptionUpdateRequestDto {
+  @ApiPropertyOptional()
   plan?: string;
+  @ApiPropertyOptional()
   cycle?: 'Monthly' | 'Yearly';
+  @ApiPropertyOptional()
   mrr?: number;
+  @ApiPropertyOptional()
   gracePeriodDays?: number;
+  @ApiPropertyOptional()
   autoRenewal?: boolean;
+  @ApiPropertyOptional()
   discountPercent?: number;
+  @ApiPropertyOptional()
   branchesCount?: number;
+  @ApiPropertyOptional()
   expectedRevision?: number;
 }

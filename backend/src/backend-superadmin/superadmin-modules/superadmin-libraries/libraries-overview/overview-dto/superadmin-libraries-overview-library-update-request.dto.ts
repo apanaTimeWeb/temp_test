@@ -1,7 +1,14 @@
+// RESPONSIBILITY: Request/response contract for libraries-overview (library update request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: LibraryDirectoryCommandController | LibrarySettingsRepository | superadmin-libraries-overview-runtime.factory.ts -> superadmin-libraries-overview-library-update-request.dto.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 import { z } from 'zod';
-import { uuid } from '../../../../../core/database/database-policy.ts';
-import { snapshotLibraryDraft } from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
-import type { LibraryDraft } from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
+
+import { uuid } from '@/core/database/database-policy.js';
+import { snapshotLibraryDraft } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+
+import type { LibraryDraft } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
 
 const settings = z.object({
   adminPanelEnabled: z.boolean().optional(),
@@ -29,17 +36,17 @@ export type DirectoryCommand =
 
 export function parseDirectoryCommand(kind: DirectoryCommand['kind'], id: string | undefined, match: unknown, body: unknown): DirectoryCommand {
   if (kind === 'create') return { kind, draft: snapshotLibraryDraft(body) };
-  if (!uuid(id) || typeof match !== 'string' || !/^"(0|[1-9][0-9]{0,9})"$/.test(match)) throw Error('VALIDATION.DTO.FAILED');
+  if (!uuid(id) || typeof match !== 'string' || !/^"(0|[1-9][0-9]{0,9})"$/.test(match)) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
   const revision = Number(match.slice(1,-1));
-  if (revision >= 2147483647) throw Error('VALIDATION.DTO.FAILED');
+  if (revision >= 2147483647) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
   const target = { id: id.toLowerCase(), revision };
   if (kind === 'replace') return { kind, ...target, draft: snapshotLibraryDraft(body) };
   if (kind === 'status') {
     const parsed = lifecycle.safeParse(body);
-    if (!parsed.success) throw Error('VALIDATION.DTO.FAILED');
+    if (!parsed.success) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
     return { kind, ...target, status: parsed.data.status === 'Active' ? 'ACTIVE' : 'MAINTENANCE' };
   }
   const parsed = settings.safeParse(body);
-  if (!parsed.success) throw Error('VALIDATION.DTO.FAILED');
+  if (!parsed.success) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
   return { kind, ...target, settings: parsed.data };
 }

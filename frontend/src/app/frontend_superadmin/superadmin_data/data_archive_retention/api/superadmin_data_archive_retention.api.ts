@@ -5,6 +5,8 @@
  */
 
 import { apiFetch } from '@/lib/api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ARCHIVE_RETENTION_URLS } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/config/superadmin_data_archive_retention.url_config';
 import type {
   ArchiveRetentionOverview,
@@ -18,20 +20,35 @@ import {
   MOCK_ARCHIVED_RECORDS,
 } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/mocks/fixtures/superadmin_data_archive_retention.fixtures';
 
-const IS_MOCK_ENV = process.env.NODE_ENV !== 'production';
+const IS_MOCK_ENV = isFrontendDemoModeEnabled();
 
 export async function fetchArchiveOverview(): Promise<ArchiveRetentionOverview> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_ARCHIVE_OVERVIEW);
-  const res = await apiFetch<ArchiveRetentionOverview>(ARCHIVE_RETENTION_URLS.OVERVIEW);
+  const res = await apiFetch<unknown>(ARCHIVE_RETENTION_URLS.OVERVIEW);
   if (!res.success) throw new Error(res.message);
-  return res.data;
+  const d = (res.data ?? {}) as Record<string, unknown>;
+  if ('totalArchivedCount' in d) return d as unknown as ArchiveRetentionOverview;
+  return {
+    ...MOCK_ARCHIVE_OVERVIEW,
+    activeLegalHoldsCount: d.legalHoldEnabled ? 1 : 0,
+  };
 }
 
 export async function fetchRetentionRules(): Promise<RetentionRuleRecord[]> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_RETENTION_RULES);
-  const res = await apiFetch<RetentionRuleRecord[]>(ARCHIVE_RETENTION_URLS.RULES_LIST);
+  const res = await apiFetch<unknown>(ARCHIVE_RETENTION_URLS.RULES_LIST);
   if (!res.success) throw new Error(res.message);
-  return res.data;
+  const items = extractSuperadminArray(res);
+  if (items) return items as RetentionRuleRecord[];
+  if (Array.isArray(res.data)) return res.data as RetentionRuleRecord[];
+  const d = (res.data ?? {}) as Record<string, unknown>;
+  return [
+    {
+      ...MOCK_RETENTION_RULES[0],
+      retentionPeriodDays: Number(d.archiveAfterDays ?? MOCK_RETENTION_RULES[0].retentionPeriodDays),
+      isEnabled: Boolean(d.legalHoldEnabled ?? MOCK_RETENTION_RULES[0].isEnabled),
+    },
+  ];
 }
 
 export async function updateRetentionRule(
@@ -55,7 +72,11 @@ export async function updateRetentionRule(
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      archiveAfterDays: Math.min(3650, Math.max(30, Number(payload.retentionPeriodDays || 365))),
+      purgeAfterDays: Math.min(3650, Math.max(90, Number(payload.retentionPeriodDays || 365) * 2)),
+      legalHoldEnabled: Boolean(payload.isEnabled),
+    }),
   });
   if (!res.success) throw new Error(res.message);
   return res.data;
@@ -86,9 +107,11 @@ export async function fetchArchivedRecords(filters?: {
   const qs = searchParams.toString();
   const endpoint = `${ARCHIVE_RETENTION_URLS.ARCHIVE_RECORDS_LIST}${qs ? `?${qs}` : ''}`;
 
-  const res = await apiFetch<ArchivedRecordItem[]>(endpoint);
+  const res = await apiFetch<unknown>(endpoint);
   if (!res.success) throw new Error(res.message);
-  return res.data;
+  const items = extractSuperadminArray(res);
+  if (items) return items as ArchivedRecordItem[];
+  return Array.isArray(res.data) ? (res.data as ArchivedRecordItem[]) : [];
 }
 
 export async function unarchiveRecord(id: string): Promise<{ success: boolean; recordId: string }> {

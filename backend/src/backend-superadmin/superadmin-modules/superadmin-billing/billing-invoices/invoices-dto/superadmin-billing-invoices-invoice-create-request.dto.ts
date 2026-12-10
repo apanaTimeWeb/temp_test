@@ -1,10 +1,16 @@
+// RESPONSIBILITY: Request/response contract for billing-invoices (invoice create request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminBillingInvoicesInvoiceCreateService -> SuperadminBillingInvoicesInvoiceCreateRequestDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
+
 import {
   SUPERADMIN_BILLING_CYCLES,
   SUPERADMIN_BILLING_INVOICES_LIMITS,
   SUPERADMIN_BILLING_INVOICE_STATUSES,
   SUPERADMIN_BILLING_TAX_TYPES,
-} from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 
 export const SuperadminBillingInvoicesCreateRequestSchema = z
   .object({
@@ -39,20 +45,35 @@ export type SuperadminBillingInvoicesCreateRequestInput = z.infer<
 >;
 
 export class SuperadminBillingInvoicesInvoiceCreateRequestDto {
+  @ApiProperty()
   declare invoiceId: string;
+  @ApiProperty()
   declare tenant: string;
+  @ApiPropertyOptional()
   legalName?: string;
+  @ApiPropertyOptional()
   billingAddress?: string;
+  @ApiPropertyOptional()
   cityStatePin?: string;
+  @ApiPropertyOptional()
   gst?: string;
+  @ApiProperty()
   declare subtotal: number;
   discount = 0;
+  @ApiProperty()
   declare taxType: 'intra' | 'inter';
+  @ApiProperty()
   declare method: string;
+  @ApiProperty()
   declare status: (typeof SUPERADMIN_BILLING_INVOICE_STATUSES)[number];
+  @ApiProperty()
   declare billingCycle: (typeof SUPERADMIN_BILLING_CYCLES)[number];
+  @ApiPropertyOptional()
   email?: string;
+  @ApiPropertyOptional()
   phone?: string;
+  @ApiPropertyOptional()
   libraryId?: string;
+  @ApiPropertyOptional()
   gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer';
 }

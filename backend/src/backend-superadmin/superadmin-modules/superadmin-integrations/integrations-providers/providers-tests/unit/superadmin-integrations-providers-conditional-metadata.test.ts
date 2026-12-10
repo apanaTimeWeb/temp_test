@@ -1,8 +1,12 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-integrations-providers-conditional-metadata.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SuperadminIntegrationsProvidersCreateConditionalProviderMetadata1796477700001 as Migration } from '../../providers-migrations/1796477700001-SuperadminIntegrationsProviders-CreateConditionalProviderMetadata.ts';
-import { validateProviderMetadata } from '../../providers-domain/superadmin-integrations-providers-metadata.domain.ts';
+
+import { SuperadminIntegrationsProvidersCreateConditionalProviderMetadata1796477700001 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-migrations/1796477700001-SuperadminIntegrationsProviders-CreateConditionalProviderMetadata.js';
+import { validateProviderMetadata } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-domain/superadmin-integrations-providers-metadata.domain.js';
+
 function runner(active:boolean, fail?:string) {
   const calls:string[]=[];
   return {calls,q:{isTransactionActive:active,query:async(sql:string)=>{calls.push(sql);if(fail && sql.includes(fail))throw Error('mock failure');}}};

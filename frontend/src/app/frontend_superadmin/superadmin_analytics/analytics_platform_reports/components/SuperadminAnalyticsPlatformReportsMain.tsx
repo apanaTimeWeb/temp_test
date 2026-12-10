@@ -104,20 +104,20 @@ export function SuperadminAnalyticsPlatformReportsMain() {
           aria-modal="true"
           aria-labelledby="record-detail-title"
         >
-          <div className="w-full max-w-lg p-6 rounded-2xl border border-indigo-500/30 bg-[#0a0d24] text-white shadow-2xl shadow-indigo-950/60 space-y-4 animate-in fade-in-50 zoom-in-95">
+          <div className="w-full max-w-lg p-6 rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/60 space-y-4 animate-in fade-in-50 zoom-in-95">
             <div className="flex items-center justify-between border-b border-indigo-500/20 pb-3">
               <div>
-                <span className="text-[10px] font-bold font-mono text-sky-400 uppercase tracking-wider">
+                <span className="text-[10px] font-bold font-mono text-sky-600 dark:text-sky-400 uppercase tracking-wider">
                   {selectedRecord.libraryCode}
                 </span>
-                <h2 id="record-detail-title" className="text-base font-bold text-white">
+                <h2 id="record-detail-title" className="text-base font-bold text-slate-900 dark:text-white">
                   {selectedRecord.libraryName}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedRecord(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-colors"
+                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/10 cursor-pointer transition-colors"
                 aria-label="Close details"
               >
                 <X size={18} />
@@ -125,39 +125,39 @@ export function SuperadminAnalyticsPlatformReportsMain() {
             </div>
 
             <dl className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/20">
-                <dt className="text-slate-400 text-[11px]">Branches</dt>
-                <dd className="font-bold text-white mt-0.5">{selectedRecord.branchCount} Active Branches</dd>
+              <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/20">
+                <dt className="text-slate-600 dark:text-slate-400 text-[11px]">Branches</dt>
+                <dd className="font-bold text-slate-900 dark:text-white mt-0.5">{selectedRecord.branchCount} Active Branches</dd>
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/20">
-                <dt className="text-slate-400 text-[11px]">Location</dt>
-                <dd className="font-bold text-white mt-0.5">{selectedRecord.city}, {selectedRecord.state}</dd>
+              <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/20">
+                <dt className="text-slate-600 dark:text-slate-400 text-[11px]">Location</dt>
+                <dd className="font-bold text-slate-900 dark:text-white mt-0.5">{selectedRecord.city}, {selectedRecord.state}</dd>
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/20">
-                <dt className="text-slate-400 text-[11px]">Primary Admin</dt>
-                <dd className="font-bold text-white mt-0.5">{selectedRecord.adminName}</dd>
-                <dd className="text-[10px] text-slate-400 truncate">{selectedRecord.adminEmail}</dd>
+              <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/20">
+                <dt className="text-slate-600 dark:text-slate-400 text-[11px]">Primary Admin</dt>
+                <dd className="font-bold text-slate-900 dark:text-white mt-0.5">{selectedRecord.adminName}</dd>
+                <dd className="text-[10px] text-slate-600 dark:text-slate-400 truncate">{selectedRecord.adminEmail}</dd>
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/20">
-                <dt className="text-slate-400 text-[11px]">Subscription Plan</dt>
-                <dd className="font-bold text-sky-400 mt-0.5">{selectedRecord.plan}</dd>
+              <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/20">
+                <dt className="text-slate-600 dark:text-slate-400 text-[11px]">Subscription Plan</dt>
+                <dd className="font-bold text-sky-600 dark:text-sky-400 mt-0.5">{selectedRecord.plan}</dd>
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/20">
-                <dt className="text-slate-400 text-[11px]">Account Status</dt>
-                <dd className="font-bold text-emerald-400 mt-0.5">{selectedRecord.status}</dd>
+              <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/20">
+                <dt className="text-slate-600 dark:text-slate-400 text-[11px]">Account Status</dt>
+                <dd className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{selectedRecord.status}</dd>
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/20">
-                <dt className="text-slate-400 text-[11px]">Payment Status</dt>
-                <dd className="font-bold text-white mt-0.5">{selectedRecord.paymentStatus}</dd>
+              <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/20">
+                <dt className="text-slate-600 dark:text-slate-400 text-[11px]">Payment Status</dt>
+                <dd className="font-bold text-slate-900 dark:text-white mt-0.5">{selectedRecord.paymentStatus}</dd>
               </div>
-              <div className="col-span-2 p-3 rounded-xl bg-slate-900/90 border border-indigo-500/20 flex justify-between">
+              <div className="col-span-2 p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/20 flex justify-between">
                 <div>
-                  <dt className="text-slate-400 text-[11px]">Onboarded On</dt>
-                  <dd className="font-semibold text-white mt-0.5">{selectedRecord.createdDate}</dd>
+                  <dt className="text-slate-600 dark:text-slate-400 text-[11px]">Onboarded On</dt>
+                  <dd className="font-semibold text-slate-900 dark:text-white mt-0.5">{selectedRecord.createdDate}</dd>
                 </div>
                 <div className="text-right">
-                  <dt className="text-slate-400 text-[11px]">Last Activity</dt>
-                  <dd className="font-semibold text-white mt-0.5">{selectedRecord.lastActiveDate}</dd>
+                  <dt className="text-slate-600 dark:text-slate-400 text-[11px]">Last Activity</dt>
+                  <dd className="font-semibold text-slate-900 dark:text-white mt-0.5">{selectedRecord.lastActiveDate}</dd>
                 </div>
               </div>
             </dl>
@@ -166,7 +166,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
               <button
                 type="button"
                 onClick={() => setSelectedRecord(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white transition-colors cursor-pointer"
               >
                 Close
               </button>

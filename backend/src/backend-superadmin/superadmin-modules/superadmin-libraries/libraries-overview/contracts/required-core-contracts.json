@@ -1,0 +1,34 @@
+{
+  "submodule": "libraries-overview",
+  "role": "superadmin",
+  "domain": "superadmin-libraries",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [
+    "LIBRARIES.LIBRARY.CREATED",
+    "LIBRARIES.LIBRARY.UPDATED",
+    "LIBRARIES.LIBRARY.STATUS_CHANGED",
+    "LIBRARIES.ACCOUNT.CREATED",
+    "LIBRARIES.MODULES.UPDATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "libraries-overview",
+  "maxContracts": 7,
+  "contracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ]
+}

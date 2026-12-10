@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Type definitions for features-overview.
+// FLOW: SuperadminFeaturesOverviewApiGuardSimulationService | SuperadminFeaturesOverviewAuthorizationService | SuperadminFeaturesOverviewCommandController | SuperadminFeaturesOverviewCommandResponseDto | +9 more -> superadmin-features-overview-types.ts
+
 export type FeatureCategory = 'core' | 'operations' | 'finance' | 'engagement' | 'developer';
 export type PlanTier = 'Starter' | 'Professional' | 'Enterprise';
 export type GovernanceToggleLevel = 'platform_default' | 'starter' | 'professional' | 'enterprise';

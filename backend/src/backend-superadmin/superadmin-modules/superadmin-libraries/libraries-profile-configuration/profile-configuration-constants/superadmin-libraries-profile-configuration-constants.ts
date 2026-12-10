@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Owner-local constants for libraries-profile-configuration.
-// FLOW: DTOs/services -> superadmin-libraries-profile-configuration-constants.ts -> bounded validation.
+// FLOW: SuperadminLibrariesProfileConfigurationAuthorizationService | SuperadminLibrariesProfileConfigurationException | SuperadminLibrariesProfileConfigurationLibraryProfileUpdateRequestDto | SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService -> superadmin-libraries-profile-configuration-constants.ts
 
 export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS = Object.freeze({
   ROUTE_PREFIX: 'api/v1/superadmin/libraries/profile',

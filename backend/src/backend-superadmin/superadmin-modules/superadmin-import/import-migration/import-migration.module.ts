@@ -1,9 +1,14 @@
+// RESPONSIBILITY: NestJS module wiring for import-migration: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> ImportMigrationModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
-import { SuperadminImportMigrationController } from './migration-controllers/superadmin-import-migration.controller.ts';
-import { SuperadminImportMigrationService } from './migration-services/superadmin-import-migration.service.ts';
+
+import { SuperadminImportMigrationQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-controllers/superadmin-import-migration-query.controller.js';
+import { SuperadminImportMigrationCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-controllers/superadmin-import-migration-command.controller.js';
+import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-services/superadmin-import-migration.service.js';
 
 @Module({
-  controllers: [SuperadminImportMigrationController],
+  controllers: [SuperadminImportMigrationQueryController, SuperadminImportMigrationCommandController],
   providers: [SuperadminImportMigrationService],
   exports: [SuperadminImportMigrationService],
 })

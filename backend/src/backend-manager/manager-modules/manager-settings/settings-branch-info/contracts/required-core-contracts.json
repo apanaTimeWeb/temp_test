@@ -1,0 +1,14 @@
+{
+  "submodule": "settings-branch-info",
+  "role": "manager",
+  "domain": "manager-settings",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "settings-branch-info",
+  "maxContracts": 7,
+  "contracts": []
+}

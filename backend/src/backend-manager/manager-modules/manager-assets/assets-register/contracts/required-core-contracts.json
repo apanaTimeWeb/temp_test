@@ -1,0 +1,18 @@
+{
+  "submodule": "assets-register",
+  "role": "manager",
+  "domain": "manager-assets",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.assets.register.created",
+    "manager.assets.register.updated",
+    "manager.assets.register.deleted"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "assets-register",
+  "maxContracts": 7,
+  "contracts": []
+}

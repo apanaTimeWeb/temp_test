@@ -1,4 +1,8 @@
+// RESPONSIBILITY: TypeORM migration for webhooks-endpoints: 1796477700005 SuperadminWebhooksEndpoints CreateConditionalEndpoints.ts.
+// FLOW: migration runner -> SuperadminWebhooksEndpointsCreateConditionalEndpoints1796477700005 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class SuperadminWebhooksEndpointsCreateConditionalEndpoints1796477700005 implements MigrationInterface {
   name = 'SuperadminWebhooksEndpointsCreateConditionalEndpoints1796477700005';
   async up(q:QueryRunner):Promise<void> {

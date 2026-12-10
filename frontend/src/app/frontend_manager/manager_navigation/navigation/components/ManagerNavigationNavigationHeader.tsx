@@ -9,6 +9,8 @@ import {
 import { ManagerNavigationSidebarLogoutModal } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationSidebarLogoutModal';
 import type { ManagerNavigationHeaderProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Building2, ChevronDown, LogOut, Menu, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -59,22 +61,81 @@ const DEFAULT_MANAGER_NOTIFICATIONS: ManagerHeaderNotificationItem[] = [
 
 export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: ManagerNavigationHeaderProps) {
   const tManagerUi = useTranslations('manager.manager_navigation.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const [hour, setHour] = useState<number>(-1);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [notifications, setNotifications] = useState<ManagerHeaderNotificationItem[]>(DEFAULT_MANAGER_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<ManagerHeaderNotificationItem[]>(() =>
+    isDemoMode ? DEFAULT_MANAGER_NOTIFICATIONS : []
+  );
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const notificationsMenuRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/communication/notifications', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setNotifications(
+          (rows as Array<Record<string, unknown>>).map((row) => ({
+            id: String(row.id ?? ''),
+            title: String(row.title ?? ''),
+            description: String(row.message ?? row.body ?? row.description ?? ''),
+            time: String(row.createdAt ?? row.time ?? ''),
+            category: String(row.category ?? 'General'),
+            priority: (['high', 'medium', 'info'].includes(String(row.priority ?? '').toLowerCase())
+              ? String(row.priority).toLowerCase()
+              : 'info') as ManagerHeaderNotificationItem['priority'],
+            read: Boolean(row.isRead),
+            branch: String(row.branchName ?? row.branch ?? 'Branch'),
+          }))
+        );
+      })
+      .catch(() => {
+        if (active) setNotifications([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
+
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const handleMarkAllAsRead = () => {
+  const handleMarkAllAsRead = async () => {
+    if (!isDemoMode) {
+      try {
+        await apiFetch('/api/v1/manager/communication/notifications/clear-all', {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to mark notifications as read');
+        return;
+      }
+    }
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     toast.success('All notifications marked as read', { id: 'manager-header-mark-all-read' });
   };
 
-  const handleMarkAsRead = (id: string) => {
+  const handleMarkAsRead = async (id: string) => {
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/communication/notifications/${encodeURIComponent(id)}/read`, {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to mark notification as read');
+        return;
+      }
+    }
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );

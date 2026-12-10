@@ -1,0 +1,14 @@
+{
+  "submodule": "lockers-matrix",
+  "role": "admin",
+  "domain": "admin-lockers",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "lockers-matrix",
+  "maxContracts": 7,
+  "contracts": []
+}

@@ -3,7 +3,7 @@
   "references": [
     {
       "from": "branches",
-      "column": "gym_id",
+      "column": "library_id",
       "to": "libraries",
       "nullable": false,
       "sourceDatabase": "TENANT_DB",
@@ -19,7 +19,7 @@
     },
     {
       "from": "branch_manager_assignments",
-      "column": "gym_id",
+      "column": "library_id",
       "to": "libraries",
       "nullable": false,
       "sourceDatabase": "TENANT_DB",

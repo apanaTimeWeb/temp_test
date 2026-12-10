@@ -1,6 +1,7 @@
 // hooks/useSuperadminUsageQuotaRequestsMutations.ts
 // RESPONSIBILITY: TanStack Query v5 mutation hooks for 1-click approving and rejecting quota requests.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.query_keys';
 import {
   approveQuotaRequestApi,
@@ -26,7 +27,8 @@ export function useSuperadminUsageQuotaRequestsMutations() {
         const mockRes = handleMockApproveQuotaRequest(payload);
         if (mockRes.success && mockRes.data) return mockRes.data;
         throw new Error(mockRes.message || 'Failed to approve quota request');
-      } catch {
+      } catch (err) {
+        if (!isFrontendDemoModeEnabled()) throw err;
         const mockRes = handleMockApproveQuotaRequest(payload);
         if (mockRes.success && mockRes.data) return mockRes.data;
         throw new Error(mockRes.message || 'Failed to approve quota request');
@@ -47,7 +49,8 @@ export function useSuperadminUsageQuotaRequestsMutations() {
         const mockRes = handleMockRejectQuotaRequest(payload);
         if (mockRes.success && mockRes.data) return mockRes.data;
         throw new Error(mockRes.message || 'Failed to reject quota request');
-      } catch {
+      } catch (err) {
+        if (!isFrontendDemoModeEnabled()) throw err;
         const mockRes = handleMockRejectQuotaRequest(payload);
         if (mockRes.success && mockRes.data) return mockRes.data;
         throw new Error(mockRes.message || 'Failed to reject quota request');

@@ -1,0 +1,14 @@
+{
+  "submodule": "communication-notification-center",
+  "role": "manager",
+  "domain": "manager-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "communication-notification-center",
+  "maxContracts": 7,
+  "contracts": []
+}

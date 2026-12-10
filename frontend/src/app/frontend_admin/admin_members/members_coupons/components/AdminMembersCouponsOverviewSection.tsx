@@ -235,9 +235,8 @@ export default function AdminCouponsOverviewSection({
             <button
               type="button"
               className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-              disabled={!isDemoMode}
               aria-describedby="admin-coupons-mutation-note"
-              title={isDemoMode ? t('DEMO_MODE_NOTICE') : t('MUTATIONS_UNAVAILABLE')}
+              title={isDemoMode ? t('DEMO_MODE_NOTICE') : t('CREATE_COUPON')}
               onClick={onCreateCoupon}
             >
               <Plus size={16} strokeWidth={2} aria-hidden="true" />

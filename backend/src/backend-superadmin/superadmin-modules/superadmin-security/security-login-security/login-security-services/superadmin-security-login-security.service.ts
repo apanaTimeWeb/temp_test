@@ -1,5 +1,11 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+// RESPONSIBILITY: Application service for security-login-security (security login security): orchestrates domain rules; owns no SQL (Rule 7).
+// FLOW: SuperadminSecurityLoginSecurityCommandController | SuperadminSecurityLoginSecurityQueryController -> SuperadminSecurityLoginSecurityService -> domain rules only
+
+import { BadRequestException, Injectable } from '@nestjs/common';
+
 import { z } from 'zod';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 export const SuperadminSecurityLoginPolicySchema = z
   .object({
@@ -14,6 +20,9 @@ export type SuperadminSecurityLoginPolicy = z.infer<typeof SuperadminSecurityLog
   readonly updatedAt: string;
 };
 
+/**
+ * superadmin-security-login-security.service implementation.
+ */
 @Injectable()
 export class SuperadminSecurityLoginSecurityService {
   private policy: SuperadminSecurityLoginPolicy = {
@@ -24,17 +33,21 @@ export class SuperadminSecurityLoginSecurityService {
     updatedAt: '2026-06-01T00:00:00.000Z',
   };
 
+  /**
+   * @description Executes getPolicy operation.
+   * @returns Operation result.
+   */
   getPolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.security.login.view')) {
-      throw new ForbiddenException('SECURITY.LOGIN.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.security.login.view', 'SECURITY.LOGIN.FORBIDDEN');
     return this.policy;
   }
 
+  /**
+   * @description Executes updatePolicy operation.
+   * @returns Operation result.
+   */
   updatePolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.security.login.update')) {
-      throw new ForbiddenException('SECURITY.LOGIN.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.security.login.update', 'SECURITY.LOGIN.FORBIDDEN');
     const parsed = SuperadminSecurityLoginPolicySchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     this.policy = { ...parsed.data, updatedAt: new Date().toISOString() };

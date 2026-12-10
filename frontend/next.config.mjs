@@ -27,7 +27,16 @@ const nextConfig = {
     return config;
   },
   async rewrites() {
+    const backendUrl = (process.env.BACKEND_URL || 'http://127.0.0.1:4000').replace(/\/$/, '');
     return [
+      {
+        source: '/api/auth/:path*',
+        destination: `${backendUrl}/auth/:path*`,
+      },
+      {
+        source: '/api/v1/:path*',
+        destination: `${backendUrl}/api/v1/:path*`,
+      },
       {
         source: '/auth/login',
         destination: '/public_auth/auth_sign_in',

@@ -1,0 +1,17 @@
+{
+  "submodule": "finance-renewals",
+  "role": "manager",
+  "domain": "manager-finance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.finance.renewals.renewed",
+    "manager.finance.renewals.reminder_sent"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-renewals",
+  "maxContracts": 7,
+  "contracts": []
+}

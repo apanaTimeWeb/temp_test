@@ -1,4 +1,8 @@
+// RESPONSIBILITY: TypeORM migration for api-access-keys: 1796477700003 SuperadminApiAccessKeys CreateConditionalMetadata.ts.
+// FLOW: migration runner -> SuperadminApiAccessKeysCreateConditionalMetadata1796477700003 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Unregistered candidate. All data mutations are blocked until authority is verified. */
 export class SuperadminApiAccessKeysCreateConditionalMetadata1796477700003 implements MigrationInterface {
   name = 'SuperadminApiAccessKeysCreateConditionalMetadata1796477700003';

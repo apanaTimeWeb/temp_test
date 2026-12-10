@@ -1,0 +1,103 @@
+// RESPONSIBILITY: Parameterized SQL repository aggregating real-time dashboard overview KPIs.
+// FLOW: AdminDashboardOverviewService -> AdminDashboardOverviewRepository -> PostgreSQL (admin_members, admin_seats, admin_lockers, admin_payments, admin_expenses, admin_complaints, admin_enquiries, admin_notifications)
+
+import { Injectable } from '@nestjs/common';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminDashboardOverviewDomain } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-domain/admin-dashboard-overview.domain.js';
+
+interface OverviewSqlRow {
+  total_members: number;
+  active_members: number;
+  expiring_members: number;
+  total_seats: number;
+  occupied_seats: number;
+  free_seats: number;
+  maintenance_seats: number;
+  total_lockers: number;
+  occupied_lockers: number;
+  monthly_revenue_minor: string;
+  monthly_expense_minor: string;
+  pending_dues_minor: string;
+  open_complaints: number;
+  open_enquiries: number;
+  unread_notifications: number;
+}
+
+/**
+ * [Scope: TENANT_DB] admin-dashboard-overview.repository implementation.
+ */
+@Injectable()
+export class AdminDashboardOverviewRepository {
+  /**
+   * @description Executes getOverview operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async getOverview(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminDashboardOverviewDomain> {
+    const params: unknown[] = [libraryId];
+    let branchFilter = '';
+    if (branchId) {
+      params.push(branchId);
+      branchFilter = ` AND branch_id = $${params.length}::uuid`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_members,
+        (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}) AS active_members,
+        (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'EXPIRING_SOON'${branchFilter}) AS expiring_members,
+        (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_seats,
+        (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('OCCUPIED', 'EXPIRING')${branchFilter}) AS occupied_seats,
+        (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'${branchFilter}) AS free_seats,
+        (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('MAINTENANCE', 'BROKEN')${branchFilter}) AS maintenance_seats,
+        (SELECT COUNT(*)::int FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_lockers,
+        (SELECT COUNT(*)::int FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'OCCUPIED'${branchFilter}) AS occupied_lockers,
+        (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED') AND date_trunc('month', payment_date) = date_trunc('month', CURRENT_DATE)${branchFilter}) AS monthly_revenue_minor,
+        (SELECT COALESCE(SUM(amount_minor), 0)::text FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL AND status <> 'REJECTED' AND date_trunc('month', expense_date) = date_trunc('month', CURRENT_DATE)${branchFilter}) AS monthly_expense_minor,
+        (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('PENDING', 'OVERDUE')${branchFilter}) AS pending_dues_minor,
+        (SELECT COUNT(*)::int FROM public.admin_complaints WHERE library_id = $1::uuid AND deleted_at IS NULL AND status <> 'RESOLVED'${branchFilter}) AS open_complaints,
+        (SELECT COUNT(*)::int FROM public.admin_enquiries WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('NEW', 'FOLLOW_UP', 'TRIAL_BOOKED')${branchFilter}) AS open_enquiries,
+        (SELECT COUNT(*)::int FROM public.admin_notifications WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false${branchFilter}) AS unread_notifications`,
+      params,
+    )) as OverviewSqlRow[];
+
+    const row = rows[0] ?? {
+      total_members: 0,
+      active_members: 0,
+      expiring_members: 0,
+      total_seats: 0,
+      occupied_seats: 0,
+      free_seats: 0,
+      maintenance_seats: 0,
+      total_lockers: 0,
+      occupied_lockers: 0,
+      monthly_revenue_minor: '0',
+      monthly_expense_minor: '0',
+      pending_dues_minor: '0',
+      open_complaints: 0,
+      open_enquiries: 0,
+      unread_notifications: 0,
+    };
+
+    return {
+      libraryId,
+      branchId: branchId ?? null,
+      totalMembers: row.total_members,
+      activeMembers: row.active_members,
+      expiringMembers: row.expiring_members,
+      totalSeats: row.total_seats,
+      occupiedSeats: row.occupied_seats,
+      freeSeats: row.free_seats,
+      maintenanceSeats: row.maintenance_seats,
+      totalLockers: row.total_lockers,
+      occupiedLockers: row.occupied_lockers,
+      monthlyRevenueMinor: row.monthly_revenue_minor,
+      monthlyExpenseMinor: row.monthly_expense_minor,
+      pendingDuesMinor: row.pending_dues_minor,
+      openComplaints: row.open_complaints,
+      openEnquiries: row.open_enquiries,
+      unreadNotifications: row.unread_notifications,
+      currency: 'INR',
+    };
+  }
+}

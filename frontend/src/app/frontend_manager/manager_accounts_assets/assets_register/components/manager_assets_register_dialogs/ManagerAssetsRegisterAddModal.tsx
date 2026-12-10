@@ -100,7 +100,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
       <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
               <ShieldCheck size={20} />
             </div>
             <div>
@@ -216,7 +216,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
+              className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-slate-900 dark:text-white text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? <ButtonLoader icon="clipboard-list" /> : <Plus size={14} />}
               <span>{isSubmitting ? 'Registering...' : 'Register Asset'}</span>

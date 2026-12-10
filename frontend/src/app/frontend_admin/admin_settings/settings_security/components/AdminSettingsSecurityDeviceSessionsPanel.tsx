@@ -133,7 +133,7 @@ export default function AdminSecurityDeviceSessionsPanel() {
             ))}
           </div>
 
-          <div className="mt-4 hidden overflow-x-auto md:block">
+          <div className="w-full mt-4 hidden overflow-x-auto md:block">
             <table className="w-full min-w-190 text-left text-sm">
               <thead>
                 <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">

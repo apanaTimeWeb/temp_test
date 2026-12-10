@@ -14,9 +14,12 @@ import { useManagerMembersNewAdmissionConfirm } from '@/app/frontend_manager/man
 import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionUnsavedChangesGuard';
 import { consumeEnquiryConversionPrefill, formatAdmissionInr, persistCompletedAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import type { DynamicPlanOption } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { calculateAdmissionFee, getLibraryPricingConfig, type LibraryPricingConfig } from '@/lib/pricing/libraryPricingEngine';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 export default function ManagerMembersNewAdmissionAdmissionForm() {
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
@@ -175,20 +178,81 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     setDraftFeedback(null);
   };
 
-  const submit = form.handleSubmit((values) => {
+  const submit = form.handleSubmit(async (values) => {
     setIsSubmitting(true);
+    const finalPayable = calcResult.finalPayable;
+    const amountPaidNum = Number(values.amountPaid) || finalPayable;
+    const balanceDue = Math.max(0, finalPayable - amountPaidNum);
+    const isPartial = balanceDue > 0;
+    const secDepositNum = Number(values.securityDeposit) || 0;
+    const expectedDueDate = values.promiseDueDate || new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+
+    if (!isFrontendDemoModeEnabled()) {
+      try {
+        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/members/new-admission', {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            branchId: '00000000-0000-4000-8000-000000000020',
+            fullName: values.fullName,
+            phone: values.phone,
+            email: values.email || undefined,
+            gender: values.gender || undefined,
+            dob: values.dob || undefined,
+            address: values.address || undefined,
+            parentPhone: values.parentPhone || undefined,
+            shiftId: values.shift,
+            seatId: values.seat,
+            lockerId: values.locker || undefined,
+            planId: values.plan,
+            amountPaidMinor: Math.max(100, Math.round(amountPaidNum * 100)),
+            dueFeeMinor: balanceDue > 0 ? Math.round(balanceDue * 100) : 0,
+            paymentMode: values.paymentMode,
+            paymentType: isPartial ? 'partial' : 'full',
+            promiseDueDate: isPartial ? expectedDueDate : undefined,
+            enquiryId: conversionOrigin?.enquiryId || undefined,
+          }),
+        });
+        const returnedSmartId =
+          res.data && typeof res.data === 'object' && 'smartId' in res.data
+            ? String((res.data as Record<string, unknown>).smartId || `LIB-${Date.now().toString().slice(-4)}`)
+            : `LIB-${Date.now().toString().slice(-4)}`;
+        const studentData: AdmittedStudentInfo = {
+          fullName: values.fullName,
+          phone: values.phone,
+          smartId: returnedSmartId,
+          seat: values.seat || 'General Study',
+          shift: values.shift,
+          plan: values.plan,
+          paymentMode: values.paymentMode,
+          amountPaid: values.amountPaid,
+          totalPayable: String(finalPayable),
+          balanceDue: String(balanceDue),
+          isPartialPayment: isPartial,
+          promiseDueDate: isPartial ? expectedDueDate : undefined,
+          securityDeposit: secDepositNum > 0 ? String(secDepositNum) : undefined,
+        };
+        setAdmittedStudent(studentData);
+        setDraftFeedback(
+          isPartial
+            ? `Admission registered successfully for ${values.fullName}! Token Advance: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)}.`
+            : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`
+        );
+        toast.success(`Admission registered for ${values.fullName} (${returnedSmartId})`);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to register new admission');
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
     if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current);
     submitTimerRef.current = window.setTimeout(() => {
       submitTimerRef.current = null;
       setIsSubmitting(false);
       // BUG-02: Structured, collision-free Smart ID format
       const generatedSmartId = `LIB-${Date.now().toString().slice(-4)}`;
-      const finalPayable = calcResult.finalPayable;
-      const amountPaidNum = Number(values.amountPaid) || finalPayable;
-      const balanceDue = Math.max(0, finalPayable - amountPaidNum);
-      const isPartial = balanceDue > 0;
-      const secDepositNum = Number(values.securityDeposit) || 0;
-      const expectedDueDate = values.promiseDueDate || new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
 
       const studentData: AdmittedStudentInfo = {
         fullName: values.fullName,

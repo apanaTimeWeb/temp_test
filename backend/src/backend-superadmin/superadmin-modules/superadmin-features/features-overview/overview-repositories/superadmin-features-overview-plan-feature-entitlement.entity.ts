@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Conditional plan-specific feature entitlement, owned by features-overview.
+// FLOW: repositories -> SuperadminFeaturesOverviewPlanFeatureEntitlementEntity -> table superadmin_plan_feature_entitlements
+
 // This is not an active grant; the candidate schema is deliberately not registered.
+
 import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Conditional plan-specific feature entitlement, owned by features-overview.

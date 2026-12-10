@@ -18,7 +18,9 @@ import {
   shareReceiptViaWhatsApp,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsExportAndShare';
 import { AlertCircle, AlertTriangle, Clock, FileText, IndianRupee } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export interface UseManagerFinanceFinesPaymentsPageDataParams {
   formatCurrency: (n: number) => string;
@@ -39,9 +41,36 @@ export function useManagerFinanceFinesPaymentsPageData({
   receiptModeFilter,
   tManagerUi,
 }: UseManagerFinanceFinesPaymentsPageDataParams) {
+  const isDemoMode = isFrontendDemoModeEnabled();
   const [timeHorizon, setTimeHorizon] = useState<ManagerFinanceTimeHorizon>('this_month');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
+  const [livePendingFines, setLivePendingFines] = useState<typeof MANAGER_FINANCE_SAMPLE_PENDING_FINES>([]);
+  const [liveHistoryRows, setLiveHistoryRows] = useState<typeof MANAGER_FINANCE_SAMPLE_PAYMENT_HISTORY>([]);
+  const [liveReceipts, setLiveReceipts] = useState<ManagerReceiptRecord[]>([]);
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<Record<string, unknown>>('/api/v1/manager/finance/fines-payments', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data) return;
+        const d = res.data;
+        if (Array.isArray(d.pendingFines)) setLivePendingFines(d.pendingFines as typeof MANAGER_FINANCE_SAMPLE_PENDING_FINES);
+        if (Array.isArray(d.paymentHistory)) setLiveHistoryRows(d.paymentHistory as typeof MANAGER_FINANCE_SAMPLE_PAYMENT_HISTORY);
+        if (Array.isArray(d.receipts)) setLiveReceipts(d.receipts as ManagerReceiptRecord[]);
+      })
+      .catch(() => {
+        if (active) {
+          setLivePendingFines([]);
+          setLiveHistoryRows([]);
+          setLiveReceipts([]);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
 
   const translateFineType = useCallback((value: unknown) => {
     switch (String(value ?? '')) {
@@ -62,13 +91,16 @@ export function useManagerFinanceFinesPaymentsPageData({
     return String(value ?? '');
   }, [tManagerUi]);
 
-  const receiptRows = useMemo<ManagerReceiptRecord[]>(() => MANAGER_FINANCE_SAMPLE_RECEIPTS.map((r) => ({
-    id: r.id, txnId: r.id, receiptNumber: r.receiptNumber, member: `${r.studentName} (${r.studentId})`, plan: r.planName,
-    lateFee: Number((r as { lateFee?: number }).lateFee ?? 0), amount: Number(r.amount), mode: r.paymentMode,
-    date: r.date.split('T')[0], status: (r as { status?: string }).status ?? 'Completed', phone: r.phone,
-    email: `${r.studentName.toLowerCase().replace(/\s+/g, '.')}@example.com`,
-    collectedBy: (r as { collectedBy?: string }).collectedBy ?? 'Branch Manager Satyam',
-  })), []);
+  const receiptRows = useMemo<ManagerReceiptRecord[]>(() => {
+    if (!isDemoMode) return liveReceipts;
+    return MANAGER_FINANCE_SAMPLE_RECEIPTS.map((r) => ({
+      id: r.id, txnId: r.id, receiptNumber: r.receiptNumber, member: `${r.studentName} (${r.studentId})`, plan: r.planName,
+      lateFee: Number((r as { lateFee?: number }).lateFee ?? 0), amount: Number(r.amount), mode: r.paymentMode,
+      date: r.date.split('T')[0], status: (r as { status?: string }).status ?? 'Completed', phone: r.phone,
+      email: `${r.studentName.toLowerCase().replace(/\s+/g, '.')}@example.com`,
+      collectedBy: (r as { collectedBy?: string }).collectedBy ?? 'Branch Manager Satyam',
+    }));
+  }, [isDemoMode, liveReceipts]);
 
   const isDateInTimeHorizon = useCallback((dateStr: string) => {
     if (timeHorizon === 'all') return true;
@@ -91,15 +123,17 @@ export function useManagerFinanceFinesPaymentsPageData({
   }, [timeHorizon, customStartDate, customEndDate]);
 
   const q = tableSearchQuery.trim().toLowerCase();
-  const filteredPendingFines = useMemo(() => MANAGER_FINANCE_SAMPLE_PENDING_FINES
+  const pendingSource = isDemoMode ? MANAGER_FINANCE_SAMPLE_PENDING_FINES : livePendingFines;
+  const filteredPendingFines = useMemo(() => pendingSource
     .filter((f) => activeTab === 'pending' ? f.status === 'Pending' : f.status === 'Partially Paid')
     .filter((f) => isDateInTimeHorizon(f.date) && (fineTypeFilter === 'all' || f.type.toLowerCase() === fineTypeFilter.toLowerCase()) && (!q || f.id.toLowerCase().includes(q) || f.member.toLowerCase().includes(q) || f.type.toLowerCase().includes(q))),
-    [q, activeTab, fineTypeFilter, isDateInTimeHorizon]);
+    [q, activeTab, fineTypeFilter, isDateInTimeHorizon, pendingSource]);
 
-  const filteredHistoryRows = useMemo(() => MANAGER_FINANCE_SAMPLE_PAYMENT_HISTORY.filter((h) =>
+  const historySource = isDemoMode ? MANAGER_FINANCE_SAMPLE_PAYMENT_HISTORY : liveHistoryRows;
+  const filteredHistoryRows = useMemo(() => historySource.filter((h) =>
     isDateInTimeHorizon(h.date) && (historyModeFilter === 'all' || h.mode.toLowerCase() === historyModeFilter.toLowerCase()) &&
     (!q || (h.receipt && h.receipt.toLowerCase().includes(q)) || h.id.toLowerCase().includes(q) || h.member.toLowerCase().includes(q) || h.type.toLowerCase().includes(q) || h.collectedBy.toLowerCase().includes(q))
-  ), [q, historyModeFilter, isDateInTimeHorizon]);
+  ), [q, historyModeFilter, isDateInTimeHorizon, historySource]);
 
   const filteredReceiptRows = useMemo(() => receiptRows.filter((r) =>
     isDateInTimeHorizon(r.date) && (receiptModeFilter === 'all' || r.mode.toLowerCase() === receiptModeFilter.toLowerCase()) &&
@@ -107,7 +141,21 @@ export function useManagerFinanceFinesPaymentsPageData({
   ), [q, receiptRows, receiptModeFilter, isDateInTimeHorizon]);
 
   const dashboardKpis = useMemo<DashboardKpiItem[]>(() => {
-    const base = MANAGER_FINANCE_SAMPLE_FINE_DASHBOARD_AMOUNTS;
+    const base = isDemoMode
+      ? MANAGER_FINANCE_SAMPLE_FINE_DASHBOARD_AMOUNTS
+      : {
+          todaysCollection: liveReceipts.reduce((s, r) => s + Number(r.amount ?? 0), 0),
+          totalPendingFines: livePendingFines.reduce((s, f) => s + Number(f.amount ?? 0), 0),
+          overdueFines: livePendingFines
+            .filter((f) => String(f.type ?? '').toLowerCase().includes('overdue') || String(f.type ?? '').toLowerCase().includes('late'))
+            .reduce((s, f) => s + Number(f.amount ?? 0), 0),
+          lostBookCharges: livePendingFines
+            .filter((f) => String(f.type ?? '').toLowerCase().includes('lost'))
+            .reduce((s, f) => s + Number(f.amount ?? 0), 0),
+          damageCharges: livePendingFines
+            .filter((f) => String(f.type ?? '').toLowerCase().includes('damage'))
+            .reduce((s, f) => s + Number(f.amount ?? 0), 0),
+        };
     const factor = timeHorizon === 'today' ? 1 : timeHorizon === 'this_week' ? 5.2 : timeHorizon === 'all' ? 28 : 22;
     const sub = timeHorizon === 'today' ? 'Collected today' : timeHorizon === 'this_week' ? 'Collected this week' : timeHorizon === 'all' ? 'All-time collections' : 'Collected this month';
     return [

@@ -1,0 +1,16 @@
+{
+  "submodule": "dashboard-overview",
+  "role": "manager",
+  "domain": "manager-dashboard",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.dashboard.overview.loaded"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "dashboard-overview",
+  "maxContracts": 7,
+  "contracts": []
+}

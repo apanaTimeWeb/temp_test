@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Request DTO and Zod schema for creating a library branch (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-branches-overview-branch-create-request.dto.ts -> BranchCreateService.
+// FLOW: SuperadminBranchesOverviewBranchCreateService -> SuperadminBranchesOverviewBranchCreateRequestDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
-import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-branches-overview-constants.ts';
-import type { BranchOperatingStatus } from '../overview-types/superadmin-branches-overview-types.ts';
+
+import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
+
+import type { BranchOperatingStatus } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 
 export const BranchCreateRequestSchema = z
   .object({
@@ -26,19 +30,34 @@ export const BranchCreateRequestSchema = z
   .strict();
 
 export class SuperadminBranchesOverviewBranchCreateRequestDto {
+  @ApiProperty()
   declare name: string;
+  @ApiProperty()
   declare code: string;
+  @ApiProperty()
   declare libraryId: string;
+  @ApiProperty()
   declare city: string;
+  @ApiProperty()
   declare address: string;
+  @ApiProperty()
   declare capacity: number;
+  @ApiProperty()
   declare shifts: number;
+  @ApiProperty()
   declare managerName: string;
+  @ApiProperty()
   declare managerPhone: string;
+  @ApiProperty()
   declare managerEmail: string;
+  @ApiProperty()
   declare openingDate: string;
+  @ApiProperty()
   declare workingHours: string;
+  @ApiPropertyOptional()
   declare weeklyHolidays?: string;
+  @ApiProperty()
   declare status: BranchOperatingStatus;
+  @ApiProperty()
   declare allowedModules: readonly string[];
 }

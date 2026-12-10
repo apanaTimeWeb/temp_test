@@ -32,7 +32,7 @@ export function createManagerAbsenteeReportAbsenteeColumns(
         if (params.data?.excused) {
           return (
             <div className="flex flex-col gap-0.5 mt-1.5">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30 w-fit">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 w-fit">
                 Excused Leave
               </span>
               <span className="text-[10px] text-secondary truncate max-w-[130px]" title={params.data.leaveReason}>
@@ -53,8 +53,8 @@ export function createManagerAbsenteeReportAbsenteeColumns(
       field: 'parentPhone', headerName: labels.parentContact, width: 220,
       cellRenderer: (params: NativeCellParams<ManagerAttendanceAbsenteeReportSampleAbsentee>) => (
         <div className="eng-td-contact flex flex-col justify-center h-full space-y-1">
-          <span className="eng-td-mono flex items-center text-xs"><Phone size={10} className="mr-1 text-emerald-400" aria-hidden="true"/> {params.value}</span>
-          <span className="eng-td-muted flex items-center text-xs"><Mail size={10} className="mr-1 text-sky-400" aria-hidden="true"/> {params.data?.parentEmail ?? ''}</span>
+          <span className="eng-td-mono flex items-center text-xs"><Phone size={10} className="mr-1 text-emerald-600 dark:text-emerald-400" aria-hidden="true"/> {params.value}</span>
+          <span className="eng-td-muted flex items-center text-xs"><Mail size={10} className="mr-1 text-sky-600 dark:text-sky-400" aria-hidden="true"/> {params.data?.parentEmail ?? ''}</span>
         </div>
       ),
     },
@@ -71,7 +71,7 @@ export function createManagerAbsenteeReportAbsenteeColumns(
               <button
                 type="button"
                 onClick={() => onViewDetails(item)}
-                className="p-1.5 rounded-lg text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 motion-safe:transition-colors cursor-pointer"
                 title={`View absentee profile for ${item.name}`}
                 aria-label={`View absentee profile for ${item.name}`}
               >
@@ -82,7 +82,7 @@ export function createManagerAbsenteeReportAbsenteeColumns(
             {item.parentEmail && (
               <a
                 href={`mailto:${encodeURIComponent(item.parentEmail)}?subject=${encodeURIComponent(`Library Attendance Notice - ${item.name}`)}&body=${encodeURIComponent(`Dear Parent,\n\nThis is an attendance notice regarding ${item.name} (${item.smartId}) who has been absent for ${item.daysAbsent} consecutive days.\n\nPlease contact library management if you have any questions.\n\nThank you,\nLibrary Administration`)}`}
-                className="p-1.5 rounded-lg text-blue-400 hover:text-blue-300 hover:bg-blue-500/15 motion-safe:transition-colors cursor-pointer inline-flex items-center"
+                className="p-1.5 rounded-lg text-blue-600 dark:text-blue-400 hover:text-blue-300 hover:bg-blue-500/15 motion-safe:transition-colors cursor-pointer inline-flex items-center"
                 title={`Send email notice to ${item.name}'s parent`}
                 aria-label={`Send email notice to ${item.name}'s parent`}
               >

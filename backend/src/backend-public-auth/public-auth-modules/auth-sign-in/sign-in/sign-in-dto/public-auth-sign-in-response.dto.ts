@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Response DTO for public auth sign-in (Rule 28, Rule 82, Rule 82A, Rule 116).
 // FLOW: PublicAuthSignInMapper -> PublicAuthSignInResponseDto -> ApiSuccess<PublicAuthSignInResponseDto>
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PublicAuthSignInRole, type PublicAuthRole } from '../sign-in-constants/public-auth-sign-in.constants.ts';
+
+import { PublicAuthSignInRole, type PublicAuthRole } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 
 /**
  * Canonical sign-in session payload returned inside `ApiSuccess<PublicAuthSignInResponseDto>.data`.
@@ -9,6 +11,9 @@ import { PublicAuthSignInRole, type PublicAuthRole } from '../sign-in-constants/
 export class PublicAuthSignInResponseDto {
   @ApiProperty({ format: 'uuid', description: 'Newly created user session identifier.' })
   declare sessionId: string;
+
+  @ApiProperty({ description: 'Signed bearer access token bound to the newly created session.' })
+  declare accessToken: string;
 
   @ApiProperty({ format: 'uuid', description: 'Authenticated user UUID.' })
   declare userId: string;

@@ -1,0 +1,17 @@
+{
+  "submodule": "communication-complaints",
+  "role": "admin",
+  "domain": "admin-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "admin.communication.complaint.submitted",
+    "admin.communication.complaint.status_updated"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "communication-complaints",
+  "maxContracts": 7,
+  "contracts": []
+}

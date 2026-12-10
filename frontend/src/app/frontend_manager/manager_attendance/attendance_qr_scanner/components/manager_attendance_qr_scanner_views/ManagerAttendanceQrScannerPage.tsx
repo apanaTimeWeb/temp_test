@@ -14,6 +14,8 @@ import {
   type QrRecentScanLog,
 } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
 import { ArrowRightLeft, ChevronRight, Maximize2, Search, UserCheck } from 'lucide-react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -27,6 +29,7 @@ export default function ManagerAttendanceQrScannerPage({
   smartId,
 }: ManagerAttendanceQrScannerMainProps) {
   const tManagerUi = useTranslations('manager.manager_qr_scanner.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const [manualInput, setManualInput] = useState(smartId || id || '');
   const [isKioskMode, setIsKioskMode] = useState(false);
   const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
@@ -39,6 +42,45 @@ export default function ManagerAttendanceQrScannerPage({
     const query = manualInput.trim().toLowerCase();
     if (!query) {
       toast.error('Please enter a student Smart ID, Barcode, or Name.', { id: 'qr-scanner-empty-input' });
+      return;
+    }
+
+    if (!isDemoMode) {
+      void apiFetch<Record<string, unknown>>('/api/v1/manager/attendance/qr-scanner/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
+        body: JSON.stringify({ smartId: manualInput.trim(), action }),
+      })
+        .then((res) => {
+          if (!res.success || !res.data) {
+            if (isSoundEnabled) playKioskBeep('warning');
+            toast.error(res.message || 'QR scan failed.', { id: 'qr-scanner-live-error' });
+            return;
+          }
+          const d = res.data;
+          if (isSoundEnabled) playKioskBeep('success');
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const studentName = String(d.studentName ?? d.memberName ?? manualInput.trim());
+          const resolvedSmartId = String(d.smartId ?? d.memberCode ?? manualInput.trim().toUpperCase());
+          setRecentLog({
+            studentName,
+            smartId: resolvedSmartId,
+            seat: String(d.seatCode ?? d.seat ?? '—'),
+            shift: String(d.shiftName ?? d.shift ?? '—'),
+            action,
+            time,
+            warningNote: overrideEarly ? 'Manager Override: Approved Early Entry' : undefined,
+          });
+          setEarlyEntryWarning(null);
+          setManualInput('');
+          toast.success(`${action === 'CHECK_IN' ? 'Check-In' : 'Check-Out'} recorded for ${studentName} (${resolvedSmartId}) at ${time}!`, {
+            id: `qr-scanner-${action.toLowerCase()}-${resolvedSmartId}`,
+          });
+        })
+        .catch(() => {
+          if (isSoundEnabled) playKioskBeep('warning');
+          toast.error('Unable to reach QR scanner service.', { id: 'qr-scanner-live-error' });
+        });
       return;
     }
 

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Additive transactional MASTER_DB migration; no production invocation.
+// FLOW: migration runner -> SuperadminSubscriptionsOverviewAddInvoiceReferenceKey1796476400001 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class SuperadminSubscriptionsOverviewAddInvoiceReferenceKey1796476400001 implements MigrationInterface {
   public readonly name = 'SuperadminSubscriptionsOverviewAddInvoiceReferenceKey1796476400001';
   public async up(queryRunner: QueryRunner): Promise<void> {

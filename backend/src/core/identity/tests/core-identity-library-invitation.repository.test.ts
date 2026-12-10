@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CoreIdentityLibraryInvitationRepository as Repo,InvitationTokenCodec} from '../repositories/core-identity-library-invitation.repository.ts';
+import {CoreIdentityLibraryInvitationRepository as Repo,InvitationTokenCodec} from '@/core/identity/repositories/core-identity-library-invitation.repository.js';
 const library='11111111-1111-4111-8111-111111111111',user='22222222-2222-4222-8222-222222222222',role='33333333-3333-4333-8333-333333333333';
 const cfg={roleId:role,roleScope:'LIBRARY',userStatus:'INVITED',ttlMinutes:60},secret=new Uint8Array(32).fill(19);
 function fixture(fail=0){const codec=new InvitationTokenCodec(secret),repo=new Repo('master_db',cfg,codec),calls:{sql:string;params:unknown[]}[]=[],runner={isTransactionActive:true};const tx={queryRunner:runner,async query(sql:string,params:unknown[]=[]){calls.push({sql,params});if(calls.length===fail)return [];switch(calls.length){case 1:return [{name:'master_db',isolation:'read committed',read_only:'off'}];case 2:return [{id:library}];case 3:return [{id:user,email:'admin@example.com'}];case 4:return [{id:params[6],library_id:library,user_id:user}];default:throw Error('unexpected');}}};return {codec,repo,calls,runner,tx};}

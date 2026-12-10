@@ -1,6 +1,6 @@
 // Internal master-owned account metadata. Never select credential or MFA secret material.
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
-import type {PermissionTransaction} from '../../authorization/repositories/core-platform-permission-evidence.repository.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 export interface AccountMetadata {readonly id:string;readonly displayName:string;readonly username:string|null;readonly email:string;readonly phone:string|null;readonly status:string;readonly revision:number}
 const error='IDENTITY.ACCOUNT_READ.INVALID';
 function own(row:unknown,key:string):unknown{const d=row&&typeof row==='object'?Object.getOwnPropertyDescriptor(row,key):undefined;invariant(d&&'value'in d,error);return d.value;}

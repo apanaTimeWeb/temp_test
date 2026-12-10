@@ -1,21 +1,40 @@
-import { Injectable } from '@nestjs/common';
-import type { ActiveSubscribersReadStoragePort } from '../contracts/core-contracts.stub.ts';
-import type { SuperadminActiveSubscriberRecord } from '../active-subscribers-types/superadmin-subscriptions-active-subscribers-types.ts';
+// RESPONSIBILITY: Persistence layer for subscriptions-active-subscribers (read): parameterized data access; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService | SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService | SuperadminSubscriptionsActiveSubscribersSearchRepository -> SuperadminSubscriptionsActiveSubscribersReadRepository -> PostgreSQL
 
+import { Injectable } from '@nestjs/common';
+
+import type { ActiveSubscribersReadStoragePort } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/contracts/core-contracts.stub.js';
+import type { SuperadminActiveSubscriberRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
+
+/**
+ * superadmin-subscriptions-active-subscribers-read.repository implementation.
+ */
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersReadRepository
   implements ActiveSubscribersReadStoragePort
 {
   private records: SuperadminActiveSubscriberRecord[] = [];
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(records: readonly SuperadminActiveSubscriberRecord[]): void {
     this.records = [...records];
   }
 
+  /**
+   * @description Executes all operation.
+   * @returns Operation result.
+   */
   all(): readonly SuperadminActiveSubscriberRecord[] {
     return this.records;
   }
 
+  /**
+   * @description Executes findByIds operation.
+   * @returns Operation result.
+   */
   findByIds(ids: readonly string[]): readonly SuperadminActiveSubscriberRecord[] {
     const idSet = new Set(ids);
     return this.records.filter((r) => idSet.has(r.id));

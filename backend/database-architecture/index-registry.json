@@ -151,9 +151,9 @@
     "database": "TENANT_DB",
     "indexCandidates": [
       {
-        "name": "IDX_branches_gym_id",
+        "name": "IDX_branches_library_id",
         "columns": [
-          "gym_id"
+          "library_id"
         ],
         "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
       },
@@ -179,9 +179,9 @@
     "database": "TENANT_DB",
     "indexCandidates": [
       {
-        "name": "IDX_branch_manager_assignments_gym_id",
+        "name": "IDX_branch_manager_assignments_library_id",
         "columns": [
-          "gym_id"
+          "library_id"
         ],
         "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
       },
@@ -200,9 +200,9 @@
         "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
       },
       {
-        "name": "IDX_branch_manager_assignments_gym_id_branch_id",
+        "name": "IDX_branch_manager_assignments_library_id_branch_id",
         "columns": [
-          "gym_id",
+          "library_id",
           "branch_id"
         ],
         "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"

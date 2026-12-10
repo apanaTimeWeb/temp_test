@@ -1,5 +1,6 @@
 'use client';
 
+import { createAdminCoupon, deleteAdminCoupon } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api';
 import { ADMIN_COUPONS_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons.query_keys';
 import { AdminCouponsDialog } from '@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsDialog';
 import AdminCouponsOverviewSection, {
@@ -65,7 +66,21 @@ export default function AdminCouponsPage() {
   const handleCreateDemoCoupon = useCallback(
     (values: AdminCouponsFormOutput) => {
       if (!isDemoMode) {
-        toast.info(t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+        void createAdminCoupon({
+          code: values.code.trim().toUpperCase(),
+          discountType: values.type === 'Percent' ? 'PERCENT' : 'FLAT',
+          discountValue: Math.round(values.discount),
+          maxUses: values.maxUses,
+          validUntil: values.expiry,
+          branchApplicability: values.branchApplicability || 'All Branches',
+        })
+          .then((created) => {
+            void queryClient.invalidateQueries({ queryKey: ADMIN_COUPONS_QUERY_KEYS.all });
+            toast.success(t('DEMO_COUPON_CREATED', { code: created.code }), { id: 'admin-coupons-created' });
+          })
+          .catch((err) => {
+            toast.error(err instanceof Error ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+          });
         return;
       }
       const nextCoupon: AdminCouponsCoupon = {
@@ -88,7 +103,21 @@ export default function AdminCouponsPage() {
   );
 
   const confirmDeleteCoupon = useCallback(() => {
-    if (!isDemoMode || !couponToDelete) return;
+    if (!couponToDelete) return;
+    if (!isDemoMode) {
+      const target = couponToDelete;
+      void deleteAdminCoupon(target.id)
+        .then(() => {
+          void queryClient.invalidateQueries({ queryKey: ADMIN_COUPONS_QUERY_KEYS.all });
+          toast.success(t('DEMO_COUPON_DELETED', { code: target.code }), { id: 'admin-coupons-deleted' });
+          setCouponToDelete(null);
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+          setCouponToDelete(null);
+        });
+      return;
+    }
     queryClient.setQueryData<AdminCouponsCoupon[]>(queryKey, (current) => (current ?? []).filter((item) => item.id !== couponToDelete.id));
     toast.success(t('DEMO_COUPON_DELETED', { code: couponToDelete.code }), { id: 'admin-coupons-deleted' });
     setCouponToDelete(null);
@@ -179,11 +208,10 @@ export default function AdminCouponsPage() {
       cellRenderer: ({ data }) => (
         <button
           type="button"
-          disabled={!isDemoMode}
-          title={isDemoMode ? t('DEMO_DELETE_COUPON_TITLE', { code: data.code }) : t('MUTATIONS_UNAVAILABLE')}
+          title={t('DEMO_DELETE_COUPON_TITLE', { code: data.code })}
           className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:text-text-disabled"
           aria-describedby="admin-coupons-mutation-note"
-          aria-label={isDemoMode ? t('DELETE_DEMO_COUPON_LABEL', { code: data.code }) : t('DELETE_UNAVAILABLE_LABEL', { code: data.code })}
+          aria-label={t('DELETE_DEMO_COUPON_LABEL', { code: data.code })}
           onClick={() => setCouponToDelete(data)}
         >
           <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
@@ -213,7 +241,7 @@ export default function AdminCouponsPage() {
         intent={dialogIntent}
         onOpenChange={setShowForm}
         onCreateDemoCoupon={handleCreateDemoCoupon}
-        deleteOpen={couponToDelete !== null && isDemoMode}
+        deleteOpen={couponToDelete !== null}
         couponCode={couponToDelete?.code ?? ''}
         onDeleteOpenChange={(open) => { if (!open) setCouponToDelete(null); }}
         onConfirmDelete={confirmDeleteCoupon}

@@ -99,6 +99,19 @@ export function nonEmptyApiMessage(message: unknown, statusCode?: number, errorC
   return 'The request could not be completed.';
 }
 
+/** Unwraps paginated/object array envelopes (`{ items }`, `{ records }`, `{ rows }`) into a flat `data` array before Zod array parsing. */
+export function normalizeArrayEnvelope(rawPayload: unknown): unknown {
+  if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
+  const env = rawPayload as Record<string, unknown>;
+  if (env.data && !Array.isArray(env.data) && typeof env.data === 'object') {
+    const obj = env.data as Record<string, unknown>;
+    if (Array.isArray(obj.items)) return { ...env, data: obj.items };
+    if (Array.isArray(obj.records)) return { ...env, data: obj.records };
+    if (Array.isArray(obj.rows)) return { ...env, data: obj.rows };
+  }
+  return rawPayload;
+}
+
 /**
  * Validates the mandatory envelope before validating its feature-owned `data` payload.
  * List/detail readers should use the owning module's Zod schema as `dataSchema`.

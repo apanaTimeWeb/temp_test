@@ -153,11 +153,11 @@ export default function ManagerFinanceAutoSuspendKioskModal({
               data-testid="kiosk-access-denied-screen"
               className="p-8 flex flex-col items-center justify-center text-center space-y-4 bg-rose-600 text-white motion-safe:animate-pulse"
             >
-              <div className="w-20 h-20 rounded-full bg-white/20 border-4 border-white flex items-center justify-center text-white shadow-lg">
+              <div className="w-20 h-20 rounded-full bg-white/20 border-4 border-white flex items-center justify-center text-slate-900 dark:text-white shadow-lg">
                 <AlertOctagon size={48} className="stroke-[2.5]" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl font-black tracking-wider uppercase text-white drop-shadow">
+                <h3 className="text-2xl font-black tracking-wider uppercase text-slate-900 dark:text-white drop-shadow">
                   ACCESS DENIED - CONTACT DESK
                 </h3>
                 <p className="text-xs font-semibold text-rose-100">
@@ -181,14 +181,14 @@ export default function ManagerFinanceAutoSuspendKioskModal({
                   </div>
                   <div className="flex justify-between items-center pt-1 border-t border-white/20">
                     <span>Gate Hardware Lock:</span>
-                    <span className="font-bold text-amber-300 flex items-center gap-1">
+                    <span className="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1">
                       <Lock size={12} /> Turnstile Flap Barred (100% Synced)
                     </span>
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center gap-2 text-xs font-bold text-white bg-white/20 px-3 py-1.5 rounded-full">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white bg-white/20 px-3 py-1.5 rounded-full">
                 <Volume2 size={14} className="motion-safe:animate-bounce" />
                 <span>Audio Alert Buzzer Ringing At Entrance</span>
               </div>
@@ -200,18 +200,18 @@ export default function ManagerFinanceAutoSuspendKioskModal({
               data-testid="kiosk-access-granted-screen"
               className="p-8 flex flex-col items-center justify-center text-center space-y-4 bg-emerald-600 text-white"
             >
-              <div className="w-20 h-20 rounded-full bg-white/20 border-4 border-white flex items-center justify-center text-white shadow-lg">
+              <div className="w-20 h-20 rounded-full bg-white/20 border-4 border-white flex items-center justify-center text-slate-900 dark:text-white shadow-lg">
                 <CheckCircle2 size={48} className="stroke-[2.5]" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl font-black tracking-wider uppercase text-white">
+                <h3 className="text-2xl font-black tracking-wider uppercase text-slate-900 dark:text-white">
                   ACCESS GRANTED - WELCOME
                 </h3>
                 <p className="text-xs font-semibold text-emerald-100">
                   Membership Active • Turnstile Unlocked
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-white bg-white/20 px-3 py-1.5 rounded-full">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white bg-white/20 px-3 py-1.5 rounded-full">
                 <Unlock size={14} />
                 <span>Turnstile Gate Flap Opened</span>
               </div>

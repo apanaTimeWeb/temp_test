@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure TypeScript contracts for plans-pricing-catalog (Rule 4).
-// FLOW: Domain/DTO/Mapper layers -> superadmin-plans-pricing-catalog-types.ts -> ORM-free data contracts.
+// FLOW: SuperadminPlansPricingCatalogFilterDto | SuperadminPlansPricingCatalogPlanCreateRequestDto | SuperadminPlansPricingCatalogPlanItemResponseDto | SuperadminPlansPricingCatalogPricingPlanDomain | +5 more -> superadmin-plans-pricing-catalog-types.ts
 
 /**
  * Supported billing cycles in the pricing catalog UI.

@@ -71,8 +71,8 @@ export function ManagerLockersManagementLostKeyModal({
         </div>
 
         {/* Warning Banner */}
-        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-start gap-2.5">
-          <AlertTriangle size={16} className="text-amber-400 shrink-0 mt-0.5" />
+        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-start gap-2.5">
+          <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
             <p className="font-bold">Student Seat / Plan Ended without Key Return</p>
             <p className="text-[11px] text-amber-200/90 mt-0.5">
@@ -97,7 +97,7 @@ export function ManagerLockersManagementLostKeyModal({
           </div>
           <div>
             <span className="text-[10px] text-secondary uppercase font-semibold block">Escrow Deposit</span>
-            <span className="font-bold text-emerald-400">{formatManagerLockerInr(depositHeld, true)}</span>
+            <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatManagerLockerInr(depositHeld, true)}</span>
           </div>
         </div>
 

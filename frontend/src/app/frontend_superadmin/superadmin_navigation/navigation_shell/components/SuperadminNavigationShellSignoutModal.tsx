@@ -36,7 +36,7 @@ export default function SuperadminNavigationShellSignoutModal({
         aria-hidden="true"
       />
       <section
-        className="relative z-10 w-full max-w-sm rounded-2xl border border-indigo-500/30 bg-[#0b0c20] p-6 text-white shadow-2xl animate-in zoom-in-95 fade-in motion-safe:duration-200 focus:outline-none"
+        className="relative z-10 w-full max-w-sm rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0b0c20] p-6 text-slate-900 dark:text-white shadow-2xl animate-in zoom-in-95 fade-in motion-safe:duration-200 focus:outline-none"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="superadmin-logout-title"
@@ -54,10 +54,10 @@ export default function SuperadminNavigationShellSignoutModal({
           <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mb-3">
             <LogOut size={24} strokeWidth={2.2} />
           </div>
-          <h2 id="superadmin-logout-title" className="text-white text-lg font-bold text-center">
+          <h2 id="superadmin-logout-title" className="text-slate-900 dark:text-white text-lg font-bold text-center">
             {t('COPY.LOG_OUT_2')}
           </h2>
-          <p id="superadmin-logout-description" className="text-slate-400 text-sm mt-1 text-center">
+          <p id="superadmin-logout-description" className="text-slate-600 dark:text-slate-400 text-sm mt-1 text-center">
             {t('COPY.ARE_YOU_SURE_YOU_WANT_TO_LOG_OUT_OF_THE_SUPER_ADMIN_PANEL')}
           </p>
         </div>
@@ -67,10 +67,10 @@ export default function SuperadminNavigationShellSignoutModal({
             <Shield size={20} strokeWidth={2.2} />
           </div>
           <div className="text-left flex-1 min-w-0">
-            <p className="text-xs font-semibold text-white truncate">{userName}</p>
-            <p className="text-[11px] text-slate-400 truncate">superadmin@library.com</p>
+            <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{userName}</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">superadmin@library.com</p>
           </div>
-          <span className="text-[10px] font-bold text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded px-1.5 py-0.5">
+          <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded px-1.5 py-0.5">
             SUPER ADMIN
           </span>
         </div>
@@ -80,7 +80,7 @@ export default function SuperadminNavigationShellSignoutModal({
             type="button"
             autoFocus
             onClick={onClose}
-            className="border border-white/10 rounded-lg px-4 py-2 text-sm text-slate-300 hover:bg-white/5 transition-colors cursor-pointer"
+            className="border border-white/10 rounded-lg px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-white/5 transition-colors cursor-pointer"
           >
             {t('COPY.CANCEL')}
           </button>

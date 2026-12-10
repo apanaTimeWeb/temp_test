@@ -1,0 +1,47 @@
+// RESPONSIBILITY: TENANT_DB entity for issued member Smart ID cards & QR credentials (Rule 39A).
+// FLOW: repositories -> ManagerMembersIdCardGeneratorCardEntity -> table manager_member_id_cards
+
+import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+
+export enum ManagerIdCardStatus {
+  ACTIVE = 'ACTIVE',
+  EXPIRED = 'EXPIRED',
+  REVOKED = 'REVOKED',
+}
+
+/**
+ * TENANT_DB schema for member digital/printed Smart ID cards.
+ */
+@Entity('manager_member_id_cards')
+@Unique('UQ_mgr_id_card_gym_num', ['libraryId', 'cardNumber'])
+@Index('IDX_mgr_id_card_member', ['libraryId', 'memberId'])
+@Check('CHK_mgr_id_card_print_nonneg', 'print_count >= 0')
+export class ManagerMembersIdCardGeneratorCardEntity extends BaseBranchScopedEntity {
+
+  @Column({ name: 'member_id', type: 'uuid', comment: 'Cardholder member FK (admin_members.id).' })
+  declare memberId: string;
+
+
+  @Column({ name: 'card_number', type: 'varchar', length: 40, comment: 'Unique printed Smart ID card code (e.g., LIB-001).' })
+  declare cardNumber: string;
+
+  @Column({ name: 'qr_payload', type: 'varchar', length: 255, comment: 'Signed or structured QR payload used by QR attendance scanner.' })
+  declare qrPayload: string;
+
+  @Column({ name: 'template_code', type: 'varchar', length: 40, default: 'STANDARD', comment: 'Card visual template identifier.' })
+  declare templateCode: string;
+
+  @Column({ name: 'issued_date', type: 'date', comment: 'YYYY-MM-DD card issue date (Rule 71).' })
+  declare issuedDate: string;
+
+  @Column({ name: 'expiry_date', type: 'date', nullable: true, comment: 'YYYY-MM-DD card expiry date (Rule 71).' })
+  declare expiryDate: string | null;
+
+  @Column({ name: 'print_count', type: 'integer', default: 1, comment: 'Number of times card was printed/exported.' })
+  declare printCount: number;
+
+  @Column({ name: 'status', type: 'enum', enum: ManagerIdCardStatus, default: ManagerIdCardStatus.ACTIVE, comment: 'Card validity status.' })
+  declare status: ManagerIdCardStatus;
+}

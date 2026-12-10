@@ -1,0 +1,18 @@
+{
+  "submodule": "seats-management",
+  "role": "admin",
+  "domain": "admin-seats",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "ADMIN.SEATS_MANAGEMENT.CREATED",
+    "ADMIN.SEATS_MANAGEMENT.UPDATED",
+    "ADMIN.SEATS_MANAGEMENT.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "seats-management",
+  "maxContracts": 7,
+  "contracts": []
+}

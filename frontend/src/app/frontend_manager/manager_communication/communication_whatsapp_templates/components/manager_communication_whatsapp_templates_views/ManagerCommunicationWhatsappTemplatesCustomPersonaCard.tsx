@@ -21,7 +21,7 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
     <div className="p-3.5 rounded-xl border border-border bg-card backdrop-blur-xs space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-xs font-semibold text-primary flex items-center gap-1.5">
-          <SlidersHorizontal size={13} className="text-sky-400" />
+          <SlidersHorizontal size={13} className="text-sky-600 dark:text-sky-400" />
           <span>Test with Custom Student Values (लाइव टेस्ट डेटा)</span>
         </p>
         <button
@@ -37,7 +37,7 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs">
         <div>
           <label className="text-[11px] text-secondary block mb-1 flex items-center gap-1">
-            <User size={11} className="text-emerald-400" />
+            <User size={11} className="text-emerald-600 dark:text-emerald-400" />
             <span>Student Name &#123;name&#125;</span>
           </label>
           <input
@@ -52,7 +52,7 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
 
         <div>
           <label className="text-[11px] text-secondary block mb-1 flex items-center gap-1">
-            <IndianRupee size={11} className="text-amber-400" />
+            <IndianRupee size={11} className="text-amber-600 dark:text-amber-400" />
             <span>Amount &#123;amount&#125;</span>
           </label>
           <input
@@ -67,7 +67,7 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
 
         <div>
           <label className="text-[11px] text-secondary block mb-1 flex items-center gap-1">
-            <Calendar size={11} className="text-rose-400" />
+            <Calendar size={11} className="text-rose-600 dark:text-rose-400" />
             <span>Due Date &#123;duedate&#125;</span>
           </label>
           <input
@@ -82,7 +82,7 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
 
         <div>
           <label className="text-[11px] text-secondary block mb-1 flex items-center gap-1">
-            <BookOpen size={11} className="text-purple-400" />
+            <BookOpen size={11} className="text-purple-600 dark:text-purple-400" />
             <span>Plan &#123;planname&#125;</span>
           </label>
           <input
@@ -97,7 +97,7 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
 
         <div>
           <label className="text-[11px] text-secondary block mb-1 flex items-center gap-1">
-            <Armchair size={11} className="text-sky-400" />
+            <Armchair size={11} className="text-sky-600 dark:text-sky-400" />
             <span>Seat Tag &#123;seat&#125;</span>
           </label>
           <input
@@ -112,7 +112,7 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
 
         <div>
           <label className="text-[11px] text-secondary block mb-1 flex items-center gap-1">
-            <MapPin size={11} className="text-indigo-400" />
+            <MapPin size={11} className="text-indigo-600 dark:text-indigo-400" />
             <span>Library &#123;libraryname&#125;</span>
           </label>
           <input

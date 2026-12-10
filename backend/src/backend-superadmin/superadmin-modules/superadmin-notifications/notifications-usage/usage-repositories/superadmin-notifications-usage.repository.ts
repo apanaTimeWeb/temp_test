@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Persistence layer for notifications-usage (notifications usage): parameterized data access; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminNotificationsUsageService -> SuperadminNotificationsUsageRepository -> PostgreSQL
+
 import { Injectable } from '@nestjs/common';
 
 export interface NotificationChannelUsageRecord {
@@ -8,8 +11,15 @@ export interface NotificationChannelUsageRecord {
   readonly generatedAt: string;
 }
 
+/**
+ * superadmin-notifications-usage.repository implementation.
+ */
 @Injectable()
 export class SuperadminNotificationsUsageRepository {
+  /**
+   * @description Executes getSummary operation.
+   * @returns Operation result.
+   */
   getSummary(): NotificationChannelUsageRecord {
     return {
       emailSent: 12450,

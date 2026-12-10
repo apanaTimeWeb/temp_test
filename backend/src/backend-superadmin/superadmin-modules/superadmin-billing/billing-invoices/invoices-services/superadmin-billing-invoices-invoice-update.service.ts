@@ -1,28 +1,37 @@
+// RESPONSIBILITY: Application service for billing-invoices (invoice update): orchestrates SuperadminBillingInvoicesAuthorizationService, SuperadminBillingInvoicesSearchRepository, SuperadminBillingInvoicesResponseMapper, BillingInvoicesIdempotencyPort, BillingInvoicesAuditPort, BillingInvoicesOutboxPort; owns no SQL (Rule 7).
+// FLOW: SuperadminBillingInvoicesCommandController | SuperadminBillingInvoicesOrchestratorService -> SuperadminBillingInvoicesInvoiceUpdateService -> SuperadminBillingInvoicesAuthorizationService | SuperadminBillingInvoicesSearchRepository | SuperadminBillingInvoicesResponseMapper | BillingInvoicesIdempotencyPort | BillingInvoicesAuditPort | BillingInvoicesOutboxPort
+
+import { createHash, randomUUID } from 'node:crypto';
+
 import { Injectable, Optional } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+
 import {
   createBillingInvoicesCoreStubs,
   type BillingInvoicesAuditPort,
   type BillingInvoicesIdempotencyPort,
   type BillingInvoicesOutboxPort,
-} from '../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
-import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '../invoices-constants/superadmin-billing-invoices-events.constants.ts';
-import type { SuperadminBillingInvoicesCommandResponseDto } from '../invoices-dto/superadmin-billing-invoices-command-response.dto.ts';
-import { SuperadminBillingInvoicesUpdateRequestSchema } from '../invoices-dto/superadmin-billing-invoices-invoice-update-request.dto.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/contracts/core-contracts.stub.js';
+import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-events.constants.js';
+import { SuperadminBillingInvoicesUpdateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-invoice-update-request.dto.js';
 import {
   SuperadminBillingInvoicesConflictException,
   SuperadminBillingInvoicesNotFoundException,
   SuperadminBillingInvoicesValidationException,
-} from '../invoices-exceptions/superadmin-billing-invoices-exceptions.ts';
-import { SuperadminBillingInvoicesResponseMapper } from '../invoices-mappers/superadmin-billing-invoices-response.mapper.ts';
-import { SuperadminBillingInvoicesSearchRepository } from '../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
+import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
+import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
+import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
+
+import type { SuperadminBillingInvoicesCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-command-response.dto.js';
 import type {
   SuperadminBillingActorContext,
   SuperadminBillingInvoiceRecord,
-} from '../invoices-types/superadmin-billing-invoices-types.ts';
-import { SuperadminBillingInvoicesAuthorizationService } from './superadmin-billing-invoices-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
+/**
+ * superadmin-billing-invoices-invoice-update.service implementation.
+ */
 @Injectable()
 export class SuperadminBillingInvoicesInvoiceUpdateService {
   private readonly stubs = createBillingInvoicesCoreStubs();
@@ -49,11 +58,12 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
     }
 
     const input = parsed.data;
-    const key = idempotencyKey?.trim() || `${invoiceId}:${randomUUID()}`;
+    const payloadHash = createHash('sha256').update(JSON.stringify({ invoiceId, ...input })).digest('hex').slice(0, 16);
+    const key = idempotencyKey?.trim() ? `${idempotencyKey.trim()}:${payloadHash}` : `${invoiceId}:${randomUUID()}`;
     const runner = this.idempotency ?? this.stubs.idempotency;
 
     return runner.execute(key, 'billing.invoices.update', async () => {
-      const existing = this.repository.findByIdOrNumber(invoiceId.trim());
+      const existing = await this.repository.findByIdOrNumberAsync(invoiceId.trim());
       if (!existing) {
         throw new SuperadminBillingInvoicesNotFoundException(invoiceId);
       }
@@ -66,12 +76,12 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
         );
       }
 
-      const paidAmount =
-        typeof input.paidAmount === 'number'
-          ? Math.min(existing.amount, input.paidAmount)
-          : input.status === 'Paid'
-            ? existing.amount
-            : existing.paidAmount;
+      // Reject caller-manufactured Paid status, paidAmount, or webhookVerified without verified payment (ISSUE-070).
+      if ((input.webhookVerified === true || input.status === 'Paid' || typeof input.paidAmount === 'number') && !existing.webhookVerified) {
+        throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.PAYMENT_VERIFICATION_REQUIRED');
+      }
+
+      const paidAmount = existing.paidAmount;
       const balanceDue = Math.max(0, Math.round((existing.amount - paidAmount) * 100) / 100);
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
@@ -84,12 +94,12 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
         method: input.method ?? existing.method,
         gateway: input.gateway ?? existing.gateway,
         failureReason: input.failureReason ?? existing.failureReason,
-        webhookVerified: input.webhookVerified ?? existing.webhookVerified,
+        webhookVerified: existing.webhookVerified,
         revision: nextRevision,
         updatedAt: now,
       });
 
-      this.repository.save(updated);
+      await this.repository.saveAsync(updated);
 
       await (this.audit ?? this.stubs.audit).record({
         actor,

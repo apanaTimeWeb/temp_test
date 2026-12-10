@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure TypeScript contracts for plans-promotions (Rule 4).
-// FLOW: Domain/DTO/Mapper layers -> superadmin-plans-promotions-types.ts -> ORM-free data contracts.
+// FLOW: SuperadminPlansPromotionsFilterDto | SuperadminPlansPromotionsPromotionCreateRequestDto | SuperadminPlansPromotionsPromotionDomain | SuperadminPlansPromotionsPromotionItemResponseDto | +5 more -> superadmin-plans-promotions-types.ts
 
 /**
  * Supported promotion discount calculation modes.

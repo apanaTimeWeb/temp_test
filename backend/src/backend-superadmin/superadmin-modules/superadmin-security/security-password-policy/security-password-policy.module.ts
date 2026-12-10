@@ -1,9 +1,14 @@
+// RESPONSIBILITY: NestJS module wiring for security-password-policy: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> SecurityPasswordPolicyModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
-import { SuperadminSecurityPasswordPolicyController } from './password-policy-controllers/superadmin-security-password-policy.controller.ts';
-import { SuperadminSecurityPasswordPolicyService } from './password-policy-services/superadmin-security-password-policy.service.ts';
+
+import { SuperadminSecurityPasswordPolicyQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-controllers/superadmin-security-password-policy-query.controller.js';
+import { SuperadminSecurityPasswordPolicyCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-controllers/superadmin-security-password-policy-command.controller.js';
+import { SuperadminSecurityPasswordPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-services/superadmin-security-password-policy.service.js';
 
 @Module({
-  controllers: [SuperadminSecurityPasswordPolicyController],
+  controllers: [SuperadminSecurityPasswordPolicyQueryController, SuperadminSecurityPasswordPolicyCommandController],
   providers: [SuperadminSecurityPasswordPolicyService],
   exports: [SuperadminSecurityPasswordPolicyService],
 })

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Deterministic idempotent seed dataset for libraries-overview (Rule 55 & Section 20).
-// FLOW: Standalone harness -> libraries-overview.seed.ts -> fixed UUID library records.
+// FLOW: unit tests -> libraries-overview.seed.ts -> seeded in-memory state
 
-import type { LibraryOverviewDomainRecord } from '../../overview-types/superadmin-libraries-overview-types.ts';
+import type { LibraryOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-types/superadmin-libraries-overview-types.js';
 
 export const LIBRARIES_OVERVIEW_DETERMINISTIC_SEEDS: readonly LibraryOverviewDomainRecord[] = Object.freeze([
   {

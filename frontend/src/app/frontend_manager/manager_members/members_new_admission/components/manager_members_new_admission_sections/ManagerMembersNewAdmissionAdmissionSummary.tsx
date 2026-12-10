@@ -72,7 +72,7 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
                   <span className="mgr-summary-label">{tManagerUi('balance_due')}</span>
                   <div className="flex items-center gap-1.5">
                     <span className="mgr-text-danger">{formatCurrency(balanceMinor, currency)}</span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                       Auto Promise
                     </span>
                   </div>

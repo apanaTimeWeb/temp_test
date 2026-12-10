@@ -166,7 +166,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
       <div className="relative w-full max-w-3xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden my-4">
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border bg-surface-highlight">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
               <Coins size={20} />
             </div>
             <div>
@@ -174,7 +174,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
                 <h2 id="denomination-modal-title" className="text-base font-bold text-primary">
                   Currency Denomination Counter & Owner Handover
                 </h2>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   {entry?.shift || 'Daily Shift'}
                 </span>
               </div>
@@ -197,7 +197,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
               type="button"
               onClick={() => setActiveTab('counter')}
               className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-b-2 motion-safe:transition-colors cursor-pointer ${
-                activeTab === 'counter' ? 'border-emerald-500 text-emerald-400 font-bold' : 'border-transparent text-secondary hover:text-primary'
+                activeTab === 'counter' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold' : 'border-transparent text-secondary hover:text-primary'
               }`}
             >
               <Coins size={14} />
@@ -207,7 +207,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
               type="button"
               onClick={() => setActiveTab('receipt')}
               className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-b-2 motion-safe:transition-colors cursor-pointer ${
-                activeTab === 'receipt' ? 'border-sky-500 text-sky-400 font-bold' : 'border-transparent text-secondary hover:text-primary'
+                activeTab === 'receipt' ? 'border-sky-500 text-sky-600 dark:text-sky-400 font-bold' : 'border-transparent text-secondary hover:text-primary'
               }`}
             >
               <Receipt size={14} />
@@ -218,7 +218,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
             <button
               type="button"
               onClick={handleCopyWhatsApp}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 motion-safe:transition-all cursor-pointer"
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
               <span>{copied ? 'Copied' : 'WhatsApp Summary'}</span>

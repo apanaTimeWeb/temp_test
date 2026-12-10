@@ -120,9 +120,9 @@ export function ManagerAssetsMaintenanceTable({
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse text-left">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight/70 text-xs uppercase text-secondary font-semibold">
               {renderSortableHeader('assetName', tManagerUi('asset'), 'left')}
               {renderSortableHeader('issue', tManagerUi('issue'), 'left')}

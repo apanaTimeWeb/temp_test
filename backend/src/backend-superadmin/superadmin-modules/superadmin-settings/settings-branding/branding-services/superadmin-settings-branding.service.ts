@@ -1,5 +1,11 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+// RESPONSIBILITY: Application service for settings-branding (settings branding): orchestrates domain rules; owns no SQL (Rule 7).
+// FLOW: SuperadminSettingsBrandingCommandController | SuperadminSettingsBrandingQueryController -> SuperadminSettingsBrandingService -> domain rules only
+
+import { BadRequestException, Injectable } from '@nestjs/common';
+
 import { z } from 'zod';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 const sixDigitHex = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -16,6 +22,9 @@ export type SuperadminSettingsBrandingState = z.infer<typeof SuperadminSettingsB
   readonly updatedAt: string;
 };
 
+/**
+ * superadmin-settings-branding.service implementation.
+ */
 @Injectable()
 export class SuperadminSettingsBrandingService {
   private state: SuperadminSettingsBrandingState = {
@@ -26,17 +35,21 @@ export class SuperadminSettingsBrandingService {
     updatedAt: '2026-06-01T00:00:00.000Z',
   };
 
+  /**
+   * @description Executes getBranding operation.
+   * @returns Operation result.
+   */
   getBranding(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.settings.branding.view')) {
-      throw new ForbiddenException('SETTINGS.BRANDING.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.settings.branding.view', 'SETTINGS.BRANDING.FORBIDDEN');
     return this.state;
   }
 
+  /**
+   * @description Executes updateBranding operation.
+   * @returns Operation result.
+   */
   updateBranding(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.settings.branding.update')) {
-      throw new ForbiddenException('SETTINGS.BRANDING.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.settings.branding.update', 'SETTINGS.BRANDING.FORBIDDEN');
     const parsed = SuperadminSettingsBrandingSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     this.state = { ...parsed.data, updatedAt: new Date().toISOString() };

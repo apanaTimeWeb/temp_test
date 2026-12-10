@@ -1,0 +1,14 @@
+{
+  "submodule": "seats-history",
+  "role": "manager",
+  "domain": "manager-seats",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "seats-history",
+  "maxContracts": 7,
+  "contracts": []
+}

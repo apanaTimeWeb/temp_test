@@ -1,0 +1,14 @@
+{
+  "submodule": "data-resilience-posture",
+  "role": "superadmin",
+  "domain": "superadmin-data-resilience",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "data-resilience-posture",
+  "maxContracts": 7,
+  "contracts": []
+}

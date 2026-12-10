@@ -29,7 +29,7 @@ export function ManagerSettingsBranchInfoStandeePreview({
 }: ManagerSettingsBranchInfoStandeePreviewProps) {
   return (
     <div className="lg:col-span-6 flex flex-col items-center">
-      <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2 flex items-center gap-1.5 self-start">
+      <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-1.5 self-start">
         <Wifi size={12} />
         <span>Front Desk Acrylic Standee Preview</span>
       </span>

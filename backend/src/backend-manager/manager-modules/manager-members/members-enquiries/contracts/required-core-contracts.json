@@ -1,0 +1,18 @@
+{
+  "submodule": "members-enquiries",
+  "role": "manager",
+  "domain": "manager-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.members.enquiries.created",
+    "manager.members.enquiries.follow_up_added",
+    "manager.members.enquiries.status_updated"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-enquiries",
+  "maxContracts": 7,
+  "contracts": []
+}

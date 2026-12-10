@@ -57,10 +57,10 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
         <div
           className={`p-3.5 rounded-xl border shadow-xs space-y-1 ${
             discrepancy === 0
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
               : discrepancy > 0
-              ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+              ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
           }`}
         >
           <span className="text-[11px] font-semibold uppercase tracking-wider block">Cash Discrepancy</span>
@@ -91,7 +91,7 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
       <div className="rounded-xl border border-border overflow-hidden">
         <div className="flex items-center justify-between px-4 py-2.5 bg-surface-highlight border-b border-border">
           <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-            <Coins size={14} className="text-emerald-400" />
+            <Coins size={14} className="text-emerald-600 dark:text-emerald-400" />
             <span>Currency Denominations</span>
           </span>
           <button type="button" onClick={onReset} className="text-[11px] text-secondary hover:text-primary flex items-center gap-1 cursor-pointer">
@@ -131,7 +131,7 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
 
         <div className="flex items-center justify-between px-4 py-3 bg-surface-highlight border-t border-border font-bold text-xs">
           <span className="text-primary">Total Physical Cash in Drawer</span>
-          <span className="text-base text-emerald-400 font-mono">{formatInrRupees(totalPhysicalCash)}</span>
+          <span className="text-base text-emerald-600 dark:text-emerald-400 font-mono">{formatInrRupees(totalPhysicalCash)}</span>
         </div>
       </div>
 
@@ -159,11 +159,11 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
 
           <div>
             <label className="text-[11px] text-secondary font-medium block mb-1">Net Cash Handed Over to Library Owner</label>
-            <div className="px-3 py-2 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-400 font-mono font-bold text-sm flex items-center justify-between">
+            <div className="px-3 py-2 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-400 font-mono font-bold text-sm flex items-center justify-between">
               <span>To Handover:</span>
               <span>{formatInrRupees(handoverAmount)}</span>
             </div>
-            <span className="text-[10px] text-sky-400 mt-0.5 block">
+            <span className="text-[10px] text-sky-600 dark:text-sky-400 mt-0.5 block">
               {`Total Counted (${formatInrRupees(totalPhysicalCash)}) - Retained Float (${formatInrRupees(retainedFloat)})`}
             </span>
           </div>

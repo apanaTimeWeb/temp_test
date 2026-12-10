@@ -1,0 +1,126 @@
+// RESPONSIBILITY: Service orchestrating branch notice listing, creation & deletion.
+// FLOW: AdminCommunicationNoticesCommandController | AdminCommunicationNoticesQueryController -> AdminCommunicationNoticesService -> DataSource | AdminCommunicationNoticesRepository
+
+import { randomUUID } from 'node:crypto';
+
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+
+import { AdminCommunicationNoticeCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-dto/admin-communication-notices.dto.js';
+import {
+  AdminCommunicationNoticesDatabaseUnavailableException,
+  AdminCommunicationNoticesTransactionFailedException,
+  AdminCommunicationNoticesValidationException,
+} from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-exceptions/admin-communication-notices.exceptions.js';
+import { AdminCommunicationNoticesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-repositories/admin-communication-notices.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminCommunicationNoticeDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * admin-communication-notices.service implementation.
+ */
+@Injectable()
+export class AdminCommunicationNoticesService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminCommunicationNoticesRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) throw new AdminCommunicationNoticesValidationException(`Valid ${field} UUID is required`);
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new AdminCommunicationNoticesDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listNotices(
+    libraryId?: string,
+    branchId?: string,
+    priority?: string,
+    activeOnly?: string,
+  ): Promise<ApiSuccess<AdminCommunicationNoticeDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listNotices(
+        ds.manager,
+        validLibraryId,
+        validBranchId,
+        priority?.trim() || undefined,
+        activeOnly === 'true',
+      );
+      return { success: true, message: 'ADMIN.NOTICES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminCommunicationNoticesTransactionFailedException();
+    }
+  }
+
+  /**
+   * @description Executes createNotice operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async createNotice(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new AdminCommunicationNoticesValidationException('Invalid notice payload');
+    }
+    const dto = plainToInstance(AdminCommunicationNoticeCreateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) throw new AdminCommunicationNoticesValidationException('Validation failed');
+
+    const title = dto.title.trim();
+    const message = dto.message.trim();
+    if (!title || !message) {
+      throw new AdminCommunicationNoticesValidationException('title and message cannot be blank');
+    }
+
+    const ds = this.assertDb();
+    try {
+      const created = await this.repository.createNotice(ds.manager, {
+        libraryId: validLibraryId,
+        branchId: dto.branchId.toLowerCase(),
+        superadminNoticeId: dto.superadminNoticeId?.toLowerCase() ?? null,
+        title,
+        message,
+        validTill: dto.validTill.slice(0, 10),
+        priority: dto.priority ?? 'STANDARD',
+        channels: (dto.channels ?? ['WHATSAPP']).map((c) => c.trim()).filter(Boolean),
+      });
+      return { success: true, message: 'ADMIN.NOTICE_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminCommunicationNoticesTransactionFailedException();
+    }
+  }
+
+  async deleteNotice(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const deleted = await this.repository.softDeleteNotice(ds.manager, validLibraryId, validId, validBranchId);
+      return { success: true, message: 'ADMIN.NOTICE_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminCommunicationNoticesTransactionFailedException();
+    }
+  }
+}

@@ -10,6 +10,8 @@ import type {
   StaffPayrollFilterState,
   StaffPayrollKpiSummary,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/types/AdminStaffPayrollTypes';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { ADMIN_STAFF_PAYROLL_API } from '@/app/frontend_admin/admin_staff/staff_payroll/config/admin_staff_payroll.url_config';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
@@ -30,11 +32,65 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
     if (globalBranchId) setSelectedBranchId(globalBranchId);
   }, [globalBranchId]);
 
-  const [records, setRecords] = useState<StaffSalaryRecord[]>(ADMIN_STAFF_PAYROLL_DEMO_DATA);
+  const [records, setRecords] = useState<StaffSalaryRecord[]>(() =>
+    isDemoMode ? ADMIN_STAFF_PAYROLL_DEMO_DATA : []
+  );
   const [selectedRecordForSlip, setSelectedRecordForSlip] = useState<StaffSalaryRecord | null>(null);
   const [selectedRecordForDisbursal, setSelectedRecordForDisbursal] = useState<StaffSalaryRecord | null>(null);
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<Array<StaffSalaryRecord & Record<string, unknown>>>(ADMIN_STAFF_PAYROLL_API.LIST, { method: 'GET' }).then((res) => {
+      if (active && res.success && Array.isArray(res.data)) {
+        const toInt = (val: unknown): number => {
+          const n = typeof val === 'number' ? val : typeof val === 'string' ? Number(val) : 0;
+          return Number.isFinite(n) ? Math.trunc(n) : 0;
+        };
+        const normalized: StaffSalaryRecord[] = res.data.map((raw) => {
+          const r = raw as unknown as Record<string, unknown>;
+          const bank = (r.bankDetails && typeof r.bankDetails === 'object' ? r.bankDetails : {}) as Record<string, unknown>;
+          const stats = (r.attendanceStats && typeof r.attendanceStats === 'object' ? r.attendanceStats : {}) as Record<string, unknown>;
+          return {
+            id: String(r.id ?? ''),
+            staffId: String(r.staffId ?? ''),
+            staffName: String(r.staffName ?? 'Staff Member'),
+            role: String(r.role ?? 'STAFF'),
+            branchId: String(r.branchId ?? ''),
+            branchName: String(r.branchName ?? 'Main Branch'),
+            month: String(r.month ?? r.payrollMonth ?? ''),
+            baseSalary: r.baseSalary !== undefined ? toInt(r.baseSalary) : toInt(r.baseSalaryMinor),
+            allowances: r.allowances !== undefined ? toInt(r.allowances) : toInt(r.allowancesMinor),
+            deductions: r.deductions !== undefined ? toInt(r.deductions) : toInt(r.deductionsMinor),
+            advanceSalaryDeduction:
+              r.advanceSalaryDeduction !== undefined ? toInt(r.advanceSalaryDeduction) : toInt(r.advanceDeductionMinor),
+            netPayable: r.netPayable !== undefined ? toInt(r.netPayable) : toInt(r.netPayableMinor),
+            status: (r.status as StaffSalaryRecord['status']) ?? 'PENDING',
+            disbursedAt: (r.disbursedAt ?? null) as string | null,
+            paymentMethod: (r.paymentMethod ?? null) as StaffSalaryRecord['paymentMethod'],
+            transactionRef: (r.transactionRef ?? null) as string | null,
+            bankDetails: {
+              accountNoMasked: String(bank.accountNoMasked ?? 'XXXX'),
+              ifsc: String(bank.ifsc ?? ''),
+              bankName: String(bank.bankName ?? ''),
+            },
+            attendanceStats: {
+              totalWorkingDays: toInt(stats.totalWorkingDays ?? 30),
+              presentDays: toInt(stats.presentDays ?? 0),
+              absentDays: toInt(stats.absentDays ?? 0),
+              leavesTaken: toInt(stats.leavesTaken ?? 0),
+            },
+          };
+        });
+        setRecords(normalized);
+      }
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to disburse salary');
+    });
+    return () => { active = false; };
+  }, [effectiveBranchId, isDemoMode]);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -83,6 +139,15 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
           : r
       )
     );
+    const idempotencyKey = createIdempotencyKey();
+    void apiFetch(ADMIN_STAFF_PAYROLL_API.DISBURSE, {
+      method: 'POST',
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify(input),
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to disburse salary');
+    });
     const target = records.find((r) => r.id === input.payrollId);
     toast.success(t('TOAST_DISBURSE_SUCCESS', { name: target?.staffName ?? 'Staff Member', amount: target?.netPayable.toLocaleString('en-IN') ?? '0' }), { id: 'admin-staff-payroll-disburse' });
     setSelectedRecordForDisbursal(null);

@@ -66,13 +66,7 @@ export function AdminStaffDirectoryViewSIDEBARNAVIGATIONSectionMAINLISTVIEWSSect
     <div>
       {!viewingManager && listTab && <AdminStaffDirectoryManagerTable tab={listTab} managers={dummyManagers} onSelectManager={openManagerDetails} onUpdateStatus={model.handleUpdateManagerStatus} />}
 
-      {!viewingManager && activeTab === 'add' && !isDemoMode && (
-        <section className="admin-card p-5" role="status" aria-labelledby="admin-staff-users-create-blocked-title">
-          <h2 id="admin-staff-users-create-blocked-title" className="text-lg font-semibold text-text-primary">{t('ADD_BLOCKED_TITLE')}</h2>
-          <p className="mt-2 text-text-secondary">{t('ADD_BLOCKED_DESCRIPTION')}</p>
-        </section>
-      )}
-      {!viewingManager && activeTab === 'add' && isDemoMode && <AdminStaffDirectoryCreateManagerForm onCreate={handleAddManager} canCreate={model.isDemoMode} />}
+      {!viewingManager && activeTab === 'add' && <AdminStaffDirectoryCreateManagerForm onCreate={handleAddManager} canCreate={true} />}
 
       {!viewingManager && auditTab && (isDemoMode
         ? <AdminStaffDirectoryAuditSection tab={auditTab} />

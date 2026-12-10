@@ -19,6 +19,8 @@ import type { ManagerFinanceCollectFeeContractStatus, ManagerFinanceCollectFeeRo
 import type { ManagerFinanceCollectFeeMode } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
 import { computeCollectionReconciliation, INITIAL_COMPOSITE_ITEMS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeReconciliation';
 import { calculateBillingCycleInfo, formatCollectFeeInr, getAvailableBillingMonths, paiseToRupees } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, IndianRupee, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -48,6 +50,39 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   const [showDropdown, setShowDropdown] = useState(false);
   const [activeStudentIndex, setActiveStudentIndex] = useState(-1);
   const [selectedStudent, setSelectedStudent] = useState<(typeof MANAGER_FINANCE_COLLECT_FEE_STUDENTS)[number] | null>(null);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveStudents, setLiveStudents] = useState<(typeof MANAGER_FINANCE_COLLECT_FEE_STUDENTS)>((() => (isDemoMode ? MANAGER_FINANCE_COLLECT_FEE_STUDENTS : [])));
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = debouncedSearch.trim() ? `?q=${encodeURIComponent(debouncedSearch.trim())}` : '';
+    apiFetch<{ data?: Array<Record<string, unknown>> } | Array<Record<string, unknown>>>(`/api/v1/manager/finance/collect-fee/lookup${qs}`)
+      .then((res) => {
+        if (!active) return;
+        const raw = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        setLiveStudents(
+          raw.map((row) => ({
+            id: (row.id ?? row.memberId ?? '') as number,
+            name: String(row.name ?? row.fullName ?? row.studentName ?? ''),
+            smartId: String(row.smartId ?? ''),
+            phone: String(row.phone ?? ''),
+            status: (String(row.status ?? 'active').toLowerCase() as 'active'),
+            dueAmount: Number(row.dueAmountMinor ?? row.dueAmount ?? 0),
+            plan: String(row.plan ?? row.planName ?? 'Regular Seat Plan'),
+            shift: String(row.shift ?? row.shiftName ?? 'General'),
+            seat: String(row.seat ?? row.seatNumber ?? 'N/A'),
+            validUpto: String(row.validUpto ?? todayDateStr),
+          }))
+        );
+      })
+      .catch(() => {
+        if (active) setLiveStudents([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, debouncedSearch, todayDateStr]);
 
   const { register, watch, setValue, reset, handleSubmit, formState } = useForm<ManagerFinanceCollectFeeDraft>({
     resolver: zodResolver(managerFinanceCollectFeeDraftSchema),
@@ -89,7 +124,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   // Guard contract: if (confirmed) router.push(`${next.pathname}${next.search}${next.hash}`);
   useManagerFinanceCollectFeeUnsavedChangesGuard({ isDirty: hasUnsavedCollectionDraft, confirm, router, tManagerUi });
 
-  const filteredStudents = MANAGER_FINANCE_COLLECT_FEE_STUDENTS.filter((s) => !debouncedSearch.trim() || s.name.toLowerCase().includes(debouncedSearch.toLowerCase().trim()) || s.smartId.toLowerCase().includes(debouncedSearch.toLowerCase().trim()) || s.phone.includes(debouncedSearch.trim()));
+  const filteredStudents = liveStudents.filter((s) => !debouncedSearch.trim() || s.name.toLowerCase().includes(debouncedSearch.toLowerCase().trim()) || s.smartId.toLowerCase().includes(debouncedSearch.toLowerCase().trim()) || s.phone.includes(debouncedSearch.trim()));
 
   function applyCollectionType(type: ManagerFinanceCollectionType, student = selectedStudent, duration = monthsToRenew) {
     setDraftValue('collectionType', type);
@@ -139,6 +174,32 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
     const confirmed = await confirm(`Confirm fee collection: Collect ${formatCollectFeeInr(total)} (${purposeName}) from ${studentName}? This will record the payment and verify receipt.`, tManagerUi('cancel') || 'Cancel', `${tManagerUi('collect_fee') || 'Collect Fee'} (${formatCollectFeeInr(total)})`);
     if (!confirmed) return;
     setIsSubmitting(true);
+    if (!isFrontendDemoModeEnabled()) {
+      try {
+        await apiFetch('/api/v1/manager/finance/collect-fee', {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            memberId: String(selectedStudent.id),
+            amountMinor: toMinorUnits(total),
+            lateFeeMinor: lateFee ? toMinorUnits(Number(lateFee)) : undefined,
+            mode: mode === 'bank' ? 'BANK_TRANSFER' : mode.toUpperCase(),
+            txnId: txnId.trim() || undefined,
+            receivedBy: collectedBy || undefined,
+            remark: remark?.trim() || undefined,
+          }),
+        });
+        toast.success(`${tManagerUi('collect_fee')}: ${formatCollectFeeInr(total)} (${purposeName}) for ${studentName} recorded successfully!`, { id: 'manager-finance-collect-fee-success' });
+        const activeLineItems = compositeEnabled ? compositeItems.filter((i) => i.enabled).map((i) => ({ id: i.id, label: i.label, amount: i.amount })) : [{ id: 'primary', label: activeCollectionOption.label, amount: total }];
+        setLastPaidReceipt({ receiptNumber, studentName, smartId: selectedStudent?.smartId || '', phone: selectedStudent?.phone || '', totalAmount: total, paymentMode: mode, txnId, billingPeriod: billingCycleInfo.coverageLabel, lineItems: activeLineItems });
+        setIsPostPaymentModalOpen(true);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to collect fee');
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
     if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current);
     submitTimerRef.current = window.setTimeout(() => {
       submitTimerRef.current = null;

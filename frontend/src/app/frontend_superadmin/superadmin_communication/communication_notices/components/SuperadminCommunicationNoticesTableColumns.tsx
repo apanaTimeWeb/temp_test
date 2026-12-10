@@ -35,7 +35,7 @@ export function useSuperadminCommunicationNoticesColumns({
       headerName: tCopy('COPY.TITLE'),
       width: 220,
       cellRenderer: (p: ICellRendererParams) => (
-        <span className="text-white font-bold text-sm tracking-tight">{String(p.value || tCopy('COPY.UNKNOWN'))}</span>
+        <span className="text-slate-900 dark:text-white font-bold text-sm tracking-tight">{String(p.value || tCopy('COPY.UNKNOWN'))}</span>
       ),
     },
     {
@@ -44,7 +44,7 @@ export function useSuperadminCommunicationNoticesColumns({
       flex: 1,
       minWidth: 260,
       cellRenderer: (p: ICellRendererParams) => (
-        <span className="text-slate-300 text-xs truncate block w-full pt-1" title={String(p.value ?? '')}>
+        <span className="text-slate-700 dark:text-slate-300 text-xs truncate block w-full pt-1" title={String(p.value ?? '')}>
           {String(p.value || tCopy('COPY.UNKNOWN'))}
         </span>
       ),
@@ -54,7 +54,7 @@ export function useSuperadminCommunicationNoticesColumns({
       headerName: tCopy('COPY.STATUS'),
       width: 140,
       cellRenderer: (p: ICellRendererParams) => (
-        <span className={`inline-flex items-center gap-1.5 mt-2 text-xs font-semibold px-3 py-1 rounded-full ${p.value === 'Active' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700/60'}`}>
+        <span className={`inline-flex items-center gap-1.5 mt-2 text-xs font-semibold px-3 py-1 rounded-full ${p.value === 'Active' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300/60 dark:border-slate-700/60'}`}>
           {p.value === 'Active' ? `✅ ${tCopy('COPY.ACTIVE_STATUS')}` : tCopy('COPY.EXPIRED_STATUS')}
         </span>
       ),
@@ -64,8 +64,8 @@ export function useSuperadminCommunicationNoticesColumns({
       headerName: tCopy('COPY.VALID_TILL'),
       width: 150,
       cellRenderer: (p: ICellRendererParams) => (
-        <span className="font-mono text-xs text-slate-300 flex items-center gap-1.5 pt-1">
-          <Clock className="w-3.5 h-3.5 text-sky-400" />
+        <span className="font-mono text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5 pt-1">
+          <Clock className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
           {String(p.value || tCopy('COPY.UNKNOWN'))}
         </span>
       ),
@@ -74,7 +74,7 @@ export function useSuperadminCommunicationNoticesColumns({
       field: 'postedBy',
       headerName: tCopy('COPY.POSTED_BY'),
       width: 140,
-      cellRenderer: (p: ICellRendererParams) => <span className="text-slate-300 text-xs">{String(p.value || tCopy('COPY.UNKNOWN'))}</span>,
+      cellRenderer: (p: ICellRendererParams) => <span className="text-slate-700 dark:text-slate-300 text-xs">{String(p.value || tCopy('COPY.UNKNOWN'))}</span>,
     },
     {
       headerName: tCopy('COPY.ACTIONS'),

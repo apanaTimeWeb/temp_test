@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Typed exception classes and error codes for features-overview.
+// FLOW: SuperadminFeaturesOverviewApiGuardSimulationService | SuperadminFeaturesOverviewAuthorizationService | SuperadminFeaturesOverviewPlanEntitlementUpdateService | SuperadminFeaturesOverviewPlatformModuleStateQueryService | +1 more -> SuperadminFeaturesOverviewForbiddenException -> HTTP error mapping
+
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
 export class SuperadminFeaturesOverviewForbiddenException extends ForbiddenException {

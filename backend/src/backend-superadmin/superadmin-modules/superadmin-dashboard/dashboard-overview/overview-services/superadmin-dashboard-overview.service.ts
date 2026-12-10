@@ -1,19 +1,210 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+// RESPONSIBILITY: Application service for dashboard-overview (dashboard overview): orchestrates SuperadminDashboardOverviewReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminDashboardOverviewController -> SuperadminDashboardOverviewService -> SuperadminDashboardOverviewReadRepository
 
+import { Injectable, Optional } from '@nestjs/common';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
+import { SuperadminDashboardOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-repositories/superadmin-dashboard-overview-read.repository.js';
+
+/**
+ * superadmin-dashboard-overview.service implementation.
+ */
 @Injectable()
 export class SuperadminDashboardOverviewService {
-  getOverview(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.dashboard.overview.view')) {
-      throw new ForbiddenException('DASHBOARD.OVERVIEW.FORBIDDEN');
-    }
-    const payload = {
-      activeLibraries: 128,
-      activeSubscriptions: 124,
-      totalMrrInr: 412500,
-      openSupportTickets: 4,
-      systemHealthScore: 99.2,
-      generatedAt: new Date().toISOString(),
+  constructor(
+    @Optional()
+    private readonly readRepository?: SuperadminDashboardOverviewReadRepository,
+  ) {}
+
+  /**
+   * @description Executes getOverview operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async getOverview(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {
+    assertSuperadminActor(actor, 'superadmin.dashboard.overview.view', 'DASHBOARD.OVERVIEW.FORBIDDEN');
+
+    const {
+      libStats,
+      branchStats,
+      adminStats,
+      staffStats,
+      subStats,
+      ticketStats,
+      sessionStats,
+      recentLibRows,
+      pendingBranchRows,
+      recentBranchRows,
+      openTicketRows,
+      loginRows,
+      auditRows,
+    } = (await this.readRepository?.fetchOverviewSnapshot()) ?? {
+      recentLibRows: [],
+      pendingBranchRows: [],
+      recentBranchRows: [],
+      openTicketRows: [],
+      loginRows: [],
+      auditRows: [],
     };
+
+    const totalLibraries = Number(libStats?.total ?? 0);
+    const activeLibraries = Number(libStats?.active ?? 0);
+    const suspendedLibraries = Number(libStats?.suspended ?? 0);
+    const totalBranches = Number(branchStats?.total ?? 0);
+    const activeBranches = Number(branchStats?.active ?? 0);
+    const totalAdmins = Number(adminStats?.total ?? 0);
+    const totalStaff = Number(staffStats?.total ?? 0);
+    const activeSubscriptions = Number(subStats?.active ?? 0);
+    const activeUsers = Number(sessionStats?.active ?? 0);
+    const totalMrrInr = Number(subStats?.mrr_inr ?? 0);
+    const openSupportTickets = Number(ticketStats?.active ?? 0);
+    const systemHealthScore = this.readRepository?.isDatabaseReady() ? 100 : 0;
+
+    const recentLibraries = recentLibRows.map((r) => {
+      const words = (r.name || 'L').trim().split(/\s+/);
+      const initials = words.slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || 'LB';
+      const normStatus = r.status?.toLowerCase();
+      return {
+        initials,
+        name: r.name,
+        owner: r.owner_name || '—',
+        branches: Number(r.branch_count ?? 0),
+        city: r.city || '—',
+        students: 0,
+        status: (normStatus === 'active' ? 'active' : normStatus === 'draft' ? 'setup' : 'inactive') as 'active' | 'setup' | 'inactive',
+        plan: 'Standard',
+        joinedAt: r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN') : '—',
+      };
+    });
+
+    const recentBranches = recentBranchRows.map((b) => ({
+      id: b.id,
+      branchName: b.name,
+      libraryName: b.library_name || '—',
+      city: b.city || '—',
+      seats: Number(b.capacity ?? 0),
+      manager: '—',
+      status: (b.status?.toLowerCase() === 'active' ? 'active' : 'setup') as 'active' | 'setup' | 'maintenance',
+      createdAt: b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : '—',
+    }));
+
+    const adminLogins = loginRows.map((l) => ({
+      id: l.id,
+      adminName: l.display_name || l.email || 'Unknown',
+      email: l.email || '—',
+      libraryName: 'Platform',
+      ipAddress: '127.0.0.1',
+      location: '—',
+      device: 'Web',
+      timestamp: l.created_at ? new Date(l.created_at).toISOString() : '—',
+      status: (l.status?.toUpperCase() === 'SUCCESS' ? 'success' : 'failed') as 'success' | 'mfa_verified' | 'failed',
+    }));
+
+    const superadminActivities = auditRows.map((a) => ({
+      id: a.id,
+      actor: a.actor_role || a.actor_id || 'System',
+      action: a.operation,
+      target: a.outcome,
+      module: a.operation.split('.')[0] || 'Platform',
+      timestamp: a.occurred_at ? new Date(a.occurred_at).toISOString() : '—',
+      ipAddress: a.ip_address || '127.0.0.1',
+    }));
+
+    const recentActivities = auditRows.map((a) => ({
+      id: a.id,
+      dotCls: a.outcome === 'SUCCESS' ? 'bg-success' : 'bg-warning',
+      title: a.operation,
+      description: `${a.actor_role || 'Actor'} — ${a.outcome}`,
+      timeLabel: a.occurred_at ? new Date(a.occurred_at).toISOString() : '—',
+      href: '/superadmin/superadmin_system/system_audit_logs',
+    }));
+
+    const pendingBranches = pendingBranchRows.map((b) => ({
+      id: b.id,
+      libraryName: b.library_name || '—',
+      libraryId: b.id,
+      branchName: b.name,
+      city: b.city || '—',
+      seats: Number(b.capacity ?? 0),
+      requestedAt: b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : '—',
+      status: 'pending' as const,
+    }));
+
+    const openTickets = openTicketRows.map((t) => {
+      const p = t.payload ?? {};
+      const rawPriority = String(p.priority ?? 'medium').toLowerCase();
+      const priority = (['critical', 'high', 'medium', 'low'].includes(rawPriority) ? rawPriority : 'medium') as 'critical' | 'high' | 'medium' | 'low';
+      const rawStatus = String(p.status ?? 'open').toLowerCase();
+      const status = (rawStatus === 'escalated' ? 'escalated' : rawStatus === 'in_progress' || rawStatus === 'investigating' ? 'investigating' : 'open') as 'open' | 'investigating' | 'escalated';
+      return {
+        id: t.id,
+        ticketNumber: String(p.ticketNumber ?? p.code ?? `TKT-${t.id.slice(0, 6).toUpperCase()}`),
+        libraryName: String(p.libraryName ?? 'Platform'),
+        subject: String(p.subject ?? p.title ?? 'Support Request'),
+        priority,
+        status,
+        slaMinutesRemaining: Number(p.slaMinutesRemaining ?? 120),
+        createdAt: String(p.createdAt ?? t.updated_at ?? new Date().toISOString()),
+      };
+    });
+
+    const alerts = loginRows
+      .filter((l) => l.status?.toUpperCase() !== 'SUCCESS')
+      .map((l) => ({
+        id: `alert-${l.id}`,
+        type: 'failed_login' as const,
+        severity: 'warning' as const,
+        title: `Failed login attempt: ${l.email || 'Unknown user'}`,
+        description: `Authentication status ${l.status || 'FAILED'} recorded.`,
+        timestamp: l.created_at ? new Date(l.created_at).toISOString() : new Date().toISOString(),
+        entityName: l.display_name || l.email || 'User',
+        actionLabel: 'View Security',
+        actionHref: '/superadmin/superadmin_security/security_overview',
+      }));
+
+    const payload = {
+      activeLibraries,
+      activeSubscriptions,
+      totalMrrInr,
+      openSupportTickets,
+      systemHealthScore,
+      generatedAt: new Date().toISOString(),
+      counts: {
+        totalLibraries,
+        activeLibraries,
+        suspendedLibraries,
+        totalBranches,
+        activeBranches,
+        totalAdmins,
+        totalStaff,
+        activeUsers,
+      },
+      infraHealth: {
+        uptime: this.readRepository?.isDatabaseReady() ? '100%' : '0%',
+        activeUsers,
+        apiLatency: '—',
+        lastBackup: '—',
+        serverStatus: (this.readRepository?.isDatabaseReady() ? 'healthy' : 'down') as 'healthy' | 'degraded' | 'down',
+        apiErrorRate: '0%',
+        databaseStatus: (this.readRepository?.isDatabaseReady() ? 'healthy' : 'down') as 'healthy' | 'degraded' | 'down',
+        dbConnections: this.readRepository?.isDatabaseReady() ? 'Connected' : 'Disconnected',
+        dbReadLatency: '—',
+        dbWriteLatency: '—',
+        backupSize: '—',
+        backupStatus: 'success' as const,
+        failedJobsCount: 0,
+      },
+      recentLibraries,
+      recentBranches,
+      pendingBranches,
+      pendingUpgrades: [],
+      alerts,
+      openTickets,
+      adminLogins,
+      superadminActivities,
+      recentActivities,
+    };
+
     if (format === 'rag') {
       return {
         format: 'rag' as const,

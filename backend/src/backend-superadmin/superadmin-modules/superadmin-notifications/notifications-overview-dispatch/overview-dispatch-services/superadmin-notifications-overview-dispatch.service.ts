@@ -1,6 +1,15 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+// RESPONSIBILITY: Application service for notifications-overview-dispatch (notifications overview dispatch): orchestrates SuperadminNotificationsOverviewDispatchReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminNotificationsOverviewDispatchCommandController | SuperadminNotificationsOverviewDispatchQueryController -> SuperadminNotificationsOverviewDispatchService -> SuperadminNotificationsOverviewDispatchReadRepository
+
 import { randomUUID } from 'node:crypto';
+
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
+import { SuperadminNotificationsOverviewDispatchReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-read.repository.js';
 
 export const SuperadminNotificationDispatchSchema = z
   .object({
@@ -28,33 +37,39 @@ export const SuperadminNotificationDispatchSchema = z
   })
   .strict();
 
-export interface NotificationDispatchRecord {
-  readonly id: string;
-  readonly category: string;
-  readonly title: string;
-  readonly targetScope: string;
-  readonly channels: readonly string[];
-  readonly priority: string;
-  readonly status: 'QUEUED' | 'DISPATCHED';
-  readonly createdAt: string;
-}
+import type { NotificationDispatchRecord } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-types/superadmin-notifications-overview-dispatch-record.types.js';
+export type { NotificationDispatchRecord };
 
+/**
+ * superadmin-notifications-overview-dispatch.service implementation.
+ */
 @Injectable()
 export class SuperadminNotificationsOverviewDispatchService {
-  private readonly dispatches = new Map<string, NotificationDispatchRecord>();
+  private readonly repo: SuperadminNotificationsOverviewDispatchReadRepository;
+
+  constructor(@Optional() repository?: SuperadminNotificationsOverviewDispatchReadRepository) {
+    this.repo = repository ?? new SuperadminNotificationsOverviewDispatchReadRepository();
+  }
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes(perm)) {
-      throw new ForbiddenException('NOTIFICATIONS.DISPATCH.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, perm, 'NOTIFICATIONS.DISPATCH.FORBIDDEN');
   }
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.view');
-    return { total: this.dispatches.size, items: Array.from(this.dispatches.values()) };
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
   }
 
-  dispatch(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  /**
+   * @description Executes dispatch operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async dispatch(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.create');
     const parsed = SuperadminNotificationDispatchSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -68,7 +83,17 @@ export class SuperadminNotificationsOverviewDispatchService {
       status: 'DISPATCHED',
       createdAt: new Date().toISOString(),
     };
-    this.dispatches.set(record.id, record);
-    return record;
+    return this.repo.saveAsync(record);
+  }
+
+  async retry(actor: { actorId: string; roleId: string; permissions: readonly string[] }, id: string) {
+    this.assertAuth(actor, 'superadmin.notifications.dispatch.create');
+    const existing = await this.repo.findByIdAsync(id);
+    if (!existing) throw new NotFoundException(`NOTIFICATIONS.DISPATCH.NOT_FOUND:${id}`);
+    const retried: NotificationDispatchRecord = {
+      ...existing,
+      status: 'DISPATCHED',
+    };
+    return this.repo.saveAsync(retried);
   }
 }

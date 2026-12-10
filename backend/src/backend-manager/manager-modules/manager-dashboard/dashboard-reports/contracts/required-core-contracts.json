@@ -1,0 +1,16 @@
+{
+  "submodule": "dashboard-reports",
+  "role": "manager",
+  "domain": "manager-dashboard",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.dashboard.reports.generated"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "dashboard-reports",
+  "maxContracts": 7,
+  "contracts": []
+}

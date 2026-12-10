@@ -49,7 +49,7 @@ export function AdminSettingsBranchesTable({
   };
 
   return (
-    <div className="hidden overflow-x-auto md:block">
+    <div className="w-full hidden overflow-x-auto md:block">
       <table className="w-full text-sm text-left">
         <thead>
           <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">

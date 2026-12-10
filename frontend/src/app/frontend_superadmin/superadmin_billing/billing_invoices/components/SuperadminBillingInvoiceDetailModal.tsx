@@ -86,7 +86,7 @@ export default function SuperadminBillingInvoiceDetailModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-[#0c0f28] p-5 sm:p-6 shadow-2xl space-y-4"
+        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0c0f28] p-5 sm:p-6 shadow-2xl space-y-4"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
@@ -94,16 +94,16 @@ export default function SuperadminBillingInvoiceDetailModal({
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
           <div className="flex items-center gap-2">
-            <Building2 size={20} className="text-indigo-400" />
+            <Building2 size={20} className="text-indigo-600 dark:text-indigo-400" />
             <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-100">Tax Invoice & Billing Record</h2>
-              <p className="text-xs text-slate-400 font-mono">Invoice #{invoice.id}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 font-mono">Invoice #{invoice.id}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -111,22 +111,22 @@ export default function SuperadminBillingInvoiceDetailModal({
 
         {/* Cost Protection / Auto-Dispatch Notice */}
         <div className="flex items-center gap-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 px-3.5 py-2 text-xs text-indigo-300">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-400" />
+          <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
           <span><strong>System Auto-Dispatch:</strong> 1x SaaS subscription tax invoice sent via server API upon billing cycle. Re-shares below use Free WhatsApp Web / Email Client (Zero API Cost).</span>
         </div>
 
         {/* Invoice Summary Card */}
-        <div className="rounded-xl border border-indigo-500/20 bg-slate-900/60 p-4 space-y-4">
+        <div className="rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 p-4 space-y-4">
           <div className="flex flex-col sm:flex-row justify-between gap-3 border-b border-border/40 pb-3">
             <div>
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Billed To (Tenant)</span>
+              <span className="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold">Billed To (Tenant)</span>
               <h3 className="text-sm sm:text-base font-bold text-slate-100">{invoice.tenant}</h3>
-              {invoice.legalName && <p className="text-xs text-slate-300 font-medium">{invoice.legalName}</p>}
-              <p className="text-xs text-slate-400">{invoice.billingAddress || 'Central Premises'}</p>
-              <p className="text-xs text-slate-400">{invoice.cityStatePin || 'India'}</p>
+              {invoice.legalName && <p className="text-xs text-slate-700 dark:text-slate-300 font-medium">{invoice.legalName}</p>}
+              <p className="text-xs text-slate-600 dark:text-slate-400">{invoice.billingAddress || 'Central Premises'}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">{invoice.cityStatePin || 'India'}</p>
             </div>
             <div className="sm:text-right space-y-1">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Payment Status</span>
+              <span className="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold">Payment Status</span>
               <div>
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
@@ -141,35 +141,35 @@ export default function SuperadminBillingInvoiceDetailModal({
                   <span>{invoice.status}</span>
                 </span>
               </div>
-              <p className="text-xs text-slate-400">Issue Date: <strong className="text-slate-200">{invoice.date}</strong></p>
-              <p className="text-xs text-slate-400">Due Date: <strong className="text-slate-200">{invoice.dueDate || 'Upon Receipt'}</strong></p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Issue Date: <strong className="text-slate-800 dark:text-slate-200">{invoice.date}</strong></p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Due Date: <strong className="text-slate-800 dark:text-slate-200">{invoice.dueDate || 'Upon Receipt'}</strong></p>
             </div>
           </div>
 
           {/* Tax & Gateway Profile */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div className="p-2.5 rounded-lg bg-slate-950/40 border border-border/40">
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">GSTIN Number</span>
-              <span className="text-slate-200 font-mono font-medium">{invoice.gst || 'Unregistered'}</span>
+            <div className="p-2.5 rounded-lg bg-slate-50/40 dark:bg-slate-950/40 border border-border/40">
+              <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase font-bold">GSTIN Number</span>
+              <span className="text-slate-800 dark:text-slate-200 font-mono font-medium">{invoice.gst || 'Unregistered'}</span>
             </div>
-            <div className="p-2.5 rounded-lg bg-slate-950/40 border border-border/40">
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Payment Gateway</span>
-              <span className="text-slate-200 font-medium">{invoice.gateway || 'Razorpay'}</span>
+            <div className="p-2.5 rounded-lg bg-slate-50/40 dark:bg-slate-950/40 border border-border/40">
+              <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase font-bold">Payment Gateway</span>
+              <span className="text-slate-800 dark:text-slate-200 font-medium">{invoice.gateway || 'Razorpay'}</span>
             </div>
-            <div className="p-2.5 rounded-lg bg-slate-950/40 border border-border/40">
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Payment Method</span>
-              <span className="text-slate-200 font-medium">{invoice.method || 'Online'}</span>
+            <div className="p-2.5 rounded-lg bg-slate-50/40 dark:bg-slate-950/40 border border-border/40">
+              <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase font-bold">Payment Method</span>
+              <span className="text-slate-800 dark:text-slate-200 font-medium">{invoice.method || 'Online'}</span>
             </div>
-            <div className="p-2.5 rounded-lg bg-slate-950/40 border border-border/40">
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Billing Cycle</span>
-              <span className="text-slate-200 font-medium">{invoice.billingCycle || 'Monthly'}</span>
+            <div className="p-2.5 rounded-lg bg-slate-50/40 dark:bg-slate-950/40 border border-border/40">
+              <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase font-bold">Billing Cycle</span>
+              <span className="text-slate-800 dark:text-slate-200 font-medium">{invoice.billingCycle || 'Monthly'}</span>
             </div>
           </div>
 
           {/* Line Items Table */}
-          <div className="overflow-x-auto rounded-lg border border-border/60">
+          <div className="w-full overflow-x-auto rounded-lg border border-border/60">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-800/80 text-[11px] uppercase font-bold text-slate-400">
+              <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-[11px] uppercase font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">
                 <tr>
                   <th className="p-2.5">Item & Description</th>
                   <th className="p-2.5 text-center">SAC Code</th>
@@ -178,11 +178,11 @@ export default function SuperadminBillingInvoiceDetailModal({
                   <th className="p-2.5 text-right">Taxable Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/40 text-slate-200">
+              <tbody className="divide-y divide-border/40 text-slate-800 dark:text-slate-200">
                 {(invoice.items || [{ description: invoice.planName || 'Platform SaaS Subscription', quantity: 1, rate: subtotal, amount: subtotal, sacCode: '998313' }]).map((item, idx) => (
                   <tr key={idx}>
                     <td className="p-2.5 font-medium">{item.description}</td>
-                    <td className="p-2.5 text-center font-mono text-[11px] text-slate-400">{item.sacCode || '998313'}</td>
+                    <td className="p-2.5 text-center font-mono text-[11px] text-slate-600 dark:text-slate-400">{item.sacCode || '998313'}</td>
                     <td className="p-2.5 text-center">{item.quantity}</td>
                     <td className="p-2.5 text-right font-mono">₹{item.rate.toLocaleString('en-IN')}</td>
                     <td className="p-2.5 text-right font-mono font-bold">₹{item.amount.toLocaleString('en-IN')}</td>
@@ -194,39 +194,39 @@ export default function SuperadminBillingInvoiceDetailModal({
 
           {/* Tax Breakdown & Total */}
           <div className="flex flex-col sm:flex-row justify-between gap-4 pt-2">
-            <div className="text-[11px] text-slate-400 space-y-1">
-              <p className="flex items-center gap-1 text-emerald-400">
+            <div className="text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
+              <p className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                 <ShieldCheck size={12} /> Computer Generated Invoice · No signature required.
               </p>
               <p>Place of Supply: Inter-State / Intra-State SaaS Provisioning.</p>
-              {invoice.creditNoteId && <p className="text-amber-300 font-medium">Credit Note Ref: {invoice.creditNoteId}</p>}
+              {invoice.creditNoteId && <p className="text-amber-700 dark:text-amber-300 font-medium">Credit Note Ref: {invoice.creditNoteId}</p>}
             </div>
 
             <div className="space-y-1.5 min-w-[200px] text-right text-xs">
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-slate-600 dark:text-slate-400">
                 <span>Subtotal:</span>
-                <span className="font-mono text-slate-200">₹{subtotal.toLocaleString('en-IN')}</span>
+                <span className="font-mono text-slate-800 dark:text-slate-200">₹{subtotal.toLocaleString('en-IN')}</span>
               </div>
               {isIntraState ? (
                 <>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
                     <span>CGST (9%):</span>
-                    <span className="font-mono text-slate-200">₹{(invoice.cgst ?? Math.round(totalTax / 2)).toLocaleString('en-IN')}</span>
+                    <span className="font-mono text-slate-800 dark:text-slate-200">₹{(invoice.cgst ?? Math.round(totalTax / 2)).toLocaleString('en-IN')}</span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
                     <span>SGST (9%):</span>
-                    <span className="font-mono text-slate-200">₹{(invoice.sgst ?? Math.round(totalTax / 2)).toLocaleString('en-IN')}</span>
+                    <span className="font-mono text-slate-800 dark:text-slate-200">₹{(invoice.sgst ?? Math.round(totalTax / 2)).toLocaleString('en-IN')}</span>
                   </div>
                 </>
               ) : (
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-slate-600 dark:text-slate-400">
                   <span>IGST (18%):</span>
-                  <span className="font-mono text-slate-200">₹{totalTax.toLocaleString('en-IN')}</span>
+                  <span className="font-mono text-slate-800 dark:text-slate-200">₹{totalTax.toLocaleString('en-IN')}</span>
                 </div>
               )}
               <div className="flex justify-between pt-1 border-t border-border/80 text-sm font-bold text-slate-100">
                 <span>Total Amount:</span>
-                <span className="font-mono text-emerald-400">₹{invoice.amount.toLocaleString('en-IN')}</span>
+                <span className="font-mono text-emerald-600 dark:text-emerald-400">₹{invoice.amount.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function SuperadminBillingInvoiceDetailModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/80 bg-slate-800 text-slate-200 hover:bg-slate-700 text-xs font-semibold cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/80 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer transition-colors"
             >
               <Printer size={13} />
               <span>Print</span>

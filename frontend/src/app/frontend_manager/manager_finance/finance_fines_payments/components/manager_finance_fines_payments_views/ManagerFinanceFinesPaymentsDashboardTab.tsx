@@ -79,13 +79,13 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
                   <div className="fin-fines-kpi-icon p-2.5 rounded-xl border motion-safe:transition-transform group-hover:scale-110 shadow-xs">
                     <kpi.icon size={20} />
                   </div>
-                  <span className="text-xs text-slate-300 group-hover:text-white font-semibold flex items-center gap-1 group-hover:translate-x-0.5 motion-safe:transition-all">
+                  <span className="text-xs text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white font-semibold flex items-center gap-1 group-hover:translate-x-0.5 motion-safe:transition-all">
                     View list <ArrowRight size={13} />
                   </span>
                 </div>
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <p className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                       {getKpiLabel(kpi.labelKey)}
                     </p>
                     <span className="fin-fines-kpi-chip text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border">
@@ -93,7 +93,7 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
                     </span>
                   </div>
                   <h3 className="fin-fines-kpi-val text-2xl sm:text-3xl font-extrabold tracking-tight font-sans">{kpi.value}</h3>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
                     {kpi.subtitle} ({timeHorizonLabel})
                   </p>
                 </div>

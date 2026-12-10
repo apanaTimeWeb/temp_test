@@ -7,11 +7,31 @@ import { ADMIN_SETTINGS_BRANCHES_DEMO_DATA } from '@/app/frontend_admin/admin_se
 import type { AdminBranchSortField, AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Building2, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function AdminSettingsBranchesPanel() {
-  const [branches, setBranches] = useState<AdminSettingsBranchRecord[]>(() => ADMIN_SETTINGS_BRANCHES_DEMO_DATA);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [branches, setBranches] = useState<AdminSettingsBranchRecord[]>(() =>
+    isDemoMode ? ADMIN_SETTINGS_BRANCHES_DEMO_DATA : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/admin/settings/branches', { method: 'GET' }).then((res) => {
+      if (!active || !res.success) return;
+      const rows = Array.isArray(res.data)
+        ? res.data
+        : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+          ? ((res.data as { items: unknown[] }).items)
+          : [];
+      setBranches(rows as AdminSettingsBranchRecord[]);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [isDemoMode]);
   const [search, setSearch] = useState('');
   const [sortField, setSortField] = useState<AdminBranchSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -59,42 +79,63 @@ export default function AdminSettingsBranchesPanel() {
     [safePage, pageSize, sortedRows],
   );
 
-  const handleSaveEdit = (branchId: string, values: AdminBranchEditFormValues) => {
-    setBranches((prev) =>
-      prev.map((b) =>
-        b.id === branchId
-          ? {
-              ...b,
-              name: values.name,
-              code: values.code,
-              manager: values.manager.trim(),
-              phone: values.phone.trim(),
-              email: values.email.trim(),
-              address: values.address,
-              timing: values.timing.trim(),
-              totalCapacity: Number(values.totalCapacity) || 0,
-              status: values.status,
-            }
-          : b,
-      ),
-    );
+  const handleSaveEdit = async (branchId: string, values: AdminBranchEditFormValues) => {
+    const localUpdates = {
+      name: values.name,
+      code: values.code,
+      manager: values.manager.trim(),
+      phone: values.phone.trim(),
+      email: values.email.trim(),
+      address: values.address,
+      timing: values.timing.trim(),
+      totalCapacity: Number(values.totalCapacity) || 0,
+      status: values.status,
+    };
+    const dtoPayload = {
+      managerName: values.manager.trim(),
+      timingLabel: values.timing.trim(),
+      totalCapacity: Math.max(0, Math.round(Number(values.totalCapacity) || 0)),
+      status: values.status === 'Active' ? 'ACTIVE' : 'INACTIVE',
+    };
+    if (!isDemoMode) {
+      try {
+        await apiFetch<unknown>(`/api/v1/admin/settings/branches/${encodeURIComponent(branchId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify(dtoPayload),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to update branch settings');
+        return;
+      }
+    }
+    setBranches((prev) => prev.map((b) => (b.id === branchId ? { ...b, ...localUpdates } : b)));
     toast.success(`Branch "${values.name}" details updated successfully`, { id: `admin-branch-save-${branchId}` });
     setEditingBranch(null);
   };
 
-  const handleToggleBranchStatus = (branchId: string) => {
-    setBranches((prev) =>
-      prev.map((b) => {
-        if (b.id !== branchId) return b;
-        const newStatus: 'Active' | 'Inactive' = b.status === 'Active' ? 'Inactive' : 'Active';
-        toast.success(
-          newStatus === 'Inactive'
-            ? `Branch "${b.name}" deactivated successfully. New seat allocations paused.`
-            : `Branch "${b.name}" activated successfully.`,
-          { id: `admin-branch-toggle-${branchId}` },
-        );
-        return { ...b, status: newStatus };
-      }),
+  const handleToggleBranchStatus = async (branchId: string) => {
+    const target = branches.find((b) => b.id === branchId);
+    if (!target) return;
+    const newStatus: 'Active' | 'Inactive' = target.status === 'Active' ? 'Inactive' : 'Active';
+    if (!isDemoMode) {
+      try {
+        await apiFetch<unknown>(`/api/v1/admin/settings/branches/${encodeURIComponent(branchId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({ status: newStatus === 'Active' ? 'ACTIVE' : 'INACTIVE' }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to update branch status');
+        return;
+      }
+    }
+    setBranches((prev) => prev.map((b) => (b.id === branchId ? { ...b, status: newStatus } : b)));
+    toast.success(
+      newStatus === 'Inactive'
+        ? `Branch "${target.name}" deactivated successfully. New seat allocations paused.`
+        : `Branch "${target.name}" activated successfully.`,
+      { id: `admin-branch-toggle-${branchId}` },
     );
   };
 

@@ -147,7 +147,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
             ))}
           </div>
 
-          <div className="hidden overflow-x-auto md:block">
+          <div className="w-full hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="h-12 bg-surface uppercase text-xs text-text-secondary font-semibold border-b border-border">

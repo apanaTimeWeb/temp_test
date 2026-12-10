@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Common mutable timestamps for durable records which are not soft-deletable.
 import { UpdateDateColumn } from 'typeorm';
-import { ImmutableBaseEntity } from './immutable-base.entity.js';
+import { ImmutableBaseEntity } from '@/core/entities/immutable-base.entity.js';
 
 /**
  * Common mutable timestamps for durable records which are not soft-deletable.

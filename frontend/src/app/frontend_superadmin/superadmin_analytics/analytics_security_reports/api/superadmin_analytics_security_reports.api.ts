@@ -2,6 +2,7 @@
 // API Service for Superadmin Security Reports
 
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_ANALYTICS_SECURITY_REPORTS_API } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/config/superadmin_analytics_security_reports.url_config';
 import type {
   SecurityReportsOverviewData,
@@ -27,9 +28,15 @@ export async function fetchSecurityReportsOverview(
     if (res && typeof res.success === 'boolean') {
       return res;
     }
-    return SUPERADMIN_SECURITY_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<SecurityReportsOverviewData>;
-  } catch {
-    return SUPERADMIN_SECURITY_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<SecurityReportsOverviewData>;
+    if (isFrontendDemoModeEnabled()) {
+      return SUPERADMIN_SECURITY_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<SecurityReportsOverviewData>;
+    }
+    throw new Error('Unexpected response from analytics endpoint');
+  } catch (err) {
+    if (isFrontendDemoModeEnabled()) {
+      return SUPERADMIN_SECURITY_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<SecurityReportsOverviewData>;
+    }
+    throw err;
   }
 }
 
@@ -53,18 +60,24 @@ export async function requestSecurityReportExport(params: {
     if (res && typeof res.success === 'boolean') {
       return res;
     }
-    return {
+    if (isFrontendDemoModeEnabled()) {
+      return {
       success: true,
       message: `Export as ${params.format.toUpperCase()} generated successfully`,
       data: { message: 'Export job queued' },
       requestId: 'req-sec-exp-001',
     };
-  } catch {
-    return {
+    }
+    throw new Error('Unexpected response from export endpoint');
+  } catch (err) {
+    if (isFrontendDemoModeEnabled()) {
+      return {
       success: true,
       message: `Export as ${params.format.toUpperCase()} prepared from local data`,
       data: { message: 'Export completed' },
       requestId: 'req-sec-exp-fallback-002',
     };
+    }
+    throw err;
   }
 }

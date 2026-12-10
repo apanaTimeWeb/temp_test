@@ -1,17 +1,22 @@
+// RESPONSIBILITY: NestJS module wiring for usage-quota-requests: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> UsageQuotaRequestsModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
-import { SuperadminUsageQuotaRequestsController } from './quota-requests-controllers/superadmin-usage-quota-requests.controller.ts';
-import { SuperadminUsageQuotaRequestsRagMapper } from './quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.ts';
-import { SuperadminUsageQuotaRequestsResponseMapper } from './quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.ts';
-import { SuperadminUsageQuotaRequestsSearchRepository } from './quota-requests-repositories/superadmin-usage-quota-requests-search.repository.ts';
-import { SuperadminUsageQuotaRequestsAuthorizationService } from './quota-requests-services/superadmin-usage-quota-requests-authorization.service.ts';
-import { SuperadminUsageQuotaRequestsOrchestratorService } from './quota-requests-services/superadmin-usage-quota-requests-orchestrator.service.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestApproveService } from './quota-requests-services/superadmin-usage-quota-requests-quota-request-approve.service.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService } from './quota-requests-services/superadmin-usage-quota-requests-quota-request-kpis-query.service.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestListQueryService } from './quota-requests-services/superadmin-usage-quota-requests-quota-request-list-query.service.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from './quota-requests-services/superadmin-usage-quota-requests-quota-request-reject.service.ts';
+
+import { SuperadminUsageQuotaRequestsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests-query.controller.js';
+import { SuperadminUsageQuotaRequestsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests-command.controller.js';
+import { SuperadminUsageQuotaRequestsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.js';
+import { SuperadminUsageQuotaRequestsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.js';
+import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';
+import { SuperadminUsageQuotaRequestsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-authorization.service.js';
+import { SuperadminUsageQuotaRequestsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-orchestrator.service.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestApproveService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-approve.service.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-kpis-query.service.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-list-query.service.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-reject.service.js';
 
 @Module({
-  controllers: [SuperadminUsageQuotaRequestsController],
+  controllers: [SuperadminUsageQuotaRequestsQueryController, SuperadminUsageQuotaRequestsCommandController],
   providers: [
     SuperadminUsageQuotaRequestsSearchRepository,
     SuperadminUsageQuotaRequestsResponseMapper,

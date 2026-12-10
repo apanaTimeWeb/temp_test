@@ -1,0 +1,14 @@
+{
+  "submodule": "members-coupons",
+  "role": "admin",
+  "domain": "admin-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-coupons",
+  "maxContracts": 7,
+  "contracts": []
+}

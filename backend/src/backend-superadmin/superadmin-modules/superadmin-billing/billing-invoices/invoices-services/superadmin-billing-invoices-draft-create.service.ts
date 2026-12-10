@@ -1,14 +1,22 @@
 // RESPONSIBILITY: Internal draft command; authorization and idempotency precede owner-local persistence.
+// FLOW: controller/service callers -> SuperadminBillingInvoicesDraftCreateService -> DraftAuthorization | RetryPort | SuperadminBillingInvoicesWriteRepository
+
 import {createHash} from 'node:crypto';
+
+import {snapshotInvoiceDraft,type InvoiceDraft} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-invoice.domain.js';
+import {SuperadminBillingInvoicesDraftPersistenceError,type DraftAuthorization,type DraftReceipt} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-draft-persistence.domain.js';
+import {SuperadminBillingInvoicesWriteRepository} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-write.repository.js';
+
 import type {EntityManager} from 'typeorm';
-import {snapshotInvoiceDraft,type InvoiceDraft} from '../invoices-domain/superadmin-billing-invoices-invoice.domain.js';
-import {SuperadminBillingInvoicesDraftPersistenceError,type DraftAuthorization,type DraftReceipt} from '../invoices-domain/superadmin-billing-invoices-draft-persistence.domain.js';
-import {SuperadminBillingInvoicesWriteRepository} from '../invoices-repositories/superadmin-billing-invoices-write.repository.js';
+
 interface RetryPort {
  run(identity:{actorId:string;scopeKey:string;operation:string;key:string;fingerprint:string},work:(manager:EntityManager)=>Promise<DraftReceipt>):Promise<DraftReceipt>;
 }
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const v4=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+/**
+ * superadmin-billing-invoices-draft-create.service implementation.
+ */
 export class SuperadminBillingInvoicesDraftCreateService {
  constructor(private readonly auth:DraftAuthorization,private readonly retry:RetryPort,private readonly repository:SuperadminBillingInvoicesWriteRepository){}
  async create(libraryId:string,subscriptionId:string|null,key:string,input:InvoiceDraft):Promise<DraftReceipt>{

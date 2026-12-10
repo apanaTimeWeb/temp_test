@@ -1,25 +1,33 @@
+// RESPONSIBILITY: Application service for features-overview (plan entitlement update): orchestrates SuperadminFeaturesOverviewAuthorizationService, SuperadminFeaturesOverviewSearchRepository, SuperadminFeaturesOverviewResponseMapper, FeaturesOverviewAuditPort, FeaturesOverviewOutboxPort; owns no SQL (Rule 7).
+// FLOW: SuperadminFeaturesOverviewCommandController -> SuperadminFeaturesOverviewPlanEntitlementUpdateService -> SuperadminFeaturesOverviewAuthorizationService | SuperadminFeaturesOverviewSearchRepository | SuperadminFeaturesOverviewResponseMapper | FeaturesOverviewAuditPort | FeaturesOverviewOutboxPort
+
 import { Injectable, Optional } from '@nestjs/common';
+
 import {
   createFeaturesOverviewCoreStubs,
   type FeaturesOverviewAuditPort,
   type FeaturesOverviewOutboxPort,
-} from '../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '../overview-constants/superadmin-features-overview-constants.ts';
-import { SUPERADMIN_FEATURES_OVERVIEW_EVENTS } from '../overview-constants/superadmin-features-overview-events.constants.ts';
-import type { SuperadminFeaturesOverviewCommandResponseDto } from '../overview-dto/superadmin-features-overview-command-response.dto.ts';
-import { SuperadminFeaturesOverviewPlanEntitlementUpdateSchema } from '../overview-dto/superadmin-features-overview-plan-entitlement-update-request.dto.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/contracts/core-contracts.stub.js';
+import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
+import { SUPERADMIN_FEATURES_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-events.constants.js';
+import { SuperadminFeaturesOverviewPlanEntitlementUpdateSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-plan-entitlement-update-request.dto.js';
 import {
   SuperadminFeaturesOverviewNotFoundException,
   SuperadminFeaturesOverviewValidationException,
-} from '../overview-exceptions/superadmin-features-overview-exceptions.ts';
-import { SuperadminFeaturesOverviewResponseMapper } from '../overview-mappers/superadmin-features-overview-response.mapper.ts';
-import { SuperadminFeaturesOverviewSearchRepository } from '../overview-repositories/superadmin-features-overview-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
+import { SuperadminFeaturesOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-mappers/superadmin-features-overview-response.mapper.js';
+import { SuperadminFeaturesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-search.repository.js';
+import { SuperadminFeaturesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-authorization.service.js';
+
+import type { SuperadminFeaturesOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-command-response.dto.js';
 import type {
   FeaturesOverviewActorContext,
   PlatformModuleStateRecord,
-} from '../overview-types/superadmin-features-overview-types.ts';
-import { SuperadminFeaturesOverviewAuthorizationService } from './superadmin-features-overview-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
+/**
+ * superadmin-features-overview-plan-entitlement-update.service implementation.
+ */
 @Injectable()
 export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
   private readonly stubs = createFeaturesOverviewCoreStubs();
@@ -45,7 +53,7 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
       throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
     }
 
-    const existing = this.repository.findById(parsed.data.moduleId);
+    const existing = await this.repository.findByIdAsync(parsed.data.moduleId);
     if (!existing) {
       throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
     }
@@ -58,7 +66,7 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
       updatedAt: new Date().toISOString(),
     });
 
-    this.repository.save(updated);
+    await this.repository.saveAsync(updated);
 
     await (this.audit ?? this.stubs.audit).record({
       actor,

@@ -37,29 +37,29 @@ export function ManagerMembersReferralBonusKpis({
   const kpis = [
     {
       id: 'total', status: 'All' as const, label: tManagerUi('total_referrals'), value: records.length, icon: Users,
-      iconColor: 'text-indigo-400', iconBg: 'bg-indigo-500/20 border border-indigo-500/40', valueColor: 'text-white',
-      badge: timeHorizonLabel || 'All Time', badgeStyle: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30',
-      subtext: 'All referral records', strokeClass: 'text-indigo-400',
+      iconColor: 'text-indigo-600 dark:text-indigo-400', iconBg: 'bg-indigo-500/20 border border-indigo-500/40', valueColor: 'text-slate-900 dark:text-white',
+      badge: timeHorizonLabel || 'All Time', badgeStyle: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30',
+      subtext: 'All referral records', strokeClass: 'text-indigo-600 dark:text-indigo-400',
       unselectedBg: 'mref-kpi-indigo', activeBorder: 'mref-kpi-indigo-active',
-      activeTopBar: 'mref-bar-indigo', activeTag: 'bg-indigo-500/30 text-indigo-300 border border-indigo-400/50',
+      activeTopBar: 'mref-bar-indigo', activeTag: 'bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 border border-indigo-400/50',
     },
     {
       id: 'pending', status: 'Pending' as const, label: tManagerUi('pending_approvals'), value: pendingCount, icon: Clock,
-      iconColor: 'text-amber-400', iconBg: 'bg-amber-500/20 border border-amber-500/40',
-      valueColor: pendingCount > 0 ? 'text-amber-400' : 'text-white',
-      badge: `${pendingCount} Pending`, badgeStyle: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
-      subtext: 'Needs manager review', strokeClass: 'text-amber-400',
+      iconColor: 'text-amber-600 dark:text-amber-400', iconBg: 'bg-amber-500/20 border border-amber-500/40',
+      valueColor: pendingCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white',
+      badge: `${pendingCount} Pending`, badgeStyle: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30',
+      subtext: 'Needs manager review', strokeClass: 'text-amber-600 dark:text-amber-400',
       unselectedBg: 'mref-kpi-amber', activeBorder: 'mref-kpi-amber-active',
-      activeTopBar: 'mref-bar-amber', activeTag: 'bg-amber-500/30 text-amber-300 border border-amber-400/50',
+      activeTopBar: 'mref-bar-amber', activeTag: 'bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-400/50',
     },
     {
       id: 'credited', status: 'Credited' as const, label: tManagerUi('total_bonus_distributed'),
       value: formatReferralInr(totalBonusAmount), icon: DollarSign,
-      iconColor: 'text-emerald-400', iconBg: 'bg-emerald-500/20 border border-emerald-500/40', valueColor: 'text-emerald-400',
-      badge: `${creditedCount} Credited`, badgeStyle: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
-      subtext: 'Successfully disbursed', strokeClass: 'text-emerald-400',
+      iconColor: 'text-emerald-600 dark:text-emerald-400', iconBg: 'bg-emerald-500/20 border border-emerald-500/40', valueColor: 'text-emerald-600 dark:text-emerald-400',
+      badge: `${creditedCount} Credited`, badgeStyle: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30',
+      subtext: 'Successfully disbursed', strokeClass: 'text-emerald-600 dark:text-emerald-400',
       unselectedBg: 'mref-kpi-emerald', activeBorder: 'mref-kpi-emerald-active',
-      activeTopBar: 'mref-bar-emerald', activeTag: 'bg-emerald-500/30 text-emerald-300 border border-emerald-400/50',
+      activeTopBar: 'mref-bar-emerald', activeTag: 'bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-400/50',
     },
   ];
 
@@ -85,7 +85,7 @@ export function ManagerMembersReferralBonusKpis({
             </svg>
             <div className="flex items-center justify-between gap-2 min-w-0 relative z-10">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-white' : 'text-slate-300'}`}>{kpi.label}</span>
+                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>{kpi.label}</span>
                 {isSelected && <span className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0 ${kpi.activeTag}`}>Active</span>}
               </div>
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0 motion-safe:transition-transform group-hover:scale-110 ${kpi.iconBg} ${kpi.iconColor}`}>
@@ -97,7 +97,7 @@ export function ManagerMembersReferralBonusKpis({
                 <span suppressHydrationWarning className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-sans ${kpi.valueColor}`}>{kpi.value}</span>
                 <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${kpi.badgeStyle}`}>{kpi.badge}</span>
               </div>
-              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-slate-200 font-medium' : 'text-slate-400'}`}>{kpi.subtext}</p>
+              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-slate-800 dark:text-slate-200 font-medium' : 'text-slate-600 dark:text-slate-400'}`}>{kpi.subtext}</p>
             </div>
           </button>
         );

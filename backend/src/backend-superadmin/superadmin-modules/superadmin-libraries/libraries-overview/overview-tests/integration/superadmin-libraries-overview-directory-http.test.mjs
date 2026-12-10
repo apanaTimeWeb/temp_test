@@ -50,7 +50,7 @@ test('empty later page retains total and requested page', async () => {
 });
 test('invalid bounds and unknown fields fail before the repository', async () => {
   const before = reads.length;
-  for (const query of ['?page=10001', '?limit=101', '?limit=0', '?gymId=x', '?page=1&page=2']) {
+  for (const query of ['?page=10001', '?limit=101', '?limit=0', '?libraryId=x', '?page=1&page=2']) {
     const res = await fetch(url + query, { headers });
     assert.equal(res.status, 400);
     assert.equal((await res.json()).errorCode, 'VALIDATION.DTO.FAILED');

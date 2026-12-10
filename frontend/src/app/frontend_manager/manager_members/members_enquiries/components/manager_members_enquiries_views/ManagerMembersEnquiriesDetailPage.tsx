@@ -4,7 +4,7 @@ import { useLocale,useTranslations } from 'next-intl';
 import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 
 import { ButtonLoader,LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
-import { fetchManagerEnquiriesEnquiryById } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
+import { createManagerEnquiriesEnquiryFollowUp, fetchManagerEnquiriesEnquiryById, updateManagerEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
 import { MANAGER_CRM_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.query_keys';
 import { ManagerMembersEnquiriesFollowUpFormPanel } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_forms/ManagerMembersEnquiriesFollowUpFormPanel';
 import { ManagerMembersEnquiriesActivityTimeline } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_sections/ManagerMembersEnquiriesActivityTimeline';
@@ -60,6 +60,9 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   });
 
   const handleAddFollowUp = (data: { date: string; remark: string }) => {
+    void createManagerEnquiriesEnquiryFollowUp(id, { date: data.date, remark: data.remark, byStaffName: 'Manager (Desk)' })
+      .then(() => { void enquiryQuery.refetch(); })
+      .catch(() => undefined);
     const newEntry = {
       id: `local-flw-${Date.now()}`,
       date: data.date,
@@ -122,6 +125,9 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
     const remarkText = notes
       ? `Marked as Lost | Reason: ${reason} | Note: ${notes}`
       : `Marked as Lost | Reason: ${reason}`;
+    void updateManagerEnquiriesEnquiryStatus(id, 'Lost', reason)
+      .then(() => { void enquiryQuery.refetch(); })
+      .catch(() => undefined);
     handleAddFollowUp({ date: todayStr, remark: remarkText });
     setCurrentStatus('Lost');
     setLostInfo({ reason, date: todayStr });

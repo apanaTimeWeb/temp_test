@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Isolated projection, repository SQL boundary, migration and registry tests.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compileAuditProjection } from '../domain/core-audit-projection.domain.ts';
-import { CoreAuditAppendRepository, type AuditChange, type AuditTransaction } from '../repositories/core-audit-append.repository.ts';
-import { CoreAuditAddChangeEvidence1796478000000 } from '../migrations/master/1796478000000-CoreAudit-AddChangeEvidence.ts';
-import { assertRegisteredEvent, isCanonicalEventName, EVENT_REGISTRY } from '../../event-registry.constants.ts';
+import { compileAuditProjection } from '@/core/audit/domain/core-audit-projection.domain.js';
+import { CoreAuditAppendRepository, type AuditChange, type AuditTransaction } from '@/core/audit/repositories/core-audit-append.repository.js';
+import { CoreAuditAddChangeEvidence1796478000000 } from '@/core/audit/migrations/master/1796478000000-CoreAudit-AddChangeEvidence.js';
+import { assertRegisteredEvent, isCanonicalEventName, EVENT_REGISTRY } from '@/core/event-registry.constants.js';
 const actor='11111111-1111-4111-8111-111111111111',resource='22222222-2222-4222-8222-222222222222',request='33333333-3333-4333-8333-333333333333';
 const policy={active:'boolean',amountMinor:'uint63',revision:'int32',status:['ACTIVE','INACTIVE']} as const;
 const snapshot=()=>({active:true,amountMinor:'9223372036854775807',revision:1,status:'ACTIVE',password:'SECRET',email:'private@example.invalid'});

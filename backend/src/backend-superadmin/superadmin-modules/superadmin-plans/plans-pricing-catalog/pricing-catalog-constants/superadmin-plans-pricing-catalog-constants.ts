@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Owner-local constants, allowlists, and bounds for plans-pricing-catalog.
-// FLOW: DTOs/services/repositories -> superadmin-plans-pricing-catalog-constants.ts -> bounded validation and allowlists.
+// FLOW: SuperadminPlansPricingCatalogAuthorizationService | SuperadminPlansPricingCatalogException | SuperadminPlansPricingCatalogFilterDto | SuperadminPlansPricingCatalogPlanCreateRequestDto | +2 more -> superadmin-plans-pricing-catalog-constants.ts
 
 /**
  * Canonical constants for `plans-pricing-catalog` pagination, sorting, enums, and error codes.

@@ -34,19 +34,19 @@ export default function SuperadminBillingInvoicesFilterBar({
   const hasActiveFilters = searchQuery !== '' || statusFilter !== 'all' || methodFilter !== 'all';
 
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3.5 rounded-2xl border border-indigo-500/20 bg-[#080b22]/90 flex-wrap">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3.5 rounded-2xl border border-indigo-500/20 bg-white dark:bg-[#080b22]/90 flex-wrap">
       {/* Search Bar */}
       <div className="relative flex-1 min-w-[200px]">
-        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400 pointer-events-none" />
+        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none" />
         <input maxLength={30}
           type="search"
           placeholder="Search invoice ID, tenant..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-indigo-500/30 bg-[#060818] text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+          className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-indigo-500/30 bg-white dark:bg-[#060818] text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
         />
         {searchQuery && (
-          <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+          <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
             <X size={12} />
           </button>
         )}
@@ -57,7 +57,7 @@ export default function SuperadminBillingInvoicesFilterBar({
         aria-label="Filter by payment status"
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value)}
-        className="rounded-xl border border-indigo-500/30 bg-[#060818] px-3 py-1.5 text-xs text-slate-200 focus:outline-none cursor-pointer"
+        className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#060818] px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
       >
         <option value="all">All Payment Statuses</option>
         <option value="Paid">Paid</option>
@@ -72,7 +72,7 @@ export default function SuperadminBillingInvoicesFilterBar({
         aria-label="Filter by payment method"
         value={methodFilter}
         onChange={(e) => setMethodFilter(e.target.value)}
-        className="rounded-xl border border-indigo-500/30 bg-[#060818] px-3 py-1.5 text-xs text-slate-200 focus:outline-none cursor-pointer"
+        className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#060818] px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
       >
         <option value="all">All Payment Methods</option>
         <option value="UPI">UPI</option>
@@ -115,13 +115,13 @@ export default function SuperadminBillingInvoicesFilterBar({
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border/60 bg-slate-800/60 text-slate-300 hover:bg-slate-700 text-xs font-semibold cursor-pointer motion-safe:transition-all"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border/60 bg-slate-100/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer motion-safe:transition-all"
           title="Print Invoices Summary Report"
         >
           <Printer size={12} />
           <span>Print</span>
         </button>
-        <span className="text-xs text-slate-300 font-medium px-2 py-1 rounded-lg bg-slate-900 border border-border/50">
+        <span className="text-xs text-slate-700 dark:text-slate-300 font-medium px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-border/50">
           {filteredCount} of {totalCount}
         </span>
       </div>

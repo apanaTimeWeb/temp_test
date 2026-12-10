@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Type definitions for users-directory.
+// FLOW: SuperadminUsersDirectoryAuthorizationService | SuperadminUsersDirectoryBulkWhatsappDispatchService | SuperadminUsersDirectoryCommandController | SuperadminUsersDirectoryCommandResponseDto | +7 more -> superadmin-users-directory-types.ts
+
 export type SuperadminDirectoryRole = 'SuperAdmin' | 'Admin' | 'Manager';
 export type SuperadminUserStatus = 'Active' | 'Locked' | 'Suspended';
 

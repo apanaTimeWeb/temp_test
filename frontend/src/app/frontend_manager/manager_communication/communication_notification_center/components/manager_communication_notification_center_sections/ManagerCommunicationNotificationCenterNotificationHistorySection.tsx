@@ -11,21 +11,47 @@ import {
   type ManagerCommunicationNotificationCenterNotificationHistoryRow,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/ManagerCommunicationNotificationCenterDemoRepository';
 import { AlertCircle, CheckCheck, Clock, Download, Eye, Mail, MessageSquare, Printer, RotateCcw, Smartphone } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export function ManagerCommunicationNotificationCenterNotificationHistorySection() {
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveHistory, setLiveHistory] = useState<ManagerCommunicationNotificationCenterNotificationHistoryRow[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [channelFilter, setChannelFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [inspectingRow, setInspectingRow] = useState<ManagerCommunicationNotificationCenterNotificationHistoryRow | null>(null);
 
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/communication/notifications', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveHistory(rows as ManagerCommunicationNotificationCenterNotificationHistoryRow[]);
+      })
+      .catch(() => {
+        if (active) setLiveHistory([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
+
   const filteredHistory = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return MANAGER_COMMUNICATION_SAMPLE_NOTIFICATION_HISTORY.filter((h) => {
+    const source = isDemoMode ? MANAGER_COMMUNICATION_SAMPLE_NOTIFICATION_HISTORY : liveHistory;
+    return source.filter((h) => {
       const matchChannel = channelFilter === 'all' || h.channel.toLowerCase() === channelFilter.toLowerCase();
       const matchStatus = statusFilter === 'all' || h.status.toLowerCase() === statusFilter.toLowerCase();
       const matchType = typeFilter === 'all' || h.type.toLowerCase() === typeFilter.toLowerCase();
@@ -37,7 +63,7 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
         h.status.toLowerCase().includes(q);
       return matchChannel && matchStatus && matchType && matchQ;
     });
-  }, [searchQuery, channelFilter, statusFilter, typeFilter]);
+  }, [searchQuery, channelFilter, statusFilter, typeFilter, isDemoMode, liveHistory]);
 
   const hasActiveFilters = searchQuery.trim() !== '' || channelFilter !== 'all' || statusFilter !== 'all' || typeFilter !== 'all';
 
@@ -120,7 +146,7 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
         cellRenderer: (p: NativeCellParams) => {
           if (p.value === 'Email') {
             return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
                 <Mail size={12} aria-hidden="true" />
                 <span>{tManagerUi('email')}</span>
               </span>
@@ -128,14 +154,14 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
           }
           if (p.value === 'SMS') {
             return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                 <MessageSquare size={12} aria-hidden="true" />
                 <span>{tManagerUi('sms')}</span>
               </span>
             );
           }
           return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <Smartphone size={12} aria-hidden="true" />
               <span>{tManagerUi('whatsapp')}</span>
             </span>
@@ -159,12 +185,12 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
         width: 120,
         cellRenderer: (p: NativeCellParams) =>
           p.value === 'Delivered' ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
               <CheckCheck size={12} />
               <span>Delivered</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25">
               <AlertCircle size={12} />
               <span>Failed</span>
             </span>

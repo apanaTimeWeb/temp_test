@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Project only explicitly reviewed, non-sensitive scalar audit fields.
 // Owner-supplied policy is trusted configuration, never request payload or authorization.
-import { invariant } from '../../database/database-policy.ts';
+import { invariant } from '@/core/database/database-policy.js';
 export type AuditScalar = null | boolean | number | string;
 export type AuditFieldRule = 'boolean' | 'int32' | 'uint63' | readonly string[];
 export type AuditProjectionPolicy = Readonly<Record<string, AuditFieldRule>>;

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Owner-local feature-governance candidate policy; not an RBAC permission check.
+// FLOW: SuperadminFeaturesOverviewSnapshotReadRepository | superadmin-features-overview-plan-entitlement.domain.ts -> superadmin-features-overview-candidate-policy.domain.ts
+
 export type CandidateOverride = {libraryId:string; featureId:string; branchRefId:string|null; overrideStatus:string; expiresAt:Date|null; deletedAt:Date|null};
 export interface CandidateFeatureSnapshot {
   libraryId:string; featureId:string; branchRefId:string|null; tenantActive:boolean; branchVerified:boolean;

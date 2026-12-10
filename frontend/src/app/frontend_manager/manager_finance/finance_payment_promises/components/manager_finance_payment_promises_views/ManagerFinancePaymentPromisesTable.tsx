@@ -82,9 +82,9 @@ export default function ManagerFinancePaymentPromisesTable({
 
   return (
     <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full min-w-[950px] text-left border-collapse" role="table">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-muted text-xs font-semibold text-secondary">
               <th
                 className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"

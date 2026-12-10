@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Canonical master-owned organization metadata; never user identity or tenant activation.
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
-import type {LibraryTx,LibraryReceipt} from './core-library-draft.repository.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import type {LibraryTx,LibraryReceipt} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
 const error='LIBRARY.ORGANIZATION.INVALID';
 const names=['legalBusinessName','ownerName','contactEmail','contactPhone','address','state','postalCode','countryCode','timezone','taxRegistrationNumber','websiteUrl'] as const;
 type Field=typeof names[number];

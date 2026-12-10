@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Conditional MASTER_DB security persistence; not live enforcement.
+// FLOW: repositories -> SuperadminSecurityThreatsThreatRecordEntity -> table superadmin_security_threat_records
+
 // Candidate incident record, distinct from immutable core audit and login evidence; reporting actor not a verified detector. Category/severity/status vocabulary and transitions remain unfrozen, no automatic threat claims or destructive actions.
+
 import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Conditional MASTER_DB security persistence; not live enforcement.

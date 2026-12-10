@@ -40,7 +40,7 @@ export default function SuperadminUsageOverviewMain() {
 
         {/* ── 4. Main Quota Consumption Table / Empty State ── */}
         {isPending ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-12 text-center text-xs text-slate-400">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-12 text-center text-xs text-slate-600 dark:text-slate-400">
             Loading real-time resource telemetry across libraries...
           </div>
         ) : libraries.length === 0 ? (

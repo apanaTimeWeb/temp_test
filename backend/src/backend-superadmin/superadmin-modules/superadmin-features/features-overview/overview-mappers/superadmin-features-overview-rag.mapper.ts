@@ -1,5 +1,9 @@
+// RESPONSIBILITY: Pure mapping for features-overview (rag); no I/O, no framework state (Rule 89).
+// FLOW: SuperadminFeaturesOverviewPlatformModuleStateQueryService -> SuperadminFeaturesOverviewRagMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
-import type { SuperadminFeaturesOverviewPlatformModuleStateResponseDto } from '../overview-dto/superadmin-features-overview-platform-module-state-response.dto.ts';
+
+import type { SuperadminFeaturesOverviewPlatformModuleStateResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-platform-module-state-response.dto.js';
 
 export interface SuperadminFeaturesOverviewRagDocument {
   readonly format: 'rag';

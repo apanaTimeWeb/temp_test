@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional MASTER_DB feature governance schema; not a live authorization grant.
+// FLOW: repositories -> SuperadminFeaturesOverviewPlatformFeatureDefaultEntity -> table superadmin_platform_feature_defaults
+
 import {Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn} from 'typeorm';
-import {BaseMasterEntity} from '../../../../../core/entities/base-master.entity.js';
+
+import {BaseMasterEntity} from '@/core/entities/base-master.entity.js';
+
 /**
  * Conditional MASTER_DB feature governance schema; not a live authorization grant.
  * Maps persistence table `superadmin_platform_feature_defaults`.

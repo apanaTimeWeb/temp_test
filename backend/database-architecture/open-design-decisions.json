@@ -2,7 +2,7 @@
   {
     "id": "D01",
     "title": "Canonical tenant identity",
-    "decision": "Approve libraries vs tenants/gyms naming and mapping of frontend libraryId/tenantId to normative gymId; no silent contract rename.",
+    "decision": "Approve libraries vs tenants/gyms naming and mapping of frontend libraryId/tenantId to normative libraryId; no silent contract rename.",
     "status": "NOT_VERIFIED",
     "foundationBoundary": "DERIVED_AND_IMPLEMENTED_AS_INTERNAL_PORT",
     "resolutionRef": "backend/database-architecture/fdb1/ownership-decisions.json",

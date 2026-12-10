@@ -1,8 +1,11 @@
+// RESPONSIBILITY: Ambient host-contract stubs for offline compilation/tests of subscriptions-overview (Rule 0A.2 item 7).
+// FLOW: subscriptions-overview tests/harness -> core-contracts.stub.ts -> in-memory idempotency/audit/outbox ports
+
 import type {
   SuperadminActorContext,
   SuperadminSubscriptionHistoryEntry,
   SuperadminSubscriptionViewRecord,
-} from '../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 export interface CoreIdempotencyPort {
   execute<T>(key: string, scope: string, work: () => Promise<T>): Promise<T>;

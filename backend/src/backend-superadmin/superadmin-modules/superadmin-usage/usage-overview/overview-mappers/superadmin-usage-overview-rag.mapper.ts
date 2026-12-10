@@ -1,5 +1,9 @@
+// RESPONSIBILITY: Pure mapping for usage-overview (rag); no I/O, no framework state (Rule 89).
+// FLOW: SuperadminUsageOverviewUsageListQueryService -> SuperadminUsageOverviewRagMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
-import type { SuperadminUsageOverviewUsageListResponseDto } from '../overview-dto/superadmin-usage-overview-usage-list-response.dto.ts';
+
+import type { SuperadminUsageOverviewUsageListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-usage-list-response.dto.js';
 
 export interface SuperadminUsageOverviewRagDocument {
   readonly format: 'rag';

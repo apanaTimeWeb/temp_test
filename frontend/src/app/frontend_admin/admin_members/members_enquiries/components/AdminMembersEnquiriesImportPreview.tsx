@@ -60,9 +60,9 @@ export function AdminMembersEnquiriesImportPreview({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card max-h-72 overflow-y-auto">
+      <div className="w-full rounded-xl border border-border bg-card max-h-72 overflow-auto">
         <table className="w-full text-left text-xs text-text-secondary">
-          <thead className="sticky top-0 bg-surface-highlight border-b border-border font-semibold text-text-secondary z-10">
+          <thead className="sticky top-0 bg-surface-highlight border-b border-border font-semibold text-text-secondary z-10 whitespace-nowrap">
             <tr>
               <th className="px-3.5 py-2.5">Status</th>
               <th className="px-3.5 py-2.5">Prospect Name</th>

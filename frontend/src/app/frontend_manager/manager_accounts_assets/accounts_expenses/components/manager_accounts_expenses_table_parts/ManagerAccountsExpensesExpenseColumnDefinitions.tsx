@@ -6,10 +6,10 @@ import type { CurrencyFormatter,Labels,PaymentMode } from '@/app/frontend_manage
 import { Eye,Trash2 } from 'lucide-react';
 
 const MODE_BADGE: Record<PaymentMode, string> = {
-  cash: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
-  upi: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30',
-  card: 'bg-purple-500/15 text-purple-400 border border-purple-500/30',
-  bank: 'bg-amber-500/15 text-amber-400 border border-amber-500/30',
+  cash: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30',
+  upi: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30',
+  card: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30',
+  bank: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30',
 };
 
 /** Build localized, presentation-only column definitions for the sample expense ledger. */
@@ -53,7 +53,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
       width: 130,
       cellStyle: { textAlign: 'right', fontWeight: 600 },
       cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => (
-        <span className="text-rose-400 font-bold font-mono text-xs">
+        <span className="text-rose-600 dark:text-rose-400 font-bold font-mono text-xs">
           {formatCurrency(Number(params.value ?? 0))}
         </span>
       ),
@@ -71,7 +71,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
             <span className={`inline-flex items-center w-fit px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeClass}`}>
               {mode}
             </span>
-            <span className={`text-[10px] font-medium ${isPettyCash ? 'text-emerald-400' : 'text-sky-400'}`}>
+            <span className={`text-[10px] font-medium ${isPettyCash ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'}`}>
               {isPettyCash ? '• Petty Cash' : '• Bank / Owner'}
             </span>
           </div>
@@ -101,7 +101,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
               <button
                 type="button"
                 onClick={() => onViewDetails(expense)}
-                className="p-1.5 rounded-lg text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 motion-safe:transition-colors cursor-pointer"
                 title={`View voucher for ${expense.description}`}
                 aria-label={`View voucher for ${expense.description}`}
               >
@@ -113,7 +113,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
               <button
                 type="button"
                 onClick={() => onDeleteExpense(expense.id)}
-                className="p-1.5 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 motion-safe:transition-colors cursor-pointer"
                 title="Delete expense voucher"
                 aria-label={`Delete expense voucher ${expense.id}`}
               >

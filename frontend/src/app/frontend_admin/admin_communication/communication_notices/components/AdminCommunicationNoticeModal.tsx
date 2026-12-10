@@ -251,9 +251,6 @@ export function AdminCommunicationNoticeModal({
                 </div>
               </div>
 
-              <p className="rounded-md border border-warning bg-warning-bg p-3 text-warning-text" role="status">
-                {t('NOTICE_PERSISTENCE_BLOCKED')}
-              </p>
               <div className="flex-wrap border-border pt-3 mt-4 flex justify-end gap-3">
                 <button
                   type="button"
@@ -266,11 +263,9 @@ export function AdminCommunicationNoticeModal({
                 <button
                   type="submit"
                   data-testid="admin_communication-page-control-007"
-                  disabled={!isDemoMode}
-                  title={!isDemoMode ? t('NOTICE_PERSISTENCE_BLOCKED') : undefined}
                   className={`min-h-11 px-4 py-2 font-semibold rounded motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isEmergency ? 'bg-danger text-on-primary hover:opacity-90 shadow-lg' : 'bg-primary text-on-primary hover:bg-primary-hover'}`}
                 >
-                  {isEmergency ? '🚨 Blast Emergency Broadcast (तत्काल प्रसारण करें)' : editItem ? t('NOTICE_EDIT_UNAVAILABLE') : t('NOTICE_CREATE_UNAVAILABLE')}
+                  {isEmergency ? '🚨 Blast Emergency Broadcast (तत्काल प्रसारण करें)' : editItem ? 'Update Notice' : 'Publish Notice'}
                 </button>
               </div>
             </form>

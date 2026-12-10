@@ -1,0 +1,40 @@
+// RESPONSIBILITY: Domain contracts for manager fee collection.
+// FLOW: ManagerFinanceCollectFeeCommandController | ManagerFinanceCollectFeeQueryController | ManagerFinanceCollectFeeRepository | ManagerFinanceCollectFeeService -> manager-finance-collect-fee.domain.ts
+
+export interface ManagerCollectFeeLookupItemDomain {
+  id: string;
+  smartId: string;
+  name: string;
+  phone: string;
+  branchId: string;
+  planName: string | null;
+  dueFeeMinor: number;
+  totalPaidMinor: number;
+  currency: string;
+  feeStatus: string;
+}
+
+export interface ManagerCollectFeeStudentPlanDomain {
+  studentId: string;
+  smartId: string;
+  name: string;
+  planId: string | null;
+  planName: string | null;
+  planPriceMinor: number;
+  dueFeeMinor: number;
+  currency: string;
+  expiryDate: string | null;
+}
+
+export interface ManagerCollectFeeReceiptDomain {
+  paymentId: string;
+  receiptNumber: string;
+  memberId: string;
+  amountMinor: number;
+  lateFeeMinor: number;
+  currency: string;
+  mode: string;
+  paymentDate: string;
+  remainingDueMinor: number;
+  feeStatus: string;
+}

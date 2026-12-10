@@ -1,3 +1,45 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-export-management-command.controller.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: HTTP boundary of export-management: serves POST /superadmin/export/management, POST /superadmin/export/management/trigger, POST /superadmin/export/management/jobs/:id/cancel; verifies the actor via guards and delegates to SuperadminExportManagementService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminExportManagementCommandController -> SuperadminExportManagementService -> response envelope
+
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+
+import { SuperadminExportManagementService } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-services/superadmin-export-management.service.js';
+
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiTags('Superadmin - export-management')
+@Controller(['superadmin/export/management', 'api/v1/superadmin/export/management', 'superadmin/data/exports', 'api/v1/superadmin/data/exports'])
+export class SuperadminExportManagementCommandController {
+  constructor(private readonly service: SuperadminExportManagementService) {}
+
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST export-management (root)' })
+  @Post()
+  requestExport(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+    return this.service.requestExport(this.extractActor(req), body);
+  }
+
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
+  }
+
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST export-management (trigger)' })
+  @Post('trigger')
+  triggerExport(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+    return this.requestExport(req, body);
+  }
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST export-management (jobs/:id/cancel)' })
+  @Post('jobs/:id/cancel')
+  cancelExport(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
+    return { jobId: id, status: 'CANCELLED', actorId: this.extractActor(req).actorId };
+  }
+}

@@ -1,6 +1,10 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-export-management-metadata.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateExportMetadata} from '../../management-domain/superadmin-export-management-metadata.domain.ts';
+
+import {validateExportMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-domain/superadmin-export-management-metadata.domain.js';
+
 const library='00000000-0000-4000-8000-000000000001',branch='00000000-0000-4000-8000-000000000002';
 test('accepts exact scope and returns an independent immutable selection',()=>{
   const input=['catalogs','patrons'];const result=validateExportMetadata('BRANCH',library,branch,input);

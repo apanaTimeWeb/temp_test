@@ -46,31 +46,31 @@ export default function SuperadminRolesListTable({
   const getScopeBadge = (scope: RoleDefinition['scope']) => {
     switch (scope) {
       case 'platform_wide':
-        return <span className="text-purple-300 font-semibold">Platform-Wide</span>;
+        return <span className="text-purple-700 dark:text-purple-300 font-semibold">Platform-Wide</span>;
       case 'tenant_all_branches':
-        return <span className="text-indigo-300 font-semibold">All Tenant Branches</span>;
+        return <span className="text-indigo-700 dark:text-indigo-300 font-semibold">All Tenant Branches</span>;
       case 'single_branch':
-        return <span className="text-emerald-300 font-semibold">Assigned Branch Desk</span>;
+        return <span className="text-emerald-700 dark:text-emerald-300 font-semibold">Assigned Branch Desk</span>;
       case 'custom_scope':
-        return <span className="text-amber-300 font-semibold">Custom Defined Scope</span>;
+        return <span className="text-amber-700 dark:text-amber-300 font-semibold">Custom Defined Scope</span>;
     }
   };
 
   return (
     <div className="space-y-4">
       {/* Search & Category Filter Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#0c0f28]/95 border border-indigo-500/25 shadow-md">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-[#0c0f28]/95 border border-indigo-500/25 shadow-md">
         <div className="relative flex-1 min-w-[240px]">
           <input maxLength={250}
             type="search"
             placeholder="Search roles by name or description..."
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs text-white placeholder:text-slate-400 focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 outline-none"
+            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="w-full flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {[
             { id: 'all', label: 'All Roles' },
             { id: 'internal_platform', label: 'Platform Internal' },
@@ -84,7 +84,7 @@ export default function SuperadminRolesListTable({
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                 categoryFilter === cat.id
                   ? 'bg-indigo-600 text-white shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
               }`}
             >
               {cat.label}
@@ -94,10 +94,10 @@ export default function SuperadminRolesListTable({
       </div>
 
       {/* Semantic Table */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-[#0c0f28]/95 shadow-md overflow-hidden">
-        <div className="overflow-x-auto">
+      <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 shadow-md overflow-hidden">
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#101438] text-slate-300 border-b border-indigo-500/20 font-bold uppercase tracking-wider text-[11px]">
+            <thead className="bg-white dark:bg-[#101438] text-slate-700 dark:text-slate-300 border-b border-indigo-500/20 font-bold uppercase tracking-wider text-[11px] whitespace-nowrap">
               <tr>
                 <th scope="col" className="py-3 px-4">Role Name & System Tag</th>
                 <th scope="col" className="py-3 px-4">Category</th>
@@ -108,10 +108,10 @@ export default function SuperadminRolesListTable({
                 <th scope="col" className="py-3 px-4 min-w-[200px] text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-indigo-500/10 text-slate-200">
+            <tbody className="divide-y divide-indigo-500/10 text-slate-800 dark:text-slate-200">
               {roles.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400">
+                  <td colSpan={7} className="py-12 text-center text-slate-600 dark:text-slate-400">
                     No roles matched your search criteria.
                   </td>
                 </tr>
@@ -121,9 +121,9 @@ export default function SuperadminRolesListTable({
                     {/* Role Name */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
-                        <div className="font-bold text-white text-sm">{role.name}</div>
+                        <div className="font-bold text-slate-900 dark:text-white text-sm">{role.name}</div>
                         {role.isSystemRole ? (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 border border-slate-700" title="System core role">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700" title="System core role">
                             <Lock size={10} /> System
                           </span>
                         ) : (
@@ -132,7 +132,7 @@ export default function SuperadminRolesListTable({
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">{role.description}</p>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-1 mt-0.5">{role.description}</p>
                     </td>
 
                     {/* Category */}
@@ -143,8 +143,8 @@ export default function SuperadminRolesListTable({
 
                     {/* Users */}
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 text-slate-300 font-semibold">
-                        <Users size={12} className="text-indigo-400" />
+                      <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 font-semibold">
+                        <Users size={12} className="text-indigo-600 dark:text-indigo-400" />
                         {role.userCount} users
                       </span>
                     </td>
@@ -152,14 +152,14 @@ export default function SuperadminRolesListTable({
                     {/* Temporary Expiry */}
                     <td className="py-3 px-4 whitespace-nowrap">
                       {role.temporaryExpiryAllowed ? (
-                        <span className="text-emerald-400 font-medium">Supported</span>
+                        <span className="text-emerald-600 dark:text-emerald-400 font-medium">Supported</span>
                       ) : (
                         <span className="text-slate-500">Permanent Only</span>
                       )}
                     </td>
 
                     {/* Updated At */}
-                    <td className="py-3 px-4 whitespace-nowrap font-mono text-slate-400">{role.updatedAt}</td>
+                    <td className="py-3 px-4 whitespace-nowrap font-mono text-slate-600 dark:text-slate-400">{role.updatedAt}</td>
 
                     {/* Single-line Horizontal Actions */}
                     <td className="py-3 px-4 whitespace-nowrap text-right">

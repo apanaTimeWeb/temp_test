@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminLockersLockerMatrixPage component owned by admin_lockers; responsibility folder: admin_lockers_components_views.
 
+import { updateAdminLockerMatrix } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/api/admin_lockers_matrix_api';
 import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
 import { AdminLockersMatrixDetailModal } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/components/AdminLockersMatrixDetailModal';
 import { AdminLockersMatrixDisplayViews } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/components/AdminLockersMatrixDisplayViews';
@@ -105,6 +106,14 @@ export function AdminLockersLockerMatrixPage() {
           : l,
       ),
     );
+    if (!isDemo && selectedLocker.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedLocker.uuid)) {
+      void updateAdminLockerMatrix(selectedLocker.uuid, {
+        status: 'OCCUPIED',
+        allottedByManager: 'Admin Operations',
+        allottedDate: new Date().toISOString().slice(0, 10),
+        expiryDate: allocData.expiry || '2026-06-30',
+      }).catch(() => undefined);
+    }
     toast.success(`Locker #${targetId} successfully allocated to ${allocData.student}. Key tag issued.`, { id: 'admin-lockers-allocate' });
     setSelectedLocker(null);
   };
@@ -119,6 +128,11 @@ export function AdminLockersLockerMatrixPage() {
           : l,
       ),
     );
+    if (!isDemo && selectedLocker.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedLocker.uuid)) {
+      void updateAdminLockerMatrix(selectedLocker.uuid, { status: 'FREE' }).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to vacate locker');
+      });
+    }
     toast.success(`Locker #${targetId} vacated and returned to free pool.`, { id: 'admin-lockers-vacate' });
     setSelectedLocker(null);
   };
@@ -129,6 +143,13 @@ export function AdminLockersLockerMatrixPage() {
     queryClient.setQueryData<AdminLockersLockerMatrixViewModel[]>(queryKey, (prev) =>
       prev?.map((l) => (l.id === targetId ? { ...l, status: isMaintenance ? 'maintenance' : 'free', student: isMaintenance ? undefined : l.student } : l)),
     );
+    if (!isDemo && selectedLocker.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedLocker.uuid)) {
+      void updateAdminLockerMatrix(selectedLocker.uuid, {
+        status: isMaintenance ? 'MAINTENANCE' : 'FREE',
+      }).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update locker maintenance status');
+      });
+    }
     toast.success(
       isMaintenance
         ? `Locker #${targetId} marked under maintenance.`

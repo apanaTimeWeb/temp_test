@@ -39,10 +39,10 @@ export default function SuperadminFeaturesOverviewMatrixTable({
   onOpenOverride,
 }: MatrixTableProps) {
   return (
-    <div className="rounded-2xl border border-indigo-500/25 bg-[#0a0d24]/90 overflow-hidden shadow-2xl backdrop-blur-xl">
-      <div className="overflow-x-auto scrollbar-thin">
+    <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 overflow-hidden shadow-2xl backdrop-blur-xl">
+      <div className="w-full overflow-x-auto scrollbar-thin">
         <table className="w-full min-w-[1050px] text-left text-xs">
-          <thead className="bg-[#060818]/90 border-b border-indigo-500/20 text-slate-400 font-bold uppercase tracking-wider">
+          <thead className="bg-white dark:bg-[#060818]/90 border-b border-indigo-500/20 text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider whitespace-nowrap">
             <tr>
               <th className="py-3.5 px-4">Library Module</th>
               <th className="py-3.5 px-3 text-center">Category</th>
@@ -66,16 +66,16 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                   className="hover:bg-indigo-500/[0.06] transition-colors"
                 >
                   {/* Module Name & Key */}
-                  <td className="py-3.5 px-4 font-medium text-white">
+                  <td className="py-3.5 px-4 font-medium text-slate-900 dark:text-white">
                     <div>
-                      <span className="font-bold text-white text-xs">{mod.name}</span>
-                      <div className="text-[10px] font-mono text-slate-400 mt-0.5">{mod.key}</div>
+                      <span className="font-bold text-slate-900 dark:text-white text-xs">{mod.name}</span>
+                      <div className="text-[10px] font-mono text-slate-600 dark:text-slate-400 mt-0.5">{mod.key}</div>
                     </div>
                   </td>
 
                   {/* Category Pill */}
                   <td className="py-3.5 px-3 text-center">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-900 text-slate-300 border border-indigo-500/25">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-indigo-500/25">
                       {mod.category}
                     </span>
                   </td>
@@ -99,7 +99,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                               type="button"
                               onClick={() => onResetLibraryModule(mod.id)}
                               title="Reset to plan default"
-                              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                              className="p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                             >
                               <RotateCcw size={12} />
                             </button>
@@ -132,7 +132,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                       className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                         state.starterPlanAllowed
                           ? 'text-emerald-400 hover:bg-emerald-500/15'
-                          : 'text-slate-600 hover:bg-slate-800'
+                          : 'text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                       title="Toggle Starter entitlement"
                     >
@@ -148,7 +148,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                       className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                         state.professionalPlanAllowed
                           ? 'text-emerald-400 hover:bg-emerald-500/15'
-                          : 'text-slate-600 hover:bg-slate-800'
+                          : 'text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                       title="Toggle Pro entitlement"
                     >
@@ -164,7 +164,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                       className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                         state.enterprisePlanAllowed
                           ? 'text-emerald-400 hover:bg-emerald-500/15'
-                          : 'text-slate-600 hover:bg-slate-800'
+                          : 'text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                       title="Toggle Enterprise entitlement"
                     >
@@ -192,7 +192,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                         type="button"
                         onClick={() => onOpenOverride(mod)}
                         title="Manage Custom Override"
-                        className="p-1.5 rounded-lg border border-indigo-500/25 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                       >
                         <Settings2 size={13} />
                       </button>

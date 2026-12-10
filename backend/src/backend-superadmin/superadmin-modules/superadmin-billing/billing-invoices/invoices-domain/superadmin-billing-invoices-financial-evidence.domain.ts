@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Validate proposed immutable financial evidence, without verifying provider/legal authority.
+// FLOW: services/repositories -> SuperadminBillingInvoicesFinancialEvidenceError
+
 export interface FinancialEvidenceBase {
  readonly invoiceId:string; readonly libraryId:string; readonly journalId:string; readonly currency:string;
  readonly amountMinor:string; readonly occurredAt:string; readonly evidenceDigest:string;

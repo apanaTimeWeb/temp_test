@@ -1,12 +1,15 @@
-import { SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS } from '../../overview-constants/superadmin-usage-overview-constants.ts';
-import { SuperadminUsageOverviewRagMapper } from '../../overview-mappers/superadmin-usage-overview-rag.mapper.ts';
-import { SuperadminUsageOverviewResponseMapper } from '../../overview-mappers/superadmin-usage-overview-response.mapper.ts';
-import { SuperadminUsageOverviewSearchRepository } from '../../overview-repositories/superadmin-usage-overview-search.repository.ts';
-import { SuperadminUsageOverviewAuthorizationService } from '../../overview-services/superadmin-usage-overview-authorization.service.ts';
-import { SuperadminUsageOverviewLibraryUsageDetailQueryService } from '../../overview-services/superadmin-usage-overview-library-usage-detail-query.service.ts';
-import { SuperadminUsageOverviewSystemUsageSummaryQueryService } from '../../overview-services/superadmin-usage-overview-system-usage-summary-query.service.ts';
-import { SuperadminUsageOverviewUsageListQueryService } from '../../overview-services/superadmin-usage-overview-usage-list-query.service.ts';
-import { seedUsageOverviewRepository } from './usage-overview.seed.ts';
+// RESPONSIBILITY: Standalone harness for usage-overview (offline test execution).
+// FLOW: unit tests -> usage-overview.harness.ts -> seeded in-memory state
+
+import { SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-constants/superadmin-usage-overview-constants.js';
+import { SuperadminUsageOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-rag.mapper.js';
+import { SuperadminUsageOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-response.mapper.js';
+import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.repository.js';
+import { SuperadminUsageOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-authorization.service.js';
+import { SuperadminUsageOverviewLibraryUsageDetailQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-library-usage-detail-query.service.js';
+import { SuperadminUsageOverviewSystemUsageSummaryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-system-usage-summary-query.service.js';
+import { SuperadminUsageOverviewUsageListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-usage-list-query.service.js';
+import { seedUsageOverviewRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-tests/harness/usage-overview.seed.js';
 
 export function createUsageOverviewHarness() {
   const repository = new SuperadminUsageOverviewSearchRepository();

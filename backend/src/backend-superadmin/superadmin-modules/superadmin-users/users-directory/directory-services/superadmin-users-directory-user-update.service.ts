@@ -1,15 +1,24 @@
 // RESPONSIBILITY: Internal administrative display-name update with retry, audit and outbox evidence.
+// FLOW: controller/service callers -> SuperadminUsersDirectoryUserUpdateService -> CoreIdentityAdminProfileWriteRepository | VerifiedPlatformIdentityPort | CorePlatformCommandPolicyService | CoreIdempotencyTransactionRepository | RetryLeasePort | CoreAuditAppendRepository | CoreResourceChangeOutboxRepository
+
 // Host must provide independently verified permission key and transaction dependencies; no public route.
+
 import {isIP} from 'node:net';
-import {invariant,uuid} from '../../../../../core/database/database-policy.ts';
-import {CoreIdentityAdminProfileWriteRepository,snapshotAdminDisplayName} from '../../../../../core/identity/repositories/core-identity-admin-profile-write.repository.ts';
-import type {CorePlatformCommandPolicyService,VerifiedPlatformIdentityPort} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import type {CoreIdempotencyTransactionRepository} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {prepareIdempotentCommand} from '../../../../../core/idempotency/domain/core-idempotency-request.domain.ts';
-import {withIdempotencyLease,type RetryLeasePort} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
-import type {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/core-audit-append.repository.ts';
-import type {CoreResourceChangeOutboxRepository} from '../../../../../core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts';
-import type {PermissionTransaction} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
+
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {CoreIdentityAdminProfileWriteRepository,snapshotAdminDisplayName} from '@/core/identity/repositories/core-identity-admin-profile-write.repository.js';
+import {prepareIdempotentCommand} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
+import {withIdempotencyLease,type RetryLeasePort} from '@/core/idempotency/services/core-idempotency-command.service.js';
+
+import type {CorePlatformCommandPolicyService,VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import type {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import type {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
+import type {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
+import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+
+/**
+ * superadmin-users-directory-user-update.service implementation.
+ */
 export class SuperadminUsersDirectoryUserUpdateService {
  constructor(private readonly owner:CoreIdentityAdminProfileWriteRepository,private readonly identity:VerifiedPlatformIdentityPort,private readonly policy:CorePlatformCommandPolicyService,private readonly retry:CoreIdempotencyTransactionRepository,private readonly leases:RetryLeasePort,private readonly audit:CoreAuditAppendRepository,private readonly outbox:CoreResourceChangeOutboxRepository,private readonly permission:string,private readonly report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void){}
  async rename(request:{token:string;requestId:string;ipAddress:string|null},id:string,expected:number,key:string,input:unknown){

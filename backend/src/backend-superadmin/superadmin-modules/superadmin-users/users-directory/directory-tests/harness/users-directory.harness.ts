@@ -1,13 +1,17 @@
-import { createUsersDirectoryCoreStubs } from '../../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_USERS_DIRECTORY_PERMISSIONS } from '../../directory-constants/superadmin-users-directory-constants.ts';
-import { SuperadminUsersDirectoryRagMapper } from '../../directory-mappers/superadmin-users-directory-rag.mapper.ts';
-import { SuperadminUsersDirectoryResponseMapper } from '../../directory-mappers/superadmin-users-directory-response.mapper.ts';
-import { SuperadminUsersDirectorySearchRepository } from '../../directory-repositories/superadmin-users-directory-search.repository.ts';
-import { SuperadminUsersDirectoryAuthorizationService } from '../../directory-services/superadmin-users-directory-authorization.service.ts';
-import { SuperadminUsersDirectoryBulkWhatsappDispatchService } from '../../directory-services/superadmin-users-directory-bulk-whatsapp-dispatch.service.ts';
-import { SuperadminUsersDirectoryUserCreateService } from '../../directory-services/superadmin-users-directory-user-create.service.ts';
-import type { UsersDirectoryActorContext } from '../../directory-types/superadmin-users-directory-types.ts';
-import { USERS_DIRECTORY_MOCK_SCENARIOS } from '../fixtures/mock-scenarios.ts';
+// RESPONSIBILITY: Standalone harness for users-directory (offline test execution).
+// FLOW: unit tests -> users-directory.harness.ts -> seeded in-memory state
+
+import { createUsersDirectoryCoreStubs } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/contracts/core-contracts.stub.js';
+import { SUPERADMIN_USERS_DIRECTORY_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
+import { SuperadminUsersDirectoryRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-rag.mapper.js';
+import { SuperadminUsersDirectoryResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-response.mapper.js';
+import { SuperadminUsersDirectorySearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-repositories/superadmin-users-directory-search.repository.js';
+import { SuperadminUsersDirectoryAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js';
+import { SuperadminUsersDirectoryBulkWhatsappDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-bulk-whatsapp-dispatch.service.js';
+import { SuperadminUsersDirectoryUserCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-create.service.js';
+import { USERS_DIRECTORY_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-tests/fixtures/superadmin-users-directory-mock-scenarios.js';
+
+import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 export function createUsersDirectoryHarness() {
   const repository = new SuperadminUsersDirectorySearchRepository();

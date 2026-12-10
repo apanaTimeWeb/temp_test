@@ -7,14 +7,20 @@ import { z } from 'zod';
 const AdminPlansApiPlanSchema = z.object({
   id: z.union([z.string().trim().min(1), z.number().finite()]),
   name: z.string().trim().min(1).max(120),
-  // Currency identity and major/minor unit are not defined by the supplied API contract (ISSUE-059).
-  price: z.number().finite().nonnegative(),
+  price: z.number().finite().nonnegative().optional(),
+  priceMinor: z.union([z.string(), z.number()]).optional(),
+  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
   currencyCode: z.string().regex(/^[A-Z]{3}$/).optional(),
   amountUnit: z.enum(['minor', 'major']).optional(),
-  durationInDays: z.number().int().positive().safe(),
+  durationInDays: z.number().int().positive().safe().optional(),
+  durationDays: z.number().int().positive().safe().optional(),
+  durationLabel: z.string().optional(),
   features: z.array(z.string().trim().min(1)).optional(),
+  shiftRatesMinor: z.record(z.string(), z.number()).nullable().optional(),
+  multiShiftDiscount: z.string().nullable().optional(),
+  branchApplicability: z.string().nullable().optional(),
   isActive: z.boolean().optional(),
-  status: z.enum(ADMIN_PLANS_STATUS_VALUES).optional(),
+  status: z.string().optional(),
   subscribers: z.number().int().nonnegative().safe().optional(),
 }).passthrough();
 

@@ -1,0 +1,16 @@
+{
+  "submodule": "settings-support",
+  "role": "admin",
+  "domain": "admin-settings",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "ADMIN.SETTINGS_SUPPORT.TICKET_CREATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "settings-support",
+  "maxContracts": 7,
+  "contracts": []
+}

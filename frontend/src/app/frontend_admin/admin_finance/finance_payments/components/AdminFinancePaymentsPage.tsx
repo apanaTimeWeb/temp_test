@@ -12,6 +12,7 @@ import { exportFinancePaymentsExcel, openFinanceMailtoClient, printFinancePaymen
 import { formatAdminFinanceApiAmount, formatDate } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
 import { buildWhatsAppLink, downloadPaymentInvoicePdf } from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsPdf';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid, type DataGridCellParams, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { Calendar, CreditCard, Download, FileSpreadsheet, FileText, Mail, MessageSquare, Printer, Receipt, Search } from 'lucide-react';
@@ -70,12 +71,13 @@ export function AdminFinancePaymentsPage() {
   const [invoiceModalPayment, setInvoiceModalPayment] = useState<AdminFinancePayment | null>(null);
 
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
+  const isDemoMode = isFrontendDemoModeEnabled();
   const paymentsQuery = useAdminFinancePaymentsQuery();
 
   const rawPayments = useMemo(() => {
     if (paymentsQuery.data && paymentsQuery.data.length > 0) return paymentsQuery.data;
-    return FALLBACK_PAYMENTS;
-  }, [paymentsQuery.data]);
+    return isDemoMode ? FALLBACK_PAYMENTS : [];
+  }, [isDemoMode, paymentsQuery.data]);
 
   const allPayments = useMemo(() => rawPayments.map(mapAdminFinancePayment), [rawPayments]);
   const isPending = paymentsQuery.isPending && !rawPayments.length;

@@ -62,7 +62,7 @@ export function ManagerAssetsRegisterConfirmModal({
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
             <ShieldCheck size={22} />
           </div>
           <div>
@@ -104,7 +104,7 @@ export function ManagerAssetsRegisterConfirmModal({
             ref={confirmBtnRef}
             type="button"
             onClick={onConfirm}
-            className="mar-pill-active-state inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border"
+            className="mar-pill-active-state inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-slate-900 dark:text-white text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border"
           >
             <CheckCircle2 size={14} />
             Confirm & Register

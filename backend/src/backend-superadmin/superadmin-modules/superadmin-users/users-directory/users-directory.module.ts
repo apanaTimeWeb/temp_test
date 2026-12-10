@@ -1,12 +1,16 @@
+// RESPONSIBILITY: NestJS module wiring for users-directory: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> UsersDirectoryModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
-import { SuperadminUsersDirectoryCommandController } from './directory-controllers/superadmin-users-directory-command.controller.ts';
-import { SuperadminUsersDirectoryQueryController } from './directory-controllers/superadmin-users-directory-query.controller.ts';
-import { SuperadminUsersDirectoryRagMapper } from './directory-mappers/superadmin-users-directory-rag.mapper.ts';
-import { SuperadminUsersDirectoryResponseMapper } from './directory-mappers/superadmin-users-directory-response.mapper.ts';
-import { SuperadminUsersDirectorySearchRepository } from './directory-repositories/superadmin-users-directory-search.repository.ts';
-import { SuperadminUsersDirectoryAuthorizationService } from './directory-services/superadmin-users-directory-authorization.service.ts';
-import { SuperadminUsersDirectoryBulkWhatsappDispatchService } from './directory-services/superadmin-users-directory-bulk-whatsapp-dispatch.service.ts';
-import { SuperadminUsersDirectoryUserCreateService } from './directory-services/superadmin-users-directory-user-create.service.ts';
+
+import { SuperadminUsersDirectoryCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-controllers/superadmin-users-directory-command.controller.js';
+import { SuperadminUsersDirectoryQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-controllers/superadmin-users-directory-query.controller.js';
+import { SuperadminUsersDirectoryRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-rag.mapper.js';
+import { SuperadminUsersDirectoryResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-response.mapper.js';
+import { SuperadminUsersDirectorySearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-repositories/superadmin-users-directory-search.repository.js';
+import { SuperadminUsersDirectoryAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js';
+import { SuperadminUsersDirectoryBulkWhatsappDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-bulk-whatsapp-dispatch.service.js';
+import { SuperadminUsersDirectoryUserCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-create.service.js';
 
 @Module({
   controllers: [

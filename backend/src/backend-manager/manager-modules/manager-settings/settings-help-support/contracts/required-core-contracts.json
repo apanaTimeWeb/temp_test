@@ -1,0 +1,14 @@
+{
+  "submodule": "settings-help-support",
+  "role": "manager",
+  "domain": "manager-settings",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "settings-help-support",
+  "maxContracts": 7,
+  "contracts": []
+}

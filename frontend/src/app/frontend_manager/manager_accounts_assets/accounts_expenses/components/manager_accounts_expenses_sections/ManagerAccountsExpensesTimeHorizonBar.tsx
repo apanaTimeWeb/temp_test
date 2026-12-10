@@ -36,7 +36,7 @@ export function ManagerAccountsExpensesTimeHorizonBar({
   return (
     <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
           <Calendar size={16} />
         </div>
         <div>
@@ -75,7 +75,7 @@ export function ManagerAccountsExpensesTimeHorizonBar({
         {timeHorizon === 'custom' && (
           <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight/80 p-2 rounded-xl border border-amber-500/40 shadow-xs w-full sm:w-auto">
             <label className="flex items-center gap-1.5 text-secondary">
-              <Calendar size={13} className="text-amber-400" />
+              <Calendar size={13} className="text-amber-600 dark:text-amber-400" />
               <span>From:</span>
               <input maxLength={100}
                 type="date"

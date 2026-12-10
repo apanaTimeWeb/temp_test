@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Maps OnboardingSetupDomainRecord into canonical response & RAG markdown (Rule 28, Rule 117).
-// FLOW: QueryService -> superadmin-libraries-onboarding-setup-response.mapper.ts -> ApiSuccess envelope.
+// FLOW: SuperadminLibrariesOnboardingSetupOnboardingSaveService | SuperadminLibrariesOnboardingSetupOnboardingStateQueryService -> superadmin-libraries-onboarding-setup-response.mapper.ts -> mapped output
 
-import type { OnboardingSetupDomainRecord } from '../onboarding-setup-types/superadmin-libraries-onboarding-setup-types.ts';
-import type { SuperadminLibrariesOnboardingSetupOnboardingStateResponseDto } from '../onboarding-setup-dto/superadmin-libraries-onboarding-setup-onboarding-state-response.dto.ts';
+import type { OnboardingSetupDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-types/superadmin-libraries-onboarding-setup-types.js';
+import type { SuperadminLibrariesOnboardingSetupOnboardingStateResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-onboarding-state-response.dto.js';
 
 export function mapOnboardingStateToResponseDto(
   record: OnboardingSetupDomainRecord,

@@ -1,11 +1,19 @@
-import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
-import type { SuperadminSubscriptionsOverviewSubscriptionSummaryResponseDto } from '../overview-dto/superadmin-subscriptions-overview-subscription-summary-response.dto.ts';
-import { SuperadminSubscriptionsOverviewResponseMapper } from '../overview-mappers/superadmin-subscriptions-overview-response.mapper.ts';
-import { SuperadminSubscriptionsOverviewSearchRepository } from '../overview-repositories/superadmin-subscriptions-overview-search.repository.ts';
-import type { SuperadminActorContext } from '../overview-types/superadmin-subscriptions-overview-types.ts';
-import { SuperadminSubscriptionsOverviewAuthorizationService } from './superadmin-subscriptions-overview-authorization.service.ts';
+// RESPONSIBILITY: Application service for subscriptions-overview (subscription summary query): orchestrates SuperadminSubscriptionsOverviewAuthorizationService, SuperadminSubscriptionsOverviewSearchRepository, SuperadminSubscriptionsOverviewResponseMapper; owns no SQL (Rule 7).
+// FLOW: SuperadminSubscriptionsOverviewOrchestratorService | SuperadminSubscriptionsOverviewQueryController -> SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService -> SuperadminSubscriptionsOverviewAuthorizationService | SuperadminSubscriptionsOverviewSearchRepository | SuperadminSubscriptionsOverviewResponseMapper
 
+import { Injectable } from '@nestjs/common';
+
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
+import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
+import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
+import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+
+import type { SuperadminSubscriptionsOverviewSubscriptionSummaryResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-summary-response.dto.js';
+import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
+
+/**
+ * superadmin-subscriptions-overview-subscription-summary-query.service implementation.
+ */
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService {
   constructor(
@@ -18,6 +26,6 @@ export class SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService {
     actor: SuperadminActorContext,
   ): Promise<SuperadminSubscriptionsOverviewSubscriptionSummaryResponseDto> {
     this.auth.assertAuthorized(actor, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.VIEW);
-    return this.responseMapper.toSummaryResponse(this.repository.all());
+    return this.responseMapper.toSummaryResponse(await this.repository.allAsync());
   }
 }

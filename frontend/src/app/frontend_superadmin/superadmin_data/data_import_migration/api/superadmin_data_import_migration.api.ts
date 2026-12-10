@@ -5,6 +5,8 @@
  */
 
 import { apiFetch } from '@/lib/api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { IMPORT_MIGRATION_URLS } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/config/superadmin_data_import_migration.url_config';
 import type {
   ImportOverview,
@@ -19,13 +21,19 @@ import {
   MOCK_PREFLIGHT_RESULT,
 } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/mocks/fixtures/superadmin_data_import_migration.fixtures';
 
-const IS_MOCK_ENV = process.env.NODE_ENV !== 'production';
+const IS_MOCK_ENV = isFrontendDemoModeEnabled();
 
 export async function fetchImportOverview(): Promise<ImportOverview> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_IMPORT_OVERVIEW);
-  const res = await apiFetch<ImportOverview>(IMPORT_MIGRATION_URLS.OVERVIEW);
+  const res = await apiFetch<unknown>(IMPORT_MIGRATION_URLS.OVERVIEW);
   if (!res.success) throw new Error(res.message);
-  return res.data;
+  const items = extractSuperadminArray(res);
+  if (items) {
+    return {
+      ...MOCK_IMPORT_OVERVIEW,
+    };
+  }
+  return res.data as ImportOverview;
 }
 
 export async function fetchImportBatches(filters?: {
@@ -48,9 +56,11 @@ export async function fetchImportBatches(filters?: {
   const qs = searchParams.toString();
   const endpoint = `${IMPORT_MIGRATION_URLS.BATCHES_LIST}${qs ? `?${qs}` : ''}`;
 
-  const res = await apiFetch<ImportBatchRecord[]>(endpoint);
+  const res = await apiFetch<unknown>(endpoint);
   if (!res.success) throw new Error(res.message);
-  return res.data;
+  const items = extractSuperadminArray(res);
+  if (items) return items as ImportBatchRecord[];
+  return Array.isArray(res.data) ? (res.data as ImportBatchRecord[]) : [];
 }
 
 export async function runPreflightValidation(

@@ -1,11 +1,16 @@
 // RESPONSIBILITY: Actor authorization guard helpers for branches-overview (Rule 83).
-// FLOW: Services -> superadmin-branches-overview-authorization.service.ts -> fail-closed actor check.
+// FLOW: SuperadminBranchesOverviewBranchCloseService | SuperadminBranchesOverviewBranchCreateService | SuperadminBranchesOverviewBranchDirectoryQueryService | SuperadminBranchesOverviewManagerTransferService -> SuperadminBranchesOverviewAuthorizationService -> domain rules only
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import { SuperadminBranchesOverviewException } from '../overview-exceptions/superadmin-branches-overview-exceptions.ts';
-import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-branches-overview-constants.ts';
 
+import { SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
+import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
+
+/**
+ * superadmin-branches-overview-authorization.service implementation.
+ */
 @Injectable()
 export class SuperadminBranchesOverviewAuthorizationService {
   assertAuthorized(context: StandalonePlatformActorContext, nowMs: number = Date.now()): void {

@@ -1,0 +1,199 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager referral bonus ledger (admin_referrals + admin_referral_payout_vouchers).
+// FLOW: ManagerMembersReferralBonusService -> ManagerMembersReferralBonusRepository -> PostgreSQL (admin_referral_payout_vouchers, admin_referrals, admin_members)
+
+import { randomUUID } from 'node:crypto';
+
+import { Injectable } from '@nestjs/common';
+
+import {
+  ManagerMembersReferralBonusNotFoundException,
+  ManagerMembersReferralBonusValidationException,
+} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-exceptions/manager-members-referral-bonus.exceptions.js';
+
+import type { EntityManager } from 'typeorm';
+import type { ManagerReferralBonusDomain } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-domain/manager-members-referral-bonus.domain.js';
+import type {
+  ApproveManagerReferralBonusDto,
+  CreateManagerReferralBonusDto,
+} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-dto/manager-members-referral-bonus.dto.js';
+
+interface ReferralRow {
+  id: string;
+  branch_id: string;
+  referrer_member_id: string;
+  referrer_name: string;
+  referred_member_names: string[];
+  bonus_earned_minor: string;
+  redeemed_minor: string;
+  balance_minor: string;
+  currency: string;
+  created_at: string;
+  latest_mode: string | null;
+}
+
+/**
+ * [Scope: TENANT_DB] manager-members-referral-bonus.repository implementation.
+ */
+@Injectable()
+export class ManagerMembersReferralBonusRepository {
+  private mapRow(row: ReferralRow): ManagerReferralBonusDomain {
+    const bonusMinor = Number(row.bonus_earned_minor);
+    const redeemedMinor = Number(row.redeemed_minor);
+    const balanceMinor = Number(row.balance_minor);
+    const status = balanceMinor === 0 && redeemedMinor > 0 ? 'Redeemed' : redeemedMinor > 0 ? 'Partial' : 'Pending';
+
+    return {
+      id: row.id,
+      branchId: row.branch_id,
+      referrerMemberId: row.referrer_member_id,
+      referrer: row.referrer_name,
+      referred: Array.isArray(row.referred_member_names) ? row.referred_member_names.join(', ') : '',
+      date: row.created_at.slice(0, 10),
+      status,
+      bonus: `${row.currency} ${Math.round(bonusMinor / 100)}`,
+      bonusMinor,
+      redeemedMinor,
+      balanceMinor,
+      currency: row.currency,
+      method: row.latest_mode ?? 'Fee Adjustment',
+    };
+  }
+
+  async listReferrals(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<ManagerReferralBonusDomain[]> {
+    const params: unknown[] = [libraryId];
+    let where = `r.library_id = $1::uuid AND r.deleted_at IS NULL`;
+    if (branchId) {
+      params.push(branchId);
+      where += ` AND r.branch_id = $${params.length}::uuid`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        r.id, r.branch_id, r.referrer_member_id, m.name AS referrer_name,
+        r.referred_member_names, r.bonus_earned_minor::text,
+        r.redeemed_minor::text, r.balance_minor::text, r.currency, r.created_at::text,
+        (SELECT v.mode FROM public.admin_referral_payout_vouchers v
+          WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
+          ORDER BY v.created_at DESC LIMIT 1) AS latest_mode
+       FROM public.admin_referrals r
+       JOIN public.admin_members m ON m.id = r.referrer_member_id AND m.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY r.created_at DESC`,
+      params,
+    )) as ReferralRow[];
+
+    return rows.map((r) => this.mapRow(r));
+  }
+
+  async createReferralBonus(
+    manager: EntityManager,
+    libraryId: string,
+    dto: CreateManagerReferralBonusDto,
+  ): Promise<ManagerReferralBonusDomain> {
+    const memberRows = (await manager.query(
+      `SELECT id, branch_id, currency FROM public.admin_members
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, dto.referrerMemberId],
+    )) as Array<{ id: string; branch_id: string; currency: string }>;
+
+    const member = memberRows[0];
+    if (!member) throw new ManagerMembersReferralBonusNotFoundException('Referrer member not found');
+
+    const id = randomUUID();
+    await manager.query(
+      `INSERT INTO public.admin_referrals (
+        id, library_id, branch_id, referrer_member_id, referred_member_names,
+        bonus_earned_minor, redeemed_minor, balance_minor, currency
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::jsonb, $6::bigint, 0, $6::bigint, $7)`,
+      [
+        id,
+        libraryId,
+        member.branch_id,
+        member.id,
+        JSON.stringify([dto.referredMemberName.trim()]),
+        dto.bonusMinor,
+        member.currency || 'INR',
+      ],
+    );
+
+    await manager.query(
+      `UPDATE public.admin_members
+          SET referral_points = COALESCE(referral_points, 0) + $3, updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, member.id, Math.round(dto.bonusMinor / 100)],
+    );
+
+    const list = await this.listReferrals(manager, libraryId, member.branch_id);
+    const created = list.find((r) => r.id === id);
+    if (!created) throw new ManagerMembersReferralBonusNotFoundException('Created referral record not found');
+    return created;
+  }
+
+  async approveReferralBonus(
+    manager: EntityManager,
+    libraryId: string,
+    referralId: string,
+    dto: ApproveManagerReferralBonusDto,
+  ): Promise<ManagerReferralBonusDomain> {
+    const rows = (await manager.query(
+      `SELECT id, branch_id, redeemed_minor::text, balance_minor::text, currency
+         FROM public.admin_referrals
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, referralId],
+    )) as Array<{
+      id: string;
+      branch_id: string;
+      redeemed_minor: string;
+      balance_minor: string;
+      currency: string;
+    }>;
+
+    const ref = rows[0];
+    if (!ref) throw new ManagerMembersReferralBonusNotFoundException('Referral record not found');
+
+    const currentBalance = Number(ref.balance_minor);
+    if (currentBalance <= 0) {
+      throw new ManagerMembersReferralBonusValidationException('Referral balance is already zero');
+    }
+
+    const redeemAmount = dto.redeemAmountMinor ?? currentBalance;
+    if (redeemAmount > currentBalance) {
+      throw new ManagerMembersReferralBonusValidationException('Redeem amount exceeds available referral balance');
+    }
+
+    await manager.query(
+      `UPDATE public.admin_referrals
+          SET redeemed_minor = redeemed_minor + $3::bigint,
+              balance_minor = balance_minor - $3::bigint,
+              updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, referralId, redeemAmount],
+    );
+
+    await manager.query(
+      `INSERT INTO public.admin_referral_payout_vouchers (
+        id, library_id, branch_id, referral_id, amount_minor, currency, mode, authorized_by, notes
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7, 'Manager', 'Approved by Branch Manager')`,
+      [
+        randomUUID(),
+        libraryId,
+        ref.branch_id,
+        referralId,
+        redeemAmount,
+        ref.currency || 'INR',
+        dto.method?.trim() || 'FEE_ADJUSTMENT',
+      ],
+    );
+
+    const list = await this.listReferrals(manager, libraryId, ref.branch_id);
+    const updated = list.find((r) => r.id === referralId);
+    if (!updated) throw new ManagerMembersReferralBonusNotFoundException('Referral record not found');
+    return updated;
+  }
+}

@@ -59,11 +59,11 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
   return (
     <div className={`overflow-x-auto w-full ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {!hideFilter && (
-        <div className="flex justify-end border-b border-border p-3 bg-slate-900/40">
+        <div className="flex justify-end border-b border-border p-3 bg-white/40 dark:bg-slate-900/40">
           <label className="flex items-center gap-2 text-sm text-secondary">
             <span>{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
             <div className="relative">
-              <Search size={14} className="text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search size={14} className="text-slate-600 dark:text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input maxLength={100}
                 type="search"
                 value={filterText}
@@ -80,8 +80,9 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
         </div>
       )}
 
-      <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-        <thead className="bg-slate-900/90 text-slate-300">
+      <div className="w-full overflow-x-auto">
+        <table className="sa-semantic-table w-full border-collapse text-left text-sm">
+        <thead className="bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 whitespace-nowrap">
           <tr>
             {columns.map((column, index) => {
               const field = column.field ?? `column-${index}`;
@@ -102,7 +103,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
                   {canSort ? (
                     <button
                       type="button"
-                      className={`inline-flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider text-slate-300 hover:text-indigo-300 transition-colors cursor-pointer w-full ${headerAlignClass}`}
+                      className={`inline-flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 hover:text-indigo-300 transition-colors cursor-pointer w-full ${headerAlignClass}`}
                       onClick={() => {
                         setSort((current) =>
                           current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' }
@@ -115,7 +116,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
                     >
                       <span>{column.headerName ?? field}</span>
                       {isSorted ? (
-                        sort.direction === 'asc' ? <ArrowUp size={13} className="text-indigo-400" /> : <ArrowDown size={13} className="text-indigo-400" />
+                        sort.direction === 'asc' ? <ArrowUp size={13} className="text-indigo-600 dark:text-indigo-400" /> : <ArrowDown size={13} className="text-indigo-600 dark:text-indigo-400" />
                       ) : (
                         <ArrowUpDown size={12} className="text-slate-500 hover:text-indigo-400" />
                       )}
@@ -189,9 +190,10 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
           )}
         </tbody>
       </table>
+      </div>
 
       {pagination && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/80 bg-slate-900/40 text-xs sm:text-sm text-secondary">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/80 bg-white/40 dark:bg-slate-900/40 text-xs sm:text-sm text-secondary">
           <span>
             {sortedRows.length === 0
               ? tCopy('COPY.TABLE_ROWS_ZERO')
@@ -228,7 +230,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
                     onPageChange?.(idx);
                   }}
                   className={`w-7 h-7 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer active:scale-[0.97] ${
-                    activePage === idx ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    activePage === idx ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {idx + 1}

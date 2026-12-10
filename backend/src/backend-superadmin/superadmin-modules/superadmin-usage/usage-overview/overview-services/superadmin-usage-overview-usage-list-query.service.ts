@@ -1,17 +1,25 @@
+// RESPONSIBILITY: Application service for usage-overview (usage list query): orchestrates SuperadminUsageOverviewAuthorizationService, SuperadminUsageOverviewSearchRepository, SuperadminUsageOverviewResponseMapper, SuperadminUsageOverviewRagMapper; owns no SQL (Rule 7).
+// FLOW: SuperadminUsageOverviewQueryController -> SuperadminUsageOverviewUsageListQueryService -> SuperadminUsageOverviewAuthorizationService | SuperadminUsageOverviewSearchRepository | SuperadminUsageOverviewResponseMapper | SuperadminUsageOverviewRagMapper
+
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS } from '../overview-constants/superadmin-usage-overview-constants.ts';
-import { SuperadminUsageOverviewFilterSchema } from '../overview-dto/superadmin-usage-overview-filter.dto.ts';
-import type { SuperadminUsageOverviewUsageListResponseDto } from '../overview-dto/superadmin-usage-overview-usage-list-response.dto.ts';
-import { SuperadminUsageOverviewValidationException } from '../overview-exceptions/superadmin-usage-overview-exceptions.ts';
+
+import { SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-constants/superadmin-usage-overview-constants.js';
+import { SuperadminUsageOverviewFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-filter.dto.js';
+import { SuperadminUsageOverviewValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
 import {
   SuperadminUsageOverviewRagMapper,
   type SuperadminUsageOverviewRagDocument,
-} from '../overview-mappers/superadmin-usage-overview-rag.mapper.ts';
-import { SuperadminUsageOverviewResponseMapper } from '../overview-mappers/superadmin-usage-overview-response.mapper.ts';
-import { SuperadminUsageOverviewSearchRepository } from '../overview-repositories/superadmin-usage-overview-search.repository.ts';
-import type { UsageOverviewActorContext } from '../overview-types/superadmin-usage-overview-types.ts';
-import { SuperadminUsageOverviewAuthorizationService } from './superadmin-usage-overview-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-rag.mapper.js';
+import { SuperadminUsageOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-response.mapper.js';
+import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.repository.js';
+import { SuperadminUsageOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-authorization.service.js';
 
+import type { SuperadminUsageOverviewUsageListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-usage-list-response.dto.js';
+import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
+
+/**
+ * superadmin-usage-overview-usage-list-query.service implementation.
+ */
 @Injectable()
 export class SuperadminUsageOverviewUsageListQueryService {
   constructor(
@@ -33,7 +41,7 @@ export class SuperadminUsageOverviewUsageListQueryService {
       throw new SuperadminUsageOverviewValidationException(parsed.error.message);
     }
 
-    const pageResult = this.repository.list({
+    const pageResult = await this.repository.listAsync({
       search: parsed.data.search,
       overagePolicy: parsed.data.overagePolicy,
       hasPendingRequest: parsed.data.hasPendingRequest,
@@ -46,7 +54,7 @@ export class SuperadminUsageOverviewUsageListQueryService {
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItemsForSummary: this.repository.all(),
+      allItemsForSummary: await this.repository.allAsync(),
     });
 
     if (parsed.data.format === 'rag') {

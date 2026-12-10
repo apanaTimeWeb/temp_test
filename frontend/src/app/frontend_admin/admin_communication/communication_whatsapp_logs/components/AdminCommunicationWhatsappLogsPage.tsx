@@ -19,6 +19,7 @@ import {
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { CheckCircle2, Download, FileSpreadsheet, MessageSquare, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -47,6 +48,49 @@ export function AdminCommunicationWhatsappLogsPage() {
 
   useEffect(() => () => { if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current); }, []);
 
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = selectedBranch?.id ? `?branchId=${encodeURIComponent(selectedBranch.id)}` : '';
+    void apiFetch<unknown>(`/api/v1/admin/communication/whatsapp/logs${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: AdminCommunicationWhatsappLog[] = rows.map((raw) => {
+          const r = raw as Record<string, unknown>;
+          const st = String(r.status ?? 'SENT').trim().toUpperCase();
+          const status: AdminCommunicationWhatsappLog['status'] =
+            st === 'DELIVERED' || st === 'READ' ? 'Delivered' : st === 'FAILED' ? 'Failed' : 'Sent';
+          const modeRaw = String(r.dispatchMode ?? '').trim().toLowerCase();
+          const sentAt = String(r.sentAt ?? r.createdAt ?? '').slice(0, 16).replace('T', ' ');
+          const msgText = String(r.messagePreview ?? r.message ?? '');
+          return {
+            id: String(r.id ?? ''),
+            student: String(r.studentName ?? r.recipientName ?? 'Member'),
+            phone: String(r.phone ?? ''),
+            type: (String(r.messageType ?? r.type ?? 'Notice')) as AdminCommunicationWhatsappLog['type'],
+            messagePreview: msgText,
+            message: msgText,
+            dateTime: sentAt,
+            status,
+            sentAt,
+            error: typeof r.errorMessage === 'string' ? r.errorMessage : '',
+            dispatchMode: modeRaw.includes('auto') ? 'auto_api_single' : 'manual_free_web',
+            branch: typeof r.branchName === 'string' ? r.branchName : selectedBranch?.name,
+          };
+        });
+        setLogs(mapped);
+      })
+      .catch(() => {
+        if (active) setLogs([]);
+      });
+    return () => { active = false; };
+  }, [isDemoMode, selectedBranch]);
+
   const urlTablePage0 = Math.max(0, parseInt(urlTablePage || '0', 10) || 0);
   const setUrlTablePage0 = useCallback((p: number) => setUrlTablePage(String(p)), [setUrlTablePage]);
 
@@ -68,12 +112,11 @@ export function AdminCommunicationWhatsappLogsPage() {
   }, []);
 
   const branchFilteredLogs = useMemo(() => {
-    if (!isDemoMode) return [];
     if (isAllBranches || !selectedBranch) return logs;
     return logs.filter(
       (l) => !l.branch || l.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(l.branch.toLowerCase())
     );
-  }, [isDemoMode, isAllBranches, selectedBranch, logs]);
+  }, [isAllBranches, selectedBranch, logs]);
 
   const visibleLogs = useMemo(
     () => filterAdminCommunicationWhatsappLogs(branchFilteredLogs, {
@@ -88,10 +131,30 @@ export function AdminCommunicationWhatsappLogsPage() {
   );
 
   const handleRetry = useCallback((id: string) => {
+    if (!isDemoMode) {
+      void apiFetch<unknown>(`/api/v1/admin/communication/whatsapp/logs/${encodeURIComponent(id)}/status`, {
+        method: 'PATCH',
+        idempotencyKey: createIdempotencyKey(),
+        body: JSON.stringify({ status: 'SENT' }),
+      })
+        .then((res) => {
+          if (!res.success) {
+            showToast(res.message || 'Failed to retry WhatsApp delivery.');
+            return;
+          }
+          setLogs((prev) => prev.map((l) => (l.id === id ? { ...l, status: 'Sent', error: '' } : l)));
+          setViewLog((prev) => (prev?.id === id ? { ...prev, status: 'Sent', error: '' } : prev));
+          showToast(`WhatsApp message #${id} re-queued for delivery.`);
+        })
+        .catch(() => {
+          showToast('Failed to retry WhatsApp delivery.');
+        });
+      return;
+    }
     setLogs((prev) => prev.map((l) => (l.id === id ? { ...l, status: 'Sent', error: '' } : l)));
     setViewLog((prev) => (prev?.id === id ? { ...prev, status: 'Sent', error: '' } : prev));
     showToast(`WhatsApp message #${id} re-queued for delivery.`);
-  }, [showToast]);
+  }, [isDemoMode, showToast]);
 
   const copyToClipboard = (text: string) => {
     if (navigator?.clipboard?.writeText) {

@@ -1,6 +1,11 @@
+// RESPONSIBILITY: ORM entity SuperadminIntegrationsProvidersProviderEntity mapped to table superadmin_integrations_integration_providers for integrations-providers; persistence-only shape (Rule 89).
+// FLOW: repositories -> SuperadminIntegrationsProvidersProviderEntity -> table superadmin_integrations_integration_providers
+
 // Conditional MASTER_DB metadata; owner: integrations-providers. Do not register before host verification.
+
 import { Entity, Column, Check, Index, Unique } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Conditional MASTER_DB metadata; owner: integrations-providers. Do not register before host verification.

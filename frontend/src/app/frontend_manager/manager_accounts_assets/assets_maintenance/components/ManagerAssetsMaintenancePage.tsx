@@ -22,8 +22,10 @@ import {
   formatMaintenanceMinorInr,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { Download, Plus, Printer } from 'lucide-react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 const INITIAL_LOGS: MaintenanceLogItem[] = (getManagerAssetsMaintenanceSampleLogs() as MaintenanceLogItem[]).map((log, idx) => ({
@@ -34,9 +36,33 @@ const INITIAL_LOGS: MaintenanceLogItem[] = (getManagerAssetsMaintenanceSampleLog
 
 export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssetsMaintenanceMainProps) {
   const tManagerUi = useTranslations('manager.manager_assets_maintenance.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerAssetMaintenanceCurrency = useManagerAssetsMaintenanceCurrencyFormatter();
 
-  const [logsList, setLogsList] = useState<MaintenanceLogItem[]>(INITIAL_LOGS);
+  const [logsList, setLogsList] = useState<MaintenanceLogItem[]>(() =>
+    isDemoMode ? INITIAL_LOGS : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/assets/maintenance', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLogsList(rows as MaintenanceLogItem[]);
+      })
+      .catch(() => {
+        if (active) setLogsList([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -51,17 +77,39 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
   const [pendingStatusTransition, setPendingStatusTransition] = useState<{ logItem: MaintenanceLogItem; nextStatus: string } | null>(null);
   const [pendingDeleteItem, setPendingDeleteItem] = useState<MaintenanceLogItem | null>(null);
 
-  const handleCreateOrder = (newLog: MaintenanceLogItem) => {
-    setLogsList((prev) => [newLog, ...prev]);
-    if (newLog.cost > 0 && newLog.autoPostToExpenses !== false) {
-      const sourceLabel = newLog.expensePaymentSource === 'bank_direct' ? 'Bank Account' : 'Petty Cash Float';
+  const handleCreateOrder = async (newLog: MaintenanceLogItem) => {
+    let createdLog = newLog;
+    if (!isDemoMode) {
+      try {
+        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/assets/maintenance', {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            assetId: String((newLog as { assetId?: string }).assetId || newLog.id),
+            issue: newLog.issue,
+            scheduledDate: newLog.scheduledDate || undefined,
+            vendorName: newLog.vendor || undefined,
+            costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))),
+          }),
+        });
+        if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
+          createdLog = { ...newLog, id: ((res.data as Record<string, unknown>).id as number) || newLog.id };
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to create maintenance order');
+        return;
+      }
+    }
+    setLogsList((prev) => [createdLog, ...prev]);
+    if (createdLog.cost > 0 && createdLog.autoPostToExpenses !== false) {
+      const sourceLabel = createdLog.expensePaymentSource === 'bank_direct' ? 'Bank Account' : 'Petty Cash Float';
       toast.success(
-        `Maintenance order logged & expense of ${formatMaintenanceMinorInr(newLog.cost)} automatically posted to Operating Expenses (${sourceLabel})!`,
-        { id: `manager-maintenance-create-${newLog.id}` }
+        `Maintenance order logged & expense of ${formatMaintenanceMinorInr(createdLog.cost)} automatically posted to Operating Expenses (${sourceLabel})!`,
+        { id: `manager-maintenance-create-${createdLog.id}` }
       );
     } else {
-      toast.success(`Maintenance request for "${newLog.assetName}" logged successfully.`, {
-        id: `manager-maintenance-create-${newLog.id}`,
+      toast.success(`Maintenance request for "${createdLog.assetName}" logged successfully.`, {
+        id: `manager-maintenance-create-${createdLog.id}`,
       });
     }
   };
@@ -72,9 +120,22 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
     setPendingStatusTransition({ logItem, nextStatus: currentStatus === 'pending' ? 'in-progress' : 'completed' });
   };
 
-  const handleConfirmUpdateStatus = () => {
+  const handleConfirmUpdateStatus = async () => {
     if (!pendingStatusTransition) return;
     const { logItem, nextStatus } = pendingStatusTransition;
+    if (!isDemoMode) {
+      const backendStatus = nextStatus === 'completed' ? 'COMPLETED' : nextStatus === 'in-progress' ? 'IN_PROGRESS' : 'PENDING';
+      try {
+        await apiFetch(`/api/v1/manager/assets/maintenance/${encodeURIComponent(String(logItem.id))}/status`, {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({ status: backendStatus }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to update maintenance status');
+        return;
+      }
+    }
     setLogsList((prev) => prev.map((l) => (l.id === logItem.id ? { ...l, status: nextStatus as MaintenanceLogItem['status'] } : l)));
     toast.success(`Work order for "${logItem.assetName}" updated to ${nextStatus.toUpperCase()}!`, {
       id: `manager-maintenance-status-${logItem.id}`,
@@ -187,7 +248,7 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="mm-btn-glow-indigo inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white border hover:opacity-95 motion-safe:transition-all cursor-pointer"
+            className="mm-btn-glow-indigo inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-900 dark:text-white border hover:opacity-95 motion-safe:transition-all cursor-pointer"
           >
             <Plus size={14} />
             <span>Log Maintenance Request</span>

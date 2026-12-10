@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Pure domain models for public auth sign-in (zero ORM imports per Rule 89).
 // FLOW: PublicAuthSignInMapper -> PublicAuthSignInDomain -> PublicAuthSignInService
-import type { PublicAuthRole } from '../sign-in-constants/public-auth-sign-in.constants.ts';
+
+import type { PublicAuthRole } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 
 /**
  * Pure domain representation of an authenticated user candidate from master identity storage.
@@ -18,6 +19,7 @@ export interface PublicAuthSignInUserDomain {
  */
 export interface PublicAuthSignInSessionDomain {
   readonly sessionId: string;
+  readonly accessToken: string;
   readonly userId: string;
   readonly email: string;
   readonly displayName: string;

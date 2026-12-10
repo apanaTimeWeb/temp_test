@@ -7,11 +7,10 @@ export const ADMIN_COUPONS_ROOT = '/admin/admin_members/members_coupons' as cons
 /** No dedicated browser detail route is implemented; records open inside the owning page. */
 export const ADMIN_COUPONS_DETAIL: ((id: string) => string) | null = null;
 
-/** CONTRACT_MISSING: supplied source has no verified API endpoint; never substitute the UI route. */
-export const ADMIN_COUPONS_API_LIST: string | null = null;
+export const ADMIN_COUPONS_API_LIST = '/api/v1/admin/members/coupons' as const;
 
-/** CONTRACT_MISSING: no verified detail endpoint/path contract is supplied. */
-export const ADMIN_COUPONS_API_DETAIL: ((id: string) => string) | null = null;
+export const ADMIN_COUPONS_API_DETAIL = (id: string): string =>
+  `/api/v1/admin/members/coupons/${encodeURIComponent(id)}`;
 
 export const ADMIN_COUPONS_URLS = {
   ROOT: ADMIN_COUPONS_ROOT,

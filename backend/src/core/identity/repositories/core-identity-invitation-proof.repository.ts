@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Verify a pending library invitation under canonical owner locks; no credential write or activation.
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { databaseName, invariant, uuid } from '../../database/database-policy.ts';
-import type { PermissionTransaction } from '../../authorization/repositories/core-platform-permission-evidence.repository.ts';
+import { databaseName, invariant, uuid } from '@/core/database/database-policy.js';
+import type { PermissionTransaction } from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 const denied='IDENTITY.INVITATION.PROOF_DENIED';
 const key=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(v);
 export function parseInvitationProof(token:unknown){

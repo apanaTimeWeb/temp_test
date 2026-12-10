@@ -1,0 +1,17 @@
+{
+  "submodule": "staff-payroll",
+  "role": "admin",
+  "domain": "admin-staff",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "admin.staff.payroll.created",
+    "admin.staff.payroll.disbursed"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "staff-payroll",
+  "maxContracts": 7,
+  "contracts": []
+}

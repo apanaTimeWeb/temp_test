@@ -1,10 +1,18 @@
-import { Injectable } from '@nestjs/common';
-import type { QuotaRequestsActorContext } from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestApproveService } from './superadmin-usage-quota-requests-quota-request-approve.service.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService } from './superadmin-usage-quota-requests-quota-request-kpis-query.service.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestListQueryService } from './superadmin-usage-quota-requests-quota-request-list-query.service.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from './superadmin-usage-quota-requests-quota-request-reject.service.ts';
+// RESPONSIBILITY: Application service for usage-quota-requests (orchestrator): orchestrates SuperadminUsageQuotaRequestsQuotaRequestListQueryService, SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService, SuperadminUsageQuotaRequestsQuotaRequestApproveService, SuperadminUsageQuotaRequestsQuotaRequestRejectService; owns no SQL (Rule 7).
+// FLOW: SuperadminUsageQuotaRequestsCommandController | SuperadminUsageQuotaRequestsQueryController -> SuperadminUsageQuotaRequestsOrchestratorService -> SuperadminUsageQuotaRequestsQuotaRequestListQueryService | SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService | SuperadminUsageQuotaRequestsQuotaRequestApproveService | SuperadminUsageQuotaRequestsQuotaRequestRejectService
 
+import { Injectable } from '@nestjs/common';
+
+import { SuperadminUsageQuotaRequestsQuotaRequestApproveService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-approve.service.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-kpis-query.service.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-list-query.service.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-reject.service.js';
+
+import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
+
+/**
+ * superadmin-usage-quota-requests-orchestrator.service implementation.
+ */
 @Injectable()
 export class SuperadminUsageQuotaRequestsOrchestratorService {
   constructor(
@@ -14,18 +22,34 @@ export class SuperadminUsageQuotaRequestsOrchestratorService {
     private readonly rejectService: SuperadminUsageQuotaRequestsQuotaRequestRejectService,
   ) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: QuotaRequestsActorContext, filter?: { status?: string; format?: 'json' | 'rag' }) {
     return this.listQuery.execute(actor, filter);
   }
 
+  /**
+   * @description Executes kpis operation.
+   * @returns Operation result.
+   */
   kpis(actor: QuotaRequestsActorContext) {
     return this.kpisQuery.execute(actor);
   }
 
+  /**
+   * @description Executes approve operation.
+   * @returns Operation result.
+   */
   approve(actor: QuotaRequestsActorContext, input: unknown) {
     return this.approveService.execute(actor, input);
   }
 
+  /**
+   * @description Executes reject operation.
+   * @returns Operation result.
+   */
   reject(actor: QuotaRequestsActorContext, input: unknown) {
     return this.rejectService.execute(actor, input);
   }

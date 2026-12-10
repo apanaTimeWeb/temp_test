@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Owner-local constants, allowlists, and bounds for libraries-overview.
-// FLOW: DTOs/services/repositories -> superadmin-libraries-overview-constants.ts -> bounded validation and allowlists.
+// FLOW: SuperadminLibrariesOverviewAuthorizationService | SuperadminLibrariesOverviewException -> superadmin-libraries-overview-constants.ts
 
 /**
  * Canonical constants for `libraries-overview` pagination, sorting, statuses, and error codes.

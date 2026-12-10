@@ -20,6 +20,8 @@ import {
   formatDepositInr,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, X } from 'lucide-react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -32,7 +34,31 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   const { values: urlFilters, setValue: setUrlFilter } = useManagerSecurityDepositsUrlFilters(URL_FILTERS);
   const statusFilter = urlFilters.status;
 
-  const [depositsList, setDepositsList] = useState<ManagerFinanceSecurityDepositsSampleDeposit[]>(MANAGER_FINANCE_SAMPLE_DEPOSITS);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [depositsList, setDepositsList] = useState<ManagerFinanceSecurityDepositsSampleDeposit[]>(() =>
+    isDemoMode ? MANAGER_FINANCE_SAMPLE_DEPOSITS : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/finance/security-deposits', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setDepositsList(rows as ManagerFinanceSecurityDepositsSampleDeposit[]);
+      })
+      .catch(() => {
+        if (active) setDepositsList([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [searchQuery, setSearchQuery] = useState('');
   const [timeHorizon, setTimeHorizon] = useState<ManagerDepositsTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
@@ -138,21 +164,56 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     );
   };
 
-  const confirmRefund = (e: React.FormEvent) => {
+  const confirmRefund = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!refundTarget) return;
-    setDepositsList((prev) => prev.map((item) => item.id === refundTarget.id ? { ...item, status: 'refunded', refundedDate: new Date().toISOString().slice(0, 10) } : item));
-    const netRefund = refundTarget.depositAmount - (refundTarget.deductionAmount || 0);
-    showToast(`Refund of ${formatDepositInr(netRefund)} processed for ${refundTarget.studentName} via ${refundMode.toUpperCase()}!`);
+    const target = refundTarget;
+    if (!isDemoMode) {
+      try {
+        const res = await apiFetch<unknown>(`/api/v1/manager/finance/security-deposits/${encodeURIComponent(String(target.id))}/refund`, {
+          method: 'POST',
+          idempotencyKey: createIdempotencyKey(),
+          body: JSON.stringify({ paymentMode: refundMode.toUpperCase() }),
+        });
+        if (!res.success) {
+          showToast(res.message || 'Failed to refund deposit.');
+          return;
+        }
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Failed to refund deposit.');
+        return;
+      }
+    }
+    setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, status: 'refunded', refundedDate: new Date().toISOString().slice(0, 10) } : item));
+    const netRefund = target.depositAmount - (target.deductionAmount || 0);
+    showToast(`Refund of ${formatDepositInr(netRefund)} processed for ${target.studentName} via ${refundMode.toUpperCase()}!`);
     setRefundTarget(null);
   };
 
-  const confirmDeduction = (e: React.FormEvent) => {
+  const confirmDeduction = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deductionTarget) return;
+    const target = deductionTarget;
     const amt = Number(deductionAmount) || 0;
-    setDepositsList((prev) => prev.map((item) => item.id === deductionTarget.id ? { ...item, deductionAmount: (item.deductionAmount || 0) + amt, deductionReason: deductionReason.trim() || 'Penalty' } : item));
-    showToast(`Deduction of ${formatDepositInr(amt)} logged for ${deductionTarget.studentName} (${deductionReason})!`);
+    const reasonText = deductionReason.trim() || 'Penalty';
+    if (!isDemoMode) {
+      try {
+        const res = await apiFetch<unknown>(`/api/v1/manager/finance/security-deposits/${encodeURIComponent(String(target.id))}/deduct`, {
+          method: 'POST',
+          idempotencyKey: createIdempotencyKey(),
+          body: JSON.stringify({ deductionAmountMinor: Math.max(1, Math.round(amt * 100)), reason: reasonText }),
+        });
+        if (!res.success) {
+          showToast(res.message || 'Failed to record deduction.');
+          return;
+        }
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Failed to record deduction.');
+        return;
+      }
+    }
+    setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, deductionAmount: (item.deductionAmount || 0) + amt, deductionReason: reasonText } : item));
+    showToast(`Deduction of ${formatDepositInr(amt)} logged for ${target.studentName} (${deductionReason})!`);
     setDeductionTarget(null);
   };
 

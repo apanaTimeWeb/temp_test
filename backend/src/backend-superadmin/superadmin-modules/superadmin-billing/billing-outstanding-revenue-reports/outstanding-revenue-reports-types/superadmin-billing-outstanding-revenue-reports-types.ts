@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Type definitions for billing-outstanding-revenue-reports.
+// FLOW: SuperadminBillingOutstandingRevenueReportsProjectionResponseDto | SuperadminBillingOutstandingRevenueReportsReadRepository | SuperadminBillingOutstandingRevenueReportsResponseMapper | core-contracts.stub.ts | +1 more -> superadmin-billing-outstanding-revenue-reports-types.ts
+
 export interface OutstandingRevenueBucketRecord {
   readonly libraryId: string;
   readonly tenant: string;

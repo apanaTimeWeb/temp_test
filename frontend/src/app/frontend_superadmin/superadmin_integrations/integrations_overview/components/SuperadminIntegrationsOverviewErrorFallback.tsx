@@ -16,7 +16,7 @@ export const SuperadminIntegrationsOverviewErrorFallback: React.FC<
 > = ({ error, reset }) => {
   return (
     <div
-      className="flex flex-col items-center justify-center rounded-2xl border border-rose-500/30 bg-gradient-to-br from-[#1a0812] via-[#090d24] to-[#050714] p-10 text-center shadow-xl backdrop-blur-md"
+      className="flex flex-col items-center justify-center rounded-2xl border border-rose-500/30 bg-gradient-to-br from-white dark:from-[#1a0812] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-10 text-center shadow-xl backdrop-blur-md"
       data-testid="superadmin-integrations-error-fallback"
       role="alert"
     >
@@ -24,7 +24,7 @@ export const SuperadminIntegrationsOverviewErrorFallback: React.FC<
         <AlertTriangle size={24} strokeWidth={2} />
       </div>
       <h3 className="text-base font-bold text-slate-100">Integration Hub Service Error</h3>
-      <p className="mt-1 max-w-md text-xs text-slate-400 leading-relaxed">
+      <p className="mt-1 max-w-md text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
         {error?.message || 'Unable to connect to the integration gateway registry. Please verify backend status and retry.'}
       </p>
       {reset && (

@@ -5,11 +5,14 @@ import type {
 AdminAssetRecord
 } from '@/app/frontend_admin/admin_accounts_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { isExpiringSoon } from '@/app/frontend_admin/admin_accounts_assets/assets_register/utils/AdminAssetsRegisterFormatters';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback,useMemo,useState } from 'react';
 
 export type AssetTabFilter = 'ALL' | 'WARRANTY_ALERT' | 'ACTIVE_AMC' | 'NEEDS_SERVICE';
 
-export function useAdminAssetsRegisterState(initialRecords: AdminAssetRecord[] = ADMIN_ASSET_REGISTER_FIXTURES) {
+export function useAdminAssetsRegisterState(
+  initialRecords: AdminAssetRecord[] = isFrontendDemoModeEnabled() ? ADMIN_ASSET_REGISTER_FIXTURES : []
+) {
   const [records, setRecords] = useState<AdminAssetRecord[]>(initialRecords);
   const [tabFilter, setTabFilter] = useState<AssetTabFilter>('ALL');
   const [branchFilter, setBranchFilter] = useState<string>('ALL');

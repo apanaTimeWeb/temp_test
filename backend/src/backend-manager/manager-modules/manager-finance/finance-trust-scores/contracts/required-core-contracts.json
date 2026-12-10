@@ -1,0 +1,14 @@
+{
+  "submodule": "finance-trust-scores",
+  "role": "manager",
+  "domain": "manager-finance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-trust-scores",
+  "maxContracts": 7,
+  "contracts": []
+}

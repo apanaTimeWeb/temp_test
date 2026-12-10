@@ -1,8 +1,14 @@
+// RESPONSIBILITY: Request/response contract for subscriptions-active-subscribers (filter); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService -> SuperadminSubscriptionsActiveSubscribersFilterDto
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
+
 import {
   SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS,
   SUPERADMIN_ACTIVE_SUBSCRIBER_PAYMENT_STATUSES,
-} from '../active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.js';
 
 export const SuperadminActiveSubscribersFilterSchema = z.object({
   search: z.string().trim().max(120).optional(),
@@ -24,11 +30,16 @@ export type SuperadminActiveSubscribersFilterInput = z.infer<
 >;
 
 export class SuperadminSubscriptionsActiveSubscribersFilterDto {
+  @ApiPropertyOptional()
   search?: string;
+  @ApiPropertyOptional()
   status?: 'Paid' | 'Due Soon' | 'Overdue' | 'ALL';
+  @ApiPropertyOptional()
   plan?: string;
+  @ApiPropertyOptional()
   cycle?: 'Monthly' | 'Yearly' | 'ALL';
   page = SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_PAGE;
   limit = SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_LIMIT;
+  @ApiPropertyOptional()
   format?: 'json' | 'rag';
 }

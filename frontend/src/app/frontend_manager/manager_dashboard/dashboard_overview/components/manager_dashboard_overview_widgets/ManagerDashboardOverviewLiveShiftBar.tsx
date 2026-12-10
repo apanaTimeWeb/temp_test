@@ -65,7 +65,7 @@ export function ManagerDashboardOverviewLiveShiftBar({
               <div className="flex items-center gap-1 font-bold text-foreground">
                 <span className="text-sm font-extrabold text-primary">{activeOccupancy}</span>
                 <span className="text-muted-foreground font-normal">/ {totalCapacity}</span>
-                <span className="text-[10px] font-semibold text-emerald-400 ml-1">
+                <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 ml-1">
                   ({occupancyPercentage}% Occupied)
                 </span>
               </div>

@@ -993,9 +993,9 @@
 .mgr-skeleton-value { width: 35%; height: 28px; }
 
 /* Manager shell semantic overrides and accessibility contract */
-.mgr-main-offset { flex: 1; min-height: 100vh; margin-left: calc(theme(--spacing) * 60); transition: margin-left theme(--animate-duration-slow); }
+.mgr-main-offset { flex: 1 1 auto; min-height: 100vh; min-width: 0; margin-left: calc(theme(--spacing) * 60); width: calc(100% - calc(theme(--spacing) * 60)); max-width: calc(100% - calc(theme(--spacing) * 60)); overflow-x: hidden; transition: margin-left theme(--animate-duration-slow), width theme(--animate-duration-slow), max-width theme(--animate-duration-slow); }
 .mgr-main-offset.mgr-main-offset-collapsed,
-.mgr-main-offset-collapsed { margin-left: calc(theme(--spacing) * 16); }
+.mgr-main-offset-collapsed { margin-left: calc(theme(--spacing) * 16); width: calc(100% - calc(theme(--spacing) * 16)); max-width: calc(100% - calc(theme(--spacing) * 16)); }
 .mgr-header { left: calc(theme(--spacing) * 60); }
 .mgr-header-collapsed { left: calc(theme(--spacing) * 16); }
 
@@ -1633,6 +1633,11 @@
 
 .mgr-logout-dialog-surface {
   background-color: #0b0c20;
+}
+
+html.light .mgr-theme .mgr-logout-dialog-surface,
+html:not(.dark) .mgr-theme .mgr-logout-dialog-surface {
+  background-color: var(--color-bg-card, #ffffff);
 }
 
 .mgr-nav-brand-icon-shadow {

@@ -1,0 +1,14 @@
+{
+  "submodule": "shifts-gap",
+  "role": "admin",
+  "domain": "admin-shifts",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "shifts-gap",
+  "maxContracts": 7,
+  "contracts": []
+}

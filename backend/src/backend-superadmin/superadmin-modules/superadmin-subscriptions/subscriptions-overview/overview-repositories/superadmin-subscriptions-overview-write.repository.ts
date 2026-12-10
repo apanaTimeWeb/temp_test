@@ -1,10 +1,18 @@
 // RESPONSIBILITY: Persist only unactivated subscription drafts using authoritative plan price and revision locks.
+// FLOW: superadmin-subscriptions-overview-runtime.factory.ts -> SuperadminSubscriptionsOverviewWriteRepository -> PostgreSQL (superadmin_saas_plans, libraries, superadmin_saas_subscriptions, changed)
+
 import {randomUUID} from 'node:crypto';
-import {databaseName,invariant} from '../../../../../core/database/database-policy.ts';
-import {draftInput,minor,currency,subId,revision,type DraftInput} from '../overview-domain/superadmin-subscriptions-overview-subscription.domain.ts';
-import {active,verify,type SubscriptionTx} from './superadmin-subscriptions-overview-transaction.repository.ts';
+
+import {databaseName,invariant} from '@/core/database/database-policy.js';
+
+import {draftInput,minor,currency,subId,revision,type DraftInput} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-subscription.domain.js';
+import {active,verify,type SubscriptionTx} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-transaction.repository.js';
+
 export interface DraftReceipt {readonly id:string;readonly revision:number}
 export interface DraftBasis {readonly recurringAmountMinor:string;readonly currency:string}
+/**
+ * superadmin-subscriptions-overview-write.repository implementation.
+ */
 export class SuperadminSubscriptionsOverviewWriteRepository {
  constructor(private readonly db:string){invariant(databaseName(db),'SUBSCRIPTIONS.DATABASE.INVALID');}
  async lockBasis(tx:SubscriptionTx,library:string,input:DraftInput):Promise<Readonly<DraftBasis>>{

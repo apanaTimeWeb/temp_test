@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure TypeScript contracts for branches-overview (Rule 4).
-// FLOW: Domain/DTO/Mappers -> superadmin-branches-overview-types.ts -> ORM-free data contracts.
+// FLOW: SuperadminBranchesOverviewBranchCloseService | SuperadminBranchesOverviewBranchCreateRequestDto | SuperadminBranchesOverviewBranchCreateService | SuperadminBranchesOverviewBranchDirectoryQueryService | +9 more -> superadmin-branches-overview-types.ts
 
 export type BranchOperatingStatus = 'active' | 'suspended' | 'deactivated' | 'closed';
 

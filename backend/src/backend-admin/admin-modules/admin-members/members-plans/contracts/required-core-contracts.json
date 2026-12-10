@@ -1,0 +1,18 @@
+{
+  "submodule": "members-plans",
+  "role": "admin",
+  "domain": "admin-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "ADMIN.MEMBERS_PLANS.CREATED",
+    "ADMIN.MEMBERS_PLANS.UPDATED",
+    "ADMIN.MEMBERS_PLANS.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-plans",
+  "maxContracts": 7,
+  "contracts": []
+}

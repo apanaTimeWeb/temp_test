@@ -1,16 +1,23 @@
 // RESPONSIBILITY: Command controller for public auth sign-in mutations (CQRS Lite Rule 48, Swagger Rule 116).
 // FLOW: HTTP POST /auth/login -> PublicAuthSignInCommandController -> PublicAuthSignInService
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post } from '@nestjs/common';
+
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { PublicAuthSignInRequestDto } from '../sign-in-dto/public-auth-sign-in-request.dto.ts';
-import { PublicAuthSignInResponseDto } from '../sign-in-dto/public-auth-sign-in-response.dto.ts';
-import { PublicAuthSignInService } from '../sign-in-services/public-auth-sign-in.service.ts';
+
+import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
+
+import { PUBLIC_AUTH_SIGN_IN_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
+import { PublicAuthSignInRequestDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-request.dto.js';
+import { PublicAuthSignInResponseDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-response.dto.js';
+import { PublicAuthSignInService } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-services/public-auth-sign-in.service.js';
+
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 
 /**
  * Handles public sign-in authentication commands.
  */
 @ApiTags('Public Auth - Sign In')
+@Public()
 @Controller('auth')
 export class PublicAuthSignInCommandController {
   constructor(private readonly service: PublicAuthSignInService) {}
@@ -20,12 +27,14 @@ export class PublicAuthSignInCommandController {
    */
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', PUBLIC_AUTH_SIGN_IN_RATE_TIER)
   @ApiOperation({ summary: 'Authenticate user and issue session' })
   @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'UUIDv4 idempotency key per user intent' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Sign-in succeeded', type: PublicAuthSignInResponseDto })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation error' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Invalid credentials' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Account inactive or role not assigned' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Idempotency key conflict' })
   @ApiResponse({ status: HttpStatus.TOO_MANY_REQUESTS, description: 'Account temporarily locked' })
   login(
     @Headers('idempotency-key') idempotencyKey: string | undefined,

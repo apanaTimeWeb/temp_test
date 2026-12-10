@@ -87,7 +87,7 @@ export function ManagerSeatsMatrixSwapModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
               <ArrowLeftRight size={20} />
             </div>
             <div>
@@ -153,12 +153,12 @@ export function ManagerSeatsMatrixSwapModal({
             {targetSeat ? (
               <div className="space-y-1 text-xs">
                 <p className="font-bold text-primary flex items-center gap-1.5 truncate">
-                  <User size={13} className={isTargetOccupied ? 'text-rose-400 shrink-0' : 'text-emerald-400 shrink-0'} />
+                  <User size={13} className={isTargetOccupied ? 'text-rose-600 dark:text-rose-400 shrink-0' : 'text-emerald-600 dark:text-emerald-400 shrink-0'} />
                   <span>{targetSeat.student || '🟢 Available / Free Seat'}</span>
                 </p>
                 <p className="text-secondary text-[11px]">
                   Status:{' '}
-                  <span className={isTargetFree ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
+                  <span className={isTargetFree ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-rose-600 dark:text-rose-400 font-bold'}>
                     {isTargetFree ? 'Free for Move' : `Occupied by ${targetSeat.student}`}
                   </span>
                 </p>
@@ -179,8 +179,8 @@ export function ManagerSeatsMatrixSwapModal({
           <div
             className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 ${
               isTargetFree
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-300'
             }`}
           >
             <CheckCircle2 size={16} className="shrink-0" />

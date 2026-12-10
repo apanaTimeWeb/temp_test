@@ -1,3 +1,8 @@
+// RESPONSIBILITY: Request/response contract for billing-invoices (payment failure policy update request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminBillingInvoicesPaymentFailurePolicyUpdateService -> SuperadminBillingInvoicesPaymentFailurePolicyUpdateRequestDto
+
+import { ApiProperty } from '@nestjs/swagger';
+
 import { z } from 'zod';
 
 export const SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema = z
@@ -12,10 +17,16 @@ export const SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema = z
   .strict();
 
 export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateRequestDto {
+  @ApiProperty()
   declare maxRetries: number;
+  @ApiProperty()
   declare retryIntervalHours: number;
+  @ApiProperty()
   declare graceDaysBeforeSuspension: number;
+  @ApiProperty()
   declare autoSuspendOnFinalFailure: boolean;
+  @ApiProperty()
   declare notifyWhatsappOnFailure: boolean;
+  @ApiProperty()
   declare notifyEmailOnFailure: boolean;
 }

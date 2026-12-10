@@ -16,6 +16,8 @@ import type {
   StaffAttendanceKpiSummary,
   StaffAttendanceViewTab,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/types/AdminStaffAttendanceTypes';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { ADMIN_STAFF_ATTENDANCE_API } from '@/app/frontend_admin/admin_staff/staff_attendance/config/admin_staff_attendance.url_config';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
@@ -38,12 +40,53 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
     if (globalBranchId) setSelectedBranchId(globalBranchId);
   }, [globalBranchId]);
 
-  const [records, setRecords] = useState<StaffAttendanceRecord[]>(ADMIN_STAFF_ATTENDANCE_DEMO_DATA);
-  const [leaveRequests, setLeaveRequests] = useState<StaffLeaveRequest[]>(ADMIN_STAFF_LEAVE_REQUEST_DEMO_DATA);
+  const [records, setRecords] = useState<StaffAttendanceRecord[]>(() =>
+    isDemoMode ? ADMIN_STAFF_ATTENDANCE_DEMO_DATA : []
+  );
+  const [leaveRequests, setLeaveRequests] = useState<StaffLeaveRequest[]>(() =>
+    isDemoMode ? ADMIN_STAFF_LEAVE_REQUEST_DEMO_DATA : []
+  );
   const [inspectingRecord, setInspectingRecord] = useState<StaffAttendanceRecord | null>(null);
   const [regularizingRecord, setRegularizingRecord] = useState<StaffAttendanceRecord | null>(null);
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<Array<StaffAttendanceRecord & Record<string, unknown>>>(ADMIN_STAFF_ATTENDANCE_API.LIST, { method: 'GET' }).then((res) => {
+      if (active && res.success && Array.isArray(res.data)) {
+        const normalized: StaffAttendanceRecord[] = res.data.map((raw) => {
+          const r = raw as unknown as Record<string, unknown>;
+          const totalMins = typeof r.totalMinutes === 'number' ? r.totalMinutes : null;
+          return {
+            id: String(r.id ?? ''),
+            staffId: String(r.staffId ?? ''),
+            staffName: String(r.staffName ?? 'Staff Member'),
+            role: String(r.role ?? 'STAFF'),
+            avatarUrl: typeof r.avatarUrl === 'string' ? r.avatarUrl : undefined,
+            branchId: String(r.branchId ?? ''),
+            branchName: String(r.branchName ?? 'Main Branch'),
+            shiftType: (r.shiftType as StaffAttendanceRecord['shiftType']) ?? 'MORNING',
+            shiftTiming: String(r.shiftTiming ?? ''),
+            date: String(r.date ?? r.attendanceDate ?? ''),
+            clockIn: (r.clockIn ?? r.clockInAt ?? null) as string | null,
+            clockOut: (r.clockOut ?? r.clockOutAt ?? null) as string | null,
+            totalHours:
+              typeof r.totalHours === 'number'
+                ? r.totalHours
+                : totalMins !== null
+                  ? Number((totalMins / 60).toFixed(2))
+                  : null,
+            status: (r.status as StaffAttendanceRecord['status']) ?? 'PRESENT',
+            notes: typeof r.notes === 'string' ? r.notes : undefined,
+          };
+        });
+        setRecords(normalized);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [effectiveBranchId, isDemoMode]);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -57,7 +100,8 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   }, [records, effectiveBranchId, selectedShift, statusFilter, searchQuery]);
 
   const filteredRoster = useMemo(() => {
-    return ADMIN_STAFF_ROSTER_DEMO_DATA.filter((slot) => {
+    const rosterSource = isDemoMode ? ADMIN_STAFF_ROSTER_DEMO_DATA : [];
+    return rosterSource.filter((slot) => {
       if (effectiveBranchId !== 'all' && slot.branchId !== effectiveBranchId) return false;
       if (selectedShift !== 'all' && slot.shiftType !== selectedShift) return false;
       if (!searchQuery.trim()) return true;
@@ -92,12 +136,28 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   }, [filteredRecords]);
 
   const handleRegularizeSubmit = useCallback((input: RegularizeAttendanceInput) => {
+    const target = records.find((r) => r.id === input.recordId);
     setRecords((prev) =>
       prev.map((r) =>
         r.id === input.recordId ? { ...r, status: input.newStatus, clockIn: input.clockIn, clockOut: input.clockOut ?? r.clockOut, notes: input.reason } : r
       )
     );
-    const target = records.find((r) => r.id === input.recordId);
+    const idempotencyKey = createIdempotencyKey();
+    void apiFetch(ADMIN_STAFF_ATTENDANCE_API.REGULARIZE, {
+      method: 'POST',
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify({
+        branchId: target?.branchId ?? '',
+        staffId: target?.staffId ?? '',
+        attendanceDate: target?.date ?? new Date().toISOString().slice(0, 10),
+        status: input.newStatus,
+        regularizationNote: (input.reason || 'Attendance regularized by Admin').slice(0, 255),
+        ...(target?.totalHours !== null && target?.totalHours !== undefined ? { totalHours: String(target.totalHours) } : {}),
+      }),
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to regularize attendance');
+    });
     toast.success(t('TOAST_REGULARIZE_SUCCESS', { name: target?.staffName ?? 'Staff Member' }), { id: 'admin-staff-attendance-regularize' });
     setRegularizingRecord(null);
   }, [records, t]);
@@ -106,6 +166,15 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
     setLeaveRequests((prev) =>
       prev.map((l) => (l.id === leaveId ? { ...l, status: action === 'APPROVE' ? 'APPROVED' : 'REJECTED' } : l))
     );
+    const idempotencyKey = createIdempotencyKey();
+    void apiFetch(`${ADMIN_STAFF_ATTENDANCE_API.LIST}/leaves/${encodeURIComponent(leaveId)}/decision`, {
+      method: 'PATCH',
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify({ status: action === 'APPROVE' ? 'APPROVED' : 'REJECTED' }),
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update leave decision');
+    });
     const target = leaveRequests.find((l) => l.id === leaveId);
     toast.success(action === 'APPROVE' ? `Leave approved for ${target?.staffName}` : `Leave rejected for ${target?.staffName}`, { id: 'admin-staff-attendance-leave' });
   }, [leaveRequests]);

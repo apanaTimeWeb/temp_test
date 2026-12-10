@@ -1,0 +1,8 @@
+{
+  "AUTH": {
+    "PASSWORD_RECOVERY_ACCEPTED": "If an account matches that identity, a recovery code has been dispatched.",
+    "VALIDATION_FAILED": "Recovery request validation failed.",
+    "IDEMPOTENCY_CONFLICT": "Idempotency-Key was already used with a different recovery identity.",
+    "DATABASE_UNAVAILABLE": "Recovery database is unavailable."
+  }
+}

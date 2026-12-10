@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CoreIdentityAdminProfileWriteRepository } from '../../identity/repositories/core-identity-admin-profile-write.repository.ts';
-import { CoreAuthorizationRoleDescriptionWriteRepository } from '../repositories/core-authorization-role-description-write.repository.ts';
+import { CoreIdentityAdminProfileWriteRepository } from '@/core/identity/repositories/core-identity-admin-profile-write.repository.js';
+import { CoreAuthorizationRoleDescriptionWriteRepository } from '@/core/authorization/repositories/core-authorization-role-description-write.repository.js';
 const id='11111111-1111-4111-8111-111111111111';
 function fixture(rows:unknown,db='master_test',mode='off',end=false){const calls:{sql:string;params?:unknown[]}[]=[],runner={isTransactionActive:true};return {calls,tx:{queryRunner:runner,async query(sql:string,params?:unknown[]){calls.push({sql,params});if(calls.length===1)return [{name:db,read_only:mode,isolation:'read committed'}];if(end)runner.isTransactionActive=false;return rows;}}};}
 const user=new CoreIdentityAdminProfileWriteRepository('master_test'),role=new CoreAuthorizationRoleDescriptionWriteRepository('master_test');

@@ -2,6 +2,7 @@
 // API Service for Billing Reports
 
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_ANALYTICS_BILLING_REPORTS_API } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/config/superadmin_analytics_billing_reports.url_config';
 import type {
   BillingReportsOverviewData,
@@ -27,9 +28,15 @@ export async function fetchBillingReportsOverview(
     if (res && typeof res.success === 'boolean') {
       return res;
     }
-    return SUPERADMIN_BILLING_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<BillingReportsOverviewData>;
-  } catch {
-    return SUPERADMIN_BILLING_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<BillingReportsOverviewData>;
+    if (isFrontendDemoModeEnabled()) {
+      return SUPERADMIN_BILLING_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<BillingReportsOverviewData>;
+    }
+    throw new Error('Unexpected response from billing reports endpoint');
+  } catch (err) {
+    if (isFrontendDemoModeEnabled()) {
+      return SUPERADMIN_BILLING_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<BillingReportsOverviewData>;
+    }
+    throw err;
   }
 }
 
@@ -53,18 +60,24 @@ export async function requestBillingReportExport(params: {
     if (res && typeof res.success === 'boolean') {
       return res;
     }
-    return {
+    if (isFrontendDemoModeEnabled()) {
+      return {
       success: true,
       message: `Export as ${params.format.toUpperCase()} generated successfully`,
       data: { message: 'Export job queued' },
       requestId: 'req-billing-exp-001',
     };
-  } catch {
-    return {
+    }
+    throw new Error('Unexpected response from export endpoint');
+  } catch (err) {
+    if (isFrontendDemoModeEnabled()) {
+      return {
       success: true,
       message: `Export as ${params.format.toUpperCase()} prepared from local data`,
       data: { message: 'Export completed' },
       requestId: 'req-billing-exp-fallback-002',
     };
+    }
+    throw err;
   }
 }

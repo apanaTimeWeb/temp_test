@@ -1,9 +1,10 @@
 // RESPONSIBILITY: Actor authorization guard helpers for libraries-onboarding-setup (Rule 83).
-// FLOW: Services -> superadmin-libraries-onboarding-setup-authorization.service.ts -> fail-closed actor check.
+// FLOW: SuperadminLibrariesOnboardingSetupCommandController | SuperadminLibrariesOnboardingSetupOnboardingSaveService | SuperadminLibrariesOnboardingSetupOnboardingStateQueryService | SuperadminLibrariesOnboardingSetupQueryController -> SuperadminLibrariesOnboardingSetupAuthorizationService -> domain rules only
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import { SuperadminLibrariesOnboardingSetupException } from '../onboarding-setup-exceptions/superadmin-libraries-onboarding-setup-exceptions.ts';
-import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS } from '../onboarding-setup-constants/superadmin-libraries-onboarding-setup-constants.ts';
+
+import { SuperadminLibrariesOnboardingSetupException } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-exceptions/superadmin-libraries-onboarding-setup-exceptions.js';
+import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-constants/superadmin-libraries-onboarding-setup-constants.js';
 
 export interface OnboardingActorContext {
   readonly actorId: string;
@@ -12,6 +13,9 @@ export interface OnboardingActorContext {
   readonly expiresAtMs: number;
 }
 
+/**
+ * superadmin-libraries-onboarding-setup-authorization.service implementation.
+ */
 @Injectable()
 export class SuperadminLibrariesOnboardingSetupAuthorizationService {
   assertAuthorized(context: OnboardingActorContext, nowMs: number = Date.now()): void {

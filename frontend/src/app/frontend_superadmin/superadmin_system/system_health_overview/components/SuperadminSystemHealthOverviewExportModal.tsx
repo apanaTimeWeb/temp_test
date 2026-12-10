@@ -74,7 +74,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in motion-safe:duration-200">
-      <div className="relative w-full max-w-lg rounded-2xl border border-emerald-500/30 bg-[#0c1022] p-6 shadow-2xl text-slate-100 flex flex-col">
+      <div className="relative w-full max-w-lg rounded-2xl border border-emerald-500/30 bg-white dark:bg-[#0c1022] p-6 shadow-2xl text-slate-900 dark:text-slate-100 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border/80">
           <div className="flex items-center gap-3">
@@ -83,13 +83,13 @@ export default function SuperadminSystemHealthOverviewExportModal({
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-100">Export System Health Snapshot</h2>
-              <p className="text-xs text-slate-400">Download telemetry metrics, cluster status, and audit reports</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Download telemetry metrics, cluster status, and audit reports</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -106,8 +106,8 @@ export default function SuperadminSystemHealthOverviewExportModal({
             <div className="p-3 rounded-xl bg-emerald-500/20 text-emerald-400 mb-2 group-hover:scale-110 transition-transform">
               <FileText size={22} />
             </div>
-            <span className="text-xs font-bold text-slate-200">JSON Telemetry</span>
-            <span className="text-[10px] text-slate-400 mt-0.5">Machine readable</span>
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">JSON Telemetry</span>
+            <span className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">Machine readable</span>
           </button>
 
           <button
@@ -118,8 +118,8 @@ export default function SuperadminSystemHealthOverviewExportModal({
             <div className="p-3 rounded-xl bg-teal-500/20 text-teal-400 mb-2 group-hover:scale-110 transition-transform">
               <FileSpreadsheet size={22} />
             </div>
-            <span className="text-xs font-bold text-slate-200">CSV Matrix</span>
-            <span className="text-[10px] text-slate-400 mt-0.5">Spreadsheet table</span>
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">CSV Matrix</span>
+            <span className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">Spreadsheet table</span>
           </button>
 
           <button
@@ -130,24 +130,24 @@ export default function SuperadminSystemHealthOverviewExportModal({
             <div className="p-3 rounded-xl bg-sky-500/20 text-sky-400 mb-2 group-hover:scale-110 transition-transform">
               <Printer size={22} />
             </div>
-            <span className="text-xs font-bold text-slate-200">Print / PDF</span>
-            <span className="text-[10px] text-slate-400 mt-0.5">Executive audit</span>
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Print / PDF</span>
+            <span className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">Executive audit</span>
           </button>
         </div>
 
         {/* Snapshot Summary Box */}
-        <div className="p-3.5 rounded-xl border border-border/60 bg-slate-900/60 text-xs space-y-1.5 mb-4">
-          <div className="flex justify-between text-slate-400">
+        <div className="p-3.5 rounded-xl border border-border/60 bg-white/60 dark:bg-slate-900/60 text-xs space-y-1.5 mb-4">
+          <div className="flex justify-between text-slate-600 dark:text-slate-400">
             <span>Snapshot Time:</span>
-            <span className="font-mono text-slate-200">{new Date().toLocaleString()}</span>
+            <span className="font-mono text-slate-800 dark:text-slate-200">{new Date().toLocaleString()}</span>
           </div>
-          <div className="flex justify-between text-slate-400">
+          <div className="flex justify-between text-slate-600 dark:text-slate-400">
             <span>Included Services:</span>
-            <span className="text-emerald-400 font-semibold">{SAMPLE_SERVICE_NODES.length} Active Nodes</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{SAMPLE_SERVICE_NODES.length} Active Nodes</span>
           </div>
-          <div className="flex justify-between text-slate-400">
+          <div className="flex justify-between text-slate-600 dark:text-slate-400">
             <span>Global Availability:</span>
-            <span className="text-emerald-400 font-semibold">{telemetryData.uptime}</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{telemetryData.uptime}</span>
           </div>
         </div>
 
@@ -156,16 +156,16 @@ export default function SuperadminSystemHealthOverviewExportModal({
           <button
             type="button"
             onClick={handleCopyJSON}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/80 bg-slate-800/60 hover:bg-slate-700 text-slate-200 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/80 bg-slate-100/60 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
-            {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+            {copied ? <Check size={13} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={13} />}
             <span>{copied ? 'Copied' : 'Copy JSON'}</span>
           </button>
 
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="px-4 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             Close
           </button>

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Owner-local constants, allowlists, and bounds for plans-promotions.
-// FLOW: DTOs/services/repositories -> superadmin-plans-promotions-constants.ts -> bounded validation and allowlists.
+// FLOW: SuperadminPlansPromotionsAuthorizationService | SuperadminPlansPromotionsException | SuperadminPlansPromotionsFilterDto | SuperadminPlansPromotionsPromotionCreateRequestDto | +2 more -> superadmin-plans-promotions-constants.ts
 
 /**
  * Canonical constants for `plans-promotions` pagination, sorting, discount types, and error codes.

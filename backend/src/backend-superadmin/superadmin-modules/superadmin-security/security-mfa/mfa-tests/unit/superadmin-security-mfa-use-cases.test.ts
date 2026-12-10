@@ -1,6 +1,9 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-security-mfa-use-cases.test.ts.
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminSecurityMfaService } from '../../mfa-services/superadmin-security-mfa.service.ts';
+
+import { SuperadminSecurityMfaService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-services/superadmin-security-mfa.service.js';
 
 test('security-mfa updates allowed methods and enforcement flags', () => {
   const service = new SuperadminSecurityMfaService();

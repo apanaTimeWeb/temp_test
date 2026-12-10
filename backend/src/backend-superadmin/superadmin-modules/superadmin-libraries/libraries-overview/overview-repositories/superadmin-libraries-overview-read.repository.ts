@@ -1,12 +1,20 @@
 // RESPONSIBILITY: Redacted platform library directory; no tenant connection or contact/credential projection.
-import {databaseName,invariant,uuid} from '../../../../../core/database/database-policy.ts';
-import type {LibraryTx} from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
-import {normalizeLibraryDirectoryFilter} from '../overview-domain/superadmin-libraries-overview-directory-filter.domain.ts';
+// FLOW: superadmin-libraries-overview-response.mapper.ts | superadmin-libraries-overview-runtime.factory.ts -> SuperadminLibrariesOverviewReadRepository -> PostgreSQL (libraries)
+
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+
+import {normalizeLibraryDirectoryFilter} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-domain/superadmin-libraries-overview-directory-filter.domain.js';
+
+import type {LibraryTx} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+
 export interface LibrarySummary {readonly id:string;readonly code:string;readonly name:string;readonly city:string;readonly status:string;readonly revision:number}
 export interface LibraryPage {readonly page:number;readonly limit:number;readonly total:number;readonly items:readonly LibrarySummary[]}
 const fields='id::text AS id,code,name,city,status,revision';
 function map(r:Record<string,unknown>):Readonly<LibrarySummary>{invariant(r&&uuid(r.id)&&typeof r.code==='string'&&r.code.length>0&&typeof r.name==='string'&&r.name.length>0&&typeof r.city==='string'&&r.city.length>0&&typeof r.status==='string'&&['DRAFT','ACTIVE','TRIAL','MAINTENANCE','SUSPENDED'].includes(r.status)&&typeof r.revision==='number'&&Number.isInteger(r.revision)&&r.revision>=0&&r.revision<=2147483647,'LIBRARY.READ.EVIDENCE_INVALID');return Object.freeze({id:r.id,code:r.code,name:r.name,city:r.city,status:r.status,revision:r.revision});}
 function active(tx:LibraryTx):void{invariant(tx.queryRunner?.isTransactionActive===true,'LIBRARY.TRANSACTION.REQUIRED');}
+/**
+ * superadmin-libraries-overview-read.repository implementation.
+ */
 export class SuperadminLibrariesOverviewReadRepository {
  constructor(private readonly db:string){invariant(databaseName(db),'LIBRARY.DATABASE.INVALID');}
  private async verify(tx:LibraryTx):Promise<void>{active(tx);const r=await tx.query("SELECT current_database() AS name,current_setting('transaction_isolation',true) AS isolation");active(tx);invariant(Array.isArray(r)&&r.length===1&&r[0]?.name===this.db&&r[0]?.isolation==='repeatable read','LIBRARY.DATABASE.MISMATCH');}

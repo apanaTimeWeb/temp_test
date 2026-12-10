@@ -1,6 +1,10 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-create-conditional-quota-requests-migration-boundary.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001} from '../../quota-requests-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.ts';
+
+import {SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.js';
+
 const table='public.superadmin_usage_quota_requests';
 const collect=(active:boolean)=>{const queries:string[]=[];return {queries,runner:{isTransactionActive:active,query:async(sql:string)=>{queries.push(sql);return [];}} as never};};
 test('candidate up and down reject inactive transactions before SQL',async()=>{const {queries,runner}=collect(false);const migration=new SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001();await assert.rejects(migration.up(runner),/requires transaction/);await assert.rejects(migration.down(runner),/requires transaction/);assert.deepEqual(queries,[]);});

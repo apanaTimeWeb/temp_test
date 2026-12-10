@@ -3,7 +3,13 @@
 /** Data-Flow: canonical route -> SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useState, useEffect } from 'react';
+import {
+  fetchLibraryConfigurationSettings,
+  updateLibraryConfigurationSettings,
+} from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/api/superadmin_settings_general_settings_library_configuration.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SuperadminSettingsGeneralSettingsLibraryConfigurationSchema, type SuperadminSystemSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/schemas/SuperadminSettingsGeneralSettingsLibraryConfigurationSchema';
@@ -39,7 +45,7 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
   const [saved, setSaved] = useState(false);
   const [saveNotice, setSaveNotice] = useState('');
 
-  const { watch, setValue, handleSubmit, formState: { errors , isDirty} } = useForm<SuperadminSystemSettingsFormValues>({
+  const { watch, setValue, reset, handleSubmit, formState: { errors , isDirty} } = useForm<SuperadminSystemSettingsFormValues>({
     resolver: zodResolver(SuperadminSettingsGeneralSettingsLibraryConfigurationSchema),
     defaultValues: SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS,
   });
@@ -50,11 +56,25 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
   useEffect(() => {
     setValue('primaryColor', readToken('--branding-primary-default'), { shouldValidate: true });
     setValue('secondaryColor', readToken('--branding-accent-default'), { shouldValidate: true });
-  }, []);
+    let active = true;
+    void fetchLibraryConfigurationSettings().then((res) => {
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
+        reset({ ...SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS, ...(payloadObj as Partial<SuperadminSystemSettingsFormValues>) });
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [reset, setValue]);
 
-  const handleSave = handleSubmit(() => {
-    setSaved(true);
-    setSaveNotice(tCopy('COPY.SETTINGS_PREVIEW_ONLY_NOTICE'));
+  const handleSave = handleSubmit((data) => {
+    const { updatedAt: _u, ...cleanPayload } = data as unknown as Record<string, unknown>;
+    void updateLibraryConfigurationSettings(cleanPayload)
+      .then(() => {
+        setSaved(true);
+        setSaveNotice('Library configuration settings saved successfully.');
+        toast.success('Library configuration saved.');
+      })
+      .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
   });
 
   return (

@@ -1,14 +1,17 @@
 // RESPONSIBILITY: TENANT_DB schema, sole owner superadmin/branches-overview.
+// FLOW: SuperadminBranchesOverviewBranchMapper -> SuperadminBranchesOverviewBranchEntity -> table branches
+
 import { Entity, Column, Unique, Check, Index, OneToMany } from 'typeorm';
-import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entity.js';
+
+import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 /**
  * TENANT_DB schema, sole owner superadmin/branches-overview.
  * Maps persistence table `branches`.
  */
 @Entity('branches')
-@Unique('UQ_branches_gym_id_code', ["gymId","code"])
-@Unique('UQ_branches_gym_id_id', ["gymId","id"])
+@Unique('UQ_branches_library_id_code', ["libraryId","code"])
+@Unique('UQ_branches_library_id_id', ["libraryId","id"])
 @Check('CHK_branches_code', "length(btrim(code)) BETWEEN 2 AND 40 AND code ~ '^[A-Z0-9_-]+$'")
 @Check('CHK_branches_name', "length(btrim(name)) BETWEEN 2 AND 120")
 @Check('CHK_branches_city', "length(btrim(city)) >= 2")
@@ -18,11 +21,11 @@ import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entit
 @Check('CHK_branches_closure_notes', "closure_notes IS NULL OR length(btrim(closure_notes)) >= 5")
 @Check('CHK_branches_status', "status IN ('active','suspended','deactivated','closed')")
 @Check('CHK_branches_revision', "revision >= 0")
-@Index('IDX_branches_gym_id_status', ["gymId","status"])
-@Index('IDX_branches_gym_id_created_at', ["gymId","createdAt"])
-@Index('IDX_branches_gym_active_status', ["gymId","status","createdAt"], { where: "deleted_at IS NULL" })
-@Index('IDX_branches_gym_id_name', ["gymId","name"])
-@Index('IDX_branches_gym_id_city', ["gymId","city"])
+@Index('IDX_branches_library_id_status', ["libraryId","status"])
+@Index('IDX_branches_library_id_created_at', ["libraryId","createdAt"])
+@Index('IDX_branches_gym_active_status', ["libraryId","status","createdAt"], { where: "deleted_at IS NULL" })
+@Index('IDX_branches_library_id_name', ["libraryId","name"])
+@Index('IDX_branches_library_id_city', ["libraryId","city"])
 export class SuperadminBranchesOverviewBranchEntity extends BaseTenantEntity {
   @Column({"name":"code","type":"text","nullable":false,"comment":"Persisted code value for branches records."})
   declare code: string;

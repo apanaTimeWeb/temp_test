@@ -229,7 +229,7 @@ export default function ManagerSettingsHelpSupportPage() {
                   data-testid="manager-support-ticket-contract-warning"
                   role="status"
                 >
-                  <AlertCircle size={18} className="text-amber-400 shrink-0 mt-0.5" />
+                  <AlertCircle size={18} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <p className="text-xs sm:text-sm font-medium text-amber-300/90 leading-relaxed">
                     {tManagerUi('ticket_creation_is_unavailable_no_authoritative_support_0ec10c')}
                   </p>
@@ -237,7 +237,7 @@ export default function ManagerSettingsHelpSupportPage() {
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-border">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-400 shrink-0 shadow-xs">
+                    <div className="w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0 shadow-xs">
                       <LifeBuoy size={22} />
                     </div>
                     <div>

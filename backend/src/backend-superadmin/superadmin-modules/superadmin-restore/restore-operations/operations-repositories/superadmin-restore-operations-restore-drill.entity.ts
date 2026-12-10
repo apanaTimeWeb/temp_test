@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Conditional MASTER_DB restore-drill persistence owned by restore-operations.
+// FLOW: repositories -> SuperadminRestoreOperationsRestoreDrillEntity -> table superadmin_restore_drills
+
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
+
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base.entity.js';
+
+import { ImmutableBaseEntity } from '@/core/entities/immutable-base.entity.js';
 
 @Entity('superadmin_restore_drills')
 @Check("CHK_superadmin_restore_drills_status", "status IN ('PASSED','FAILED')")

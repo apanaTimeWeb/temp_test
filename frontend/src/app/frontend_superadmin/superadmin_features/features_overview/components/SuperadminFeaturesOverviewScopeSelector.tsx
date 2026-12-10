@@ -31,15 +31,15 @@ export default function SuperadminFeaturesOverviewScopeSelector({
   const isGlobal = selectedTenantId === 'global';
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl border border-indigo-500/25 bg-[#0a0d24]/90 backdrop-blur-xl shadow-xl space-y-3.5">
+    <div className="p-4 sm:p-5 rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 backdrop-blur-xl shadow-xl space-y-3.5">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* Tenant Scope Dropdown */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <div className="flex items-center gap-2 text-teal-400">
+          <div className="flex items-center gap-2 text-teal-600 dark:text-teal-400">
             <span className="p-1.5 rounded-lg bg-teal-500/15 border border-teal-500/30">
               <Building2 size={16} />
             </span>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Governance Scope:
             </span>
           </div>
@@ -47,7 +47,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
           <select
             value={selectedTenantId}
             onChange={(e) => onSelectTenant(e.target.value)}
-            className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-500/25 bg-slate-950/80 text-white focus:outline-none focus:ring-1 focus:ring-teal-500 min-w-[260px] cursor-pointer"
+            className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-teal-500 min-w-[260px] cursor-pointer"
           >
             <option value="global">🌐 Platform-Wide Defaults (All Libraries)</option>
             {tenantsList.map((tenant) => (
@@ -60,11 +60,11 @@ export default function SuperadminFeaturesOverviewScopeSelector({
           {/* Branch Dropdown if tenant selected */}
           {!isGlobal && selectedTenant && (
             <div className="flex items-center gap-2">
-              <GitBranch size={16} className="text-slate-400" />
+              <GitBranch size={16} className="text-slate-600 dark:text-slate-400" />
               <select
                 value={selectedBranchId}
                 onChange={(e) => onSelectBranch(e.target.value)}
-                className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-500/25 bg-slate-950/80 text-white focus:outline-none focus:ring-1 focus:ring-teal-500 min-w-[220px] cursor-pointer"
+                className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-teal-500 min-w-[220px] cursor-pointer"
               >
                 <option value="all">All Branches (Tenant-Wide)</option>
                 {selectedTenant.branches.map((branch) => (

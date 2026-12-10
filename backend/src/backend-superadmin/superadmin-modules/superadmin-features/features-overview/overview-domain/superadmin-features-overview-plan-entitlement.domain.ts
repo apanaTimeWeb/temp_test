@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Evaluate a plan-specific candidate snapshot; never issue a permission or grant.
-import {resolveWithEntitlement,type CandidateFeatureSnapshot} from './superadmin-features-overview-candidate-policy.domain.ts';
+// FLOW: SuperadminFeaturesOverviewCandidateProvider | SuperadminFeaturesOverviewSnapshotReadRepository -> superadmin-features-overview-plan-entitlement.domain.ts
+
+import {resolveWithEntitlement,type CandidateFeatureSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-candidate-policy.domain.js';
+
 export interface PlanEntitlementRow {
   planId:string; featureId:string; planRevision:number; featureRevision:number;
   allowed:boolean; deletedAt:Date|null;

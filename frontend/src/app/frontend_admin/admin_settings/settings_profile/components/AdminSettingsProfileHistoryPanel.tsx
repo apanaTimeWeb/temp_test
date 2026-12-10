@@ -102,6 +102,7 @@ export function AdminSettingsProfileHistoryPanel() {
       </div>
 
       <div className="mt-5 hidden overflow-hidden rounded-xl border border-border md:block">
+        <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
@@ -127,6 +128,7 @@ export function AdminSettingsProfileHistoryPanel() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </section>
   );

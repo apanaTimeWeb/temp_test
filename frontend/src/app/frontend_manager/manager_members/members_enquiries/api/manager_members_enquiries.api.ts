@@ -1,14 +1,15 @@
 import {
-MANAGER_MEMBERS_ENQUIRIES_API,
+  MANAGER_MEMBERS_ENQUIRIES_API,
 } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 import {
-managerCrmEnquiryResponseSchema,
-managerCrmEnquirySchema,
-managerCrmNormalizedEnquirySchema,
+  managerCrmEnquiryResponseSchema,
+  managerCrmEnquirySchema,
+  managerCrmNormalizedEnquirySchema,
 } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
-import type { ManagerMembersEnquiriesEnquiry,ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
+import type { ManagerMembersEnquiriesEnquiry, ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { normalizeManagerEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
-import { apiFetch,type ApiResponse } from '@/lib/api';
+import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 import {
   getManagerEnquiriesDemoEnquiries,
@@ -31,7 +32,7 @@ export async function fetchManagerMembersEnquiries(): Promise<ManagerMembersEnqu
     const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.LIST);
     if (response && typeof response === 'object' && 'success' in response) {
       if (!response.success) {
-        if (response.statusCode === 503 || response.errorCode === 'CRM_UNAVAILABLE' || response.message?.includes('CRM service unavailable')) {
+        if (!isFrontendDemoModeEnabled() || response.statusCode === 503 || response.errorCode === 'CRM_UNAVAILABLE' || response.message?.includes('CRM service unavailable')) {
           unwrapManagerApiResponse(response, 'Unable to load CRM enquiries.');
         }
         return getManagerEnquiriesDemoEnquiries();
@@ -40,6 +41,7 @@ export async function fetchManagerMembersEnquiries(): Promise<ManagerMembersEnqu
     }
     return getManagerEnquiriesDemoEnquiries();
   } catch (err: unknown) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     const apiErr = err as { code?: string; message?: string } | null;
     if (apiErr?.code === 'CRM_UNAVAILABLE' || apiErr?.message?.includes('CRM service unavailable')) {
       throw err;
@@ -53,7 +55,7 @@ export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<Mana
     const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.DETAIL(id));
     if (response && typeof response === 'object' && 'success' in response) {
       if (!response.success) {
-        if (response.statusCode === 503 || response.errorCode === 'CRM_UNAVAILABLE' || response.message?.includes('CRM service unavailable')) {
+        if (!isFrontendDemoModeEnabled() || response.statusCode === 503 || response.errorCode === 'CRM_UNAVAILABLE' || response.message?.includes('CRM service unavailable')) {
           unwrapManagerApiResponse(response, 'Unable to load the selected CRM enquiry.');
         }
         return getManagerEnquiriesDemoEnquiry(id) ?? getManagerEnquiriesDemoEnquiries()[0];
@@ -62,6 +64,7 @@ export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<Mana
     }
     return getManagerEnquiriesDemoEnquiry(id) ?? getManagerEnquiriesDemoEnquiries()[0];
   } catch (err: unknown) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     const apiErr = err as { code?: string; message?: string } | null;
     if (apiErr?.code === 'CRM_UNAVAILABLE' || apiErr?.message?.includes('CRM service unavailable')) {
       throw err;
@@ -70,14 +73,54 @@ export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<Mana
   }
 }
 
-export async function createManagerEnquiriesEnquiry(_input: unknown): Promise<never> {
-  throw new Error('BLOCKED BY SUPPLIED SCOPE: CRM enquiry creation API contract is unavailable.');
+export async function createManagerEnquiriesEnquiry(input: {
+  branchId?: string;
+  name: string;
+  phone: string;
+  preferredShift?: string;
+  source?: string;
+  handledBy?: string;
+  notes?: string;
+}): Promise<ManagerMembersEnquiriesEnquiry> {
+  const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.LIST, {
+    method: 'POST',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify(input),
+  });
+  const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to create CRM enquiry.');
+  return normalizeManagerEnquiriesEnquiry((managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(data));
 }
 
-export async function updateManagerEnquiriesEnquiryStatus(_id: string, _status: ManagerMembersEnquiriesEnquiryStatus, _reason?: string): Promise<never> {
-  throw new Error('BLOCKED BY SUPPLIED SCOPE: CRM status-update API contract is unavailable.');
+export async function updateManagerEnquiriesEnquiryStatus(
+  id: string,
+  status: ManagerMembersEnquiriesEnquiryStatus,
+  reason?: string,
+): Promise<ManagerMembersEnquiriesEnquiry> {
+  const statusMap: Record<ManagerMembersEnquiriesEnquiryStatus, string> = {
+    New: 'NEW',
+    Interested: 'FOLLOW_UP',
+    Visited: 'VISITED',
+    Converted: 'CONVERTED',
+    Lost: 'LOST',
+  };
+  const response = await apiFetch<unknown>(`${MANAGER_MEMBERS_ENQUIRIES_API.DETAIL(id)}/status`, {
+    method: 'PATCH',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify({ status: statusMap[status] ?? 'NEW', ...(reason ? { reason } : {}) }),
+  });
+  const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to update CRM enquiry status.');
+  return normalizeManagerEnquiriesEnquiry((managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(data));
 }
 
-export async function createManagerEnquiriesEnquiryFollowUp(_id: string, _input: unknown): Promise<never> {
-  throw new Error('BLOCKED BY SUPPLIED SCOPE: CRM follow-up API contract is unavailable.');
+export async function createManagerEnquiriesEnquiryFollowUp(
+  id: string,
+  input: { date: string; remark: string; byStaffName?: string },
+): Promise<ManagerMembersEnquiriesEnquiry> {
+  const response = await apiFetch<unknown>(`${MANAGER_MEMBERS_ENQUIRIES_API.DETAIL(id)}/follow-ups`, {
+    method: 'POST',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify(input),
+  });
+  const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to add enquiry follow-up.');
+  return normalizeManagerEnquiriesEnquiry((managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(data));
 }

@@ -1,0 +1,102 @@
+import type { AdminMembersStatus } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import { ADMIN_MEMBERS_API_LIST } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+
+function normalizeMemberStatus(raw: unknown): AdminMembersStatus {
+  const s = String(raw ?? '').trim().toUpperCase();
+  if (s === 'EXPIRED') return 'Expired';
+  if (s === 'SUSPENDED') return 'Suspended';
+  if (s === 'BLOCKED') return 'Blocked';
+  return 'Active';
+}
+
+function normalizeFeeStatus(raw: unknown): 'Paid' | 'Due' {
+  const s = String(raw ?? '').trim().toUpperCase();
+  return s === 'DUE' || s === 'PENDING' || s === 'OVERDUE' ? 'Due' : 'Paid';
+}
+
+function extractArray(raw: unknown): Array<Record<string, unknown>> {
+  if (Array.isArray(raw)) return raw as Array<Record<string, unknown>>;
+  if (raw && typeof raw === 'object') {
+    const obj = raw as Record<string, unknown>;
+    if (Array.isArray(obj.items)) return obj.items as Array<Record<string, unknown>>;
+    if (Array.isArray(obj.records)) return obj.records as Array<Record<string, unknown>>;
+    if (Array.isArray(obj.members)) return obj.members as Array<Record<string, unknown>>;
+  }
+  return [];
+}
+
+export function mapDirectoryDomainToMember(row: Record<string, unknown>): AdminMembersMember {
+  return {
+    id: String(row.id ?? ''),
+    name: String(row.name ?? '—'),
+    email: String(row.email ?? '—'),
+    phone: String(row.phone ?? '—'),
+    plan: String(row.planName ?? row.planId ?? row.category ?? 'Standard'),
+    status: normalizeMemberStatus(row.status),
+    expiryDate: String(row.expiryDate ?? ''),
+    joinDate: row.joinDate ? String(row.joinDate) : undefined,
+    branch: row.branchName ? String(row.branchName) : row.branchId ? String(row.branchId) : undefined,
+    shift: row.shiftName ? String(row.shiftName) : row.shiftId ? String(row.shiftId) : undefined,
+    seat: row.seatNumber ? String(row.seatNumber) : row.seatId ? String(row.seatId) : undefined,
+    locker: row.lockerNumber ? String(row.lockerNumber) : row.lockerId ? String(row.lockerId) : undefined,
+    feeStatus: normalizeFeeStatus(row.feeStatus),
+    totalPaidMinor: row.totalPaidMinor !== undefined ? Number(row.totalPaidMinor) : undefined,
+    dueFeeMinor: row.dueFeeMinor !== undefined ? Number(row.dueFeeMinor) : undefined,
+    currencyCode: row.currency ? String(row.currency) : 'INR',
+    consecutiveAbsent: row.consecutiveAbsentDays !== undefined ? Number(row.consecutiveAbsentDays) : undefined,
+  };
+}
+
+export async function fetchAdminMembersDirectory(branchId?: string): Promise<AdminMembersMember[]> {
+  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_API_LIST}${qs}`, { method: 'GET' });
+  if (!res.success) return [];
+  return extractArray(res.data).map(mapDirectoryDomainToMember);
+}
+
+export async function createAdminDirectoryMember(payload: {
+  branchId: string;
+  name: string;
+  email: string;
+  phone: string;
+  joinDate: string;
+  expiryDate: string;
+  category?: string;
+}): Promise<AdminMembersMember | null> {
+  const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_API_LIST, {
+    method: 'POST',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.success || !res.data) {
+    throw new Error(res.message || 'Failed to create member');
+  }
+  return mapDirectoryDomainToMember(res.data);
+}
+
+export async function updateAdminDirectoryMember(
+  id: string,
+  payload: { name?: string; phone?: string; category?: string },
+): Promise<AdminMembersMember | null> {
+  const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.success || !res.data) {
+    throw new Error(res.message || 'Failed to update member');
+  }
+  return mapDirectoryDomainToMember(res.data);
+}
+
+export async function deleteAdminDirectoryMember(id: string): Promise<void> {
+  const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    idempotencyKey: createIdempotencyKey(),
+  });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to delete member');
+  }
+}

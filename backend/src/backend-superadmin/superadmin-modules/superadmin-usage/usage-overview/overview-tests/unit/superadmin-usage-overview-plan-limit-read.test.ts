@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Verify scoped plan limit reads with mock query and authorization ports.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminUsageOverviewPlanLimitReadRepository as Repository,planLimitKeys,type PlanLimitQuerySource,type PlanLimitReadAuthorization} from '../../overview-repositories/superadmin-usage-overview-plan-limit-read.repository.ts';
+
+import {SuperadminUsageOverviewPlanLimitReadRepository as Repository,planLimitKeys,type PlanLimitQuerySource,type PlanLimitReadAuthorization} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-plan-limit-read.repository.js';
+
 const library='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222',subscription='33333333-3333-4333-8333-333333333333',plan='44444444-4444-4444-8444-444444444444';
 const row={library_id:library,subscription_id:subscription,plan_id:plan,library_revision:1,subscription_revision:2,plan_revision:3,observed_at:new Date('2026-12-05T00:00:00Z'),branch_limit:'4',admin_limit:'0',staff_limit:null,member_limit:'500',storage_limit_bytes:'9223372036854775807',sms_credits:'10',whatsapp_credits:'5'};
 const auth:PlanLimitReadAuthorization={authorize:async()=>({libraryId:library,actorId:actor})};

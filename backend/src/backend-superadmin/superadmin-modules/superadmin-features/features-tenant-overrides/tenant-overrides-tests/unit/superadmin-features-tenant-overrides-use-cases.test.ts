@@ -1,10 +1,13 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-tenant-overrides-use-cases.test.ts.
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '../../tenant-overrides-constants/superadmin-features-tenant-overrides-constants.ts';
-import { SuperadminFeaturesTenantOverridesSearchRepository } from '../../tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.ts';
-import { SuperadminFeaturesTenantOverridesQueryService } from '../../tenant-overrides-services/superadmin-features-tenant-overrides-query.service.ts';
 
-test('features-tenant-overrides saves, lists, and deletes overrides with authz', () => {
+import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-constants/superadmin-features-tenant-overrides-constants.js';
+import { SuperadminFeaturesTenantOverridesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.js';
+import { SuperadminFeaturesTenantOverridesQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-services/superadmin-features-tenant-overrides-query.service.js';
+
+test('features-tenant-overrides saves, lists, and deletes overrides with authz', async () => {
   const repo = new SuperadminFeaturesTenantOverridesSearchRepository();
   const service = new SuperadminFeaturesTenantOverridesQueryService(repo);
   const actor = {
@@ -13,7 +16,7 @@ test('features-tenant-overrides saves, lists, and deletes overrides with authz',
     permissions: Object.values(SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS),
   };
 
-  const saved = service.save(actor, {
+  const saved = await service.save(actor, {
     tenantId: 'lib-1',
     tenantName: 'Takshila Central Library',
     moduleId: 'mod-biometric',
@@ -23,10 +26,10 @@ test('features-tenant-overrides saves, lists, and deletes overrides with authz',
   });
   assert.equal(saved.overrideStatus, 'Force_Enabled');
 
-  const listed = service.list(actor, 'lib-1');
+  const listed = await service.list(actor, 'lib-1');
   assert.equal(listed.total, 1);
 
-  const deleted = service.remove(actor, saved.id);
+  const deleted = await service.remove(actor, saved.id);
   assert.equal(deleted.deleted, true);
-  assert.equal(service.list(actor, 'lib-1').total, 0);
+  assert.equal((await service.list(actor, 'lib-1')).total, 0);
 });

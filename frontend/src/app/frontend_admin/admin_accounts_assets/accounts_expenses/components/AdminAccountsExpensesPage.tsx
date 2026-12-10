@@ -26,11 +26,12 @@ import {
   getExpenseTimeRangeLabel,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/utils/adminAccountsExpensesExports';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Calendar } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export { AdminAccountingDeleteConfirmationDialog };
@@ -39,10 +40,61 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
   const router = useRouter();
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const [expenses, setExpenses] = useState<AdminAccountingExpense[]>(() =>
     isDemoMode ? [...ADMIN_ACCOUNTING_EXPENSE_FIXTURES] : []
   );
+  const [backendIdsByRowId, setBackendIdsByRowId] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<unknown>(`/api/v1/admin/accounting/expenses${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const idMap: Record<number, string> = {};
+        const mapped: AdminAccountingExpense[] = rows.map((raw, idx) => {
+          const r = raw as Record<string, unknown>;
+          const rowId = typeof r.id === 'number' ? r.id : idx + 1;
+          if (r.id !== undefined) idMap[rowId] = String(r.id);
+          const rawMode = String(r.mode ?? r.paymentMethod ?? 'cash').toLowerCase();
+          const mode: AdminAccountingExpense['mode'] =
+            rawMode === 'upi' || rawMode === 'card' || rawMode === 'bank' ? rawMode : 'cash';
+          const rawStatus = String(r.status ?? 'PENDING_APPROVAL').toUpperCase();
+          const status: AdminAccountingExpense['status'] =
+            rawStatus === 'APPROVED' || rawStatus === 'REJECTED' ? rawStatus : 'PENDING_APPROVAL';
+          return {
+            id: rowId,
+            date: String(r.expenseDate ?? r.date ?? '').slice(0, 10),
+            category: String(r.categoryName ?? r.category ?? 'Miscellaneous') as AdminAccountingExpense['category'],
+            description: String(r.description ?? r.title ?? 'Expense'),
+            amount: r.amountMinor !== undefined ? Math.round(Number(r.amountMinor) / 100) : Number(r.amount ?? 0),
+            paidBy: String(r.paidBy ?? r.createdBy ?? 'Admin'),
+            mode,
+            notes: String(r.notes ?? ''),
+            status,
+            branchName: String(r.branchName ?? selectedBranch?.name ?? 'Main Branch'),
+            isPettyCashRequest: Boolean(r.isPettyCashRequest ?? false),
+            approvedBy: r.approvedBy ? String(r.approvedBy) : undefined,
+            approvedAt: r.approvedAt ? String(r.approvedAt) : undefined,
+          };
+        });
+        setBackendIdsByRowId(idMap);
+        setExpenses(mapped);
+      })
+      .catch(() => {
+        if (active) setExpenses([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
   const [catFilter, setCatFilter] = useState<AdminAccountsExpensesCategoryFilter>('all');
   const [statusFilter, setStatusFilter] = useState<AdminAccountsExpensesStatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -61,8 +113,40 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
 
   const timeRangeLabel = useMemo(() => getExpenseTimeRangeLabel(timeRange), [timeRange]);
 
-  const handleAddExpense = (newExpense: AdminAccountingExpense) => {
+  const handleAddExpense = async (newExpense: AdminAccountingExpense) => {
     setExpenses((current) => [...current, newExpense]);
+    if (isDemoMode) return;
+    const branchId = selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : selectedBranch?.id;
+    const idempotencyKey = createIdempotencyKey();
+    try {
+      const modeMap: Record<string, 'CASH' | 'UPI' | 'CARD' | 'BANK'> = {
+        cash: 'CASH',
+        upi: 'UPI',
+        card: 'CARD',
+        bank: 'BANK',
+      };
+      const res = await apiFetch<Record<string, unknown>>('/api/v1/admin/accounting/expenses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify({
+          ...(branchId ? { branchId } : {}),
+          expenseDate: newExpense.date,
+          categoryName: newExpense.category,
+          description: newExpense.description,
+          amountMinor: Math.max(1, Math.round(newExpense.amount)),
+          paidBy: newExpense.paidBy,
+          mode: modeMap[newExpense.mode] ?? 'CASH',
+          notes: newExpense.notes || undefined,
+          isPettyCashRequest: Boolean(newExpense.isPettyCashRequest),
+        }),
+      });
+      if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
+        const createdId = String((res.data as Record<string, unknown>).id);
+        setBackendIdsByRowId((prev) => ({ ...prev, [newExpense.id]: createdId }));
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save expense to server');
+    }
   };
 
   const handleDelete = (id: number) => {
@@ -74,17 +158,43 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
     toast.info(t('DEMO_DELETED'), { id: 'admin-accounts-expenses-demo-deleted' });
   };
 
-  const handleApproveExpense = (expenseId: number) => {
+  const handleApproveExpense = async (expenseId: number) => {
+    const backendId = backendIdsByRowId[expenseId] ?? String(expenseId);
+    if (!isDemoMode) {
+      try {
+        await apiFetch<unknown>(`/api/v1/admin/accounting/expenses/${encodeURIComponent(backendId)}/approval`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'APPROVED' }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to approve expense');
+        return;
+      }
+    }
     setExpenses((current) =>
-      current.map((e) => (e.id === expenseId ? { ...e, status: 'APPROVED', approvedBy: 'Admin (Demo)', approvedAt: new Date().toISOString() } : e))
+      current.map((e) => (e.id === expenseId ? { ...e, status: 'APPROVED', approvedBy: isDemoMode ? 'Admin (Demo)' : 'Admin', approvedAt: new Date().toISOString() } : e))
     );
     setPendingApprove(null);
     toast.success('Expense request approved and petty cash release authorized.', { id: `admin-expense-approved-${expenseId}` });
   };
 
-  const handleRejectExpense = (expenseId: number, reason: string) => {
+  const handleRejectExpense = async (expenseId: number, reason: string) => {
+    const backendId = backendIdsByRowId[expenseId] ?? String(expenseId);
+    if (!isDemoMode) {
+      try {
+        await apiFetch<unknown>(`/api/v1/admin/accounting/expenses/${encodeURIComponent(backendId)}/approval`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'REJECTED', rejectionReason: reason }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to reject expense');
+        return;
+      }
+    }
     setExpenses((current) =>
-      current.map((e) => (e.id === expenseId ? { ...e, status: 'REJECTED', rejectionReason: reason, approvedBy: 'Admin (Demo)', approvedAt: new Date().toISOString() } : e))
+      current.map((e) => (e.id === expenseId ? { ...e, status: 'REJECTED', rejectionReason: reason, approvedBy: isDemoMode ? 'Admin (Demo)' : 'Admin', approvedAt: new Date().toISOString() } : e))
     );
     setPendingReject(null);
     toast.info('Expense request rejected. Manager notified.', { id: `admin-expense-rejected-${expenseId}` });
@@ -108,7 +218,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <AdminAccountsExpensesHeaderSection
           onAddExpense={() => router.push(ADMIN_ACCOUNTS_EXPENSES_ROUTES.create)}
-          canMutate={isDemoMode}
+          canMutate={true}
           onExportCsv={() => exportAdminExpensesCsv(visibleExpenses)}
           onExportExcel={() => exportAdminExpensesExcel(visibleExpenses)}
         />

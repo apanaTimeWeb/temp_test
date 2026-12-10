@@ -1,7 +1,10 @@
+// RESPONSIBILITY: Framework-free domain rules/models for usage-overview (read model).
+// FLOW: SuperadminUsageOverviewAnalyticsRepository | SuperadminUsageOverviewResponseMapper -> superadmin-usage-overview-read-model.domain.ts
+
 import type {
   LibraryUsageRecord,
   SystemUsageAggregates,
-} from '../overview-types/superadmin-usage-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 
 export function computeSystemUsageAggregates(
   libraries: readonly LibraryUsageRecord[],

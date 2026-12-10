@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Validate an explicit retry of a failed deterministic provisioning attempt.
-import {invariant,uuid} from './database-policy.ts';
-import type {TenantRecord} from './tenant-registry.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import type {TenantRecord} from '@/core/database/tenant-registry.js';
 export const RETRY_CONFLICT='TENANT.PROVISIONING.RETRY_CONFLICT';
 export function prepareProvisioningRetry(record:Readonly<TenantRecord>,libraryId:string,expected:number,master:string):Readonly<TenantRecord>{
  invariant(uuid(libraryId)&&libraryId===libraryId.toLowerCase()&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,RETRY_CONFLICT);

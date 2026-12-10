@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CoreIdentityAccountReadRepository} from '../repositories/core-identity-account-read.repository.ts';
-import {CoreAuthorizationRoleReadRepository} from '../../authorization/repositories/core-authorization-role-read.repository.ts';
-import type {PermissionTransaction} from '../../authorization/repositories/core-platform-permission-evidence.repository.ts';
+import {CoreIdentityAccountReadRepository} from '@/core/identity/repositories/core-identity-account-read.repository.js';
+import {CoreAuthorizationRoleReadRepository} from '@/core/authorization/repositories/core-authorization-role-read.repository.js';
+import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 const id='11111111-1111-4111-8111-111111111111';
 const account={id,display_name:'Example',username:null,email:'user@example.test',phone:null,status:'PENDING',revision:0,password_hash:'never-return'};
 function fixture(rows:unknown,db='master_test',active=true){const calls:{sql:string;params?:unknown[]}[]=[];const tx:PermissionTransaction={queryRunner:{isTransactionActive:active},async query(sql,params){calls.push({sql,params});return calls.length===1?[{name:db}]:rows;}};return {tx,calls};}

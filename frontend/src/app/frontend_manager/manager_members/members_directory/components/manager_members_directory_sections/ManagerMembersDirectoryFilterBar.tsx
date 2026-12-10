@@ -48,7 +48,7 @@ export function ManagerMembersDirectoryFilterBar({
     <div className="flex flex-wrap items-center gap-2.5 mb-5 p-3 rounded-xl bg-surface border border-border w-full max-w-full min-w-0">
       {/* Search Bar */}
       <div className="relative flex-1 min-w-[200px] w-full sm:w-auto">
-        <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400 pointer-events-none z-10" />
+        <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none z-10" />
         <label htmlFor="manager-members-search" className="sr-only">
           {tManagerUi('search_by_name_or_id')}
         </label>
@@ -135,7 +135,7 @@ export function ManagerMembersDirectoryFilterBar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/35 hover:text-rose-100 motion-safe:transition-all cursor-pointer shadow-sm shadow-rose-950/40"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40 hover:bg-rose-500/35 hover:text-rose-100 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-rose-950/40"
             title="Clear all active filters"
           >
             <RotateCcw size={13} />

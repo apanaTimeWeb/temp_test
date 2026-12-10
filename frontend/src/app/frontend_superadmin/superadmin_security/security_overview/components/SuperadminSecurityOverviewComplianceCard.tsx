@@ -52,7 +52,7 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
   ];
 
   return (
-    <section className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-[#0c0f2b] via-[#090b20] to-[#060818] p-5 sm:p-6 shadow-2xl backdrop-blur-xl space-y-4">
+    <section className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0c0f2b] via-white dark:via-[#090b20] to-slate-50 dark:to-[#060818] p-5 sm:p-6 shadow-2xl backdrop-blur-xl space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-500/20">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
@@ -65,7 +65,7 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
                 Score: 96 / 100
               </span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               Verified cryptographic safeguards, perimeter defense, encryption at rest, and secret lifecycle
             </p>
           </div>
@@ -81,18 +81,18 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
           return (
             <div
               key={ctrl.title}
-              className="rounded-xl border border-indigo-500/20 bg-[#07091a]/80 p-4 space-y-2 text-xs hover:border-indigo-500/40 transition-colors"
+              className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-4 space-y-2 text-xs hover:border-indigo-500/40 transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-semibold text-slate-200">
-                  <Icon size={14} className="text-indigo-400 shrink-0" />
+                <div className="flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">
+                  <Icon size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                   <span>{ctrl.title}</span>
                 </div>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${ctrl.badgeColor}`}>
                   {ctrl.status}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                 {ctrl.detail}
               </p>
             </div>

@@ -71,9 +71,9 @@ export function SuperadminDataImportMigrationHistoryTable({
         </select>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <th className="py-3 px-4">Batch Number</th>
               <th className="py-3 px-4">Target Library</th>
@@ -98,7 +98,7 @@ export function SuperadminDataImportMigrationHistoryTable({
                       <span className="font-semibold text-slate-900 dark:text-white font-mono">
                         {batch.batchNumber}
                       </span>
-                      <span className="text-[10px] text-slate-400 block">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block">
                         {formatTimestamp(batch.createdAt)}
                       </span>
                     </div>
@@ -114,7 +114,7 @@ export function SuperadminDataImportMigrationHistoryTable({
 
                 <td className="py-3 px-4">
                   <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                    <Layers className="w-3 h-3 text-slate-400" />
+                    <Layers className="w-3 h-3 text-slate-600 dark:text-slate-400" />
                     {batch.entityType}
                   </span>
                 </td>
@@ -128,7 +128,7 @@ export function SuperadminDataImportMigrationHistoryTable({
                     <span className="font-medium text-slate-900 dark:text-white font-mono">
                       {formatNumberWithCommas(batch.importedRecords)} / {formatNumberWithCommas(batch.totalRecords)}
                     </span>
-                    <span className="text-[10px] text-slate-400 block">
+                    <span className="text-[10px] text-slate-600 dark:text-slate-400 block">
                       Success: {calculateSuccessRate(batch.importedRecords, batch.totalRecords)}
                     </span>
                   </div>
@@ -161,7 +161,7 @@ export function SuperadminDataImportMigrationHistoryTable({
                       {batch.rollbackSnapshotId}
                     </span>
                   ) : (
-                    <span className="text-slate-400">—</span>
+                    <span className="text-slate-600 dark:text-slate-400">—</span>
                   )}
                 </td>
 

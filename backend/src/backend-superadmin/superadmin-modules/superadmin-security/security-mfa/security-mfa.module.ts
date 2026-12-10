@@ -1,9 +1,14 @@
+// RESPONSIBILITY: NestJS module wiring for security-mfa: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> SecurityMfaModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
-import { SuperadminSecurityMfaController } from './mfa-controllers/superadmin-security-mfa.controller.ts';
-import { SuperadminSecurityMfaService } from './mfa-services/superadmin-security-mfa.service.ts';
+
+import { SuperadminSecurityMfaQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-controllers/superadmin-security-mfa-query.controller.js';
+import { SuperadminSecurityMfaCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-controllers/superadmin-security-mfa-command.controller.js';
+import { SuperadminSecurityMfaService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-services/superadmin-security-mfa.service.js';
 
 @Module({
-  controllers: [SuperadminSecurityMfaController],
+  controllers: [SuperadminSecurityMfaQueryController, SuperadminSecurityMfaCommandController],
   providers: [SuperadminSecurityMfaService],
   exports: [SuperadminSecurityMfaService],
 })

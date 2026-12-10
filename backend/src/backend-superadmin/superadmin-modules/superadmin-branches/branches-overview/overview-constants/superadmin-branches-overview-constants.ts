@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Owner-local constants, allowlists, and bounds for branches-overview.
-// FLOW: DTOs/services/repositories -> superadmin-branches-overview-constants.ts -> bounded validation.
+// FLOW: SuperadminBranchesOverviewAuthorizationService | SuperadminBranchesOverviewBranchCloseService | SuperadminBranchesOverviewBranchCreateRequestDto | SuperadminBranchesOverviewBranchCreateService | +6 more -> superadmin-branches-overview-constants.ts
 
 export const SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS = Object.freeze({
   ROUTE_PREFIX: 'api/v1/superadmin/branches',

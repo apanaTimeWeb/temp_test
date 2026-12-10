@@ -14,7 +14,7 @@ export function PublicAuthPasswordResetBrandBanner() {
             <BookOpen className="w-5 h-5 text-white" />
           </div>
         </div>
-        <span className="text-2xl font-black tracking-tight text-white">
+        <span className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
           Library<span className="reset-gradient-text">OS</span>
         </span>
       </div>
@@ -39,15 +39,15 @@ export default function PublicAuthPasswordResetSuccessView({
   return (
     <div data-testid="auth-reset-completed-state" className="space-y-4 text-center py-2" role="status" aria-live="polite">
       <span
-        className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 mx-auto text-xl font-black"
+        className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/60 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 mx-auto text-xl font-black"
         aria-hidden="true"
       >
         ✓
       </span>
-      <h1 id="auth-reset-title" className="text-2xl font-black text-white tracking-tight">
+      <h1 id="auth-reset-title" className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
         {title}
       </h1>
-      <p className="text-xs sm:text-sm leading-relaxed text-slate-300">{description}</p>
+      <p className="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">{description}</p>
       <div className="pt-2">
         <Link
           data-testid="auth-reset-back-to-login-link"

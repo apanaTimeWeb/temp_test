@@ -1,8 +1,11 @@
+// RESPONSIBILITY: Pure mapping for security-audit-logs (response); no I/O, no framework state (Rule 89).
+// FLOW: SuperadminSecurityAuditLogsService -> superadmin-security-audit-logs-response.mapper.ts -> mapped output
+
 import type {
   SuperadminSecurityAuditLogItemDto,
   SuperadminSecurityAuditLogsJsonResponseDto,
   SuperadminSecurityAuditLogsRagResponseDto,
-} from '../audit-logs-dto/superadmin-security-audit-logs-query.dto.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-dto/superadmin-security-audit-logs-query.dto.js';
 
 export function mapSecurityAuditLogsResponse(
   logs: readonly SuperadminSecurityAuditLogItemDto[],

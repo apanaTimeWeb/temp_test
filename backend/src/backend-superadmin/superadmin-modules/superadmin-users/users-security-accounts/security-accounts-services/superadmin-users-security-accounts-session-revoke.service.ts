@@ -1,16 +1,25 @@
 // RESPONSIBILITY: Compose identity-owned session revocation with verified authorization and durable receipt/audit.
+// FLOW: controller/service callers -> SuperadminUsersSecurityAccountsSessionRevokeService -> VerifiedPlatformIdentityPort | CorePlatformCommandPolicyService | CoreIdentitySessionRevokeRepository | CoreIdempotencyTransactionRepository | RetryLeasePort | CoreAuditAppendRepository | SessionRevocationEventPort
+
 // The host must bind an approved transactional revocation event and Redis reconciliation owner before use.
+
 import {isIP} from 'node:net';
-import {invariant,uuid} from '../../../../../core/database/database-policy.ts';
-import type {PermissionTransaction} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
-import type {CorePlatformCommandPolicyService,VerifiedPlatformIdentityPort} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import type {CoreIdentitySessionRevokeRepository} from '../../../../../core/identity/repositories/core-identity-session-revoke.repository.ts';
-import type {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/core-audit-append.repository.ts';
-import type {CoreIdempotencyTransactionRepository} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {prepareIdempotentCommand} from '../../../../../core/idempotency/domain/core-idempotency-request.domain.ts';
-import {withIdempotencyLease,type RetryLeasePort} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
+
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {prepareIdempotentCommand} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
+import {withIdempotencyLease,type RetryLeasePort} from '@/core/idempotency/services/core-idempotency-command.service.js';
+
+import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+import type {CorePlatformCommandPolicyService,VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import type {CoreIdentitySessionRevokeRepository} from '@/core/identity/repositories/core-identity-session-revoke.repository.js';
+import type {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
+import type {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+
 // Proposed internal port, not a registered event or proof of cache invalidation.
 export interface SessionRevocationEventPort {append(tx:PermissionTransaction,value:Readonly<{id:string;revision:number;requestId:string}>):Promise<void>}
+/**
+ * superadmin-users-security-accounts-session-revoke.service implementation.
+ */
 export class SuperadminUsersSecurityAccountsSessionRevokeService {
  constructor(private readonly identity:VerifiedPlatformIdentityPort,private readonly policy:Pick<CorePlatformCommandPolicyService,'authorize'>,private readonly owner:Pick<CoreIdentitySessionRevokeRepository,'revoke'>,private readonly retry:Pick<CoreIdempotencyTransactionRepository,'runAuthorizedReceipt'>,private readonly leases:RetryLeasePort,private readonly audit:Pick<CoreAuditAppendRepository,'append'>,private readonly permission:string,private readonly report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void,private readonly event?:SessionRevocationEventPort){}
  async revoke(request:{token:string;requestId:string;ipAddress:string|null},userId:string,sessionId:string,revision:number,key:string){

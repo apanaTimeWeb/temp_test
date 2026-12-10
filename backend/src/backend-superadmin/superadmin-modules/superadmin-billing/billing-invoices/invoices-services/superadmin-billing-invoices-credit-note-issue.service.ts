@@ -1,27 +1,36 @@
+// RESPONSIBILITY: Application service for billing-invoices (credit note issue): orchestrates SuperadminBillingInvoicesAuthorizationService, SuperadminBillingInvoicesSearchRepository, SuperadminBillingInvoicesResponseMapper, BillingInvoicesIdempotencyPort, BillingInvoicesAuditPort, BillingInvoicesOutboxPort; owns no SQL (Rule 7).
+// FLOW: SuperadminBillingInvoicesCommandController | SuperadminBillingInvoicesOrchestratorService -> SuperadminBillingInvoicesCreditNoteIssueService -> SuperadminBillingInvoicesAuthorizationService | SuperadminBillingInvoicesSearchRepository | SuperadminBillingInvoicesResponseMapper | BillingInvoicesIdempotencyPort | BillingInvoicesAuditPort | BillingInvoicesOutboxPort
+
+import { createHash, randomUUID } from 'node:crypto';
+
 import { Injectable, Optional } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+
 import {
   createBillingInvoicesCoreStubs,
   type BillingInvoicesAuditPort,
   type BillingInvoicesIdempotencyPort,
   type BillingInvoicesOutboxPort,
-} from '../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
-import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '../invoices-constants/superadmin-billing-invoices-events.constants.ts';
-import type { SuperadminBillingInvoicesCommandResponseDto } from '../invoices-dto/superadmin-billing-invoices-command-response.dto.ts';
-import { SuperadminBillingInvoicesCreditNoteIssueSchema } from '../invoices-dto/superadmin-billing-invoices-credit-note-issue-request.dto.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/contracts/core-contracts.stub.js';
+import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-events.constants.js';
+import { SuperadminBillingInvoicesCreditNoteIssueSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-credit-note-issue-request.dto.js';
 import {
   SuperadminBillingInvoicesNotFoundException,
   SuperadminBillingInvoicesValidationException,
-} from '../invoices-exceptions/superadmin-billing-invoices-exceptions.ts';
-import { SuperadminBillingInvoicesResponseMapper } from '../invoices-mappers/superadmin-billing-invoices-response.mapper.ts';
-import { SuperadminBillingInvoicesSearchRepository } from '../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
+import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
+import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
+import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
+
+import type { SuperadminBillingInvoicesCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-command-response.dto.js';
 import type {
   SuperadminBillingActorContext,
   SuperadminBillingInvoiceRecord,
-} from '../invoices-types/superadmin-billing-invoices-types.ts';
-import { SuperadminBillingInvoicesAuthorizationService } from './superadmin-billing-invoices-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
+/**
+ * superadmin-billing-invoices-credit-note-issue.service implementation.
+ */
 @Injectable()
 export class SuperadminBillingInvoicesCreditNoteIssueService {
   private readonly stubs = createBillingInvoicesCoreStubs();
@@ -47,11 +56,12 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
     }
 
     const input = parsed.data;
-    const key = idempotencyKey?.trim() || `${input.invoiceId}:cn:${randomUUID()}`;
+    const payloadHash = createHash('sha256').update(JSON.stringify(input)).digest('hex').slice(0, 16);
+    const key = idempotencyKey?.trim() ? `${idempotencyKey.trim()}:${payloadHash}` : `${input.invoiceId}:cn:${randomUUID()}`;
     const runner = this.idempotency ?? this.stubs.idempotency;
 
     return runner.execute(key, 'billing.invoices.credit_note', async () => {
-      const existing = this.repository.findByIdOrNumber(input.invoiceId);
+      const existing = await this.repository.findByIdOrNumberAsync(input.invoiceId);
       if (!existing) {
         throw new SuperadminBillingInvoicesNotFoundException(input.invoiceId);
       }
@@ -73,12 +83,12 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
         ...existing,
         creditNoteId,
         balanceDue: nextBalance,
-        status: nextBalance === 0 && input.creditAmount === existing.amount ? 'Refunded' : existing.status,
+        status: nextBalance === 0 ? 'Refunded' : existing.status,
         revision: nextRevision,
         updatedAt: now,
       });
 
-      this.repository.save(updated);
+      await this.repository.saveAsync(updated);
 
       await (this.audit ?? this.stubs.audit).record({
         actor,

@@ -1095,7 +1095,7 @@
           "origin": "DERIVED_RULE_58"
         },
         {
-          "name": "gym_id",
+          "name": "library_id",
           "type": "uuid",
           "nullable": false,
           "default": null,
@@ -1241,9 +1241,9 @@
         "foreignKeys": [],
         "unique": [
           {
-            "name": "UQ_branches_gym_id_code",
+            "name": "UQ_branches_library_id_code",
             "columns": [
-              "gym_id",
+              "library_id",
               "code"
             ],
             "semantics": "Proposed; review permanent/partial uniqueness and NULL behavior"
@@ -1262,9 +1262,9 @@
       },
       "existingIndexes": [
         {
-          "name": "IDX_branches_gym_id",
+          "name": "IDX_branches_library_id",
           "columns": [
-            "gym_id"
+            "library_id"
           ],
           "rationale": "Proposed query/scope/logical-reference index; verify workload and redundant indexes"
         },
@@ -1300,7 +1300,7 @@
           "origin": "DERIVED_RULE_58"
         },
         {
-          "name": "gym_id",
+          "name": "library_id",
           "type": "uuid",
           "nullable": false,
           "default": null,
@@ -1386,7 +1386,7 @@
             "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
             "constraintName": "FK_branch_manager_assignments_branches_branch_id",
             "status": "NOT_VERIFIED",
-            "additionalGuard": "Composite tenant-consistency constraint (gym_id,branch_id) must be validated before DDL.",
+            "additionalGuard": "Composite tenant-consistency constraint (library_id,branch_id) must be validated before DDL.",
             "fromPhysicalTable": "branch_manager_assignments",
             "toPhysicalTable": "branches"
           }
@@ -1401,9 +1401,9 @@
       },
       "existingIndexes": [
         {
-          "name": "IDX_branch_manager_assignments_gym_id",
+          "name": "IDX_branch_manager_assignments_library_id",
           "columns": [
-            "gym_id"
+            "library_id"
           ],
           "rationale": "Proposed query/scope/logical-reference index; verify workload and redundant indexes"
         },
@@ -1422,9 +1422,9 @@
           "rationale": "Proposed query/scope/logical-reference index; verify workload and redundant indexes"
         },
         {
-          "name": "IDX_branch_manager_assignments_gym_id_branch_id",
+          "name": "IDX_branch_manager_assignments_library_id_branch_id",
           "columns": [
-            "gym_id",
+            "library_id",
             "branch_id"
           ],
           "rationale": "Proposed query/scope/logical-reference index; verify workload and redundant indexes"
@@ -2845,7 +2845,7 @@
     },
     {
       "table": "branch_manager_assignments",
-      "change": "Tenant owner; enforce composite (gym_id,branch_id) reference to branches(gym_id,id); global user_id logical UUID. Never physical cross-DB FK. No assignment from a free-text manager name.",
+      "change": "Tenant owner; enforce composite (library_id,branch_id) reference to branches(library_id,id); global user_id logical UUID. Never physical cross-DB FK. No assignment from a free-text manager name.",
       "status": "OWNER_REVIEW"
     },
     {
@@ -2892,7 +2892,7 @@
       "parent": "libraries",
       "child": "branches",
       "cardinality": "1:N logical",
-      "constraint": "tenant gym_id UUID; no cross-DB FK",
+      "constraint": "tenant library_id UUID; no cross-DB FK",
       "status": "PROPOSED_NOT_FROZEN"
     },
     {

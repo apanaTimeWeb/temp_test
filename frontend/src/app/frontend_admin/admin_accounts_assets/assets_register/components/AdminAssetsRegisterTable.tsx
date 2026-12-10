@@ -96,7 +96,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse" aria-label={t('TITLE')}>
           <thead>
             <tr className="border-b border-border bg-surface-highlight text-xs font-semibold text-text-secondary uppercase tracking-wider">

@@ -1,0 +1,17 @@
+{
+  "submodule": "communication-notices",
+  "role": "admin",
+  "domain": "admin-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "admin.communication.notice.created",
+    "admin.communication.notice.deleted"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "communication-notices",
+  "maxContracts": 7,
+  "contracts": []
+}

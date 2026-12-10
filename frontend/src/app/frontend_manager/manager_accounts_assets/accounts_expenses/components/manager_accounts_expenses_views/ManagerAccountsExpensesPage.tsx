@@ -24,6 +24,8 @@ import {
   isExpenseInTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
 import { Plus, Printer, RefreshCw } from 'lucide-react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -40,10 +42,32 @@ const TIME_HORIZON_OPTIONS: Array<{ id: ManagerExpensesTimeHorizon; label: strin
 
 export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccountsExpensesMainProps) {
   const tManagerUi = useTranslations('manager.manager_expenses.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerExpensesCurrency = useManagerExpensesCurrencyFormatter();
 
-  const initialExpenses: Expense[] = useMemo(() => buildInitialDemoExpenses(MOCK as Expense[]), []);
+  const initialExpenses: Expense[] = useMemo(() => (isDemoMode ? buildInitialDemoExpenses(MOCK as Expense[]) : []), [isDemoMode]);
   const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/accounts/expenses', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setExpenses(rows as Expense[]);
+      })
+      .catch(() => {
+        if (active) setExpenses([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [catFilter, setCatFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -108,23 +132,51 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
     toast.success('Expenses exported to CSV successfully', { id: 'manager-expenses-export-csv' });
   };
 
-  const handleAddExpense = (newExpense: Expense, amt: number) => {
-    setExpenses((prev) => [newExpense, ...prev]);
+  const handleAddExpense = async (newExpense: Expense, amt: number) => {
+    if (!isDemoMode) {
+      try {
+        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/accounts/expenses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify(newExpense),
+        });
+        if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
+          setExpenses((prev) => [{ ...newExpense, id: Number((res.data as Record<string, unknown>).id) || newExpense.id }, ...prev]);
+        } else {
+          setExpenses((prev) => [newExpense, ...prev]);
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to create expense');
+        return;
+      }
+    } else {
+      setExpenses((prev) => [newExpense, ...prev]);
+    }
     toast.success(`Expense of ${formatExpensesInrRupees(amt)} for "${newExpense.description}" logged successfully!`, {
       id: 'manager-expenses-add-ok',
     });
   };
 
   const handleDeleteExpense = useCallback(
-    (idToDelete: number) => {
+    async (idToDelete: number) => {
       const target = expenses.find((e) => e.id === idToDelete);
+      if (!isDemoMode) {
+        try {
+          await apiFetch<unknown>(`/api/v1/manager/accounts/expenses/${encodeURIComponent(String(idToDelete))}`, {
+            method: 'DELETE',
+          });
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : 'Failed to delete expense');
+          return;
+        }
+      }
       setExpenses((prev) => prev.filter((e) => e.id !== idToDelete));
       setSelectedExpense((prev) => (prev && prev.id === idToDelete ? null : prev));
       toast.success(`Expense voucher for "${target?.description || idToDelete}" deleted successfully.`, {
         id: `manager-expenses-del-${idToDelete}`,
       });
     },
-    [expenses]
+    [expenses, isDemoMode]
   );
 
   const colDefs: NativeColumn<Expense>[] = useMemo(

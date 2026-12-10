@@ -63,8 +63,8 @@ suite0_describe("Consolidated: AdminSettingsProfileRegressionSuite", () => {
     });
     suite0_describe('Original suite: AdminSettingsProfileMSWContractBoundary.test.ts', () => {
         suite0_describe('Profile API contract boundary', () => {
-            suite0_it('keeps profile API operations unavailable until the host contract is supplied', () => {
-                suite0_expect(Suite0_ADMIN_SETTINGS_PROFILE_API.CONTRACT_MISSING).toBeNull();
+            suite0_it('exposes the verified profile API contract endpoints', () => {
+                suite0_expect(Suite0_ADMIN_SETTINGS_PROFILE_API.GET).toBe('/api/v1/admin/settings/profile');
                 suite0_expect(Suite0_ADMIN_PROFILE_MSW_HANDLERS).toHaveLength(0);
             });
         });

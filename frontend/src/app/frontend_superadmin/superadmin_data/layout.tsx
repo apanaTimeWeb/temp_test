@@ -23,7 +23,7 @@ const TABS = [
     href: SUPERADMIN_NAVIGATION_ROUTES.data_overview,
     icon: Gauge,
     color: 'pink',
-    activeStyle: 'border-pink-500/50 bg-gradient-to-r from-pink-950/80 via-pink-900/50 to-slate-900 text-white shadow-lg shadow-pink-500/25',
+    activeStyle: 'border-pink-500/50 bg-gradient-to-r from-pink-950/80 via-pink-900/50 to-slate-100 dark:to-slate-900 text-slate-900 dark:text-white shadow-lg shadow-pink-500/25',
     iconBoxActive: 'bg-pink-500/30 border-pink-400/50 text-pink-300 shadow-sm shadow-pink-500/40',
     iconBoxInactive: 'bg-pink-500/10 text-pink-400/80 group-hover:text-pink-300 group-hover:bg-pink-500/20',
     dotColor: 'bg-pink-400',
@@ -34,7 +34,7 @@ const TABS = [
     href: SUPERADMIN_NAVIGATION_ROUTES.data_backup_operations,
     icon: CalendarClock,
     color: 'amber',
-    activeStyle: 'border-amber-500/50 bg-gradient-to-r from-amber-950/80 via-amber-900/50 to-slate-900 text-white shadow-lg shadow-amber-500/25',
+    activeStyle: 'border-amber-500/50 bg-gradient-to-r from-amber-50/80 dark:from-amber-950/80 via-white dark:via-amber-900/50 to-slate-100 dark:to-slate-900 text-slate-900 dark:text-white shadow-lg shadow-amber-500/25',
     iconBoxActive: 'bg-amber-500/30 border-amber-400/50 text-amber-300 shadow-sm shadow-amber-500/40',
     iconBoxInactive: 'bg-amber-500/10 text-amber-400/80 group-hover:text-amber-300 group-hover:bg-amber-500/20',
     dotColor: 'bg-amber-400',
@@ -45,7 +45,7 @@ const TABS = [
     href: SUPERADMIN_NAVIGATION_ROUTES.data_restore_operations,
     icon: RotateCcw,
     color: 'emerald',
-    activeStyle: 'border-emerald-500/50 bg-gradient-to-r from-emerald-950/80 via-emerald-900/50 to-slate-900 text-white shadow-lg shadow-emerald-500/25',
+    activeStyle: 'border-emerald-500/50 bg-gradient-to-r from-emerald-50/80 dark:from-emerald-950/80 via-white dark:via-emerald-900/50 to-slate-100 dark:to-slate-900 text-slate-900 dark:text-white shadow-lg shadow-emerald-500/25',
     iconBoxActive: 'bg-emerald-500/30 border-emerald-400/50 text-emerald-300 shadow-sm shadow-emerald-500/40',
     iconBoxInactive: 'bg-emerald-500/10 text-emerald-400/80 group-hover:text-emerald-300 group-hover:bg-emerald-500/20',
     dotColor: 'bg-emerald-400',
@@ -56,7 +56,7 @@ const TABS = [
     href: SUPERADMIN_NAVIGATION_ROUTES.data_export_management,
     icon: ArrowUpFromLine,
     color: 'sky',
-    activeStyle: 'border-sky-500/50 bg-gradient-to-r from-sky-950/80 via-sky-900/50 to-slate-900 text-white shadow-lg shadow-sky-500/25',
+    activeStyle: 'border-sky-500/50 bg-gradient-to-r from-sky-50/80 dark:from-sky-950/80 via-white dark:via-sky-900/50 to-slate-100 dark:to-slate-900 text-slate-900 dark:text-white shadow-lg shadow-sky-500/25',
     iconBoxActive: 'bg-sky-500/30 border-sky-400/50 text-sky-300 shadow-sm shadow-sky-500/40',
     iconBoxInactive: 'bg-sky-500/10 text-sky-400/80 group-hover:text-sky-300 group-hover:bg-sky-500/20',
     dotColor: 'bg-sky-400',
@@ -67,7 +67,7 @@ const TABS = [
     href: SUPERADMIN_NAVIGATION_ROUTES.data_import_migration,
     icon: ArrowDownToLine,
     color: 'violet',
-    activeStyle: 'border-violet-500/50 bg-gradient-to-r from-violet-950/80 via-purple-900/50 to-slate-900 text-white shadow-lg shadow-violet-500/25',
+    activeStyle: 'border-violet-500/50 bg-gradient-to-r from-violet-50/80 dark:from-violet-950/80 via-white dark:via-purple-900/50 to-slate-100 dark:to-slate-900 text-slate-900 dark:text-white shadow-lg shadow-violet-500/25',
     iconBoxActive: 'bg-violet-500/30 border-violet-400/50 text-violet-300 shadow-sm shadow-violet-500/40',
     iconBoxInactive: 'bg-violet-500/10 text-violet-400/80 group-hover:text-violet-300 group-hover:bg-violet-500/20',
     dotColor: 'bg-violet-400',
@@ -78,7 +78,7 @@ const TABS = [
     href: SUPERADMIN_NAVIGATION_ROUTES.data_archive_retention,
     icon: Archive,
     color: 'rose',
-    activeStyle: 'border-rose-500/50 bg-gradient-to-r from-rose-950/80 via-rose-900/50 to-slate-900 text-white shadow-lg shadow-rose-500/25',
+    activeStyle: 'border-rose-500/50 bg-gradient-to-r from-rose-50/80 dark:from-rose-950/80 via-white dark:via-rose-900/50 to-slate-100 dark:to-slate-900 text-slate-900 dark:text-white shadow-lg shadow-rose-500/25',
     iconBoxActive: 'bg-rose-500/30 border-rose-400/50 text-rose-300 shadow-sm shadow-rose-500/40',
     iconBoxInactive: 'bg-rose-500/10 text-rose-400/80 group-hover:text-rose-300 group-hover:bg-rose-500/20',
     dotColor: 'bg-rose-400',
@@ -93,7 +93,7 @@ export default function SuperadminDataLayout({ children }: { children: ReactNode
       {/* ── Sub-navigation Tab Bar ── */}
       <nav
         aria-label="Data, Backup and Disaster Recovery Navigation"
-        className="mb-6 p-2 rounded-2xl border border-slate-800/80 bg-slate-950/70 shadow-2xl backdrop-blur-xl overflow-x-auto scrollbar-none"
+        className="mb-6 p-2 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/70 shadow-2xl backdrop-blur-xl overflow-x-auto scrollbar-none"
         data-testid="superadmin_data-secondary-navigation"
       >
         <ul className="flex min-w-max items-center gap-2" role="list">
@@ -111,7 +111,7 @@ export default function SuperadminDataLayout({ children }: { children: ReactNode
                   className={`group relative inline-flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold motion-safe:transition-all motion-safe:duration-300 ease-out cursor-pointer select-none active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
                     active
                       ? `${tab.activeStyle}`
-                      : 'border-transparent bg-slate-900/40 text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 hover:border-slate-700/60 shadow-xs'
+                      : 'border-transparent bg-white/40 dark:bg-slate-900/40 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:border-slate-300 dark:hover:border-slate-700/60 shadow-xs'
                   }`}
                   data-testid={`superadmin_data-secondary-link-${tab.key}`}
                 >

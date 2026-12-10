@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Validated request DTO for account registration (Rule 3, Rule 37, Rule 116).
 // FLOW: HTTP Body -> PublicAuthRegistrationRequestDto -> Controller -> Service
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class PublicAuthRegistrationRequestDto {

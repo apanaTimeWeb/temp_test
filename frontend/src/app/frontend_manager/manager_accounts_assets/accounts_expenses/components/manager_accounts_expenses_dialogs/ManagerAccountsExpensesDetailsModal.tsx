@@ -47,7 +47,7 @@ export function ManagerAccountsExpensesDetailsModal({
         {/* Header */}
         <div className="flex items-start justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center justify-center shrink-0">
               <Receipt size={22} />
             </div>
             <div>
@@ -80,17 +80,17 @@ export function ManagerAccountsExpensesDetailsModal({
           return (
             <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-between">
               <div>
-                <span className="text-xs text-rose-300 font-semibold uppercase tracking-wider block">
+                <span className="text-xs text-rose-700 dark:text-rose-300 font-semibold uppercase tracking-wider block">
                   Disbursed Amount
                 </span>
                 <span className="text-[11px] font-medium text-secondary">
                   Fund Source:{' '}
-                  <strong className={isPetty ? 'text-emerald-400' : 'text-sky-400'}>
+                  <strong className={isPetty ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'}>
                     {isPetty ? 'Petty Cash Float (Counter)' : 'Bank / Owner Account'}
                   </strong>
                 </span>
               </div>
-              <span className="text-2xl font-black font-mono text-rose-400">
+              <span className="text-2xl font-black font-mono text-rose-600 dark:text-rose-400">
                 {formatCurrency(expense.amount)}
               </span>
             </div>
@@ -108,25 +108,25 @@ export function ManagerAccountsExpensesDetailsModal({
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <Wallet size={12} className="text-emerald-400" /> Payment Mode
+              <Wallet size={12} className="text-emerald-600 dark:text-emerald-400" /> Payment Mode
             </span>
-            <p className="font-semibold text-emerald-400 uppercase tracking-wide">
+            <p className="font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">
               {expense.mode}
             </p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <User size={12} className="text-indigo-400" /> Paid By / Disbursed By
+              <User size={12} className="text-indigo-600 dark:text-indigo-400" /> Paid By / Disbursed By
             </span>
             <p className="font-semibold text-primary">{expense.paidBy || 'Branch Counter'}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <Tag size={12} className="text-amber-400" /> Accounting Head
+              <Tag size={12} className="text-amber-600 dark:text-amber-400" /> Accounting Head
             </span>
-            <p className="font-semibold text-amber-400">{expense.category}</p>
+            <p className="font-semibold text-amber-600 dark:text-amber-400">{expense.category}</p>
           </div>
         </div>
 

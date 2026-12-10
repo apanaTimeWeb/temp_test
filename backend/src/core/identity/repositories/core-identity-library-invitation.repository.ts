@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Canonical identity owner for a pending invitation to an already assigned library user.
 // No account creation, role grant, delivery, password change or activation is performed here.
 import {createHash,createHmac,createSecretKey,randomUUID,type KeyObject} from 'node:crypto';
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
 export interface InvitationTx {readonly queryRunner?:{readonly isTransactionActive:boolean}|null;query(sql:string,params?:unknown[]):Promise<unknown>}
 export interface InvitationConfig {readonly roleId:string;readonly roleScope:string;readonly userStatus:string;readonly ttlMinutes:number}
 const invalid='IDENTITY.INVITATION.INVALID',denied='IDENTITY.INVITATION.NOT_ELIGIBLE';

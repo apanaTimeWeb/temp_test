@@ -1,3 +1,8 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-core-platform-permissions.decorator.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Metadata decorator declaring required platform-level permissions for superadmin endpoints.
+// FLOW: Controller -> SetMetadata -> SuperadminPlatformScopeGuard
+
+import { SetMetadata } from '@nestjs/common';
+
+export const SUPERADMIN_PLATFORM_PERMISSIONS_KEY = 'superadmin_platform_permissions';
+export const PlatformPermissions = (...permissions: string[]) =>
+  SetMetadata(SUPERADMIN_PLATFORM_PERMISSIONS_KEY, permissions);

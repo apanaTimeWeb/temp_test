@@ -36,7 +36,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
               </span>
               {p.data?.slaBreach && p.data?.status !== 'Resolved' && (
                 <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0" title="SLA Breached">
-                  <AlertTriangle size={10} className="mr-0.5 text-rose-400" /> SLA
+                  <AlertTriangle size={10} className="mr-0.5 text-rose-600 dark:text-rose-400" /> SLA
                 </span>
               )}
               <button
@@ -52,13 +52,13 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
                 {p.data?.subject}
               </button>
             </div>
-            <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-400">
+            <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-600 dark:text-slate-400">
               <span className="inline-flex items-center gap-1 font-medium truncate max-w-[150px]">
-                <Tag size={10} className="text-indigo-400 shrink-0" />
+                <Tag size={10} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                 <span className="truncate">{p.data?.category}</span>
               </span>
               {p.data?.hasAttachment && (
-                <span className="inline-flex items-center text-slate-400 shrink-0" title="Has Attachment">
+                <span className="inline-flex items-center text-slate-600 dark:text-slate-400 shrink-0" title="Has Attachment">
                   <Paperclip size={10} />
                 </span>
               )}
@@ -81,7 +81,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
                 {p.value}
               </p>
               {p.data?.contact && (
-                <p className="text-[11px] text-slate-400 truncate flex items-center gap-1" title={p.data.contact}>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate flex items-center gap-1" title={p.data.contact}>
                   <User size={10} className="text-slate-500 shrink-0" />
                   <span className="truncate">{p.data.contact}</span>
                 </p>
@@ -105,7 +105,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
           return (
             <div className="flex items-center gap-1.5 min-w-0 max-w-[120px]" title={label}>
               <span className={`w-1.5 h-1.5 rounded-full ${isUnassigned ? 'bg-amber-400 motion-safe:animate-pulse' : 'bg-emerald-400'} shrink-0`} />
-              <span className={`text-xs font-medium truncate ${isUnassigned ? 'text-amber-300/80 italic' : 'text-slate-200'}`}>
+              <span className={`text-xs font-medium truncate ${isUnassigned ? 'text-amber-300/80 italic' : 'text-slate-800 dark:text-slate-200'}`}>
                 {label}
               </span>
             </div>
@@ -154,7 +154,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
               ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
               : prio === 'Medium'
               ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-              : 'bg-slate-500/20 text-slate-300 border-slate-500/30';
+              : 'bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/30';
           return (
             <div className="flex justify-center">
               <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${style}`}>
@@ -171,7 +171,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
         minWidth: 70,
         cellClass: 'text-center',
         cellRenderer: (p: SemanticCellParams<SuperadminSupportTicket>) => (
-          <div className="flex items-center justify-center gap-1 text-xs text-slate-400 font-medium whitespace-nowrap">
+          <div className="flex items-center justify-center gap-1 text-xs text-slate-600 dark:text-slate-400 font-medium whitespace-nowrap">
             <Clock size={11} className="text-slate-500 shrink-0" />
             <span>{p.value}</span>
           </div>
@@ -208,7 +208,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
                 title={t('COPY.OPEN_TICKET')}
                 data-testid={`superadmin-support-tickets-support-tickets-overview-open-ticket-aria-label-1-${testIdSuffix}`}
               >
-                <Eye size={12} className="text-indigo-400 group-hover:scale-110 transition-transform" />
+                <Eye size={12} className="text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform" />
                 <span>View</span>
               </button>
 
@@ -224,7 +224,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
                 title={`WhatsApp reply to ${tkt.tenant}`}
                 aria-label={`WhatsApp for ticket ${tkt.id}`}
               >
-                <MessageSquare size={11} className="text-emerald-400" />
+                <MessageSquare size={11} className="text-emerald-600 dark:text-emerald-400" />
               </button>
 
               {tkt.email && (
@@ -235,7 +235,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
                   title={`Email reply to ${tkt.tenant}`}
                   aria-label={`Email for ticket ${tkt.id}`}
                 >
-                  <Mail size={11} className="text-purple-400" />
+                  <Mail size={11} className="text-purple-600 dark:text-purple-400" />
                 </a>
               )}
             </div>

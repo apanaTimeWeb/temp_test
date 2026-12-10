@@ -1,4 +1,8 @@
+// RESPONSIBILITY: TypeORM migration for plans-promotions: 1796477900004 SuperadminPlansPromotions CreateConditionalRedemptions.ts.
+// FLOW: migration runner -> SuperadminPlansPromotionsCreateConditionalRedemptions1796477900004 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Unregistered candidate; all writes remain blocked. */
 export class SuperadminPlansPromotionsCreateConditionalRedemptions1796477900004 implements MigrationInterface {
   name = 'SuperadminPlansPromotionsCreateConditionalRedemptions1796477900004';

@@ -1,6 +1,10 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-import-migration-tenant-batch-read.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SuperadminImportMigrationTenantBatchReadRepository as Repository } from '../../migration-repositories/superadmin-import-migration-tenant-batch-read.repository.ts';
+
+import { SuperadminImportMigrationTenantBatchReadRepository as Repository } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-tenant-batch-read.repository.js';
+
 const library = '00000000-0000-4000-8000-000000000001', batch = '00000000-0000-4000-8000-000000000002', actor = '00000000-0000-4000-8000-000000000003';
 const other = '00000000-0000-4000-8000-000000000004';
 const row = { id: batch, library_id: library, status: 'COMPLETED', total_records: 10, imported_records: 8, failed_records: 2, duplicate_records: 3, file_ref: 'private', error_artifact_ref: 'private' };

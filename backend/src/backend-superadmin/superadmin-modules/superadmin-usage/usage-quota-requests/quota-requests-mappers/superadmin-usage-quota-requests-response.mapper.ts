@@ -1,9 +1,13 @@
+// RESPONSIBILITY: Pure mapping for usage-quota-requests (response); no I/O, no framework state (Rule 89).
+// FLOW: SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService | SuperadminUsageQuotaRequestsQuotaRequestListQueryService -> SuperadminUsageQuotaRequestsResponseMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
-import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '../quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.ts';
+
+import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.js';
 import type {
   QuotaRequestRecord,
   QuotaRequestsKpiSummary,
-} from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
 @Injectable()
 export class SuperadminUsageQuotaRequestsResponseMapper {

@@ -1,0 +1,14 @@
+{
+  "submodule": "assets-maintenance",
+  "role": "manager",
+  "domain": "manager-assets",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "assets-maintenance",
+  "maxContracts": 7,
+  "contracts": []
+}

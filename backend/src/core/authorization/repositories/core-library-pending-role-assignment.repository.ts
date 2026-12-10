@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Canonical authorization owner grants only a configured library role to a pending identity.
 import {randomUUID} from 'node:crypto';
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
 export interface AssignmentTx {readonly queryRunner?:{readonly isTransactionActive:boolean}|null;query(sql:string,params?:unknown[]):Promise<unknown>}
 export interface PendingRoleConfig {readonly roleId:string;readonly roleScope:string;readonly pendingStatus:string;readonly platformScope:string;readonly activeStatus:string}
 const invalid='AUTH.LIBRARY_ASSIGNMENT.INVALID';

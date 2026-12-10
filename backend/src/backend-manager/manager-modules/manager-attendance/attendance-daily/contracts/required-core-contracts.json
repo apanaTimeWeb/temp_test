@@ -1,0 +1,17 @@
+{
+  "submodule": "attendance-daily",
+  "role": "manager",
+  "domain": "manager-attendance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.attendance.daily.marked",
+    "manager.attendance.daily.bulk_marked"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "attendance-daily",
+  "maxContracts": 7,
+  "contracts": []
+}

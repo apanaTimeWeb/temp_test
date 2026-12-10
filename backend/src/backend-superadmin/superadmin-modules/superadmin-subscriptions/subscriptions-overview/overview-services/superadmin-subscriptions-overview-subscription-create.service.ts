@@ -1,29 +1,38 @@
-import { Injectable, Optional } from '@nestjs/common';
+// RESPONSIBILITY: Application service for subscriptions-overview (subscription create): orchestrates SuperadminSubscriptionsOverviewAuthorizationService, SuperadminSubscriptionsOverviewSearchRepository, SuperadminSubscriptionsOverviewResponseMapper, CoreIdempotencyPort, CoreAuditPort, CoreOutboxPort; owns no SQL (Rule 7).
+// FLOW: SuperadminSubscriptionsOverviewCommandController | SuperadminSubscriptionsOverviewOrchestratorService -> SuperadminSubscriptionsOverviewSubscriptionCreateService -> SuperadminSubscriptionsOverviewAuthorizationService | SuperadminSubscriptionsOverviewSearchRepository | SuperadminSubscriptionsOverviewResponseMapper | CoreIdempotencyPort | CoreAuditPort | CoreOutboxPort
+
 import { randomUUID } from 'node:crypto';
+
+import { Injectable, Optional } from '@nestjs/common';
+
 import {
   createInMemoryCoreStubs,
   type CoreAuditPort,
   type CoreIdempotencyPort,
   type CoreOutboxPort,
-} from '../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
-import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '../overview-constants/superadmin-subscriptions-overview-events.constants.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/contracts/core-contracts.stub.js';
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-events.constants.js';
 import {
   toDisplayBillingCycle,
   toDisplaySubscriptionStatus,
   toStorageBillingCycle,
-} from '../overview-domain/superadmin-subscriptions-overview-read-model.domain.ts';
-import type { SuperadminSubscriptionsOverviewCommandResponseDto } from '../overview-dto/superadmin-subscriptions-overview-command-response.dto.ts';
-import { SuperadminSubscriptionsOverviewCreateRequestSchema } from '../overview-dto/superadmin-subscriptions-overview-subscription-create-request.dto.ts';
-import { SuperadminSubscriptionsOverviewValidationException } from '../overview-exceptions/superadmin-subscriptions-overview-exceptions.ts';
-import { SuperadminSubscriptionsOverviewResponseMapper } from '../overview-mappers/superadmin-subscriptions-overview-response.mapper.ts';
-import { SuperadminSubscriptionsOverviewSearchRepository } from '../overview-repositories/superadmin-subscriptions-overview-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-read-model.domain.js';
+import { SuperadminSubscriptionsOverviewCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-create-request.dto.js';
+import { SuperadminSubscriptionsOverviewValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
+import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
+import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
+import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+
+import type { SuperadminSubscriptionsOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-command-response.dto.js';
 import type {
   SuperadminActorContext,
   SuperadminSubscriptionViewRecord,
-} from '../overview-types/superadmin-subscriptions-overview-types.ts';
-import { SuperadminSubscriptionsOverviewAuthorizationService } from './superadmin-subscriptions-overview-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
+/**
+ * superadmin-subscriptions-overview-subscription-create.service implementation.
+ */
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
   private readonly stubs = createInMemoryCoreStubs();
@@ -85,8 +94,8 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         updatedAt: now,
       });
 
-      this.repository.save(record);
-      this.repository.appendHistory({
+      await this.repository.save(record);
+      await this.repository.appendHistory({
         id: randomUUID(),
         subscriptionId: id,
         actorId: actor.actorId,

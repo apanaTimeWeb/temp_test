@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Read persisted role permissions and scoped user assignments from MASTER_DB.
-import { databaseName, invariant, uuid } from '../../database/database-policy.ts';
-import type { PermissionTransaction } from './core-platform-permission-evidence.repository.ts';
+import { databaseName, invariant, uuid } from '@/core/database/database-policy.js';
+import type { PermissionTransaction } from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 const invalid = 'AUTH.GRANT_READ.INVALID';
 function own(row: unknown, key: string): unknown {
   const d = row && typeof row === 'object' ? Object.getOwnPropertyDescriptor(row, key) : undefined;

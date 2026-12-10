@@ -4,10 +4,31 @@ import type { AdminDashboardReportsAnalyticsApiRecord } from '@/app/frontend_adm
 import { apiFetch } from '@/lib/api';
 import { parseApiResponseData } from '@/lib/apiSchema';
 
-/** Typed feature-owned transport boundary. The supplied scope does not define the full backend response contract. */
-export async function fetchAdminDashboardReportsAnalytics(): Promise<AdminDashboardReportsAnalyticsApiRecord[]> {
-  const payload = await apiFetch<unknown>(ADMIN_DASHBOARD_REPORTS_API.LIST);
-  return parseApiResponseData(payload, AdminDashboardReportsAnalyticsApiResponseSchema);
+function normalizeReportsEnvelope(rawPayload: unknown): unknown {
+  if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
+  const env = rawPayload as Record<string, unknown>;
+  if (env.data && !Array.isArray(env.data) && typeof env.data === 'object') {
+    const obj = env.data as Record<string, unknown>;
+    if ('totalRevenueMinor' in obj || 'branchSummary' in obj || 'monthlySeries' in obj) {
+      return { ...env, data: [obj] };
+    }
+  }
+  return rawPayload;
+}
+
+/** Typed feature-owned transport boundary for Admin dashboard reports. */
+export async function fetchAdminDashboardReportsAnalytics(params?: {
+  range?: string;
+  branchId?: string;
+}): Promise<AdminDashboardReportsAnalyticsApiRecord[]> {
+  const qs = new URLSearchParams();
+  if (params?.range) qs.set('range', params.range);
+  if (params?.branchId && params.branchId !== 'all') qs.set('branchId', params.branchId);
+  const url = qs.toString()
+    ? `${ADMIN_DASHBOARD_REPORTS_API.LIST}?${qs.toString()}`
+    : ADMIN_DASHBOARD_REPORTS_API.LIST;
+  const payload = await apiFetch<unknown>(url);
+  return parseApiResponseData(normalizeReportsEnvelope(payload), AdminDashboardReportsAnalyticsApiResponseSchema);
 }
 
 

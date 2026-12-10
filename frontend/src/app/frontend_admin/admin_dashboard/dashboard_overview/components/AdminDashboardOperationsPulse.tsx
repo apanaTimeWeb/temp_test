@@ -9,6 +9,7 @@ import {
   Receipt,
   ShieldCheck,
 } from 'lucide-react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import React from 'react';
@@ -87,8 +88,30 @@ export const ADMIN_OPERATIONS_PULSE_CARDS: OperationsPulseCard[] = [
   },
 ];
 
-export function AdminDashboardOperationsPulse() {
+export interface AdminDashboardOperationsPulseOverview {
+  openComplaints?: number;
+  pendingDuesMinor?: string;
+  expiringMembers?: number;
+  occupiedLockers?: number;
+  totalLockers?: number;
+}
+
+export function AdminDashboardOperationsPulse({ remoteOverview }: { remoteOverview?: AdminDashboardOperationsPulseOverview | null }) {
   const t = useTranslations('ADMIN_DASHBOARD');
+  const isDemoMode = isFrontendDemoModeEnabled();
+
+  const resolveCardValue = (card: OperationsPulseCard): string => {
+    if (isDemoMode && !remoteOverview) return t(card.valueKey);
+    if (!remoteOverview) return '0';
+    if (card.id === 'pulse-complaints') return `${remoteOverview.openComplaints ?? 0}`;
+    if (card.id === 'pulse-settlement') {
+      const dues = Math.round(Number(remoteOverview.pendingDuesMinor ?? 0) / 100);
+      return `₹${Number.isFinite(dues) ? dues.toLocaleString('en-IN') : 0}`;
+    }
+    if (card.id === 'pulse-renewals') return `${remoteOverview.expiringMembers ?? 0}`;
+    if (card.id === 'pulse-facility') return `${remoteOverview.occupiedLockers ?? 0}/${remoteOverview.totalLockers ?? 0}`;
+    return t(card.valueKey);
+  };
   return (
     <section aria-labelledby="operations-pulse-heading" className="space-y-3.5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
@@ -130,7 +153,7 @@ export function AdminDashboardOperationsPulse() {
                     {t(card.titleKey)}
                   </h3>
                   <div className="text-lg sm:text-xl font-black text-text-primary tracking-tight mt-1">
-                    {t(card.valueKey)}
+                    {resolveCardValue(card)}
                   </div>
                   <p className="text-xs text-text-secondary leading-relaxed mt-1.5 line-clamp-2">
                     {t(card.detailKey)}

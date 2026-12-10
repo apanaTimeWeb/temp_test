@@ -1,6 +1,6 @@
 import AdminSettingsBranchesPanel from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesPanel';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -15,6 +15,12 @@ vi.mock('sonner', () => ({
 }));
 
 describe('Admin Settings Branches Controls', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'true');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   it('renders branches with address, timings, capacity and status badges', () => {
     render(<AdminSettingsBranchesPanel />);
 

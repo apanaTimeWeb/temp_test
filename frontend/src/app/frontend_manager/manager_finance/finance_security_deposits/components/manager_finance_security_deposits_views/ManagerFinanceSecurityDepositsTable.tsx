@@ -58,9 +58,9 @@ export default function ManagerFinanceSecurityDepositsTable({
   translateStatus,
 }: ManagerFinanceSecurityDepositsTableProps) {
   return (
-    <div className="fin-card overflow-x-auto">
+    <div className="w-full fin-card overflow-x-auto">
       <table className="w-full min-w-[950px]">
-        <thead>
+        <thead className="whitespace-nowrap">
           <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-secondary font-semibold">
             {renderSortableHeader('studentName', labels.student, 'left')}
             {renderSortableHeader('depositAmount', labels.depositInr, 'right')}

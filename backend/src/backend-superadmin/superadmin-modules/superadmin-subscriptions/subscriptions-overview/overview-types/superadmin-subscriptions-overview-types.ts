@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Type definitions for subscriptions-overview.
+// FLOW: SuperadminSubscriptionsOverviewAuthorizationService | SuperadminSubscriptionsOverviewCommandController | SuperadminSubscriptionsOverviewCommandResponseDto | SuperadminSubscriptionsOverviewOrchestratorService | +14 more -> superadmin-subscriptions-overview-types.ts
+
 export type SubscriptionLifecycleStatus =
   | 'DRAFT'
   | 'TRIAL'

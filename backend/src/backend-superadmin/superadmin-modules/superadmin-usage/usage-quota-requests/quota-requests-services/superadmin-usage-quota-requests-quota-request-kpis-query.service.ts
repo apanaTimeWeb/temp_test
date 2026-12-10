@@ -1,13 +1,21 @@
+// RESPONSIBILITY: Application service for usage-quota-requests (quota request kpis query): orchestrates SuperadminUsageQuotaRequestsAuthorizationService, SuperadminUsageQuotaRequestsSearchRepository, SuperadminUsageQuotaRequestsResponseMapper; owns no SQL (Rule 7).
+// FLOW: SuperadminUsageQuotaRequestsOrchestratorService -> SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService -> SuperadminUsageQuotaRequestsAuthorizationService | SuperadminUsageQuotaRequestsSearchRepository | SuperadminUsageQuotaRequestsResponseMapper
+
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '../quota-requests-constants/superadmin-usage-quota-requests-constants.ts';
-import { SuperadminUsageQuotaRequestsResponseMapper } from '../quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.ts';
-import { SuperadminUsageQuotaRequestsSearchRepository } from '../quota-requests-repositories/superadmin-usage-quota-requests-search.repository.ts';
+
+import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-constants/superadmin-usage-quota-requests-constants.js';
+import { SuperadminUsageQuotaRequestsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.js';
+import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';
+import { SuperadminUsageQuotaRequestsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-authorization.service.js';
+
 import type {
   QuotaRequestsActorContext,
   QuotaRequestsKpiSummary,
-} from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
-import { SuperadminUsageQuotaRequestsAuthorizationService } from './superadmin-usage-quota-requests-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
+/**
+ * superadmin-usage-quota-requests-quota-request-kpis-query.service implementation.
+ */
 @Injectable()
 export class SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService {
   constructor(
@@ -16,8 +24,12 @@ export class SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService {
     private readonly responseMapper: SuperadminUsageQuotaRequestsResponseMapper,
   ) {}
 
-  execute(actor: QuotaRequestsActorContext): QuotaRequestsKpiSummary {
+  /**
+   * @description Executes execute operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async execute(actor: QuotaRequestsActorContext): Promise<QuotaRequestsKpiSummary> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.VIEW);
-    return this.responseMapper.computeKpis(this.repository.all());
+    return this.responseMapper.computeKpis(await this.repository.allAsync());
   }
 }

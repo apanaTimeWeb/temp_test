@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Unregistered MASTER_DB candidate metadata owned by import-migration.
+// FLOW: repositories -> SuperadminImportMigrationImportBatchEntity -> table superadmin_import_batches
+
 import { Entity, Column, Check, Index, Unique, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_import_batches')
 @Check("CHK_superadmin_import_batches_type", "entity_type IN ('SEATS_LOCKERS_INVENTORY','PATRONS','CIRCULATION_HISTORY','FINES_FEES')")

@@ -1,0 +1,16 @@
+{
+  "submodule": "finance-subscriptions",
+  "role": "manager",
+  "domain": "manager-finance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.finance.subscriptions.cancelled"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-subscriptions",
+  "maxContracts": 7,
+  "contracts": []
+}

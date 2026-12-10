@@ -40,11 +40,11 @@ export function ManagerAccountsExpensesPaymentModeSelector({
             }}
             className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold motion-safe:transition-all cursor-pointer text-left ${
               selectedSource === 'petty_cash'
-                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-400 shadow-sm'
+                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-sm'
                 : 'border-border bg-surface-highlight text-secondary hover:text-primary hover:bg-surface-hover'
             }`}
           >
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <Wallet size={16} />
             </div>
             <div>
@@ -61,11 +61,11 @@ export function ManagerAccountsExpensesPaymentModeSelector({
             }}
             className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold motion-safe:transition-all cursor-pointer text-left ${
               selectedSource === 'bank_direct'
-                ? 'border-sky-500/50 bg-sky-500/15 text-sky-400 shadow-sm'
+                ? 'border-sky-500/50 bg-sky-500/15 text-sky-600 dark:text-sky-400 shadow-sm'
                 : 'border-border bg-surface-highlight text-secondary hover:text-primary hover:bg-surface-hover'
             }`}
           >
-            <div className="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <Building size={16} />
             </div>
             <div>

@@ -35,7 +35,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
   return (
     <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden" data-testid="data_backup-schedules-table-container">
       {/* ── Table Toolbar ── */}
-      <div className="p-4 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-neutral-900/30">
+      <div className="p-4 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white/30 dark:bg-neutral-900/30">
         <div className="flex items-center gap-2">
           <CalendarClock size={18} className="text-pink-400" />
           <h3 className="text-sm font-bold text-foreground">Active Automated Backup Schedules</h3>
@@ -48,7 +48,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
             value={searchFilter}
             onChange={(e) => { onSearchChange(e.target.value); setPage(0); }}
             placeholder="Search schedules..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-neutral-900 border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-pink-500"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-pink-500"
           />
         </div>
       </div>
@@ -60,10 +60,10 @@ export function SuperadminDataBackupOperationsSchedulesTable({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="overflow-x-auto">
+          <div className="w-full overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-border bg-neutral-900/50 text-muted-foreground uppercase tracking-wider font-semibold">
+            <thead className="whitespace-nowrap">
+              <tr className="border-b border-border bg-white/50 dark:bg-neutral-900/50 text-muted-foreground uppercase tracking-wider font-semibold">
                 <th className="py-3 px-4">Policy Name & Frequency</th>
                 <th className="py-3 px-4">Scope</th>
                 <th className="py-3 px-4">Target Storage</th>
@@ -83,7 +83,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
                     </div>
                   </td>
                   <td className="py-3.5 px-4 text-foreground">
-                    <span className="px-2 py-0.5 rounded bg-neutral-800 text-[11px]">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-neutral-800 text-[11px]">
                       {formatScopeLabel(schedule.scope)}
                     </span>
                   </td>
@@ -121,7 +121,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
                         className={`relative flex items-center w-[68px] h-[30px] p-[3px] rounded-full border-0 cursor-pointer box-border motion-safe:transition-all motion-safe:duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                           schedule.isActive
                             ? 'bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.45),inset_0_1px_2px_rgba(0,0,0,0.25)]'
-                            : 'bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)] border border-slate-700/80 hover:border-slate-600'
+                            : 'bg-gradient-to-r from-slate-50 dark:from-slate-900 via-slate-100 dark:via-slate-800 to-slate-100 dark:to-slate-900 shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)] border border-slate-300/80 dark:border-slate-700/80 hover:border-slate-600'
                         }`}
                       >
                         {/* Internal circuit groove */}
@@ -129,7 +129,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
                           className={`pointer-events-none absolute inset-x-2.5 top-1/2 -translate-y-1/2 h-1.5 rounded-full motion-safe:transition-all motion-safe:duration-300 ${
                             schedule.isActive
                               ? 'bg-gradient-to-r from-emerald-300 to-teal-200 opacity-70 shadow-[0_0_4px_rgba(16,185,129,0.8)]'
-                              : 'bg-slate-950/80 opacity-40'
+                              : 'bg-slate-50/80 dark:bg-slate-950/80 opacity-40'
                           }`}
                         />
 
@@ -146,7 +146,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
                         </span>
                       </button>
 
-                      <span className="font-mono text-[9px] font-extrabold uppercase tracking-wider text-slate-400 select-none">
+                      <span className="font-mono text-[9px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-400 select-none">
                         {schedule.isActive ? 'CLICK TO PAUSE' : 'CLICK TO ARM'}
                       </span>
                     </div>

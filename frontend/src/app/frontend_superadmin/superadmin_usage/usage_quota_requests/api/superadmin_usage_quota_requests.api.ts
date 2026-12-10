@@ -35,6 +35,7 @@ export async function approveQuotaRequestApi(
     SUPERADMIN_USAGE_QUOTA_REQUESTS_API.approve(payload.requestId),
     {
       method: 'POST',
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
       body: JSON.stringify(payload),
     }
   );
@@ -47,6 +48,7 @@ export async function rejectQuotaRequestApi(
     SUPERADMIN_USAGE_QUOTA_REQUESTS_API.reject(payload.requestId),
     {
       method: 'POST',
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
       body: JSON.stringify(payload),
     }
   );

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Transactional, unregistered conditional DDL; fail closed on every write.
+// FLOW: migration runner -> SuperadminNotificationsOverviewDispatchNotificationRecipientCreateConditional1796479500002 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class SuperadminNotificationsOverviewDispatchNotificationRecipientCreateConditional1796479500002 implements MigrationInterface {
   name = 'SuperadminNotificationsOverviewDispatchNotificationRecipientCreateConditional1796479500002';
   async up(q:QueryRunner):Promise<void> {

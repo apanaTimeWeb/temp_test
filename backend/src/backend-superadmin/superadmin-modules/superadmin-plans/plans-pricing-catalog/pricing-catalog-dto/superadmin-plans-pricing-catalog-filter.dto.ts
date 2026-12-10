@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Query filter DTO for paginated pricing catalog reads (Rule 17, Rule 92, Rule 94).
-// FLOW: QueryController -> superadmin-plans-pricing-catalog-filter.dto.ts -> QueryService / SearchRepository.
+// FLOW: controllers/services -> SuperadminPlansPricingCatalogFilterDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
-import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '../pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.ts';
-import type { PlanTierType } from '../pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts';
+
+import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.js';
+
+import type { PlanTierType } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
 
 /**
  * Runtime Zod validation schema for `GET /api/v1/superadmin/plans/catalog` query parameters.
@@ -30,13 +34,22 @@ export const PlanCatalogFilterSchema = z
  * AI Notes: Supports both paginated JSON and flattened RAG markdown projection.
  */
 export class SuperadminPlansPricingCatalogFilterDto {
+  @ApiProperty()
   declare page: number;
+  @ApiProperty()
   declare limit: number;
+  @ApiPropertyOptional()
   declare search?: string;
+  @ApiPropertyOptional()
   declare tierType?: PlanTierType;
+  @ApiPropertyOptional()
   declare isPopular?: boolean;
+  @ApiPropertyOptional()
   declare active?: boolean;
+  @ApiPropertyOptional()
   declare sortBy?: 'id' | 'name' | 'monthlyMinor' | 'tierType' | 'createdAt' | 'updatedAt';
+  @ApiPropertyOptional()
   declare sortOrder?: 'ASC' | 'DESC';
+  @ApiPropertyOptional()
   declare format?: 'json' | 'rag';
 }

@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Typed exception classes and error codes for usage-quota-requests.
+// FLOW: SuperadminUsageQuotaRequestsAuthorizationService | SuperadminUsageQuotaRequestsQuotaRequestApproveService | SuperadminUsageQuotaRequestsQuotaRequestRejectService -> SuperadminUsageQuotaRequestsForbiddenException -> HTTP error mapping
+
 import {
   BadRequestException,
   ConflictException,

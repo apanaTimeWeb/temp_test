@@ -28,18 +28,18 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
             <span className="font-bold text-slate-100 block group-hover:text-emerald-300 transition-colors">
               {item.name}
             </span>
-            <span className="text-[11px] text-slate-400">{item.category}</span>
+            <span className="text-[11px] text-slate-600 dark:text-slate-400">{item.category}</span>
           </div>
         </div>
       </td>
 
-      <td className="px-5 py-3.5 font-mono text-slate-300 text-[11px]">
-        <span className="px-2 py-0.5 rounded-md bg-slate-800/80 border border-slate-700/60">
+      <td className="px-5 py-3.5 font-mono text-slate-700 dark:text-slate-300 text-[11px]">
+        <span className="px-2 py-0.5 rounded-md bg-slate-100/80 dark:bg-slate-800/80 border border-slate-300/60 dark:border-slate-700/60">
           {item.node}
         </span>
       </td>
 
-      <td className="px-5 py-3.5 font-mono font-bold text-emerald-400">
+      <td className="px-5 py-3.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">
         <span className="flex items-center gap-1.5">
           <Activity size={12} className="text-emerald-500" />
           {item.latency}
@@ -48,12 +48,12 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
 
       <td className="px-5 py-3.5 min-w-44">
         <div className="flex items-center justify-between text-[11px] mb-1">
-          <span className="text-slate-400">{item.memory}</span>
-          <span className={`font-bold ${item.cpu > 80 ? 'text-amber-400' : 'text-slate-200'}`}>
+          <span className="text-slate-600 dark:text-slate-400">{item.memory}</span>
+          <span className={`font-bold ${item.cpu > 80 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-200'}`}>
             {item.cpu}% CPU
           </span>
         </div>
-        <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+        <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
           <div
             className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(item.cpu)))} rounded-full motion-safe:transition-all motion-safe:duration-300 ${
               item.cpu > 80
@@ -64,7 +64,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
         </div>
       </td>
 
-      <td className="px-5 py-3.5 font-mono text-slate-300 font-semibold">{item.uptime}</td>
+      <td className="px-5 py-3.5 font-mono text-slate-700 dark:text-slate-300 font-semibold">{item.uptime}</td>
 
       <td className="px-5 py-3.5">
         <span
@@ -73,7 +73,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
               ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
               : item.status === 'Degraded'
               ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-              : 'bg-slate-500/15 text-slate-300 border-slate-500/30'
+              : 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30'
           }`}
         >
           <span

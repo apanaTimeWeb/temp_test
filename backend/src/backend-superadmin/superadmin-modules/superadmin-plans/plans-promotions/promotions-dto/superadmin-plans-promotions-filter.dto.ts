@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Query filter DTO for paginated promotion reads (Rule 17, Rule 92, Rule 94).
-// FLOW: QueryController -> superadmin-plans-promotions-filter.dto.ts -> QueryService / SearchRepository.
+// FLOW: controllers/services -> SuperadminPlansPromotionsFilterDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
-import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '../promotions-constants/superadmin-plans-promotions-constants.ts';
-import type { PromotionDiscountKind } from '../promotions-types/superadmin-plans-promotions-types.ts';
+
+import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-constants/superadmin-plans-promotions-constants.js';
+
+import type { PromotionDiscountKind } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 
 /**
  * Runtime Zod validation schema for `GET /api/v1/superadmin/plans/promotions` query parameters.
@@ -29,12 +33,20 @@ export const PromotionFilterSchema = z
  * AI Notes: Supports both paginated JSON and flattened RAG markdown projection.
  */
 export class SuperadminPlansPromotionsFilterDto {
+  @ApiProperty()
   declare page: number;
+  @ApiProperty()
   declare limit: number;
+  @ApiPropertyOptional()
   declare search?: string;
+  @ApiPropertyOptional()
   declare active?: boolean;
+  @ApiPropertyOptional()
   declare discountKind?: PromotionDiscountKind;
+  @ApiPropertyOptional()
   declare sortBy?: 'id' | 'code' | 'expiresAt' | 'usesCount' | 'createdAt' | 'updatedAt';
+  @ApiPropertyOptional()
   declare sortOrder?: 'ASC' | 'DESC';
+  @ApiPropertyOptional()
   declare format?: 'json' | 'rag';
 }

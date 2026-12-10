@@ -37,12 +37,12 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
 
   const getDeviceIcon = (session: ManagerActiveSession) => {
     if (session.deviceType === 'mobile') {
-      return <Smartphone size={18} className="text-amber-400" />;
+      return <Smartphone size={18} className="text-amber-600 dark:text-amber-400" />;
     }
     if (session.device.toLowerCase().includes('macbook') || session.device.toLowerCase().includes('laptop')) {
-      return <Laptop size={18} className="text-indigo-400" />;
+      return <Laptop size={18} className="text-indigo-600 dark:text-indigo-400" />;
     }
-    return <Monitor size={18} className="text-cyan-400" />;
+    return <Monitor size={18} className="text-cyan-600 dark:text-cyan-400" />;
   };
 
   const handleRevoke = (id: string, deviceName: string) => {
@@ -69,11 +69,11 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-3">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-            <Monitor size={18} className="text-amber-400" />
+          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Monitor size={18} className="text-amber-600 dark:text-amber-400" />
             <span>Active Signed-In Devices ({sessions.length})</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Devices currently authorized to access your manager account.
           </p>
         </div>
@@ -82,7 +82,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
           <button
             type="button"
             onClick={() => setShowLogoutAllModal(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 motion-safe:transition-all cursor-pointer self-start sm:self-auto shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 motion-safe:transition-all cursor-pointer self-start sm:self-auto shrink-0"
           >
             <LogOut size={13} />
             <span>Log Out All Other Devices ({otherSessionsCount})</span>
@@ -116,23 +116,23 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
 
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs sm:text-sm font-bold text-white">
+                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                       {session.device}
                     </span>
                     {session.isCurrent ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.2 text-[10px] font-bold text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.2 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                         <CheckCircle2 size={10} />
                         Current Device
                       </span>
                     ) : (
-                      <span className="rounded-full bg-white/5 px-2 py-0.2 text-[10px] text-slate-400">
+                      <span className="rounded-full bg-white/5 px-2 py-0.2 text-[10px] text-slate-600 dark:text-slate-400">
                         Remote Session
                       </span>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-400">
-                    <span className="text-slate-300">{session.browser} • {session.os}</span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600 dark:text-slate-400">
+                    <span className="text-slate-700 dark:text-slate-300">{session.browser} • {session.os}</span>
                     <span>•</span>
                     <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                       <Globe size={11} className="text-slate-500" />
@@ -155,7 +155,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
               {/* Right Action */}
               <div className="self-end sm:self-center shrink-0">
                 {session.isCurrent ? (
-                  <span className="text-[11px] font-semibold text-emerald-400 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20">
+                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20">
                     Online Now
                   </span>
                 ) : (
@@ -163,7 +163,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
                     type="button"
                     onClick={() => handleRevoke(session.id, session.device)}
                     disabled={revokingId === session.id}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 motion-safe:transition-all cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 motion-safe:transition-all cursor-pointer disabled:opacity-50"
                   >
                     {revokingId === session.id ? <ButtonLoader icon="key-round" /> : <LogOut size={12} />}
                     <span>{revokingId === session.id ? 'Revoking...' : 'Revoke Session'}</span>
@@ -179,18 +179,18 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
       {showLogoutAllModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4">
           <div className="mgr-sec-modal-surface w-full max-w-sm rounded-xl border p-5 space-y-4 shadow-xl">
-            <div className="flex items-center gap-2.5 text-rose-400">
+            <div className="flex items-center gap-2.5 text-rose-600 dark:text-rose-400">
               <AlertTriangle size={20} />
-              <h4 className="text-sm font-bold text-white">Log out all other devices?</h4>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">Log out all other devices?</h4>
             </div>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-slate-700 dark:text-slate-300">
               This will immediately sign out all other devices except this current session. Continue?
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowLogoutAllModal(false)}
-                className="px-3 py-1.5 rounded-lg border border-white/10 text-xs text-slate-300 hover:bg-white/5"
+                className="px-3 py-1.5 rounded-lg border border-white/10 text-xs text-slate-700 dark:text-slate-300 hover:bg-white/5"
               >
                 Cancel
               </button>

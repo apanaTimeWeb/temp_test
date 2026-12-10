@@ -90,7 +90,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       flex: 0.9,
       minWidth: 100,
       cellRenderer: (p: ICellRendererParams<Library>) => (
-        <span className="font-bold text-white text-xs sm:text-sm">{p.data?.students?.toLocaleString() ?? 0} seats</span>
+        <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">{p.data?.students?.toLocaleString() ?? 0} seats</span>
       ),
     },
     {
@@ -131,12 +131,12 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       minWidth: 100,
       cellRenderer: (p: ICellRendererParams<Library>) => {
         const value = p.data?.joinedAt ?? '';
-        if (value === '2 hours ago') return <span className="text-xs text-slate-400">{t('COPY.TWO_HOURS_AGO')}</span>;
-        if (value === '3 days ago') return <span className="text-xs text-slate-400">{t('COPY.THREE_DAYS_AGO')}</span>;
-        if (value === '1 week ago') return <span className="text-xs text-slate-400">{t('COPY.ONE_WEEK_AGO')}</span>;
-        if (value === '2 weeks ago') return <span className="text-xs text-slate-400">{t('COPY.TWO_WEEKS_AGO')}</span>;
-        if (value === '1 month ago') return <span className="text-xs text-slate-400">{t('COPY.ONE_MONTH_AGO')}</span>;
-        return <span className="text-xs text-slate-400">{value || t('COPY.ILLUSTRATIVE_TIME')}</span>;
+        if (value === '2 hours ago') return <span className="text-xs text-slate-600 dark:text-slate-400">{t('COPY.TWO_HOURS_AGO')}</span>;
+        if (value === '3 days ago') return <span className="text-xs text-slate-600 dark:text-slate-400">{t('COPY.THREE_DAYS_AGO')}</span>;
+        if (value === '1 week ago') return <span className="text-xs text-slate-600 dark:text-slate-400">{t('COPY.ONE_WEEK_AGO')}</span>;
+        if (value === '2 weeks ago') return <span className="text-xs text-slate-600 dark:text-slate-400">{t('COPY.TWO_WEEKS_AGO')}</span>;
+        if (value === '1 month ago') return <span className="text-xs text-slate-600 dark:text-slate-400">{t('COPY.ONE_MONTH_AGO')}</span>;
+        return <span className="text-xs text-slate-600 dark:text-slate-400">{value || t('COPY.ILLUSTRATIVE_TIME')}</span>;
       },
     },
     {
@@ -159,16 +159,16 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
   ], [t]);
 
   return (
-    <div className="rounded-2xl border border-indigo-500/25 bg-[#0c0f28]/95 shadow-md overflow-hidden">
+    <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 shadow-md overflow-hidden">
       {/* Table Header */}
       <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-border/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-500/30">
-            <Building2 size={18} className="text-indigo-400" />
+            <Building2 size={18} className="text-indigo-600 dark:text-indigo-400" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-white">Recent Library Accounts</h2>
-            <p className="text-xs text-slate-400">Newly onboarded tenant partners</p>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Recent Library Accounts</h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400">Newly onboarded tenant partners</p>
           </div>
         </div>
 
@@ -178,7 +178,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
           data-testid="superadmin-dashboard-dashboard_overview-link-1"
         >
           <span>{t("COPY.VIEW_ALL")}</span>
-          <ExternalLink size={13} className="text-indigo-400" />
+          <ExternalLink size={13} className="text-indigo-600 dark:text-indigo-400" />
         </Link>
       </div>
 

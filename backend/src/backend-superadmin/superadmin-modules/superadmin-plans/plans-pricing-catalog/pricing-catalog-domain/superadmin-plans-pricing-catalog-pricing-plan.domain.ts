@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure business domain model for SaaS pricing plans (Rule 89).
-// FLOW: Services/Mappers -> superadmin-plans-pricing-catalog-pricing-plan.domain.ts -> invariant-checked domain values.
+// FLOW: services/repositories -> SuperadminPlansPricingCatalogPricingPlanDomain
 
-import type { PricingPlanDomainRecord } from '../pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts';
+import type { PricingPlanDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
 
 /**
  * Pure domain aggregate wrapper for a SaaS pricing catalog plan.

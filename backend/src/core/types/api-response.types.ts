@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Rule 28 canonical response envelope (number is the HTTP wire status).
-import type {PaginationMeta} from './pagination.types.ts';
+import type {PaginationMeta} from '@/core/types/pagination.types.js';
 export type ApiResponse<T> = ApiSuccess<T>|ApiFailure;
 export interface ApiSuccess<T>{readonly success:true;readonly message:string;readonly data:T;readonly meta?:PaginationMeta;readonly requestId:string;readonly statusCode?:number}
 export interface ValidationErrorItem {readonly field:string;readonly message:string}

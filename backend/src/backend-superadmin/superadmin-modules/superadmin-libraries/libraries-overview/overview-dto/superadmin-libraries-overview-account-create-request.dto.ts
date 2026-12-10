@@ -1,5 +1,7 @@
 // RESPONSIBILITY: Request DTO and Zod schema for provisioning a Library Admin account (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-libraries-overview-account-create-request.dto.ts -> AccountCreateService.
+// FLOW: controllers/services -> SuperadminLibrariesOverviewAccountCreateRequestDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import { z } from 'zod';
 
@@ -20,8 +22,12 @@ export const LibraryAccountCreateRequestSchema = z
  * AI Notes: Mirrors `LibraryMainAdminAccount` in frontend.
  */
 export class SuperadminLibrariesOverviewAccountCreateRequestDto {
+  @ApiProperty()
   declare adminName: string;
+  @ApiProperty()
   declare adminEmail: string;
+  @ApiProperty()
   declare mobileNumber: string;
+  @ApiProperty()
   declare mfaEnforced: boolean;
 }

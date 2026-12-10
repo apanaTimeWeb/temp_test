@@ -61,7 +61,7 @@ export function SuperadminDataOverviewQuickBackupModal({
     >
       <div className="w-full max-w-lg rounded-xl border border-border bg-card shadow-xl overflow-hidden animate-in fade-in zoom-in-95 motion-safe:duration-200">
         {/* ── Modal Header ── */}
-        <div className="flex items-center justify-between p-4 border-b border-border bg-neutral-900/40">
+        <div className="flex items-center justify-between p-4 border-b border-border bg-white/40 dark:bg-neutral-900/40">
           <div className="flex items-center gap-2 text-foreground font-bold text-sm">
             <span className="p-1.5 rounded-lg bg-pink-500/10 text-pink-400">
               <ShieldAlert size={16} />
@@ -71,7 +71,7 @@ export function SuperadminDataOverviewQuickBackupModal({
           <button
             type="button"
             onClick={handleModalClose}
-            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-neutral-800 transition-colors"
+            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors"
             aria-label="Close modal"
           >
             <X size={16} />
@@ -85,11 +85,11 @@ export function SuperadminDataOverviewQuickBackupModal({
             <input maxLength={100}
               type="text"
               {...register('snapshotName')}
-              className="w-full px-3 py-2 rounded-lg bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 font-mono text-xs"
+              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 font-mono text-xs"
               placeholder="e.g. manual-prod-snap-2026"
             />
             {errors.snapshotName && (
-              <span className="text-rose-400 text-[11px] mt-1 block">{errors.snapshotName.message}</span>
+              <span className="text-rose-600 dark:text-rose-400 text-[11px] mt-1 block">{errors.snapshotName.message}</span>
             )}
           </div>
 
@@ -97,7 +97,7 @@ export function SuperadminDataOverviewQuickBackupModal({
             <label className="block font-semibold text-foreground mb-1">Backup Scope</label>
             <select
               {...register('backupType')}
-              className="w-full px-3 py-2 rounded-lg bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
+              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
             >
               <option value="FULL_PLATFORM">Full Platform (Database + Storage + WAL Logs)</option>
               <option value="TENANT_DATABASE_ONLY">Tenant Database Only (PostgreSQL Schema & Data)</option>
@@ -105,7 +105,7 @@ export function SuperadminDataOverviewQuickBackupModal({
             </select>
           </div>
 
-          <div className="p-3 rounded-lg bg-neutral-900/60 border border-border/60 flex items-center justify-between">
+          <div className="p-3 rounded-lg bg-white/60 dark:bg-neutral-900/60 border border-border/60 flex items-center justify-between">
             <div>
               <div className="font-semibold text-foreground">Dual-Region Cross Cloud Replication</div>
               <div className="text-[11px] text-muted-foreground">AWS us-east-1 + Cloudflare R2 eu-central</div>
@@ -122,11 +122,11 @@ export function SuperadminDataOverviewQuickBackupModal({
             <textarea maxLength={1000}
               rows={2}
               {...register('reason')}
-              className="w-full px-3 py-2 rounded-lg bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
+              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
               placeholder="Reason for triggering on-demand snapshot"
             />
             {errors.reason && (
-              <span className="text-rose-400 text-[11px] mt-1 block">{errors.reason.message}</span>
+              <span className="text-rose-600 dark:text-rose-400 text-[11px] mt-1 block">{errors.reason.message}</span>
             )}
           </div>
 
@@ -140,7 +140,7 @@ export function SuperadminDataOverviewQuickBackupModal({
               type="button"
               onClick={handleModalClose}
               disabled={isSubmitting}
-              className="px-3.5 py-2 rounded-lg font-semibold text-muted-foreground hover:bg-neutral-800 transition-colors"
+              className="px-3.5 py-2 rounded-lg font-semibold text-muted-foreground hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors"
             >
               Cancel
             </button>

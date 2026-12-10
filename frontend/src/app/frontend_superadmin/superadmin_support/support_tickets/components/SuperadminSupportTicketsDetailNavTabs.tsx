@@ -21,12 +21,12 @@ export default function SuperadminSupportTicketsDetailNavTabs({
   t,
 }: SuperadminSupportTicketsDetailNavTabsProps) {
   return (
-    <div className="px-3.5 sm:px-4 pt-2 pb-1 border-b border-indigo-500/15 bg-[#080c21] flex items-center gap-1.5 overflow-x-auto shrink-0">
+    <div className="px-3.5 sm:px-4 pt-2 pb-1 border-b border-indigo-500/15 bg-white dark:bg-[#080c21] flex items-center gap-1.5 overflow-x-auto shrink-0">
       <button
         type="button"
         onClick={() => setActiveTab('conversation')}
         className={`px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-[0.97] ${
-          activeTab === 'conversation' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+          activeTab === 'conversation' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
         }`}
       >
         <MessageSquare size={12} />
@@ -36,7 +36,7 @@ export default function SuperadminSupportTicketsDetailNavTabs({
         type="button"
         onClick={() => setActiveTab('internal_notes')}
         className={`px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-[0.97] ${
-          activeTab === 'internal_notes' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+          activeTab === 'internal_notes' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
         }`}
       >
         <Lock size={12} />
@@ -46,7 +46,7 @@ export default function SuperadminSupportTicketsDetailNavTabs({
         type="button"
         onClick={() => setActiveTab('attachments')}
         className={`px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-[0.97] ${
-          activeTab === 'attachments' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+          activeTab === 'attachments' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
         }`}
       >
         <Paperclip size={12} />
@@ -56,7 +56,7 @@ export default function SuperadminSupportTicketsDetailNavTabs({
         type="button"
         onClick={() => setActiveTab('sla_escalation')}
         className={`px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-[0.97] ${
-          activeTab === 'sla_escalation' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+          activeTab === 'sla_escalation' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
         }`}
       >
         <Timer size={12} />

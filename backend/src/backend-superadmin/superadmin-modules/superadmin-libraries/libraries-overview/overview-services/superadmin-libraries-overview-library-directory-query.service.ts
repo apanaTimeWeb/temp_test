@@ -1,12 +1,20 @@
+// RESPONSIBILITY: Application service for libraries-overview (library directory query): orchestrates CorePlatformRequestService, LibraryRuntime; owns no SQL (Rule 7).
+// FLOW: LibraryDirectoryQueryController -> LibraryDirectoryQueryService -> CorePlatformRequestService | LibraryRuntime
+
 // Verify the caller, consume the platform read rate limit and run the authorized directory query.
-import { uuid } from '../../../../../core/database/database-policy.ts';
-import type { CorePlatformRequestService } from '../../../../../core/http/services/core-platform-request.service.ts';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { buildPaginationMeta } from '../../../../../core/utils/pagination.utils.ts';
-import { parseLibraryDirectoryQuery, parseLibraryPlanDirectoryQuery } from '../overview-dto/superadmin-libraries-overview-filter.dto.ts';
-import type { LibraryDirectoryRowDto } from '../overview-dto/superadmin-libraries-overview-library-directory-response.dto.ts';
-import { toLibraryDirectoryRow } from '../overview-mappers/superadmin-libraries-overview-response.mapper.ts';
-import type { LibraryRuntime } from './superadmin-libraries-overview-runtime.factory.ts';
+
+import { BadRequestException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+
+import { uuid } from '@/core/database/database-policy.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
+
+import { parseLibraryDirectoryQuery, parseLibraryPlanDirectoryQuery } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-filter.dto.js';
+import { toLibraryDirectoryRow } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-mappers/superadmin-libraries-overview-response.mapper.js';
+
+import type { CorePlatformRequestService } from '@/core/http/services/core-platform-request.service.js';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { LibraryDirectoryRowDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-directory-response.dto.js';
+import type { LibraryRuntime } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.js';
 
 export class LibraryDirectoryQueryService {
   constructor(
@@ -40,9 +48,9 @@ export class LibraryDirectoryQueryService {
   /** Return only the owner fields consumed by the library panel after an audited read. */
   async organization(authorization: unknown, peerIp: unknown, requestId: string, id: string) {
     const operations = await this.operations(authorization, peerIp, requestId);
-    if (!uuid(id)) throw new Error('VALIDATION.DTO.FAILED');
+    if (!uuid(id)) throw new BadRequestException('VALIDATION.DTO.FAILED');
     const row = await operations.readOrganization(id);
-    if (!row) throw new Error('LIBRARY.RESOURCE.NOT_FOUND');
+    if (!row) throw new NotFoundException('LIBRARY.RESOURCE.NOT_FOUND');
     const { ownerName, contactEmail, contactPhone, taxRegistrationNumber } = row.organization;
     const data = { id: row.id, revision: row.revision, owner: ownerName, email: contactEmail, phone: contactPhone, gstNumber: row.organization.countryCode === 'IN' ? taxRegistrationNumber : null };
     return { success: true, message: 'Library organization retrieved', requestId, data };

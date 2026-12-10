@@ -8,10 +8,9 @@ const apiFetchMock = vi.mocked(apiFetch);
 describe('dashboard reports fail-closed API contract', () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it('does not issue a request while the authoritative endpoint is absent', async () => {
-    const data = await fetchManagerReports('This Week');
-    expect(data).toBeDefined();
-    expect(data.kpiCards.length).toBeGreaterThan(0);
-    expect(apiFetchMock).not.toHaveBeenCalled();
+  it('issues a request to the authoritative reports endpoint in live mode', async () => {
+    apiFetchMock.mockResolvedValue({ success: false, message: 'down', data: null, errorCode: 'ERR', statusCode: 503, requestId: 'req-1' } as never);
+    await expect(fetchManagerReports('This Week')).rejects.toThrow('down');
+    expect(apiFetchMock).toHaveBeenCalledWith('/api/v1/manager/dashboard/reports?range=This+Week');
   });
 });

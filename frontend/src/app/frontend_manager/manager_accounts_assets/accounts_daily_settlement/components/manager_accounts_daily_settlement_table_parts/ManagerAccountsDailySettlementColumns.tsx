@@ -55,7 +55,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 120,
       cellStyle: { textAlign: 'right' },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-emerald-400 font-bold text-xs font-mono">
+        <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),
@@ -66,7 +66,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 120,
       cellStyle: { textAlign: 'right' },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-indigo-400 font-bold text-xs font-mono">
+        <span className="text-indigo-600 dark:text-indigo-400 font-bold text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),
@@ -77,7 +77,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 120,
       cellStyle: { textAlign: 'right' },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-rose-400 font-bold text-xs font-mono">
+        <span className="text-rose-600 dark:text-rose-400 font-bold text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),
@@ -115,8 +115,8 @@ export function createManagerAccountsDailySettlementColumns({
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
             p.value === 'settled'
-              ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-              : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+              : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
           }`}
         >
           {p.value === 'settled' ? (
@@ -149,7 +149,7 @@ export function createManagerAccountsDailySettlementColumns({
               <button
                 type="button"
                 onClick={() => onViewDetails(entry)}
-                className="p-1.5 rounded-lg text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 motion-safe:transition-colors cursor-pointer"
                 title={`View ${entry.shift} audit details`}
                 aria-label={`View audit details for ${entry.shift}`}
               >
@@ -167,7 +167,7 @@ export function createManagerAccountsDailySettlementColumns({
                 Settle Shift
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1 text-xs text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
                 <CheckCircle2 size={12} /> Verified
               </span>
             )}

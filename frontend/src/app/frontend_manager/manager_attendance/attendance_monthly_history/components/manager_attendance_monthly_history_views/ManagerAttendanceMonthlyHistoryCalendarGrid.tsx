@@ -89,9 +89,9 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
   }
 
   return (
-    <div className="border border-border rounded-xl bg-card overflow-x-auto">
+    <div className="w-full border border-border rounded-xl bg-card overflow-x-auto">
       <table className="w-full text-left text-xs border-collapse">
-        <thead>
+        <thead className="whitespace-nowrap">
           <tr className="bg-muted text-secondary uppercase tracking-wider text-[11px] border-b border-border">
             <th className="py-2.5 px-3 font-semibold">Date & Day</th>
             <th className="py-2.5 px-3 font-semibold">Status</th>

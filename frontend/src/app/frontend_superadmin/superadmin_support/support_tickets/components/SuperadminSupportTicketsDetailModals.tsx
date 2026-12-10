@@ -84,23 +84,23 @@ export default function SuperadminSupportTicketsDetailModals({
             if (e.target === e.currentTarget) setShowEscalateModal(false);
           }}
         >
-          <div className="bg-[#0e122b] border border-red-500/40 rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl text-white my-auto animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white dark:bg-[#0e122b] border border-red-500/40 rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl text-slate-900 dark:text-white my-auto animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-red-500/20 pb-3">
-              <h3 className="text-sm font-bold flex items-center gap-2 text-red-400">
+              <h3 className="text-sm font-bold flex items-center gap-2 text-red-600 dark:text-red-400">
                 <Zap size={16} />
                 <span>Escalate Support Ticket</span>
               </h3>
-              <button type="button" onClick={() => setShowEscalateModal(false)} className="text-slate-400 hover:text-white cursor-pointer">
+              <button type="button" onClick={() => setShowEscalateModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X size={16} />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Target Escalation Tier</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Target Escalation Tier</label>
                 <select
                   value={escalateTier}
                   onChange={(e) => setEscalateTier(e.target.value as typeof SUPERADMIN_SUPPORT_ESCALATION_TIERS[number])}
-                  className="w-full rounded-xl border border-red-500/30 bg-slate-950 px-3 py-2 text-xs text-white outline-none cursor-pointer"
+                  className="w-full rounded-xl border border-red-500/30 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
                 >
                   {SUPERADMIN_SUPPORT_ESCALATION_TIERS.map((tier) => (
                     <option key={tier} value={tier}>
@@ -110,21 +110,21 @@ export default function SuperadminSupportTicketsDetailModals({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Reason for Escalation *</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Reason for Escalation *</label>
                 <textarea maxLength={1000}
                   rows={3}
                   placeholder="Describe why standard Tier-1 resolution is blocked..."
                   value={escalateReason}
                   onChange={(e) => setEscalateReason(e.target.value)}
-                  className="w-full rounded-xl border border-red-500/30 bg-slate-950 p-2.5 text-xs text-white outline-none resize-none"
+                  className="w-full rounded-xl border border-red-500/30 bg-slate-50 dark:bg-slate-950 p-2.5 text-xs text-slate-900 dark:text-white outline-none resize-none"
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setShowEscalateModal(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-400 hover:text-white active:scale-[0.97] cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white active:scale-[0.97] cursor-pointer"
               >
                 Cancel
               </button>
@@ -148,43 +148,43 @@ export default function SuperadminSupportTicketsDetailModals({
             if (e.target === e.currentTarget) setShowResolveModal(false);
           }}
         >
-          <div className="bg-[#0e122b] border border-emerald-500/40 rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl text-white my-auto animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white dark:bg-[#0e122b] border border-emerald-500/40 rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl text-slate-900 dark:text-white my-auto animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-emerald-500/20 pb-3">
-              <h3 className="text-sm font-bold flex items-center gap-2 text-emerald-400">
+              <h3 className="text-sm font-bold flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 size={16} />
                 <span>Resolve Support Ticket</span>
               </h3>
-              <button type="button" onClick={() => setShowResolveModal(false)} className="text-slate-400 hover:text-white cursor-pointer">
+              <button type="button" onClick={() => setShowResolveModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X size={16} />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Resolution Summary *</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Resolution Summary *</label>
                 <textarea maxLength={1000}
                   rows={3}
                   placeholder="Describe the fix or actions taken to resolve the tenant issue..."
                   value={resolutionNotes}
                   onChange={(e) => setResolutionNotes(e.target.value)}
-                  className="w-full rounded-xl border border-emerald-500/30 bg-slate-950 p-2.5 text-xs text-white outline-none resize-none"
+                  className="w-full rounded-xl border border-emerald-500/30 bg-slate-50 dark:bg-slate-950 p-2.5 text-xs text-slate-900 dark:text-white outline-none resize-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Root Cause Analysis</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Root Cause Analysis</label>
                 <input maxLength={100}
                   type="text"
                   placeholder="e.g. Memory leak in background worker / Network gateway timeout"
                   value={rootCause}
                   onChange={(e) => setRootCause(e.target.value)}
-                  className="w-full rounded-xl border border-emerald-500/30 bg-slate-950 px-3 py-2 text-xs text-white outline-none"
+                  className="w-full rounded-xl border border-emerald-500/30 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setShowResolveModal(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-400 hover:text-white active:scale-[0.97] cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white active:scale-[0.97] cursor-pointer"
               >
                 Cancel
               </button>
@@ -208,33 +208,33 @@ export default function SuperadminSupportTicketsDetailModals({
             if (e.target === e.currentTarget) setShowReopenModal(false);
           }}
         >
-          <div className="bg-[#0e122b] border border-purple-500/40 rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl text-white my-auto animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white dark:bg-[#0e122b] border border-purple-500/40 rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl text-slate-900 dark:text-white my-auto animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-purple-500/20 pb-3">
-              <h3 className="text-sm font-bold flex items-center gap-2 text-purple-400">
+              <h3 className="text-sm font-bold flex items-center gap-2 text-purple-600 dark:text-purple-400">
                 <RotateCcw size={16} />
                 <span>Reopen Ticket</span>
               </h3>
-              <button type="button" onClick={() => setShowReopenModal(false)} className="text-slate-400 hover:text-white cursor-pointer">
+              <button type="button" onClick={() => setShowReopenModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X size={16} />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Reason for Reopening *</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Reason for Reopening *</label>
                 <textarea maxLength={1000}
                   rows={3}
                   placeholder="Specify why the issue recurred or remains unresolved..."
                   value={reopenReason}
                   onChange={(e) => setReopenReason(e.target.value)}
-                  className="w-full rounded-xl border border-purple-500/30 bg-slate-950 p-2.5 text-xs text-white outline-none resize-none"
+                  className="w-full rounded-xl border border-purple-500/30 bg-slate-50 dark:bg-slate-950 p-2.5 text-xs text-slate-900 dark:text-white outline-none resize-none"
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setShowReopenModal(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-400 hover:text-white active:scale-[0.97] cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white active:scale-[0.97] cursor-pointer"
               >
                 Cancel
               </button>

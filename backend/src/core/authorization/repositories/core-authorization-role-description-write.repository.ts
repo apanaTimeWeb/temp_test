@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Authorization-owned non-system role description mutation; no privilege or scope change.
-import { databaseName, invariant, uuid } from '../../database/database-policy.ts';
-import type { PermissionTransaction } from './core-platform-permission-evidence.repository.ts';
+import { databaseName, invariant, uuid } from '@/core/database/database-policy.js';
+import type { PermissionTransaction } from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 const invalid = 'AUTH.ROLE_DESCRIPTION.INVALID';
 export function snapshotRoleDescription(value: unknown): string {
   invariant(typeof value === 'string' && value.length <= 1000 && !/[\x00-\x1f\x7f]/.test(value), invalid); return value.trim();

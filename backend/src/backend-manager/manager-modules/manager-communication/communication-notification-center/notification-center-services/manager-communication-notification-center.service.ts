@@ -1,0 +1,115 @@
+// RESPONSIBILITY: Service orchestrating manager notification center reads, mark-read, and clear-all.
+// FLOW: ManagerCommunicationNotificationCenterCommandController | ManagerCommunicationNotificationCenterQueryController -> ManagerCommunicationNotificationCenterService -> DataSource | ManagerCommunicationNotificationCenterRepository
+
+import { randomUUID } from 'node:crypto';
+
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerCommunicationNotificationDatabaseUnavailableException,
+  ManagerCommunicationNotificationTransactionFailedException,
+  ManagerCommunicationNotificationValidationException,
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
+import { ManagerCommunicationNotificationCenterRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerNotificationDomain } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-domain/manager-communication-notification-center.domain.js';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * manager-communication-notification-center.service implementation.
+ */
+@Injectable()
+export class ManagerCommunicationNotificationCenterService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerCommunicationNotificationCenterRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerCommunicationNotificationValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerCommunicationNotificationDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listNotifications(
+    libraryId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<ManagerNotificationDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listNotifications(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.NOTIFICATIONS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationNotificationTransactionFailedException();
+    }
+  }
+
+  /**
+   * @description Executes markRead operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async markRead(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerNotificationDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.markRead(em, validLibraryId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.NOTIFICATION_MARKED_READ',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationNotificationTransactionFailedException();
+    }
+  }
+
+  async clearAll(libraryId?: string, branchId?: string): Promise<ApiSuccess<{ cleared: boolean }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.clearAll(em, validLibraryId, validBranchId));
+      return {
+        success: true,
+        message: 'MANAGER.NOTIFICATIONS_CLEARED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationNotificationTransactionFailedException();
+    }
+  }
+}

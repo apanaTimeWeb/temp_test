@@ -16,12 +16,12 @@
     {
       "name": "CHK_branches_bound_gym",
       "table": "branches",
-      "expression": "gym_id = trusted_registry_library_uuid (literal bound at migration)"
+      "expression": "library_id = trusted_registry_library_uuid (literal bound at migration)"
     },
     {
       "name": "CHK_branch_manager_assignments_bound_gym",
       "table": "branch_manager_assignments",
-      "expression": "gym_id = trusted_registry_library_uuid (literal bound at migration)"
+      "expression": "library_id = trusted_registry_library_uuid (literal bound at migration)"
     },
     {
       "name": "CHK_branch_manager_assignments_history_retained",

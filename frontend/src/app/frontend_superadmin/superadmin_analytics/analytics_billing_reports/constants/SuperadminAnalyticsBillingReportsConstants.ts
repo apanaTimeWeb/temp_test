@@ -28,9 +28,9 @@ export const DEFAULT_BILLING_REPORTS_FILTERS: SuperadminAnalyticsBillingReportsF
 };
 
 export const BILLING_PAYMENT_STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  PAID: { bg: 'bg-emerald-500/10 border-emerald-500/30', text: 'text-emerald-400' },
-  PENDING: { bg: 'bg-amber-500/10 border-amber-500/30', text: 'text-amber-400' },
-  FAILED: { bg: 'bg-rose-500/10 border-rose-500/30', text: 'text-rose-400' },
-  REFUNDED: { bg: 'bg-sky-500/10 border-sky-500/30', text: 'text-sky-400' },
-  OVERDUE: { bg: 'bg-purple-500/10 border-purple-500/30', text: 'text-purple-400' },
+  PAID: { bg: 'bg-emerald-500/10 border-emerald-500/30', text: 'text-emerald-600 dark:text-emerald-400' },
+  PENDING: { bg: 'bg-amber-500/10 border-amber-500/30', text: 'text-amber-600 dark:text-amber-400' },
+  FAILED: { bg: 'bg-rose-500/10 border-rose-500/30', text: 'text-rose-600 dark:text-rose-400' },
+  REFUNDED: { bg: 'bg-sky-500/10 border-sky-500/30', text: 'text-sky-600 dark:text-sky-400' },
+  OVERDUE: { bg: 'bg-purple-500/10 border-purple-500/30', text: 'text-purple-600 dark:text-purple-400' },
 };

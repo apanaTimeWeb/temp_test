@@ -69,7 +69,7 @@ export function ManagerSeatsHistoryToolbar({
                 {filteredCount} {filteredCount === 1 ? 'record' : 'records'}
               </span>
               {timeHorizon === '30days' && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                   Past 1 Month Active
                 </span>
               )}
@@ -84,7 +84,7 @@ export function ManagerSeatsHistoryToolbar({
           <button
             type="button"
             data-testid="manager-seat-history-audit-modal-btn"
-            className="inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 motion-safe:transition-colors cursor-pointer"
             onClick={onOpenAuditModal}
             title="Audit past 1 month occupants of a seat for damage or theft complaints"
           >
@@ -155,12 +155,12 @@ export function ManagerSeatsHistoryToolbar({
             onClick={() => setTimeHorizon(timeHorizon === '30days' ? 'all' : '30days')}
             className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 h-9 rounded-xl border motion-safe:transition-all cursor-pointer shrink-0 ${
               timeHorizon === '30days'
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-xs ring-1 ring-amber-500/30'
+                ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/60 shadow-xs ring-1 ring-amber-500/30'
                 : 'border-border bg-surface text-secondary hover:text-primary hover:border-amber-500/40'
             }`}
             title="Filter to Past 1 Month Occupants (Audit mode for damage or theft)"
           >
-            <Calendar size={13} className={timeHorizon === '30days' ? 'text-amber-400' : 'text-secondary'} />
+            <Calendar size={13} className={timeHorizon === '30days' ? 'text-amber-600 dark:text-amber-400' : 'text-secondary'} />
             <span>Past 1 Month</span>
           </button>
 
@@ -257,9 +257,9 @@ export function ManagerSeatsHistoryToolbar({
       </div>
 
       {timeHorizon === '30days' && (
-        <div className="flex items-center justify-between p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs motion-safe:animate-in fade-in">
+        <div className="flex items-center justify-between p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs motion-safe:animate-in fade-in">
           <div className="flex items-center gap-2">
-            <ShieldAlert size={15} className="text-amber-400 shrink-0" />
+            <ShieldAlert size={15} className="text-amber-600 dark:text-amber-400 shrink-0" />
             <span>
               <strong>Incident Audit Filter Active:</strong> Showing occupants from the <strong>Past 1 Month (30 Days)</strong>
               {seatFilter !== 'all' ? (
@@ -276,7 +276,7 @@ export function ManagerSeatsHistoryToolbar({
           <button
             type="button"
             onClick={() => setTimeHorizon('all')}
-            className="text-[11px] font-semibold underline text-amber-200 hover:text-white cursor-pointer shrink-0 ml-2"
+            className="text-[11px] font-semibold underline text-amber-200 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0 ml-2"
           >
             Clear 1-Month Horizon
           </button>

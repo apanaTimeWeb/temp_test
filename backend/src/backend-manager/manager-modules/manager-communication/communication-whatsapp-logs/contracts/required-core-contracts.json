@@ -1,0 +1,14 @@
+{
+  "submodule": "communication-whatsapp-logs",
+  "role": "manager",
+  "domain": "manager-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "communication-whatsapp-logs",
+  "maxContracts": 7,
+  "contracts": []
+}

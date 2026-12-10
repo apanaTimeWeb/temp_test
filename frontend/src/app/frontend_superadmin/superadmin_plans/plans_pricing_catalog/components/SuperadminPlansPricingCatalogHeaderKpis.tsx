@@ -33,7 +33,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
       </div>
 
       {/* Hero Header Card */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-[#0c0f28]/95 p-5 sm:p-6 shadow-md backdrop-blur-md">
+      <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 p-5 sm:p-6 shadow-md backdrop-blur-md">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-400 shadow-inner">
@@ -52,7 +52,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
                   {plans.length} Tier Configurations
                 </span>
               </div>
-              <p className="mt-1 text-xs sm:text-sm text-slate-400">
+              <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                 Configure SaaS subscription tiers, branch entitlements, user quotas & features.
               </p>
             </div>
@@ -72,9 +72,9 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
       {/* 4 Vibrant KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Plans */}
-        <div className="relative overflow-hidden rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-950/40 via-slate-900/90 to-slate-900/90 p-5 shadow-lg">
+        <div className="relative overflow-hidden rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-50/40 dark:from-sky-950/40 via-white dark:via-slate-900/90 to-slate-100 dark:to-slate-900/90 p-5 shadow-lg">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-sky-400">Total Plans</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Total Plans</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/15 text-sky-400">
               <Layers className="h-4 w-4" />
             </div>
@@ -84,14 +84,14 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300 border border-sky-500/20">
               Active Tiers
             </span>
-            <span className="text-[11px] text-slate-400">Configured Plans</span>
+            <span className="text-[11px] text-slate-600 dark:text-slate-400">Configured Plans</span>
           </div>
         </div>
 
         {/* Most Popular Plan */}
-        <div className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/40 via-slate-900/90 to-slate-900/90 p-5 shadow-lg">
+        <div className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-50/40 dark:from-emerald-950/40 via-white dark:via-slate-900/90 to-slate-100 dark:to-slate-900/90 p-5 shadow-lg">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">Top Tier</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Top Tier</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
             </div>
@@ -101,14 +101,14 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300 border border-emerald-500/20">
               {t('COPY.MOST_POPULAR')}
             </span>
-            <span className="text-[11px] text-slate-400">Recommended</span>
+            <span className="text-[11px] text-slate-600 dark:text-slate-400">Recommended</span>
           </div>
         </div>
 
         {/* Entry Price */}
-        <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/40 via-slate-900/90 to-slate-900/90 p-5 shadow-lg">
+        <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-50/40 dark:from-indigo-950/40 via-white dark:via-slate-900/90 to-slate-100 dark:to-slate-900/90 p-5 shadow-lg">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-300">Base Entry Price</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Base Entry Price</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-400">
               <IndianRupee className="h-4 w-4" />
             </div>
@@ -120,14 +120,14 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-300 border border-indigo-500/20">
               Per Month
             </span>
-            <span className="text-[11px] text-slate-400">Starter Tier</span>
+            <span className="text-[11px] text-slate-600 dark:text-slate-400">Starter Tier</span>
           </div>
         </div>
 
         {/* Member Capacity */}
-        <div className="relative overflow-hidden rounded-2xl border border-purple-500/30 bg-gradient-to-br from-purple-950/40 via-slate-900/90 to-slate-900/90 p-5 shadow-lg">
+        <div className="relative overflow-hidden rounded-2xl border border-purple-500/30 bg-gradient-to-br from-purple-50/40 dark:from-purple-950/40 via-white dark:via-slate-900/90 to-slate-100 dark:to-slate-900/90 p-5 shadow-lg">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-purple-400">Max Member Scale</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">Max Member Scale</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-500/30 bg-purple-500/15 text-purple-400">
               <Users className="h-4 w-4" />
             </div>
@@ -137,7 +137,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             <span className="inline-flex items-center gap-1 rounded-md bg-purple-500/10 px-2 py-0.5 text-[11px] font-medium text-purple-300 border border-purple-500/20">
               Enterprise Scale
             </span>
-            <span className="text-[11px] text-slate-400">Platform Limit</span>
+            <span className="text-[11px] text-slate-600 dark:text-slate-400">Platform Limit</span>
           </div>
         </div>
       </div>
@@ -152,20 +152,20 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             <h2 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
               <span>{t('COPY.BILLING_CYCLE')}</span>
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Switch cadence: Monthly, 6 Months (save 10%), or Annual (save ~17%)
             </p>
           </div>
         </div>
 
-        <div className="flex items-center p-1 bg-slate-900/90 rounded-xl border border-indigo-500/25 self-start sm:self-auto">
+        <div className="flex items-center p-1 bg-white/90 dark:bg-slate-900/90 rounded-xl border border-indigo-500/25 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => onCycleChange('monthly')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold motion-safe:transition-all cursor-pointer ${
               selectedCycle === 'monthly'
                 ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
             data-testid="superadmin-subscriptions-cycle-monthly"
           >
@@ -177,7 +177,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold motion-safe:transition-all cursor-pointer flex items-center gap-1.5 ${
               selectedCycle === 'half_yearly'
                 ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
             data-testid="superadmin-subscriptions-cycle-half-yearly"
           >
@@ -192,7 +192,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold motion-safe:transition-all cursor-pointer flex items-center gap-1.5 ${
               selectedCycle === 'annual'
                 ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
             data-testid="superadmin-subscriptions-cycle-annual"
           >

@@ -60,37 +60,37 @@ export function SuperadminCommunicationTenantWalletView() {
     <div className="space-y-6">
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-[#0c1033]/80 to-[#080b22]/95 backdrop-blur-md">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Total Prepaid Pool</div>
-          <div className="text-2xl font-extrabold text-indigo-300 font-mono">₹48,250</div>
-          <div className="text-[10px] text-slate-400 mt-1">Tenant wallet balances held in escrow</div>
+        <div className="p-4 rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0c1033]/80 to-slate-50 dark:to-[#080b22]/95 backdrop-blur-md">
+          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Total Prepaid Pool</div>
+          <div className="text-2xl font-extrabold text-indigo-700 dark:text-indigo-300 font-mono">₹48,250</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">Tenant wallet balances held in escrow</div>
         </div>
 
-        <div className="p-4 rounded-2xl border border-emerald-500/20 bg-gradient-to-b from-[#06201a]/80 to-[#080b22]/95 backdrop-blur-md">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">WhatsApp Credits Available</div>
-          <div className="text-2xl font-extrabold text-emerald-400 font-mono">1,93,000</div>
-          <div className="text-[10px] text-slate-400 mt-1">@ ₹0.25 per outgoing utility message</div>
+        <div className="p-4 rounded-2xl border border-emerald-500/20 bg-gradient-to-b from-white dark:from-[#06201a]/80 to-slate-50 dark:to-[#080b22]/95 backdrop-blur-md">
+          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">WhatsApp Credits Available</div>
+          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">1,93,000</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">@ ₹0.25 per outgoing utility message</div>
         </div>
 
-        <div className="p-4 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#241705]/80 to-[#080b22]/95 backdrop-blur-md">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Daily Message Burn Rate</div>
-          <div className="text-2xl font-extrabold text-amber-400 font-mono">₹1,205 / day</div>
-          <div className="text-[10px] text-slate-400 mt-1">4,821 WhatsApp + 1,240 SMS sent today</div>
+        <div className="p-4 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-white dark:from-[#241705]/80 to-slate-50 dark:to-[#080b22]/95 backdrop-blur-md">
+          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Daily Message Burn Rate</div>
+          <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">₹1,205 / day</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">4,821 WhatsApp + 1,240 SMS sent today</div>
         </div>
 
-        <div className="p-4 rounded-2xl border border-rose-500/20 bg-gradient-to-b from-[#220a14]/80 to-[#080b22]/95 backdrop-blur-md">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Low Balance Alerts (&lt; ₹200)</div>
-          <div className="text-2xl font-extrabold text-rose-400 font-mono">2 Libraries</div>
-          <div className="text-[10px] text-rose-300 mt-1">Auto-recharge prompt dispatched</div>
+        <div className="p-4 rounded-2xl border border-rose-500/20 bg-gradient-to-b from-white dark:from-[#220a14]/80 to-slate-50 dark:to-[#080b22]/95 backdrop-blur-md">
+          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Low Balance Alerts (&lt; ₹200)</div>
+          <div className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 font-mono">2 Libraries</div>
+          <div className="text-[10px] text-rose-700 dark:text-rose-300 mt-1">Auto-recharge prompt dispatched</div>
         </div>
       </div>
 
       {/* Main Table */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-[#090d29]/95 shadow-xl overflow-hidden">
-        <div className="p-4 border-b border-indigo-500/20 bg-[#06081a]/95 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#090d29]/95 shadow-xl overflow-hidden">
+        <div className="p-4 border-b border-indigo-500/20 bg-white dark:bg-[#06081a]/95 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Wallet size={18} className="text-emerald-400" />
-            <h3 className="text-sm font-bold text-white">Tenant Messaging Wallets & Auto-Recharge Status</h3>
+            <Wallet size={18} className="text-emerald-600 dark:text-emerald-400" />
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Tenant Messaging Wallets & Auto-Recharge Status</h3>
           </div>
           <div className="relative w-full sm:w-64">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -99,14 +99,14 @@ export function SuperadminCommunicationTenantWalletView() {
               placeholder="Filter by library name or plan..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-indigo-500/30 bg-[#060818] text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#060818] text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
             />
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="border-b border-indigo-500/15 bg-[#060818] text-slate-400 uppercase tracking-wider font-semibold text-[11px]">
+            <thead className="border-b border-indigo-500/15 bg-white dark:bg-[#060818] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold text-[11px] whitespace-nowrap">
               <tr>
                 <th className="p-3.5">Tenant Library</th>
                 <th className="p-3.5">Plan Tier</th>
@@ -118,7 +118,7 @@ export function SuperadminCommunicationTenantWalletView() {
                 <th className="p-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-indigo-500/10 text-slate-300">
+            <tbody className="divide-y divide-indigo-500/10 text-slate-700 dark:text-slate-300">
               {filtered.map((w) => (
                 <tr key={w.id} className="hover:bg-indigo-500/10 transition-colors">
                   <td className="p-3.5 font-bold text-slate-100">{w.tenant}</td>
@@ -127,16 +127,16 @@ export function SuperadminCommunicationTenantWalletView() {
                       {w.plan}
                     </span>
                   </td>
-                  <td className="p-3.5 text-right font-mono font-bold text-emerald-400 text-sm">
+                  <td className="p-3.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">
                     ₹{w.balance.toLocaleString('en-IN')}
                   </td>
-                  <td className="p-3.5 text-right font-mono text-slate-200">
+                  <td className="p-3.5 text-right font-mono text-slate-800 dark:text-slate-200">
                     {w.waCredits.toLocaleString('en-IN')} msgs
                   </td>
-                  <td className="p-3.5 text-right font-mono text-slate-400">
+                  <td className="p-3.5 text-right font-mono text-slate-600 dark:text-slate-400">
                     {w.smsCredits.toLocaleString('en-IN')} msgs
                   </td>
-                  <td className="p-3.5 text-right font-mono text-slate-400">
+                  <td className="p-3.5 text-right font-mono text-slate-600 dark:text-slate-400">
                     ₹{w.monthlySpend.toLocaleString('en-IN')}
                   </td>
                   <td className="p-3.5 text-center">
@@ -170,29 +170,29 @@ export function SuperadminCommunicationTenantWalletView() {
       {/* Top-up Modal */}
       {selectedWallet && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="relative w-full max-w-md rounded-2xl border border-indigo-500/30 bg-gradient-to-b from-[#0c0f2f] to-[#07091c] p-6 shadow-2xl text-slate-200">
+          <div className="relative w-full max-w-md rounded-2xl border border-indigo-500/30 bg-gradient-to-b from-white dark:from-[#0c0f2f] to-slate-50 dark:to-[#07091c] p-6 shadow-2xl text-slate-800 dark:text-slate-200">
             <div className="flex items-center gap-2 mb-4 border-b border-indigo-500/20 pb-3">
-              <Wallet className="text-emerald-400" size={20} />
+              <Wallet className="text-emerald-600 dark:text-emerald-400" size={20} />
               <div>
-                <h3 className="text-base font-bold text-white">Top-Up WhatsApp & SMS Credits</h3>
-                <p className="text-xs text-slate-400">{selectedWallet.tenant}</p>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Top-Up WhatsApp & SMS Credits</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400">{selectedWallet.tenant}</p>
               </div>
             </div>
 
             <form onSubmit={handleTopUp} className="space-y-4 text-xs">
-              <div className="p-3 rounded-xl border border-emerald-500/25 bg-emerald-500/10 grid grid-cols-2 gap-2 text-slate-300">
+              <div className="p-3 rounded-xl border border-emerald-500/25 bg-emerald-500/10 grid grid-cols-2 gap-2 text-slate-700 dark:text-slate-300">
                 <div>
-                  <span className="text-slate-400 block text-[10px]">Current Balance:</span>
-                  <span className="font-mono font-bold text-emerald-400 text-sm">₹{selectedWallet.balance}</span>
+                  <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Current Balance:</span>
+                  <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">₹{selectedWallet.balance}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px]">Current WhatsApp Credits:</span>
-                  <span className="font-mono font-semibold text-white">{selectedWallet.waCredits} msgs</span>
+                  <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Current WhatsApp Credits:</span>
+                  <span className="font-mono font-semibold text-slate-900 dark:text-white">{selectedWallet.waCredits} msgs</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1.5 font-medium">Select Top-Up Package</label>
+                <label className="block text-slate-600 dark:text-slate-400 mb-1.5 font-medium">Select Top-Up Package</label>
                 <div className="grid grid-cols-3 gap-2">
                   {[500, 1000, 5000].map((amt) => (
                     <button
@@ -202,11 +202,11 @@ export function SuperadminCommunicationTenantWalletView() {
                       className={`p-2.5 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
                         topUpAmount === amt
                           ? 'border-emerald-400 bg-emerald-500/20 text-white font-bold'
-                          : 'border-indigo-500/20 bg-[#060818] text-slate-300 hover:border-indigo-500/40'
+                          : 'border-indigo-500/20 bg-white dark:bg-[#060818] text-slate-700 dark:text-slate-300 hover:border-indigo-500/40'
                       }`}
                     >
                       <div className="font-mono text-sm">₹{amt}</div>
-                      <div className="text-[10px] text-slate-400">{Math.floor(amt / 0.25)} msgs</div>
+                      <div className="text-[10px] text-slate-600 dark:text-slate-400">{Math.floor(amt / 0.25)} msgs</div>
                     </button>
                   ))}
                 </div>
@@ -216,7 +216,7 @@ export function SuperadminCommunicationTenantWalletView() {
                 <button
                   type="button"
                   onClick={() => setSelectedWallet(null)}
-                  className="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>

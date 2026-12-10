@@ -1,0 +1,95 @@
+// RESPONSIBILITY: Repository for real-time seat matrix joining admin_seats, admin_members, and admin_shifts (Rule 7).
+// FLOW: AdminSeatsMatrixService -> AdminSeatsMatrixRepository -> PostgreSQL (admin_seats, admin_members, admin_shifts)
+
+import { Injectable } from '@nestjs/common';
+
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminSeatsMatrixCellDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
+
+@Injectable()
+export class AdminSeatsMatrixRepository {
+  /**
+   * [Scope: TENANT_DB] Loads real-time seat occupancy matrix for a gym/branch.
+   */
+  async getSeatMatrix(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<AdminSeatsMatrixCellDomain[]> {
+    const rows = (await manager.query(
+      branchId
+        ? `SELECT s.id::text AS id, s.seat_code, s.zone_label, s.shift_id::text AS shift_id, s.branch_id::text AS branch_id,
+                  s.status AS hardware_status, m.name AS student_name, m.member_code, sh.name AS shift_name,
+                  m.expiry_date::text AS expiry_date
+           FROM public.admin_seats s
+           LEFT JOIN public.admin_members m
+             ON m.seat_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
+           LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
+           WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL
+           ORDER BY s.seat_code ASC`
+        : `SELECT s.id::text AS id, s.seat_code, s.zone_label, s.shift_id::text AS shift_id, s.branch_id::text AS branch_id,
+                  s.status AS hardware_status, m.name AS student_name, m.member_code, sh.name AS shift_name,
+                  m.expiry_date::text AS expiry_date
+           FROM public.admin_seats s
+           LEFT JOIN public.admin_members m
+             ON m.seat_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
+           LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
+           WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
+           ORDER BY s.seat_code ASC`,
+      branchId ? [libraryId, branchId] : [libraryId],
+    )) as Array<{
+      id: string;
+      seat_code: string;
+      zone_label: string | null;
+      shift_id: string | null;
+      branch_id: string;
+      hardware_status: string;
+      student_name: string | null;
+      member_code: string | null;
+      shift_name: string | null;
+      expiry_date: string | null;
+    }>;
+
+    const nowMs = Date.now();
+    return rows.map((r) => {
+      let occupancyStatus: AdminSeatsMatrixCellDomain['occupancyStatus'] = 'free';
+      if (r.hardware_status === 'MAINTENANCE' || r.hardware_status === 'BROKEN') {
+        occupancyStatus = 'maintenance';
+      } else if (r.hardware_status === 'EXPIRING') {
+        occupancyStatus = 'expiring';
+      } else if (r.student_name || r.hardware_status === 'OCCUPIED') {
+        const expMs = r.expiry_date ? Date.parse(r.expiry_date) : NaN;
+        occupancyStatus = Number.isFinite(expMs) && expMs - nowMs <= 7 * 86400_000 ? 'expiring' : 'occupied';
+      }
+      return {
+        id: r.id,
+        seatCode: r.seat_code,
+        zoneLabel: r.zone_label,
+        shiftId: r.shift_id,
+        branchId: r.branch_id,
+        hardwareStatus: r.hardware_status,
+        occupancyStatus,
+        studentName: r.student_name,
+        memberCode: r.member_code,
+        shiftName: r.shift_name,
+        expiryDate: r.expiry_date,
+      };
+    });
+  }
+
+  /**
+   * [Scope: TENANT_DB] Updates hardware status of a seat in the matrix.
+   */
+  async updateSeatStatus(manager: EntityManager, libraryId: string, seatId: string, status: string, branchId?: string): Promise<boolean> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_seats
+       SET status = $3, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND deleted_at IS NULL
+       RETURNING id::text AS id`,
+      [libraryId, seatId, status, branchId ?? null],
+    )) as Array<{ id: string }>;
+    return Boolean(rows[0]);
+  }
+}

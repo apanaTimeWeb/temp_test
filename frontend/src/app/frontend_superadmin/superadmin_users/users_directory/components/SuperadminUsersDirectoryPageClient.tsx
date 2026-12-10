@@ -1,9 +1,17 @@
 'use client';
 
 import { toast } from 'sonner';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 /** Responsibility: renders the superadmin_users overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminUsersDirectoryPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
-import { useCallback, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
+import {
+  fetchUsersDirectory,
+  createDirectoryUser,
+  updateDirectoryUser,
+  updateDirectoryUserStatus,
+} from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api';
 import type { SuperadminUserData, SuperadminUsersStatus } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 import type { SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
 import { SUPERADMIN_USERS_INITIAL_USERS, SUPERADMIN_USERS_ROLE_PERMISSIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/mocks/fixtures/SuperadminUsersDirectoryMockFixtures';
@@ -26,7 +34,24 @@ export default function SuperadminUsersDirectoryPageClient() {
   const t = useTranslations('SUPERADMIN_USERS');
 
   const [activeTab] = useState<'All Users' | 'Roles & Permissions'>('All Users');
-  const [users, setUsers] = useState<SuperadminUserData[]>(SUPERADMIN_USERS_INITIAL_USERS);
+  const [users, setUsers] = useState<SuperadminUserData[]>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_USERS_INITIAL_USERS : [],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void fetchUsersDirectory().then((res) => {
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setUsers(items as any);
+      }
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load users directory');
+      }
+    });
+    return () => { active = false; };
+  }, []);
   const [showModal, setShowModal] = useState(false);
   const [showBulkWhatsApp, setShowBulkWhatsApp] = useState(false);
   const [editUser, setEditUser] = useState<SuperadminUserData | null>(null);
@@ -51,6 +76,16 @@ export default function SuperadminUsersDirectoryPageClient() {
     (formData: SuperadminUsersFormValues) => {
       if (editUser) {
         setUsers((prev) => prev.map((u) => (u.id === editUser.id ? { ...u, ...formData } : u)));
+        void updateDirectoryUser(editUser.id, {
+          name: formData.name,
+          username: formData.username,
+          email: formData.email,
+          role: formData.role,
+          branch: formData.branch,
+          twoFactor: Boolean(formData.twoFactor ?? false),
+        }).catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to update user');
+        });
         showToast(`User ${formData.name} updated successfully!`);
       } else {
         const newUser: SuperadminUserData = {
@@ -66,6 +101,24 @@ export default function SuperadminUsersDirectoryPageClient() {
           phone: '+91 98765 43210',
         };
         setUsers((prev) => [newUser, ...prev]);
+        void createDirectoryUser({
+          name: formData.name,
+          username: formData.username || formData.email.split('@')[0],
+          email: formData.email,
+          role: formData.role,
+          branch: formData.branch || 'Headquarters Central',
+          twoFactor: Boolean(formData.twoFactor ?? false),
+        })
+          .then(() =>
+            fetchUsersDirectory().then((res) => {
+              const items = extractSuperadminArray(res);
+              if (items) setUsers(items as any);
+            }),
+          )
+          .catch((err) => {
+            setUsers((prev) => prev.filter((u) => u.id !== newUser.id));
+            toast.error(err instanceof Error ? err.message : 'Failed to create user');
+          });
         showToast(`User invitation created and sent to ${formData.email}!`);
       }
       setShowModal(false);
@@ -78,6 +131,9 @@ export default function SuperadminUsersDirectoryPageClient() {
     (id: string, current: SuperadminUsersStatus) => {
       const nextStatus: SuperadminUsersStatus = current === 'Active' ? 'Suspended' : 'Active';
       setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, status: nextStatus } : u)));
+      void updateDirectoryUserStatus(id, nextStatus).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update account status');
+      });
       showToast(`Account status updated to ${nextStatus}.`);
     },
     [showToast]
@@ -218,7 +274,7 @@ export default function SuperadminUsersDirectoryPageClient() {
       />
 
       <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs sm:text-sm text-amber-300 flex items-start gap-2.5" role="status">
-        <AlertTriangle size={16} className="text-amber-400 shrink-0 mt-0.5" />
+        <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
         <span>{t('COPY.USER_AND_SESSION_RECORDS_ARE_ILLUSTRATIVE_IN_MEMORY_SAMPLE_DATA_PROVISIONING_STATUS_CHANGES_RBAC_WRITES_PASSWORD_RESETS_AND_SESSION_REVOCATION_REQUIRE_VERIFIED_HOST_API_CONTRACTS_AND_DO_NOT_CHANGE_SERVER_STATE_HERE')}</span>
       </p>
 

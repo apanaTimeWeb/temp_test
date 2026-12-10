@@ -132,7 +132,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
     >
       <div
         ref={panelRef}
-        className="relative w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl border border-indigo-500/40 bg-[#0f172a] text-white shadow-2xl shadow-black overflow-hidden"
+        className="relative w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl border border-indigo-500/40 bg-white dark:bg-[#0f172a] text-slate-900 dark:text-white shadow-2xl shadow-black overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="superadmin-libraries-panel-title"
@@ -140,7 +140,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
         tabIndex={-1}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between gap-4 p-5 sm:p-6 bg-[#131b35] border-b border-indigo-500/25 shrink-0">
+        <div className="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white dark:bg-[#131b35] border-b border-indigo-500/25 shrink-0">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-500/35 text-indigo-400 shrink-0">
               <Building2 size={22} aria-hidden="true" />
@@ -159,11 +159,11 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
                   {lib.status}
                 </span>
               </div>
-              <h2 id="superadmin-libraries-panel-title" className="text-xl font-extrabold text-white tracking-tight truncate">
+              <h2 id="superadmin-libraries-panel-title" className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
                 {lib.name}
               </h2>
-              <p className="text-xs text-slate-300 flex items-center gap-1.5 mt-0.5">
-                <MapPin size={12} className="text-indigo-400 shrink-0" aria-hidden="true" />
+              <p className="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5 mt-0.5">
+                <MapPin size={12} className="text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
                 <span className="truncate">{lib.location}</span>
               </p>
             </div>
@@ -186,7 +186,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
             ) : (
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white motion-safe:transition-all cursor-pointer"
                 onClick={requestCancelEdit}
                 title="Switch to Overview"
               >
@@ -197,7 +197,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
             <button
               type="button"
               aria-label={t('COPY.CLOSE_LIBRARY_DETAILS')}
-              className="p-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 hover:border-slate-600 motion-safe:transition-all cursor-pointer"
+              className="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 hover:border-slate-600 motion-safe:transition-all cursor-pointer"
               onClick={requestClose}
               title="Close drawer"
               data-testid="superadmin-libraries-libraries-close-library-details-2"
@@ -208,14 +208,14 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
         </div>
 
         {/* Mode Switcher Tabs */}
-        <div className="flex items-center border-b border-indigo-500/20 bg-[#0f172a] px-5 sm:px-6 shrink-0">
+        <div className="flex items-center border-b border-indigo-500/20 bg-white dark:bg-[#0f172a] px-5 sm:px-6 shrink-0">
           <button
             type="button"
             onClick={() => setEditing(false)}
             className={`inline-flex items-center gap-2 py-3 px-3 text-xs font-bold border-b-2 motion-safe:transition-all cursor-pointer ${
               !editing
-                ? 'border-indigo-400 text-indigo-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-400 text-indigo-700 dark:text-indigo-300'
+                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             <Eye size={14} />
@@ -226,8 +226,8 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
             onClick={() => setEditing(true)}
             className={`inline-flex items-center gap-2 py-3 px-3 text-xs font-bold border-b-2 motion-safe:transition-all cursor-pointer ${
               editing
-                ? 'border-indigo-400 text-indigo-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-400 text-indigo-700 dark:text-indigo-300'
+                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             <Edit2 size={14} />
@@ -236,13 +236,13 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
         </div>
 
         {/* Modal Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 bg-[#0a0f1d]">
-          <p id="superadmin-libraries-panel-description" className="text-xs text-slate-400 leading-relaxed">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 bg-white dark:bg-[#0a0f1d]">
+          <p id="superadmin-libraries-panel-description" className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             {t('COPY.SAMPLE_FIXTURE_ONLY_EDITING_AND_STATUS_CHANGES_REMAIN_LOCAL_TO_THIS_PAGE_AND_ARE_NOT_SENT_TO_A_SERVER')}
           </p>
 
           {saveError && (
-            <p className="text-xs font-semibold text-rose-400 bg-[#280c10] p-3 rounded-xl border border-rose-500/40" role="alert">
+            <p className="text-xs font-semibold text-rose-600 dark:text-rose-400 bg-white dark:bg-[#280c10] p-3 rounded-xl border border-rose-500/40" role="alert">
               {saveError}
             </p>
           )}
@@ -264,19 +264,19 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
         </div>
 
         {/* Modal Footer */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 sm:p-5 bg-[#131b35] border-t border-indigo-500/25 shrink-0">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 sm:p-5 bg-white dark:bg-[#131b35] border-t border-indigo-500/25 shrink-0">
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl motion-safe:transition-all border cursor-pointer ${
                 lib.status === 'Active'
-                  ? 'text-rose-300 bg-rose-500/15 border-rose-500/35 hover:bg-rose-500/25 shadow-sm shadow-rose-950/40'
-                  : 'text-emerald-300 bg-emerald-500/15 border-emerald-500/35 hover:bg-emerald-500/25 shadow-sm shadow-emerald-950/40'
+                  ? 'text-rose-300 bg-rose-500/15 border-rose-500/35 hover:bg-rose-500/25 shadow-sm shadow-slate-200/60 dark:shadow-rose-950/40'
+                  : 'text-emerald-300 bg-emerald-500/15 border-emerald-500/35 hover:bg-emerald-500/25 shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/40'
               }`}
               onClick={toggleStatus}
               data-testid="superadmin-libraries-libraries-toggle-status-in-preview-currently-12"
             >
-              {lib.status === 'Active' ? <ShieldAlert size={14} className="text-rose-400" /> : <CheckCircle size={14} className="text-emerald-400" />}
+              {lib.status === 'Active' ? <ShieldAlert size={14} className="text-rose-600 dark:text-rose-400" /> : <CheckCircle size={14} className="text-emerald-600 dark:text-emerald-400" />}
               <span>{t('COPY.TOGGLE_STATUS_IN_PREVIEW_CURRENTLY')} ({lib.status === 'Active' ? t('COPY.ACTIVE') : t('COPY.MAINTENANCE')})</span>
             </button>
           </div>
@@ -285,7 +285,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
             <button
               type="button"
               onClick={requestClose}
-              className="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
             >
               Close
             </button>

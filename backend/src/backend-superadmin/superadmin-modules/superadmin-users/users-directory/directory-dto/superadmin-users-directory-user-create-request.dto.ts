@@ -1,5 +1,11 @@
+// RESPONSIBILITY: Request/response contract for users-directory (user create request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectoryUserCreateRequestDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
-import { SUPERADMIN_USERS_ROLE_VALUES } from '../directory-constants/superadmin-users-directory-constants.ts';
+
+import { SUPERADMIN_USERS_ROLE_VALUES } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
 
 export const SuperadminUsersDirectoryUserCreateSchema = z
   .object({
@@ -19,11 +25,18 @@ export const SuperadminUsersDirectoryUserCreateSchema = z
   .strict();
 
 export class SuperadminUsersDirectoryUserCreateRequestDto {
+  @ApiProperty()
   declare name: string;
+  @ApiProperty()
   declare username: string;
+  @ApiProperty()
   declare email: string;
+  @ApiPropertyOptional()
   phone?: string;
+  @ApiProperty()
   declare role: (typeof SUPERADMIN_USERS_ROLE_VALUES)[number];
+  @ApiProperty()
   declare branch: string;
+  @ApiProperty()
   declare twoFactor: boolean;
 }

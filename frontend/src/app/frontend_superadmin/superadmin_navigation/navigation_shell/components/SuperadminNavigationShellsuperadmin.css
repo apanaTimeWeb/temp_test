@@ -85,6 +85,45 @@
   --table-row-height-compact: 2rem;
 }
 
+html.light .superadmin-theme,
+:root.light .superadmin-theme,
+html:not(.dark) .superadmin-theme {
+  --shadow-card:        0 4px 16px rgba(15,23,42,0.06), 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-popover:     0 10px 28px rgba(15,23,42,0.12);
+  --shadow-dialog:      0 20px 60px rgba(15,23,42,0.18);
+}
+
+html.light .superadmin-theme .sa-sidebar,
+:root.light .superadmin-theme .sa-sidebar,
+html:not(.dark) .superadmin-theme .sa-sidebar {
+  background: var(--bg-sidebar, #FAFAFA);
+  border-right: 1px solid var(--border, #E4E4E7);
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.06);
+}
+
+html.light .superadmin-theme .sa-notif-dropdown,
+:root.light .superadmin-theme .sa-notif-dropdown,
+html:not(.dark) .superadmin-theme .sa-notif-dropdown {
+  background: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border, #E4E4E7);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.16);
+}
+
+html.light .superadmin-theme .sa-header,
+:root.light .superadmin-theme .sa-header,
+html:not(.dark) .superadmin-theme .sa-header {
+  background: var(--bg-header, #FFFFFF);
+  border-bottom: 1px solid var(--border, #E4E4E7);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+html.light .superadmin-theme .sa-wizard-sidebar,
+:root.light .superadmin-theme .sa-wizard-sidebar,
+html:not(.dark) .superadmin-theme .sa-wizard-sidebar {
+  background: var(--bg-sidebar, #FAFAFA);
+  border-right: 1px solid var(--border, #E4E4E7);
+}
+
 @layer base {
   .superadmin-theme {
     --sb-bg:            transparent;
@@ -417,8 +456,9 @@
     margin-left: var(--layout-sidebar-width);
     min-height: 100vh;
     min-width: 0;
+    max-width: calc(100% - var(--layout-sidebar-width));
     overflow-x: hidden;
-    width: auto;
+    width: calc(100% - var(--layout-sidebar-width));
   }
   .sa-shell-main {
     padding: calc(var(--layout-header-height) + var(--layout-content-padding)) var(--layout-content-padding) var(--layout-content-padding);
@@ -1782,7 +1822,7 @@
     .sa-sidebar--open { transform: translateX(0); }
     .sa-sidebar-mobile-overlay--visible { display: block; }
     .sa-mobile-menu-btn { display: flex; }
-    .sa-shell-content { margin-left: 0 !important; }
+    .sa-shell-content { margin-left: 0 !important; max-width: 100vw !important; }
     .sa-header { width: 100% !important; left: 0 !important; }
     .sa-shell-main { padding: 80px 16px 24px; }
   }
@@ -2379,7 +2419,7 @@
 
 /* ── Mobile Responsiveness for SuperAdmin ── */
 @media (max-width: 1024px) {
-  .sa-shell-content { margin-left: 0 !important; }
+  .sa-shell-content { margin-left: 0 !important; width: 100% !important; max-width: 100% !important; }
   .sa-sidebar { transform: translateX(-100%); }
   .sa-sidebar--open { transform: translateX(0); }
   .sa-sidebar-mobile-overlay--visible { opacity: 1; pointer-events: auto; }

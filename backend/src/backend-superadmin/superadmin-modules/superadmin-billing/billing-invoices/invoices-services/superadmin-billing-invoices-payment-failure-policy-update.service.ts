@@ -1,20 +1,28 @@
+// RESPONSIBILITY: Application service for billing-invoices (payment failure policy update): orchestrates SuperadminBillingInvoicesAuthorizationService, SuperadminBillingInvoicesSearchRepository, BillingInvoicesAuditPort, BillingInvoicesOutboxPort; owns no SQL (Rule 7).
+// FLOW: SuperadminBillingInvoicesCommandController | SuperadminBillingInvoicesOrchestratorService | SuperadminBillingInvoicesQueryController -> SuperadminBillingInvoicesPaymentFailurePolicyUpdateService -> SuperadminBillingInvoicesAuthorizationService | SuperadminBillingInvoicesSearchRepository | BillingInvoicesAuditPort | BillingInvoicesOutboxPort
+
 import { Injectable, Optional } from '@nestjs/common';
+
 import {
   createBillingInvoicesCoreStubs,
   type BillingInvoicesAuditPort,
   type BillingInvoicesOutboxPort,
-} from '../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
-import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '../invoices-constants/superadmin-billing-invoices-events.constants.ts';
-import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema } from '../invoices-dto/superadmin-billing-invoices-payment-failure-policy-update-request.dto.ts';
-import { SuperadminBillingInvoicesValidationException } from '../invoices-exceptions/superadmin-billing-invoices-exceptions.ts';
-import { SuperadminBillingInvoicesSearchRepository } from '../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/contracts/core-contracts.stub.js';
+import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-events.constants.js';
+import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-payment-failure-policy-update-request.dto.js';
+import { SuperadminBillingInvoicesValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
+import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
+import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
+
 import type {
   SuperadminBillingActorContext,
   SuperadminPaymentFailurePolicy,
-} from '../invoices-types/superadmin-billing-invoices-types.ts';
-import { SuperadminBillingInvoicesAuthorizationService } from './superadmin-billing-invoices-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
+/**
+ * superadmin-billing-invoices-payment-failure-policy-update.service implementation.
+ */
 @Injectable()
 export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateService {
   private readonly stubs = createBillingInvoicesCoreStubs();
@@ -26,9 +34,13 @@ export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateService {
     @Optional() private readonly outbox?: BillingInvoicesOutboxPort,
   ) {}
 
-  getPolicy(actor: SuperadminBillingActorContext): SuperadminPaymentFailurePolicy {
+  /**
+   * @description Executes getPolicy operation.
+   * @returns Promise resolving to the operation result.
+   */
+  async getPolicy(actor: SuperadminBillingActorContext): Promise<SuperadminPaymentFailurePolicy> {
     this.auth.assertAuthorized(actor, SUPERADMIN_BILLING_INVOICES_PERMISSIONS.VIEW);
-    return this.repository.getFailurePolicy();
+    return this.repository.getFailurePolicyAsync();
   }
 
   async execute(
@@ -44,7 +56,7 @@ export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateService {
       throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
     }
 
-    const updated = this.repository.saveFailurePolicy({
+    const updated = await this.repository.saveFailurePolicyAsync({
       ...parsed.data,
       updatedAt: new Date().toISOString(),
     });

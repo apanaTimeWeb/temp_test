@@ -54,8 +54,8 @@ export default function SuperadminUserSecurityAuditModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-2xl rounded-2xl border border-indigo-500/40 bg-[#0c0f28] p-5 sm:p-6 shadow-2xl text-white my-8 max-h-[90vh] flex flex-col">
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
+      <div className="relative w-full max-w-2xl rounded-2xl border border-indigo-500/40 bg-white dark:bg-[#0c0f28] p-5 sm:p-6 shadow-2xl text-slate-900 dark:text-white my-8 max-h-[90vh] flex flex-col">
+        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
           <X size={18} />
         </button>
 
@@ -66,17 +66,17 @@ export default function SuperadminUserSecurityAuditModal({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-white">{user.name}</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{user.name}</h2>
               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${user.isLocked ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}`}>
                 {user.isLocked ? 'ACCOUNT LOCKED' : 'ACTIVE'}
               </span>
             </div>
-            <p className="text-xs text-slate-400">{user.email} • {user.roleName} • Last Active: {user.lastActive}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">{user.email} • {user.roleName} • Last Active: {user.lastActive}</p>
           </div>
         </div>
 
         {feedbackMsg && (
-          <div className="my-3 p-2.5 rounded-xl border border-emerald-500/40 bg-emerald-950/60 text-xs text-emerald-300 flex items-center gap-2">
+          <div className="my-3 p-2.5 rounded-xl border border-emerald-500/40 bg-emerald-50/60 dark:bg-emerald-950/60 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
             <CheckCircle2 size={14} className="shrink-0" />
             <span>{feedbackMsg}</span>
           </div>
@@ -87,21 +87,21 @@ export default function SuperadminUserSecurityAuditModal({
           <button
             type="button"
             onClick={() => setActiveTab('security_actions')}
-            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer ${activeTab === 'security_actions' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer ${activeTab === 'security_actions' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
           >
             Security Controls
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('sessions')}
-            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer ${activeTab === 'sessions' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer ${activeTab === 'sessions' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
           >
             Active Sessions ({user.activeSessions.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('login_history')}
-            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer ${activeTab === 'login_history' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer ${activeTab === 'login_history' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
           >
             Login History ({user.loginHistory.length})
           </button>
@@ -123,7 +123,7 @@ export default function SuperadminUserSecurityAuditModal({
           {activeTab === 'sessions' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-slate-400">Terminating a session revokes the JWT token immediately.</p>
+                <p className="text-slate-600 dark:text-slate-400">Terminating a session revokes the JWT token immediately.</p>
                 {user.activeSessions.length > 0 && (
                   <button
                     type="button"
@@ -131,7 +131,7 @@ export default function SuperadminUserSecurityAuditModal({
                       onRevokeAllSessions(user.id);
                       showFeedback('All active sessions revoked.');
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] text-rose-400 hover:text-rose-300 font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] text-rose-600 dark:text-rose-400 hover:text-rose-300 font-bold cursor-pointer"
                   >
                     <Trash2 size={12} />
                     <span>Terminate All Sessions</span>
@@ -139,10 +139,10 @@ export default function SuperadminUserSecurityAuditModal({
                 )}
               </div>
               {user.activeSessions.map((session) => (
-                <div key={session.sessionId} className="p-3 rounded-xl border border-indigo-500/20 bg-slate-900/40 flex items-center justify-between">
+                <div key={session.sessionId} className="p-3 rounded-xl border border-indigo-500/20 bg-white/40 dark:bg-slate-900/40 flex items-center justify-between">
                   <div>
-                    <p className="font-semibold text-white flex items-center gap-2">
-                      <Monitor size={14} className="text-indigo-400" />
+                    <p className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                      <Monitor size={14} className="text-indigo-600 dark:text-indigo-400" />
                       {session.device} • {session.ip}
                       {session.isCurrent && (
                         <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/30">
@@ -150,7 +150,7 @@ export default function SuperadminUserSecurityAuditModal({
                         </span>
                       )}
                     </p>
-                    <p className="text-slate-400 text-[11px] mt-0.5">{session.location} • Started {session.startedAt}</p>
+                    <p className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5">{session.location} • Started {session.startedAt}</p>
                   </div>
                   <button
                     type="button"
@@ -171,11 +171,11 @@ export default function SuperadminUserSecurityAuditModal({
           {activeTab === 'login_history' && (
             <div className="space-y-2">
               {user.loginHistory.map((item) => (
-                <div key={item.id} className="p-2.5 rounded-xl border border-indigo-500/10 bg-slate-900/30 flex items-center justify-between text-[11px]">
+                <div key={item.id} className="p-2.5 rounded-xl border border-indigo-500/10 bg-white/30 dark:bg-slate-900/30 flex items-center justify-between text-[11px]">
                   <div className="flex items-center gap-2.5">
-                    <Globe size={14} className="text-slate-400" />
+                    <Globe size={14} className="text-slate-600 dark:text-slate-400" />
                     <div>
-                      <span className="font-medium text-white">{item.ip}</span> ({item.browser})
+                      <span className="font-medium text-slate-900 dark:text-white">{item.ip}</span> ({item.browser})
                       <p className="text-slate-500">{item.device}</p>
                     </div>
                   </div>
@@ -187,7 +187,7 @@ export default function SuperadminUserSecurityAuditModal({
                     }`}>
                       {item.status}
                     </span>
-                    <p className="text-slate-400 mt-0.5">{item.timestamp}</p>
+                    <p className="text-slate-600 dark:text-slate-400 mt-0.5">{item.timestamp}</p>
                   </div>
                 </div>
               ))}
@@ -200,7 +200,7 @@ export default function SuperadminUserSecurityAuditModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white cursor-pointer"
+            className="px-4 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             Close
           </button>

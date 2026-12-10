@@ -63,7 +63,7 @@ export function ManagerAssetsRegisterDetailsModal({
         {/* Header */}
         <div className="flex items-start justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
               <Package size={20} />
             </div>
             <div>
@@ -96,10 +96,10 @@ export function ManagerAssetsRegisterDetailsModal({
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
               asset.status === 'active'
-                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                 : asset.status === 'maintenance'
-                ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                : 'bg-slate-500/15 text-slate-400 border border-slate-500/30'
+                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                : 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30'
             }`}
           >
             {asset.status === 'active' ? (
@@ -138,7 +138,7 @@ export function ManagerAssetsRegisterDetailsModal({
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
               <IndianRupee size={12} className="text-emerald-500" /> Purchase Value
             </span>
-            <p className="font-semibold text-emerald-400 font-mono text-sm">
+            <p className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono text-sm">
               {formatCurrency(asset.purchaseValue)}
             </p>
           </div>
@@ -196,7 +196,7 @@ export function ManagerAssetsRegisterDetailsModal({
                   onClose();
                   onScheduleMaintenance(asset);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 shadow-xs cursor-pointer motion-safe:transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 shadow-xs cursor-pointer motion-safe:transition-all"
               >
                 <Wrench size={14} /> Send to Maintenance
               </button>

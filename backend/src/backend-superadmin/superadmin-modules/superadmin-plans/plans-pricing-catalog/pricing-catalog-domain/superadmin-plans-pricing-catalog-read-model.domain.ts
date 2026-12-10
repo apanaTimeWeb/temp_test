@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure read-model projection helpers for plans-pricing-catalog (Rule 82A & Rule 89).
-// FLOW: Read/Query services -> superadmin-plans-pricing-catalog-read-model.domain.ts -> KPI & summary calculations.
+// FLOW: services/repositories -> superadmin-plans-pricing-catalog-read-model.domain.ts
 
-import type { PricingPlanDomainRecord } from '../pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts';
+import type { PricingPlanDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
 
 /**
  * Header KPI summary derived strictly from persisted catalog plans (zero mock constants).

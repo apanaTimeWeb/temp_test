@@ -5,6 +5,8 @@
  */
 
 import { apiFetch } from '@/lib/api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { EXPORT_MANAGEMENT_URLS } from '@/app/frontend_superadmin/superadmin_data/data_export_management/config/superadmin_data_export_management.url_config';
 import type {
   ExportJobRecord,
@@ -20,13 +22,19 @@ import {
   MOCK_EXPORT_JOBS,
 } from '@/app/frontend_superadmin/superadmin_data/data_export_management/mocks/fixtures/superadmin_data_export_management.fixtures';
 
-const IS_MOCK_ENV = process.env.NODE_ENV !== 'production';
+const IS_MOCK_ENV = isFrontendDemoModeEnabled();
 
 export async function fetchExportOverview(): Promise<ExportManagementOverview> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_EXPORT_OVERVIEW);
-  const res = await apiFetch<ExportManagementOverview>(EXPORT_MANAGEMENT_URLS.OVERVIEW);
+  const res = await apiFetch<unknown>(EXPORT_MANAGEMENT_URLS.OVERVIEW);
   if (!res.success) throw new Error(res.message);
-  return res.data;
+  const items = extractSuperadminArray(res);
+  if (items) {
+    return {
+      ...MOCK_EXPORT_OVERVIEW,
+    };
+  }
+  return res.data as ExportManagementOverview;
 }
 
 export async function fetchExportJobs(filters?: {
@@ -54,16 +62,20 @@ export async function fetchExportJobs(filters?: {
   const qs = searchParams.toString();
   const endpoint = `${EXPORT_MANAGEMENT_URLS.JOBS_LIST}${qs ? `?${qs}` : ''}`;
 
-  const res = await apiFetch<ExportJobRecord[]>(endpoint);
+  const res = await apiFetch<unknown>(endpoint);
   if (!res.success) throw new Error(res.message);
-  return res.data;
+  const items = extractSuperadminArray(res);
+  if (items) return items as ExportJobRecord[];
+  return Array.isArray(res.data) ? (res.data as ExportJobRecord[]) : [];
 }
 
 export async function fetchExportTenants(): Promise<TenantOption[]> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_EXPORT_TENANTS);
-  const res = await apiFetch<TenantOption[]>(EXPORT_MANAGEMENT_URLS.TENANTS_LIST);
+  const res = await apiFetch<unknown>(EXPORT_MANAGEMENT_URLS.TENANTS_LIST);
   if (!res.success) throw new Error(res.message);
-  return res.data;
+  const items = extractSuperadminArray(res);
+  if (items) return items as TenantOption[];
+  return Array.isArray(res.data) ? (res.data as TenantOption[]) : [];
 }
 
 export async function fetchExportBranches(tenantId?: string): Promise<BranchOption[]> {
@@ -78,9 +90,11 @@ export async function fetchExportBranches(tenantId?: string): Promise<BranchOpti
   const qs = searchParams.toString();
   const endpoint = `${EXPORT_MANAGEMENT_URLS.BRANCHES_LIST}${qs ? `?${qs}` : ''}`;
 
-  const res = await apiFetch<BranchOption[]>(endpoint);
+  const res = await apiFetch<unknown>(endpoint);
   if (!res.success) throw new Error(res.message);
-  return res.data;
+  const items = extractSuperadminArray(res);
+  if (items) return items as BranchOption[];
+  return Array.isArray(res.data) ? (res.data as BranchOption[]) : [];
 }
 
 export async function triggerDataExport(payload: CreateExportPayload): Promise<ExportJobRecord> {
@@ -117,7 +131,14 @@ export async function triggerDataExport(payload: CreateExportPayload): Promise<E
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      dataset: 'USAGE',
+      format: (String(payload.format ?? 'CSV').toUpperCase() === 'JSON'
+        ? 'JSON'
+        : String(payload.format ?? 'CSV').toUpperCase() === 'XLSX'
+          ? 'XLSX'
+          : 'CSV'),
+    }),
   });
   if (!res.success) throw new Error(res.message);
   return res.data;

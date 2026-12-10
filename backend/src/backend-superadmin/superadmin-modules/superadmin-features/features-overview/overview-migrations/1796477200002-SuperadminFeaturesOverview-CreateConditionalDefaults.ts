@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Conditional owner-local DDL, not registered or approved for activation.
+// FLOW: migration runner -> SuperadminFeaturesOverviewCreateConditionalDefaults1796477200002 -> PostgreSQL schema
+
 import type {MigrationInterface, QueryRunner} from 'typeorm';
+
 export class SuperadminFeaturesOverviewCreateConditionalDefaults1796477200002 implements MigrationInterface {
   name = 'SuperadminFeaturesOverviewCreateConditionalDefaults1796477200002';
   async up(q: QueryRunner): Promise<void> {

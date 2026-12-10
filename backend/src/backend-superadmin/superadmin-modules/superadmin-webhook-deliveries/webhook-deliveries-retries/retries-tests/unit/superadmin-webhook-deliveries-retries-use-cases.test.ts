@@ -1,8 +1,11 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-webhook-deliveries-retries-use-cases.test.ts.
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminWebhookDeliveriesRetriesService } from '../../retries-services/superadmin-webhook-deliveries-retries.service.ts';
 
-test('webhook-deliveries-retries increments attemptCount on retry', () => {
+import { SuperadminWebhookDeliveriesRetriesService } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-services/superadmin-webhook-deliveries-retries.service.js';
+
+test('webhook-deliveries-retries increments attemptCount on retry', async () => {
   const service = new SuperadminWebhookDeliveriesRetriesService();
   service.seed([
     {
@@ -19,7 +22,7 @@ test('webhook-deliveries-retries increments attemptCount on retry', () => {
     roleId: 'SUPERADMIN',
     permissions: ['superadmin.webhook_deliveries.view', 'superadmin.webhook_deliveries.retry'],
   };
-  const retried = service.retry(actor, 'del-1');
+  const retried = await service.retry(actor, 'del-1');
   assert.equal(retried.status, 'RETRYING');
   assert.equal(retried.attemptCount, 2);
 });

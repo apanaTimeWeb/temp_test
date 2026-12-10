@@ -1,5 +1,5 @@
 import { fireEvent,render,screen } from '@testing-library/react';
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
 import ManagerAttendanceQrScannerPage from '../components/manager_attendance_qr_scanner_views/ManagerAttendanceQrScannerPage';
 
 vi.mock('sonner', () => ({
@@ -13,6 +13,10 @@ vi.mock('sonner', () => ({
 describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'true');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('launches full-screen locked kiosk mode and exits only with correct PIN', () => {

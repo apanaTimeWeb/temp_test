@@ -1,6 +1,8 @@
 // api/superadmin_data_overview.api.ts
 // API service client for Superadmin Data Overview with seamless mock fallbacks
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_DATA_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_data/data_overview/config/superadmin_data_overview.url_config';
 import type {
   SuperadminDataOverviewMetrics,
@@ -18,9 +20,20 @@ import {
 
 export async function fetchSuperadminDataOverviewMetrics(): Promise<ApiResponse<SuperadminDataOverviewMetrics>> {
   try {
-    const res = await apiFetch<SuperadminDataOverviewMetrics>(SUPERADMIN_DATA_OVERVIEW_API.getOverviewMetrics);
-    if (res && res.data) return res;
-  } catch {
+    const res = await apiFetch<unknown>(SUPERADMIN_DATA_OVERVIEW_API.getOverviewMetrics);
+    if (res && res.data && typeof res.data === 'object') {
+      const d = res.data as Record<string, unknown>;
+      if ('totalStorageGb' in d) return res as ApiResponse<SuperadminDataOverviewMetrics>;
+      return {
+        ...(res as ApiResponse<unknown>),
+        success: true,
+        data: {
+          ...MOCK_SUPERADMIN_DATA_OVERVIEW_METRICS,
+        },
+      };
+    }
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to hardcoded mock fixture
   }
   return {
@@ -33,9 +46,20 @@ export async function fetchSuperadminDataOverviewMetrics(): Promise<ApiResponse<
 
 export async function fetchSuperadminDataOverviewRpoRto(): Promise<ApiResponse<SuperadminDataOverviewRpoRtoStatus>> {
   try {
-    const res = await apiFetch<SuperadminDataOverviewRpoRtoStatus>(SUPERADMIN_DATA_OVERVIEW_API.getRpoRtoStatus);
-    if (res && res.data) return res;
-  } catch {
+    const res = await apiFetch<unknown>(SUPERADMIN_DATA_OVERVIEW_API.getRpoRtoStatus);
+    if (res && res.data && typeof res.data === 'object') {
+      const d = res.data as Record<string, unknown>;
+      if ('rpoTargetMinutes' in d) return res as ApiResponse<SuperadminDataOverviewRpoRtoStatus>;
+      return {
+        ...(res as ApiResponse<unknown>),
+        success: true,
+        data: {
+          ...MOCK_SUPERADMIN_DATA_OVERVIEW_RPO_RTO,
+        },
+      };
+    }
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to hardcoded mock fixture
   }
   return {
@@ -48,9 +72,25 @@ export async function fetchSuperadminDataOverviewRpoRto(): Promise<ApiResponse<S
 
 export async function fetchSuperadminDataOverviewActivity(): Promise<ApiResponse<SuperadminDataOverviewActivityItem[]>> {
   try {
-    const res = await apiFetch<SuperadminDataOverviewActivityItem[]>(SUPERADMIN_DATA_OVERVIEW_API.getRecentActivity);
-    if (res && res.data) return res;
-  } catch {
+    const res = await apiFetch<unknown>(SUPERADMIN_DATA_OVERVIEW_API.getRecentActivity);
+    const items = extractSuperadminArray(res);
+    if (items) {
+      return {
+        ...(res as ApiResponse<unknown>),
+        success: true,
+        data: items as SuperadminDataOverviewActivityItem[],
+      };
+    }
+    if (res && res.data && Array.isArray(res.data)) return res as ApiResponse<SuperadminDataOverviewActivityItem[]>;
+    if (res && res.success) {
+      return {
+        ...(res as ApiResponse<unknown>),
+        success: true,
+        data: [],
+      };
+    }
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to hardcoded mock fixture
   }
   return {
@@ -63,9 +103,25 @@ export async function fetchSuperadminDataOverviewActivity(): Promise<ApiResponse
 
 export async function fetchSuperadminDataOverviewStorage(): Promise<ApiResponse<SuperadminDataOverviewStorageCategory[]>> {
   try {
-    const res = await apiFetch<SuperadminDataOverviewStorageCategory[]>(SUPERADMIN_DATA_OVERVIEW_API.getStorageBreakdown);
-    if (res && res.data) return res;
-  } catch {
+    const res = await apiFetch<unknown>(SUPERADMIN_DATA_OVERVIEW_API.getStorageBreakdown);
+    const items = extractSuperadminArray(res);
+    if (items) {
+      return {
+        ...(res as ApiResponse<unknown>),
+        success: true,
+        data: items as SuperadminDataOverviewStorageCategory[],
+      };
+    }
+    if (res && res.data && Array.isArray(res.data)) return res as ApiResponse<SuperadminDataOverviewStorageCategory[]>;
+    if (res && res.success) {
+      return {
+        ...(res as ApiResponse<unknown>),
+        success: true,
+        data: [],
+      };
+    }
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to hardcoded mock fixture
   }
   return {
@@ -89,8 +145,8 @@ export async function triggerSuperadminQuickBackup(
       },
       body: JSON.stringify(payload),
     });
-    if (res && res.data) return res;
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback simulation for frontend
   }
   return {

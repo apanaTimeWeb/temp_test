@@ -113,7 +113,7 @@ export function ManagerSeatsHistoryAuditModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <ShieldAlert size={20} />
             </div>
             <div>
@@ -200,7 +200,7 @@ export function ManagerSeatsHistoryAuditModal({
         <div className="flex items-center justify-between text-xs px-1">
           <div className="flex items-center gap-2">
             <span className="font-bold text-primary">Occupancy Roster:</span>
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-semibold text-[11px] border border-amber-500/30">
+            <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold text-[11px] border border-amber-500/30">
               {seatOccupants.length} student{seatOccupants.length === 1 ? '' : 's'} on Seat {selectedSeat}
             </span>
           </div>
@@ -210,7 +210,7 @@ export function ManagerSeatsHistoryAuditModal({
             onClick={handleCopyReport}
             className="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
           >
-            {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+            {copied ? <Check size={13} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={13} />}
             <span>{copied ? 'Copied' : 'Copy Audit Report'}</span>
           </button>
         </div>

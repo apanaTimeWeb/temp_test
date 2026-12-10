@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Identity-owned session, login and enrollment metadata; never expose credential or MFA secrets.
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
-import type {PermissionTransaction} from '../../authorization/repositories/core-platform-permission-evidence.repository.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 const invalid='IDENTITY.SECURITY_HISTORY.INVALID';
 function own(row:unknown,key:string):unknown{const d=row&&typeof row==='object'?Object.getOwnPropertyDescriptor(row,key):undefined;invariant(d&&'value'in d,invalid);return d.value;}
 function string(value:unknown,max:number,nullable=false):string|null{if(nullable&&value===null)return null;invariant(typeof value==='string'&&value.length<=max,invalid);return value;}

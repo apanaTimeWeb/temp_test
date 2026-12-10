@@ -34,9 +34,9 @@ export function SuperadminAnalyticsPlatformReportsTable({ records, onSelectRecor
         </span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs" role="table">
-          <thead className="bg-primary-subtle text-secondary uppercase text-[10px] tracking-wider border-b border-border">
+          <thead className="bg-primary-subtle text-secondary uppercase text-[10px] tracking-wider border-b border-border whitespace-nowrap">
             <tr>
               <th className="py-3 px-4 sticky start-0 z-10 bg-primary-subtle border-e border-border">Code / ID</th>
               <th className="py-3 px-4">Library Name</th>
@@ -98,24 +98,24 @@ export function SuperadminAnalyticsPlatformReportsTable({ records, onSelectRecor
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="p-3 border-t border-indigo-500/20 flex items-center justify-between text-xs text-slate-400 bg-slate-950/50">
+        <div className="p-3 border-t border-indigo-500/20 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-950/50">
           <span>Showing {(currentPage - 1) * pageSize + 1} to {Math.min(records.length, currentPage * pageSize)} of {records.length}</span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="p-1.5 rounded-lg border border-indigo-500/30 bg-slate-900 text-slate-300 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="p-1.5 rounded-lg border border-indigo-500/30 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               aria-label="Previous page"
             >
               <ChevronLeft size={14} />
             </button>
-            <span className="px-2 font-semibold text-white">{currentPage}</span>
+            <span className="px-2 font-semibold text-slate-900 dark:text-white">{currentPage}</span>
             <button
               type="button"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="p-1.5 rounded-lg border border-indigo-500/30 bg-slate-900 text-slate-300 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="p-1.5 rounded-lg border border-indigo-500/30 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               aria-label="Next page"
             >
               <ChevronRight size={14} />

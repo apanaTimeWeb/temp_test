@@ -6,7 +6,6 @@ export const MANAGER_DASHBOARD_REPORTS_ROUTES = {
   REPORTS: ROOT,
 } as const;
 
-/** No authoritative reports API endpoint was supplied; callers must fail closed. */
 export const MANAGER_DASHBOARD_REPORTS_API = {
-  REPORTS: null,
+  REPORTS: '/api/v1/manager/dashboard/reports',
 } as const;

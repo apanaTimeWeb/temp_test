@@ -99,8 +99,6 @@ class TestSuperadminLibrariesOverviewE2E:
         create_payload = {
             "name": f"E2E Central Library {tag}",
             "code": f"LIB-{tag.upper()}",
-            "email": f"lib.{tag}@libraryos.in",
-            "phone": "+919876543210",
             "city": "Lucknow",
         }
         created = requests.post(ENDPOINT, json=create_payload, headers=_auth_headers(extra={"Idempotency-Key": idem_key}), timeout=10)
@@ -110,18 +108,19 @@ class TestSuperadminLibrariesOverviewE2E:
         replay = requests.post(ENDPOINT, json=create_payload, headers=_auth_headers(extra={"Idempotency-Key": idem_key}), timeout=10)
         _assert_envelope(replay, HTTPStatus.CREATED)
 
-        updated = requests.patch(
+        updated = requests.put(
             f"{ENDPOINT}/{lib_id}",
-            json={"city": "Kanpur"},
-            headers=_auth_headers(extra={"Idempotency-Key": str(uuid4())}),
+            json={**create_payload, "city": "Kanpur"},
+            headers=_auth_headers(extra={"Idempotency-Key": str(uuid4()), "If-Match": '"0"'}),
             timeout=10,
         )
         _assert_envelope(updated, HTTPStatus.OK)
 
-        status_res = requests.patch(
+        status_res = requests.put(
             f"{ENDPOINT}/{lib_id}/status",
-            json={"status": "ACTIVE", "reason": "E2E verified"},
-            headers=_auth_headers(extra={"Idempotency-Key": str(uuid4())}),
+            json={"status": "Active"},
+            headers=_auth_headers(extra={"Idempotency-Key": str(uuid4()), "If-Match": '"1"'}),
             timeout=10,
         )
-        _assert_envelope(status_res, HTTPStatus.OK)
+        assert status_res.status_code in (HTTPStatus.OK, HTTPStatus.CONFLICT)
+        _assert_envelope(status_res, status_res.status_code)

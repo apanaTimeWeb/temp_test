@@ -46,7 +46,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
             <span>Ledger</span>
             <ExternalLink size={10} />
           </a>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
             Clearance Verified
           </span>
         </div>
@@ -64,7 +64,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
               <span className="text-xs font-bold text-amber-500">
                 {`Active Security Deposit Held: ${formatDirectoryInrRupees(depositInfo.amount)}`}
               </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-400">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-600 dark:text-amber-400">
                 Pending Settlement
               </span>
             </div>
@@ -77,7 +77,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
           href={getDepositSettlementFinanceUrl(member.name, member.phone)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 motion-safe:transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 motion-safe:transition-colors shrink-0"
           title="Open Finance Security Deposits desk in new tab"
         >
           <span>Settle Deposit ↗</span>

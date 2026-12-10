@@ -14,7 +14,8 @@ export const AdminCouponsApiRecordSchema = z.object({
   amountUnit: z.enum(['minor', 'major']).optional(),
   usedCount: z.number().optional(),
   maxUses: z.number().optional(),
-  validUntil: z.string().optional().refine((value) => value === undefined || isValidAdminCouponsCalendarDate(value), 'Expected a valid calendar expiry date'),
+  validUntil: z.string().optional().refine((value) => value === undefined || isValidAdminCouponsCalendarDate(value.slice(0, 10)), 'Expected a valid calendar expiry date'),
+  branchApplicability: z.string().nullable().optional(),
   isActive: z.boolean().optional(),
   status: z.string().optional(),
 }).passthrough().superRefine((record, context) => {

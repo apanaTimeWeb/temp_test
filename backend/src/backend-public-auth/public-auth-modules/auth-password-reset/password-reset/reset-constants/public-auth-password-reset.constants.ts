@@ -1,5 +1,7 @@
 // RESPONSIBILITY: Defines error codes and domain events for password reset.
 // FLOW: PublicAuthPasswordResetConstants -> Exceptions / Service
+export const PUBLIC_AUTH_PASSWORD_RESET_RATE_TIER = 'PUBLIC_AUTH_STRICT' as const;
+
 export const PUBLIC_AUTH_PASSWORD_RESET_ERRORS = {
   VALIDATION_FAILED: {
     error: 'VALIDATION_ERROR',
@@ -20,6 +22,16 @@ export const PUBLIC_AUTH_PASSWORD_RESET_ERRORS = {
     error: 'SERVICE_UNAVAILABLE',
     errorCode: 'AUTH.PASSWORD_RESET.DATABASE_UNAVAILABLE',
     messageKey: 'errors.auth_password_reset.databaseUnavailable',
+  },
+  IDEMPOTENCY_CONFLICT: {
+    error: 'CONFLICT',
+    errorCode: 'AUTH.PASSWORD_RESET.IDEMPOTENCY_CONFLICT',
+    messageKey: 'errors.auth_password_reset.idempotencyConflict',
+  },
+  TRANSACTION_FAILED: {
+    error: 'INTERNAL_ERROR',
+    errorCode: 'AUTH.PASSWORD_RESET.TRANSACTION_FAILED',
+    messageKey: 'errors.auth_password_reset.transactionFailed',
   },
 } as const;
 

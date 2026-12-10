@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Owner-local exact journal invariants; no gateway, account-code or tax assumptions.
+// FLOW: SuperadminAccountingFinancialLedgerPostService | SuperadminAccountingFinancialLedgerWriteRepository -> SuperadminAccountingFinancialLedgerValidationError
+
 export type LedgerDirection='DEBIT'|'CREDIT';
 export interface LedgerLine {readonly accountId:string;readonly direction:LedgerDirection;readonly amountMinorUnits:string}
-export interface LedgerJournal {readonly gymId:string;readonly currency:string;readonly reference:string;readonly sourceType:string;readonly sourceId:string;readonly occurredAt:string;readonly reversalOfId:string|null;readonly lines:readonly LedgerLine[]}
+export interface LedgerJournal {readonly libraryId:string;readonly currency:string;readonly reference:string;readonly sourceType:string;readonly sourceId:string;readonly occurredAt:string;readonly reversalOfId:string|null;readonly lines:readonly LedgerLine[]}
 export class SuperadminAccountingFinancialLedgerValidationError extends Error {
  constructor(readonly field:string){super('ACCOUNTING.LEDGER.INVALID.'+field)}
 }
@@ -10,7 +12,7 @@ export const isLedgerUuid=(value:unknown):value is string=>typeof value==='strin
 const max=9223372036854775807n;
 const fail=(field:string):never=>{throw new SuperadminAccountingFinancialLedgerValidationError(field)};
 export function validateJournal(j:LedgerJournal):void{
- if(!j||!isLedgerUuid(j.gymId)||!isLedgerUuid(j.sourceId)||(j.reversalOfId!==null&&!isLedgerUuid(j.reversalOfId)))fail('scope');
+ if(!j||!isLedgerUuid(j.libraryId)||!isLedgerUuid(j.sourceId)||(j.reversalOfId!==null&&!isLedgerUuid(j.reversalOfId)))fail('scope');
  if(typeof j.currency!=='string'||!/^[A-Z]{3}$/.test(j.currency))fail('currency');
  if(typeof j.reference!=='string'||j.reference.trim()!==j.reference||j.reference.length<1||j.reference.length>128)fail('reference');
  if(typeof j.sourceType!=='string'||!/^[A-Z][A-Z0-9_]{0,63}$/.test(j.sourceType))fail('sourceType');
@@ -29,7 +31,7 @@ export function validateJournal(j:LedgerJournal):void{
 // Capture only known scalar fields before any asynchronous authorization or SQL work.
 export function snapshotJournal(input:LedgerJournal):LedgerJournal{
  if(!input||typeof input!=='object')fail('scope');
- const {gymId,currency,reference,sourceType,sourceId,occurredAt,reversalOfId,lines}=input;
+ const {libraryId,currency,reference,sourceType,sourceId,occurredAt,reversalOfId,lines}=input;
  if(!Array.isArray(lines)||lines.length<2||lines.length>100)fail('lines');
  const count=lines.length;const copied:LedgerLine[]=[];
  for(let i=0;i<count;i++){
@@ -37,7 +39,7 @@ export function snapshotJournal(input:LedgerJournal):LedgerJournal{
   const {accountId,direction,amountMinorUnits}=line;
   copied.push(Object.freeze({accountId,direction,amountMinorUnits}));
  }
- const journal=Object.freeze({gymId,currency,reference,sourceType,sourceId,occurredAt,reversalOfId,lines:Object.freeze(copied)});
+ const journal=Object.freeze({libraryId,currency,reference,sourceType,sourceId,occurredAt,reversalOfId,lines:Object.freeze(copied)});
  validateJournal(journal);return journal;
 }
 export function reverseJournalLines(lines:readonly LedgerLine[]):LedgerLine[]{

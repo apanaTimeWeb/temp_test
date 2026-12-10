@@ -1,18 +1,27 @@
 // RESPONSIBILITY: Nest CQRS query routes for libraries-profile-configuration (Rule 48 & Rule 117).
-// FLOW: HTTP GET -> superadmin-libraries-profile-configuration-query.controller.ts -> LibraryProfileQueryService.
+// FLOW: HTTP request -> SuperadminLibrariesProfileConfigurationQueryController -> SuperadminLibrariesProfileConfigurationLibraryProfileQueryService -> response envelope
 
-import { Controller, Get, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
-import { CorePlatformJwtGuard } from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
-import { CoreApiExceptionFilter } from '../../../../../core/http/filters/core-api-exception.filter.ts';
-import { SuperadminLibrariesProfileConfigurationLibraryProfileQueryService } from '../profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-query.service.ts';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpStatus, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
 
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
+
+import { SuperadminLibrariesProfileConfigurationLibraryProfileQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-query.service.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
+
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiTags('Superadmin - libraries-profile-configuration')
 @Controller('api/v1/superadmin/libraries/profile')
-@UseGuards(CorePlatformJwtGuard)
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminLibrariesProfileConfigurationQueryController {
   constructor(private readonly queryService: SuperadminLibrariesProfileConfigurationLibraryProfileQueryService) {}
 
+  @ApiOperation({ summary: 'GET libraries-profile-configuration (root)' })
   @Get()
   async getProfile(
     @Req() req: { user?: StandalonePlatformActorContext },
@@ -20,7 +29,7 @@ export class SuperadminLibrariesProfileConfigurationQueryController {
   ): Promise<unknown> {
     const ctx = req.user as StandalonePlatformActorContext;
     if (format === 'rag') {
-      return { success: true, message: 'OK', data: await this.queryService.getProfileRag(ctx), requestId: ctx.requestId, statusCode: 200 };
+      return { success: true, message: 'OK', data: await this.queryService.getProfileRag(ctx), requestId: ctx.requestId, statusCode: HttpStatus.OK };
     }
     return this.queryService.getProfileJson(ctx);
   }

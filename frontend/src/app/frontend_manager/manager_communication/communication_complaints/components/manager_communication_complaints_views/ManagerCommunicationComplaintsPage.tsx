@@ -27,6 +27,8 @@ import {
   formatComplaintCalendarDate,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsExport';
 import { CheckCircle, CheckCircle2, Clock, MessageSquare, MessageSquarePlus, Printer, X } from 'lucide-react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -65,6 +67,15 @@ export default function ManagerCommunicationComplaintsPage({
 
   const handleConfirmResolve = useCallback(
     (complaintId: string, resolvedNote: string) => {
+      if (!isFrontendDemoModeEnabled()) {
+        void apiFetch<unknown>(`/api/v1/manager/communication/complaints/${encodeURIComponent(complaintId)}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({ status: 'RESOLVED', resolvedNote }),
+        }).catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');
+        });
+      }
       setStatusOverrides((prev) => ({ ...prev, [complaintId]: 'Resolved' }));
       setLocalComplaints((prev) =>
         prev.map((c) =>
@@ -78,6 +89,15 @@ export default function ManagerCommunicationComplaintsPage({
   );
 
   const handleStatusChange = useCallback((cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
+    if (!isFrontendDemoModeEnabled()) {
+      void apiFetch<unknown>(`/api/v1/manager/communication/complaints/${encodeURIComponent(cid)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: String(newStatus).toUpperCase().replace(/\s+/g, '_') }),
+      }).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');
+      });
+    }
     setStatusOverrides((prev) => ({ ...prev, [cid]: newStatus }));
     toast.success(`Complaint #${cid} marked as ${newStatus}`, { id: `manager-complaints-status-${cid}` });
   }, []);
@@ -100,18 +120,18 @@ export default function ManagerCommunicationComplaintsPage({
 
   const statusBadge = (status: ManagerCommunicationComplaintsComplaintStatus) =>
     status === 'Open' ? (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
         <span className="w-1.5 h-1.5 rounded-full bg-rose-500 motion-safe:animate-pulse" />
         <span>{tManagerUi('open')}</span>
       </span>
     ) : status === 'In-Progress' ? (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-        <Clock size={11} className="text-amber-400" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+        <Clock size={11} className="text-amber-600 dark:text-amber-400" />
         <span>{tManagerUi('in_progress')}</span>
       </span>
     ) : (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-        <CheckCircle2 size={11} className="text-emerald-400" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+        <CheckCircle2 size={11} className="text-emerald-600 dark:text-emerald-400" />
         <span>{tManagerUi('resolved')}</span>
       </span>
     );

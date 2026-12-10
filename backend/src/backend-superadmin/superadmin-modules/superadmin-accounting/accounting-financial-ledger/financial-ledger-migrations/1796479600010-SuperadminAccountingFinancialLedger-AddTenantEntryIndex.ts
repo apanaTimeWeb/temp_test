@@ -1,4 +1,6 @@
-// RESPONSIBILITY: ADDITIVE / guarded reversible MASTER_DB migration indexing platform ledger entries by gym_id and created_at.
+// RESPONSIBILITY: ADDITIVE / guarded reversible MASTER_DB migration indexing platform ledger entries by library_id and created_at.
+// FLOW: migration runner -> SuperadminAccountingFinancialLedgerAddTenantEntryIndex1796479600010 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class SuperadminAccountingFinancialLedgerAddTenantEntryIndex1796479600010 implements MigrationInterface {
@@ -7,7 +9,7 @@ export class SuperadminAccountingFinancialLedgerAddTenantEntryIndex1796479600010
   public async up(queryRunner: QueryRunner): Promise<void> {
     if (!queryRunner.isTransactionActive) throw new Error('Migration requires transaction');
     await queryRunner.query(
-      'CREATE INDEX IF NOT EXISTS "IDX_sa_ledger_entries_gym_created" ON public."superadmin_accounting_ledger_entries" ("gym_id", "created_at")',
+      'CREATE INDEX IF NOT EXISTS "IDX_sa_ledger_entries_gym_created" ON public."superadmin_accounting_ledger_entries" ("library_id", "created_at")',
     );
   }
 

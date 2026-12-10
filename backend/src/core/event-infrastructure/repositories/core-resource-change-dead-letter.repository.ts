@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Inspect sanitized dead-letter evidence and CAS-requeue only validated committed resource events.
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
-import {readResourceChangeEvidence,resourceChangeColumns} from '../domain/core-resource-change-evidence.domain.ts';
-import type {EventWriteTransaction} from './core-resource-change-outbox.repository.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import {readResourceChangeEvidence,resourceChangeColumns} from '@/core/event-infrastructure/domain/core-resource-change-evidence.domain.js';
+import type {EventWriteTransaction} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
 export interface DeadLetterView {readonly id:string;readonly eventId:string|null;readonly eventType:string|null;readonly attemptCount:number;readonly updatedAt:string;readonly evidence:'VALID'|'QUARANTINED'}
 export interface DeadLetterPage {readonly page:number;readonly limit:number;readonly total:number;readonly items:readonly Readonly<DeadLetterView>[]}
 export function deadLetterVersion(v:unknown):v is string {

@@ -6,7 +6,9 @@ import { AdminFinanceRefundDisburseModal, type RefundDisbursementPayload } from 
 import { AdminFinanceRefundsKpiGrid } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsKpiGrid';
 import { AdminFinanceRefundsTable } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsTable';
 import { AdminFinanceRefundsTimeHorizonBar, type AdminFinanceRefundsTimeHorizon } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsTimeHorizonBar';
+import { updateAdminFinanceRefundStatus } from '@/app/frontend_admin/admin_finance/finance_refunds/api/admin_finance_refunds_api';
 import useAdminFinanceRefundsQuery, { FALLBACK_REFUNDS } from '@/app/frontend_admin/admin_finance/finance_refunds/hooks/useAdminFinanceRefundsQuery';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
 import {
   exportAdminFinanceRefundsCsv,
@@ -41,10 +43,11 @@ export function AdminFinanceRefundsPage() {
   const [customEndDate, setCustomEndDate] = useState('');
   const timeRangeLabel = useMemo(() => getRefundTimeRangeLabel(timeRange), [timeRange]);
 
+  const isDemoMode = isFrontendDemoModeEnabled();
   const refundsQuery = useAdminFinanceRefundsQuery();
   const rawRefundsData = useMemo(
-    () => (refundsQuery.data && refundsQuery.data.length > 0 ? refundsQuery.data : FALLBACK_REFUNDS),
-    [refundsQuery.data]
+    () => (isDemoMode ? (refundsQuery.data && refundsQuery.data.length > 0 ? refundsQuery.data : FALLBACK_REFUNDS) : (refundsQuery.data ?? [])),
+    [isDemoMode, refundsQuery.data]
   );
 
   const rawRefunds = useMemo(() => rawRefundsData.map(mapAdminFinanceRefund), [rawRefundsData]);
@@ -78,17 +81,52 @@ export function AdminFinanceRefundsPage() {
   const rejectedCount = useMemo(() => timeFilteredRefunds.filter((r) => r.status === 'rejected').length, [timeFilteredRefunds]);
 
   const handleApproveRefund = (refund: AdminFinanceRefund) => {
-    setStatusOverrides((prev) => ({ ...prev, [String(refund.id)]: 'approved' }));
+    const idStr = String(refund.id);
+    if (!isDemoMode) {
+      void updateAdminFinanceRefundStatus(idStr, { status: 'APPROVED' })
+        .then(() => {
+          setStatusOverrides((prev) => ({ ...prev, [idStr]: 'approved' }));
+          void refundsQuery.refetch();
+          toast.success(`Refund approved for ${refund.studentName}`, { id: 'refund-approve-success' });
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to approve refund', { id: 'refund-approve-error' });
+        });
+      return;
+    }
+    setStatusOverrides((prev) => ({ ...prev, [idStr]: 'approved' }));
     toast.success(`Refund approved for ${refund.studentName}`, { id: 'refund-approve-success' });
   };
 
   const handleRejectRefund = (refund: AdminFinanceRefund) => {
-    setStatusOverrides((prev) => ({ ...prev, [String(refund.id)]: 'rejected' }));
+    const idStr = String(refund.id);
+    if (!isDemoMode) {
+      void updateAdminFinanceRefundStatus(idStr, { status: 'REJECTED', rejectionReason: 'Rejected by admin' })
+        .then(() => {
+          setStatusOverrides((prev) => ({ ...prev, [idStr]: 'rejected' }));
+          void refundsQuery.refetch();
+          toast.info(`Refund request rejected for ${refund.studentName}`, { id: 'refund-reject-info' });
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to reject refund', { id: 'refund-reject-error' });
+        });
+      return;
+    }
+    setStatusOverrides((prev) => ({ ...prev, [idStr]: 'rejected' }));
     toast.info(`Refund request rejected for ${refund.studentName}`, { id: 'refund-reject-info' });
   };
 
   const handleConfirmDisburse = (refundId: string | number, payload: RefundDisbursementPayload) => {
     const idStr = String(refundId);
+    if (!isDemoMode) {
+      void updateAdminFinanceRefundStatus(idStr, { status: 'PROCESSED' })
+        .then(() => {
+          void refundsQuery.refetch();
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to disburse refund', { id: 'refund-disburse-error' });
+        });
+    }
     setStatusOverrides((prev) => ({ ...prev, [idStr]: 'processed' }));
     setRefundDetailsOverrides((prev) => ({
       ...prev,

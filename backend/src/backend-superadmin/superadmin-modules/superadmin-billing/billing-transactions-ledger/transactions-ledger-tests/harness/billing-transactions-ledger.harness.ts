@@ -1,8 +1,11 @@
-import { SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION } from '../../transactions-ledger-constants/superadmin-billing-transactions-ledger-constants.ts';
-import { SuperadminBillingTransactionsLedgerResponseMapper } from '../../transactions-ledger-mappers/superadmin-billing-transactions-ledger-response.mapper.ts';
-import { SuperadminBillingTransactionsLedgerReadRepository } from '../../transactions-ledger-repositories/superadmin-billing-transactions-ledger-read.repository.ts';
-import { SuperadminBillingTransactionsLedgerQueryService } from '../../transactions-ledger-services/superadmin-billing-transactions-ledger-query.service.ts';
-import { seedTransactionsLedgerRepository } from './billing-transactions-ledger.seed.ts';
+// RESPONSIBILITY: Standalone harness for billing-transactions-ledger (offline test execution).
+// FLOW: unit tests -> billing-transactions-ledger.harness.ts -> seeded in-memory state
+
+import { SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-constants/superadmin-billing-transactions-ledger-constants.js';
+import { SuperadminBillingTransactionsLedgerResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-mappers/superadmin-billing-transactions-ledger-response.mapper.js';
+import { SuperadminBillingTransactionsLedgerReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-repositories/superadmin-billing-transactions-ledger-read.repository.js';
+import { SuperadminBillingTransactionsLedgerQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-services/superadmin-billing-transactions-ledger-query.service.js';
+import { seedTransactionsLedgerRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-tests/harness/billing-transactions-ledger.seed.js';
 
 export function createTransactionsLedgerHarness() {
   const repository = new SuperadminBillingTransactionsLedgerReadRepository();

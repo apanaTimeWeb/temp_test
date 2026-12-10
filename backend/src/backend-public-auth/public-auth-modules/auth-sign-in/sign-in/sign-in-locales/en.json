@@ -1,0 +1,13 @@
+{
+  "AUTH": {
+    "SIGN_IN_SUCCESS": "Signed in successfully.",
+    "SIGN_IN_REPLAYED": "Signed in successfully (idempotent replay).",
+    "VALIDATION_FAILED": "Sign-in request validation failed.",
+    "INVALID_CREDENTIALS": "Invalid email or password.",
+    "ACCOUNT_LOCKED": "Account temporarily locked due to too many failed attempts.",
+    "ACCOUNT_INACTIVE": "Account is not active.",
+    "ROLE_NOT_ASSIGNED": "Requested workspace role is not assigned to this account.",
+    "IDEMPOTENCY_CONFLICT": "Idempotency-Key was already used with a different sign-in payload.",
+    "DATABASE_UNAVAILABLE": "Authentication service database is unavailable."
+  }
+}

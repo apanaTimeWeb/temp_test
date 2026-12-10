@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Minimal non-sensitive health endpoints for the local candidate host.
 import {Controller,Get,Inject,Res} from '@nestjs/common';
-import {newRequestId} from '../../http/services/core-platform-request.service.ts';
-import {apiFailure} from '../../http/services/core-api-error.service.ts';
-import {CoreHostReadinessService} from '../services/core-host-readiness.service.ts';
+import {newRequestId} from '@/core/http/services/core-platform-request.service.js';
+import {apiFailure} from '@/core/http/services/core-api-error.service.js';
+import {CoreHostReadinessService} from '@/core/host/services/core-host-readiness.service.js';
 interface HealthResponse{setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void}}
 @Controller('health')
 export class CoreHostHealthController {

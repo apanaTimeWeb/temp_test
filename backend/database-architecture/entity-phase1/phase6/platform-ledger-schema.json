@@ -3,7 +3,7 @@
   "baseCommit": "92d1f8f9dca1147719c44f398ec5f674e274e393",
   "owner": "superadmin/accounting-financial-ledger",
   "designDecision": "Platform SaaS accounting distinct MASTER_DB names; operational TENANT_DB ledger stays separate. Broad design approval plus current consolidated Phase 6 authorization; no new frontend route or permission contract.",
-  "gymIdMapping": "libraries.id; canonical tenant UUID; no cross-DB physical FK",
+  "libraryIdMapping": "libraries.id; canonical tenant UUID; no cross-DB physical FK",
   "tables": [
     {
       "logical": "ledger_accounts",
@@ -37,7 +37,7 @@
           "nullable": true
         },
         {
-          "name": "gym_id",
+          "name": "library_id",
           "type": "uuid",
           "nullable": false
         },
@@ -89,7 +89,7 @@
         {
           "name": "UQ_superadmin_accounting_ledger_accounts_scope_code",
           "cols": [
-            "gym_id",
+            "library_id",
             "currency",
             "account_code"
           ]
@@ -98,7 +98,7 @@
           "name": "UQ_superadmin_accounting_ledger_accounts_id_scope",
           "cols": [
             "id",
-            "gym_id",
+            "library_id",
             "currency"
           ]
         }
@@ -107,7 +107,7 @@
         {
           "name": "IDX_superadmin_accounting_ledger_accounts_gym_status",
           "cols": [
-            "gym_id",
+            "library_id",
             "status"
           ]
         }
@@ -116,7 +116,7 @@
         {
           "name": "FK_sa_ledger_accounts_library",
           "cols": [
-            "gym_id"
+            "library_id"
           ],
           "target": "libraries",
           "targetCols": [
@@ -151,7 +151,7 @@
           "default": "CURRENT_TIMESTAMP"
         },
         {
-          "name": "gym_id",
+          "name": "library_id",
           "type": "uuid",
           "nullable": false
         },
@@ -216,14 +216,14 @@
           "name": "UQ_superadmin_accounting_ledger_journals_id_scope",
           "cols": [
             "id",
-            "gym_id",
+            "library_id",
             "currency"
           ]
         },
         {
           "name": "UQ_superadmin_accounting_ledger_journals_source",
           "cols": [
-            "gym_id",
+            "library_id",
             "source_type",
             "source_id"
           ]
@@ -231,7 +231,7 @@
         {
           "name": "UQ_superadmin_accounting_ledger_journals_reference",
           "cols": [
-            "gym_id",
+            "library_id",
             "journal_reference"
           ]
         },
@@ -246,7 +246,7 @@
         {
           "name": "IDX_superadmin_accounting_ledger_journals_gym_occurred",
           "cols": [
-            "gym_id",
+            "library_id",
             "occurred_at"
           ]
         }
@@ -255,7 +255,7 @@
         {
           "name": "FK_sa_ledger_journals_library",
           "cols": [
-            "gym_id"
+            "library_id"
           ],
           "target": "libraries",
           "targetCols": [
@@ -269,13 +269,13 @@
           "name": "FK_sa_ledger_journals_reversal_scope",
           "cols": [
             "reversal_of_id",
-            "gym_id",
+            "library_id",
             "currency"
           ],
           "target": "superadmin_accounting_ledger_journals",
           "targetCols": [
             "id",
-            "gym_id",
+            "library_id",
             "currency"
           ],
           "targetClass": "SuperadminAccountingFinancialLedgerJournalEntity",
@@ -307,7 +307,7 @@
           "default": "CURRENT_TIMESTAMP"
         },
         {
-          "name": "gym_id",
+          "name": "library_id",
           "type": "uuid",
           "nullable": false
         },
@@ -358,7 +358,7 @@
           "name": "IDX_superadmin_accounting_ledger_entries_journal_scope",
           "cols": [
             "journal_id",
-            "gym_id",
+            "library_id",
             "currency"
           ]
         },
@@ -366,7 +366,7 @@
           "name": "IDX_superadmin_accounting_ledger_entries_account_scope",
           "cols": [
             "account_id",
-            "gym_id",
+            "library_id",
             "currency"
           ]
         }
@@ -376,13 +376,13 @@
           "name": "FK_sa_ledger_entries_journal_scope",
           "cols": [
             "journal_id",
-            "gym_id",
+            "library_id",
             "currency"
           ],
           "target": "superadmin_accounting_ledger_journals",
           "targetCols": [
             "id",
-            "gym_id",
+            "library_id",
             "currency"
           ],
           "targetClass": "SuperadminAccountingFinancialLedgerJournalEntity",
@@ -393,13 +393,13 @@
           "name": "FK_sa_ledger_entries_account_scope",
           "cols": [
             "account_id",
-            "gym_id",
+            "library_id",
             "currency"
           ],
           "target": "superadmin_accounting_ledger_accounts",
           "targetCols": [
             "id",
-            "gym_id",
+            "library_id",
             "currency"
           ],
           "targetClass": "SuperadminAccountingFinancialLedgerAccountEntity",

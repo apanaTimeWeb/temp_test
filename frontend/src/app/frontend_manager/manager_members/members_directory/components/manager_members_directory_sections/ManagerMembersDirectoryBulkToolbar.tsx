@@ -30,14 +30,14 @@ export function ManagerMembersDirectoryBulkToolbar({
         <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
           {selectedCount}
         </span>
-        <span className="text-xs font-bold text-white">
+        <span className="text-xs font-bold text-slate-900 dark:text-white">
           {selectedCount} Selected
         </span>
 
         <button
           type="button"
           onClick={onSelectAllFiltered}
-          className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline font-medium ml-1 hidden sm:inline cursor-pointer"
+          className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 hover:underline font-medium ml-1 hidden sm:inline cursor-pointer"
         >
           Select All ({totalFilteredCount})
         </button>
@@ -47,7 +47,7 @@ export function ManagerMembersDirectoryBulkToolbar({
         <button
           type="button"
           onClick={onOpenBulkWhatsApp}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-950/50 motion-safe:transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50 motion-safe:transition-colors cursor-pointer"
         >
           <MessageCircle size={13} />
           <span>Launch WhatsApp Queue ({selectedCount})</span>
@@ -56,7 +56,7 @@ export function ManagerMembersDirectoryBulkToolbar({
         <button
           type="button"
           onClick={onClearSelection}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 motion-safe:transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 motion-safe:transition-colors cursor-pointer"
           title="Clear Selection"
           aria-label="Clear selection"
         >

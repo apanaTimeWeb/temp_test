@@ -31,7 +31,13 @@ export default function SuperadminBranchesOverviewCreateModal({
 
   useModalScrollLock(Boolean(isOpen && mounted));
 
-  const [libraryId, setLibraryId] = useState(availableLibraries[0]?.id || 'lib-1');
+  const [libraryId, setLibraryId] = useState(availableLibraries[0]?.id || '');
+
+  useEffect(() => {
+    if (availableLibraries.length > 0 && !availableLibraries.some((l) => l.id === libraryId)) {
+      setLibraryId(availableLibraries[0].id);
+    }
+  }, [availableLibraries, libraryId]);
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
@@ -78,8 +84,16 @@ export default function SuperadminBranchesOverviewCreateModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    if (!name.trim() || !code.trim() || !city.trim() || !managerName.trim()) {
-      setErrorMsg('Please fill in Branch Name, Code, City and Manager Name.');
+    if (name.trim().length < 3 || code.trim().length < 2 || city.trim().length < 2 || !managerName.trim()) {
+      setErrorMsg('Branch Name (min 3 chars), Code (min 2 chars), City (min 2 chars) and Manager Name are required.');
+      return;
+    }
+    if (!/^[A-Z0-9_-]{2,12}$/.test(code.trim().toUpperCase())) {
+      setErrorMsg('Branch Code must be 2–12 characters using A-Z, 0-9, _ or -.');
+      return;
+    }
+    if ((address.trim() || `${city.trim()} Central Premises`).length < 5) {
+      setErrorMsg('Address must be at least 5 characters.');
       return;
     }
 

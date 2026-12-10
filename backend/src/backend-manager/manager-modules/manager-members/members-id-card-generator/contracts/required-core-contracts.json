@@ -1,0 +1,17 @@
+{
+  "submodule": "members-id-card-generator",
+  "role": "manager",
+  "domain": "manager-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.members.id_card.generated",
+    "manager.members.id_card.printed"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-id-card-generator",
+  "maxContracts": 7,
+  "contracts": []
+}

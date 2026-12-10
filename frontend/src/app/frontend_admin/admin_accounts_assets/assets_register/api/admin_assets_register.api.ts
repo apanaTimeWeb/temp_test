@@ -11,11 +11,61 @@ AdminAssetsRegisterKpiSummary,
 CreateAssetPayload,
 UpdateAmcPayload,
 } from '@/app/frontend_admin/admin_accounts_assets/assets_register/types/AdminAssetsRegisterTypes';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { parseApiResponseData } from '@/lib/apiSchema';
 import { z } from 'zod';
 
 const AdminAssetListResponseSchema = z.array(AdminAssetRecordSchema);
+
+function toNonNegInt(value: unknown): number {
+  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
+  return Number.isFinite(n) && n >= 0 ? Math.trunc(n) : 0;
+}
+
+function normalizeAssetItem(item: unknown): unknown {
+  if (!item || typeof item !== 'object') return item;
+  const a = item as Record<string, unknown>;
+  return {
+    ...a,
+    branchName: typeof a.branchName === 'string' && a.branchName.trim() ? a.branchName : 'Main Branch',
+    locationWithinBranch: typeof a.locationWithinBranch === 'string' && a.locationWithinBranch.trim() ? a.locationWithinBranch : 'Main Hall',
+    purchaseDate: typeof a.purchaseDate === 'string' ? a.purchaseDate : '',
+    purchaseCost: a.purchaseCost ?? toNonNegInt(a.purchaseCostMinor),
+    currentBookValue: a.currentBookValue ?? toNonNegInt(a.currentBookValueMinor),
+    vendorName: typeof a.vendorName === 'string' && a.vendorName.trim() ? a.vendorName : 'Standard Vendor',
+    vendorContact: typeof a.vendorContact === 'string' ? a.vendorContact : '',
+    warrantyExpiryDate: typeof a.warrantyExpiryDate === 'string' ? a.warrantyExpiryDate : '',
+  };
+}
+
+function normalizeAssetEnvelope(rawPayload: unknown, isList: boolean): unknown {
+  if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
+  const env = rawPayload as Record<string, unknown>;
+  if (isList && Array.isArray(env.data)) {
+    return { ...env, data: env.data.map(normalizeAssetItem) };
+  }
+  if (!isList && env.data && typeof env.data === 'object') {
+    return { ...env, data: normalizeAssetItem(env.data) };
+  }
+  return rawPayload;
+}
+
+function normalizeAssetKpisEnvelope(rawPayload: unknown): unknown {
+  if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
+  const env = rawPayload as Record<string, unknown>;
+  if (!env.data || typeof env.data !== 'object') return rawPayload;
+  const k = env.data as Record<string, unknown>;
+  return {
+    ...env,
+    data: {
+      totalAssetsCount: toNonNegInt(k.totalAssetsCount ?? k.totalAssets),
+      totalCapExValue: k.totalCapExValue ?? toNonNegInt(k.totalPurchaseCostMinor),
+      activeAmcCount: toNonNegInt(k.activeAmcCount),
+      warrantyExpiringSoonCount: toNonNegInt(k.warrantyExpiringSoonCount ?? k.maintenanceRequiredCount),
+      underRepairCount: toNonNegInt(k.underRepairCount),
+    },
+  };
+}
 
 function buildQueryString(params?: AdminAssetsRegisterFilterParams): string {
   if (!params) return '';
@@ -32,46 +82,58 @@ function buildQueryString(params?: AdminAssetsRegisterFilterParams): string {
 export async function fetchAdminAssets(params?: AdminAssetsRegisterFilterParams): Promise<AdminAssetRecord[]> {
   const url = `${ADMIN_ASSETS_REGISTER_API.list}${buildQueryString(params)}`;
   const payload = await apiFetch<unknown>(url);
-  return parseApiResponseData(payload, AdminAssetListResponseSchema);
+  return parseApiResponseData(normalizeAssetEnvelope(payload, true), AdminAssetListResponseSchema);
 }
 
 /** Fetches single asset by ID */
 export async function fetchAdminAssetDetail(id: string): Promise<AdminAssetRecord> {
   const payload = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.detail(id));
-  return parseApiResponseData(payload, AdminAssetRecordSchema);
+  return parseApiResponseData(normalizeAssetEnvelope(payload, false), AdminAssetRecordSchema);
 }
 
 /** Fetches aggregated CapEx and AMC warranty statistics across all branches */
 export async function fetchAdminAssetsKpis(): Promise<AdminAssetsRegisterKpiSummary> {
   const payload = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.kpis);
-  return parseApiResponseData(payload, AdminAssetsRegisterKpiSummarySchema);
+  return parseApiResponseData(normalizeAssetKpisEnvelope(payload), AdminAssetsRegisterKpiSummarySchema);
 }
 
 /** Adds a new asset to central register */
 export async function createAdminAsset(payload: CreateAssetPayload): Promise<AdminAssetRecord> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `asset-add-${Date.now()}`;
+  const idempotencyKey = createIdempotencyKey();
+  const { branchName: _branchName, purchaseCostPaise, ...rest } = payload as CreateAssetPayload & {
+    branchName?: string;
+    purchaseCostPaise?: number;
+    purchaseCostMinor?: string;
+  };
+  const dtoBody = {
+    ...rest,
+    purchaseCostMinor: String(rest.purchaseCostMinor ?? purchaseCostPaise ?? 0),
+  };
   const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.create, {
     method: 'POST',
+    idempotencyKey,
     headers: {
       'Content-Type': 'application/json',
       'Idempotency-Key': idempotencyKey,
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(dtoBody),
   });
-  return parseApiResponseData(response, AdminAssetRecordSchema);
+  return parseApiResponseData(normalizeAssetEnvelope(response, false), AdminAssetRecordSchema);
 }
 
 /** Updates AMC warranty contract and scheduled maintenance lifecycle */
 export async function updateAdminAssetAmc(payload: UpdateAmcPayload): Promise<AdminAssetRecord> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `asset-amc-${Date.now()}`;
-  const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.updateAmc(payload.assetId), {
+  const idempotencyKey = createIdempotencyKey();
+  const { assetId, notes: _notes, ...dtoBody } = payload as UpdateAmcPayload & { notes?: string };
+  const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.updateAmc(assetId), {
     method: 'PATCH',
+    idempotencyKey,
     headers: {
       'Content-Type': 'application/json',
       'Idempotency-Key': idempotencyKey,
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(dtoBody),
   });
-  return parseApiResponseData(response, AdminAssetRecordSchema);
+  return parseApiResponseData(normalizeAssetEnvelope(response, false), AdminAssetRecordSchema);
 }
 

@@ -1,4 +1,8 @@
+// RESPONSIBILITY: TypeORM migration for communication-notices: 1796477800001 SuperadminCommunicationNotices CreateConditionalNotices.ts.
+// FLOW: migration runner -> SuperadminCommunicationNoticesCreateConditionalNotices1796477800001 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Unregistered metadata migration. No live CRUD, broadcast or audience authority. */
 export class SuperadminCommunicationNoticesCreateConditionalNotices1796477800001 implements MigrationInterface {
   name = 'SuperadminCommunicationNoticesCreateConditionalNotices1796477800001';

@@ -74,7 +74,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-50 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden animate-in fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) setIsTemplateModalOpen(false);
       }}
@@ -83,7 +83,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="template-modal-title"
-        className="bg-gradient-to-br from-[#0c102b] via-[#090d24] to-[#050714] border border-indigo-500/30 text-slate-100 shadow-2xl rounded-3xl w-full max-w-2xl p-6 sm:p-7 relative space-y-4 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] border border-indigo-500/30 text-slate-100 shadow-2xl rounded-3xl w-full max-w-2xl p-6 sm:p-7 relative space-y-4 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         data-testid="template-detail-dialog"
       >
         {/* Header */}
@@ -93,17 +93,17 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <h2 id="template-modal-title" className="text-base sm:text-lg font-bold text-white">
+              <h2 id="template-modal-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 {selectedTemplate.name}
               </h2>
-              <p className="text-2xs text-slate-400 mt-0.5 leading-relaxed">{selectedTemplate.description}</p>
+              <p className="text-2xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">{selectedTemplate.description}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => setIsTemplateModalOpen(false)}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
             aria-label="Close template dialog"
           >
             <X className="w-5 h-5" />
@@ -111,17 +111,17 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
         </div>
 
         {/* Channel Tab Switcher */}
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-950/80 border border-indigo-500/25">
+        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-50/80 dark:bg-slate-950/80 border border-indigo-500/25">
           <button
             type="button"
             onClick={() => setActiveChannel('EMAIL')}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 motion-safe:transition-all cursor-pointer ${
               activeChannel === 'EMAIL'
                 ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
             }`}
           >
-            <Mail className="w-4 h-4 text-sky-400" />
+            <Mail className="w-4 h-4 text-sky-600 dark:text-sky-400" />
             <span>Email</span>
           </button>
 
@@ -131,10 +131,10 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 motion-safe:transition-all cursor-pointer ${
               activeChannel === 'SMS'
                 ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
             }`}
           >
-            <MessageSquare className="w-4 h-4 text-emerald-400" />
+            <MessageSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>SMS</span>
           </button>
 
@@ -144,17 +144,17 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 motion-safe:transition-all cursor-pointer ${
               activeChannel === 'WHATSAPP'
                 ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
             }`}
           >
-            <PhoneCall className="w-4 h-4 text-teal-400" />
+            <PhoneCall className="w-4 h-4 text-teal-600 dark:text-teal-400" />
             <span>WhatsApp</span>
           </button>
         </div>
 
         {/* Dynamic Variable Chips */}
         <div className="space-y-1.5">
-          <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-2xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Click Variable Chip to Copy into Clipboard:
           </span>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -163,13 +163,13 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
                 key={v}
                 type="button"
                 onClick={() => handleCopyVar(v)}
-                className="px-2.5 py-1 rounded-lg text-2xs font-mono bg-indigo-950/70 hover:bg-indigo-900 text-indigo-300 border border-indigo-500/30 motion-safe:transition-all flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg text-2xs font-mono bg-indigo-50/70 dark:bg-indigo-950/70 hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 motion-safe:transition-all flex items-center gap-1 cursor-pointer"
               >
                 <span>{`{{${v}}}`}</span>
                 {copiedVar === v ? (
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                  <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                 ) : (
-                  <Copy className="w-3 h-3 text-slate-400" />
+                  <Copy className="w-3 h-3 text-slate-600 dark:text-slate-400" />
                 )}
               </button>
             ))}
@@ -180,21 +180,21 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
         {activeChannel === 'EMAIL' && (
           <div className="space-y-3.5">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200">Email Subject</label>
+              <label className="text-xs font-bold text-slate-800 dark:text-slate-200">Email Subject</label>
               <input maxLength={100}
                 type="text"
                 value={emailSubject}
                 onChange={(e) => setEmailSubject(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 shadow-inner"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 shadow-inner"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200">Email HTML / Plaintext Body</label>
+              <label className="text-xs font-bold text-slate-800 dark:text-slate-200">Email HTML / Plaintext Body</label>
               <textarea maxLength={1000}
                 rows={5}
                 value={emailBody}
                 onChange={(e) => setEmailBody(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
               />
             </div>
           </div>
@@ -202,17 +202,17 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
 
         {activeChannel === 'SMS' && (
           <div className="space-y-3.5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>DLT Template ID: <strong className="text-white font-mono">{selectedTemplate.channelTemplates.sms.dltTemplateId ?? 'DLT-AUTO-REG'}</strong></span>
-              <span>Length: <strong className="text-white">{smsBody.length}</strong> chars (1 SMS unit)</span>
+            <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+              <span>DLT Template ID: <strong className="text-slate-900 dark:text-white font-mono">{selectedTemplate.channelTemplates.sms.dltTemplateId ?? 'DLT-AUTO-REG'}</strong></span>
+              <span>Length: <strong className="text-slate-900 dark:text-white">{smsBody.length}</strong> chars (1 SMS unit)</span>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200">SMS Body (GSM 7-bit)</label>
+              <label className="text-xs font-bold text-slate-800 dark:text-slate-200">SMS Body (GSM 7-bit)</label>
               <textarea maxLength={1000}
                 rows={4}
                 value={smsBody}
                 onChange={(e) => setSmsBody(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
               />
             </div>
           </div>
@@ -220,19 +220,19 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
 
         {activeChannel === 'WHATSAPP' && (
           <div className="space-y-3.5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Meta Name: <strong className="text-white font-mono">{selectedTemplate.channelTemplates.whatsapp.metaTemplateName ?? 'lib_template_v1'}</strong></span>
+            <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+              <span>Meta Name: <strong className="text-slate-900 dark:text-white font-mono">{selectedTemplate.channelTemplates.whatsapp.metaTemplateName ?? 'lib_template_v1'}</strong></span>
               <span className="text-emerald-300 font-bold bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-2xs">
                 Meta Status: APPROVED
               </span>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200">WhatsApp Template Message</label>
+              <label className="text-xs font-bold text-slate-800 dark:text-slate-200">WhatsApp Template Message</label>
               <textarea maxLength={1000}
                 rows={5}
                 value={whatsappBody}
                 onChange={(e) => setWhatsappBody(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
               />
             </div>
           </div>
@@ -243,7 +243,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
           <button
             type="button"
             onClick={() => setIsTemplateModalOpen(false)}
-            className="px-4 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-indigo-500/25 text-xs sm:text-sm font-semibold cursor-pointer motion-safe:transition-all"
+            className="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-indigo-500/25 text-xs sm:text-sm font-semibold cursor-pointer motion-safe:transition-all"
           >
             Cancel
           </button>

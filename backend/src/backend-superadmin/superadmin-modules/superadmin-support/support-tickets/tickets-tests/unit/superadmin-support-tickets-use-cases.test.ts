@@ -1,8 +1,11 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-support-tickets-use-cases.test.ts.
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminSupportTicketsService } from '../../tickets-services/superadmin-support-tickets.service.ts';
 
-test('support-tickets creates, transitions, escalates, and emits RAG queue', () => {
+import { SuperadminSupportTicketsService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets.service.js';
+
+test('support-tickets creates, transitions, escalates, and emits RAG queue', async () => {
   const service = new SuperadminSupportTicketsService();
   const actor = {
     actorId: 'superadmin-1',
@@ -14,7 +17,7 @@ test('support-tickets creates, transitions, escalates, and emits RAG queue', () 
     ],
   };
 
-  const ticket = service.create(actor, {
+  const ticket = await service.create(actor, {
     libraryId: 'lib-1',
     tenantName: 'Takshila Central Library',
     category: 'Billing issue',
@@ -23,14 +26,14 @@ test('support-tickets creates, transitions, escalates, and emits RAG queue', () 
   });
   assert.equal(ticket.status, 'Open');
 
-  const escalated = service.transition(actor, ticket.id, {
+  const escalated = await service.transition(actor, ticket.id, {
     status: 'Escalated',
     escalatedTo: 'Billing Operations Lead',
     resolutionNotes: 'Assigned to billing ops',
   });
   assert.equal(escalated.status, 'Escalated');
 
-  const rag = service.list(actor, undefined, 'rag');
+  const rag = await service.list(actor, undefined, 'rag');
   assert.ok('format' in rag && rag.format === 'rag');
   assert.match(rag.document, /Razorpay webhook signature mismatch/);
 });

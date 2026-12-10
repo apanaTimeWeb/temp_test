@@ -1,3 +1,6 @@
+/**
+ * superadmin-api-access-keys-api-key-list-query.service module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-api-access-keys-api-key-list-query.service.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-services/superadmin-api-access-keys-rate-limits-api-key-list-query.service.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

@@ -145,8 +145,9 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
           </div>
 
           <div className="rounded-xl border border-border overflow-hidden">
+            <div className="w-full overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="bg-surface-highlight text-text-secondary font-semibold border-b border-border">
+              <thead className="bg-surface-highlight text-text-secondary font-semibold border-b border-border whitespace-nowrap">
                 <tr>
                   <th className="px-4 py-2.5 text-left">Description</th>
                   <th className="px-3 py-2.5 text-center">SAC Code</th>
@@ -168,6 +169,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
                 </tr>
               </tbody>
             </table>
+            </div>
           </div>
 
           <div className="flex justify-end">

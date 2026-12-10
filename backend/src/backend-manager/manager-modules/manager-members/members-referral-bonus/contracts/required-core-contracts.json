@@ -1,0 +1,17 @@
+{
+  "submodule": "members-referral-bonus",
+  "role": "manager",
+  "domain": "manager-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "manager.members.referral_bonus.created",
+    "manager.members.referral_bonus.approved"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-referral-bonus",
+  "maxContracts": 7,
+  "contracts": []
+}

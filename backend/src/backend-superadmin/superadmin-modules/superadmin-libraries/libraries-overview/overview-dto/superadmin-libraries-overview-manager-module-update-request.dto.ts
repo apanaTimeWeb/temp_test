@@ -1,5 +1,7 @@
 // RESPONSIBILITY: Request DTO for toggling manager module access on a library tenant (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-libraries-overview-manager-module-update-request.dto.ts -> ManagerModuleUpdateService.
+// FLOW: controllers/services -> SuperadminLibrariesOverviewManagerModuleUpdateRequestDto
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
 
@@ -29,6 +31,8 @@ export const ManagerModuleUpdateRequestSchema = z
  * Strongly-typed request DTO for updating `adminPanelEnabled` and `managerModules` flags.
  */
 export class SuperadminLibrariesOverviewManagerModuleUpdateRequestDto {
+  @ApiPropertyOptional()
   declare adminPanelEnabled?: boolean;
+  @ApiPropertyOptional()
   declare managerModules?: Readonly<Record<string, boolean | undefined>>;
 }

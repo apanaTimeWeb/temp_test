@@ -1,9 +1,18 @@
+// RESPONSIBILITY: Application service for data-resilience-posture (data resilience): orchestrates SuperadminDataResilienceRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminDataResilienceController -> SuperadminDataResilienceService -> SuperadminDataResilienceRepository
+
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import {
   SuperadminDataResilienceRepository,
   type DataResiliencePostureRecord,
-} from '../posture-repositories/superadmin-data-resilience.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-repositories/superadmin-data-resilience.repository.js';
 
+/**
+ * superadmin-data-resilience.service implementation.
+ */
 @Injectable()
 export class SuperadminDataResilienceService {
   private readonly repo: SuperadminDataResilienceRepository;
@@ -17,13 +26,7 @@ export class SuperadminDataResilienceService {
     roleId: string;
     permissions: readonly string[];
   }): DataResiliencePostureRecord {
-    if (
-      !actor?.actorId ||
-      (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') ||
-      !actor.permissions.includes('superadmin.data_resilience.view')
-    ) {
-      throw new ForbiddenException('DATA_RESILIENCE.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.data_resilience.view', 'DATA_RESILIENCE.FORBIDDEN');
     return this.repo.getPosture();
   }
 }

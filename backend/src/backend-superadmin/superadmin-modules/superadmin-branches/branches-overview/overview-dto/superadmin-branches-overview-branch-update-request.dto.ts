@@ -1,8 +1,11 @@
 // RESPONSIBILITY: Request DTO and Zod schema for updating a branch (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-branches-overview-branch-update-request.dto.ts -> BranchUpdateService.
+// FLOW: controllers/services -> SuperadminBranchesOverviewBranchUpdateRequestDto
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
-import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-branches-overview-constants.ts';
+
+import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
 
 export const BranchUpdateRequestSchema = z
   .object({
@@ -17,11 +20,18 @@ export const BranchUpdateRequestSchema = z
   .strict();
 
 export class SuperadminBranchesOverviewBranchUpdateRequestDto {
+  @ApiPropertyOptional()
   declare name?: string;
+  @ApiPropertyOptional()
   declare city?: string;
+  @ApiPropertyOptional()
   declare address?: string;
+  @ApiPropertyOptional()
   declare capacity?: number;
+  @ApiPropertyOptional()
   declare shifts?: number;
+  @ApiPropertyOptional()
   declare workingHours?: string;
+  @ApiPropertyOptional()
   declare weeklyHolidays?: string;
 }

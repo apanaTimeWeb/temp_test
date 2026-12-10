@@ -1,4 +1,8 @@
+// RESPONSIBILITY: TypeORM migration for settings-general: 1796477900001 SuperadminSettingsGeneral CreateConditionalSettings.ts.
+// FLOW: migration runner -> SuperadminSettingsGeneralCreateConditionalSettings1796477900001 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Unregistered candidate; all writes remain blocked. */
 export class SuperadminSettingsGeneralCreateConditionalSettings1796477900001 implements MigrationInterface {
   name = 'SuperadminSettingsGeneralCreateConditionalSettings1796477900001';

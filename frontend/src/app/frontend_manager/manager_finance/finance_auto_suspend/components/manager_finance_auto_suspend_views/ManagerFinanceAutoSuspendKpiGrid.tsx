@@ -69,7 +69,7 @@ export default function ManagerFinanceAutoSuspendKpiGrid({ config, labels }: Man
               </span>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">{label}</p>
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">{label}</p>
               <h3 className="fin-autosuspend-kpi-value text-2xl sm:text-3xl font-extrabold tracking-tight font-sans">{value}</h3>
             </div>
           </div>

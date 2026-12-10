@@ -190,7 +190,7 @@
           "target": "superadmin_accounting_ledger_journals",
           "targetCols": [
             "id",
-            "gym_id",
+            "library_id",
             "currency"
           ],
           "targetClass": "SuperadminAccountingFinancialLedgerJournalEntity",
@@ -368,7 +368,7 @@
           "target": "superadmin_accounting_ledger_journals",
           "targetCols": [
             "id",
-            "gym_id",
+            "library_id",
             "currency"
           ],
           "targetClass": "SuperadminAccountingFinancialLedgerJournalEntity",
@@ -384,7 +384,7 @@
           "target": "superadmin_accounting_ledger_journals",
           "targetCols": [
             "id",
-            "gym_id",
+            "library_id",
             "currency"
           ],
           "targetClass": "SuperadminAccountingFinancialLedgerJournalEntity",

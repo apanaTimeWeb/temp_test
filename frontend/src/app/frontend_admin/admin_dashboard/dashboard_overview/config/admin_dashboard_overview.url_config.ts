@@ -8,9 +8,9 @@ export const ADMIN_DASHBOARD_OVERVIEW_ROUTES = {
   FINANCE_PAYMENTS: ADMIN_ROUTES.FINANCE_PAYMENTS,
 } as const;
 
-/** No dashboard-overview-specific API operations are verified by supplied source contracts. */
+/** Verified API contract wired to backend /api/v1/admin/dashboard/overview. */
 export const ADMIN_DASHBOARD_OVERVIEW_API = {
-  CONTRACT_MISSING: null as string | null,
+  GET: '/api/v1/admin/dashboard/overview',
 } as const;
 
 /** Direct canonical UI route; legacy source URL aliases are intentionally retired. */

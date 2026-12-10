@@ -1,11 +1,12 @@
 // RESPONSIBILITY: Standalone in-memory run & test harness for plans-promotions (Section 20).
-// FLOW: Unit tests -> plans-promotions.harness.ts -> isolated actor & query/command doubles.
+// FLOW: unit tests -> plans-promotions.harness.ts -> seeded in-memory state
 
-import type { StandalonePlatformActorContext } from '../../contracts/core-contracts.stub.ts';
-import { PLANS_PROMOTIONS_DETERMINISTIC_SEEDS } from './plans-promotions.seed.ts';
-import { SuperadminPlansPromotionsAuthorizationService } from '../../promotions-services/superadmin-plans-promotions-authorization.service.ts';
-import { SuperadminPlansPromotionsPromotionListQueryService } from '../../promotions-services/superadmin-plans-promotions-promotion-list-query.service.ts';
-import type { PromotionSnapshot } from '../../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
+import { PLANS_PROMOTIONS_DETERMINISTIC_SEEDS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/harness/plans-promotions.seed.js';
+import { SuperadminPlansPromotionsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-authorization.service.js';
+import { SuperadminPlansPromotionsPromotionListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-promotion-list-query.service.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
+import type { PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 
 /**
  * Builds an isolated standalone test harness for `plans-promotions` without host monolith dependencies.

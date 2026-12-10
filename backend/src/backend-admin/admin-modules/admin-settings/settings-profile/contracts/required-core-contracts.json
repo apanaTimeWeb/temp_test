@@ -1,0 +1,16 @@
+{
+  "submodule": "settings-profile",
+  "role": "admin",
+  "domain": "admin-settings",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [
+    "ADMIN.SETTINGS_PROFILE.UPDATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "settings-profile",
+  "maxContracts": 7,
+  "contracts": []
+}

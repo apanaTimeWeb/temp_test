@@ -61,8 +61,8 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
       tabIndex={0}
     >
       {!hideFilter && (
-        <div className="flex justify-end border-b border-indigo-500/20 bg-indigo-950/20 p-3">
-          <label className="flex items-center gap-2 text-xs text-slate-300">
+        <div className="flex justify-end border-b border-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20 p-3">
+          <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
             <span>{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
             <input maxLength={100}
               type="search"
@@ -72,14 +72,15 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
                 setPage(0);
                 onPageChange?.(0);
               }}
-              className="min-w-40 rounded-xl border border-indigo-500/30 bg-[#07091a]/80 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
+              className="min-w-40 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
               data-testid="superadmin-audit-logs-audit-logs-semantic-table-field-1"
             />
           </label>
         </div>
       )}
-      <table className="sa-semantic-table w-full border-collapse text-left text-xs sm:text-sm">
-        <thead className="border-b border-indigo-500/20 bg-[#07091a]/95 text-slate-300 uppercase tracking-wider text-[11px] font-semibold">
+      <div className="w-full overflow-x-auto">
+        <table className="sa-semantic-table w-full border-collapse text-left text-xs sm:text-sm">
+        <thead className="border-b border-indigo-500/20 bg-white dark:bg-[#07091a]/95 text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] font-semibold whitespace-nowrap">
           <tr>
             {columns.map((column, index) => {
               const field = column.field ?? `column-${index}`;
@@ -97,7 +98,7 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 text-left text-slate-300 hover:text-white transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-left text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                       onClick={() => {
                         setSort((current) =>
                           current?.field === field
@@ -124,7 +125,7 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
         <tbody className="divide-y divide-indigo-500/10">
           {visibleRows.length === 0 ? (
             <tr>
-              <td colSpan={Math.max(1, columns.length)} className="px-5 py-10 text-center text-slate-400 text-xs">
+              <td colSpan={Math.max(1, columns.length)} className="px-5 py-10 text-center text-slate-600 dark:text-slate-400 text-xs">
                 {(rowData?.length ?? 0) === 0 ? (
                   <SuperadminAuditLogsOverviewEmptyState />
                 ) : (
@@ -190,8 +191,9 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
           )}
         </tbody>
       </table>
+      </div>
       {pagination && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-indigo-500/20 bg-[#07091a]/80 text-xs text-slate-400">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-indigo-500/20 bg-white dark:bg-[#07091a]/80 text-xs text-slate-600 dark:text-slate-400">
           <span>
             {sortedRows.length === 0
               ? tCopy('COPY.TABLE_ROWS_ZERO')
@@ -204,7 +206,7 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
           <div className="flex gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-950/50 hover:bg-indigo-900/60 text-slate-200 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs active:scale-[0.98]"
+              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/50 hover:bg-indigo-900/60 text-slate-800 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs active:scale-[0.98]"
               disabled={activePage === 0}
               onClick={() => {
                 const nextPage = Math.max(0, activePage - 1);
@@ -217,7 +219,7 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
             </button>
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-950/50 hover:bg-indigo-900/60 text-slate-200 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs active:scale-[0.98]"
+              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/50 hover:bg-indigo-900/60 text-slate-800 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs active:scale-[0.98]"
               disabled={activePage + 1 >= pageCount}
               onClick={() => {
                 const nextPage = Math.min(pageCount - 1, activePage + 1);

@@ -1,16 +1,24 @@
 // RESPONSIBILITY: Candidate HTTP boundary for owner-local Plans queries and mutations.
+// FLOW: SuperadminPlansPromotionsCommandController | SuperadminPlansPromotionsQueryController -> SuperadminPlansPromotionsHttpBoundary
+
 // Bound only by an approved host; authentication is repeated inside existing DB-backed services.
-import type {ApiResponse} from '../../../../../core/types/api-response.types.ts';
-import {apiFailure} from '../../../../../core/http/services/core-api-error.service.ts';
-import {newRequestId,CorePlatformRequestService} from '../../../../../core/http/services/core-platform-request.service.ts';
-import type {SuperadminPlansPromotionsActivationService} from '../promotions-services/superadmin-plans-promotions-activation.service.ts';
-import type {SuperadminPlansPromotionsQueryActivationService} from '../promotions-services/superadmin-plans-promotions-query-activation.service.ts';
-import type {PromotionSnapshot} from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import {parsePromotionWireDraft,parsePromotionIfMatch} from '../promotions-domain/superadmin-plans-promotions-transport.domain.ts';
-import {mapPromotionSnapshotToDomain} from '../promotions-mappers/superadmin-plans-promotions-promotion.mapper.ts';
-import {mapPromotionsToRagMarkdown} from '../promotions-mappers/superadmin-plans-promotions-rag.mapper.ts';
-import {uuid} from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import {parseNumberedPage} from '../../../../../core/utils/pagination.utils.ts';
+
+import { HttpStatus, InternalServerErrorException } from '@nestjs/common';
+
+import {apiFailure} from '@/core/http/services/core-api-error.service.js';
+import {newRequestId,CorePlatformRequestService} from '@/core/http/services/core-platform-request.service.js';
+import {parseNumberedPage} from '@/core/utils/pagination.utils.js';
+
+import {parsePromotionWireDraft,parsePromotionIfMatch} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-transport.domain.js';
+import {mapPromotionSnapshotToDomain} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-mappers/superadmin-plans-promotions-promotion.mapper.js';
+import {mapPromotionsToRagMarkdown} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-mappers/superadmin-plans-promotions-rag.mapper.js';
+import {uuid} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+
+import type {ApiResponse} from '@/core/types/api-response.types.js';
+import type {SuperadminPlansPromotionsActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-activation.service.js';
+import type {SuperadminPlansPromotionsQueryActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-query-activation.service.js';
+import type {PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+
 interface Headers {readonly authorization:unknown;readonly peerIp:unknown;readonly idempotencyKey?:unknown;readonly ifMatch?:unknown}
 interface HttpResult {readonly statusCode:number;readonly headers:Readonly<Record<string,string>>;readonly body:ApiResponse<unknown>}
 const headerKey=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -21,26 +29,26 @@ export class SuperadminPlansPromotionsHttpBoundary {
  }
  async list(headers:Headers,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async (context):Promise<HttpResult>=>{
   const isRag=Boolean(query&&typeof query==='object'&&!Array.isArray(query)&&(query as Record<string,unknown>).format==='rag');
-  const pageInput=isRag?{...(query as Record<string,unknown>),format:undefined}:query;
+  const {format:_format,...restQuery}=(isRag?(query as Record<string,unknown>):{});const pageInput=isRag?restQuery:query;
   const f=parseNumberedPage(pageInput),page=await this.queries.listPage(context,{page:f.page,limit:f.limit});
-  if(isRag){const markdown=mapPromotionsToRagMarkdown(page.items.map(item=>mapPromotionSnapshotToDomain(item)));return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'X-Content-Format':'rag-markdown'},body:{success:true,message:'OK',data:markdown,meta:page.meta,requestId:context.requestId,statusCode:200}};}
-  return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:200}};
+  if(isRag){const markdown=mapPromotionsToRagMarkdown(page.items.map(item=>mapPromotionSnapshotToDomain(item)));return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'X-Content-Format':'rag-markdown'},body:{success:true,message:'OK',data:markdown,meta:page.meta,requestId:context.requestId,statusCode:HttpStatus.OK}};}
+  return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:HttpStatus.OK}};
  });}
  async detail(headers:Headers,id:unknown):Promise<HttpResult>{return this.handle(headers,'read',async context=>{
-  if(!uuid(id))throw Error('VALIDATION.DTO.FAILED');const row=await this.queries.detail(context,id);if(row===null)throw Error('PLANS.RESOURCE.NOT_FOUND');
-  return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"'},body:{success:true,message:'OK',data:row,requestId:context.requestId,statusCode:200}};
+  if(!uuid(id))throw new InternalServerErrorException('VALIDATION.DTO.FAILED');const row=await this.queries.detail(context,id);if(row===null)throw new InternalServerErrorException('PLANS.RESOURCE.NOT_FOUND');
+  return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"'},body:{success:true,message:'OK',data:row,requestId:context.requestId,statusCode:HttpStatus.OK}};
  });}
  async create(headers:Headers,input:unknown):Promise<HttpResult>{return this.mutation(headers,null,input);}
  async replace(headers:Headers,id:unknown,input:unknown):Promise<HttpResult>{return this.mutation(headers,id,input,true);}
  private async mutation(headers:Headers,id:unknown,input:unknown,replace=false):Promise<HttpResult>{return this.handle(headers,'write',async context=>{
-  const key=headers.idempotencyKey;if(typeof key!=='string'||!headerKey.test(key))throw Error('VALIDATION.DTO.FAILED');
-  if(replace){if(!uuid(id))throw Error('VALIDATION.DTO.FAILED');parsePromotionIfMatch(headers.ifMatch);}else if(headers.ifMatch!==undefined)throw Error('VALIDATION.DTO.FAILED');
+  const key=headers.idempotencyKey;if(typeof key!=='string'||!headerKey.test(key))throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
+  if(replace){if(!uuid(id))throw new InternalServerErrorException('VALIDATION.DTO.FAILED');parsePromotionIfMatch(headers.ifMatch);}else if(headers.ifMatch!==undefined)throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
   // Validate entire transport before entering the owner command. Do not reconstruct money or nullable fields.
   parsePromotionWireDraft(input);
   const result=replace?await this.commands.replace(context,id,headers.ifMatch,key,input):await this.commands.create(context,key,input);
   // Owner replay policy already validates the complete snapshot and canonical body. Preserve original requestId/status.
   const body=result.value.body as unknown as ApiResponse<PromotionSnapshot>;
-  if(!body.success||!uuid(body.requestId)||body.statusCode!==result.value.statusCode||typeof body.data?.revision!=='number'||(result.replayed?result.cacheHeader!=='IDEMPOTENCY_HIT':result.cacheHeader!==null))throw Error('SYSTEM.RESPONSE.INVALID');
+  if(!body.success||!uuid(body.requestId)||body.statusCode!==result.value.statusCode||typeof body.data?.revision!=='number'||(result.replayed?result.cacheHeader!=='IDEMPOTENCY_HIT':result.cacheHeader!==null))throw new InternalServerErrorException('SYSTEM.RESPONSE.INVALID');
   return {statusCode:result.value.statusCode,headers:{'Cache-Control':'no-store','X-Request-Id':body.requestId,ETag:'"'+body.data.revision+'"',...(result.cacheHeader?{'X-Cache':result.cacheHeader}:{})},body};
  });}
 }

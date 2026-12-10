@@ -1,4 +1,8 @@
+// RESPONSIBILITY: TypeORM migration for integration-entitlements-plan-access: 1796477700002 SuperadminIntegrationEntitlementsPlanAccess CreateConditionalEntitlements.ts.
+// FLOW: migration runner -> SuperadminIntegrationEntitlementsPlanAccessCreateConditionalEntitlements1796477700002 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Candidate metadata only. Both authoritative parent tables must exist before execution. */
 export class SuperadminIntegrationEntitlementsPlanAccessCreateConditionalEntitlements1796477700002 implements MigrationInterface {
   name = 'SuperadminIntegrationEntitlementsPlanAccessCreateConditionalEntitlements1796477700002';

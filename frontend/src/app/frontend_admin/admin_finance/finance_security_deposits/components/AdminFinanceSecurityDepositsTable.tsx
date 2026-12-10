@@ -112,9 +112,9 @@ export function AdminFinanceSecurityDepositsTable({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-border">
+      <div className="w-full overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[950px] text-left border-collapse">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">
               {renderSortableHeader('studentName', labels.student, 'left')}
               <th scope="col" className="text-left py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">

@@ -56,9 +56,9 @@ export function AdminMembersDirectoryDetailOperationsTabs({
             <button type="button" onClick={() => onChangeAttendanceMonth('oct')} className={`rounded px-2.5 py-1 font-semibold motion-safe:transition-colors ${attendanceMonth === 'oct' ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'}`}>October 2026</button>
           </div>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <div className="w-full overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase">
+            <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase whitespace-nowrap">
               <tr><th className="p-3 font-semibold">Date</th><th className="p-3 font-semibold">Punch In</th><th className="p-3 font-semibold">Punch Out</th><th className="p-3 font-semibold">Study Duration</th><th className="p-3 font-semibold">Shift Type</th><th className="p-3 font-semibold">Gate Entry</th><th className="p-3 font-semibold">Status</th></tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -120,9 +120,9 @@ export function AdminMembersDirectoryDetailOperationsTabs({
           <div><h3 className="text-sm font-bold text-text-primary flex items-center gap-2"><RotateCcw size={16} className="text-warning-text" aria-hidden="true" /> Membership Renewal Log</h3><p className="text-xs text-text-secondary mt-0.5">Track every extension cycle and receipt record.</p></div>
           <span className="text-xs text-success-text font-semibold bg-success-bg border border-success rounded-full px-3 py-1">8 Successful Renewals</span>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <div className="w-full overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase">
+            <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase whitespace-nowrap">
               <tr><th className="p-3 font-semibold">Renewal ID</th><th className="p-3 font-semibold">Date</th><th className="p-3 font-semibold">Plan Extended</th><th className="p-3 font-semibold">Valid Until</th><th className="p-3 font-semibold">Amount</th><th className="p-3 font-semibold">Payment Mode</th><th className="p-3 font-semibold">Processed By</th><th className="p-3 font-semibold">Actions</th></tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -147,9 +147,9 @@ export function AdminMembersDirectoryDetailOperationsTabs({
           <div><h3 className="text-sm font-bold text-text-primary flex items-center gap-2"><AlertTriangle size={16} className="text-warning-text" aria-hidden="true" /> Library Property & Asset Incident Log</h3><p className="text-xs text-text-secondary mt-0.5">Asset damage, locker keys, or lost RFID smart cards record.</p></div>
           <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-3 py-1 text-xs font-semibold text-success-text"><ShieldCheck size={13} aria-hidden="true" /> Clean Security Standing</span>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <div className="w-full overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase">
+            <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase whitespace-nowrap">
               <tr><th className="p-3 font-semibold">Incident Ref</th><th className="p-3 font-semibold">Date</th><th className="p-3 font-semibold">Item / Asset</th><th className="p-3 font-semibold">Incident Description</th><th className="p-3 font-semibold">Penalty / Fee</th><th className="p-3 font-semibold">Resolution Status</th><th className="p-3 font-semibold">Staff Notes</th></tr>
             </thead>
             <tbody className="divide-y divide-border">

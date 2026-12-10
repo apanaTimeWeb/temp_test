@@ -12,8 +12,10 @@ import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/fronte
 import { useManagerAbsenteeReportDemoData } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/useManagerAttendanceAbsenteeReportDemoData';
 import type { ManagerAttendanceAbsenteeReportMainProps } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportMainTypes';
 import { exportManagerAbsenteeReportCsv } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAttendanceAbsenteeReportPage({
@@ -34,6 +36,11 @@ export default function ManagerAttendanceAbsenteeReportPage({
   }, [initialRows]);
 
   const [rowsList, setRowsList] = useState(initialRowsWithDates);
+  const isDemoMode = isFrontendDemoModeEnabled();
+
+  useEffect(() => {
+    setRowsList(initialRowsWithDates);
+  }, [initialRowsWithDates]);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [selectedAbsentee, setSelectedAbsentee] = useState<ManagerAttendanceAbsenteeReportSampleAbsentee | null>(null);
   const [timeHorizon, setTimeHorizon] = useState<ManagerAbsenteeTimeHorizon>('all');
@@ -47,7 +54,7 @@ export default function ManagerAttendanceAbsenteeReportPage({
 
   const shiftLabels: Record<string, string> = { Morning: tManagerUi('morning'), Afternoon: tManagerUi('afternoon'), Evening: tManagerUi('evening'), Night: tManagerUi('night'), 'Full Day': tManagerUi('full_day') };
 
-  const handleAlertWhatsApp = (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
+  const handleAlertWhatsApp = async (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
     let cleanPhone = (item.parentPhone || '9876543210').replace(/\D/g, '');
     if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
     const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
@@ -56,6 +63,18 @@ export default function ManagerAttendanceAbsenteeReportPage({
     );
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/attendance/absentee-report/${encodeURIComponent(String(item.id))}/notify-parent`, {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({}),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : `Failed to record parent alert for ${item.name}`);
+        return;
+      }
+    }
     setRowsList((prev) => prev.map((r) => (r.smartId === item.smartId ? { ...r, notified: true } : r)));
     if (selectedAbsentee && selectedAbsentee.smartId === item.smartId) {
       setSelectedAbsentee({ ...selectedAbsentee, notified: true });
@@ -281,8 +300,20 @@ export default function ManagerAttendanceAbsenteeReportPage({
         isOpen={isBulkWhatsAppOpen}
         onClose={() => setIsBulkWhatsAppOpen(false)}
         absentees={filtered}
-        onComplete={() => {
+        onComplete={async () => {
           setIsBulkWhatsAppOpen(false);
+          if (!isDemoMode) {
+            try {
+              await apiFetch('/api/v1/manager/attendance/absentee-report/send-alerts', {
+                method: 'POST',
+                headers: { 'Idempotency-Key': createIdempotencyKey() },
+                body: JSON.stringify({}),
+              });
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : 'Failed to queue bulk absentee alerts');
+              return;
+            }
+          }
           setRowsList((prev) =>
             prev.map((r) => (filtered.some((f) => f.smartId === r.smartId) ? { ...r, notified: true } : r))
           );

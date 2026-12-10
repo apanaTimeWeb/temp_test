@@ -5,6 +5,7 @@ ManagerStudentDetailResponseSchema,
 } from '@/app/frontend_manager/manager_members/members_alumni/schemas/ManagerMembersAlumniSchema';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
 import { apiFetch,type ApiResponse } from '@/lib/api';
+import { normalizeArrayEnvelope } from '@/lib/apiSchema';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -19,7 +20,8 @@ function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: 
 
 export async function fetchManagerAlumni(): Promise<ManagerStudent[]> {
   const response = await apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.LIST);
-  const data = unwrapManagerApiResponse(response, 'Unable to load student records.');
+  const normalized = normalizeArrayEnvelope(response) as ApiResponse<unknown>;
+  const data = unwrapManagerApiResponse(normalized, 'Unable to load student records.');
   return ManagerMembersAlumniListResponseSchema.parse(data);
 }
 

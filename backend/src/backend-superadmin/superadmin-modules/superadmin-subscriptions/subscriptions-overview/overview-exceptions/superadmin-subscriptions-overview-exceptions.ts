@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Typed exception classes and error codes for subscriptions-overview.
+// FLOW: SuperadminSubscriptionsOverviewAuthorizationService | SuperadminSubscriptionsOverviewSubscriptionActionService | SuperadminSubscriptionsOverviewSubscriptionCreateService | SuperadminSubscriptionsOverviewSubscriptionHistoryService | +2 more -> SuperadminSubscriptionsOverviewForbiddenException -> HTTP error mapping
+
 import {
   BadRequestException,
   ConflictException,
