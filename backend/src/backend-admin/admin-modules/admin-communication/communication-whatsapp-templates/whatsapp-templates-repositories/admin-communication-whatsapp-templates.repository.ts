@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_whatsapp_templates.
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type {
   AdminCommunicationWhatsappTemplateDomain,
   AdminWhatsappDispatchModeType,
@@ -15,7 +15,6 @@ import {
   type AdminWhatsappTemplateSqlRow,
   mapAdminWhatsappTemplateRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-mappers/admin-communication-whatsapp-templates.mapper.js';
-
 /**
  * [Scope: TENANT_DB] admin-communication-whatsapp-templates.repository implementation.
  */

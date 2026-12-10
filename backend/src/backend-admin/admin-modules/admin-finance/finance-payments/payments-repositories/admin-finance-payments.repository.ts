@@ -1,15 +1,14 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_payments + member ledger sync (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { ConflictException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain.js';
 import {
   AdminFinancePaymentsMapper,
   type AdminPaymentDbRow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-mappers/admin-finance-payments.mapper.js';
-
 @Injectable()
 export class AdminFinancePaymentsRepository {
   constructor(private readonly mapper: AdminFinancePaymentsMapper) {}

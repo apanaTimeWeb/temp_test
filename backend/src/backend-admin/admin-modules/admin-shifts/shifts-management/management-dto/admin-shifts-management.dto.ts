@@ -1,8 +1,7 @@
 // RESPONSIBILITY: Request DTOs for shifts management (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
-
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 export class AdminShiftsCreateRequestDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

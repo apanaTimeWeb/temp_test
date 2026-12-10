@@ -1,15 +1,14 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_coupons (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
 import {
   AdminMembersCouponsMapper,
   type AdminCouponDbRow,
 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons.mapper.js';
-
 @Injectable()
 export class AdminMembersCouponsRepository {
   constructor(private readonly mapper: AdminMembersCouponsMapper) {}

@@ -1,15 +1,14 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_seats (Rule 7, 99).
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
 import {
   AdminSeatsManagementMapper,
   type AdminSeatDbRow,
 } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-mappers/admin-seats-management.mapper.js';
-
 @Injectable()
 export class AdminSeatsManagementWriteRepository {
   constructor(private readonly mapper: AdminSeatsManagementMapper) {}

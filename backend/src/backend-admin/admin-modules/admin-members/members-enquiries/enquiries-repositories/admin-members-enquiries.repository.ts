@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_enquiries & admin_enquiry_follow_ups (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type {
   AdminMembersEnquiryDomain,
   AdminMembersEnquiryFollowUpDomain,
@@ -13,7 +13,6 @@ import {
   type AdminEnquiryDbRow,
   type AdminEnquiryFollowUpDbRow,
 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-mappers/admin-members-enquiries.mapper.js';
-
 @Injectable()
 export class AdminMembersEnquiriesRepository {
   constructor(private readonly mapper: AdminMembersEnquiriesMapper) {}

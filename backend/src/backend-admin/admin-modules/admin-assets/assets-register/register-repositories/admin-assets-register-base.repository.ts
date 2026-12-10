@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_assets CRUD, AMC updates, and KPI aggregation.
 // FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
-import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register-base-sql.constants.js';
 import type { EntityManager } from 'typeorm';
+import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register-base-sql.constants.js';
 import type {
   AdminAssetAmcStatus,
   AdminAssetCategory,
@@ -16,7 +16,6 @@ import {
   AdminAssetsRegisterValidationException,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-exceptions/admin-assets-register.exceptions.js';
 import { type AdminAssetSqlRow, mapAdminAssetRowToDomain } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-mappers/admin-assets-register.mapper.js';
-
 interface KpisRow {
   total_assets: number;
   operational_count: number;

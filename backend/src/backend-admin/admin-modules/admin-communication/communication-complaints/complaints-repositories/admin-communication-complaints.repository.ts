@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_complaints.
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type {
   AdminCommunicationComplaintDomain,
   AdminComplaintPriorityType,
@@ -13,7 +13,6 @@ import {
   AdminCommunicationComplaintsValidationException,
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-exceptions/admin-communication-complaints.exceptions.js';
 import { type AdminComplaintSqlRow, mapAdminComplaintRow } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-mappers/admin-communication-complaints.mapper.js';
-
 /**
  * [Scope: TENANT_DB] admin-communication-complaints.repository implementation.
  */

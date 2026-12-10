@@ -1,15 +1,14 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_security_deposits (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
 import {
   AdminFinanceSecurityDepositsMapper,
   type AdminSecurityDepositDbRow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits.mapper.js';
-
 @Injectable()
 export class AdminFinanceSecurityDepositsRepository {
   constructor(private readonly mapper: AdminFinanceSecurityDepositsMapper) {}

@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository for staff attendance, roster slots & leave requests.
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type {
   AdminStaffAttendanceRecordDomain,
   AdminStaffAttendanceStatus,
@@ -22,7 +22,6 @@ import {
   mapLeaveRow,
   mapRosterRow,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-mappers/admin-staff-attendance.mapper.js';
-
 /**
  * [Scope: TENANT_DB] admin-staff-attendance-base.repository implementation.
  */

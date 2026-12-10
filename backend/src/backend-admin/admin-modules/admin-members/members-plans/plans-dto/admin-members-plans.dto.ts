@@ -1,8 +1,7 @@
 // RESPONSIBILITY: Request DTOs for membership plans (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, MaxLength, Min, MinLength } from 'class-validator';
-
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 export class AdminMembersPlanCreateDto {
   @ApiProperty({ example: 'Premium Monthly', minLength: 2, maxLength: 120 })
   @IsString()

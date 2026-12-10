@@ -1,8 +1,7 @@
 // RESPONSIBILITY: Request DTO for creating a blacklist entry (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsBoolean, IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
-
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 export class AdminMembersBlacklistCreateDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()

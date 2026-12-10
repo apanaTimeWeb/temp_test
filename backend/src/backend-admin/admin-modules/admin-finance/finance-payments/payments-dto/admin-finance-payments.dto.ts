@@ -1,8 +1,7 @@
 // RESPONSIBILITY: Request DTOs for finance payments (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min } from 'class-validator';
-
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 export class AdminFinancePaymentCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

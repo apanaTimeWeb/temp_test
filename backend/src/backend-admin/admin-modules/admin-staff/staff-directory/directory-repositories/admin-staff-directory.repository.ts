@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_staff CRUD & branch verification.
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type {
   AdminStaffAccountStatus,
   AdminStaffBankDetailsDomain,
@@ -15,7 +15,6 @@ import {
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
 import { type AdminStaffSqlRow, mapAdminStaffRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
 import { AdminStaffDirectoryRepositoryBase } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-base.repository.js';
-
 /**
  * [Scope: TENANT_DB] admin-staff-directory.repository implementation.
  */

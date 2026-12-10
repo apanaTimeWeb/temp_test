@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for member complaints.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import {
   ADMIN_COMPLAINT_PRIORITY_VALUES,
   ADMIN_COMPLAINT_STATUS_VALUES,
@@ -10,7 +10,6 @@ import type {
   AdminComplaintPriorityType,
   AdminComplaintStatusType,
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-domain/admin-communication-complaints.domain.js';
-
 export class AdminCommunicationComplaintCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

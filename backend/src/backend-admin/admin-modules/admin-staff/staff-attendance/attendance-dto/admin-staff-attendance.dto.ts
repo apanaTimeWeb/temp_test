@@ -1,6 +1,5 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for staff attendance, roster & leave requests.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import {
   ArrayNotEmpty,
   IsArray,
@@ -13,6 +12,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import {
   ADMIN_STAFF_ATTENDANCE_STATUS_VALUES,
   ADMIN_STAFF_LEAVE_DECISION_VALUES,
@@ -22,7 +22,6 @@ import type {
   AdminStaffAttendanceStatus,
   AdminStaffLeaveType,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
-
 export class AdminStaffAttendanceMarkDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

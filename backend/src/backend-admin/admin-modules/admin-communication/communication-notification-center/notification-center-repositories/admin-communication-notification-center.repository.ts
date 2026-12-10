@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_notifications.
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type {
   AdminCommunicationNotificationDomain,
   AdminNotificationPriorityType,
@@ -15,7 +15,6 @@ import {
   type AdminNotificationSqlRow,
   mapAdminNotificationRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-mappers/admin-communication-notification-center.mapper.js';
-
 /**
  * [Scope: TENANT_DB] admin-communication-notification-center.repository implementation.
  */

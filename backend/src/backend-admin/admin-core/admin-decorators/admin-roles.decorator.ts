@@ -4,6 +4,8 @@ import { SetMetadata } from '@nestjs/common';
 export enum AdminRole {
   ADMIN = 'ADMIN',
   OWNER = 'OWNER',
+  LIBRARY_OWNER = 'LIBRARY_OWNER',
+  LIBRARY_ADMIN = 'LIBRARY_ADMIN',
   MANAGER = 'MANAGER',
   STAFF = 'STAFF',
   SUPERADMIN = 'SUPERADMIN',

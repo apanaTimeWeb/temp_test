@@ -1,12 +1,11 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_daily_settlements (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
 import { AdminAccountingDailySettlementRepositoryBase } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-base.repository.js';
-
 interface SettlementRow {
   id: string; library_id: string; branch_id: string; settlement_date: string; shift_name: string;
   manager_id: string; manager_name: string | null; opening_cash_minor: string; cash_collected_minor: string;
