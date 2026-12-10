@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Exact non-binding promotion quote; never consumes a use or modifies an invoice.
-import {mapPromotion,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 import { InternalServerErrorException } from '@nestjs/common';
+import {mapPromotion,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 const max=9223372036854775807n;
 const invalid='PROMOTIONS.QUOTE.INVALID';
 export interface QuoteInput {readonly subtotalMinor:string;readonly currency:string}

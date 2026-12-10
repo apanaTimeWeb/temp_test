@@ -1,9 +1,8 @@
 // RESPONSIBILITY: Superadmin application service for superadmin-settings-branding.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { z } from 'zod';
-
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 const sixDigitHex = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const SuperadminSettingsBrandingSchema = z

@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Bind existing read service to verified platform permission evidence.
 // FLOW: Controller -> Service -> Repository
 // Two authorization checks use separate short transactions; never nest a pool lease during business reads.
-import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import { InternalServerErrorException } from '@nestjs/common';
+import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import {uuid,own,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 import type {PromotionPage} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-read.repository.js';
 import {SuperadminPlansPromotionsReadService,type PromotionAuthority,type MasterPromotionSource} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-read.service.js';

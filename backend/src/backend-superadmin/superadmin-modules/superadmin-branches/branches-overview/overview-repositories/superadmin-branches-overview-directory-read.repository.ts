@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized read of the registered TENANT_DB branches table only.
 // FLOW: Service -> Repository -> Database
-import {isUuid,isDatabaseName,own,mapDirectoryRow,normalizeDirectoryFilter,type BranchDirectoryEntry} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-directory-read.domain.js';
 import { InternalServerErrorException } from '@nestjs/common';
+import {isUuid,isDatabaseName,own,mapDirectoryRow,normalizeDirectoryFilter,type BranchDirectoryEntry} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-directory-read.domain.js';
 export interface BranchReadQuery {query(sql:string,parameters?:unknown[]):Promise<unknown>;}
 export interface BranchReadBoundary {readonly libraryId:string;readonly databaseIdentifier:string;readonly masterDatabase:string;}
 const identitySql="SELECT current_database() AS database_name, current_setting('library.tenant_database', true) AS expected_database, current_setting('library.master_database', true) AS master_database, current_setting('library.tenant_id', true) AS library_id";

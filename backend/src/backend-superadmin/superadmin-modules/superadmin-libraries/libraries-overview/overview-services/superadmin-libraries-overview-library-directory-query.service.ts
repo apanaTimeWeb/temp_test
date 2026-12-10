@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Superadmin application service for superadmin-libraries-overview-library-directory-query.service.
 // FLOW: Controller -> Service -> Repository
 // Verify the caller, consume the platform read rate limit and run the authorized directory query.
-import { uuid } from '@/core/database/database-policy.js';
 import { BadRequestException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { uuid } from '@/core/database/database-policy.js';
 import type { CorePlatformRequestService } from '@/core/http/services/core-platform-request.service.js';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
@@ -10,7 +10,6 @@ import { parseLibraryDirectoryQuery, parseLibraryPlanDirectoryQuery } from '@/ba
 import type { LibraryDirectoryRowDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-directory-response.dto.js';
 import { toLibraryDirectoryRow } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-mappers/superadmin-libraries-overview-response.mapper.js';
 import type { LibraryRuntime } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.js';
-
 export class LibraryDirectoryQueryService {
   constructor(
     private readonly requests: CorePlatformRequestService,

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Owner-local read-only queries of the registered MASTER_DB promotions table.
 // FLOW: Service -> Repository -> Database
-import {mapPromotion,own,page,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 import { InternalServerErrorException } from '@nestjs/common';
+import {mapPromotion,own,page,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 import {buildPaginationMeta,parseNumberedPage} from '@/core/utils/pagination.utils.js';
 import type {NumberedPage} from '@/core/types/pagination.types.js';
 export interface PromotionQuery {query(sql:string,parameters?:unknown[]):Promise<unknown>}

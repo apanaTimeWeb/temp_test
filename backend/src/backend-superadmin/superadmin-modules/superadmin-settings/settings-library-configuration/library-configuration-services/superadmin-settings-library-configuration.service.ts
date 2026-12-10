@@ -1,9 +1,8 @@
 // RESPONSIBILITY: Superadmin application service for superadmin-settings-library-configuration.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { z } from 'zod';
-
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 export const SuperadminLibraryConfigurationDefaultsSchema = z
   .object({
     appName: z.string().trim().min(2).max(80),

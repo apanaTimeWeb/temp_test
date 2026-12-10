@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Internal promotion reads; no public route, pricing mutation, or redemption.
 // FLOW: Controller -> Service -> Repository
-import {own,page,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 import { InternalServerErrorException } from '@nestjs/common';
+import {own,page,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 import {SuperadminPlansPromotionsReadRepository,type PromotionQuery,type PromotionPage} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-read.repository.js';
 import {parseNumberedPage} from '@/core/utils/pagination.utils.js';
 import type {NumberedPage} from '@/core/types/pagination.types.js';

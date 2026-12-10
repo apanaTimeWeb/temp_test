@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Owner-local, authorized, freshness-checked candidate feature snapshot adapter; no live grant.
 // FLOW: Controller -> Service -> Repository
-import {resolvePlanFeatureCandidate,type PlanFeatureSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-plan-entitlement.domain.js';
 import { InternalServerErrorException } from '@nestjs/common';
+import {resolvePlanFeatureCandidate,type PlanFeatureSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-plan-entitlement.domain.js';
 export interface FlagQuery {libraryId:string;featureKey:string;branchRefId?:string}
 export interface FeatureSnapshotPort {
   authorize(query:Readonly<FlagQuery>):Promise<boolean>;

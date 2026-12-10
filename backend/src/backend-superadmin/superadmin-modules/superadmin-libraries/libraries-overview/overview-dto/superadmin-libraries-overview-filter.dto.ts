@@ -1,7 +1,6 @@
 // Parse directory pagination before passing it to the authorized library runtime.
-import { parseNumberedPage } from '@/core/utils/pagination.utils.js';
 import { InternalServerErrorException } from '@nestjs/common';
-
+import { parseNumberedPage } from '@/core/utils/pagination.utils.js';
 export function parseLibraryDirectoryQuery(query: unknown): Readonly<{ page: number; limit: number }> {
   const pagination = parseNumberedPage(query);
   if (pagination.page > 10_000) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');

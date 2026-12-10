@@ -1,9 +1,8 @@
 // RESPONSIBILITY: Superadmin application service for superadmin-security-password-policy.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { z } from 'zod';
-
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 export const SuperadminSecurityPasswordPolicySchema = z
   .object({
     upper: z.boolean(),

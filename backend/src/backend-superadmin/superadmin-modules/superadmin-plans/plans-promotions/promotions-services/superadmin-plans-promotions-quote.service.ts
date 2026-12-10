@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Internal advisory quote composition only. No route, consumption, billing or write authorization.
 // FLOW: Controller -> Service -> Repository
-import {calculatePromotionQuote,type QuoteInput,type PromotionQuote} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-discount-quote.domain.js';
 import { InternalServerErrorException } from '@nestjs/common';
+import {calculatePromotionQuote,type QuoteInput,type PromotionQuote} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-discount-quote.domain.js';
 import type {SuperadminPlansPromotionsQuoteEvidenceRepository} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-quote-evidence.repository.js';
 import type {WriteTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
 /**

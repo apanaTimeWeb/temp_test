@@ -1,12 +1,11 @@
 // RESPONSIBILITY: Owner-local parameterized search and filter queries on MASTER_DB superadmin_saas_plans (Rule 7, Rule 17, Rule 92).
 // FLOW: ListQueryService -> superadmin-plans-pricing-catalog-search.repository.ts -> NumberedPage<PlanSnapshot>.
 
-import { mapPlanSnapshot, own, type PlanSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
 import { InternalServerErrorException } from '@nestjs/common';
+import { mapPlanSnapshot, own, type PlanSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 import type { NumberedPage } from '@/core/types/pagination.types.js';
 import type { PricingPlanFilterCriteria } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
-
 export interface CatalogSearchQueryRunner {
   query(sql: string, parameters?: unknown[]): Promise<unknown>;
 }
