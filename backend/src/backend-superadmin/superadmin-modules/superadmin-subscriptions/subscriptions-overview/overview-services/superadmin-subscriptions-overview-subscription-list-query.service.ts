@@ -61,7 +61,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItemsForSummary: this.repository.all(),
+      allItemsForSummary: await this.repository.allAsync(),
     });
 
     if (filter.format === 'rag') {

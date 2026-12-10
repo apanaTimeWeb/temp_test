@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Candidate HTTP boundary for owner-local Plans queries and mutations.
 // Bound only by an approved host; authentication is repeated inside existing DB-backed services.
 import type {ApiResponse} from '@/core/types/api-response.types.js';
-import { InternalServerErrorException } from '@nestjs/common';
+import { HttpStatus, InternalServerErrorException } from '@nestjs/common';
 import {apiFailure} from '@/core/http/services/core-api-error.service.js';
 import {newRequestId,CorePlatformRequestService} from '@/core/http/services/core-platform-request.service.js';
 import type {SuperadminPlansPromotionsActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-activation.service.js';
@@ -24,12 +24,12 @@ export class SuperadminPlansPromotionsHttpBoundary {
   const isRag=Boolean(query&&typeof query==='object'&&!Array.isArray(query)&&(query as Record<string,unknown>).format==='rag');
   const {format:_format,...restQuery}=(isRag?(query as Record<string,unknown>):{});const pageInput=isRag?restQuery:query;
   const f=parseNumberedPage(pageInput),page=await this.queries.listPage(context,{page:f.page,limit:f.limit});
-  if(isRag){const markdown=mapPromotionsToRagMarkdown(page.items.map(item=>mapPromotionSnapshotToDomain(item)));return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'X-Content-Format':'rag-markdown'},body:{success:true,message:'OK',data:markdown,meta:page.meta,requestId:context.requestId,statusCode:200}};}
-  return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:200}};
+  if(isRag){const markdown=mapPromotionsToRagMarkdown(page.items.map(item=>mapPromotionSnapshotToDomain(item)));return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'X-Content-Format':'rag-markdown'},body:{success:true,message:'OK',data:markdown,meta:page.meta,requestId:context.requestId,statusCode:HttpStatus.OK}};}
+  return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:HttpStatus.OK}};
  });}
  async detail(headers:Headers,id:unknown):Promise<HttpResult>{return this.handle(headers,'read',async context=>{
   if(!uuid(id))throw new InternalServerErrorException('VALIDATION.DTO.FAILED');const row=await this.queries.detail(context,id);if(row===null)throw new InternalServerErrorException('PLANS.RESOURCE.NOT_FOUND');
-  return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"'},body:{success:true,message:'OK',data:row,requestId:context.requestId,statusCode:200}};
+  return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"'},body:{success:true,message:'OK',data:row,requestId:context.requestId,statusCode:HttpStatus.OK}};
  });}
  async create(headers:Headers,input:unknown):Promise<HttpResult>{return this.mutation(headers,null,input);}
  async replace(headers:Headers,id:unknown,input:unknown):Promise<HttpResult>{return this.mutation(headers,id,input,true);}

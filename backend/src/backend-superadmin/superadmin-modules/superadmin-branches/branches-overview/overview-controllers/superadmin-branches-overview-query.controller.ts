@@ -2,7 +2,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Nest CQRS query routes for branches-overview (Rule 48 & Rule 117).
 // FLOW: HTTP GET -> superadmin-branches-overview-query.controller.ts -> BranchDirectoryQueryService.
 
-import { Controller, Get, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
@@ -26,7 +26,7 @@ export class SuperadminBranchesOverviewQueryController {
   ): Promise<unknown> {
     const ctx = req.user as StandalonePlatformActorContext;
     if (query?.format === 'rag') {
-      return { success: true, message: 'OK', data: await this.queryService.listRag(ctx, query), requestId: ctx.requestId, statusCode: 200 };
+      return { success: true, message: 'OK', data: await this.queryService.listRag(ctx, query), requestId: ctx.requestId, statusCode: HttpStatus.OK };
     }
     return this.queryService.listJson(ctx, query);
   }

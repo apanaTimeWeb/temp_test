@@ -22,6 +22,6 @@ export class SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService {
     actor: SuperadminActorContext,
   ): Promise<SuperadminSubscriptionsOverviewSubscriptionSummaryResponseDto> {
     this.auth.assertAuthorized(actor, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.VIEW);
-    return this.responseMapper.toSummaryResponse(this.repository.all());
+    return this.responseMapper.toSummaryResponse(await this.repository.allAsync());
   }
 }

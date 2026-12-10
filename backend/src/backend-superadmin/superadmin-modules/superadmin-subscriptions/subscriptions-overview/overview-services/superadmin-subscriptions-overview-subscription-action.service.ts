@@ -98,8 +98,8 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
             ? SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CANCELLED
             : SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_ACTION_APPLIED;
 
-      this.repository.save(updated);
-      this.repository.appendHistory({
+      await this.repository.save(updated);
+      await this.repository.appendHistory({
         id: randomUUID(),
         subscriptionId: existing.id,
         actorId: actor.actorId,

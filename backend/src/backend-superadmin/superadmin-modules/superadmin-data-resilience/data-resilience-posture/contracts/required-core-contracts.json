@@ -1,0 +1,15 @@
+{
+  "submodule": "data-resilience-posture",
+  "role": "superadmin",
+  "domain": "superadmin-data-resilience",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "AuthGuard",
+    "PinoLogger"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

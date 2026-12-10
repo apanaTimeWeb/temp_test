@@ -1,0 +1,16 @@
+{
+  "submodule": "accounting-financial-ledger",
+  "role": "superadmin",
+  "domain": "superadmin-accounting",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "AuthGuard",
+    "DataSource",
+    "PinoLogger"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

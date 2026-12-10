@@ -2,7 +2,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Nest CQRS query routes for libraries-onboarding-setup (Rule 48 & Rule 117).
 // FLOW: HTTP GET -> superadmin-libraries-onboarding-setup-query.controller.ts -> OnboardingStateQueryService.
 
-import { Controller, Get, Param, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Param, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
@@ -27,7 +27,7 @@ export class SuperadminLibrariesOnboardingSetupQueryController {
   ): Promise<unknown> {
     const ctx = req.user as OnboardingActorContext;
     if (format === 'rag') {
-      return { success: true, message: 'OK', data: await this.queryService.getStateRag(ctx, libraryId), requestId: ctx.requestId, statusCode: 200 };
+      return { success: true, message: 'OK', data: await this.queryService.getStateRag(ctx, libraryId), requestId: ctx.requestId, statusCode: HttpStatus.OK };
     }
     return this.queryService.getStateJson(ctx, libraryId);
   }

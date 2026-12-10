@@ -104,8 +104,8 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
         updatedAt: now,
       });
 
-      this.repository.save(updated);
-      this.repository.appendHistory({
+      await this.repository.save(updated);
+      await this.repository.appendHistory({
         id: randomUUID(),
         subscriptionId: existing.id,
         actorId: actor.actorId,

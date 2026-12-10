@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Candidate HTTP boundary for owner-local Plans queries and mutations.
 // Bound only by an approved host; authentication is repeated inside existing DB-backed services.
 import type {ApiResponse} from '@/core/types/api-response.types.js';
-import { InternalServerErrorException } from '@nestjs/common';
+import { HttpStatus, InternalServerErrorException } from '@nestjs/common';
 import {apiFailure} from '@/core/http/services/core-api-error.service.js';
 import {newRequestId,CorePlatformRequestService} from '@/core/http/services/core-platform-request.service.js';
 import type {SuperadminPlansPricingCatalogActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.js';
@@ -23,14 +23,14 @@ export class SuperadminPlansPricingCatalogHttpBoundary {
  async list(headers:Headers,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async (context):Promise<HttpResult>=>{
   const projection=parsePlanReadProjection(query,true);
   const f=parseNumberedPage(projection.query),page=await this.queries.listPage(context,{page:f.page,limit:f.limit});
-  if(projection.format==='rag')return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'Content-Type':'text/markdown; charset=utf-8'},body:mapPricingPlansToRagMarkdown(page.items.map(mapPlanSnapshotToDomain))};
-  return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:200}};
+  if(projection.format==='rag')return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'Content-Type':'text/markdown; charset=utf-8'},body:mapPricingPlansToRagMarkdown(page.items.map(mapPlanSnapshotToDomain))};
+  return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:HttpStatus.OK}};
  });}
  async detail(headers:Headers,id:unknown,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async (context):Promise<HttpResult>=>{
   const projection=parsePlanReadProjection(query,false);
   if(!uuid(id))throw new InternalServerErrorException('VALIDATION.DTO.FAILED');const row=await this.queries.detail(context,id);if(row===null)throw new InternalServerErrorException('PLANS.RESOURCE.NOT_FOUND');
-  if(projection.format==='rag')return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"','Content-Type':'text/markdown; charset=utf-8'},body:mapPricingPlansToRagMarkdown([mapPlanSnapshotToDomain(row)])};
-  return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"'},body:{success:true,message:'OK',data:row,requestId:context.requestId,statusCode:200}};
+  if(projection.format==='rag')return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"','Content-Type':'text/markdown; charset=utf-8'},body:mapPricingPlansToRagMarkdown([mapPlanSnapshotToDomain(row)])};
+  return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"'},body:{success:true,message:'OK',data:row,requestId:context.requestId,statusCode:HttpStatus.OK}};
  });}
  async create(headers:Headers,input:unknown):Promise<HttpResult>{return this.mutation(headers,null,input);}
  async replace(headers:Headers,id:unknown,input:unknown):Promise<HttpResult>{return this.mutation(headers,id,input,true);}
