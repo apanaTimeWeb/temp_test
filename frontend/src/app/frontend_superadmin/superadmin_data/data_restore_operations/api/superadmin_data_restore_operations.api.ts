@@ -6,6 +6,7 @@
  */
 
 import { apiFetch } from '@/lib/api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { RESTORE_OPERATIONS_URLS } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/config/superadmin_data_restore_operations.url_config';
 import type {
@@ -28,8 +29,16 @@ export async function fetchRestoreOverview(): Promise<RestoreOperationsOverview>
     return Promise.resolve(MOCK_RESTORE_OVERVIEW);
   }
   try {
-    const res = await apiFetch<RestoreOperationsOverview>(RESTORE_OPERATIONS_URLS.OVERVIEW);
-    if (res.success && res.data) return res.data;
+    const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.OVERVIEW);
+    if (res.success && res.data) {
+      const items = extractSuperadminArray(res);
+      if (items) {
+        return {
+          ...MOCK_RESTORE_OVERVIEW,
+        };
+      }
+      return res.data as RestoreOperationsOverview;
+    }
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to mock
@@ -66,8 +75,12 @@ export async function fetchBackupSnapshots(filters?: {
   const endpoint = `${RESTORE_OPERATIONS_URLS.SNAPSHOTS_LIST}${qs ? `?${qs}` : ''}`;
 
   try {
-    const res = await apiFetch<BackupSnapshotRecord[]>(endpoint);
-    if (res.success && res.data) return res.data;
+    const res = await apiFetch<unknown>(endpoint);
+    if (res.success && res.data) {
+      const items = extractSuperadminArray(res);
+      if (items) return items as BackupSnapshotRecord[];
+      if (Array.isArray(res.data)) return res.data as BackupSnapshotRecord[];
+    }
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to mock
@@ -80,8 +93,12 @@ export async function fetchDrillHistory(): Promise<RestoreDrillRecord[]> {
     return Promise.resolve(MOCK_DRILL_HISTORY);
   }
   try {
-    const res = await apiFetch<RestoreDrillRecord[]>(RESTORE_OPERATIONS_URLS.DRILLS_LIST);
-    if (res.success && res.data) return res.data;
+    const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.DRILLS_LIST);
+    if (res.success && res.data) {
+      const items = extractSuperadminArray(res);
+      if (items) return items as RestoreDrillRecord[];
+      if (Array.isArray(res.data)) return res.data as RestoreDrillRecord[];
+    }
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to mock

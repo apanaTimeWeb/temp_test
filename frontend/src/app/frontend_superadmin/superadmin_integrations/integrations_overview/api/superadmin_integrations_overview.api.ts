@@ -190,9 +190,48 @@ export async function fetchIntegrationLogs(): Promise<ApiResponse<IntegrationLog
   }
 }
 
+function resolveBackendPlanCode(planId: string): 'STARTER' | 'PRO' | 'ENTERPRISE' {
+  const upper = planId.toUpperCase();
+  if (upper.includes('ENTERPRISE')) return 'ENTERPRISE';
+  if (upper.includes('PRO') || upper.includes('GROWTH')) return 'PRO';
+  return 'STARTER';
+}
+
+function groupBackendEntitlements(items: unknown[]): PlanEntitlementItem[] {
+  const byPlan = new Map<string, PlanEntitlementItem>();
+  for (const rawItem of items) {
+    const row = (rawItem ?? {}) as Record<string, unknown>;
+    if ('allowedProviders' in row && 'planId' in row) {
+      byPlan.set(String(row.planId), row as unknown as PlanEntitlementItem);
+      continue;
+    }
+    const planCode = String(row.planCode ?? 'STARTER');
+    const providerKey = String(row.providerKey ?? 'RAZORPAY').toLowerCase();
+    const allowed = Boolean(row.allowed ?? false);
+    const existing = byPlan.get(planCode) ?? {
+      planId: planCode,
+      planName: planCode === 'ENTERPRISE' ? 'Enterprise Plan' : planCode === 'PRO' ? 'Growth / Pro Plan' : 'Starter Plan',
+      tier: planCode === 'ENTERPRISE' ? 'Enterprise' : planCode === 'PRO' ? 'Growth' : 'Starter',
+      allowedProviders: {},
+    };
+    existing.allowedProviders[providerKey] = allowed;
+    byPlan.set(planCode, existing);
+  }
+  return Array.from(byPlan.values());
+}
+
 export async function fetchPlanEntitlements(): Promise<ApiResponse<PlanEntitlementItem[]>> {
   try {
-    return await apiFetch<PlanEntitlementItem[]>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.entitlementsList);
+    const res = await apiFetch<unknown>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.entitlementsList);
+    const items = extractSuperadminArray(res);
+    if (items) {
+      return {
+        ...(res as ApiResponse<unknown>),
+        success: true,
+        data: groupBackendEntitlements(items),
+      };
+    }
+    return res as ApiResponse<PlanEntitlementItem[]>;
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
     return { success: true, data: fallbackEntitlements, message: 'Entitlements retrieved', requestId: 'req_entitlements_fb' };
@@ -206,11 +245,22 @@ export async function updatePlanEntitlement(
   idempotencyKey: string
 ): Promise<ApiResponse<PlanEntitlementItem>> {
   try {
-    return await apiFetch<PlanEntitlementItem>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.entitlementUpdate, {
+    const res = await apiFetch<unknown>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.entitlementUpdate, {
       method: 'PATCH',
-      body: JSON.stringify({ planId, providerKey, isAllowed: enabled }),
+      body: JSON.stringify({
+        planCode: resolveBackendPlanCode(planId),
+        providerKey: resolveBackendProviderKey(providerKey),
+        allowed: enabled,
+      }),
       idempotencyKey,
     });
+    const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
+    const grouped = groupBackendEntitlements([raw ?? { planCode: resolveBackendPlanCode(planId), providerKey: resolveBackendProviderKey(providerKey), allowed: enabled }]);
+    return {
+      ...(res as ApiResponse<unknown>),
+      success: true,
+      data: grouped[0],
+    };
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
     const planIdx = fallbackEntitlements.findIndex((p) => p.planId === planId);

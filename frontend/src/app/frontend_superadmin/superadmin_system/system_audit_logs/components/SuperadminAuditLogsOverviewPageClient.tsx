@@ -17,6 +17,33 @@ import { SUPERADMIN_AUDIT_LOGS_OVERVIEW_PAGE_CLIENT_ACTION_OPTIONS, SUPERADMIN_A
 import type { Log } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/types/SuperadminAuditLogsOverviewPageClientComponentTypes';
 import { useAuditLogsColumns } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewColumns';
 
+function mapBackendAuditLogToUi(raw: Record<string, unknown>): Log {
+  const rawAction = String(raw.action ?? 'Updated');
+  const upper = rawAction.toUpperCase();
+  const action: Log['action'] =
+    rawAction === 'Created' || rawAction === 'Updated' || rawAction === 'Deleted' || rawAction === 'Fee_Collected'
+      ? rawAction
+      : upper.includes('CREATE') || upper.includes('INSERT')
+        ? 'Created'
+        : upper.includes('DELETE') || upper.includes('REMOVE')
+          ? 'Deleted'
+          : upper.includes('FEE') || upper.includes('PAYMENT')
+            ? 'Fee_Collected'
+            : 'Updated';
+
+  return {
+    ...(raw as Partial<Log>),
+    id: String(raw.id ?? ''),
+    time: String(raw.time ?? raw.occurredAt ?? ''),
+    user: String(raw.user ?? raw.actorId ?? 'system'),
+    entity: String(raw.entity ?? 'Platform'),
+    target: String(raw.target ?? raw.id ?? ''),
+    action,
+    ip: String(raw.ip ?? '—'),
+    detail: String(raw.detail ?? `${rawAction} by ${String(raw.actorId ?? 'system')}`),
+  };
+}
+
 export default function SuperadminAuditLogsOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_AUDIT_LOGS');
   const [actionFilter, setActionFilter] = useState('All Actions');
@@ -36,7 +63,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     void fetchSystemAuditLogs().then((res) => {
       const items = extractSuperadminArray(res);
       if (active && items) {
-        setRemoteAuditLogs(items as any);
+        setRemoteAuditLogs(items.map((item) => mapBackendAuditLogToUi((item ?? {}) as Record<string, unknown>)));
       }
     }).catch(() => undefined);
     return () => { active = false; };
@@ -54,16 +81,23 @@ export default function SuperadminAuditLogsOverviewPageClient() {
 
   const handleRefresh = useCallback(() => {
     setIsRefreshing(true);
-    if (refreshTimerRef.current !== null) {
-      window.clearTimeout(refreshTimerRef.current);
-    }
-    refreshTimerRef.current = window.setTimeout(() => {
-      refreshTimerRef.current = null;
-      setIsRefreshing(false);
-      toast.success('System audit log stream re-synchronized', {
-        id: 'superadmin:audit:refresh',
+    void fetchSystemAuditLogs()
+      .then((res) => {
+        const items = extractSuperadminArray(res);
+        if (items) {
+          setRemoteAuditLogs(items.map((item) => mapBackendAuditLogToUi((item ?? {}) as Record<string, unknown>)));
+        }
+        toast.success('System audit log stream re-synchronized', {
+          id: 'superadmin:audit:refresh',
+        });
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to refresh audit logs');
+      })
+      .finally(() => {
+        setIsRefreshing(false);
       });
-    }, 450);
+
   }, []);
 
   const handleResetFilters = useCallback(() => {
