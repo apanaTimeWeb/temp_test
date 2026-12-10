@@ -3,6 +3,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import type { TenantModuleOverrideRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-types/superadmin-features-tenant-overrides-types.js';
 
 /**
@@ -80,10 +81,12 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
   async deleteByIdAsync(id: string): Promise<boolean> {
     const deletedLocal = this.records.delete(id);
     if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
-        `DELETE FROM public.superadmin_features_tenant_overrides_records WHERE id = $1 RETURNING id`,
-        [id],
-      )) as Array<{ id: string }>;
+      const rows = extractReturningRows<{ id: string }>(
+        await this.dataSource!.query(
+          `DELETE FROM public.superadmin_features_tenant_overrides_records WHERE id = $1 RETURNING id`,
+          [id],
+        ),
+      );
       return rows.length > 0 || deletedLocal;
     }
     return deletedLocal;
