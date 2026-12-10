@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager security deposits.
+// FLOW: ManagerFinanceSecurityDepositsCommandController | ManagerFinanceSecurityDepositsQueryController | ManagerFinanceSecurityDepositsValidationException -> manager-finance-security-deposits.constants.ts
+
 export const MANAGER_SECURITY_DEPOSITS_RATE_TIERS = {
   READ: 'MANAGER_FINANCE_READ',
   WRITE: 'MANAGER_FINANCE_WRITE',

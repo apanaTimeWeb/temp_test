@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-members-id-card-generator (Gate 8).
+// FLOW: unit tests -> manager-members-id-card-generator.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerMembersIdCardGeneratorHarness() {

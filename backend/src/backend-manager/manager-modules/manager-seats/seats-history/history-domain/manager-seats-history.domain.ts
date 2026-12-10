@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager seat allocation history matching ManagerSeatsHistoryRow.
+// FLOW: ManagerSeatsHistoryQueryController | ManagerSeatsHistoryRepository | ManagerSeatsHistoryService -> manager-seats-history.domain.ts
+
 export interface ManagerSeatsHistoryRowDomain {
   id: string;
   seatNo: string;

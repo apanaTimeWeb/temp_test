@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager new member admission.
+// FLOW: ManagerMembersNewAdmissionCommandController | ManagerMembersNewAdmissionQueryController | ManagerNewAdmissionValidationException -> manager-members-new-admission.constants.ts
+
 export const MANAGER_NEW_ADMISSION_RATE_TIERS = {
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',

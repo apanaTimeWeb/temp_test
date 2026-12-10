@@ -1,8 +1,13 @@
 // RESPONSIBILITY: Validated DTOs for manager seats matrix queries and allocation commands.
+// FLOW: ManagerSeatsMatrixCommandController | ManagerSeatsMatrixQueryController | ManagerSeatsMatrixRepository | ManagerSeatsMatrixRepositoryBase | +1 more -> ManagerSeatsMatrixQueryDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class ManagerSeatsMatrixQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

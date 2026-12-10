@@ -4,8 +4,13 @@
   "domain": "manager-dashboard",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "manager.dashboard.overview.loaded"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "dashboard-overview",
+  "maxContracts": 7,
+  "contracts": []
 }

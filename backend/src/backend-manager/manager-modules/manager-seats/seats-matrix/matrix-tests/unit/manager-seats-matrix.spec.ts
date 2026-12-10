@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-seats-matrix (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERSEATSMATRIX_8_STATES } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-tests/fixtures/manager-seats-matrix-8states.fixture.js';
 import { createManagerSeatsMatrixHarness } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-tests/harness/manager-seats-matrix.harness.js';
 import { mapManagerSeatsMatrixListToRag } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-mappers/manager-seats-matrix-rag.mapper.js';

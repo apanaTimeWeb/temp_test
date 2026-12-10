@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-lockers-management (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerLockersManagementMapper -> mapped output
 
 export interface ManagerLockersManagementRecord {
   readonly id?: string;

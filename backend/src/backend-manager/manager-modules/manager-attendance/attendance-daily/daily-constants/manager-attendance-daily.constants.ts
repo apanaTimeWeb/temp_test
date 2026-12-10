@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager daily attendance.
+// FLOW: ManagerAttendanceDailyCommandController | ManagerAttendanceDailyQueryController | ManagerAttendanceDailyQueryDto | ManagerAttendanceDailyValidationException -> manager-attendance-daily.constants.ts
+
 export const MANAGER_ATTENDANCE_DAILY_RATE_TIERS = {
   READ: 'MANAGER_ATTENDANCE_READ',
   WRITE: 'MANAGER_ATTENDANCE_WRITE',

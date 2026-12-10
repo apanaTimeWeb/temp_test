@@ -1,7 +1,15 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager fines (manager_fines + admin_payments).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerFinanceFinesPaymentsService -> ManagerFinanceFinesPaymentsRepository -> PostgreSQL (manager_fines, admin_members, admin_payments)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import {
+  ManagerFinanceFinesPaymentsConflictException,
+  ManagerFinanceFinesPaymentsNotFoundException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-exceptions/manager-finance-fines-payments.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-domain/manager-finance-fines-payments.domain.js';
 import type {
@@ -9,10 +17,7 @@ import type {
   ManagerFinesPaymentsQueryDto,
   WaiveManagerFineDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-dto/manager-finance-fines-payments.dto.js';
-import {
-  ManagerFinanceFinesPaymentsConflictException,
-  ManagerFinanceFinesPaymentsNotFoundException,
-} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-exceptions/manager-finance-fines-payments.exceptions.js';
+
 /**
  * [Scope: TENANT_DB] manager-finance-fines-payments.repository implementation.
  */

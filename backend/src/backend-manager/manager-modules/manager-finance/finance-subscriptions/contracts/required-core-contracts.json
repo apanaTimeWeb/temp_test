@@ -4,8 +4,13 @@
   "domain": "manager-finance",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "manager.finance.subscriptions.cancelled"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-subscriptions",
+  "maxContracts": 7,
+  "contracts": []
 }

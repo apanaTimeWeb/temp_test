@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-seats-matrix (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerSeatsMatrixMapper -> mapped output
 
 export interface ManagerSeatsMatrixRecord {
   readonly id?: string;

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager QR attendance scanner.
+// FLOW: ManagerAttendanceQrScannerCommandController | ManagerAttendanceQrScannerQueryController | ManagerAttendanceQrScannerValidationException -> manager-attendance-qr-scanner.constants.ts
+
 export const MANAGER_QR_SCANNER_RATE_TIERS = {
   READ: 'MANAGER_ATTENDANCE_READ',
   WRITE: 'MANAGER_ATTENDANCE_WRITE',

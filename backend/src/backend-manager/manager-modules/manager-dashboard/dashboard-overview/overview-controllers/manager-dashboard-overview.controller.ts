@@ -1,17 +1,22 @@
 // RESPONSIBILITY: Query controller for manager dashboard overview (Rule 48).
-// FLOW: HTTP -> Controller -> Service
+// FLOW: HTTP request -> ManagerDashboardOverviewQueryController -> ManagerDashboardOverviewService -> response envelope
+
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { mapManagerDashboardOverviewListToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-rag.mapper.js';
+
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+
+import { mapManagerDashboardOverviewListToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-rag.mapper.js';
 import { MANAGER_DASHBOARD_OVERVIEW_RATE_TIER } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-constants/manager-dashboard-overview.constants.js';
-import type { ManagerDashboardOverviewDomain } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-domain/manager-dashboard-overview.domain.js';
 import { ManagerDashboardOverviewQueryDto } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-dto/manager-dashboard-overview.dto.js';
 import { ManagerDashboardOverviewService } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-services/manager-dashboard-overview.service.js';
+
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerDashboardOverviewDomain } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-domain/manager-dashboard-overview.domain.js';
+
 @ApiTags('Manager Dashboard - Overview')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)

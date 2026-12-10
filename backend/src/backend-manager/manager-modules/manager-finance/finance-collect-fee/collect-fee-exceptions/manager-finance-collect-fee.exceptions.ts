@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager fee collection.
+// FLOW: ManagerFinanceCollectFeeRepository | ManagerFinanceCollectFeeService -> ManagerFinanceCollectFeeValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_COLLECT_FEE_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
 
 export class ManagerFinanceCollectFeeValidationException extends HttpException {

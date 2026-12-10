@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-finance-auto-suspend (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERFINANCEAUTOSUSPEND_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-tests/fixtures/manager-finance-auto-suspend-8states.fixture.js';
 import { createManagerFinanceAutoSuspendHarness } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-tests/harness/manager-finance-auto-suspend.harness.js';
 import { mapManagerFinanceAutoSuspendListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-mappers/manager-finance-auto-suspend-rag.mapper.js';

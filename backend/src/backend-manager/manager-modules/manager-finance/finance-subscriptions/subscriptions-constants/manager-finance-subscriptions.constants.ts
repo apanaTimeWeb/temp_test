@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager member subscriptions.
+// FLOW: ManagerFinanceSubscriptionsCommandController | ManagerFinanceSubscriptionsQueryController | ManagerFinanceSubscriptionsValidationException -> manager-finance-subscriptions.constants.ts
+
 export const MANAGER_SUBSCRIPTIONS_RATE_TIERS = {
   READ: 'MANAGER_FINANCE_READ',
   WRITE: 'MANAGER_FINANCE_WRITE',

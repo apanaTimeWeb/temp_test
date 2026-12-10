@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager daily cash settlements.
+// FLOW: ManagerAccountingDailySettlementCommandController | ManagerAccountingDailySettlementQueryController | ManagerAccountingDailySettlementValidationException -> manager-accounting-daily-settlement.constants.ts
+
 export const MANAGER_DAILY_SETTLEMENT_RATE_TIERS = {
   READ: 'MANAGER_ACCOUNTING_READ',
   WRITE: 'MANAGER_ACCOUNTING_WRITE',

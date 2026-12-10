@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-attendance-absentee-report (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERATTENDANCEABSENTEEREPORT_8_STATES } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-tests/fixtures/manager-attendance-absentee-report-8states.fixture.js';
 import { createManagerAttendanceAbsenteeReportHarness } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-tests/harness/manager-attendance-absentee-report.harness.js';
 import { mapManagerAttendanceAbsenteeReportListToRag } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-mappers/manager-attendance-absentee-report-rag.mapper.js';

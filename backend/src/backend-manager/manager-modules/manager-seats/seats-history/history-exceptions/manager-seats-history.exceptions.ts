@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager seats history.
+// FLOW: ManagerSeatsHistoryService -> ManagerSeatsHistoryValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_SEATS_HISTORY_ERRORS } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-constants/manager-seats-history.constants.js';
 
 export class ManagerSeatsHistoryValidationException extends HttpException {

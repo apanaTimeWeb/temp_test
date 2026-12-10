@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager asset maintenance logs.
+// FLOW: ManagerAssetsMaintenanceRepository | ManagerAssetsMaintenanceService -> ManagerAssetsMaintenanceValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_ASSETS_MAINTENANCE_ERRORS } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
 
 export class ManagerAssetsMaintenanceValidationException extends HttpException {

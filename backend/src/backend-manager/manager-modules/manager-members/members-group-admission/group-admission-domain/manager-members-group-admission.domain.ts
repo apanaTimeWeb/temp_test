@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager group admission batches and enrolled members.
+// FLOW: ManagerMembersGroupAdmissionCommandController | ManagerMembersGroupAdmissionQueryController | ManagerMembersGroupAdmissionRepository | ManagerMembersGroupAdmissionRepositoryBase | +2 more -> manager-members-group-admission.domain.ts
+
 export interface ManagerGroupAdmissionMemberSummary {
   id: string;
   smartId: string;

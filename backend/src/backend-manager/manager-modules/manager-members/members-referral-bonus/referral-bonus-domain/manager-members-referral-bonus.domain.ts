@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager referral bonus matching ReferralRow.
+// FLOW: ManagerMembersReferralBonusCommandController | ManagerMembersReferralBonusQueryController | ManagerMembersReferralBonusRepository | ManagerMembersReferralBonusService -> manager-members-referral-bonus.domain.ts
+
 export interface ManagerReferralBonusDomain {
   id: string;
   branchId: string;

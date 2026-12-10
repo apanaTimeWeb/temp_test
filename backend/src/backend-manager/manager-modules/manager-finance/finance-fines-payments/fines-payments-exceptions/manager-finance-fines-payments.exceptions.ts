@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager fines and payments.
+// FLOW: ManagerFinanceFinesPaymentsRepository | ManagerFinanceFinesPaymentsService -> ManagerFinanceFinesPaymentsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_FINES_PAYMENTS_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-constants/manager-finance-fines-payments.constants.js';
 
 export class ManagerFinanceFinesPaymentsValidationException extends HttpException {

@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating manager members directory reads, CSV export, and updates.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerMembersDirectoryCommandController | ManagerMembersDirectoryQueryController -> ManagerMembersDirectoryService -> DataSource | ManagerMembersDirectoryRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerMembersDirectoryDatabaseUnavailableException,
+  ManagerMembersDirectoryTransactionFailedException,
+  ManagerMembersDirectoryValidationException,
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
+import { ManagerMembersDirectoryRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerMembersDirectoryDomain } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain.js';
@@ -10,12 +20,7 @@ import type {
   ManagerMembersDirectoryListQueryDto,
   UpdateManagerMemberProfileDto,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
-import {
-  ManagerMembersDirectoryDatabaseUnavailableException,
-  ManagerMembersDirectoryTransactionFailedException,
-  ManagerMembersDirectoryValidationException,
-} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
-import { ManagerMembersDirectoryRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -108,6 +113,10 @@ export class ManagerMembersDirectoryService {
     }
   }
 
+  /**
+   * @description Executes getMemberById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getMemberById(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');

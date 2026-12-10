@@ -1,8 +1,14 @@
 // RESPONSIBILITY: Validated DTOs for manager member complaints.
+// FLOW: ManagerCommunicationComplaintsCommandController | ManagerCommunicationComplaintsQueryController | ManagerCommunicationComplaintsRepository | ManagerCommunicationComplaintsService -> ManagerComplaintsQueryDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 import { MANAGER_COMPLAINT_STATUSES } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
+
 export class ManagerComplaintsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

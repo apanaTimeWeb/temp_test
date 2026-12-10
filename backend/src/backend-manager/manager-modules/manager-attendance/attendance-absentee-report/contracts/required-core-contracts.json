@@ -4,8 +4,13 @@
   "domain": "manager-attendance",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "manager.attendance.absentee.parent_notified"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "attendance-absentee-report",
+  "maxContracts": 7,
+  "contracts": []
 }

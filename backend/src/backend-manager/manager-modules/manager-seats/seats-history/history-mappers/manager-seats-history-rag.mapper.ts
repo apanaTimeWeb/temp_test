@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-seats-history (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerSeatsHistoryQueryController -> manager-seats-history-rag.mapper.ts -> mapped output
 
 export interface ManagerSeatsHistoryRagDocument {
   readonly id: string;

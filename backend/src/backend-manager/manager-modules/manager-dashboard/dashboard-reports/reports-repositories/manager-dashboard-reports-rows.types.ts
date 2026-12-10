@@ -1,4 +1,5 @@
 // RESPONSIBILITY: SQL row interfaces extracted for Rule 75 compliance.
+// FLOW: ManagerDashboardReportsRepository -> manager-dashboard-reports-rows.types.ts
 
 export interface SummaryCountsRow {
   total_students: number;

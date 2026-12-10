@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-communication-complaints (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerCommunicationComplaintsMapper -> mapped output
 
 export interface ManagerCommunicationComplaintsRecord {
   readonly id?: string;

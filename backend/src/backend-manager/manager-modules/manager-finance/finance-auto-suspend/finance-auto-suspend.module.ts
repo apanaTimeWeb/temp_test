@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for finance-auto-suspend (Rule 0A.2).
-// FLOW: FinanceAutoSuspendModule -> ManagerFinanceModule
+// FLOW: manager domain aggregator module -> FinanceAutoSuspendModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { ManagerFinanceAutoSuspendQueryController } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-controllers/manager-finance-auto-suspend-query.controller.js';
 import { ManagerFinanceAutoSuspendCommandController } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-controllers/manager-finance-auto-suspend-command.controller.js';
 import { ManagerFinanceAutoSuspendRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend.repository.js';

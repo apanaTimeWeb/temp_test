@@ -1,0 +1,520 @@
+{
+  "info": {
+    "name": "Manager - manager-attendance",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "MANAGER_JWT",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "attendance-absentee-report",
+      "item": [
+        {
+          "name": "POST /api/v1/manager/attendance/absentee-report/send-alerts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"minDays\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/absentee-report/send-alerts?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "absentee-report",
+                "send-alerts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/attendance/absentee-report/:memberId/notify-parent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"minDays\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/absentee-report/:memberId/notify-parent",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "absentee-report",
+                ":memberId",
+                "notify-parent"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/attendance/absentee-report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/absentee-report?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "absentee-report"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/attendance/absentee-report/export-csv",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/absentee-report/export-csv?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "absentee-report",
+                "export-csv"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "attendance-daily",
+      "item": [
+        {
+          "name": "POST /api/v1/manager/attendance/daily/mark",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"date\": \"\",\n  \"shiftId\": \"\",\n  \"status\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/daily/mark",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "daily",
+                "mark"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/attendance/daily/bulk-mark",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"date\": \"\",\n  \"shiftId\": \"\",\n  \"status\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/daily/bulk-mark",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "daily",
+                "bulk-mark"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/attendance/daily",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/daily?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "daily"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/attendance/daily/export-csv",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/daily/export-csv?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "daily",
+                "export-csv"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "attendance-monthly-history",
+      "item": [
+        {
+          "name": "GET /api/v1/manager/attendance/monthly-history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/monthly-history?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "monthly-history"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/attendance/monthly-history/export-csv",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/monthly-history/export-csv?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "monthly-history",
+                "export-csv"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "attendance-qr-scanner",
+      "item": [
+        {
+          "name": "POST /api/v1/manager/attendance/qr-scanner/scan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/qr-scanner/scan",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "qr-scanner",
+                "scan"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/attendance/qr-scanner/verify",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/qr-scanner/verify",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "qr-scanner",
+                "verify"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/attendance/qr-scanner/recent",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/qr-scanner/recent?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "qr-scanner",
+                "recent"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

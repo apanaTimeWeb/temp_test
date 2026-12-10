@@ -1,5 +1,8 @@
-import { HttpStatus } from '@nestjs/common';
 // RESPONSIBILITY: 8-state canonical test fixture for manager-members-referral-bonus (Gate 9).
+// FLOW: callers in members-referral-bonus -> manager-members-referral-bonus-8states.fixture.ts
+
+import { HttpStatus } from '@nestjs/common';
+
 export const MANAGERMEMBERSREFERRALBONUS_8_STATES = Object.freeze({
   empty: { items: [], total: 0, page: 1, limit: 25 },
   populated: { items: [{ id: '00000000-0000-4000-8000-000000000001', name: 'manager-members-referral-bonus sample', email: 'pii@example.com' }], total: 1, page: 1, limit: 25 },

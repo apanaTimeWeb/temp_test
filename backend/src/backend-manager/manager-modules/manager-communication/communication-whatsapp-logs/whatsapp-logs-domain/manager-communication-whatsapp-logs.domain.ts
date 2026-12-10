@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager WhatsApp delivery logs.
+// FLOW: ManagerCommunicationWhatsappLogsCommandController | ManagerCommunicationWhatsappLogsQueryController | ManagerCommunicationWhatsappLogsRepository | ManagerCommunicationWhatsappLogsService -> manager-communication-whatsapp-logs.domain.ts
+
 export interface ManagerWhatsappLogDomain {
   id: string;
   branchId: string;

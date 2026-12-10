@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating manager membership renewals, CSV export, and reminders.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerFinanceRenewalsCommandController | ManagerFinanceRenewalsQueryController -> ManagerFinanceRenewalsService -> DataSource | ManagerFinanceRenewalsRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerFinanceRenewalsDatabaseUnavailableException,
+  ManagerFinanceRenewalsTransactionFailedException,
+  ManagerFinanceRenewalsValidationException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
+import { ManagerFinanceRenewalsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
@@ -13,12 +23,7 @@ import type {
   ManagerFinanceRenewalsListQueryDto,
   RenewManagerMemberDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
-import {
-  ManagerFinanceRenewalsDatabaseUnavailableException,
-  ManagerFinanceRenewalsTransactionFailedException,
-  ManagerFinanceRenewalsValidationException,
-} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
-import { ManagerFinanceRenewalsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

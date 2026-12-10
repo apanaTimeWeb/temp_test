@@ -1,14 +1,18 @@
 // RESPONSIBILITY: Parameterized SQL repository aggregating manager dashboard analytics reports.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerDashboardReportsService -> ManagerDashboardReportsRepository -> PostgreSQL
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { buildSqlQuery1, buildSqlQuery2, buildSqlQuery3, buildSqlQuery4, buildSqlQuery5, buildSqlQuery6, buildSqlQuery7, buildSqlQuery8, buildSqlQuery9 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports-sql.helper.js';
+import { ManagerDashboardReportsRepositoryBase } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports-base.repository.js';
+
+import type { EntityManager } from 'typeorm';
 import type {
   ManagerDashboardReportRange,
   ManagerDashboardReportsDomain,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-domain/manager-dashboard-reports.domain.js';
-import { ManagerDashboardReportsRepositoryBase } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports-base.repository.js';
 import type { SummaryCountsRow, ShiftOccupancyRow, GrowthRow, AttendanceTrendRow, AbsenteeRow, ComplaintCategoryRow, ConversionRow, LockerSummaryRow, MaintenanceRow } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports-rows.types.js';
+
 /**
  * [Scope: TENANT_DB] manager-dashboard-reports.repository implementation.
  */

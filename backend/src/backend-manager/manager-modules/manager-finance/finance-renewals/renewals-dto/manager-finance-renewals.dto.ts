@@ -1,8 +1,13 @@
 // RESPONSIBILITY: Validated DTOs for manager membership renewals.
+// FLOW: ManagerFinanceRenewalsCommandController | ManagerFinanceRenewalsQueryController | ManagerFinanceRenewalsRepository | ManagerFinanceRenewalsService -> ManagerFinanceRenewalsListQueryDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { Type } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class ManagerFinanceRenewalsListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

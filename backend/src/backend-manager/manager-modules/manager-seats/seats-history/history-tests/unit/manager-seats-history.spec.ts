@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-seats-history (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERSEATSHISTORY_8_STATES } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-tests/fixtures/manager-seats-history-8states.fixture.js';
 import { createManagerSeatsHistoryHarness } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-tests/harness/manager-seats-history.harness.js';
 import { mapManagerSeatsHistoryListToRag } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-mappers/manager-seats-history-rag.mapper.js';

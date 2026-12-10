@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager seats matrix.
+// FLOW: ManagerSeatsMatrixCommandController | ManagerSeatsMatrixQueryController | ManagerSeatsMatrixValidationException -> manager-seats-matrix.constants.ts
+
 export const MANAGER_SEATS_MATRIX_RATE_TIERS = {
   READ: 'MANAGER_SEATS_READ',
   WRITE: 'MANAGER_SEATS_WRITE',

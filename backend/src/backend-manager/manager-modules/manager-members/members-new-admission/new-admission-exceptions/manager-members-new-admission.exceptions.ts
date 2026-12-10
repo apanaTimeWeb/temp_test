@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager new member admission.
+// FLOW: ManagerMembersNewAdmissionRepository | ManagerMembersNewAdmissionRepositoryBase | ManagerMembersNewAdmissionService -> ManagerNewAdmissionValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_NEW_ADMISSION_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
 
 export class ManagerNewAdmissionValidationException extends HttpException {

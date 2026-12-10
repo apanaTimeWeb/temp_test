@@ -1,8 +1,13 @@
 // RESPONSIBILITY: Validated DTOs for manager lockers management.
+// FLOW: ManagerLockersManagementCommandController | ManagerLockersManagementQueryController | ManagerLockersManagementRepository | ManagerLockersManagementRepositoryBase | +1 more -> ManagerLockersListQueryDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { Type } from 'class-transformer';
 import { IsDateString, IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class ManagerLockersListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

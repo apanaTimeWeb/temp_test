@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for issued member Smart ID cards & QR credentials (Rule 39A).
-// FLOW: ManagerMembersIdCardGeneratorRepository -> ManagerMembersIdCardGeneratorCardEntity -> PostgreSQL (manager_member_id_cards).
+// FLOW: repositories -> ManagerMembersIdCardGeneratorCardEntity -> table manager_member_id_cards
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum ManagerIdCardStatus {

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager absentee report.
+// FLOW: ManagerAttendanceAbsenteeReportRepository | ManagerAttendanceAbsenteeReportService -> ManagerAttendanceAbsenteeReportValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_ABSENTEE_REPORT_ERRORS } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-constants/manager-attendance-absentee-report.constants.js';
 
 export class ManagerAttendanceAbsenteeReportValidationException extends HttpException {

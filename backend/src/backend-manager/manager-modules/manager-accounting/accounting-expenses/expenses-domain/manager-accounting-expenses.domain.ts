@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager branch expenses.
+// FLOW: ManagerAccountingExpensesCommandController | ManagerAccountingExpensesQueryController | ManagerAccountingExpensesRepository | ManagerAccountingExpensesService -> manager-accounting-expenses.domain.ts
+
 export interface ManagerAccountingExpenseDomain {
   id: string;
   branchId: string;

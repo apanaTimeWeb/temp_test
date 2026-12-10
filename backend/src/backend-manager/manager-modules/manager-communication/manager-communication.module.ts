@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Pure aggregator NestJS module for manager-communication (Rule 0A.2 Domain Quarantine).
-// FLOW: ManagerCommunicationModule -> BackendManagerModule
+// FLOW: manager domain aggregator module -> ManagerCommunicationModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { CommunicationComplaintsModule } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/communication-complaints.module.js';
 import { CommunicationNotificationCenterModule } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/communication-notification-center.module.js';
 import { CommunicationWhatsappLogsModule } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/communication-whatsapp-logs.module.js';

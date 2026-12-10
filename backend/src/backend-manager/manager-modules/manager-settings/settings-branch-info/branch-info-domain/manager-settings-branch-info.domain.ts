@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager branch info & Wi-Fi settings.
+// FLOW: ManagerSettingsBranchInfoCommandController | ManagerSettingsBranchInfoQueryController | ManagerSettingsBranchInfoRepository | ManagerSettingsBranchInfoService -> manager-settings-branch-info.domain.ts
+
 export interface ManagerBranchInfoDomain {
   id: string;
   branchId: string;

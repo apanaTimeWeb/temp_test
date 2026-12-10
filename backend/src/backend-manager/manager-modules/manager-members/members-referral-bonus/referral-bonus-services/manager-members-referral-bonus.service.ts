@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating manager referral bonus reads, CSV export, creation, and approval.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerMembersReferralBonusCommandController | ManagerMembersReferralBonusQueryController -> ManagerMembersReferralBonusService -> DataSource | ManagerMembersReferralBonusRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerMembersReferralBonusDatabaseUnavailableException,
+  ManagerMembersReferralBonusTransactionFailedException,
+  ManagerMembersReferralBonusValidationException,
+} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-exceptions/manager-members-referral-bonus.exceptions.js';
+import { ManagerMembersReferralBonusRepository } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-repositories/manager-members-referral-bonus.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerReferralBonusDomain } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-domain/manager-members-referral-bonus.domain.js';
@@ -10,12 +20,7 @@ import type {
   ApproveManagerReferralBonusDto,
   CreateManagerReferralBonusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-dto/manager-members-referral-bonus.dto.js';
-import {
-  ManagerMembersReferralBonusDatabaseUnavailableException,
-  ManagerMembersReferralBonusTransactionFailedException,
-  ManagerMembersReferralBonusValidationException,
-} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-exceptions/manager-members-referral-bonus.exceptions.js';
-import { ManagerMembersReferralBonusRepository } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-repositories/manager-members-referral-bonus.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -45,6 +50,10 @@ export class ManagerMembersReferralBonusService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listReferrals operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listReferrals(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerReferralBonusDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;

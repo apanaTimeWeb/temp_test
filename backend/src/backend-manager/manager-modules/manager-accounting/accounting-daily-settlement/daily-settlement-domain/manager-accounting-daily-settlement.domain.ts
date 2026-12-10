@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager daily cash settlements and KPIs.
+// FLOW: ManagerAccountingDailySettlementCommandController | ManagerAccountingDailySettlementQueryController | ManagerAccountingDailySettlementRepository | ManagerAccountingDailySettlementRepositoryBase | +1 more -> manager-accounting-daily-settlement.domain.ts
+
 export interface ManagerDailySettlementDomain {
   id: string;
   branchId: string;

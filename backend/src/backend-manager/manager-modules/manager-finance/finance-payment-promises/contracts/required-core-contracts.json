@@ -4,8 +4,15 @@
   "domain": "manager-finance",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "manager.finance.payment_promises.created",
+    "manager.finance.payment_promises.updated",
+    "manager.finance.payment_promises.marked_paid"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-payment-promises",
+  "maxContracts": 7,
+  "contracts": []
 }

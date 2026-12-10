@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager branch asset register.
+// FLOW: ManagerAssetsRegisterRepository | ManagerAssetsRegisterService -> ManagerAssetsRegisterValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_ASSETS_REGISTER_ERRORS } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
 
 export class ManagerAssetsRegisterValidationException extends HttpException {

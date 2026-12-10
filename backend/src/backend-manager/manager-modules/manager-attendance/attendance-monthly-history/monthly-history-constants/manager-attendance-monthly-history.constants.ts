@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for manager monthly attendance history.
+// FLOW: ManagerAttendanceMonthlyHistoryQueryController | ManagerAttendanceMonthlyHistoryValidationException -> manager-attendance-monthly-history.constants.ts
+
 export const MANAGER_MONTHLY_HISTORY_RATE_TIER = 'MANAGER_ATTENDANCE_READ' as const;
 
 export const MANAGER_MONTHLY_HISTORY_ERRORS = {

@@ -6,6 +6,9 @@
   "consumedHostContracts": [],
   "emittedEvents": [],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-trust-scores",
+  "maxContracts": 7,
+  "contracts": []
 }

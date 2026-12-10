@@ -1,7 +1,16 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager lockers management (allotment, release, lost-key reporting).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerLockersManagementService -> ManagerLockersManagementRepository -> PostgreSQL (admin_lockers, admin_members, manager_fines)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import {
+  ManagerLockersManagementConflictException,
+  ManagerLockersManagementNotFoundException,
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
+import { ManagerLockersManagementRepositoryBase } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-repositories/manager-lockers-management-base.repository.js';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerLockerCellStatus,
@@ -12,11 +21,7 @@ import type {
   ManagerLockersListQueryDto,
   ReportLostLockerKeyDto,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
-import {
-  ManagerLockersManagementConflictException,
-  ManagerLockersManagementNotFoundException,
-} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
-import { ManagerLockersManagementRepositoryBase } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-repositories/manager-lockers-management-base.repository.js';
+
 interface LockerRow {
   uuid: string;
   locker_code: string;

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager fee collection.
+// FLOW: ManagerFinanceCollectFeeCommandController | ManagerFinanceCollectFeeQueryController | ManagerFinanceCollectFeeRepository | ManagerFinanceCollectFeeService -> manager-finance-collect-fee.domain.ts
+
 export interface ManagerCollectFeeLookupItemDomain {
   id: string;
   smartId: string;

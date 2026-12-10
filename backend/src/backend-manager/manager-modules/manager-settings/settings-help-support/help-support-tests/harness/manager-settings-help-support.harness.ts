@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-settings-help-support (Gate 8).
+// FLOW: unit tests -> manager-settings-help-support.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerSettingsHelpSupportHarness() {

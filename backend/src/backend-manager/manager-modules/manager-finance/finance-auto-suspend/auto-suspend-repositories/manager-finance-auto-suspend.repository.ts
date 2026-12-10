@@ -1,10 +1,13 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager finance auto-suspend queue, suspend, and reinstate actions.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerFinanceAutoSuspendService -> ManagerFinanceAutoSuspendRepository -> PostgreSQL (admin_members, admin_seats, admin_auto_suspend_rules, manager_seat_allocation_history)
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerFinanceAutoSuspendNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceAutoSuspendItemDomain } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
 import type { ManagerAutoSuspendQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
-import { ManagerFinanceAutoSuspendNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.js';
 
 /**
  * [Scope: TENANT_DB] manager-finance-auto-suspend.repository implementation.

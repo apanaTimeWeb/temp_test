@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager group member admission.
+// FLOW: ManagerGroupAdmissionValidationException | ManagerMembersGroupAdmissionCommandController | ManagerMembersGroupAdmissionQueryController -> manager-members-group-admission.constants.ts
+
 export const MANAGER_GROUP_ADMISSION_RATE_TIERS = {
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',

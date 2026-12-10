@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating manager WhatsApp template listing and preview rendering.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerCommunicationWhatsappTemplatesQueryController -> ManagerCommunicationWhatsappTemplatesService -> DataSource | ManagerCommunicationWhatsappTemplatesRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerCommunicationWhatsappTemplatesDatabaseUnavailableException,
+  ManagerCommunicationWhatsappTemplatesTransactionFailedException,
+  ManagerCommunicationWhatsappTemplatesValidationException,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
+import { ManagerCommunicationWhatsappTemplatesRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-repositories/manager-communication-whatsapp-templates.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
@@ -13,12 +23,7 @@ import type {
   ManagerWhatsappTemplatePreviewQueryDto,
   ManagerWhatsappTemplatesQueryDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.js';
-import {
-  ManagerCommunicationWhatsappTemplatesDatabaseUnavailableException,
-  ManagerCommunicationWhatsappTemplatesTransactionFailedException,
-  ManagerCommunicationWhatsappTemplatesValidationException,
-} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
-import { ManagerCommunicationWhatsappTemplatesRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-repositories/manager-communication-whatsapp-templates.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

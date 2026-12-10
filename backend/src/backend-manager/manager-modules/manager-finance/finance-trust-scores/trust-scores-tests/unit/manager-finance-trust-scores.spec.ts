@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-finance-trust-scores (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERFINANCETRUSTSCORES_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-tests/fixtures/manager-finance-trust-scores-8states.fixture.js';
 import { createManagerFinanceTrustScoresHarness } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-tests/harness/manager-finance-trust-scores.harness.js';
 import { mapManagerFinanceTrustScoresListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-mappers/manager-finance-trust-scores-rag.mapper.js';

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-attendance-monthly-history (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerAttendanceMonthlyHistoryQueryController -> manager-attendance-monthly-history-rag.mapper.ts -> mapped output
 
 export interface ManagerAttendanceMonthlyHistoryRagDocument {
   readonly id: string;

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for manager seat gap revenue report.
+// FLOW: ManagerAccountingSeatGapReportQueryController | ManagerAccountingSeatGapValidationException -> manager-accounting-seat-gap-report.constants.ts
+
 export const MANAGER_SEAT_GAP_RATE_TIER = 'MANAGER_ACCOUNTING_READ' as const;
 
 export const MANAGER_SEAT_GAP_ERRORS = {

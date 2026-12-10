@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager monthly attendance history.
+// FLOW: ManagerAttendanceMonthlyHistoryService -> ManagerAttendanceMonthlyHistoryValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_MONTHLY_HISTORY_ERRORS } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-constants/manager-attendance-monthly-history.constants.js';
 
 export class ManagerAttendanceMonthlyHistoryValidationException extends HttpException {

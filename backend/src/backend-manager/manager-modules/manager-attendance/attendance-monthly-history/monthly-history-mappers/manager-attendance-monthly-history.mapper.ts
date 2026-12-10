@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-attendance-monthly-history (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerAttendanceMonthlyHistoryMapper -> mapped output
 
 export interface ManagerAttendanceMonthlyHistoryRecord {
   readonly id?: string;

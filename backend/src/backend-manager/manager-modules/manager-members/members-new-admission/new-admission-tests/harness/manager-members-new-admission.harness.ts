@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-members-new-admission (Gate 8).
+// FLOW: unit tests -> manager-members-new-admission.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerMembersNewAdmissionHarness() {

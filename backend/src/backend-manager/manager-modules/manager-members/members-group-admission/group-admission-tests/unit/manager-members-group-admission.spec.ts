@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-members-group-admission (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERMEMBERSGROUPADMISSION_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-tests/fixtures/manager-members-group-admission-8states.fixture.js';
 import { createManagerMembersGroupAdmissionHarness } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-tests/harness/manager-members-group-admission.harness.js';
 import { mapManagerMembersGroupAdmissionListToRag } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-mappers/manager-members-group-admission-rag.mapper.js';

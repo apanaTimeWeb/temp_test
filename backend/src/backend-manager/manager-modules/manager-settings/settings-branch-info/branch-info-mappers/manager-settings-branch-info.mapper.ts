@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-settings-branch-info (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerSettingsBranchInfoMapper -> mapped output
 
 export interface ManagerSettingsBranchInfoRecord {
   readonly id?: string;

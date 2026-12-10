@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-attendance-monthly-history (Gate 8).
+// FLOW: unit tests -> manager-attendance-monthly-history.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerAttendanceMonthlyHistoryHarness() {

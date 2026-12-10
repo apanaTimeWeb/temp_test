@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager assets register.
+// FLOW: ManagerAssetsRegisterCommandController | ManagerAssetsRegisterQueryController | ManagerAssetsRegisterValidationException -> manager-assets-register.constants.ts
+
 export const MANAGER_ASSETS_REGISTER_RATE_TIERS = {
   READ: 'MANAGER_ASSETS_READ',
   WRITE: 'MANAGER_ASSETS_WRITE',

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for late-fee & discipline fines (Rule 39A).
-// FLOW: ManagerFinanceFinesPaymentsRepository -> ManagerFinanceFinesPaymentsFineEntity -> PostgreSQL (manager_fines).
+// FLOW: repositories -> ManagerFinanceFinesPaymentsFineEntity -> table manager_fines
+
 import { Check, Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum ManagerFineType {

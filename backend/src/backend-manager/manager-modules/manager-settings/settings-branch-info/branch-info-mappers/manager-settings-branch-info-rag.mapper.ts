@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-settings-branch-info (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerSettingsBranchInfoCommandController | ManagerSettingsBranchInfoQueryController -> manager-settings-branch-info-rag.mapper.ts -> mapped output
 
 export interface ManagerSettingsBranchInfoRagDocument {
   readonly id: string;

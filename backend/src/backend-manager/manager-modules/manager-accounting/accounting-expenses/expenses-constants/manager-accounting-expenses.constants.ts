@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager branch expenses.
+// FLOW: ManagerAccountingExpensesCommandController | ManagerAccountingExpensesQueryController | ManagerAccountingExpensesValidationException -> manager-accounting-expenses.constants.ts
+
 export const MANAGER_EXPENSES_RATE_TIERS = {
   READ: 'MANAGER_ACCOUNTING_READ',
   WRITE: 'MANAGER_ACCOUNTING_WRITE',

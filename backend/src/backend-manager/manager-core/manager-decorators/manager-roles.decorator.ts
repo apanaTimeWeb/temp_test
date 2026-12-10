@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Typed role authorization metadata decorator for backend-manager controllers (Rule 0G, Rule 83).
+// FLOW: callers in manager-core -> manager-roles.decorator.ts
+
 import { SetMetadata } from '@nestjs/common';
 
 export enum ManagerRole {

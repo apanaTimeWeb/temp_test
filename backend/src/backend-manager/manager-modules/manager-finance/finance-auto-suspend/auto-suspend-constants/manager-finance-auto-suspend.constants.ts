@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager finance auto-suspend.
+// FLOW: ManagerFinanceAutoSuspendCommandController | ManagerFinanceAutoSuspendQueryController | ManagerFinanceAutoSuspendValidationException -> manager-finance-auto-suspend.constants.ts
+
 export const MANAGER_AUTO_SUSPEND_RATE_TIERS = {
   READ: 'MANAGER_FINANCE_READ',
   WRITE: 'MANAGER_FINANCE_WRITE',

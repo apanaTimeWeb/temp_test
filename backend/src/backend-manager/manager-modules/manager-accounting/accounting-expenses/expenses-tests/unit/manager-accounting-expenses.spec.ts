@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-accounting-expenses (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERACCOUNTINGEXPENSES_8_STATES } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-tests/fixtures/manager-accounting-expenses-8states.fixture.js';
 import { createManagerAccountingExpensesHarness } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-tests/harness/manager-accounting-expenses.harness.js';
 import { mapManagerAccountingExpensesListToRag } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-mappers/manager-accounting-expenses-rag.mapper.js';

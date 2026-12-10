@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL builder helpers for Rule 75 compliance.
+// FLOW: ManagerDashboardReportsRepository -> manager-dashboard-reports-sql.helper.ts
 
 export const buildSqlQuery1 = (branchFilter: string | number, startExpr: string | number): string => `SELECT
         (SELECT COUNT(*)::int FROM public.admin_members

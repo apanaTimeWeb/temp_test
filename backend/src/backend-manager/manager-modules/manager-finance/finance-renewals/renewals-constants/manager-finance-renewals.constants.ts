@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager membership renewals.
+// FLOW: ManagerFinanceRenewalsCommandController | ManagerFinanceRenewalsQueryController | ManagerFinanceRenewalsValidationException -> manager-finance-renewals.constants.ts
+
 export const MANAGER_RENEWALS_RATE_TIERS = {
   READ: 'MANAGER_FINANCE_READ',
   WRITE: 'MANAGER_FINANCE_WRITE',

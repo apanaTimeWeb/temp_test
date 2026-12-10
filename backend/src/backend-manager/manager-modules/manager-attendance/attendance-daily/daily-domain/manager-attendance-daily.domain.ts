@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager daily attendance records.
+// FLOW: ManagerAttendanceDailyCommandController | ManagerAttendanceDailyQueryController | ManagerAttendanceDailyRepository | ManagerAttendanceDailyService -> manager-attendance-daily.domain.ts
+
 export interface ManagerAttendanceDailyRecordDomain {
   id: string;
   branchId: string;

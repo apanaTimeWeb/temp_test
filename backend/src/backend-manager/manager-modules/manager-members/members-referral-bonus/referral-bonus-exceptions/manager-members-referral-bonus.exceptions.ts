@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager referral bonus.
+// FLOW: ManagerMembersReferralBonusRepository | ManagerMembersReferralBonusService -> ManagerMembersReferralBonusValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-constants/manager-members-referral-bonus.constants.js';
 
 export class ManagerMembersReferralBonusValidationException extends HttpException {

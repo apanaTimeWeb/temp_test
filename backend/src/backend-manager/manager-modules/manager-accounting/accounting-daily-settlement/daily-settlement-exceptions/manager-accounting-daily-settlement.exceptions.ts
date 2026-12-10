@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager daily cash settlements.
+// FLOW: ManagerAccountingDailySettlementService -> ManagerAccountingDailySettlementValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_DAILY_SETTLEMENT_ERRORS } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-constants/manager-accounting-daily-settlement.constants.js';
 
 export class ManagerAccountingDailySettlementValidationException extends HttpException {

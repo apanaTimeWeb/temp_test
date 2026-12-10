@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager help and support.
+// FLOW: ManagerSettingsHelpSupportRepository | ManagerSettingsHelpSupportService -> ManagerSettingsHelpSupportValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_HELP_SUPPORT_ERRORS } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-constants/manager-settings-help-support.constants.js';
 
 export class ManagerSettingsHelpSupportValidationException extends HttpException {

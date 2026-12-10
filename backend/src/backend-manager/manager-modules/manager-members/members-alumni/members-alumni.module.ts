@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for members-alumni (Rule 0A.2).
-// FLOW: MembersAlumniModule -> ManagerMembersModule
+// FLOW: manager domain aggregator module -> MembersAlumniModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { ManagerMembersAlumniQueryController } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-controllers/manager-members-alumni-query.controller.js';
 import { ManagerMembersAlumniCommandController } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-controllers/manager-members-alumni-command.controller.js';
 import { ManagerMembersAlumniRepository } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni.repository.js';

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Pure aggregator NestJS module for manager-finance (Rule 0A.2 Domain Quarantine).
-// FLOW: ManagerFinanceModule -> BackendManagerModule
+// FLOW: manager domain aggregator module -> ManagerFinanceModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { FinanceAutoSuspendModule } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/finance-auto-suspend.module.js';
 import { FinanceCollectFeeModule } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/finance-collect-fee.module.js';
 import { FinanceFinesPaymentsModule } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/finance-fines-payments.module.js';

@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating daily attendance reads, CSV export, mark, and bulk-mark.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerAttendanceDailyCommandController | ManagerAttendanceDailyQueryController -> ManagerAttendanceDailyService -> DataSource | ManagerAttendanceDailyRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerAttendanceDailyDatabaseUnavailableException,
+  ManagerAttendanceDailyTransactionFailedException,
+  ManagerAttendanceDailyValidationException,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-exceptions/manager-attendance-daily.exceptions.js';
+import { ManagerAttendanceDailyRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-repositories/manager-attendance-daily.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerAttendanceDailyRecordDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-domain/manager-attendance-daily.domain.js';
@@ -11,12 +21,7 @@ import type {
   ManagerAttendanceDailyQueryDto,
   MarkManagerDailyAttendanceDto,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-dto/manager-attendance-daily.dto.js';
-import {
-  ManagerAttendanceDailyDatabaseUnavailableException,
-  ManagerAttendanceDailyTransactionFailedException,
-  ManagerAttendanceDailyValidationException,
-} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-exceptions/manager-attendance-daily.exceptions.js';
-import { ManagerAttendanceDailyRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-repositories/manager-attendance-daily.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

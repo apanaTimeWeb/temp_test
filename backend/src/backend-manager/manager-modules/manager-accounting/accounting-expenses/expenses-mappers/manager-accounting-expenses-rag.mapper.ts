@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-accounting-expenses (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerAccountingExpensesCommandController | ManagerAccountingExpensesQueryController -> manager-accounting-expenses-rag.mapper.ts -> mapped output
 
 export interface ManagerAccountingExpensesRagDocument {
   readonly id: string;

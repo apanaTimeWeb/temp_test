@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-settings-security (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerSettingsSecurityMapper -> mapped output
 
 export interface ManagerSettingsSecurityRecord {
   readonly id?: string;

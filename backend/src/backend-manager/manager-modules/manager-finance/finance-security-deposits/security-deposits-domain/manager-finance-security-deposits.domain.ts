@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager security deposits.
+// FLOW: ManagerFinanceSecurityDepositsCommandController | ManagerFinanceSecurityDepositsQueryController | ManagerFinanceSecurityDepositsRepository | ManagerFinanceSecurityDepositsService -> manager-finance-security-deposits.domain.ts
+
 export interface ManagerFinanceSecurityDepositDomain {
   id: string;
   branchId: string;

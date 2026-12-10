@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating manager seats matrix reads, allocations, and releases.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerSeatsMatrixCommandController | ManagerSeatsMatrixQueryController -> ManagerSeatsMatrixService -> DataSource | ManagerSeatsMatrixRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerSeatsMatrixDatabaseUnavailableException,
+  ManagerSeatsMatrixTransactionFailedException,
+  ManagerSeatsMatrixValidationException,
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-exceptions/manager-seats-matrix.exceptions.js';
+import { ManagerSeatsMatrixRepository } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
@@ -13,12 +23,7 @@ import type {
   AllocateManagerSeatDto,
   ManagerSeatsMatrixQueryDto,
 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
-import {
-  ManagerSeatsMatrixDatabaseUnavailableException,
-  ManagerSeatsMatrixTransactionFailedException,
-  ManagerSeatsMatrixValidationException,
-} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-exceptions/manager-seats-matrix.exceptions.js';
-import { ManagerSeatsMatrixRepository } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -115,6 +120,10 @@ export class ManagerSeatsMatrixService {
     }
   }
 
+  /**
+   * @description Executes releaseSeat operation.
+   * @returns Promise resolving to the operation result.
+   */
   async releaseSeat(libraryId: string | undefined, seatId: string): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validSeatId = this.assertUuid(seatId, 'seatId');

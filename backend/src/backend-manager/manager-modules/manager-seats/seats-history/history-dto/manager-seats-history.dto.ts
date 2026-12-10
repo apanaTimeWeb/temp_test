@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Validated query DTO for manager seat allocation history.
+// FLOW: ManagerSeatsHistoryQueryController | ManagerSeatsHistoryRepository | ManagerSeatsHistoryService -> ManagerSeatsHistoryQueryDto
+
 import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsOptional, IsString, IsUUID } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class ManagerSeatsHistoryQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

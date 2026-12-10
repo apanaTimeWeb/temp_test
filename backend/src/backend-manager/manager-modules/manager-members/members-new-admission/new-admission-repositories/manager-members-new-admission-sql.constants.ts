@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Static SQL constants extracted for Rule 75 compliance.
+// FLOW: ManagerMembersNewAdmissionRepository -> manager-members-new-admission-sql.constants.ts
 
 export const SQL_QUERY_1 = `SELECT id, status
          FROM public.admin_seats

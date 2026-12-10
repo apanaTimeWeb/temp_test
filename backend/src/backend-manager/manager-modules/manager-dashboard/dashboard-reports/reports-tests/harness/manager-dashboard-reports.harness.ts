@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-dashboard-reports (Gate 8).
+// FLOW: unit tests -> manager-dashboard-reports.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerDashboardReportsHarness() {

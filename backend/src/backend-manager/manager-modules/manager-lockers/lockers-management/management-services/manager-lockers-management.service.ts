@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating manager lockers listing, allotment, release, and lost-key reporting.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerLockersManagementCommandController | ManagerLockersManagementQueryController -> ManagerLockersManagementService -> DataSource | ManagerLockersManagementRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerLockersManagementDatabaseUnavailableException,
+  ManagerLockersManagementTransactionFailedException,
+  ManagerLockersManagementValidationException,
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
+import { ManagerLockersManagementRepository } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-repositories/manager-lockers-management.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerLockerItemDomain } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-domain/manager-lockers-management.domain.js';
@@ -11,12 +21,7 @@ import type {
   ManagerLockersListQueryDto,
   ReportLostLockerKeyDto,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
-import {
-  ManagerLockersManagementDatabaseUnavailableException,
-  ManagerLockersManagementTransactionFailedException,
-  ManagerLockersManagementValidationException,
-} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
-import { ManagerLockersManagementRepository } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-repositories/manager-lockers-management.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -92,6 +97,10 @@ export class ManagerLockersManagementService {
     }
   }
 
+  /**
+   * @description Executes releaseLocker operation.
+   * @returns Promise resolving to the operation result.
+   */
   async releaseLocker(libraryId: string | undefined, lockerId: string): Promise<ApiSuccess<ManagerLockerItemDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validLockerId = this.assertUuid(lockerId, 'lockerId');

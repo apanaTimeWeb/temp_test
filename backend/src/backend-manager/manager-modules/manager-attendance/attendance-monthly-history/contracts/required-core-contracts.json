@@ -6,6 +6,9 @@
   "consumedHostContracts": [],
   "emittedEvents": [],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "attendance-monthly-history",
+  "maxContracts": 7,
+  "contracts": []
 }

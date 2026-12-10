@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for member Promises-to-Pay (PTP) tracking (Rule 39A).
-// FLOW: ManagerFinancePaymentPromisesRepository -> ManagerFinancePaymentPromisesPromiseEntity -> PostgreSQL (manager_payment_promises).
+// FLOW: repositories -> ManagerFinancePaymentPromisesPromiseEntity -> table manager_payment_promises
+
 import { Check, Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum ManagerPaymentPromiseStatus {

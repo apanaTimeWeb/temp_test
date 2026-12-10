@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-finance-auto-suspend (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerFinanceAutoSuspendCommandController | ManagerFinanceAutoSuspendQueryController -> manager-finance-auto-suspend-rag.mapper.ts -> mapped output
 
 export interface ManagerFinanceAutoSuspendRagDocument {
   readonly id: string;

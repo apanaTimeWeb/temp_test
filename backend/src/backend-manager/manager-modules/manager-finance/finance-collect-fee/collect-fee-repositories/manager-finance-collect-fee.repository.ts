@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Transactional SQL repository for manager fee collection, student lookup, and plan details.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerFinanceCollectFeeService -> ManagerFinanceCollectFeeRepository -> PostgreSQL (admin_members, admin_membership_plans, admin_payments, manager_member_subscriptions)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerFinanceCollectFeeNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerCollectFeeLookupItemDomain,
@@ -12,7 +17,7 @@ import type {
   CreateManagerCollectFeeDto,
   ManagerCollectFeeLookupQueryDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-dto/manager-finance-collect-fee.dto.js';
-import { ManagerFinanceCollectFeeNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+
 /**
  * [Scope: TENANT_DB] manager-finance-collect-fee.repository implementation.
  */

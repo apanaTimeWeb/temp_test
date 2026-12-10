@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for communication-whatsapp-logs (Rule 0A.2).
-// FLOW: CommunicationWhatsappLogsModule -> ManagerCommunicationModule
+// FLOW: manager domain aggregator module -> CommunicationWhatsappLogsModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { ManagerCommunicationWhatsappLogsQueryController } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-controllers/manager-communication-whatsapp-logs-query.controller.js';
 import { ManagerCommunicationWhatsappLogsCommandController } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-controllers/manager-communication-whatsapp-logs-command.controller.js';
 import { ManagerCommunicationWhatsappLogsRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs.repository.js';

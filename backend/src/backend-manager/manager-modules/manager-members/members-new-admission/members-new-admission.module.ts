@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for members-new-admission (Rule 0A.2).
-// FLOW: MembersNewAdmissionModule -> ManagerMembersModule
+// FLOW: manager domain aggregator module -> MembersNewAdmissionModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { ManagerMembersNewAdmissionQueryController } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-controllers/manager-members-new-admission-query.controller.js';
 import { ManagerMembersNewAdmissionCommandController } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-controllers/manager-members-new-admission-command.controller.js';
 import { ManagerMembersNewAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission.repository.js';

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-finance-subscriptions (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerFinanceSubscriptionsCommandController | ManagerFinanceSubscriptionsQueryController -> manager-finance-subscriptions-rag.mapper.ts -> mapped output
 
 export interface ManagerFinanceSubscriptionsRagDocument {
   readonly id: string;

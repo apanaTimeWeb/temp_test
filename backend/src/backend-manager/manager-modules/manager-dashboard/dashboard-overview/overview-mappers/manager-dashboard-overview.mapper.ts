@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-dashboard-overview (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerDashboardOverviewMapper -> mapped output
 
 export interface ManagerDashboardOverviewRecord {
   readonly id?: string;

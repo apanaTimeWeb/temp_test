@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for finance-payment-promises (Rule 0A.2).
-// FLOW: FinancePaymentPromisesModule -> ManagerFinanceModule
+// FLOW: manager domain aggregator module -> FinancePaymentPromisesModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { ManagerFinancePaymentPromisesQueryController } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-controllers/manager-finance-payment-promises-query.controller.js';
 import { ManagerFinancePaymentPromisesCommandController } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-controllers/manager-finance-payment-promises-command.controller.js';
 import { ManagerFinancePaymentPromisesRepository } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-repositories/manager-finance-payment-promises.repository.js';

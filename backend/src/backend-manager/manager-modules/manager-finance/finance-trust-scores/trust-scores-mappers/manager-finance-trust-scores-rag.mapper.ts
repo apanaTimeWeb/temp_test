@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-finance-trust-scores (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerFinanceTrustScoresQueryController -> manager-finance-trust-scores-rag.mapper.ts -> mapped output
 
 export interface ManagerFinanceTrustScoresRagDocument {
   readonly id: string;

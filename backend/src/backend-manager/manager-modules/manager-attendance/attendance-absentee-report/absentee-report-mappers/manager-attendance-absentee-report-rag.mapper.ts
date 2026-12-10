@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-attendance-absentee-report (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerAttendanceAbsenteeReportCommandController | ManagerAttendanceAbsenteeReportQueryController -> manager-attendance-absentee-report-rag.mapper.ts -> mapped output
 
 export interface ManagerAttendanceAbsenteeReportRagDocument {
   readonly id: string;

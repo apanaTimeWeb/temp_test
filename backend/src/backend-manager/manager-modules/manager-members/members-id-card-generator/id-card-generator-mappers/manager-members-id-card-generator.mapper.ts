@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-members-id-card-generator (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerMembersIdCardGeneratorMapper -> mapped output
 
 export interface ManagerMembersIdCardGeneratorRecord {
   readonly id?: string;

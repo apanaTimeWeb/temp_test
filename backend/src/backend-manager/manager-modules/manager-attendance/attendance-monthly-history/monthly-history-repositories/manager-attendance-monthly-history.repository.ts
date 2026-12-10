@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository aggregating monthly attendance calendars and summaries.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerAttendanceMonthlyHistoryService -> ManagerAttendanceMonthlyHistoryRepository -> PostgreSQL (admin_members, admin_shifts, admin_seats, manager_member_attendances)
+
 import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerAttendanceMonthlyDayDomain,

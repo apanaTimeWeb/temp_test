@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL builder helpers for Rule 75 compliance.
+// FLOW: ManagerSeatsMatrixRepositoryBase -> manager-seats-matrix-base-sql.helper.ts
 
 export const buildSqlQuery1 = (where: string | number): string => `SELECT
         s.id AS uuid,

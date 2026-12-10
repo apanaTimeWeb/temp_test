@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-lockers-management (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERLOCKERSMANAGEMENT_8_STATES } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-tests/fixtures/manager-lockers-management-8states.fixture.js';
 import { createManagerLockersManagementHarness } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-tests/harness/manager-lockers-management.harness.js';
 import { mapManagerLockersManagementListToRag } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-mappers/manager-lockers-management-rag.mapper.js';

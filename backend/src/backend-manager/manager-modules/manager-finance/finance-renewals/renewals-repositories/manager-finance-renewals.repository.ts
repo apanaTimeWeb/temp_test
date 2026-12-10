@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager membership renewals and reminders.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerFinanceRenewalsService -> ManagerFinanceRenewalsRepository -> PostgreSQL (admin_members, admin_membership_plans, admin_shifts, admin_seats, manager_member_subscriptions, admin_payments, admin_notifications)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerFinanceRenewalsNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerFinanceRenewalResultDomain,
@@ -11,7 +16,7 @@ import type {
   ManagerFinanceRenewalsListQueryDto,
   RenewManagerMemberDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
-import { ManagerFinanceRenewalsNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
+
 /**
  * [Scope: TENANT_DB] manager-finance-renewals.repository implementation.
  */

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager dashboard overview.
+// FLOW: ManagerDashboardOverviewQueryController | ManagerDashboardOverviewValidationException -> manager-dashboard-overview.constants.ts
+
 export const MANAGER_DASHBOARD_OVERVIEW_RATE_TIER = 'MANAGER_DASHBOARD_READ' as const;
 
 export const MANAGER_DASHBOARD_OVERVIEW_EVENTS = {

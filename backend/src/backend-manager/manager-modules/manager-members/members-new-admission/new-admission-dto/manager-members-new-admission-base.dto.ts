@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Document sub-DTO for manager new member admission (Rule 75).
+// FLOW: CreateManagerNewAdmissionDto -> ManagerAdmissionDocumentDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class ManagerAdmissionDocumentDto {

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager help & support tickets, announcements, and system status.
+// FLOW: ManagerSettingsHelpSupportCommandController | ManagerSettingsHelpSupportQueryController | ManagerSettingsHelpSupportRepository | ManagerSettingsHelpSupportService -> manager-settings-help-support.domain.ts
+
 export interface ManagerSupportTicketDomain {
   id: string;
   branchId: string;

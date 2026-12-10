@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager support tickets and announcements (admin_support_tickets + admin_notices).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerSettingsHelpSupportService -> ManagerSettingsHelpSupportRepository -> PostgreSQL (admin_support_tickets, admin_notices)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerSettingsHelpSupportNotFoundException } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-exceptions/manager-settings-help-support.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerSupportAnnouncementDomain,
@@ -11,7 +16,7 @@ import type {
   CreateManagerSupportTicketDto,
   ManagerHelpSupportQueryDto,
 } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-dto/manager-settings-help-support.dto.js';
-import { ManagerSettingsHelpSupportNotFoundException } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-exceptions/manager-settings-help-support.exceptions.js';
+
 /**
  * [Scope: TENANT_DB] manager-settings-help-support.repository implementation.
  */

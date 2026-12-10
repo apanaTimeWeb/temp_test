@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating manager CRM enquiries and follow-ups.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerMembersEnquiriesCommandController | ManagerMembersEnquiriesQueryController -> ManagerMembersEnquiriesService -> DataSource | ManagerMembersEnquiriesRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerMembersEnquiriesDatabaseUnavailableException,
+  ManagerMembersEnquiriesTransactionFailedException,
+  ManagerMembersEnquiriesValidationException,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
+import { ManagerMembersEnquiriesRepository } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerEnquiryDomain } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
@@ -12,12 +22,7 @@ import type {
   ManagerEnquiriesListQueryDto,
   UpdateManagerEnquiryStatusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
-import {
-  ManagerMembersEnquiriesDatabaseUnavailableException,
-  ManagerMembersEnquiriesTransactionFailedException,
-  ManagerMembersEnquiriesValidationException,
-} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
-import { ManagerMembersEnquiriesRepository } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -69,6 +74,10 @@ export class ManagerMembersEnquiriesService {
     }
   }
 
+  /**
+   * @description Executes getEnquiryById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getEnquiryById(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerEnquiryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');

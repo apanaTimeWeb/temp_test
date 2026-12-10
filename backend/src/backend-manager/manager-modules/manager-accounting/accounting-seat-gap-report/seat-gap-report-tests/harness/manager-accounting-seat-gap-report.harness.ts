@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-accounting-seat-gap-report (Gate 8).
+// FLOW: unit tests -> manager-accounting-seat-gap-report.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerAccountingSeatGapReportHarness() {

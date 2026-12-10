@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager security settings.
+// FLOW: ManagerSettingsSecurityService -> ManagerSettingsSecurityValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_SECURITY_ERRORS } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-constants/manager-settings-security.constants.js';
 
 export class ManagerSettingsSecurityValidationException extends HttpException {

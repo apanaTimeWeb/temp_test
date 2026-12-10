@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-members-referral-bonus (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerMembersReferralBonusCommandController | ManagerMembersReferralBonusQueryController -> manager-members-referral-bonus-rag.mapper.ts -> mapped output
 
 export interface ManagerMembersReferralBonusRagDocument {
   readonly id: string;

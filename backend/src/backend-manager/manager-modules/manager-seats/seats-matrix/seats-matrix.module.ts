@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for seats-matrix (Rule 0A.2).
-// FLOW: SeatsMatrixModule -> ManagerSeatsModule
+// FLOW: manager domain aggregator module -> SeatsMatrixModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { ManagerSeatsMatrixQueryController } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-controllers/manager-seats-matrix-query.controller.js';
 import { ManagerSeatsMatrixCommandController } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-controllers/manager-seats-matrix-command.controller.js';
 import { ManagerSeatsMatrixRepository } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix.repository.js';

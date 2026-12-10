@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-finance-trust-scores (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerFinanceTrustScoresMapper -> mapped output
 
 export interface ManagerFinanceTrustScoresRecord {
   readonly id?: string;

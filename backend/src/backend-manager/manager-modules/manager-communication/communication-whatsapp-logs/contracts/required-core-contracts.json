@@ -6,6 +6,9 @@
   "consumedHostContracts": [],
   "emittedEvents": [],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "communication-whatsapp-logs",
+  "maxContracts": 7,
+  "contracts": []
 }

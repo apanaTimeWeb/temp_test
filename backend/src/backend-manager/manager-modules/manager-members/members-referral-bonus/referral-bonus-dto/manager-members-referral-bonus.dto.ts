@@ -1,8 +1,13 @@
 // RESPONSIBILITY: Validated DTOs for manager referral bonus.
+// FLOW: ManagerMembersReferralBonusCommandController | ManagerMembersReferralBonusQueryController | ManagerMembersReferralBonusRepository | ManagerMembersReferralBonusService -> ManagerReferralBonusListQueryDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { Type } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class ManagerReferralBonusListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

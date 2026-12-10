@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for asset service & repair maintenance logs (Rule 39A).
-// FLOW: ManagerAssetsMaintenanceRepository -> ManagerAssetsMaintenanceLogEntity -> PostgreSQL (manager_asset_maintenance_logs).
+// FLOW: repositories -> ManagerAssetsMaintenanceLogEntity -> table manager_asset_maintenance_logs
+
 import { Check, Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum ManagerAssetMaintenanceStatus {

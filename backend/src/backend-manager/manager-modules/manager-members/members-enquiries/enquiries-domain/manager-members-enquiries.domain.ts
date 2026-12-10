@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager CRM enquiries and follow-ups.
+// FLOW: ManagerMembersEnquiriesCommandController | ManagerMembersEnquiriesQueryController | ManagerMembersEnquiriesRepository | ManagerMembersEnquiriesRepositoryBase | +1 more -> manager-members-enquiries.domain.ts
+
 export interface ManagerEnquiryFollowUpDomain {
   id: string;
   date: string;

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for manager help and support.
+// FLOW: ManagerSettingsHelpSupportCommandController | ManagerSettingsHelpSupportQueryController | ManagerSettingsHelpSupportValidationException -> manager-settings-help-support.constants.ts
+
 export const MANAGER_HELP_SUPPORT_RATE_TIERS = {
   READ: 'MANAGER_SETTINGS_READ',
   WRITE: 'MANAGER_SETTINGS_WRITE',

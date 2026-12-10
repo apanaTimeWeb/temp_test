@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager dashboard reports.
+// FLOW: ManagerDashboardReportsQueryController | ManagerDashboardReportsQueryDto | ManagerDashboardReportsService | ManagerDashboardReportsValidationException -> manager-dashboard-reports.constants.ts
+
 export const MANAGER_DASHBOARD_REPORTS_RATE_TIER = 'MANAGER_DASHBOARD_READ' as const;
 
 export const MANAGER_DASHBOARD_REPORT_RANGES = ['This Week', 'This Month', 'Last 30 Days'] as const;

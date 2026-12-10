@@ -4,8 +4,14 @@
   "domain": "manager-attendance",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "manager.attendance.qr.checked_in",
+    "manager.attendance.qr.checked_out"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "attendance-qr-scanner",
+  "maxContracts": 7,
+  "contracts": []
 }

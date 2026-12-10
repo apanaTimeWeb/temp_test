@@ -4,8 +4,15 @@
   "domain": "manager-lockers",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "manager.lockers.allotted",
+    "manager.lockers.released",
+    "manager.lockers.lost_key_reported"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "lockers-management",
+  "maxContracts": 7,
+  "contracts": []
 }

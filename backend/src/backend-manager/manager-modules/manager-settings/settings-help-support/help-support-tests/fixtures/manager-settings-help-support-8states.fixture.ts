@@ -1,5 +1,8 @@
-import { HttpStatus } from '@nestjs/common';
 // RESPONSIBILITY: 8-state canonical test fixture for manager-settings-help-support (Gate 9).
+// FLOW: callers in settings-help-support -> manager-settings-help-support-8states.fixture.ts
+
+import { HttpStatus } from '@nestjs/common';
+
 export const MANAGERSETTINGSHELPSUPPORT_8_STATES = Object.freeze({
   empty: { items: [], total: 0, page: 1, limit: 25 },
   populated: { items: [{ id: '00000000-0000-4000-8000-000000000001', name: 'manager-settings-help-support sample', email: 'pii@example.com' }], total: 1, page: 1, limit: 25 },

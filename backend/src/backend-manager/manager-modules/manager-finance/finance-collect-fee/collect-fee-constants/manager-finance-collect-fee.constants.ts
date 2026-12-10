@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, payment modes, and error codes for manager fee collection.
+// FLOW: ManagerCollectFeeLookupQueryDto | ManagerFinanceCollectFeeCommandController | ManagerFinanceCollectFeeQueryController | ManagerFinanceCollectFeeService | +1 more -> manager-finance-collect-fee.constants.ts
+
 export const MANAGER_COLLECT_FEE_RATE_TIERS = {
   READ: 'MANAGER_FINANCE_READ',
   WRITE: 'MANAGER_FINANCE_WRITE',

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-attendance-daily (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerAttendanceDailyCommandController | ManagerAttendanceDailyQueryController -> manager-attendance-daily-rag.mapper.ts -> mapped output
 
 export interface ManagerAttendanceDailyRagDocument {
   readonly id: string;

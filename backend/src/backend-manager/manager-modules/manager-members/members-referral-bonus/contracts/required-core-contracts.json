@@ -4,8 +4,14 @@
   "domain": "manager-members",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "manager.members.referral_bonus.created",
+    "manager.members.referral_bonus.approved"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-referral-bonus",
+  "maxContracts": 7,
+  "contracts": []
 }

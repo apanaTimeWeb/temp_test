@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-assets-maintenance (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerAssetsMaintenanceCommandController | ManagerAssetsMaintenanceQueryController -> manager-assets-maintenance-rag.mapper.ts -> mapped output
 
 export interface ManagerAssetsMaintenanceRagDocument {
   readonly id: string;

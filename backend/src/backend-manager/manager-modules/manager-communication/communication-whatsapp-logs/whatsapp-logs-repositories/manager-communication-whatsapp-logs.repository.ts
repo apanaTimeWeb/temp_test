@@ -1,11 +1,16 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager WhatsApp delivery logs (admin_whatsapp_logs).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerCommunicationWhatsappLogsService -> ManagerCommunicationWhatsappLogsRepository -> PostgreSQL (admin_whatsapp_logs, admin_members)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerCommunicationWhatsappLogsNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
 import type { ManagerWhatsappLogsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
-import { ManagerCommunicationWhatsappLogsNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.js';
+
 /**
  * [Scope: TENANT_DB] manager-communication-whatsapp-logs.repository implementation.
  */

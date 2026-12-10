@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager seats matrix matching ManagerSeatsMatrixTypes.
+// FLOW: ManagerSeatsMatrixCommandController | ManagerSeatsMatrixQueryController | ManagerSeatsMatrixRepository | ManagerSeatsMatrixRepositoryBase | +1 more -> manager-seats-matrix.domain.ts
+
 export type ManagerSeatMatrixStatus = 'free' | 'occupied' | 'expiring' | 'maintenance';
 export type ManagerAllocationStatus = 'Active' | 'Expired' | 'Suspended';
 

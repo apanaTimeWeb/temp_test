@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating manager fines listing, CSV export, waive, and collection.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerFinanceFinesPaymentsCommandController | ManagerFinanceFinesPaymentsQueryController -> ManagerFinanceFinesPaymentsService -> DataSource | ManagerFinanceFinesPaymentsRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerFinanceFinesPaymentsDatabaseUnavailableException,
+  ManagerFinanceFinesPaymentsTransactionFailedException,
+  ManagerFinanceFinesPaymentsValidationException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-exceptions/manager-finance-fines-payments.exceptions.js';
+import { ManagerFinanceFinesPaymentsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-domain/manager-finance-fines-payments.domain.js';
@@ -11,12 +21,7 @@ import type {
   ManagerFinesPaymentsQueryDto,
   WaiveManagerFineDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-dto/manager-finance-fines-payments.dto.js';
-import {
-  ManagerFinanceFinesPaymentsDatabaseUnavailableException,
-  ManagerFinanceFinesPaymentsTransactionFailedException,
-  ManagerFinanceFinesPaymentsValidationException,
-} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-exceptions/manager-finance-fines-payments.exceptions.js';
-import { ManagerFinanceFinesPaymentsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

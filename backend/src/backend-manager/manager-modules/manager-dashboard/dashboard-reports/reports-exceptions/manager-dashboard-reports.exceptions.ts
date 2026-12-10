@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager dashboard reports.
+// FLOW: ManagerDashboardReportsService -> ManagerDashboardReportsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_DASHBOARD_REPORTS_ERRORS } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-constants/manager-dashboard-reports.constants.js';
 
 export class ManagerDashboardReportsValidationException extends HttpException {

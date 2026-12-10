@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-seats-matrix (Gate 8).
+// FLOW: unit tests -> manager-seats-matrix.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerSeatsMatrixHarness() {

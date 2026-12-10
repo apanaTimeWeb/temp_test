@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager asset maintenance logs.
+// FLOW: ManagerAssetsMaintenanceCommandController | ManagerAssetsMaintenanceQueryController | ManagerAssetsMaintenanceQueryDto | ManagerAssetsMaintenanceValidationException -> manager-assets-maintenance.constants.ts
+
 export const MANAGER_ASSETS_MAINTENANCE_RATE_TIERS = {
   READ: 'MANAGER_ASSETS_READ',
   WRITE: 'MANAGER_ASSETS_WRITE',

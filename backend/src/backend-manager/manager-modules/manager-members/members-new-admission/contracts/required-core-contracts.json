@@ -4,8 +4,13 @@
   "domain": "manager-members",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "manager.members.new_admission.created"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-new-admission",
+  "maxContracts": 7,
+  "contracts": []
 }

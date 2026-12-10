@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager members alumni records.
+// FLOW: ManagerMembersAlumniCommandController | ManagerMembersAlumniQueryController | ManagerMembersAlumniValidationException -> manager-members-alumni.constants.ts
+
 export const MANAGER_MEMBERS_ALUMNI_RATE_TIERS = {
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager absentee report.
+// FLOW: ManagerAttendanceAbsenteeReportCommandController | ManagerAttendanceAbsenteeReportQueryController | ManagerAttendanceAbsenteeReportValidationException -> manager-attendance-absentee-report.constants.ts
+
 export const MANAGER_ABSENTEE_REPORT_RATE_TIERS = {
   READ: 'MANAGER_ATTENDANCE_READ',
   WRITE: 'MANAGER_ATTENDANCE_WRITE',

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-seats-history (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerSeatsHistoryMapper -> mapped output
 
 export interface ManagerSeatsHistoryRecord {
   readonly id?: string;

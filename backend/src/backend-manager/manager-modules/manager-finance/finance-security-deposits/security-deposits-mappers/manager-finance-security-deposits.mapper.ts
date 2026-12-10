@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-finance-security-deposits (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerFinanceSecurityDepositsMapper -> mapped output
 
 export interface ManagerFinanceSecurityDepositsRecord {
   readonly id?: string;

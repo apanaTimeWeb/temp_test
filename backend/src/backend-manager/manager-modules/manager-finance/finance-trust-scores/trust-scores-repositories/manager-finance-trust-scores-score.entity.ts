@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for member payment reliability & trust scores (Rule 39A).
-// FLOW: ManagerFinanceTrustScoresRepository -> ManagerFinanceTrustScoresScoreEntity -> PostgreSQL (manager_member_trust_scores).
+// FLOW: repositories -> ManagerFinanceTrustScoresScoreEntity -> table manager_member_trust_scores
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum ManagerTrustBadge {

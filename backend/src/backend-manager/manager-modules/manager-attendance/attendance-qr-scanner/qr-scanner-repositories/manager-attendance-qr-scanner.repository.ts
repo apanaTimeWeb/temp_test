@@ -1,16 +1,21 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager QR attendance check-in/out.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerAttendanceQrScannerService -> ManagerAttendanceQrScannerRepository -> PostgreSQL (admin_members, admin_shifts, admin_seats, manager_member_attendances)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
-import type { ManagerQrScanResultDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-domain/manager-attendance-qr-scanner.domain.js';
-import type { ScanManagerQrAttendanceDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-dto/manager-attendance-qr-scanner.dto.js';
+
 import {
   ManagerAttendanceQrScannerConflictException,
   ManagerAttendanceQrScannerNotFoundException,
   ManagerAttendanceQrScannerValidationException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-exceptions/manager-attendance-qr-scanner.exceptions.js';
 import { ManagerAttendanceQrScannerRepositoryBase } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-repositories/manager-attendance-qr-scanner-base.repository.js';
+
+import type { EntityManager } from 'typeorm';
+import type { ManagerQrScanResultDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-domain/manager-attendance-qr-scanner.domain.js';
+import type { ScanManagerQrAttendanceDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-dto/manager-attendance-qr-scanner.dto.js';
+
 interface ScanRow {
   id: string;
   member_id: string;

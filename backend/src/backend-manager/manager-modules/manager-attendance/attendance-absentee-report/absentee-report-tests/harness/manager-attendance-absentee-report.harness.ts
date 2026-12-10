@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-attendance-absentee-report (Gate 8).
+// FLOW: unit tests -> manager-attendance-absentee-report.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerAttendanceAbsenteeReportHarness() {

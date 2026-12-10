@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-finance-subscriptions (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERFINANCESUBSCRIPTIONS_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-tests/fixtures/manager-finance-subscriptions-8states.fixture.js';
 import { createManagerFinanceSubscriptionsHarness } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-tests/harness/manager-finance-subscriptions.harness.js';
 import { mapManagerFinanceSubscriptionsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-mappers/manager-finance-subscriptions-rag.mapper.js';

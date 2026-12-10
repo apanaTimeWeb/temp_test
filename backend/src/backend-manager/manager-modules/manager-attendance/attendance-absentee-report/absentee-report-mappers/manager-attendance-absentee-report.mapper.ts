@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-attendance-absentee-report (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerAttendanceAbsenteeReportMapper -> mapped output
 
 export interface ManagerAttendanceAbsenteeReportRecord {
   readonly id?: string;

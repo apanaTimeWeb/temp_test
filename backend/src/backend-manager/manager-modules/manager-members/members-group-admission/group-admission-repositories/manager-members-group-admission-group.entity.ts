@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for bulk/group student admissions (Rule 39A).
-// FLOW: ManagerMembersGroupAdmissionRepository -> ManagerMembersGroupAdmissionGroupEntity -> PostgreSQL (manager_admission_groups).
+// FLOW: repositories -> ManagerMembersGroupAdmissionGroupEntity -> table manager_admission_groups
+
 import { Check, Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum ManagerGroupAdmissionStatus {

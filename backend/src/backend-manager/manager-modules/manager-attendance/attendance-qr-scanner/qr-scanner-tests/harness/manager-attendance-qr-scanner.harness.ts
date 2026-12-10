@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-attendance-qr-scanner (Gate 8).
+// FLOW: unit tests -> manager-attendance-qr-scanner.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerAttendanceQrScannerHarness() {

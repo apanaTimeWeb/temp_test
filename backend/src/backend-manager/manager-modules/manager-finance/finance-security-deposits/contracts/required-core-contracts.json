@@ -4,8 +4,14 @@
   "domain": "manager-finance",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "manager.finance.security_deposits.refunded",
+    "manager.finance.security_deposits.deducted"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-security-deposits",
+  "maxContracts": 7,
+  "contracts": []
 }

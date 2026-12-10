@@ -1,18 +1,23 @@
 // RESPONSIBILITY: Service orchestrating group admissions inside a database transaction.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerMembersGroupAdmissionCommandController | ManagerMembersGroupAdmissionQueryController -> ManagerMembersGroupAdmissionService -> DataSource | ManagerMembersGroupAdmissionRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerGroupAdmissionDomain } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-domain/manager-members-group-admission.domain.js';
-import type { CreateManagerGroupAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
+
 import {
   ManagerGroupAdmissionDatabaseUnavailableException,
   ManagerGroupAdmissionTransactionFailedException,
   ManagerGroupAdmissionValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
 import { ManagerMembersGroupAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerGroupAdmissionDomain } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-domain/manager-members-group-admission.domain.js';
+import type { CreateManagerGroupAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -42,6 +47,10 @@ export class ManagerMembersGroupAdmissionService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listGroups operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listGroups(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerGroupAdmissionDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -62,6 +71,10 @@ export class ManagerMembersGroupAdmissionService {
     }
   }
 
+  /**
+   * @description Executes getGroupById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getGroupById(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerGroupAdmissionDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager branch info.
+// FLOW: ManagerSettingsBranchInfoRepository | ManagerSettingsBranchInfoService -> ManagerSettingsBranchInfoValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_BRANCH_INFO_ERRORS } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-constants/manager-settings-branch-info.constants.js';
 
 export class ManagerSettingsBranchInfoValidationException extends HttpException {

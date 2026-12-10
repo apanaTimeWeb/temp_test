@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-communication-notification-center (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerCommunicationNotificationCenterMapper -> mapped output
 
 export interface ManagerCommunicationNotificationCenterRecord {
   readonly id?: string;

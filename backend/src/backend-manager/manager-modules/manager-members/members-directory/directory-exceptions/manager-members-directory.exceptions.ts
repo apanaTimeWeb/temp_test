@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager members directory.
+// FLOW: ManagerMembersDirectoryRepository | ManagerMembersDirectoryService -> ManagerMembersDirectoryValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_MEMBERS_DIRECTORY_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
 
 export class ManagerMembersDirectoryValidationException extends HttpException {

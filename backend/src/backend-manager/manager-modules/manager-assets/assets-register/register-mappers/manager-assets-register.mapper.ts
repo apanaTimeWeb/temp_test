@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-assets-register (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerAssetsRegisterMapper -> mapped output
 
 export interface ManagerAssetsRegisterRecord {
   readonly id?: string;

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for manager notification center.
+// FLOW: ManagerCommunicationNotificationCenterCommandController | ManagerCommunicationNotificationCenterQueryController | ManagerCommunicationNotificationValidationException -> manager-communication-notification-center.constants.ts
+
 export const MANAGER_NOTIFICATION_CENTER_RATE_TIERS = {
   READ: 'MANAGER_COMMUNICATION_READ',
   WRITE: 'MANAGER_COMMUNICATION_WRITE',

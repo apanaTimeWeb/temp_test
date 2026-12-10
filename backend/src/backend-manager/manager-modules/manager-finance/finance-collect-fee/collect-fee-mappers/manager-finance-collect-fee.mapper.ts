@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-finance-collect-fee (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerFinanceCollectFeeMapper -> mapped output
 
 export interface ManagerFinanceCollectFeeRecord {
   readonly id?: string;

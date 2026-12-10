@@ -1,8 +1,13 @@
 // RESPONSIBILITY: Validated DTOs for manager branch expenses.
+// FLOW: ManagerAccountingExpensesCommandController | ManagerAccountingExpensesQueryController | ManagerAccountingExpensesRepository | ManagerAccountingExpensesService -> ManagerExpensesQueryDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { Type } from 'class-transformer';
 import { IsBoolean, IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class ManagerExpensesQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

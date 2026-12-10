@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager membership renewals.
+// FLOW: ManagerFinanceRenewalsCommandController | ManagerFinanceRenewalsQueryController | ManagerFinanceRenewalsRepository | ManagerFinanceRenewalsService -> manager-finance-renewals.domain.ts
+
 export interface ManagerFinanceRenewalRowDomain {
   id: string;
   branchId: string;

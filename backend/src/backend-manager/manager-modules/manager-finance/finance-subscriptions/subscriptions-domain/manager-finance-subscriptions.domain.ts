@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager member subscriptions.
+// FLOW: ManagerFinanceSubscriptionsCommandController | ManagerFinanceSubscriptionsQueryController | ManagerFinanceSubscriptionsRepository | ManagerFinanceSubscriptionsService -> manager-finance-subscriptions.domain.ts
+
 export interface ManagerFinanceSubscriptionDomain {
   id: string;
   branchId: string;

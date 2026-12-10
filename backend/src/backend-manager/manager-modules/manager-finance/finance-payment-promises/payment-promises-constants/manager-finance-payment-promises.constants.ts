@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager payment promises.
+// FLOW: ManagerFinancePaymentPromisesCommandController | ManagerFinancePaymentPromisesQueryController | ManagerFinancePaymentPromisesValidationException -> manager-finance-payment-promises.constants.ts
+
 export const MANAGER_PAYMENT_PROMISES_RATE_TIERS = {
   READ: 'MANAGER_FINANCE_READ',
   WRITE: 'MANAGER_FINANCE_WRITE',

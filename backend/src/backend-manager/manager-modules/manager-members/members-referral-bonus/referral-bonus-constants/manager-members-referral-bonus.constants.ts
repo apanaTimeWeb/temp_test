@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager members referral bonus.
+// FLOW: ManagerMembersReferralBonusCommandController | ManagerMembersReferralBonusQueryController | ManagerMembersReferralBonusValidationException -> manager-members-referral-bonus.constants.ts
+
 export const MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS = {
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',

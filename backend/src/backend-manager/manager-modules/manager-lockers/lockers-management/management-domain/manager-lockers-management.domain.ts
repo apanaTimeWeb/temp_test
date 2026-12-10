@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager lockers management matching LockerData.
+// FLOW: ManagerLockersManagementCommandController | ManagerLockersManagementQueryController | ManagerLockersManagementRepository | ManagerLockersManagementRepositoryBase | +1 more -> manager-lockers-management.domain.ts
+
 export type ManagerLockerCellStatus = 'free' | 'occupied' | 'maintenance';
 
 export interface ManagerLockerItemDomain {

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager dashboard overview matching frontend_manager/manager_dashboard/dashboard_overview.
+// FLOW: ManagerDashboardOverviewQueryController | ManagerDashboardOverviewRepository | ManagerDashboardOverviewService -> manager-dashboard-overview.domain.ts
+
 export type ManagerDashboardOverviewKpiIcon = 'Users' | 'CalendarCheck' | 'Phone' | 'Armchair';
 export type ManagerDashboardOverviewSeatStatus = 'available' | 'occupied' | 'expiring';
 export type ManagerDashboardOverviewActionTitle = 'Fees due today' | 'Renewals due' | 'New enquiries';

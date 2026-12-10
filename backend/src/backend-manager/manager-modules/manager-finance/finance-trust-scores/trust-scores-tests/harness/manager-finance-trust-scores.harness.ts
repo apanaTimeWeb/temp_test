@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-finance-trust-scores (Gate 8).
+// FLOW: unit tests -> manager-finance-trust-scores.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerFinanceTrustScoresHarness() {

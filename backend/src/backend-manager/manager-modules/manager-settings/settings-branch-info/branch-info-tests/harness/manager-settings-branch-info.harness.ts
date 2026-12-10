@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-settings-branch-info (Gate 8).
+// FLOW: unit tests -> manager-settings-branch-info.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerSettingsBranchInfoHarness() {

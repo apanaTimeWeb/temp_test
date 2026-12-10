@@ -1,18 +1,23 @@
 // RESPONSIBILITY: Service orchestrating manager alumni directory and member exit archival.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerMembersAlumniCommandController | ManagerMembersAlumniQueryController -> ManagerMembersAlumniService -> DataSource | ManagerMembersAlumniRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerMembersAlumniDomain } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-domain/manager-members-alumni.domain.js';
-import type { CreateManagerAlumniRecordDto } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-dto/manager-members-alumni.dto.js';
+
 import {
   ManagerMembersAlumniDatabaseUnavailableException,
   ManagerMembersAlumniTransactionFailedException,
   ManagerMembersAlumniValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-exceptions/manager-members-alumni.exceptions.js';
 import { ManagerMembersAlumniRepository } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerMembersAlumniDomain } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-domain/manager-members-alumni.domain.js';
+import type { CreateManagerAlumniRecordDto } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-dto/manager-members-alumni.dto.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -42,6 +47,10 @@ export class ManagerMembersAlumniService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listAlumni operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listAlumni(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerMembersAlumniDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;

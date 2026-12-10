@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager absentee report.
+// FLOW: ManagerAttendanceAbsenteeReportCommandController | ManagerAttendanceAbsenteeReportQueryController | ManagerAttendanceAbsenteeReportRepository | ManagerAttendanceAbsenteeReportService -> manager-attendance-absentee-report.domain.ts
+
 export interface ManagerAbsenteeReportRowDomain {
   memberId: string;
   branchId: string;

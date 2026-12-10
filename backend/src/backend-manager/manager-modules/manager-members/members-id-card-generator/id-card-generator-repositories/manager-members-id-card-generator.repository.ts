@@ -1,11 +1,16 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager member ID cards (manager_member_id_cards).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerMembersIdCardGeneratorService -> ManagerMembersIdCardGeneratorRepository -> PostgreSQL (manager_member_id_cards, admin_members, admin_shifts, admin_seats)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerMembersIdCardNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-exceptions/manager-members-id-card-generator.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type { ManagerMemberIdCardDomain } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-domain/manager-members-id-card-generator.domain.js';
 import type { GenerateManagerIdCardDto } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-dto/manager-members-id-card-generator.dto.js';
-import { ManagerMembersIdCardNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-exceptions/manager-members-id-card-generator.exceptions.js';
+
 interface IdCardRow {
   id: string;
   branch_id: string;

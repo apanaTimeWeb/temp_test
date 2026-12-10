@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-lockers-management (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerLockersManagementCommandController | ManagerLockersManagementQueryController -> manager-lockers-management-rag.mapper.ts -> mapped output
 
 export interface ManagerLockersManagementRagDocument {
   readonly id: string;

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager member subscriptions.
+// FLOW: ManagerFinanceSubscriptionsRepository | ManagerFinanceSubscriptionsService -> ManagerFinanceSubscriptionsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_SUBSCRIPTIONS_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
 
 export class ManagerFinanceSubscriptionsValidationException extends HttpException {

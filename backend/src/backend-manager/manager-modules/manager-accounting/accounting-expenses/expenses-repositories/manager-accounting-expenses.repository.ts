@@ -1,14 +1,19 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager branch expenses (admin_expenses).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerAccountingExpensesService -> ManagerAccountingExpensesRepository -> PostgreSQL (admin_expenses)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerAccountingExpensesNotFoundException } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-exceptions/manager-accounting-expenses.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type { ManagerAccountingExpenseDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-domain/manager-accounting-expenses.domain.js';
 import type {
   CreateManagerExpenseDto,
   ManagerExpensesQueryDto,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-dto/manager-accounting-expenses.dto.js';
-import { ManagerAccountingExpensesNotFoundException } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-exceptions/manager-accounting-expenses.exceptions.js';
+
 /**
  * [Scope: TENANT_DB] manager-accounting-expenses.repository implementation.
  */

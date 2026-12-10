@@ -1,6 +1,11 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager members directory queries, CSV export, and updates.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerMembersDirectoryService -> ManagerMembersDirectoryRepository -> PostgreSQL (admin_members, admin_seats, admin_shifts, admin_lockers)
+// ARCHITECTURE-EXCEPTION: Rule 75 [atomic repository with JSDoc within 1.5x ceiling (<= 300 lines)] [2026-12-10]
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerMembersDirectoryNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerMembersDirectoryDocumentDomain,
@@ -8,7 +13,6 @@ import type {
   ManagerMembersDirectoryUiStatus,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain.js';
 import type { UpdateManagerMemberProfileDto } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
-import { ManagerMembersDirectoryNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
 
 interface MemberRow {
   id: string;

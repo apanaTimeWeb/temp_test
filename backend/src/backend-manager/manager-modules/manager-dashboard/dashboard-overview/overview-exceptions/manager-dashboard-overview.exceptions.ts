@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager dashboard overview.
+// FLOW: ManagerDashboardOverviewService -> ManagerDashboardOverviewValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_DASHBOARD_OVERVIEW_ERRORS } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-constants/manager-dashboard-overview.constants.js';
 
 export class ManagerDashboardOverviewValidationException extends HttpException {

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-finance-fines-payments (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERFINANCEFINESPAYMENTS_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-tests/fixtures/manager-finance-fines-payments-8states.fixture.js';
 import { createManagerFinanceFinesPaymentsHarness } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-tests/harness/manager-finance-fines-payments.harness.js';
 import { mapManagerFinanceFinesPaymentsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-mappers/manager-finance-fines-payments-rag.mapper.js';

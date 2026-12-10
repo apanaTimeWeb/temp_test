@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager member ID card generation & printing.
+// FLOW: ManagerMembersIdCardGeneratorCommandController | ManagerMembersIdCardGeneratorQueryController | ManagerMembersIdCardGeneratorRepository | ManagerMembersIdCardGeneratorService -> manager-members-id-card-generator.domain.ts
+
 export interface ManagerMemberIdCardDomain {
   id: string;
   branchId: string;

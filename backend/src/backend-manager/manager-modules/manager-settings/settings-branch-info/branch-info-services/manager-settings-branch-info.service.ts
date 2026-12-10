@@ -1,18 +1,23 @@
 // RESPONSIBILITY: Service orchestrating manager branch info reads and updates.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerSettingsBranchInfoCommandController | ManagerSettingsBranchInfoQueryController -> ManagerSettingsBranchInfoService -> DataSource | ManagerSettingsBranchInfoRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerBranchInfoDomain } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
-import type { UpdateManagerBranchInfoDto } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-dto/manager-settings-branch-info.dto.js';
+
 import {
   ManagerSettingsBranchInfoDatabaseUnavailableException,
   ManagerSettingsBranchInfoTransactionFailedException,
   ManagerSettingsBranchInfoValidationException,
 } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-exceptions/manager-settings-branch-info.exceptions.js';
 import { ManagerSettingsBranchInfoRepository } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-repositories/manager-settings-branch-info.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerBranchInfoDomain } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
+import type { UpdateManagerBranchInfoDto } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-dto/manager-settings-branch-info.dto.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -42,6 +47,10 @@ export class ManagerSettingsBranchInfoService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes getBranchInfo operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getBranchInfo(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerBranchInfoDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for manager WhatsApp templates.
+// FLOW: ManagerCommunicationWhatsappTemplatesQueryController | ManagerCommunicationWhatsappTemplatesValidationException -> manager-communication-whatsapp-templates.constants.ts
+
 export const MANAGER_WHATSAPP_TEMPLATES_RATE_TIER = 'MANAGER_COMMUNICATION_READ' as const;
 
 export const MANAGER_WHATSAPP_TEMPLATES_ERRORS = {

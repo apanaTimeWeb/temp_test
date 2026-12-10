@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for daily member attendance, QR check-in, overstays & absentee tracking (Rule 39A).
-// FLOW: ManagerAttendanceDailyRepository -> ManagerAttendanceDailyRecordEntity -> PostgreSQL (manager_member_attendances).
+// FLOW: repositories -> ManagerAttendanceDailyRecordEntity -> table manager_member_attendances
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum ManagerMemberAttendanceStatus {

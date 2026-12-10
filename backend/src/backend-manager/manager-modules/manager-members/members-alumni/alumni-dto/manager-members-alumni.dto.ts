@@ -1,8 +1,13 @@
 // RESPONSIBILITY: Validated DTOs for manager members alumni records.
+// FLOW: ManagerMembersAlumniCommandController | ManagerMembersAlumniQueryController | ManagerMembersAlumniRepository | ManagerMembersAlumniService -> ManagerMembersAlumniListQueryDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { Type } from 'class-transformer';
 import { IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class ManagerMembersAlumniListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

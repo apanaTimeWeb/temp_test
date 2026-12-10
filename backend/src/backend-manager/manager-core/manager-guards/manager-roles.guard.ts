@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Role-based access control guard for backend-manager (Rule 0G, Rule 83).
+// FLOW: callers in manager-core -> RolesGuard
+
 import { ForbiddenException, Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
+
 import { MANAGER_ROLES_KEY } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 
 @Injectable()

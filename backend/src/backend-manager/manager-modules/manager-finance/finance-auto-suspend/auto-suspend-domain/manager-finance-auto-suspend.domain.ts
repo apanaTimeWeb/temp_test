@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager finance auto-suspend queue and actions.
+// FLOW: ManagerFinanceAutoSuspendCommandController | ManagerFinanceAutoSuspendQueryController | ManagerFinanceAutoSuspendRepository | ManagerFinanceAutoSuspendService -> manager-finance-auto-suspend.domain.ts
+
 export interface ManagerFinanceAutoSuspendItemDomain {
   id: string;
   branchId: string;

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager member complaints.
+// FLOW: ManagerCommunicationComplaintsRepository | ManagerCommunicationComplaintsService -> ManagerCommunicationComplaintsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_COMPLAINTS_ERRORS } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
 
 export class ManagerCommunicationComplaintsValidationException extends HttpException {

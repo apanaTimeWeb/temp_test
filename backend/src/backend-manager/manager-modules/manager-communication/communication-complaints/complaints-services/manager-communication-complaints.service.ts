@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating manager member complaints listing, logging, and resolution.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerCommunicationComplaintsCommandController | ManagerCommunicationComplaintsQueryController -> ManagerCommunicationComplaintsService -> DataSource | ManagerCommunicationComplaintsRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerCommunicationComplaintsDatabaseUnavailableException,
+  ManagerCommunicationComplaintsTransactionFailedException,
+  ManagerCommunicationComplaintsValidationException,
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-exceptions/manager-communication-complaints.exceptions.js';
+import { ManagerCommunicationComplaintsRepository } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-repositories/manager-communication-complaints.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
@@ -11,12 +21,7 @@ import type {
   ManagerComplaintsQueryDto,
   ResolveManagerComplaintDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
-import {
-  ManagerCommunicationComplaintsDatabaseUnavailableException,
-  ManagerCommunicationComplaintsTransactionFailedException,
-  ManagerCommunicationComplaintsValidationException,
-} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-exceptions/manager-communication-complaints.exceptions.js';
-import { ManagerCommunicationComplaintsRepository } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-repositories/manager-communication-complaints.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-attendance-monthly-history (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERATTENDANCEMONTHLYHISTORY_8_STATES } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-tests/fixtures/manager-attendance-monthly-history-8states.fixture.js';
 import { createManagerAttendanceMonthlyHistoryHarness } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-tests/harness/manager-attendance-monthly-history.harness.js';
 import { mapManagerAttendanceMonthlyHistoryListToRag } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-mappers/manager-attendance-monthly-history-rag.mapper.js';

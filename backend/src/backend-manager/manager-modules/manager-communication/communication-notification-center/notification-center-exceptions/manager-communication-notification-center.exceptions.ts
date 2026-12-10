@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager notification center.
+// FLOW: ManagerCommunicationNotificationCenterRepository | ManagerCommunicationNotificationCenterService -> ManagerCommunicationNotificationValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_NOTIFICATION_CENTER_ERRORS } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
 
 export class ManagerCommunicationNotificationValidationException extends HttpException {

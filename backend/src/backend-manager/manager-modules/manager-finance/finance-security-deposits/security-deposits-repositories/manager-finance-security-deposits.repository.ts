@@ -1,7 +1,16 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager security deposits (admin_security_deposits).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerFinanceSecurityDepositsService -> ManagerFinanceSecurityDepositsRepository -> PostgreSQL (admin_security_deposits, admin_members, admin_refunds)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import {
+  ManagerFinanceSecurityDepositsConflictException,
+  ManagerFinanceSecurityDepositsNotFoundException,
+  ManagerFinanceSecurityDepositsValidationException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-exceptions/manager-finance-security-deposits.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-domain/manager-finance-security-deposits.domain.js';
 import type {
@@ -9,11 +18,7 @@ import type {
   ManagerSecurityDepositsQueryDto,
   RefundManagerSecurityDepositDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-dto/manager-finance-security-deposits.dto.js';
-import {
-  ManagerFinanceSecurityDepositsConflictException,
-  ManagerFinanceSecurityDepositsNotFoundException,
-  ManagerFinanceSecurityDepositsValidationException,
-} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-exceptions/manager-finance-security-deposits.exceptions.js';
+
 /**
  * [Scope: TENANT_DB] manager-finance-security-deposits.repository implementation.
  */

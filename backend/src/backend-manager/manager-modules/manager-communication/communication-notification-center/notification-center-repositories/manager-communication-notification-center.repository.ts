@@ -1,9 +1,12 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager notification center (admin_notifications).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerCommunicationNotificationCenterService -> ManagerCommunicationNotificationCenterRepository -> PostgreSQL (admin_notifications)
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerCommunicationNotificationNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type { ManagerNotificationDomain } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-domain/manager-communication-notification-center.domain.js';
-import { ManagerCommunicationNotificationNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
 
 /**
  * [Scope: TENANT_DB] manager-communication-notification-center.repository implementation.

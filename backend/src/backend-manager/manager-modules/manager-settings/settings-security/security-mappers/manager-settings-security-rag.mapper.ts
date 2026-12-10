@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-settings-security (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerSettingsSecurityCommandController | ManagerSettingsSecurityQueryController -> manager-settings-security-rag.mapper.ts -> mapped output
 
 export interface ManagerSettingsSecurityRagDocument {
   readonly id: string;

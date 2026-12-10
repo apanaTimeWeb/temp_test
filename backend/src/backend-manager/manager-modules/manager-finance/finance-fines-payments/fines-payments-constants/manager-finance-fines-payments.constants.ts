@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager fines and payments.
+// FLOW: ManagerFinanceFinesPaymentsCommandController | ManagerFinanceFinesPaymentsQueryController | ManagerFinanceFinesPaymentsValidationException -> manager-finance-fines-payments.constants.ts
+
 export const MANAGER_FINES_PAYMENTS_RATE_TIERS = {
   READ: 'MANAGER_FINANCE_READ',
   WRITE: 'MANAGER_FINANCE_WRITE',

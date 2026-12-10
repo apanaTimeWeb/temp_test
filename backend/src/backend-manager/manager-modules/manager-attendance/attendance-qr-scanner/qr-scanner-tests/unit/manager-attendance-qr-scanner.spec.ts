@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-attendance-qr-scanner (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERATTENDANCEQRSCANNER_8_STATES } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-tests/fixtures/manager-attendance-qr-scanner-8states.fixture.js';
 import { createManagerAttendanceQrScannerHarness } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-tests/harness/manager-attendance-qr-scanner.harness.js';
 import { mapManagerAttendanceQrScannerListToRag } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-mappers/manager-attendance-qr-scanner-rag.mapper.js';

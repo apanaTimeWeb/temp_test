@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-members-directory (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerMembersDirectoryMapper -> mapped output
 
 export interface ManagerMembersDirectoryRecord {
   readonly id?: string;

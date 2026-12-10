@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-settings-branch-info (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERSETTINGSBRANCHINFO_8_STATES } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-tests/fixtures/manager-settings-branch-info-8states.fixture.js';
 import { createManagerSettingsBranchInfoHarness } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-tests/harness/manager-settings-branch-info.harness.js';
 import { mapManagerSettingsBranchInfoListToRag } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-mappers/manager-settings-branch-info-rag.mapper.js';

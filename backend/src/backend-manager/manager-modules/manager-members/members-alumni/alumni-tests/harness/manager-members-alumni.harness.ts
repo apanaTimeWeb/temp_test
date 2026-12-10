@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-members-alumni (Gate 8).
+// FLOW: unit tests -> manager-members-alumni.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerMembersAlumniHarness() {

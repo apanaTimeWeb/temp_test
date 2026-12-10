@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for manager member trust scores.
+// FLOW: ManagerFinanceTrustScoresQueryController | ManagerFinanceTrustScoresValidationException -> manager-finance-trust-scores.constants.ts
+
 export const MANAGER_TRUST_SCORES_RATE_TIER = 'MANAGER_FINANCE_READ' as const;
 
 export const MANAGER_TRUST_SCORES_ERRORS = {

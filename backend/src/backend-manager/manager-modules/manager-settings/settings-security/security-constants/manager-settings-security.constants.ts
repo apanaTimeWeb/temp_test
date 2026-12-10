@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for manager security settings.
+// FLOW: ManagerSettingsSecurityCommandController | ManagerSettingsSecurityQueryController | ManagerSettingsSecurityValidationException -> manager-settings-security.constants.ts
+
 export const MANAGER_SECURITY_RATE_TIERS = {
   READ: 'MANAGER_SETTINGS_READ',
   WRITE: 'MANAGER_SETTINGS_WRITE',

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager lockers management.
+// FLOW: ManagerLockersManagementCommandController | ManagerLockersManagementQueryController | ManagerLockersManagementValidationException -> manager-lockers-management.constants.ts
+
 export const MANAGER_LOCKERS_RATE_TIERS = {
   READ: 'MANAGER_LOCKERS_READ',
   WRITE: 'MANAGER_LOCKERS_WRITE',

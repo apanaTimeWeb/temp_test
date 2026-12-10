@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-communication-notification-center (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERCOMMUNICATIONNOTIFICATIONCENTER_8_STATES } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-tests/fixtures/manager-communication-notification-center-8states.fixture.js';
 import { createManagerCommunicationNotificationCenterHarness } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-tests/harness/manager-communication-notification-center.harness.js';
 import { mapManagerCommunicationNotificationCenterListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-mappers/manager-communication-notification-center-rag.mapper.js';

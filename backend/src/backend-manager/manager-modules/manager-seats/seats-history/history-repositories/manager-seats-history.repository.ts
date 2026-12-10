@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager seat allocation history (manager_seat_allocation_history).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerSeatsHistoryService -> ManagerSeatsHistoryRepository -> PostgreSQL (manager_seat_allocation_history, admin_seats, admin_members, admin_shifts)
+
 import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type { ManagerSeatsHistoryRowDomain } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-domain/manager-seats-history.domain.js';
 import type { ManagerSeatsHistoryQueryDto } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-dto/manager-seats-history.dto.js';

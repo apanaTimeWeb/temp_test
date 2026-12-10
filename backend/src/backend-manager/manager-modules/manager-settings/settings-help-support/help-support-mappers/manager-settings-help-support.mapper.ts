@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-settings-help-support (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerSettingsHelpSupportMapper -> mapped output
 
 export interface ManagerSettingsHelpSupportRecord {
   readonly id?: string;

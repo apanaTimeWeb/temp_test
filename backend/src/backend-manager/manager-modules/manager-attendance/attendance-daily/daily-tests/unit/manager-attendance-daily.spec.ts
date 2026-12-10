@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-attendance-daily (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERATTENDANCEDAILY_8_STATES } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-tests/fixtures/manager-attendance-daily-8states.fixture.js';
 import { createManagerAttendanceDailyHarness } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-tests/harness/manager-attendance-daily.harness.js';
 import { mapManagerAttendanceDailyListToRag } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-mappers/manager-attendance-daily-rag.mapper.js';

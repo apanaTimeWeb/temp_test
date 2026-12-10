@@ -1,11 +1,21 @@
 // RESPONSIBILITY: Service orchestrating manager fee collection, student lookup, and payment modes.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerFinanceCollectFeeCommandController | ManagerFinanceCollectFeeQueryController -> ManagerFinanceCollectFeeService -> DataSource | ManagerFinanceCollectFeeRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { MANAGER_COLLECT_FEE_PAYMENT_MODES } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
+import {
+  ManagerFinanceCollectFeeDatabaseUnavailableException,
+  ManagerFinanceCollectFeeTransactionFailedException,
+  ManagerFinanceCollectFeeValidationException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+import { ManagerFinanceCollectFeeRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import { MANAGER_COLLECT_FEE_PAYMENT_MODES } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
 import type {
   ManagerCollectFeeLookupItemDomain,
   ManagerCollectFeeReceiptDomain,
@@ -15,12 +25,7 @@ import type {
   CreateManagerCollectFeeDto,
   ManagerCollectFeeLookupQueryDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-dto/manager-finance-collect-fee.dto.js';
-import {
-  ManagerFinanceCollectFeeDatabaseUnavailableException,
-  ManagerFinanceCollectFeeTransactionFailedException,
-  ManagerFinanceCollectFeeValidationException,
-} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
-import { ManagerFinanceCollectFeeRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -95,6 +100,10 @@ export class ManagerFinanceCollectFeeService {
     }
   }
 
+  /**
+   * @description Executes getPaymentModes operation.
+   * @returns Operation result.
+   */
   getPaymentModes(libraryId: string | undefined): ApiSuccess<readonly string[]> {
     this.assertUuid(libraryId, 'libraryId');
     return {

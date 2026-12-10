@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Validated DTOs for manager new member admission.
+// FLOW: ManagerMembersNewAdmissionCommandController | ManagerMembersNewAdmissionQueryController | ManagerMembersNewAdmissionRepository | ManagerMembersNewAdmissionRepositoryBase | +1 more -> CreateManagerNewAdmissionDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -15,6 +18,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+
 import { ManagerAdmissionDocumentDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission-base.dto.js';
 
 export { ManagerAdmissionDocumentDto };

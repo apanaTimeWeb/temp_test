@@ -1,8 +1,27 @@
-# manager-dashboard / dashboard-overview — Forbidden Anti-Patterns (Rule 78)
+# Manager dashboard-overview Forbidden Invariants & Anti-Patterns
 
-1. **No Cross-Module Direct Imports (Rule 0A.2 / Rule 10):** Never import services, repositories, or entities from another `manager-modules/*` sub-module or from `backend-superadmin` / `backend-admin`.
-2. **No SQL or ORM Queries in Services/Controllers (Rule 7 / Rule 89):** All database queries and transactions must live strictly inside `*-repositories`.
-3. **No Direct `process.env` Access (Rule 13):** Configuration must be injected via `ConfigService` or `manager-core`, never read from `process.env` inside feature modules.
-4. **No Cross-Branch or Cross-Tenant Leakage:** Never accept `libraryId` or `branchId` without verifying against the authenticated manager branch scope.
-5. **No Mutating Endpoints Without `Idempotency-Key` (Rule 103):** All `POST`, `PUT`, and `PATCH` routes must enforce idempotency and validated DTO/Zod schemas.
-6. **No `console.log`, `@ts-ignore`, or Explicit `any` (Rule 14 / Rule 18 / Rule 70):** Use structured logging and strict TypeScript types.
+## What is NEVER allowed in this sub-module
+
+1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (dashboard-reports) from dashboard-overview.**
+   Consequence: The Backend Sub-Module ZIP Guarantee breaks: dashboard-overview can no longer be compiled/repaired in isolation and a change in a sibling silently alters dashboard-overview behaviour.
+   Rule: 0A.2 items 4 & 7, Gate 3
+
+2. **Never create `manager-dashboard/common/`, `manager-dashboard/shared/` or loose business files at the manager-dashboard root.**
+   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
+   Rule: 0A.2 item 3, Critical Structure Gate
+
+3. **Never call ManagerDashboardOverviewRepository (tables admin_members, manager_member_attendances, admin_enquiries, admin_seats, admin_shifts) from controllers such as ManagerDashboardOverviewQueryController; only services of dashboard-overview may call it.**
+   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
+   Rule: 7, 8 (Orchestrator/Repository), 89
+
+4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
+   Consequence: Persistence logic outside dashboard-overview's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
+   Rule: 7, 89, 29
+
+5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
+   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
+   Rule: 0G, 83
+
+6. **Never emit event names as inline strings; use the constants (`manager.dashboard.overview.loaded`) and keep the `DOMAIN.ENTITY.ACTION` format.**
+   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
+   Rule: 50, 0A.2 item 7

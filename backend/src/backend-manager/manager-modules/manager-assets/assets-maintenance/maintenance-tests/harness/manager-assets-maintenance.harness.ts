@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-assets-maintenance (Gate 8).
+// FLOW: unit tests -> manager-assets-maintenance.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerAssetsMaintenanceHarness() {

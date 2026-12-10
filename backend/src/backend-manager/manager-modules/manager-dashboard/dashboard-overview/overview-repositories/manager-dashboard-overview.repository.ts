@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Parameterized SQL repository aggregating manager dashboard overview KPIs, seat map, action items, recent admissions, and enquiries.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerDashboardOverviewService -> ManagerDashboardOverviewRepository -> PostgreSQL (admin_members, manager_member_attendances, admin_enquiries, admin_seats, admin_shifts)
+// ARCHITECTURE-EXCEPTION: Rule 75 [atomic repository with JSDoc within 1.5x ceiling (<= 300 lines)] [2026-12-10]
+
 import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerDashboardOverviewDomain,

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager lockers management.
+// FLOW: ManagerLockersManagementRepository | ManagerLockersManagementRepositoryBase | ManagerLockersManagementService -> ManagerLockersManagementValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_LOCKERS_ERRORS } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-constants/manager-lockers-management.constants.js';
 
 export class ManagerLockersManagementValidationException extends HttpException {

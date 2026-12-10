@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager member ID card generator.
+// FLOW: ManagerMembersIdCardGeneratorCommandController | ManagerMembersIdCardGeneratorQueryController | ManagerMembersIdCardValidationException -> manager-members-id-card-generator.constants.ts
+
 export const MANAGER_ID_CARD_RATE_TIERS = {
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',

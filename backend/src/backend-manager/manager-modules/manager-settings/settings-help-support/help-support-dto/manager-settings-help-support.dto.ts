@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Validated DTOs for manager help and support.
+// FLOW: ManagerSettingsHelpSupportCommandController | ManagerSettingsHelpSupportQueryController | ManagerSettingsHelpSupportRepository | ManagerSettingsHelpSupportService -> ManagerHelpSupportQueryDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class ManagerHelpSupportQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

@@ -1,21 +1,26 @@
 // RESPONSIBILITY: Service orchestrating manager dashboard reports with tenant/branch/range validation.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerDashboardReportsQueryController -> ManagerDashboardReportsService -> DataSource | ManagerDashboardReportsRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
+
 import { MANAGER_DASHBOARD_REPORT_RANGES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-constants/manager-dashboard-reports.constants.js';
-import type {
-  ManagerDashboardReportRange,
-  ManagerDashboardReportsDomain,
-} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-domain/manager-dashboard-reports.domain.js';
 import {
   ManagerDashboardReportsDatabaseUnavailableException,
   ManagerDashboardReportsTransactionFailedException,
   ManagerDashboardReportsValidationException,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-exceptions/manager-dashboard-reports.exceptions.js';
 import { ManagerDashboardReportsRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type {
+  ManagerDashboardReportRange,
+  ManagerDashboardReportsDomain,
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-domain/manager-dashboard-reports.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

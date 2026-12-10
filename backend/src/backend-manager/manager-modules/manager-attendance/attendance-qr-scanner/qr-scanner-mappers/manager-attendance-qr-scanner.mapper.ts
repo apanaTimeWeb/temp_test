@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-attendance-qr-scanner (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerAttendanceQrScannerMapper -> mapped output
 
 export interface ManagerAttendanceQrScannerRecord {
   readonly id?: string;

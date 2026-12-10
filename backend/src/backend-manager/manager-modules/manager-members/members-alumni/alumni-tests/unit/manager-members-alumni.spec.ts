@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-members-alumni (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERMEMBERSALUMNI_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-tests/fixtures/manager-members-alumni-8states.fixture.js';
 import { createManagerMembersAlumniHarness } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-tests/harness/manager-members-alumni.harness.js';
 import { mapManagerMembersAlumniListToRag } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-mappers/manager-members-alumni-rag.mapper.js';

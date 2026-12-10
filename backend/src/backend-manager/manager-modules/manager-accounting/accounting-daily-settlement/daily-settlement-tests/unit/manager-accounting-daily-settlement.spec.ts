@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-accounting-daily-settlement (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERACCOUNTINGDAILYSETTLEMENT_8_STATES } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-tests/fixtures/manager-accounting-daily-settlement-8states.fixture.js';
 import { createManagerAccountingDailySettlementHarness } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-tests/harness/manager-accounting-daily-settlement.harness.js';
 import { mapManagerAccountingDailySettlementListToRag } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-mappers/manager-accounting-daily-settlement-rag.mapper.js';

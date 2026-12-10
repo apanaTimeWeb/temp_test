@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager WhatsApp templates.
+// FLOW: ManagerCommunicationWhatsappTemplatesRepository | ManagerCommunicationWhatsappTemplatesService -> ManagerCommunicationWhatsappTemplatesValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_WHATSAPP_TEMPLATES_ERRORS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
 
 export class ManagerCommunicationWhatsappTemplatesValidationException extends HttpException {

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager fines and payments.
+// FLOW: ManagerFinanceFinesPaymentsCommandController | ManagerFinanceFinesPaymentsQueryController | ManagerFinanceFinesPaymentsRepository | ManagerFinanceFinesPaymentsService -> manager-finance-fines-payments.domain.ts
+
 export interface ManagerFinanceFineDomain {
   id: string;
   branchId: string;

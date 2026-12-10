@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager members directory.
+// FLOW: ManagerMembersDirectoryCommandController | ManagerMembersDirectoryListQueryDto | ManagerMembersDirectoryQueryController | ManagerMembersDirectoryValidationException -> manager-members-directory.constants.ts
+
 export const MANAGER_MEMBERS_DIRECTORY_RATE_TIERS = {
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',

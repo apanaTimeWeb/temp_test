@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager members enquiries.
+// FLOW: ManagerEnquiriesListQueryDto | ManagerMembersEnquiriesCommandController | ManagerMembersEnquiriesQueryController | ManagerMembersEnquiriesValidationException -> manager-members-enquiries.constants.ts
+
 export const MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS = {
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',

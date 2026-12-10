@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager member trust scores.
+// FLOW: ManagerFinanceTrustScoresRepository | ManagerFinanceTrustScoresService -> ManagerFinanceTrustScoresValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_TRUST_SCORES_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-constants/manager-finance-trust-scores.constants.js';
 
 export class ManagerFinanceTrustScoresValidationException extends HttpException {

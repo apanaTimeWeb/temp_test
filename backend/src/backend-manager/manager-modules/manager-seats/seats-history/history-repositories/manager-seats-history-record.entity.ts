@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for historical seat & locker allocation records (Rule 39A).
-// FLOW: ManagerSeatsHistoryRepository -> ManagerSeatsHistoryRecordEntity -> PostgreSQL (manager_seat_allocation_history).
+// FLOW: repositories -> ManagerSeatsHistoryRecordEntity -> table manager_seat_allocation_history
+
 import { Check, Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum ManagerSeatAllocationStatus {

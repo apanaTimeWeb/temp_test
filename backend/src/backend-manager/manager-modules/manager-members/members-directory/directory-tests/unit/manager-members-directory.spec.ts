@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-members-directory (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERMEMBERSDIRECTORY_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-tests/fixtures/manager-members-directory-8states.fixture.js';
 import { createManagerMembersDirectoryHarness } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-tests/harness/manager-members-directory.harness.js';
 import { mapManagerMembersDirectoryListToRag } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-mappers/manager-members-directory-rag.mapper.js';

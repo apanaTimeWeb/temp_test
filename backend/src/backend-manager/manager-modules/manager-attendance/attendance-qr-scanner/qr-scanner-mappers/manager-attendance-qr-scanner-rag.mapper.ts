@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-attendance-qr-scanner (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerAttendanceQrScannerCommandController | ManagerAttendanceQrScannerQueryController -> manager-attendance-qr-scanner-rag.mapper.ts -> mapped output
 
 export interface ManagerAttendanceQrScannerRagDocument {
   readonly id: string;

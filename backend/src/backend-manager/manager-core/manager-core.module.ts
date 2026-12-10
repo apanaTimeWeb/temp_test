@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Role-level framework infrastructure container for backend-manager (Rule 2, Rule 0G, Rule 103).
-// FLOW: ManagerCoreModule -> Global Manager Guards, Decorators & Interceptors
+// FLOW: manager domain aggregator module -> ManagerCoreModule -> controllers/providers
+
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';

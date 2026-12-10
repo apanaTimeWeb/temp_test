@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager seats allocation history.
+// FLOW: ManagerSeatsHistoryQueryController | ManagerSeatsHistoryValidationException -> manager-seats-history.constants.ts
+
 export const MANAGER_SEATS_HISTORY_RATE_TIER = 'MANAGER_SEATS_READ' as const;
 
 export const MANAGER_SEATS_HISTORY_ERRORS = {

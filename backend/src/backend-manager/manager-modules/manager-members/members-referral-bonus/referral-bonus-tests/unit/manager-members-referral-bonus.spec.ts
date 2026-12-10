@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-members-referral-bonus (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERMEMBERSREFERRALBONUS_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-tests/fixtures/manager-members-referral-bonus-8states.fixture.js';
 import { createManagerMembersReferralBonusHarness } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-tests/harness/manager-members-referral-bonus.harness.js';
 import { mapManagerMembersReferralBonusListToRag } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-mappers/manager-members-referral-bonus-rag.mapper.js';

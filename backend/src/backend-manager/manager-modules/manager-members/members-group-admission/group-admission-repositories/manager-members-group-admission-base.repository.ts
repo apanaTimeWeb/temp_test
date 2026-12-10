@@ -1,17 +1,22 @@
 // RESPONSIBILITY: Transactional SQL repository for group admissions (manager_admission_groups + linked admin_members, seats, subscriptions, payments).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerMembersGroupAdmissionRepository | ManagerMembersGroupAdmissionRepositoryMid -> ManagerMembersGroupAdmissionRepositoryBase -> PostgreSQL
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import {
+  ManagerGroupAdmissionConflictException,
+  ManagerGroupAdmissionNotFoundException,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerGroupAdmissionDomain,
   ManagerGroupAdmissionMemberSummary,
 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-domain/manager-members-group-admission.domain.js';
 import type { CreateManagerGroupAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
-import {
-  ManagerGroupAdmissionConflictException,
-  ManagerGroupAdmissionNotFoundException,
-} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
+
 interface GroupRow {
   id: string;
   branch_id: string;

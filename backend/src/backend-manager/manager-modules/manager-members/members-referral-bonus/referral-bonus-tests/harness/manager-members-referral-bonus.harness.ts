@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for manager-members-referral-bonus (Gate 8).
+// FLOW: unit tests -> manager-members-referral-bonus.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createManagerMembersReferralBonusHarness() {

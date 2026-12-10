@@ -1,7 +1,13 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager CRM enquiries and follow-ups.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerMembersEnquiriesService -> ManagerMembersEnquiriesRepository -> PostgreSQL (admin_enquiries, admin_enquiry_follow_ups)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerMembersEnquiriesNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
+import { ManagerMembersEnquiriesRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-base.repository.js';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerEnquiryDomain,
@@ -12,8 +18,7 @@ import type {
   CreateManagerEnquiryDto,
   UpdateManagerEnquiryStatusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
-import { ManagerMembersEnquiriesNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
-import { ManagerMembersEnquiriesRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-base.repository.js';
+
 interface EnquiryRow {
   id: string;
   branch_id: string;

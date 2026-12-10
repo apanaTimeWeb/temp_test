@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-members-id-card-generator (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerMembersIdCardGeneratorCommandController | ManagerMembersIdCardGeneratorQueryController -> manager-members-id-card-generator-rag.mapper.ts -> mapped output
 
 export interface ManagerMembersIdCardGeneratorRagDocument {
   readonly id: string;

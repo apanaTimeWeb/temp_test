@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for member subscription billing cycles & renewals (Rule 39A).
-// FLOW: ManagerFinanceSubscriptionsRepository -> ManagerFinanceSubscriptionsSubscriptionEntity -> PostgreSQL (manager_member_subscriptions).
+// FLOW: repositories -> ManagerFinanceSubscriptionsSubscriptionEntity -> table manager_member_subscriptions
+
 import { Check, Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum ManagerMemberSubscriptionStatus {

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager security policy and fraud/audit alerts.
+// FLOW: ManagerSettingsSecurityCommandController | ManagerSettingsSecurityQueryController | ManagerSettingsSecurityRepository | ManagerSettingsSecurityService -> manager-settings-security.domain.ts
+
 export interface ManagerSecurityPolicyDomain {
   mfaRequired: boolean;
   sessionTimeoutMinutes: number;

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager monthly attendance history matching StudentMonthlyAttendanceSummary.
+// FLOW: ManagerAttendanceMonthlyHistoryQueryController | ManagerAttendanceMonthlyHistoryRepository | ManagerAttendanceMonthlyHistoryService -> manager-attendance-monthly-history.domain.ts
+
 export interface ManagerAttendanceMonthlyDayDomain {
   dayNumber: number;
   dateStr: string;

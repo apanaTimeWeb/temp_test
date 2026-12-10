@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for graduated/alumni member records (Rule 39A).
-// FLOW: ManagerMembersAlumniRepository -> ManagerMembersAlumniRecordEntity -> PostgreSQL (manager_alumni_records).
+// FLOW: repositories -> ManagerMembersAlumniRecordEntity -> table manager_alumni_records
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum ManagerAlumniCurrentStatus {

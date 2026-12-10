@@ -1,8 +1,13 @@
 // RESPONSIBILITY: Validated DTOs for manager daily cash settlements.
+// FLOW: ManagerAccountingDailySettlementCommandController | ManagerAccountingDailySettlementQueryController | ManagerAccountingDailySettlementRepository | ManagerAccountingDailySettlementRepositoryBase | +1 more -> ManagerDailySettlementQueryDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { Type } from 'class-transformer';
 import { IsDateString, IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class ManagerDailySettlementQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

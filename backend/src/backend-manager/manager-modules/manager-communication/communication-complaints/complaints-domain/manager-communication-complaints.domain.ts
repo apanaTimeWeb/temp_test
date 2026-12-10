@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager member complaints.
+// FLOW: ManagerCommunicationComplaintsCommandController | ManagerCommunicationComplaintsQueryController | ManagerCommunicationComplaintsRepository | ManagerCommunicationComplaintsService -> manager-communication-complaints.domain.ts
+
 export interface ManagerCommunicationComplaintDomain {
   id: string;
   branchId: string;

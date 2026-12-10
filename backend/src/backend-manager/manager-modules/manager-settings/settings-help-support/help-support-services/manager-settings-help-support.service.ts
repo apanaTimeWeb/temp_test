@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Service orchestrating manager support tickets, announcements, and system status.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerSettingsHelpSupportCommandController | ManagerSettingsHelpSupportQueryController -> ManagerSettingsHelpSupportService -> DataSource | ManagerSettingsHelpSupportRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  ManagerSettingsHelpSupportDatabaseUnavailableException,
+  ManagerSettingsHelpSupportTransactionFailedException,
+  ManagerSettingsHelpSupportValidationException,
+} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-exceptions/manager-settings-help-support.exceptions.js';
+import { ManagerSettingsHelpSupportRepository } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support.repository.js';
+
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
@@ -14,12 +24,7 @@ import type {
   CreateManagerSupportTicketDto,
   ManagerHelpSupportQueryDto,
 } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-dto/manager-settings-help-support.dto.js';
-import {
-  ManagerSettingsHelpSupportDatabaseUnavailableException,
-  ManagerSettingsHelpSupportTransactionFailedException,
-  ManagerSettingsHelpSupportValidationException,
-} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-exceptions/manager-settings-help-support.exceptions.js';
-import { ManagerSettingsHelpSupportRepository } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support.repository.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -139,6 +144,10 @@ export class ManagerSettingsHelpSupportService {
     }
   }
 
+  /**
+   * @description Executes getSystemStatus operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getSystemStatus(libraryId?: string): Promise<ApiSuccess<ManagerSystemStatusDomain>> {
     this.assertUuid(libraryId, 'libraryId');
     const dbConnected = Boolean(this.dataSource?.isInitialized);

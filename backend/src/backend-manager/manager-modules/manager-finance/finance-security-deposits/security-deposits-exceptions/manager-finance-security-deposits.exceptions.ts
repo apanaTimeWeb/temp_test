@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager security deposits.
+// FLOW: ManagerFinanceSecurityDepositsRepository | ManagerFinanceSecurityDepositsService -> ManagerFinanceSecurityDepositsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_SECURITY_DEPOSITS_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 
 export class ManagerFinanceSecurityDepositsValidationException extends HttpException {

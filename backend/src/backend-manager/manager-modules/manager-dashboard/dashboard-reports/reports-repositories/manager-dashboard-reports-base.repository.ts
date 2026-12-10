@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository aggregating manager dashboard analytics reports.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerDashboardReportsRepository -> ManagerDashboardReportsRepositoryBase -> PostgreSQL
+
 import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerDashboardReportRange,

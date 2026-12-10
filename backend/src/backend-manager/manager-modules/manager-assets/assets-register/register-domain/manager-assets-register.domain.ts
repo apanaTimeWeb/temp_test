@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager branch asset register.
+// FLOW: ManagerAssetsRegisterCommandController | ManagerAssetsRegisterQueryController | ManagerAssetsRegisterRepository | ManagerAssetsRegisterService -> manager-assets-register.domain.ts
+
 export interface ManagerAssetRegisterDomain {
   id: string;
   branchId: string;

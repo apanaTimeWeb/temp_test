@@ -1,18 +1,23 @@
 // RESPONSIBILITY: Service orchestrating QR attendance check-in/check-out and recent scan logs.
-// FLOW: Controller -> Service -> Repository
+// FLOW: ManagerAttendanceQrScannerCommandController | ManagerAttendanceQrScannerQueryController -> ManagerAttendanceQrScannerService -> DataSource | ManagerAttendanceQrScannerRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerQrScanResultDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-domain/manager-attendance-qr-scanner.domain.js';
-import type { ScanManagerQrAttendanceDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-dto/manager-attendance-qr-scanner.dto.js';
+
 import {
   ManagerAttendanceQrScannerDatabaseUnavailableException,
   ManagerAttendanceQrScannerTransactionFailedException,
   ManagerAttendanceQrScannerValidationException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-exceptions/manager-attendance-qr-scanner.exceptions.js';
 import { ManagerAttendanceQrScannerRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-repositories/manager-attendance-qr-scanner.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerQrScanResultDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-domain/manager-attendance-qr-scanner.domain.js';
+import type { ScanManagerQrAttendanceDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-dto/manager-attendance-qr-scanner.dto.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -42,6 +47,10 @@ export class ManagerAttendanceQrScannerService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listRecentScans operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listRecentScans(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerQrScanResultDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;

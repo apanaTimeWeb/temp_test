@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager dashboard reports matching frontend_manager/manager_dashboard/dashboard_reports.
+// FLOW: ManagerDashboardReportsQueryController | ManagerDashboardReportsQueryDto | ManagerDashboardReportsRepository | ManagerDashboardReportsRepositoryBase | +1 more -> manager-dashboard-reports.domain.ts
+
 export type ManagerDashboardReportRange = 'This Week' | 'This Month' | 'Last 30 Days';
 export type ManagerDashboardReportsKpiIcon = 'Users' | 'CalendarCheck' | 'UserPlus' | 'Phone';
 

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager group admission.
+// FLOW: ManagerMembersGroupAdmissionRepository | ManagerMembersGroupAdmissionRepositoryBase | ManagerMembersGroupAdmissionRepositoryMid | ManagerMembersGroupAdmissionService -> ManagerGroupAdmissionValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_GROUP_ADMISSION_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-constants/manager-members-group-admission.constants.js';
 
 export class ManagerGroupAdmissionValidationException extends HttpException {

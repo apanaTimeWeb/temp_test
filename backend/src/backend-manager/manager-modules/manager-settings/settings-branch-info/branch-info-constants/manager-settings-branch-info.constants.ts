@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for manager branch settings info.
+// FLOW: ManagerSettingsBranchInfoCommandController | ManagerSettingsBranchInfoQueryController | ManagerSettingsBranchInfoValidationException -> manager-settings-branch-info.constants.ts
+
 export const MANAGER_BRANCH_INFO_RATE_TIERS = {
   READ: 'MANAGER_SETTINGS_READ',
   WRITE: 'MANAGER_SETTINGS_WRITE',

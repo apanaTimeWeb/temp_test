@@ -1,4 +1,5 @@
 // RESPONSIBILITY: SQL row interfaces extracted for Rule 75 compliance.
+// FLOW: ManagerMembersNewAdmissionRepository -> manager-members-new-admission-rows.types.ts
 
 export interface PlanLookupRow {
   id: string;

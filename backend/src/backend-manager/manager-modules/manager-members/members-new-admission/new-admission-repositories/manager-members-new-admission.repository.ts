@@ -1,20 +1,25 @@
 // RESPONSIBILITY: Transactional SQL repository for manager new member admission, options lookup, and seat/locker/subscription/payment creation.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerMembersNewAdmissionService -> ManagerMembersNewAdmissionRepository -> PostgreSQL (admin_membership_plans, admin_seats, manager_seat_allocation_history, admin_lockers, manager_payment_promises, admin_enquiries)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3, SQL_QUERY_4, SQL_QUERY_5 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-sql.constants.js';
-import type {
-  ManagerNewAdmissionMemberDomain,
-  ManagerNewAdmissionOptionsDomain,
-} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
-import type { CreateManagerNewAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
 import {
   ManagerNewAdmissionConflictException,
   ManagerNewAdmissionNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
 import { ManagerMembersNewAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-base.repository.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  ManagerNewAdmissionMemberDomain,
+  ManagerNewAdmissionOptionsDomain,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
+import type { CreateManagerNewAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
 import type { PlanLookupRow, SeatLookupRow, LockerLookupRow, InsertedMemberRow } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-rows.types.js';
+
 /**
  * [Scope: TENANT_DB] manager-members-new-admission.repository implementation.
  */

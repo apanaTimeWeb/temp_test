@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for manager-communication-whatsapp-templates (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> ManagerCommunicationWhatsappTemplatesMapper -> mapped output
 
 export interface ManagerCommunicationWhatsappTemplatesRecord {
   readonly id?: string;

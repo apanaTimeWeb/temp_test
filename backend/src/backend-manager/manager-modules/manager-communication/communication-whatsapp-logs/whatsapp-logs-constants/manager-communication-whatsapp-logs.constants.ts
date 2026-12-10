@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for manager WhatsApp delivery logs.
+// FLOW: ManagerCommunicationWhatsappLogsCommandController | ManagerCommunicationWhatsappLogsQueryController | ManagerCommunicationWhatsappLogsValidationException -> manager-communication-whatsapp-logs.constants.ts
+
 export const MANAGER_WHATSAPP_LOGS_RATE_TIERS = {
   READ: 'MANAGER_COMMUNICATION_READ',
   WRITE: 'MANAGER_COMMUNICATION_WRITE',

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-seats-matrix (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerSeatsMatrixCommandController | ManagerSeatsMatrixQueryController -> manager-seats-matrix-rag.mapper.ts -> mapped output
 
 export interface ManagerSeatsMatrixRagDocument {
   readonly id: string;

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager payment promises.
+// FLOW: ManagerFinancePaymentPromisesRepository | ManagerFinancePaymentPromisesService -> ManagerFinancePaymentPromisesValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_PAYMENT_PROMISES_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 
 export class ManagerFinancePaymentPromisesValidationException extends HttpException {

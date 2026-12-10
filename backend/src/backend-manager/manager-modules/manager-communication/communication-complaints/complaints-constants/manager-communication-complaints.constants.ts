@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for manager complaints.
+// FLOW: ManagerCommunicationComplaintsCommandController | ManagerCommunicationComplaintsQueryController | ManagerCommunicationComplaintsValidationException | ManagerComplaintsQueryDto -> manager-communication-complaints.constants.ts
+
 export const MANAGER_COMPLAINTS_RATE_TIERS = {
   READ: 'MANAGER_COMMUNICATION_READ',
   WRITE: 'MANAGER_COMMUNICATION_WRITE',

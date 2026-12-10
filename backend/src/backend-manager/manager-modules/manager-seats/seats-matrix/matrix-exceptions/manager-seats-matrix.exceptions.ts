@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager seats matrix.
+// FLOW: ManagerSeatsMatrixRepository | ManagerSeatsMatrixRepositoryBase | ManagerSeatsMatrixService -> ManagerSeatsMatrixValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_SEATS_MATRIX_ERRORS } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-constants/manager-seats-matrix.constants.js';
 
 export class ManagerSeatsMatrixValidationException extends HttpException {

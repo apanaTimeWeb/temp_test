@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager WhatsApp templates (admin_whatsapp_templates).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: ManagerCommunicationWhatsappTemplatesService -> ManagerCommunicationWhatsappTemplatesRepository -> PostgreSQL (admin_whatsapp_templates)
+
 import { Injectable } from '@nestjs/common';
+
+import { ManagerCommunicationWhatsappTemplatesNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerWhatsappTemplateDomain,
@@ -10,7 +14,6 @@ import type {
   ManagerWhatsappTemplatePreviewQueryDto,
   ManagerWhatsappTemplatesQueryDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.js';
-import { ManagerCommunicationWhatsappTemplatesNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
 
 /**
  * [Scope: TENANT_DB] manager-communication-whatsapp-templates.repository implementation.

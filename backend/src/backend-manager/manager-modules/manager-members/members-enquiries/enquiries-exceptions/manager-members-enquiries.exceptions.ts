@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager CRM enquiries.
+// FLOW: ManagerMembersEnquiriesRepository | ManagerMembersEnquiriesRepositoryBase | ManagerMembersEnquiriesService -> ManagerMembersEnquiriesValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_MEMBERS_ENQUIRIES_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 
 export class ManagerMembersEnquiriesValidationException extends HttpException {

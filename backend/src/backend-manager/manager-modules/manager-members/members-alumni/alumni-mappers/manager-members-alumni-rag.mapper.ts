@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-members-alumni (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerMembersAlumniCommandController | ManagerMembersAlumniQueryController -> manager-members-alumni-rag.mapper.ts -> mapped output
 
 export interface ManagerMembersAlumniRagDocument {
   readonly id: string;

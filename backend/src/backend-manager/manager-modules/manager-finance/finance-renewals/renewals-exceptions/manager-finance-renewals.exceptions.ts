@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for manager membership renewals.
+// FLOW: ManagerFinanceRenewalsRepository | ManagerFinanceRenewalsService -> ManagerFinanceRenewalsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { MANAGER_RENEWALS_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 
 export class ManagerFinanceRenewalsValidationException extends HttpException {

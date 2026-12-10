@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager WhatsApp templates and previews.
+// FLOW: ManagerCommunicationWhatsappTemplatesQueryController | ManagerCommunicationWhatsappTemplatesRepository | ManagerCommunicationWhatsappTemplatesService -> manager-communication-whatsapp-templates.domain.ts
+
 export interface ManagerWhatsappTemplateDomain {
   id: string;
   templateKey: string;

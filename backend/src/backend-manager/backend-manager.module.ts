@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Root aggregator NestJS module for backend-manager.
-// FLOW: BackendManagerModule -> AppModule
+// FLOW: manager domain aggregator module -> BackendManagerModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { ManagerCoreModule } from '@/backend-manager/manager-core/manager-core.module.js';
+
 import { ManagerAccountingModule } from '@/backend-manager/manager-modules/manager-accounting/manager-accounting.module.js';
 import { ManagerAssetsModule } from '@/backend-manager/manager-modules/manager-assets/manager-assets.module.js';
 import { ManagerAttendanceModule } from '@/backend-manager/manager-modules/manager-attendance/manager-attendance.module.js';

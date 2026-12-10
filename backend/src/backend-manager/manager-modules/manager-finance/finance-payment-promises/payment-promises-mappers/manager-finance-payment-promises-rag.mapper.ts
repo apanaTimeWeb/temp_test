@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-finance-payment-promises (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: ManagerFinancePaymentPromisesCommandController | ManagerFinancePaymentPromisesQueryController -> manager-finance-payment-promises-rag.mapper.ts -> mapped output
 
 export interface ManagerFinancePaymentPromisesRagDocument {
   readonly id: string;

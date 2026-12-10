@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-assets-register (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERASSETSREGISTER_8_STATES } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-tests/fixtures/manager-assets-register-8states.fixture.js';
 import { createManagerAssetsRegisterHarness } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-tests/harness/manager-assets-register.harness.js';
 import { mapManagerAssetsRegisterListToRag } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-mappers/manager-assets-register-rag.mapper.js';

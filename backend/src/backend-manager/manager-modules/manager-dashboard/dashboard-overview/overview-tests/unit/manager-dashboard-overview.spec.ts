@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for manager-dashboard-overview (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { MANAGERDASHBOARDOVERVIEW_8_STATES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-tests/fixtures/manager-dashboard-overview-8states.fixture.js';
 import { createManagerDashboardOverviewHarness } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-tests/harness/manager-dashboard-overview.harness.js';
 import { mapManagerDashboardOverviewListToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-rag.mapper.js';

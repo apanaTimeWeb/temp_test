@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Domain contracts for manager asset maintenance logs.
+// FLOW: ManagerAssetsMaintenanceCommandController | ManagerAssetsMaintenanceQueryController | ManagerAssetsMaintenanceRepository | ManagerAssetsMaintenanceService -> manager-assets-maintenance.domain.ts
+
 export interface ManagerAssetMaintenanceDomain {
   id: string;
   branchId: string;

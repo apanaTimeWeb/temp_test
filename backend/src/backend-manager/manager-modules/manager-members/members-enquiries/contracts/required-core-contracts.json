@@ -4,8 +4,15 @@
   "domain": "manager-members",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "manager.members.enquiries.created",
+    "manager.members.enquiries.follow_up_added",
+    "manager.members.enquiries.status_updated"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
-  "offlineTestable": true
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "members-enquiries",
+  "maxContracts": 7,
+  "contracts": []
 }
