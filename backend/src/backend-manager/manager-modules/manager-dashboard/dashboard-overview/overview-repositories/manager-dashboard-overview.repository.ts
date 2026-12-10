@@ -136,7 +136,7 @@ export class ManagerDashboardOverviewRepository {
         s.status,
         EXISTS (
           SELECT 1 FROM public.admin_members m
-           WHERE m.library_id = s.library_id AND m.seat_id = s.id AND m.deleted_at IS NULL
+           WHERE m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.seat_id = s.id AND m.deleted_at IS NULL
              AND m.expiry_date IS NOT NULL
              AND m.expiry_date BETWEEN CURRENT_DATE AND (CURRENT_DATE + INTERVAL '3 days')::date
         ) AS is_expiring
@@ -150,7 +150,7 @@ export class ManagerDashboardOverviewRepository {
     const recentAdmissionRows = (await manager.query(
       `SELECT m.name, m.member_code, sh.name AS shift_name
          FROM public.admin_members m
-         LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
+         LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
         WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchFilterAliasM}
         ORDER BY m.created_at DESC
         LIMIT 5`,

@@ -36,6 +36,11 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
     const diff = dto.actualHandoverCashMinor - expectedClosing;
     const status = diff === 0 ? 'SUBMITTED' : 'VARIANCE';
 
+    await manager.query(
+      `SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2 || ':' || $3 || ':' || LOWER($4)))`,
+      [libraryId, dto.branchId, settlementDate, shiftName],
+    );
+
     const existing = (await manager.query(
       `SELECT id FROM public.admin_daily_settlements
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
@@ -67,7 +72,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
         [
           libraryId,
           id,
-          dto.managerId ?? libraryId,
+          dto.managerId ?? null,
           dto.managerName?.trim() ?? null,
           opening,
           kpis.totalCashCollectedMinor,
@@ -102,7 +107,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
           dto.branchId,
           settlementDate,
           shiftName.trim(),
-          dto.managerId ?? libraryId,
+          dto.managerId ?? null,
           dto.managerName?.trim() || 'Branch Manager',
           opening,
           kpis.totalCashCollectedMinor,

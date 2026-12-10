@@ -61,6 +61,8 @@ export class JwtAuthGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<{
       headers?: Record<string, string | string[] | undefined>;
+      query?: Record<string, unknown>;
+      body?: Record<string, unknown>;
       user?: Record<string, unknown>;
       tenantContext?: ManagerTenantContext;
     }>();
@@ -74,7 +76,7 @@ export class JwtAuthGuard implements CanActivate {
 
     const secret = this.configService?.get<string>('JWT_SECRET');
     const payload = this.verifyAndDecode(token, secret);
-    if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+    if (typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now()) {
       throw new UnauthorizedException('AUTH.TOKEN.EXPIRED');
     }
 
@@ -102,7 +104,30 @@ export class JwtAuthGuard implements CanActivate {
         : [];
 
     const actorId = typeof payload.sub === 'string' ? payload.sub : typeof payload.actorId === 'string' ? payload.actorId : undefined;
-    const branchId = typeof payload.branchId === 'string' ? payload.branchId : undefined;
+    if (!uuid(actorId)) {
+      throw new UnauthorizedException('AUTH.ACTOR_CONTEXT.MISSING');
+    }
+    if (roles.length === 0) {
+      throw new ForbiddenException('AUTH.ROLE.FORBIDDEN');
+    }
+    const branchId = typeof payload.branchId === 'string' && uuid(payload.branchId) ? payload.branchId : undefined;
+
+    if (branchId) {
+      const qBranch = typeof request?.query?.branchId === 'string' ? request.query.branchId.trim() : undefined;
+      const bBranch =
+        request?.body && typeof request.body === 'object' && typeof (request.body as Record<string, unknown>).branchId === 'string'
+          ? String((request.body as Record<string, unknown>).branchId).trim()
+          : undefined;
+      if ((qBranch && qBranch.toLowerCase() !== branchId.toLowerCase()) || (bBranch && bBranch.toLowerCase() !== branchId.toLowerCase())) {
+        throw new ForbiddenException('AUTH.BRANCH_SCOPE.FORBIDDEN');
+      }
+      if (request?.query && typeof request.query === 'object' && !qBranch) {
+        request.query.branchId = branchId;
+      }
+      if (request?.body && typeof request.body === 'object' && !bBranch && 'branchId' in request.body) {
+        (request.body as Record<string, unknown>).branchId = branchId;
+      }
+    }
 
     request.user = { ...payload, actorId, libraryId: libraryIdRaw, branchId, roles };
     request.tenantContext = { libraryId: libraryIdRaw, actorId, branchId, roles };

@@ -26,7 +26,7 @@ export const buildSqlQuery2 = (branchFilterAliasSh: string | number): string => 
         COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status = 'ACTIVE')::int AS students_count,
         COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status = 'ACTIVE' AND m.fee_status = 'PAID')::int AS paid_students
        FROM public.admin_shifts sh
-       LEFT JOIN public.admin_members m ON m.shift_id = sh.id AND m.library_id = sh.library_id
+       LEFT JOIN public.admin_members m ON m.shift_id = sh.id AND m.library_id = sh.library_id AND m.branch_id = sh.branch_id
       WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL${branchFilterAliasSh}
       GROUP BY sh.id, sh.name, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor
       ORDER BY sh.start_time ASC`;
@@ -62,10 +62,10 @@ export const buildSqlQuery5 = (branchFilterAliasM: string | number): string => `
         COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days,
         (SELECT MAX(a.attendance_date)::text
            FROM public.manager_member_attendances a
-          WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
+          WHERE a.library_id = m.library_id AND a.branch_id = m.branch_id AND a.member_id = m.id AND a.deleted_at IS NULL
             AND a.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT')) AS last_present
        FROM public.admin_members m
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
       WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'
         AND m.consecutive_absent_days > 0${branchFilterAliasM}
       ORDER BY m.consecutive_absent_days DESC, m.name ASC
