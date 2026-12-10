@@ -28,3 +28,24 @@ class TestSuperadminApiAccessKeysE2E:
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.post(ENDPOINT, json={"libraryId": "lib-1", "label": "ab", "scopes": []}, headers=headers, timeout=10).status_code == HTTPStatus.BAD_REQUEST
         assert requests.delete(f"{ENDPOINT}/{uuid4()}", headers=headers, timeout=10).status_code == HTTPStatus.NOT_FOUND
+
+    def test_issue_rotate_and_revoke_lifecycle(self):
+        if not TOKEN:
+            pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
+        headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json", "Idempotency-Key": str(uuid4())}
+        issued = requests.post(
+            ENDPOINT,
+            json={"libraryId": "platform-global", "label": "E2E Integration Key", "scopes": ["read"]},
+            headers=headers,
+            timeout=10,
+        )
+        assert issued.status_code in (HTTPStatus.OK, HTTPStatus.CREATED)
+        key_id = issued.json()["id"]
+
+        rotated = requests.post(f"{ENDPOINT}/{key_id}/rotate", headers={"Authorization": f"Bearer {TOKEN}", "Idempotency-Key": str(uuid4())}, timeout=10)
+        assert rotated.status_code in (HTTPStatus.OK, HTTPStatus.CREATED)
+        assert rotated.json()["id"] == key_id
+
+        revoked = requests.delete(f"{ENDPOINT}/{key_id}", headers={"Authorization": f"Bearer {TOKEN}"}, timeout=10)
+        assert revoked.status_code == HTTPStatus.OK
+        assert revoked.json()["status"] == "REVOKED"

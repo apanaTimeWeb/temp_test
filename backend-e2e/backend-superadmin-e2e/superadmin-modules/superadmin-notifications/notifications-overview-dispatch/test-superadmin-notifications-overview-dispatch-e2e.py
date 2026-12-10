@@ -1,6 +1,7 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin notifications-overview-dispatch (Rule 43, Rule 101, Rule 112).
 from http import HTTPStatus
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -28,3 +29,29 @@ class TestSuperadminNotificationsOverviewDispatchE2E:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.post(ENDPOINT, json={"category": "PAYMENT_REMINDER", "title": "Reminder", "message": "Long enough message", "targetScope": "GLOBAL", "channels": []}, headers=headers, timeout=10).status_code == HTTPStatus.BAD_REQUEST
+
+    def test_dispatch_and_retry_lifecycle(self):
+        if not TOKEN:
+            pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
+        headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json", "Idempotency-Key": str(uuid4())}
+        dispatched = requests.post(
+            ENDPOINT,
+            json={
+                "category": "PAYMENT_REMINDER",
+                "title": "E2E Payment Reminder",
+                "message": "Your subscription renewal is due soon.",
+                "targetScope": "GLOBAL",
+                "channels": ["EMAIL"],
+                "priority": "NORMAL",
+            },
+            headers=headers,
+            timeout=10,
+        )
+        assert dispatched.status_code in (HTTPStatus.OK, HTTPStatus.CREATED)
+        notif_id = dispatched.json()["id"]
+
+        retried = requests.post(f"{ENDPOINT}/{notif_id}/retry", headers={"Authorization": f"Bearer {TOKEN}", "Idempotency-Key": str(uuid4())}, timeout=10)
+        assert retried.status_code in (HTTPStatus.OK, HTTPStatus.CREATED)
+        assert retried.json()["id"] == notif_id
+
+        assert requests.post(f"{ENDPOINT}/{uuid4()}/retry", headers={"Authorization": f"Bearer {TOKEN}", "Idempotency-Key": str(uuid4())}, timeout=10).status_code == HTTPStatus.NOT_FOUND

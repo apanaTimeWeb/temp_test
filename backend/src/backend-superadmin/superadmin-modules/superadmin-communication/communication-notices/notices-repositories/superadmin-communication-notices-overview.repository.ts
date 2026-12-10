@@ -57,11 +57,12 @@ export class SuperadminCommunicationNoticesOverviewRepository {
   async softDeleteAsync(id: string): Promise<boolean> {
     const existedInMemory = this.notices.delete(id);
     if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
+      const result = (await this.dataSource!.query(
         `UPDATE public.superadmin_communication_notices_records SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id`,
         [id],
-      )) as Array<{ id: string }>;
-      return rows.length > 0;
+      )) as unknown[];
+      const updatedRows = Array.isArray(result[0]) ? (result[0] as Array<{ id: string }>) : (result as Array<{ id: string }>);
+      return updatedRows.length > 0;
     }
     return existedInMemory;
   }
