@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-members-coupons (Gate 8).
+// FLOW: unit tests -> admin-members-coupons.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminMembersCouponsHarness() {

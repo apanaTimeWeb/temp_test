@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-settings-security (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINSETTINGSSECURITY_8_STATES } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-tests/fixtures/admin-settings-security-8states.fixture.js';
 import { createAdminSettingsSecurityHarness } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-tests/harness/admin-settings-security.harness.js';
 import { mapAdminSettingsSecurityListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security-rag.mapper.js';

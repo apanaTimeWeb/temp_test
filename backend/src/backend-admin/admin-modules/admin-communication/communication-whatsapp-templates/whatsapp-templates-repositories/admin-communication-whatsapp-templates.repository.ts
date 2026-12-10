@@ -1,12 +1,10 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_whatsapp_templates.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminCommunicationWhatsappTemplatesService -> AdminCommunicationWhatsappTemplatesRepository -> PostgreSQL (admin_whatsapp_templates)
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type {
-  AdminCommunicationWhatsappTemplateDomain,
-  AdminWhatsappDispatchModeType,
-} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
+
 import {
   AdminWhatsappTemplatesConflictException,
   AdminWhatsappTemplatesNotFoundException,
@@ -15,11 +13,22 @@ import {
   type AdminWhatsappTemplateSqlRow,
   mapAdminWhatsappTemplateRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-mappers/admin-communication-whatsapp-templates.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminCommunicationWhatsappTemplateDomain,
+  AdminWhatsappDispatchModeType,
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
+
 /**
  * [Scope: TENANT_DB] admin-communication-whatsapp-templates.repository implementation.
  */
 @Injectable()
 export class AdminCommunicationWhatsappTemplatesRepository {
+  /**
+   * @description Executes listTemplates operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listTemplates(manager: EntityManager, libraryId: string): Promise<AdminCommunicationWhatsappTemplateDomain[]> {
     const rows = (await manager.query(
       `SELECT id, library_id, template_key, title, category, icon, body, trigger_event, dispatch_mode, created_at, updated_at

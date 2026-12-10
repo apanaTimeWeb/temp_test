@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-finance-refunds (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminFinanceRefundsCommandController | AdminFinanceRefundsQueryController -> admin-finance-refunds-rag.mapper.ts -> mapped output
 
 export interface AdminFinanceRefundsRagDocument {
   readonly id: string;

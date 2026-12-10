@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-finance-payments (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINFINANCEPAYMENTS_8_STATES } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-tests/fixtures/admin-finance-payments-8states.fixture.js';
 import { createAdminFinancePaymentsHarness } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-tests/harness/admin-finance-payments.harness.js';
 import { mapAdminFinancePaymentsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-mappers/admin-finance-payments-rag.mapper.js';

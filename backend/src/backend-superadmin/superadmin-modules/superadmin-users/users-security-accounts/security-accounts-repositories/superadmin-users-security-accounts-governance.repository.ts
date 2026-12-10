@@ -51,11 +51,19 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository {
     return true;
   }
 
+  /**
+   * @description Executes saveLock operation.
+   * @returns Operation result.
+   */
   saveLock(entry: LockedAccountEntry): LockedAccountEntry {
     this.lockedAccounts.set(entry.userId, entry);
     return entry;
   }
 
+  /**
+   * @description Executes saveLockAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveLockAsync(entry: LockedAccountEntry): Promise<LockedAccountEntry> {
     this.lockedAccounts.set(entry.userId, entry);
     if (await this.ensureTables()) {
@@ -69,11 +77,19 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository {
     return entry;
   }
 
+  /**
+   * @description Executes saveElevation operation.
+   * @returns Operation result.
+   */
   saveElevation(entry: TempElevationEntry): TempElevationEntry {
     this.elevations.set(entry.userId, entry);
     return entry;
   }
 
+  /**
+   * @description Executes saveElevationAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveElevationAsync(entry: TempElevationEntry): Promise<TempElevationEntry> {
     this.elevations.set(entry.userId, entry);
     if (await this.ensureTables()) {
@@ -87,10 +103,18 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository {
     return entry;
   }
 
+  /**
+   * @description Executes getLock operation.
+   * @returns Operation result.
+   */
   getLock(userId: string): LockedAccountEntry | undefined {
     return this.lockedAccounts.get(userId);
   }
 
+  /**
+   * @description Executes getElevation operation.
+   * @returns Operation result.
+   */
   getElevation(userId: string): TempElevationEntry | undefined {
     return this.elevations.get(userId);
   }

@@ -1,16 +1,21 @@
 // RESPONSIBILITY: Query controller for admin seats management (Rule 48).
-// FLOW: HTTP -> Controller -> Service
+// FLOW: HTTP request -> AdminSeatsManagementQueryController -> AdminSeatsManagementService -> response envelope
+
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { mapAdminSeatsManagementListToRag } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-mappers/admin-seats-management-rag.mapper.js';
+
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
+
+import { mapAdminSeatsManagementListToRag } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-mappers/admin-seats-management-rag.mapper.js';
 import { ADMIN_SEATS_MANAGEMENT_RATE_TIER } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-constants/admin-seats-management.constants.js';
-import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
 import { AdminSeatsManagementService } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-services/admin-seats-management.service.js';
+
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
+
 @ApiTags('Admin Seats - Management')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)

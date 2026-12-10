@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating staff payroll calculation, slip generation, and salary disbursal.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminStaffPayrollCommandController | AdminStaffPayrollQueryController -> AdminStaffPayrollService -> DataSource | AdminStaffPayrollRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
+
 import {
   AdminStaffPayrollCreateDto,
   AdminStaffPayrollDisburseDto,
@@ -18,6 +19,11 @@ import {
   AdminStaffPayrollValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-exceptions/admin-staff-payroll.exceptions.js';
 import { AdminStaffPayrollRepository } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -69,6 +75,10 @@ export class AdminStaffPayrollService {
     }
   }
 
+  /**
+   * @description Executes getSlip operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getSlip(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
@@ -83,6 +93,10 @@ export class AdminStaffPayrollService {
     }
   }
 
+  /**
+   * @description Executes createPayroll operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createPayroll(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
@@ -130,6 +144,10 @@ export class AdminStaffPayrollService {
     }
   }
 
+  /**
+   * @description Executes disbursePayroll operation.
+   * @returns Promise resolving to the operation result.
+   */
   async disbursePayroll(libraryId: string | undefined, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;

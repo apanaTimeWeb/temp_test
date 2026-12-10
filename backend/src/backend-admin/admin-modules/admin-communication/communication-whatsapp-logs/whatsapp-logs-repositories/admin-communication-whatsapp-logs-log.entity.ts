@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for WhatsApp dispatch delivery logs.
-// FLOW: AdminCommunicationWhatsappLogsRepository -> AdminCommunicationWhatsappLogsLogEntity -> PostgreSQL (admin_whatsapp_logs).
+// FLOW: repositories -> AdminCommunicationWhatsappLogsLogEntity -> table admin_whatsapp_logs
+
 import { Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminWhatsappDeliveryStatus {

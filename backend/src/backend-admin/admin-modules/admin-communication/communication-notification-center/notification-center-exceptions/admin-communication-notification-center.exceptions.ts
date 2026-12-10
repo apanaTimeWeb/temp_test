@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for notification center.
+// FLOW: AdminCommunicationNotificationCenterRepository | AdminCommunicationNotificationCenterService -> AdminNotificationCenterValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_NOTIFICATION_CENTER_ERRORS } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-constants/admin-communication-notification-center.constants.js';
 
 export class AdminNotificationCenterValidationException extends HttpException {

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for accounting expenses.
+// FLOW: AdminAccountingExpensesService -> AdminAccountingExpensesValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_ACCOUNTING_EXPENSES_ERRORS } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
 
 export class AdminAccountingExpensesValidationException extends HttpException {

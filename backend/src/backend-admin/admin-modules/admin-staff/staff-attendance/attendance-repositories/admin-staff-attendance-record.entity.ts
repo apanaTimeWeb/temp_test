@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for daily staff attendance logs.
-// FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceRecordEntity -> PostgreSQL (admin_staff_attendance).
+// FLOW: repositories -> AdminStaffAttendanceRecordEntity -> table admin_staff_attendance
+
 import { Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminStaffAttendanceStatus {

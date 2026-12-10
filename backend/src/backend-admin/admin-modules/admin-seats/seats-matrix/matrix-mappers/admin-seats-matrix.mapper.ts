@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for admin-seats-matrix (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> AdminSeatsMatrixMapper -> mapped output
 
 export interface AdminSeatsMatrixRecord {
   readonly id?: string;

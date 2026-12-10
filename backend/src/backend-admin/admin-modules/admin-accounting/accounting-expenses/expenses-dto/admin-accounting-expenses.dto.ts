@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Request DTOs for accounting expenses (Rule 37, Rule 116).
+// FLOW: AdminAccountingExpensesCommandController | AdminAccountingExpensesQueryController | AdminAccountingExpensesService -> AdminAccountingExpenseCreateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsBoolean, IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class AdminAccountingExpenseCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

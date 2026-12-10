@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for WhatsApp message templates.
+// FLOW: AdminCommunicationWhatsappTemplateCreateDto | AdminCommunicationWhatsappTemplatesCommandController | AdminCommunicationWhatsappTemplatesQueryController | AdminCommunicationWhatsappTemplatesRepository | +2 more -> admin-communication-whatsapp-templates.domain.ts
+
 export type AdminWhatsappDispatchModeType = 'AUTO_API_SINGLE' | 'MANUAL_FREE_WEB';
 
 export interface AdminCommunicationWhatsappTemplateDomain {

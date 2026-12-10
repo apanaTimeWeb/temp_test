@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for admin-accounting-seat-gap-report (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> AdminAccountingSeatGapReportMapper -> mapped output
 
 export interface AdminAccountingSeatGapReportRecord {
   readonly id?: string;

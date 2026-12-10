@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, enums, events, and error codes for WhatsApp templates.
+// FLOW: AdminCommunicationWhatsappTemplateCreateDto | AdminCommunicationWhatsappTemplatesCommandController | AdminCommunicationWhatsappTemplatesQueryController | AdminWhatsappTemplatesValidationException -> admin-communication-whatsapp-templates.constants.ts
+
 export const ADMIN_WA_TEMPLATES_RATE_TIER = 'ADMIN_COMM_STANDARD' as const;
 
 export const ADMIN_WA_DISPATCH_MODE_VALUES = ['AUTO_API_SINGLE', 'MANUAL_FREE_WEB'] as const;

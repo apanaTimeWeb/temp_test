@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for end-of-day branch cash settlement & handover verification.
-// FLOW: AdminAccountingDailySettlementRepository -> AdminAccountingDailySettlementRecordEntity -> PostgreSQL (admin_daily_settlements).
+// FLOW: repositories -> AdminAccountingDailySettlementRecordEntity -> table admin_daily_settlements
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminDailySettlementStatus {

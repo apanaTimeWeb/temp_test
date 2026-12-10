@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for weekly staff shift roster assignments.
-// FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceRosterSlotEntity -> PostgreSQL (admin_staff_roster_slots).
+// FLOW: repositories -> AdminStaffAttendanceRosterSlotEntity -> table admin_staff_roster_slots
+
 import { Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 /**

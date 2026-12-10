@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Request DTOs for finance refunds (Rule 37, Rule 116).
+// FLOW: AdminFinanceRefundsCommandController | AdminFinanceRefundsQueryController | AdminFinanceRefundsService -> AdminFinanceRefundCreateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class AdminFinanceRefundCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

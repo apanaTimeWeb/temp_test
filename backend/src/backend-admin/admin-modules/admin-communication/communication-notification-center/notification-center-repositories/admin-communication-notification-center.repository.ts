@@ -1,12 +1,10 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_notifications.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminCommunicationNotificationCenterService -> AdminCommunicationNotificationCenterRepository -> PostgreSQL (admin_notifications, branches)
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type {
-  AdminCommunicationNotificationDomain,
-  AdminNotificationPriorityType,
-} from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
+
 import {
   AdminNotificationCenterNotFoundException,
   AdminNotificationCenterValidationException,
@@ -15,6 +13,13 @@ import {
   type AdminNotificationSqlRow,
   mapAdminNotificationRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-mappers/admin-communication-notification-center.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminCommunicationNotificationDomain,
+  AdminNotificationPriorityType,
+} from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
+
 /**
  * [Scope: TENANT_DB] admin-communication-notification-center.repository implementation.
  */
@@ -96,6 +101,10 @@ export class AdminCommunicationNotificationCenterRepository {
     return mapAdminNotificationRow(rows[0]!);
   }
 
+  /**
+   * @description Executes markRead operation.
+   * @returns Promise resolving to the operation result.
+   */
   async markRead(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminCommunicationNotificationDomain> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_notifications

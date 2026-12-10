@@ -26,14 +26,26 @@ export class SuperadminBillingInvoicesOrchestratorService {
     private readonly failurePolicyService: SuperadminBillingInvoicesPaymentFailurePolicyUpdateService,
   ) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: SuperadminBillingActorContext, filter: unknown) {
     return this.listQuery.execute(actor, filter);
   }
 
+  /**
+   * @description Executes detail operation.
+   * @returns Operation result.
+   */
   detail(actor: SuperadminBillingActorContext, invoiceId: string) {
     return this.detailQuery.execute(actor, invoiceId);
   }
 
+  /**
+   * @description Executes create operation.
+   * @returns Operation result.
+   */
   create(actor: SuperadminBillingActorContext, input: unknown, idempotencyKey?: string) {
     return this.createService.execute(actor, input, idempotencyKey);
   }
@@ -55,10 +67,18 @@ export class SuperadminBillingInvoicesOrchestratorService {
     return this.creditNoteService.execute(actor, input, idempotencyKey);
   }
 
+  /**
+   * @description Executes getFailurePolicy operation.
+   * @returns Operation result.
+   */
   getFailurePolicy(actor: SuperadminBillingActorContext) {
     return this.failurePolicyService.getPolicy(actor);
   }
 
+  /**
+   * @description Executes updateFailurePolicy operation.
+   * @returns Operation result.
+   */
   updateFailurePolicy(actor: SuperadminBillingActorContext, input: unknown) {
     return this.failurePolicyService.execute(actor, input);
   }

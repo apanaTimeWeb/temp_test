@@ -56,6 +56,10 @@ export class SuperadminUsageOverviewPlanLimitReadRepository {
     if(!Array.isArray(rows)||rows.length!==1||ownField(rows[0],'name')!==masterDatabase)throw new InternalServerErrorException('MASTER_DATABASE_MISMATCH');
     return new SuperadminUsageOverviewPlanLimitReadRepository(source,masterDatabase,auth);
   }
+  /**
+   * @description Executes read operation.
+   * @returns Promise resolving to the operation result.
+   */
   async read(libraryId:string):Promise<PlanLimitSnapshot|null>{
     if(!uuid(libraryId))throw new InternalServerErrorException('PLAN_LIMIT_SCOPE_INVALID');
     const scope=await this.auth.authorize(libraryId);

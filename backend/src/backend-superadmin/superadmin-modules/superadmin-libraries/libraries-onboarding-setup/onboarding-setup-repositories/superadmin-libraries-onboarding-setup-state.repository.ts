@@ -20,6 +20,10 @@ export class SuperadminLibrariesOnboardingSetupStateRepository
 {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
+  /**
+   * @description Executes saveStep operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveStep(actorId: string, _idempotencyKey: string, payload: unknown): Promise<OnboardingSetupDomainRecord> {
     const p = payload as {
       libraryId: string;
@@ -86,6 +90,10 @@ export class SuperadminLibrariesOnboardingSetupStateRepository
     };
   }
 
+  /**
+   * @description Executes findByLibraryId operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByLibraryId(libraryId: string): Promise<OnboardingSetupDomainRecord | null> {
     const rows = (await this.dataSource.query(
       `SELECT id::text, library_id::text, revision

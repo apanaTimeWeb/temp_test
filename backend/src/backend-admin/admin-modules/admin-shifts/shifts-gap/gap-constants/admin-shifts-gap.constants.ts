@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and rate-tier for shifts gap analytics.
+// FLOW: AdminShiftsGapQueryController | AdminShiftsGapValidationException -> admin-shifts-gap.constants.ts
+
 export const ADMIN_SHIFTS_GAP_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_SHIFTS_GAP_ERRORS = {

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for admin-dashboard-reports (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> AdminDashboardReportsMapper -> mapped output
 
 export interface AdminDashboardReportsRecord {
   readonly id?: string;

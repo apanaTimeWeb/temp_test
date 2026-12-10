@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_lockers (Rule 89).
+// FLOW: AdminLockersMatrixRepository -> AdminLockersMatrixMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
 
 export interface AdminLockerDbRow {

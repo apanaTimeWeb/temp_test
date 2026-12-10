@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for member enquiries.
+// FLOW: AdminMembersEnquiriesService -> AdminMembersEnquiriesValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_MEMBERS_ENQUIRIES_ERRORS } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-constants/admin-members-enquiries.constants.js';
 
 export class AdminMembersEnquiriesValidationException extends HttpException {

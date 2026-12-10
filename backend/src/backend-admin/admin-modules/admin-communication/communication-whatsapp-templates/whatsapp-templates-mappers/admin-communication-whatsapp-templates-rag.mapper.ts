@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-communication-whatsapp-templates (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminCommunicationWhatsappTemplatesCommandController | AdminCommunicationWhatsappTemplatesQueryController -> admin-communication-whatsapp-templates-rag.mapper.ts -> mapped output
 
 export interface AdminCommunicationWhatsappTemplatesRagDocument {
   readonly id: string;

@@ -14,6 +14,10 @@ import { SuperadminAnalyticsUsageReportsReadRepository } from '@/backend-superad
 export class SuperadminAnalyticsUsageReportsService {
   constructor(@Optional() private readonly readRepository?: SuperadminAnalyticsUsageReportsReadRepository) {}
 
+  /**
+   * @description Executes getReport operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getReport(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.analytics.view', 'ANALYTICS.USAGE_REPORTS.FORBIDDEN');
     const { totalApiCalls30d, databaseBytes } = (await this.readRepository?.getUsageMetrics()) ?? {

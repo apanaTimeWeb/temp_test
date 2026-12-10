@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure mapper transforming admin_whatsapp_logs rows to domain model.
+// FLOW: AdminCommunicationWhatsappLogsRepository -> admin-communication-whatsapp-logs.mapper.ts -> mapped output
+
 import type {
   AdminCommunicationWhatsappLogDomain,
   AdminWhatsappDeliveryStatusType,

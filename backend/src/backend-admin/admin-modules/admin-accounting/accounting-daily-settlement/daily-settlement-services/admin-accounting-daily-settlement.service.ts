@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating daily cash settlement submission & audit approval.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminAccountingDailySettlementCommandController | AdminAccountingDailySettlementQueryController -> AdminAccountingDailySettlementService -> DataSource | AdminAccountingDailySettlementRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
+
 import {
   AdminAccountingDailySettlementCreateDto,
   AdminAccountingDailySettlementVerifyDto,
@@ -20,6 +21,11 @@ import {
   AdminAccountingSettlementValidationException,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.js';
 import { AdminAccountingDailySettlementRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -45,6 +51,10 @@ export class AdminAccountingDailySettlementService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listSettlements operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listSettlements(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -58,6 +68,10 @@ export class AdminAccountingDailySettlementService {
     }
   }
 
+  /**
+   * @description Executes createSettlement operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createSettlement(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingSettlementValidationException('Invalid settlement payload');
@@ -119,6 +133,10 @@ export class AdminAccountingDailySettlementService {
     }
   }
 
+  /**
+   * @description Executes getSettlementById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getSettlementById(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'settlementId');

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Read-only repository computing shift capacity vs enrolled active members (Rule 7).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminShiftsGapService -> AdminShiftsGapReadRepository -> PostgreSQL (admin_shifts, admin_members)
+
 import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type { AdminShiftsGapItemDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-domain/admin-shifts-gap.domain.js';
 

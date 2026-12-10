@@ -1,14 +1,20 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_blacklist_entries (Rule 7).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminMembersBlacklistService -> AdminMembersBlacklistRepository -> PostgreSQL (admin_blacklist_entries, admin_members)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
+
 import {
   AdminMembersBlacklistMapper,
   type AdminBlacklistDbRow,
 } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
+
 @Injectable()
 export class AdminMembersBlacklistRepository {
   constructor(private readonly mapper: AdminMembersBlacklistMapper) {}

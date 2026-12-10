@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for admin shifts management.
+// FLOW: AdminShiftsManagementCommandController | AdminShiftsManagementQueryController | AdminShiftsManagementValidationException -> admin-shifts-management.constants.ts
+
 export const ADMIN_SHIFTS_MANAGEMENT_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_SHIFTS_MANAGEMENT_ERRORS = {

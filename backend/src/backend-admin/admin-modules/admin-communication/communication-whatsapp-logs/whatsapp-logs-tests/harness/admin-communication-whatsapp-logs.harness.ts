@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-communication-whatsapp-logs (Gate 8).
+// FLOW: unit tests -> admin-communication-whatsapp-logs.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminCommunicationWhatsappLogsHarness() {

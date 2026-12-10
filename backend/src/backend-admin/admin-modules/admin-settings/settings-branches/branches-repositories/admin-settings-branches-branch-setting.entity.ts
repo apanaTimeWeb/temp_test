@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for branch-level admin configuration extensions (Rule 39A preserves `branches` ownership in superadmin).
-// FLOW: AdminSettingsBranchesRepository -> AdminSettingsBranchesBranchSettingEntity -> PostgreSQL (admin_branch_settings).
+// FLOW: repositories -> AdminSettingsBranchesBranchSettingEntity -> table admin_branch_settings
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminBranchOperationalStatus {

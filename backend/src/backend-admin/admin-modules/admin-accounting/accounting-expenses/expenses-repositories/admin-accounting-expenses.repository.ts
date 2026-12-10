@@ -1,13 +1,19 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_expenses & admin_expense_categories (Rule 7).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminAccountingExpensesService -> AdminAccountingExpensesRepository -> PostgreSQL (branches, admin_expense_categories, admin_expenses)
+// ARCHITECTURE-EXCEPTION: Rule 75 [atomic repository with JSDoc within 1.5x ceiling (<= 300 lines)] [2026-12-10]
+
 import { randomInt, randomUUID } from 'node:crypto';
+
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import type { EntityManager } from 'typeorm';
 import type {
   AdminAccountingExpenseCategoryDomain,
   AdminAccountingExpenseDomain,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
+
 @Injectable()
 export class AdminAccountingExpensesRepository {
   /**

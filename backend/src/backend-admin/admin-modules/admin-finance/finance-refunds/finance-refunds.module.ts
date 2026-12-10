@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for finance-refunds.
+// FLOW: admin domain aggregator module -> FinanceRefundsModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { AdminFinanceRefundsQueryController } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-controllers/admin-finance-refunds-query.controller.js';
 import { AdminFinanceRefundsCommandController } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-controllers/admin-finance-refunds-command.controller.js';
 import { AdminFinanceRefundsMapper } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-mappers/admin-finance-refunds.mapper.js';

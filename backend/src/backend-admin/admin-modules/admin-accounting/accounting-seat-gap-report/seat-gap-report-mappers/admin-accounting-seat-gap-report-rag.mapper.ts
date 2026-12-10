@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-accounting-seat-gap-report (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminAccountingSeatGapReportQueryController -> admin-accounting-seat-gap-report-rag.mapper.ts -> mapped output
 
 export interface AdminAccountingSeatGapReportRagDocument {
   readonly id: string;

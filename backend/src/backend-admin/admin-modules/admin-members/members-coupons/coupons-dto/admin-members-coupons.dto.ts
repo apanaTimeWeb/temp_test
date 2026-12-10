@@ -1,7 +1,12 @@
 // RESPONSIBILITY: DTOs for member discount coupons (Rule 37, Rule 116).
+// FLOW: AdminMembersCouponsCommandController | AdminMembersCouponsQueryController | AdminMembersCouponsService -> AdminMembersCouponCreateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsDateString, IsIn, IsInt, IsOptional, IsString, Matches, MaxLength, Min, MinLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class AdminMembersCouponCreateDto {
   @ApiProperty({ example: 'WELCOME10', minLength: 2, maxLength: 40 })
   @IsString()

@@ -5,5 +5,10 @@
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
   "emittedEvents": [],
-  "consumedEvents": []
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "finance-referrals",
+  "maxContracts": 7,
+  "contracts": []
 }

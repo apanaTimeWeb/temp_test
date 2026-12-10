@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for branch notices.
+// FLOW: AdminCommunicationNoticeCreateDto | AdminCommunicationNoticesCommandController | AdminCommunicationNoticesQueryController | AdminCommunicationNoticesRepository | +2 more -> admin-communication-notices.domain.ts
+
 export type AdminNoticePriorityType = 'STANDARD' | 'URGENT' | 'EMERGENCY';
 
 export interface AdminCommunicationNoticeDomain {

@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Domain event emitter & durable outbox envelope dispatcher for backend-admin (Rule 8A.1, Rule 50).
-// FLOW: Service/Orchestrator -> AdminDomainEventService -> EventsOutbox / Subscribers
+// FLOW: controller/service callers -> AdminDomainEventService -> DataSource
+
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
+
 import { Injectable, Optional } from '@nestjs/common';
+
 import type { DataSource } from 'typeorm';
+
 export interface AdminDomainEvent {
   readonly eventId: string;
   readonly eventName: string;

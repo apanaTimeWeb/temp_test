@@ -46,6 +46,10 @@ export class SuperadminPlansPromotionsWriteRepository {
 
   // Lock the authoritative current snapshot for caller-owned lifecycle checks in this same transaction.
   // The lock is not a permission grant; the caller must retain the transaction until commit/rollback.
+  /**
+   * @description Executes lockCurrent operation.
+   * @returns Promise resolving to the operation result.
+   */
   async lockCurrent(transaction: WriteTransaction, id: unknown, expectedRevision: unknown): Promise<PromotionSnapshot> {
     if (!uuid(id) || typeof expectedRevision !== 'number' || !Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision > 2147483647) throw new InternalServerErrorException('PROMOTIONS.WRITE.INPUT_INVALID');
     await this.verify(transaction);
@@ -62,6 +66,10 @@ export class SuperadminPlansPromotionsWriteRepository {
   }
 
   // Caller owns the transaction and all business decisions; only the row is inserted here.
+  /**
+   * @description Executes insert operation.
+   * @returns Promise resolving to the operation result.
+   */
   async insert(transaction: WriteTransaction, draft: unknown): Promise<WriteReceipt> {
     const id = randomUUID();
     const candidate = validatePromotionDraft(id, 0, draft);
@@ -72,6 +80,10 @@ export class SuperadminPlansPromotionsWriteRepository {
   }
 
   // Atomic compare-and-swap; no implicit overwrite, deletion, or dependent financial operation.
+  /**
+   * @description Executes replace operation.
+   * @returns Promise resolving to the operation result.
+   */
   async replace(transaction: WriteTransaction, id: unknown, expectedRevision: unknown, draft: unknown): Promise<WriteReceipt> {
     if (!uuid(id) || typeof expectedRevision !== 'number' || !Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision > 2147483647) throw new InternalServerErrorException('PROMOTIONS.WRITE.INPUT_INVALID');
     if (expectedRevision === 2147483647) throw new InternalServerErrorException('PROMOTIONS.REVISION.EXHAUSTED');

@@ -41,11 +41,19 @@ export class SuperadminSettingsGeneralService {
     updatedAt: '2026-06-01T00:00:00.000Z',
   };
 
+  /**
+   * @description Executes getGeneral operation.
+   * @returns Operation result.
+   */
   getGeneral(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.settings.general.view', 'SETTINGS.GENERAL.FORBIDDEN');
     return this.state;
   }
 
+  /**
+   * @description Executes updateGeneral operation.
+   * @returns Operation result.
+   */
   updateGeneral(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.settings.general.update', 'SETTINGS.GENERAL.FORBIDDEN');
     const parsed = SuperadminSettingsGeneralConfigSchema.safeParse(rawInput);
@@ -54,6 +62,10 @@ export class SuperadminSettingsGeneralService {
     return this.state;
   }
 
+  /**
+   * @description Executes resetGeneral operation.
+   * @returns Operation result.
+   */
   resetGeneral(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.settings.general.update', 'SETTINGS.GENERAL.FORBIDDEN');
     this.state = {

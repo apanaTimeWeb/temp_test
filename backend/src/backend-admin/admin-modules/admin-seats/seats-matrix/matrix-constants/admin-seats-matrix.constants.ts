@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and rate-tier for admin seats matrix.
+// FLOW: AdminSeatsMatrixCommandController | AdminSeatsMatrixQueryController | AdminSeatsMatrixValidationException -> admin-seats-matrix.constants.ts
+
 export const ADMIN_SEATS_MATRIX_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_SEATS_MATRIX_ERRORS = {

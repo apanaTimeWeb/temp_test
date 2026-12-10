@@ -31,12 +31,20 @@ export class SuperadminBackupOperationsService {
     private readonly repository: SuperadminBackupOperationsStoreRepository = new SuperadminBackupOperationsStoreRepository(),
   ) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.backup.view', 'BACKUP.OPERATIONS.FORBIDDEN');
     const items = this.repository.list();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes trigger operation.
+   * @returns Operation result.
+   */
   trigger(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.backup.trigger', 'BACKUP.OPERATIONS.FORBIDDEN');
     const parsed = BackupTriggerSchema.safeParse(rawInput);
@@ -47,10 +55,14 @@ export class SuperadminBackupOperationsService {
     return entry;
   }
 
+  /**
+   * @description Executes toggleSchedule operation.
+   * @returns Operation result.
+   */
   toggleSchedule(actor: { actorId: string; roleId: string; permissions: readonly string[] }, scheduleId: string) {
     assertSuperadminActor(actor, 'superadmin.backup.trigger', 'BACKUP.OPERATIONS.FORBIDDEN');
     const cleanId = scheduleId.trim();
-    if (!cleanId) throw new BadRequestException('scheduleId is required');
+    if (!cleanId) throw new BadRequestException('BACKUP.SCHEDULE_ID.REQUIRED');
     return { scheduleId: cleanId, toggledAt: new Date().toISOString(), actorId: actor.actorId };
   }
 }

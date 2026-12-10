@@ -4,6 +4,15 @@
   "domain": "admin-shifts",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
-  "consumedEvents": []
+  "emittedEvents": [
+    "ADMIN.SHIFTS_MANAGEMENT.CREATED",
+    "ADMIN.SHIFTS_MANAGEMENT.UPDATED",
+    "ADMIN.SHIFTS_MANAGEMENT.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "shifts-management",
+  "maxContracts": 7,
+  "contracts": []
 }

@@ -4,6 +4,17 @@
   "domain": "admin-staff",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
-  "consumedEvents": []
+  "emittedEvents": [
+    "admin.staff.attendance.marked",
+    "admin.staff.attendance.regularized",
+    "admin.staff.roster.saved",
+    "admin.staff.leave.requested",
+    "admin.staff.leave.decided"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "staff-attendance",
+  "maxContracts": 7,
+  "contracts": []
 }

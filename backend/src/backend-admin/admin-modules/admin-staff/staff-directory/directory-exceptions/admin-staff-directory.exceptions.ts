@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for staff directory.
+// FLOW: AdminStaffDirectoryRepository | AdminStaffDirectoryRepositoryBase | AdminStaffDirectoryService -> AdminStaffDirectoryValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_STAFF_DIRECTORY_ERRORS } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
 
 export class AdminStaffDirectoryValidationException extends HttpException {

@@ -1,14 +1,20 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_security_policies (Rule 7, 99).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminSettingsSecurityService -> AdminSettingsSecurityWriteRepository -> PostgreSQL (admin_security_policies)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type { AdminSettingsSecurityPolicyDomain } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
+
 import {
   AdminSettingsSecurityMapper,
   type AdminSecurityPolicyDbRow,
 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminSettingsSecurityPolicyDomain } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
+
 @Injectable()
 export class AdminSettingsSecurityWriteRepository {
   constructor(private readonly mapper: AdminSettingsSecurityMapper) {}

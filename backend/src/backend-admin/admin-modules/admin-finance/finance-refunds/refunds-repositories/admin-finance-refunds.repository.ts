@@ -1,14 +1,20 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_refunds (Rule 7).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminFinanceRefundsService -> AdminFinanceRefundsRepository -> PostgreSQL (admin_refunds, ledger_entries)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type { AdminFinanceRefundDomain } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-domain/admin-finance-refunds.domain.js';
+
 import {
   AdminFinanceRefundsMapper,
   type AdminRefundDbRow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-mappers/admin-finance-refunds.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminFinanceRefundDomain } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-domain/admin-finance-refunds.domain.js';
+
 @Injectable()
 export class AdminFinanceRefundsRepository {
   constructor(private readonly mapper: AdminFinanceRefundsMapper) {}

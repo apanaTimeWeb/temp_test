@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Pure domain model for admin profile settings (zero ORM imports, Rule 89).
-// FLOW: Mapper -> Domain -> Service
+// FLOW: AdminSettingsProfileMapper | AdminSettingsProfileReadRepository | AdminSettingsProfileWriteRepository -> admin-settings-profile.domain.ts
+
 export interface AdminSettingsProfileDomain {
   readonly id: string;
   readonly libraryId: string;

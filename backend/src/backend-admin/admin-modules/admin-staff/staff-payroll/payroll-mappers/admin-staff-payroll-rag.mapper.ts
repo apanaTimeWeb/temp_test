@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-staff-payroll (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminStaffPayrollCommandController | AdminStaffPayrollQueryController -> admin-staff-payroll-rag.mapper.ts -> mapped output
 
 export interface AdminStaffPayrollRagDocument {
   readonly id: string;

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository aggregating revenue, expenses, shift occupancy, branch summary, and student growth.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminDashboardReportsService -> AdminDashboardReportsRepository -> PostgreSQL (admin_payments, admin_expenses, admin_members, admin_shifts, admin_seats, branches, rev, exp, mem)
+
 import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type {
   AdminDashboardBranchSummaryRow,

@@ -40,6 +40,10 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
     assertSuperadminActor(actor, perm, 'USERS.SECURITY_ACCOUNTS.FORBIDDEN');
   }
 
+  /**
+   * @description Executes lockAccount operation.
+   * @returns Promise resolving to the operation result.
+   */
   async lockAccount(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.users.security_accounts.lock');
     const parsed = SuperadminAccountLockSchema.safeParse(rawInput);
@@ -52,6 +56,10 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
     return this.repo.saveLockAsync(entry);
   }
 
+  /**
+   * @description Executes grantTempElevation operation.
+   * @returns Promise resolving to the operation result.
+   */
   async grantTempElevation(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.users.security_accounts.elevate');
     const parsed = SuperadminAccountTempElevationSchema.safeParse(rawInput);

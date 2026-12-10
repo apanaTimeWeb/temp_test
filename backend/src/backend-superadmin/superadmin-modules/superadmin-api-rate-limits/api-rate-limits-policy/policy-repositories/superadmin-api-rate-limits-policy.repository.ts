@@ -38,10 +38,18 @@ export class SuperadminApiRateLimitsPolicyRepository {
     return true;
   }
 
+  /**
+   * @description Executes findAll operation.
+   * @returns Operation result.
+   */
   findAll(): ApiRateLimitPolicyEntityRecord[] {
     return Array.from(this.policies.values());
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<ApiRateLimitPolicyEntityRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -52,11 +60,19 @@ export class SuperadminApiRateLimitsPolicyRepository {
     return Array.from(this.policies.values());
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(record: ApiRateLimitPolicyEntityRecord): ApiRateLimitPolicyEntityRecord {
     this.policies.set(record.planCode, record);
     return record;
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: ApiRateLimitPolicyEntityRecord): Promise<ApiRateLimitPolicyEntityRecord> {
     this.policies.set(record.planCode, record);
     if (await this.ensureTables()) {

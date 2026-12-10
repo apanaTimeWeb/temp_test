@@ -1,12 +1,15 @@
 // RESPONSIBILITY: Read repository for TENANT_DB admin_profile_settings (Rule 7, 39A).
-// FLOW: Service -> AdminSettingsProfileReadRepository -> TENANT_DB
+// FLOW: AdminSettingsProfileService -> AdminSettingsProfileReadRepository -> PostgreSQL (admin_profile_settings)
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
-import type { AdminSettingsProfileDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
+
 import {
   AdminSettingsProfileMapper,
   type AdminSettingsProfileDbRow,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminSettingsProfileDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 
 @Injectable()
 export class AdminSettingsProfileReadRepository {

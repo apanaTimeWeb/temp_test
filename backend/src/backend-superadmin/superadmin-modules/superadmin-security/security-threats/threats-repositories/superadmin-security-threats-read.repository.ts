@@ -29,6 +29,10 @@ export class SuperadminSecurityThreatsReadRepository {
     return true;
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<SecurityThreatRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -39,6 +43,10 @@ export class SuperadminSecurityThreatsReadRepository {
     return Array.from(this.threats.values());
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: SecurityThreatRecord): Promise<SecurityThreatRecord> {
     this.threats.set(record.id, record);
     if (await this.ensureTables()) {

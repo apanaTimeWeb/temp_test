@@ -1,16 +1,14 @@
 // RESPONSIBILITY: Service orchestrating admin security policy & fraud alert queries/updates.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminSettingsSecurityCommandController | AdminSettingsSecurityQueryController -> AdminSettingsSecurityService -> DataSource | AdminSettingsSecurityReadRepository | AdminSettingsSecurityWriteRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminSettingsSecurityFraudAlertDomain,
-  AdminSettingsSecurityPolicyDomain,
-} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
+
 import { AdminSettingsSecurityPolicyUpsertDto } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-dto/admin-settings-security.dto.js';
 import {
   AdminSettingsSecurityDatabaseUnavailableException,
@@ -19,6 +17,14 @@ import {
 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-exceptions/admin-settings-security.exceptions.js';
 import { AdminSettingsSecurityReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-read.repository.js';
 import { AdminSettingsSecurityWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-write.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type {
+  AdminSettingsSecurityFraudAlertDomain,
+  AdminSettingsSecurityPolicyDomain,
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -51,6 +57,10 @@ export class AdminSettingsSecurityService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes getPolicy operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getPolicy(libraryId?: string): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();

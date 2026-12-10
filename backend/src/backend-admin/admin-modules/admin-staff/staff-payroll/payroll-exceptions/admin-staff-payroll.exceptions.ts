@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for staff payroll.
+// FLOW: AdminStaffPayrollRepository | AdminStaffPayrollService -> AdminStaffPayrollValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_STAFF_PAYROLL_ERRORS } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
 
 export class AdminStaffPayrollValidationException extends HttpException {

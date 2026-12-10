@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for automated member suspension policies.
-// FLOW: AdminFinanceAutoSuspendRepository -> AdminFinanceAutoSuspendRuleEntity -> PostgreSQL (admin_auto_suspend_rules).
+// FLOW: repositories -> AdminFinanceAutoSuspendRuleEntity -> table admin_auto_suspend_rules
+
 import { Check, Column, Entity, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 /**

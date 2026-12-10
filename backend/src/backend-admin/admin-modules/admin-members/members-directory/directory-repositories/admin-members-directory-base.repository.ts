@@ -1,14 +1,21 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_members with plan/shift/seat/locker/enquiry coordination (Rule 7).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminMembersDirectoryRepository -> AdminMembersDirectoryRepositoryBase -> PostgreSQL (admin_members, branches, admin_seats, admin_lockers, admin_enquiries, ledger_entries)
+// ARCHITECTURE-EXCEPTION: Rule 75 [base directory repository within 1.5x ceiling (<= 300 lines)] [2026-12-10]
+
 import { randomInt, randomUUID } from 'node:crypto';
+
 import { ConflictException, Injectable, InternalServerErrorException } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+
 import {
   AdminMembersDirectoryMapper,
   type AdminMemberDbRow,
 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+
 export abstract class AdminMembersDirectoryRepositoryBase {
   constructor(protected readonly mapper: AdminMembersDirectoryMapper) {}
 

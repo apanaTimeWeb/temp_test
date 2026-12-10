@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-assets-register (Gate 8).
+// FLOW: unit tests -> admin-assets-register.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminAssetsRegisterHarness() {

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for admin-accounting-expenses (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> AdminAccountingExpensesMapper -> mapped output
 
 export interface AdminAccountingExpensesRecord {
   readonly id?: string;

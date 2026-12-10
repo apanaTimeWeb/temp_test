@@ -20,10 +20,18 @@ export class SuperadminSystemAuditLogsService {
     private readonly repository: SuperadminSystemAuditLogsStoreRepository = new SuperadminSystemAuditLogsStoreRepository(),
   ) {}
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: SystemAuditLogRecord[]): void {
     this.repository.seed(items);
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.system.audit_logs.view', 'SYSTEM.AUDIT_LOGS.FORBIDDEN');
     const items = await this.repository.list();

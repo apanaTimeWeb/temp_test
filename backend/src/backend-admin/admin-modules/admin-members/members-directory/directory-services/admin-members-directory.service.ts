@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating member enrollment, directory, and updates.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminMembersDirectoryCommandController | AdminMembersDirectoryQueryController -> AdminMembersDirectoryService -> DataSource | AdminMembersDirectoryRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+
 import {
   AdminMembersDirectoryCreateDto,
   AdminMembersDirectoryUpdateDto,
@@ -20,6 +21,11 @@ import {
   AdminMembersDirectoryValidationException,
 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-exceptions/admin-members-directory.exceptions.js';
 import { AdminMembersDirectoryRepository } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -66,6 +72,10 @@ export class AdminMembersDirectoryService {
     }
   }
 
+  /**
+   * @description Executes getMember operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getMember(libraryId: string | undefined, memberId: string, branchId?: string): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validMemberId = this.assertUuid(memberId, 'memberId');
@@ -81,6 +91,10 @@ export class AdminMembersDirectoryService {
     }
   }
 
+  /**
+   * @description Executes createMember operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createMember(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersDirectoryValidationException('Invalid member payload');

@@ -54,6 +54,10 @@ export interface DashboardAuditRow {
 export class SuperadminDashboardOverviewReadRepository {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
+  /**
+   * @description Executes isDatabaseReady operation.
+   * @returns Operation result.
+   */
   isDatabaseReady(): boolean {
     return Boolean(this.dataSource?.isInitialized);
   }

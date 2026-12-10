@@ -28,6 +28,10 @@ export class SuperadminUsageQuotaRequestsQuotaRequestApproveService {
     private readonly repository: SuperadminUsageQuotaRequestsSearchRepository,
   ) {}
 
+  /**
+   * @description Executes execute operation.
+   * @returns Promise resolving to the operation result.
+   */
   async execute(actor: QuotaRequestsActorContext, rawInput: unknown): Promise<QuotaRequestRecord> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.APPROVE);
     const parsed = SuperadminUsageQuotaRequestApproveSchema.safeParse(rawInput);

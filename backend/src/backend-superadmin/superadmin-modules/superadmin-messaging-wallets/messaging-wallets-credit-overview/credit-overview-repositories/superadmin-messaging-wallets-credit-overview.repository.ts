@@ -16,10 +16,18 @@ export class SuperadminMessagingWalletsCreditOverviewRepository {
     { channel: 'EMAIL', availableCredits: 250000, reservedCredits: 5000, lowBalanceThreshold: 25000 },
   ];
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly MessagingWalletCreditProjectionItemDto[]): void {
     this.channels = [...items];
   }
 
+  /**
+   * @description Executes findAll operation.
+   * @returns Operation result.
+   */
   findAll(): readonly MessagingWalletCreditProjectionItemDto[] {
     return [...this.channels];
   }

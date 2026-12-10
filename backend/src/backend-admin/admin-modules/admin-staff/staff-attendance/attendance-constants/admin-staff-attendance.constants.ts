@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, enums, events, and error codes for staff attendance, roster & leaves.
+// FLOW: AdminStaffAttendanceCommandController | AdminStaffAttendanceMarkDto | AdminStaffAttendanceQueryController | AdminStaffAttendanceValidationException | +1 more -> admin-staff-attendance.constants.ts
+
 export const ADMIN_STAFF_ATTENDANCE_RATE_TIER = 'ADMIN_STAFF_STANDARD' as const;
 
 export const ADMIN_STAFF_ATTENDANCE_STATUS_VALUES = ['PRESENT', 'LATE', 'ABSENT', 'ON_LEAVE'] as const;

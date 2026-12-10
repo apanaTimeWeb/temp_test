@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-accounting-financial-reports (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminAccountingFinancialReportsQueryController -> admin-accounting-financial-reports-rag.mapper.ts -> mapped output
 
 export interface AdminAccountingFinancialReportsRagDocument {
   readonly id: string;

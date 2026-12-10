@@ -37,12 +37,20 @@ export class SuperadminSecurityThreatsService {
     assertSuperadminActor(actor, perm, 'SECURITY.THREATS.FORBIDDEN');
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.security.threats.view');
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes report operation.
+   * @returns Promise resolving to the operation result.
+   */
   async report(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.security.threats.create');
     const parsed = SuperadminSecurityThreatCreateSchema.safeParse(rawInput);

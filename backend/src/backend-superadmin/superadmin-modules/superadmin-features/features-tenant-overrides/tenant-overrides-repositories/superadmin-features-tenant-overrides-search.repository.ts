@@ -54,6 +54,10 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly TenantModuleOverrideRecord[]): void {
     this.records.clear();
     for (const item of items) {
@@ -61,10 +65,18 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
     }
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(record: TenantModuleOverrideRecord): void {
     this.records.set(record.id, record);
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: TenantModuleOverrideRecord): Promise<void> {
     this.records.set(record.id, record);
     if (await this.ensureTables()) {
@@ -77,16 +89,24 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
     }
   }
 
+  /**
+   * @description Executes deleteById operation.
+   * @returns Operation result.
+   */
   deleteById(id: string): boolean {
     return this.records.delete(id);
   }
 
+  /**
+   * @description Executes deleteByIdAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async deleteByIdAsync(id: string): Promise<boolean> {
     const deletedLocal = this.records.delete(id);
     if (await this.ensureTables()) {
       const rows = extractReturningRows<{ id: string }>(
         await this.dataSource!.query(
-          `DELETE FROM public.superadmin_features_tenant_overrides_records WHERE id = $1 RETURNING id`,
+          `UPDATE public.superadmin_features_tenant_overrides_records SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id`,
           [id],
         ),
       );
@@ -95,10 +115,18 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
     return deletedLocal;
   }
 
+  /**
+   * @description Executes findById operation.
+   * @returns Operation result.
+   */
   findById(id: string): TenantModuleOverrideRecord | null {
     return this.records.get(id) ?? null;
   }
 
+  /**
+   * @description Executes findByIdAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdAsync(id: string): Promise<TenantModuleOverrideRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -110,12 +138,20 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
     return this.records.get(id) ?? null;
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(tenantId?: string): readonly TenantModuleOverrideRecord[] {
     const all = Array.from(this.records.values());
     if (!tenantId) return all;
     return all.filter((r) => r.tenantId === tenantId);
   }
 
+  /**
+   * @description Executes listAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listAsync(tenantId?: string): Promise<readonly TenantModuleOverrideRecord[]> {
     const all = await this.loadAllRecords();
     if (!tenantId) return all;

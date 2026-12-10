@@ -1,16 +1,14 @@
 // RESPONSIBILITY: Service orchestrating assets register CRUD, AMC tracking, and KPI summary.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminAssetsRegisterCommandController | AdminAssetsRegisterQueryController -> AdminAssetsRegisterService -> DataSource | AdminAssetsRegisterRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminAssetDomain,
-  AdminAssetsRegisterKpisDomain,
-} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
+
 import {
   AdminAssetsRegisterCreateDto,
   AdminAssetsRegisterUpdateAmcDto,
@@ -22,6 +20,14 @@ import {
   AdminAssetsRegisterValidationException,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-exceptions/admin-assets-register.exceptions.js';
 import { AdminAssetsRegisterRepository } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type {
+  AdminAssetDomain,
+  AdminAssetsRegisterKpisDomain,
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -75,6 +81,10 @@ export class AdminAssetsRegisterService {
     }
   }
 
+  /**
+   * @description Executes getKpis operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getKpis(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminAssetsRegisterKpisDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -88,6 +98,10 @@ export class AdminAssetsRegisterService {
     }
   }
 
+  /**
+   * @description Executes getAssetById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getAssetById(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
@@ -102,6 +116,10 @@ export class AdminAssetsRegisterService {
     }
   }
 
+  /**
+   * @description Executes createAsset operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createAsset(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAssetDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
@@ -150,6 +168,10 @@ export class AdminAssetsRegisterService {
     }
   }
 
+  /**
+   * @description Executes updateAsset operation.
+   * @returns Promise resolving to the operation result.
+   */
   async updateAsset(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
@@ -190,6 +212,10 @@ export class AdminAssetsRegisterService {
     }
   }
 
+  /**
+   * @description Executes updateAmc operation.
+   * @returns Promise resolving to the operation result.
+   */
   async updateAmc(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');

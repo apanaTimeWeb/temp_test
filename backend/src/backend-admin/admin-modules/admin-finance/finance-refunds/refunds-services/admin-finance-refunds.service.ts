@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating member refund requests and disbursements.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminFinanceRefundsCommandController | AdminFinanceRefundsQueryController -> AdminFinanceRefundsService -> DataSource | AdminFinanceRefundsRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminFinanceRefundDomain } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-domain/admin-finance-refunds.domain.js';
+
 import { AdminFinanceRefundCreateDto, AdminFinanceRefundStatusDto } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-dto/admin-finance-refunds.dto.js';
 import {
   AdminFinanceRefundsDatabaseUnavailableException,
@@ -16,6 +17,11 @@ import {
   AdminFinanceRefundsValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-exceptions/admin-finance-refunds.exceptions.js';
 import { AdminFinanceRefundsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-repositories/admin-finance-refunds.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminFinanceRefundDomain } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-domain/admin-finance-refunds.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -41,6 +47,10 @@ export class AdminFinanceRefundsService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listRefunds operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listRefunds(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceRefundDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -54,6 +64,10 @@ export class AdminFinanceRefundsService {
     }
   }
 
+  /**
+   * @description Executes createRefund operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createRefund(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceRefundsValidationException('Invalid refund payload');

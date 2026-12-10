@@ -40,6 +40,10 @@ export class SuperadminLibrariesOnboardingSetupOnboardingStateQueryService {
     return mapOnboardingStateToResponseDto(state, context.requestId);
   }
 
+  /**
+   * @description Executes getStateRag operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getStateRag(context: OnboardingActorContext, libraryId: string): Promise<string> {
     this.auth.assertAuthorized(context);
     const state = await this.reader.findByLibraryId(libraryId);

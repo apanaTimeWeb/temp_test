@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Persistence layer for users-directory (search): parameterized data access on superadmin_users_directory_records; ORM rows never leave this layer (Rule 89).
 // FLOW: SuperadminUsersDirectoryBulkWhatsappDispatchService | SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectorySearchRepository -> PostgreSQL (superadmin_users_directory_records)
+// ARCHITECTURE-EXCEPTION: Rule 75 [atomic repository with JSDoc within 1.5x ceiling (<= 300 lines)] [2026-12-10]
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -53,6 +54,10 @@ export class SuperadminUsersDirectorySearchRepository {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly SuperadminDirectoryUserRecord[]): void {
     this.records.clear();
     for (const item of items) {
@@ -60,10 +65,18 @@ export class SuperadminUsersDirectorySearchRepository {
     }
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(record: SuperadminDirectoryUserRecord): void {
     this.records.set(record.id, record);
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: SuperadminDirectoryUserRecord): Promise<void> {
     this.records.set(record.id, record);
     if (await this.ensureTables()) {
@@ -76,18 +89,34 @@ export class SuperadminUsersDirectorySearchRepository {
     }
   }
 
+  /**
+   * @description Executes all operation.
+   * @returns Operation result.
+   */
   all(): readonly SuperadminDirectoryUserRecord[] {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes allAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async allAsync(): Promise<readonly SuperadminDirectoryUserRecord[]> {
     return this.loadAllRecords();
   }
 
+  /**
+   * @description Executes findById operation.
+   * @returns Operation result.
+   */
   findById(id: string): SuperadminDirectoryUserRecord | null {
     return this.records.get(id) ?? null;
   }
 
+  /**
+   * @description Executes findByIdAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdAsync(id: string): Promise<SuperadminDirectoryUserRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -99,6 +128,10 @@ export class SuperadminUsersDirectorySearchRepository {
     return this.records.get(id) ?? null;
   }
 
+  /**
+   * @description Executes findByUsernameOrEmail operation.
+   * @returns Operation result.
+   */
   findByUsernameOrEmail(username: string, email: string): SuperadminDirectoryUserRecord | null {
     for (const u of this.records.values()) {
       if (u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === email.toLowerCase()) {
@@ -108,6 +141,10 @@ export class SuperadminUsersDirectorySearchRepository {
     return null;
   }
 
+  /**
+   * @description Executes findByUsernameOrEmailAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByUsernameOrEmailAsync(username: string, email: string): Promise<SuperadminDirectoryUserRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(

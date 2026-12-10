@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Pure mapper between admin_profile_settings DB rows, domain, and DTOs (Rule 89).
-// FLOW: Repository -> Mapper -> Service / Controller
+// FLOW: AdminSettingsProfileReadRepository | AdminSettingsProfileService | AdminSettingsProfileWriteRepository -> AdminSettingsProfileMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminSettingsProfileDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 import type { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
 

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for shifts gap analytics.
+// FLOW: AdminShiftsGapService -> AdminShiftsGapValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_SHIFTS_GAP_ERRORS } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-constants/admin-shifts-gap.constants.js';
 
 export class AdminShiftsGapValidationException extends HttpException {

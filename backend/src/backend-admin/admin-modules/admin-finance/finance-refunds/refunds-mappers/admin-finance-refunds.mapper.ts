@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_refunds (Rule 89).
+// FLOW: AdminFinanceRefundsRepository -> AdminFinanceRefundsMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminFinanceRefundDomain } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-domain/admin-finance-refunds.domain.js';
 
 export interface AdminRefundDbRow {

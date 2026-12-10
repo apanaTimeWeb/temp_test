@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Static SQL constants extracted for Rule 75 compliance.
+// FLOW: AdminAssetsRegisterRepositoryBase -> admin-assets-register-base-sql.constants.ts
 
 export const SQL_QUERY_1 = `
       SELECT a.*, b.name AS branch_name

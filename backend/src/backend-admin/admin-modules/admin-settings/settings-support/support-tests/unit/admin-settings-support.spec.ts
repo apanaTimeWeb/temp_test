@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-settings-support (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINSETTINGSSUPPORT_8_STATES } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-tests/fixtures/admin-settings-support-8states.fixture.js';
 import { createAdminSettingsSupportHarness } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-tests/harness/admin-settings-support.harness.js';
 import { mapAdminSettingsSupportListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support-rag.mapper.js';

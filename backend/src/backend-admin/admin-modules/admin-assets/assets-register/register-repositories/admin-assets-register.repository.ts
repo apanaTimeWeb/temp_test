@@ -1,15 +1,10 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_assets CRUD, AMC updates, and KPI aggregation.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminAssetsRegisterService -> AdminAssetsRegisterRepository -> PostgreSQL (admin_assets)
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type {
-  AdminAssetAmcStatus,
-  AdminAssetCategory,
-  AdminAssetDomain,
-  AdminAssetsRegisterKpisDomain,
-  AdminAssetStatus,
-} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
+
 import {
   AdminAssetsRegisterConflictException,
   AdminAssetsRegisterNotFoundException,
@@ -17,6 +12,16 @@ import {
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-exceptions/admin-assets-register.exceptions.js';
 import { type AdminAssetSqlRow, mapAdminAssetRowToDomain } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-mappers/admin-assets-register.mapper.js';
 import { AdminAssetsRegisterRepositoryBase } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register-base.repository.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminAssetAmcStatus,
+  AdminAssetCategory,
+  AdminAssetDomain,
+  AdminAssetsRegisterKpisDomain,
+  AdminAssetStatus,
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
+
 interface KpisRow {
   total_assets: number;
   operational_count: number;

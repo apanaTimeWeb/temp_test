@@ -41,6 +41,10 @@ export class SuperadminCommunicationNoticesService {
     assertSuperadminActor(actor, perm, 'COMMUNICATION.NOTICES.FORBIDDEN');
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {
     this.assertAuth(actor, 'superadmin.communication.notices.view');
     const items = await this.repo.findAllAsync();
@@ -51,6 +55,10 @@ export class SuperadminCommunicationNoticesService {
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes publish operation.
+   * @returns Promise resolving to the operation result.
+   */
   async publish(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.communication.notices.create');
     const parsed = SuperadminCommunicationNoticeCreateSchema.safeParse(rawInput);

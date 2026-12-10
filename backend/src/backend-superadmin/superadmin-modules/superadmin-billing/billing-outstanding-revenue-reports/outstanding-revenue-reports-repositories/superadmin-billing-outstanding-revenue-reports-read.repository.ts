@@ -15,10 +15,18 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository
 {
   private records: OutstandingRevenueBucketRecord[] = [];
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(records: readonly OutstandingRevenueBucketRecord[]): void {
     this.records = [...records];
   }
 
+  /**
+   * @description Executes listOutstanding operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listOutstanding(): Promise<readonly OutstandingRevenueBucketRecord[]> {
     return this.records;
   }

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for daily cash settlements (Rule 89).
+// FLOW: AdminAccountingDailySettlementCommandController | AdminAccountingDailySettlementQueryController | AdminAccountingDailySettlementRepository | AdminAccountingDailySettlementRepositoryBase | +1 more -> admin-accounting-daily-settlement.domain.ts
+
 export interface AdminAccountingDailySettlementDomain {
   readonly id: string;
   readonly libraryId: string;

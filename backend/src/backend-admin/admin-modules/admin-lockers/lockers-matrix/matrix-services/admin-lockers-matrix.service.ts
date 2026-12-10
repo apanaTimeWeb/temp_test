@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating locker matrix queries & allotments.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminLockersMatrixCommandController | AdminLockersMatrixQueryController -> AdminLockersMatrixService -> DataSource | AdminLockersMatrixRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+
 import { AdminLockersCreateDto, AdminLockersUpdateDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
 import {
   AdminLockersMatrixConflictException,
@@ -17,6 +18,11 @@ import {
   AdminLockersMatrixValidationException,
 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-exceptions/admin-lockers-matrix.exceptions.js';
 import { AdminLockersMatrixRepository } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -46,6 +52,10 @@ export class AdminLockersMatrixService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listLockers operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listLockers(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminLockersMatrixDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -59,6 +69,10 @@ export class AdminLockersMatrixService {
     }
   }
 
+  /**
+   * @description Executes createLocker operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createLocker(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminLockersMatrixValidationException('Invalid locker payload');

@@ -8,6 +8,10 @@ import {normalizeFeatureFlagQuery,type CoreFeatureFlagService,type FeatureFlagQu
  */
 export class SuperadminCoreFeatureFlagService {
   constructor(private readonly core?:Pick<CoreFeatureFlagService,'isEnabled'>) {}
+  /**
+   * @description Executes isEnabled operation.
+   * @returns Promise resolving to the operation result.
+   */
   async isEnabled(query:Readonly<FeatureFlagQuery>):Promise<boolean> {
     const scope=normalizeFeatureFlagQuery(query);
     if(!this.core||!scope)return false;

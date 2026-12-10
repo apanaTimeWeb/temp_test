@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for dashboard overview.
+// FLOW: AdminDashboardOverviewService -> AdminDashboardOverviewValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_DASHBOARD_OVERVIEW_ERRORS } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-constants/admin-dashboard-overview.constants.js';
 
 export class AdminDashboardOverviewValidationException extends HttpException {

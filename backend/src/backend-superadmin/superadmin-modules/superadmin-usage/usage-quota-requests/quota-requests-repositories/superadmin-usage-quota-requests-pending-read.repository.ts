@@ -29,6 +29,10 @@ export class SuperadminUsageQuotaRequestsPendingReadRepository {
     if(!Array.isArray(rows)||rows.length!==1||ownField(rows[0],'name')!==database)throw new InternalServerErrorException('MASTER_DATABASE_MISMATCH');
     return new SuperadminUsageQuotaRequestsPendingReadRepository(source,database,authority);
   }
+  /**
+   * @description Executes readPending operation.
+   * @returns Promise resolving to the operation result.
+   */
   async readPending(libraryId:string,requestId:string):Promise<PendingQuotaSnapshot|null>{
     if(!uuid(libraryId)||!uuid(requestId))throw new InternalServerErrorException('QUOTA_SCOPE_INVALID');
     const auth=await this.authority.authorize(libraryId,requestId);

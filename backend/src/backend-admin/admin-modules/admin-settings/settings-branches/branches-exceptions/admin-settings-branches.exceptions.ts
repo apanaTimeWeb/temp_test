@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for admin branch settings (Rule 6, Rule 64).
+// FLOW: AdminSettingsBranchesService -> AdminSettingsBranchesValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_SETTINGS_BRANCHES_ERRORS } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
 
 export class AdminSettingsBranchesValidationException extends HttpException {

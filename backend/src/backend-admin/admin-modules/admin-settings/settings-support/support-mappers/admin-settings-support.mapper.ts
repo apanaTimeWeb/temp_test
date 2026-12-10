@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_support_tickets (Rule 89).
+// FLOW: AdminSettingsSupportReadRepository | AdminSettingsSupportWriteRepository -> AdminSettingsSupportMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
 
 export interface AdminSupportTicketDbRow {

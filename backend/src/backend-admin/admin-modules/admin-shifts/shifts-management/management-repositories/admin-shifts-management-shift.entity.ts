@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for library study shifts (Morning, Afternoon, Evening, Night, Full Day).
-// FLOW: AdminShiftsManagementRepository -> AdminShiftsManagementShiftEntity -> PostgreSQL (admin_shifts).
+// FLOW: repositories -> AdminShiftsManagementShiftEntity -> table admin_shifts
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 /**

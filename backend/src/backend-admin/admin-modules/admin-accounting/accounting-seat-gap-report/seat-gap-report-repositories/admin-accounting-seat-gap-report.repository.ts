@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository calculating vacant/maintenance seat gap days & estimated revenue loss.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminAccountingSeatGapReportService -> AdminAccountingSeatGapReportRepository -> PostgreSQL (admin_members, admin_seats, branches, admin_shifts)
+
 import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type {
   AdminAccountingSeatGapRowDomain,

@@ -22,18 +22,34 @@ export class SuperadminUsageQuotaRequestsOrchestratorService {
     private readonly rejectService: SuperadminUsageQuotaRequestsQuotaRequestRejectService,
   ) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: QuotaRequestsActorContext, filter?: { status?: string; format?: 'json' | 'rag' }) {
     return this.listQuery.execute(actor, filter);
   }
 
+  /**
+   * @description Executes kpis operation.
+   * @returns Operation result.
+   */
   kpis(actor: QuotaRequestsActorContext) {
     return this.kpisQuery.execute(actor);
   }
 
+  /**
+   * @description Executes approve operation.
+   * @returns Operation result.
+   */
   approve(actor: QuotaRequestsActorContext, input: unknown) {
     return this.approveService.execute(actor, input);
   }
 
+  /**
+   * @description Executes reject operation.
+   * @returns Operation result.
+   */
   reject(actor: QuotaRequestsActorContext, input: unknown) {
     return this.rejectService.execute(actor, input);
   }

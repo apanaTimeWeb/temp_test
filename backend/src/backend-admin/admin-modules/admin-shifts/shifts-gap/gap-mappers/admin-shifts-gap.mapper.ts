@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for admin-shifts-gap (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> AdminShiftsGapMapper -> mapped output
 
 export interface AdminShiftsGapRecord {
   readonly id?: string;

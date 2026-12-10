@@ -29,12 +29,20 @@ export class SuperadminRestoreOperationsService {
     private readonly repository: SuperadminRestoreOperationsStoreRepository = new SuperadminRestoreOperationsStoreRepository(),
   ) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.restore.view', 'RESTORE.OPERATIONS.FORBIDDEN');
     const items = this.repository.list();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes executeRestore operation.
+   * @returns Operation result.
+   */
   executeRestore(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.restore.execute', 'RESTORE.OPERATIONS.FORBIDDEN');
     const parsed = RestoreRequestSchema.safeParse(rawInput);

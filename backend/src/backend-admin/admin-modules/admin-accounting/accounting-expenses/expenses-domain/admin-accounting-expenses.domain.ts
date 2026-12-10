@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain models for expense categories and expense records (Rule 89).
+// FLOW: AdminAccountingExpensesCommandController | AdminAccountingExpensesQueryController | AdminAccountingExpensesRepository | AdminAccountingExpensesService -> admin-accounting-expenses.domain.ts
+
 export interface AdminAccountingExpenseCategoryDomain {
   readonly id: string;
   readonly libraryId: string;

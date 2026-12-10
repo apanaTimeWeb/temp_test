@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, enums, events, and error codes for member complaints.
+// FLOW: AdminCommunicationComplaintCreateDto | AdminCommunicationComplaintsCommandController | AdminCommunicationComplaintsQueryController | AdminCommunicationComplaintsValidationException -> admin-communication-complaints.constants.ts
+
 export const ADMIN_COMMUNICATION_COMPLAINTS_RATE_TIER = 'ADMIN_COMM_STANDARD' as const;
 
 export const ADMIN_COMPLAINT_STATUS_VALUES = ['OPEN', 'IN_PROGRESS', 'RESOLVED'] as const;

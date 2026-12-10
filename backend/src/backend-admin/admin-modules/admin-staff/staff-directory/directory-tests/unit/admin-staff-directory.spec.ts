@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-staff-directory (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINSTAFFDIRECTORY_8_STATES } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-tests/fixtures/admin-staff-directory-8states.fixture.js';
 import { createAdminStaffDirectoryHarness } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-tests/harness/admin-staff-directory.harness.js';
 import { mapAdminStaffDirectoryListToRag } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory-rag.mapper.js';

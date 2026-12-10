@@ -21,10 +21,18 @@ export interface AccountingLedgerJournalSummary {
 export class SuperadminAccountingFinancialLedgerReadRepository {
   private journals: AccountingLedgerJournalSummary[] = [];
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(journals: readonly AccountingLedgerJournalSummary[]): void {
     this.journals = [...journals];
   }
 
+  /**
+   * @description Executes listJournals operation.
+   * @returns Operation result.
+   */
   listJournals(libraryId?: string): readonly AccountingLedgerJournalSummary[] {
     if (!libraryId) return this.journals;
     return this.journals.filter((j) => j.libraryId === libraryId);

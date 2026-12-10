@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for staff leave requests.
-// FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceLeaveRequestEntity -> PostgreSQL (admin_staff_leave_requests).
+// FLOW: repositories -> AdminStaffAttendanceLeaveRequestEntity -> table admin_staff_leave_requests
+
 import { Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminStaffLeaveStatus {

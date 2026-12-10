@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for admin-finance-referrals (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> AdminFinanceReferralsMapper -> mapped output
 
 export interface AdminFinanceReferralsRecord {
   readonly id?: string;

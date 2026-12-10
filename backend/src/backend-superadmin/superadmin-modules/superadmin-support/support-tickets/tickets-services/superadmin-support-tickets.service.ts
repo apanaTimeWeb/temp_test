@@ -61,6 +61,10 @@ export class SuperadminSupportTicketsService {
     this.repo = repository ?? new SuperadminSupportTicketsSearchRepository();
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly SupportTicketRecord[]): void {
     this.repo.seed(items);
   }
@@ -69,6 +73,10 @@ export class SuperadminSupportTicketsService {
     assertSuperadminActor(actor, perm, 'SUPPORT.TICKETS.FORBIDDEN');
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, status?: string, format?: 'json' | 'rag') {
     this.assertAuth(actor, 'superadmin.support.tickets.view');
     const all = await this.repo.findAllAsync();
@@ -85,6 +93,10 @@ export class SuperadminSupportTicketsService {
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes create operation.
+   * @returns Promise resolving to the operation result.
+   */
   async create(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.support.tickets.create');
     const parsed = SuperadminSupportTicketCreateSchema.safeParse(rawInput);

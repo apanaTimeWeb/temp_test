@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Response DTO for admin profile settings (Rule 116).
-// FLOW: Mapper -> AdminSettingsProfileResponseDto -> ApiSuccess
+// FLOW: AdminSettingsProfileCommandController | AdminSettingsProfileMapper | AdminSettingsProfileQueryController | AdminSettingsProfileService -> AdminSettingsProfileResponseDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 export class AdminSettingsProfileResponseDto {

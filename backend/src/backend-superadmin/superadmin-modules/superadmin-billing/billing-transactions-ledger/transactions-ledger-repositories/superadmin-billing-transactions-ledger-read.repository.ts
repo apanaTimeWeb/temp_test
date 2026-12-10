@@ -15,10 +15,18 @@ export class SuperadminBillingTransactionsLedgerReadRepository
 {
   private records: SuperadminPaymentTransactionRecord[] = [];
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(records: readonly SuperadminPaymentTransactionRecord[]): void {
     this.records = [...records];
   }
 
+  /**
+   * @description Executes listTransactions operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listTransactions(): Promise<readonly SuperadminPaymentTransactionRecord[]> {
     return this.records;
   }

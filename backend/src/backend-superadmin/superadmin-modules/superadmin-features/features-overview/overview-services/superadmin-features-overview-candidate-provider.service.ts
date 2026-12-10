@@ -37,6 +37,10 @@ function captureSnapshot(input:PlanFeatureSnapshot):PlanFeatureSnapshot {
  */
 export class SuperadminFeaturesOverviewCandidateProvider {
   constructor(private readonly port:FeatureSnapshotPort,private readonly clock:()=>Date,private readonly maxAgeMs:number) {}
+  /**
+   * @description Executes evaluate operation.
+   * @returns Promise resolving to the operation result.
+   */
   async evaluate(query:Readonly<FlagQuery>):Promise<boolean> {
     try {
       if(!query||typeof query!=='object') return false;

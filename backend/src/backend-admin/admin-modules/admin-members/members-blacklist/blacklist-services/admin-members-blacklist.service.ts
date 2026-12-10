@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating member blacklist & ban revocation.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminMembersBlacklistCommandController | AdminMembersBlacklistQueryController -> AdminMembersBlacklistService -> DataSource | AdminMembersBlacklistRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
+
 import { AdminMembersBlacklistCreateDto } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
 import {
   AdminMembersBlacklistDatabaseUnavailableException,
@@ -16,6 +17,11 @@ import {
   AdminMembersBlacklistValidationException,
 } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-exceptions/admin-members-blacklist.exceptions.js';
 import { AdminMembersBlacklistRepository } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-repositories/admin-members-blacklist.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -45,6 +51,10 @@ export class AdminMembersBlacklistService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listEntries operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listEntries(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -58,6 +68,10 @@ export class AdminMembersBlacklistService {
     }
   }
 
+  /**
+   * @description Executes createEntry operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createEntry(libraryId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
@@ -103,6 +117,10 @@ export class AdminMembersBlacklistService {
     }
   }
 
+  /**
+   * @description Executes revokeEntry operation.
+   * @returns Promise resolving to the operation result.
+   */
   async revokeEntry(libraryId: string | undefined, entryId: string, branchId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(entryId, 'entryId');

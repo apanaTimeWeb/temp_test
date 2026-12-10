@@ -29,11 +29,19 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     return true;
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly ActiveSessionRecord[]): void {
     this.sessions.clear();
     for (const s of items) this.sessions.set(s.sessionId, s);
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<ActiveSessionRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -53,6 +61,10 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     return Array.from(this.sessions.values());
   }
 
+  /**
+   * @description Executes findByIdAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdAsync(sessionId: string): Promise<ActiveSessionRecord | undefined> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -64,6 +76,10 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     return this.sessions.get(sessionId);
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: ActiveSessionRecord): Promise<ActiveSessionRecord> {
     this.sessions.set(record.sessionId, record);
     if (await this.ensureTables()) {

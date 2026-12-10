@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for admin security settings (Rule 6, Rule 64).
+// FLOW: AdminSettingsSecurityService -> AdminSettingsSecurityValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_SETTINGS_SECURITY_ERRORS } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-constants/admin-settings-security.constants.js';
 
 export class AdminSettingsSecurityValidationException extends HttpException {

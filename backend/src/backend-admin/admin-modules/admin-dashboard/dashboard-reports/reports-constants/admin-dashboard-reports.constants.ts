@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for dashboard reports.
+// FLOW: AdminDashboardReportsQueryController | AdminDashboardReportsService | AdminDashboardReportsValidationException -> admin-dashboard-reports.constants.ts
+
 export const ADMIN_DASHBOARD_REPORTS_RATE_TIER = 'ADMIN_DASHBOARD_READ' as const;
 
 export const ADMIN_DASHBOARD_REPORT_RANGES = ['thisMonth', 'last3Months', 'thisYear'] as const;

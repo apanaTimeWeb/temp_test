@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain models for seat gap and revenue loss reporting.
+// FLOW: AdminAccountingSeatGapReportQueryController | AdminAccountingSeatGapReportRepository | AdminAccountingSeatGapReportService -> admin-accounting-seat-gap-report.domain.ts
+
 export type AdminAccountingSeatGapStatus = 'vacant' | 'maintenance';
 
 export interface AdminAccountingSeatGapRowDomain {

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for admin-accounting-daily-settlement (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> AdminAccountingDailySettlementMapper -> mapped output
 
 export interface AdminAccountingDailySettlementRecord {
   readonly id?: string;

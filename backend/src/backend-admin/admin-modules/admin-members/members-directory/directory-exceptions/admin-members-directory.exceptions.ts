@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for member directory.
+// FLOW: AdminMembersDirectoryService -> AdminMembersDirectoryValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_MEMBERS_DIRECTORY_ERRORS } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-constants/admin-members-directory.constants.js';
 
 export class AdminMembersDirectoryValidationException extends HttpException {

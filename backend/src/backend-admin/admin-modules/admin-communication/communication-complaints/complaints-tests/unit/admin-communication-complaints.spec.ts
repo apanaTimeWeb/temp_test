@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-communication-complaints (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINCOMMUNICATIONCOMPLAINTS_8_STATES } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-tests/fixtures/admin-communication-complaints-8states.fixture.js';
 import { createAdminCommunicationComplaintsHarness } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-tests/harness/admin-communication-complaints.harness.js';
 import { mapAdminCommunicationComplaintsListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-mappers/admin-communication-complaints-rag.mapper.js';

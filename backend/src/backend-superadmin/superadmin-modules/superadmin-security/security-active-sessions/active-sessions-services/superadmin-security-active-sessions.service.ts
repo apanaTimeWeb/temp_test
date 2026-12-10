@@ -22,6 +22,10 @@ export class SuperadminSecurityActiveSessionsService {
     this.repo = repository ?? new SuperadminSecurityActiveSessionsReadRepository();
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly ActiveSessionRecord[]): void {
     this.repo.seed(items);
   }
@@ -30,12 +34,20 @@ export class SuperadminSecurityActiveSessionsService {
     assertSuperadminActor(actor, perm, 'SECURITY.ACTIVE_SESSIONS.FORBIDDEN');
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.security.sessions.view');
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes revoke operation.
+   * @returns Promise resolving to the operation result.
+   */
   async revoke(actor: { actorId: string; roleId: string; permissions: readonly string[] }, sessionId: string) {
     this.assertAuth(actor, 'superadmin.security.sessions.revoke');
     const existing = await this.repo.findByIdAsync(sessionId);

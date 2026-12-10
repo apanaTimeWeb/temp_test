@@ -1,8 +1,11 @@
 // RESPONSIBILITY: Runtime i18n locale message resolver loading en/hi JSON bundles for backend-admin (Rule 107).
-// FLOW: Request Accept-Language -> AdminI18nService -> Localized Message
+// FLOW: controller/service callers -> AdminI18nService -> domain rules only
+
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { Injectable } from '@nestjs/common';
+
 /**
  * [Scope: TENANT_DB] admin-i18n.service implementation.
  */
@@ -10,6 +13,10 @@ import { Injectable } from '@nestjs/common';
 export class AdminI18nService {
   private readonly cache = new Map<string, Record<string, string>>();
 
+  /**
+   * @description Executes translate operation.
+   * @returns Operation result.
+   */
   translate(localeDir: string, locale: 'en' | 'hi', key: string, fallback?: string): string {
     const cacheKey = `${localeDir}:${locale}`;
     let dict = this.cache.get(cacheKey);

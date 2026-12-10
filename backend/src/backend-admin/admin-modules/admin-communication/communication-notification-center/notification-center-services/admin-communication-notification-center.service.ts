@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating persistent notification center queries & read markers.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminCommunicationNotificationCenterCommandController | AdminCommunicationNotificationCenterQueryController -> AdminCommunicationNotificationCenterService -> DataSource | AdminCommunicationNotificationCenterRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminCommunicationNotificationDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
+
 import { AdminCommunicationNotificationCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-dto/admin-communication-notification-center.dto.js';
 import {
   AdminNotificationCenterDatabaseUnavailableException,
@@ -15,6 +16,11 @@ import {
   AdminNotificationCenterValidationException,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-exceptions/admin-communication-notification-center.exceptions.js';
 import { AdminCommunicationNotificationCenterRepository } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-repositories/admin-communication-notification-center.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminCommunicationNotificationDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -69,6 +75,10 @@ export class AdminCommunicationNotificationCenterService {
     }
   }
 
+  /**
+   * @description Executes createNotification operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createNotification(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
@@ -103,6 +113,10 @@ export class AdminCommunicationNotificationCenterService {
     }
   }
 
+  /**
+   * @description Executes markRead operation.
+   * @returns Promise resolving to the operation result.
+   */
   async markRead(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');

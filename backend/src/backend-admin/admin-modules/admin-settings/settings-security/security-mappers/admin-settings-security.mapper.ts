@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_security_policies & admin_security_fraud_alerts (Rule 89).
+// FLOW: AdminSettingsSecurityReadRepository | AdminSettingsSecurityWriteRepository -> AdminSettingsSecurityMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type {
   AdminSettingsSecurityFraudAlertDomain,
   AdminSettingsSecurityPolicyDomain,

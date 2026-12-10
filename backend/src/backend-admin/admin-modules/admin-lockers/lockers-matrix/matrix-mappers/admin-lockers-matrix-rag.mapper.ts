@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-lockers-matrix (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminLockersMatrixCommandController | AdminLockersMatrixQueryController -> admin-lockers-matrix-rag.mapper.ts -> mapped output
 
 export interface AdminLockersMatrixRagDocument {
   readonly id: string;

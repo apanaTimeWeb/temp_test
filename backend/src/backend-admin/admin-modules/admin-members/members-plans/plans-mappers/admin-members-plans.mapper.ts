@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_membership_plans (Rule 89).
+// FLOW: AdminMembersPlansRepository -> AdminMembersPlansMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
 
 export interface AdminMembershipPlanDbRow {

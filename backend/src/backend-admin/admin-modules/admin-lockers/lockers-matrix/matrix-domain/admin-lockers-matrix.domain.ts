@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for lockers matrix (Rule 89).
+// FLOW: AdminLockersMatrixCommandController | AdminLockersMatrixMapper | AdminLockersMatrixQueryController | AdminLockersMatrixRepository | +1 more -> admin-lockers-matrix.domain.ts
+
 export interface AdminLockersMatrixDomain {
   readonly id: string;
   readonly libraryId: string;

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for lockers-matrix.
+// FLOW: admin domain aggregator module -> LockersMatrixModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { AdminLockersMatrixQueryController } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-controllers/admin-lockers-matrix-query.controller.js';
 import { AdminLockersMatrixCommandController } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-controllers/admin-lockers-matrix-command.controller.js';
 import { AdminLockersMatrixMapper } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix.mapper.js';

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for membership plans.
+// FLOW: AdminMembersPlansService -> AdminMembersPlansValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_MEMBERS_PLANS_ERRORS } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-constants/admin-members-plans.constants.js';
 
 export class AdminMembersPlansValidationException extends HttpException {

@@ -26,6 +26,10 @@ export class SuperadminNotificationsUsageService {
     this.repo = repository ?? new SuperadminNotificationsUsageRepository();
   }
 
+  /**
+   * @description Executes getUsage operation.
+   * @returns Operation result.
+   */
   getUsage(actor: { actorId: string; roleId: string; permissions: readonly string[] }): NotificationChannelUsageSummary {
     assertSuperadminActor(actor, 'superadmin.notifications.usage.view', 'NOTIFICATIONS.USAGE.FORBIDDEN');
     return this.repo.getSummary();

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure mapper transforming SQL rows from admin_assets into AdminAssetDomain.
+// FLOW: AdminAssetsRegisterRepository | AdminAssetsRegisterRepositoryBase -> admin-assets-register.mapper.ts -> mapped output
+
 import type {
   AdminAssetAmcStatus,
   AdminAssetCategory,

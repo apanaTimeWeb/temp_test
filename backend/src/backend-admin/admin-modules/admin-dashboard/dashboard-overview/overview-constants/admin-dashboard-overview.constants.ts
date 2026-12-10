@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for dashboard overview.
+// FLOW: AdminDashboardOverviewQueryController | AdminDashboardOverviewValidationException -> admin-dashboard-overview.constants.ts
+
 export const ADMIN_DASHBOARD_OVERVIEW_RATE_TIER = 'ADMIN_DASHBOARD_READ' as const;
 
 export const ADMIN_DASHBOARD_OVERVIEW_EVENTS = {

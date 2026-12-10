@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for member security deposits (Rule 89).
+// FLOW: AdminFinanceSecurityDepositsCommandController | AdminFinanceSecurityDepositsMapper | AdminFinanceSecurityDepositsQueryController | AdminFinanceSecurityDepositsRepository | +1 more -> admin-finance-security-deposits.domain.ts
+
 export interface AdminFinanceSecurityDepositDomain {
   readonly id: string;
   readonly libraryId: string;

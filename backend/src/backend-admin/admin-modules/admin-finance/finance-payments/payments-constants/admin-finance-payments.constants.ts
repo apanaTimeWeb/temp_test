@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for finance payments.
+// FLOW: AdminFinancePaymentsCommandController | AdminFinancePaymentsQueryController | AdminFinancePaymentsValidationException -> admin-finance-payments.constants.ts
+
 export const ADMIN_FINANCE_PAYMENTS_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_FINANCE_PAYMENTS_ERRORS = {

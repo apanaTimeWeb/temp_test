@@ -22,6 +22,10 @@ export class SuperadminCommunicationNoticesReadRepository {
     invariant(databaseName(masterDatabase), 'NOTICES.DATABASE.INVALID');
   }
 
+  /**
+   * @description Executes findPage operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findPage(tx: NoticeTransaction, page: unknown, limit: unknown): Promise<Readonly<NoticePage>> {
     const p = pageInput(page, limit);
     await verifyNoticeTransaction(tx, this.masterDatabase, false);
@@ -40,6 +44,10 @@ export class SuperadminCommunicationNoticesReadRepository {
     return Object.freeze({ items: Object.freeze(items), page: p.page, limit: p.limit, total });
   }
 
+  /**
+   * @description Executes findById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findById(tx: NoticeTransaction, id: unknown): Promise<Readonly<NoticeSnapshot> | null> {
     const key = noticeId(id);
     await verifyNoticeTransaction(tx, this.masterDatabase, false);

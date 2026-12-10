@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating WhatsApp message templates CRUD.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminCommunicationWhatsappTemplatesCommandController | AdminCommunicationWhatsappTemplatesQueryController -> AdminCommunicationWhatsappTemplatesService -> DataSource | AdminCommunicationWhatsappTemplatesRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminCommunicationWhatsappTemplateDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
+
 import {
   AdminCommunicationWhatsappTemplateCreateDto,
   AdminCommunicationWhatsappTemplateUpdateDto,
@@ -18,6 +19,11 @@ import {
   AdminWhatsappTemplatesValidationException,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/admin-communication-whatsapp-templates.exceptions.js';
 import { AdminCommunicationWhatsappTemplatesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-repositories/admin-communication-whatsapp-templates.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminCommunicationWhatsappTemplateDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -45,6 +51,10 @@ export class AdminCommunicationWhatsappTemplatesService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listTemplates operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listTemplates(libraryId?: string): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
@@ -57,6 +67,10 @@ export class AdminCommunicationWhatsappTemplatesService {
     }
   }
 
+  /**
+   * @description Executes createTemplate operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createTemplate(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {

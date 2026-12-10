@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for refundable member security deposits.
-// FLOW: AdminFinanceSecurityDepositsRepository -> AdminFinanceSecurityDepositsDepositEntity -> PostgreSQL (admin_security_deposits).
+// FLOW: repositories -> AdminFinanceSecurityDepositsDepositEntity -> table admin_security_deposits
+
 import { Check, Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminSecurityDepositStatus {

@@ -51,6 +51,10 @@ export class SuperadminUsageOverviewSearchRepository {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(records: readonly LibraryUsageRecord[]): void {
     this.records.clear();
     for (const item of records) {
@@ -58,18 +62,34 @@ export class SuperadminUsageOverviewSearchRepository {
     }
   }
 
+  /**
+   * @description Executes all operation.
+   * @returns Operation result.
+   */
   all(): readonly LibraryUsageRecord[] {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes allAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async allAsync(): Promise<readonly LibraryUsageRecord[]> {
     return this.loadAllRecords();
   }
 
+  /**
+   * @description Executes findById operation.
+   * @returns Operation result.
+   */
   findById(libraryId: string): LibraryUsageRecord | null {
     return this.records.get(libraryId) ?? null;
   }
 
+  /**
+   * @description Executes findByIdAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdAsync(libraryId: string): Promise<LibraryUsageRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(

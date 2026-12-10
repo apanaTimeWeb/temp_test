@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Enforces fail-closed Idempotency-Key + fingerprint + concurrency lock on backend-admin mutations (Rule 103).
 // FLOW: HTTP Mutation -> AdminCoreIdempotencyInterceptor -> Controller -> Durable/Memory Store
+
 import { createHash } from 'node:crypto';
+
 import {
   BadRequestException,
   ConflictException,
@@ -12,8 +14,11 @@ import {
   type ExecutionContext,
   type NestInterceptor,
 } from '@nestjs/common';
+
 import { catchError, finalize, of, tap, throwError, type Observable } from 'rxjs';
+
 import type { DataSource } from 'typeorm';
+
 interface CachedResponse {
   readonly expiresAt: number;
   readonly fingerprint: string;

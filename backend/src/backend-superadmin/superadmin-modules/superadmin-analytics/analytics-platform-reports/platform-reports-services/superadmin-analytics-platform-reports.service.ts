@@ -14,6 +14,10 @@ import { SuperadminAnalyticsPlatformReportsReadRepository } from '@/backend-supe
 export class SuperadminAnalyticsPlatformReportsService {
   constructor(@Optional() private readonly readRepository?: SuperadminAnalyticsPlatformReportsReadRepository) {}
 
+  /**
+   * @description Executes getReport operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getReport(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.analytics.view', 'ANALYTICS.PLATFORM_REPORTS.FORBIDDEN');
     const { activeCount, churnedCount, totalCount } = (await this.readRepository?.getLibraryLifecycleCounts()) ?? {

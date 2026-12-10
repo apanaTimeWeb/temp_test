@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for physical branch seats (Rule 89).
+// FLOW: AdminSeatsManagementCommandController | AdminSeatsManagementMapper | AdminSeatsManagementQueryController | AdminSeatsManagementReadRepository | +2 more -> admin-seats-management.domain.ts
+
 export interface AdminSeatsManagementDomain {
   readonly id: string;
   readonly libraryId: string;

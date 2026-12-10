@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for fixed library assets & AMC tracking.
-// FLOW: AdminAssetsRegisterRepository -> AdminAssetsRegisterAssetEntity -> PostgreSQL (admin_assets).
+// FLOW: repositories -> AdminAssetsRegisterAssetEntity -> table admin_assets
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminAssetStatus {

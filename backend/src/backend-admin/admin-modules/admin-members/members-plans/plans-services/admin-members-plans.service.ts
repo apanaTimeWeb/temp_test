@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating membership plans CRUD & validation.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminMembersPlansCommandController | AdminMembersPlansQueryController -> AdminMembersPlansService -> DataSource | AdminMembersPlansRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
+
 import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-dto/admin-members-plans.dto.js';
 import {
   AdminMembersPlansConflictException,
@@ -17,6 +18,11 @@ import {
   AdminMembersPlansValidationException,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-exceptions/admin-members-plans.exceptions.js';
 import { AdminMembersPlansRepository } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-repositories/admin-members-plans.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -46,6 +52,10 @@ export class AdminMembersPlansService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listPlans operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listPlans(libraryId?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
@@ -58,6 +68,10 @@ export class AdminMembersPlansService {
     }
   }
 
+  /**
+   * @description Executes createPlan operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createPlan(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersPlanDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersPlansValidationException('Invalid plan payload');
@@ -94,6 +108,10 @@ export class AdminMembersPlansService {
     }
   }
 
+  /**
+   * @description Executes updatePlan operation.
+   * @returns Promise resolving to the operation result.
+   */
   async updatePlan(libraryId: string | undefined, planId: string, rawInput: unknown): Promise<ApiSuccess<AdminMembersPlanDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validPlanId = this.assertUuid(planId, 'planId');

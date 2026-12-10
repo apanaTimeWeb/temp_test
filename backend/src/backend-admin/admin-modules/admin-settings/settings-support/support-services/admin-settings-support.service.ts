@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating admin support ticket listing, detail & creation.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminSettingsSupportCommandController | AdminSettingsSupportQueryController -> AdminSettingsSupportService -> DataSource | AdminSettingsSupportReadRepository | AdminSettingsSupportWriteRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
+
 import { AdminSettingsSupportCreateTicketDto } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
 import {
   AdminSettingsSupportDatabaseUnavailableException,
@@ -17,6 +18,11 @@ import {
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-exceptions/admin-settings-support.exceptions.js';
 import { AdminSettingsSupportReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-read.repository.js';
 import { AdminSettingsSupportWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-write.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -49,6 +55,10 @@ export class AdminSettingsSupportService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listTickets operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listTickets(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -68,6 +78,10 @@ export class AdminSettingsSupportService {
     }
   }
 
+  /**
+   * @description Executes getTicket operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getTicket(libraryId: string | undefined, ticketId: string, branchId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validTicketId = this.assertUuid(ticketId, 'ticketId');

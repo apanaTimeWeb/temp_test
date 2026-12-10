@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, enums, events, and error codes for communication notices.
+// FLOW: AdminCommunicationNoticeCreateDto | AdminCommunicationNoticesCommandController | AdminCommunicationNoticesQueryController | AdminCommunicationNoticesValidationException -> admin-communication-notices.constants.ts
+
 export const ADMIN_COMMUNICATION_NOTICES_RATE_TIER = 'ADMIN_COMM_STANDARD' as const;
 
 export const ADMIN_NOTICE_PRIORITY_VALUES = ['STANDARD', 'URGENT', 'EMERGENCY'] as const;

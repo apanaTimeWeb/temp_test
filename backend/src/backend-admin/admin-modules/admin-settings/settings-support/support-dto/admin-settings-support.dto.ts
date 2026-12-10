@@ -1,7 +1,12 @@
 // RESPONSIBILITY: DTOs for admin support tickets (Rule 37, Rule 116).
+// FLOW: AdminSettingsSupportCommandController | AdminSettingsSupportService -> AdminSettingsSupportCreateTicketDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class AdminSettingsSupportCreateTicketDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

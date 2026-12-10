@@ -24,6 +24,10 @@ export class SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService {
     private readonly responseMapper: SuperadminUsageQuotaRequestsResponseMapper,
   ) {}
 
+  /**
+   * @description Executes execute operation.
+   * @returns Promise resolving to the operation result.
+   */
   async execute(actor: QuotaRequestsActorContext): Promise<QuotaRequestsKpiSummary> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.VIEW);
     return this.responseMapper.computeKpis(await this.repository.allAsync());

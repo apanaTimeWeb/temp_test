@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for WhatsApp dispatch logs.
+// FLOW: AdminCommunicationWhatsappLogsRepository | AdminCommunicationWhatsappLogsService -> AdminWhatsappLogsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_WA_LOGS_ERRORS } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.js';
 
 export class AdminWhatsappLogsValidationException extends HttpException {

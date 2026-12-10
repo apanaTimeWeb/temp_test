@@ -18,6 +18,10 @@ export class SuperadminSystemHealthOverviewService {
     @Optional() private readonly configService?: ConfigService,
   ) {}
 
+  /**
+   * @description Executes getHealth operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getHealth(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.system.health.view', 'SYSTEM.HEALTH.FORBIDDEN');
     const { postgresMaster, outboxLagEvents } = (await this.readRepository?.checkDatabaseHealth()) ?? {

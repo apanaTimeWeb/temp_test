@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-shifts-gap (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminShiftsGapQueryController -> admin-shifts-gap-rag.mapper.ts -> mapped output
 
 export interface AdminShiftsGapRagDocument {
   readonly id: string;

@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating staff directory CRUD & validation.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminStaffDirectoryCommandController | AdminStaffDirectoryQueryController -> AdminStaffDirectoryService -> DataSource | AdminStaffDirectoryRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+
 import {
   AdminStaffDirectoryCreateDto,
   AdminStaffDirectoryUpdateDto,
@@ -18,6 +19,11 @@ import {
   AdminStaffDirectoryValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
 import { AdminStaffDirectoryRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -69,6 +75,10 @@ export class AdminStaffDirectoryService {
     }
   }
 
+  /**
+   * @description Executes getStaffById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getStaffById(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
@@ -83,6 +93,10 @@ export class AdminStaffDirectoryService {
     }
   }
 
+  /**
+   * @description Executes createStaff operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createStaff(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
@@ -124,6 +138,10 @@ export class AdminStaffDirectoryService {
     }
   }
 
+  /**
+   * @description Executes updateStaff operation.
+   * @returns Promise resolving to the operation result.
+   */
   async updateStaff(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');

@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Admin module artifact for admin-communication.module.ts.
+// RESPONSIBILITY: NestJS module wiring for admin-communication.module.ts: registers its controllers, services, repositories and mappers.
+// FLOW: admin domain aggregator module -> AdminCommunicationDomainModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { CommunicationComplaintsModule } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/communication-complaints.module.js';
 import { CommunicationNoticesModule } from '@/backend-admin/admin-modules/admin-communication/communication-notices/communication-notices.module.js';
 import { CommunicationNotificationCenterModule } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/communication-notification-center.module.js';

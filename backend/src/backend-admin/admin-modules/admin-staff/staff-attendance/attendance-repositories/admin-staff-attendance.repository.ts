@@ -1,15 +1,10 @@
 // RESPONSIBILITY: Parameterized SQL repository for staff attendance, roster slots & leave requests.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminStaffAttendanceService -> AdminStaffAttendanceRepository -> PostgreSQL (admin_staff_roster_slots, admin_staff_leave_requests, admin_staff)
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type {
-  AdminStaffAttendanceRecordDomain,
-  AdminStaffAttendanceStatus,
-  AdminStaffLeaveRequestDomain,
-  AdminStaffLeaveType,
-  AdminStaffRosterSlotDomain,
-} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
+
 import {
   AdminStaffAttendanceNotFoundException,
   AdminStaffAttendanceValidationException,
@@ -23,6 +18,16 @@ import {
   mapRosterRow,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-mappers/admin-staff-attendance.mapper.js';
 import { AdminStaffAttendanceRepositoryBase } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance-base.repository.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminStaffAttendanceRecordDomain,
+  AdminStaffAttendanceStatus,
+  AdminStaffLeaveRequestDomain,
+  AdminStaffLeaveType,
+  AdminStaffRosterSlotDomain,
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
+
 /**
  * [Scope: TENANT_DB] admin-staff-attendance.repository implementation.
  */

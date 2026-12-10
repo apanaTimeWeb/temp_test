@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating branch shift CRUD & validation.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminShiftsManagementCommandController | AdminShiftsManagementQueryController -> AdminShiftsManagementService -> DataSource | AdminShiftsManagementReadRepository | AdminShiftsManagementWriteRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-domain/admin-shifts-management.domain.js';
+
 import {
   AdminShiftsCreateRequestDto,
   AdminShiftsUpdateRequestDto,
@@ -21,6 +22,11 @@ import {
 } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-exceptions/admin-shifts-management.exceptions.js';
 import { AdminShiftsManagementReadRepository } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-read.repository.js';
 import { AdminShiftsManagementWriteRepository } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-write.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-domain/admin-shifts-management.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -53,6 +59,10 @@ export class AdminShiftsManagementService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listShifts operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listShifts(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminShiftsManagementDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -66,6 +76,10 @@ export class AdminShiftsManagementService {
     }
   }
 
+  /**
+   * @description Executes createShift operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createShift(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {

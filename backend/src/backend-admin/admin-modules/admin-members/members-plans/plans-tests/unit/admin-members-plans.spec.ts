@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-members-plans (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINMEMBERSPLANS_8_STATES } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-tests/fixtures/admin-members-plans-8states.fixture.js';
 import { createAdminMembersPlansHarness } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-tests/harness/admin-members-plans.harness.js';
 import { mapAdminMembersPlansListToRag } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-mappers/admin-members-plans-rag.mapper.js';

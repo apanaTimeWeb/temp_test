@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for member directory.
+// FLOW: AdminMembersDirectoryCommandController | AdminMembersDirectoryQueryController | AdminMembersDirectoryValidationException -> admin-members-directory.constants.ts
+
 export const ADMIN_MEMBERS_DIRECTORY_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_MEMBERS_DIRECTORY_ERRORS = {

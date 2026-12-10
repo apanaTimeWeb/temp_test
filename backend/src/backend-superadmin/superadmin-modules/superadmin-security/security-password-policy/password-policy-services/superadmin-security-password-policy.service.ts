@@ -33,11 +33,19 @@ export class SuperadminSecurityPasswordPolicyService {
     updatedAt: '2026-06-01T00:00:00.000Z',
   };
 
+  /**
+   * @description Executes getPolicy operation.
+   * @returns Operation result.
+   */
   getPolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.security.password_policy.view', 'SECURITY.PASSWORD_POLICY.FORBIDDEN');
     return this.policy;
   }
 
+  /**
+   * @description Executes updatePolicy operation.
+   * @returns Operation result.
+   */
   updatePolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.security.password_policy.update', 'SECURITY.PASSWORD_POLICY.FORBIDDEN');
     const parsed = SuperadminSecurityPasswordPolicySchema.safeParse(rawInput);

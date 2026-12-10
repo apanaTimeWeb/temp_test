@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for shifts-management.
+// FLOW: admin domain aggregator module -> ShiftsManagementModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { AdminShiftsManagementCommandController } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-controllers/admin-shifts-management-command.controller.js';
 import { AdminShiftsManagementQueryController } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-controllers/admin-shifts-management-query.controller.js';
 import { AdminShiftsManagementMapper } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-mappers/admin-shifts-management.mapper.js';

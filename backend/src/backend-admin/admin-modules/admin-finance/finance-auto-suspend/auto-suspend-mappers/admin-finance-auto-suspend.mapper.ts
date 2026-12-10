@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for admin-finance-auto-suspend (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> AdminFinanceAutoSuspendMapper -> mapped output
 
 export interface AdminFinanceAutoSuspendRecord {
   readonly id?: string;

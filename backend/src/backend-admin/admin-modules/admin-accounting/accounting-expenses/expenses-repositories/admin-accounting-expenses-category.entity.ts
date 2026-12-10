@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for expense categories & monthly budgets.
-// FLOW: AdminAccountingExpensesRepository -> AdminAccountingExpensesCategoryEntity -> PostgreSQL (admin_expense_categories).
+// FLOW: AdminAccountingExpensesExpenseEntity -> AdminAccountingExpensesCategoryEntity -> table admin_expense_categories
+
 import { Check, Column, Entity, Unique } from 'typeorm';
+
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 /**

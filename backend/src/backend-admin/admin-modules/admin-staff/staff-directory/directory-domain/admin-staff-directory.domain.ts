@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for branch staff & managers.
+// FLOW: AdminStaffDirectoryCommandController | AdminStaffDirectoryCreateDto | AdminStaffDirectoryQueryController | AdminStaffDirectoryRepository | +4 more -> admin-staff-directory.domain.ts
+
 export type AdminStaffAccountStatus = 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
 
 export interface AdminStaffBankDetailsDomain {

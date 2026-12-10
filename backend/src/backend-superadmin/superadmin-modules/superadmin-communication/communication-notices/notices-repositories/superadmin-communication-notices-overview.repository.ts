@@ -29,6 +29,10 @@ export class SuperadminCommunicationNoticesOverviewRepository {
     return true;
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<CommunicationNoticeRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -39,6 +43,10 @@ export class SuperadminCommunicationNoticesOverviewRepository {
     return Array.from(this.notices.values());
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: CommunicationNoticeRecord): Promise<CommunicationNoticeRecord> {
     this.notices.set(record.id, record);
     if (await this.ensureTables()) {

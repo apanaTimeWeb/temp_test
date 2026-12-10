@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for security deposits.
+// FLOW: AdminFinanceDepositsValidationException | AdminFinanceSecurityDepositsCommandController | AdminFinanceSecurityDepositsQueryController -> admin-finance-security-deposits.constants.ts
+
 export const ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_FINANCE_SECURITY_DEPOSITS_ERRORS = {

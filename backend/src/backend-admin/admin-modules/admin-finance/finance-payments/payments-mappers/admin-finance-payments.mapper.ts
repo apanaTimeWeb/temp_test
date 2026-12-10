@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_payments (Rule 89).
+// FLOW: AdminFinancePaymentsRepository -> AdminFinancePaymentsMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain.js';
 
 export interface AdminPaymentDbRow {

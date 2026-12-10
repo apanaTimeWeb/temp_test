@@ -1,12 +1,10 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_whatsapp_logs.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminCommunicationWhatsappLogsService -> AdminCommunicationWhatsappLogsRepository -> PostgreSQL (admin_whatsapp_logs, branches)
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type {
-  AdminCommunicationWhatsappLogDomain,
-  AdminWhatsappDeliveryStatusType,
-} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
+
 import {
   AdminWhatsappLogsNotFoundException,
   AdminWhatsappLogsValidationException,
@@ -15,6 +13,13 @@ import {
   type AdminWhatsappLogSqlRow,
   mapAdminWhatsappLogRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-mappers/admin-communication-whatsapp-logs.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminCommunicationWhatsappLogDomain,
+  AdminWhatsappDeliveryStatusType,
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
+
 /**
  * [Scope: TENANT_DB] admin-communication-whatsapp-logs.repository implementation.
  */

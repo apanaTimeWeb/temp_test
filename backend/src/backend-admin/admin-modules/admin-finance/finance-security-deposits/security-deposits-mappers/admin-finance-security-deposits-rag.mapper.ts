@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-finance-security-deposits (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminFinanceSecurityDepositsCommandController | AdminFinanceSecurityDepositsQueryController -> admin-finance-security-deposits-rag.mapper.ts -> mapped output
 
 export interface AdminFinanceSecurityDepositsRagDocument {
   readonly id: string;

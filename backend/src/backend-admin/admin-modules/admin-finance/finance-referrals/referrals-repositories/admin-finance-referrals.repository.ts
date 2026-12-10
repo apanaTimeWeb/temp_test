@@ -1,13 +1,18 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_referrals & admin_referral_vouchers (Rule 7).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminFinanceReferralsService -> AdminFinanceReferralsRepository -> PostgreSQL (admin_referrals, ledger_entries, admin_referral_payout_vouchers)
+
 import { randomInt, randomUUID } from 'node:crypto';
+
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import type { EntityManager } from 'typeorm';
 import type {
   AdminFinanceReferralDomain,
   AdminFinanceReferralVoucherDomain,
 } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-domain/admin-finance-referrals.domain.js';
+
 @Injectable()
 export class AdminFinanceReferralsRepository {
   /**

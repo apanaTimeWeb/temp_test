@@ -43,6 +43,10 @@ export class SuperadminUsersDirectoryUserCreateService {
     @Optional() private readonly audit?: UsersDirectoryAuditPort,
   ) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: UsersDirectoryActorContext, rawFilter: unknown) {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.VIEW);
     const parsed = SuperadminUsersDirectoryFilterSchema.safeParse(rawFilter ?? {});

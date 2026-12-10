@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for admin library profile settings.
-// FLOW: AdminSettingsProfileRepository -> AdminSettingsProfileSettingEntity -> PostgreSQL (admin_profile_settings).
+// FLOW: repositories -> AdminSettingsProfileSettingEntity -> table admin_profile_settings
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 /**

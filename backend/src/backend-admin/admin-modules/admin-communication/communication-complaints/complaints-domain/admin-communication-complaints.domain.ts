@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for member complaints.
+// FLOW: AdminCommunicationComplaintCreateDto | AdminCommunicationComplaintsCommandController | AdminCommunicationComplaintsQueryController | AdminCommunicationComplaintsRepository | +2 more -> admin-communication-complaints.domain.ts
+
 export type AdminComplaintStatusType = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
 export type AdminComplaintPriorityType = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 

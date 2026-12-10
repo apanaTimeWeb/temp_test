@@ -1,16 +1,14 @@
 // RESPONSIBILITY: Service orchestrating CRM enquiries & follow-ups.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminMembersEnquiriesCommandController | AdminMembersEnquiriesQueryController -> AdminMembersEnquiriesService -> DataSource | AdminMembersEnquiriesRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminMembersEnquiryDomain,
-  AdminMembersEnquiryFollowUpDomain,
-} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-domain/admin-members-enquiries.domain.js';
+
 import {
   AdminMembersEnquiryCreateDto,
   AdminMembersEnquiryFollowUpDto,
@@ -23,6 +21,14 @@ import {
   AdminMembersEnquiriesValidationException,
 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-exceptions/admin-members-enquiries.exceptions.js';
 import { AdminMembersEnquiriesRepository } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type {
+  AdminMembersEnquiryDomain,
+  AdminMembersEnquiryFollowUpDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-domain/admin-members-enquiries.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -52,6 +58,10 @@ export class AdminMembersEnquiriesService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listEnquiries operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listEnquiries(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminMembersEnquiryDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -65,6 +75,10 @@ export class AdminMembersEnquiriesService {
     }
   }
 
+  /**
+   * @description Executes getEnquiry operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getEnquiry(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'enquiryId');
@@ -80,6 +94,10 @@ export class AdminMembersEnquiriesService {
     }
   }
 
+  /**
+   * @description Executes createEnquiry operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createEnquiry(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersEnquiriesValidationException('Invalid enquiry payload');
@@ -116,6 +134,10 @@ export class AdminMembersEnquiriesService {
     }
   }
 
+  /**
+   * @description Executes updateStatus operation.
+   * @returns Promise resolving to the operation result.
+   */
   async updateStatus(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'enquiryId');

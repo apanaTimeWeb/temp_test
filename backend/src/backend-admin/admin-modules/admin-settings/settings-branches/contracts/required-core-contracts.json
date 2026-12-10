@@ -4,6 +4,13 @@
   "domain": "admin-settings",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
-  "consumedEvents": []
+  "emittedEvents": [
+    "ADMIN.SETTINGS_BRANCHES.UPDATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "settings-branches",
+  "maxContracts": 7,
+  "contracts": []
 }

@@ -37,12 +37,20 @@ export class SuperadminSecurityIpFirewallService {
     assertSuperadminActor(actor, perm, 'SECURITY.IP_FIREWALL.FORBIDDEN');
   }
 
+  /**
+   * @description Executes listRules operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listRules(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.security.ip_firewall.view');
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes addRule operation.
+   * @returns Promise resolving to the operation result.
+   */
   async addRule(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.security.ip_firewall.manage');
     const parsed = SuperadminSecurityIpRuleSchema.safeParse(rawInput);

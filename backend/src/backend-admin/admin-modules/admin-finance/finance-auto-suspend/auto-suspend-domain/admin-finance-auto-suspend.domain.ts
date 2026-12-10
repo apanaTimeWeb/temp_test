@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for branch auto-suspend policies (Rule 89).
+// FLOW: AdminFinanceAutoSuspendCommandController | AdminFinanceAutoSuspendQueryController | AdminFinanceAutoSuspendRepository | AdminFinanceAutoSuspendService -> admin-finance-auto-suspend.domain.ts
+
 export interface AdminFinanceAutoSuspendRuleDomain {
   readonly id: string;
   readonly libraryId: string;

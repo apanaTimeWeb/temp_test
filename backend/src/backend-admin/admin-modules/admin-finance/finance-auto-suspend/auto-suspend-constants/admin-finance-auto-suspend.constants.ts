@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for finance auto-suspend.
+// FLOW: AdminFinanceAutoSuspendCommandController | AdminFinanceAutoSuspendQueryController | AdminFinanceAutoSuspendValidationException -> admin-finance-auto-suspend.constants.ts
+
 export const ADMIN_FINANCE_AUTO_SUSPEND_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_FINANCE_AUTO_SUSPEND_ERRORS = {

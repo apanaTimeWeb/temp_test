@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain-persistence mapper for admin-accounting-financial-reports (Rule 89).
-// FLOW: Repository Entity <-> Mapper <-> Domain Model
+// FLOW: services -> AdminAccountingFinancialReportsMapper -> mapped output
 
 export interface AdminAccountingFinancialReportsRecord {
   readonly id?: string;

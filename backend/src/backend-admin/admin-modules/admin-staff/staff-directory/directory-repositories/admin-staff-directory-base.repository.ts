@@ -1,18 +1,21 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_staff CRUD & branch verification.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminStaffDirectoryRepository -> AdminStaffDirectoryRepositoryBase -> PostgreSQL (admin_staff, branches)
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
-import type {
-  AdminStaffAccountStatus,
-  AdminStaffBankDetailsDomain,
-  AdminStaffDirectoryDomain,
-} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+
 import {
   AdminStaffDirectoryConflictException,
   AdminStaffDirectoryNotFoundException,
   AdminStaffDirectoryValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
 import { type AdminStaffSqlRow, mapAdminStaffRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminStaffAccountStatus,
+  AdminStaffBankDetailsDomain,
+  AdminStaffDirectoryDomain,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 
 /**
  * [Scope: TENANT_DB] admin-staff-directory-base.repository implementation.
@@ -51,6 +54,10 @@ export abstract class AdminStaffDirectoryRepositoryBase {
   }
 
 
+  /**
+   * @description Executes getById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getById(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminStaffDirectoryDomain> {
     const rows = (await manager.query(
       `SELECT s.*, b.name AS branch_name

@@ -1,15 +1,21 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_members with plan/shift/seat/locker/enquiry coordination (Rule 7).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminMembersDirectoryService -> AdminMembersDirectoryRepository -> PostgreSQL (admin_members)
+
 import { randomInt, randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+
 import {
   AdminMembersDirectoryMapper,
   type AdminMemberDbRow,
 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory.mapper.js';
 import { AdminMembersDirectoryRepositoryBase } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-base.repository.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+
 @Injectable()
 export class AdminMembersDirectoryRepository extends AdminMembersDirectoryRepositoryBase {
   constructor(mapper: AdminMembersDirectoryMapper) {

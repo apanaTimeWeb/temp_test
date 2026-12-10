@@ -14,6 +14,10 @@ import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin
  */
 @Injectable()
 export class SuperadminUsersDirectoryAuthorizationService {
+  /**
+   * @description Executes assertAuthorized operation.
+   * @returns Operation result.
+   */
   assertAuthorized(actor: UsersDirectoryActorContext, requiredPermission: string): void {
     if (!actor || typeof actor.actorId !== 'string' || actor.actorId.trim().length === 0) {
       throw new SuperadminUsersDirectoryForbiddenException('USERS.DIRECTORY.ACTOR_MISSING');

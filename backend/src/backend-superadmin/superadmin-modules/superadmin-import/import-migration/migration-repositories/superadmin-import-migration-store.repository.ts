@@ -23,11 +23,19 @@ export class SuperadminImportMigrationStoreRepository {
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(): readonly ImportBatchRecord[] {
     void this.dataSource;
     return this.batches;
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(batch: ImportBatchRecord): void {
     this.batches.unshift(batch);
   }

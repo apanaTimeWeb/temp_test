@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for physical lockers inside a branch.
-// FLOW: AdminLockersMatrixRepository -> AdminLockersMatrixLockerEntity -> PostgreSQL (admin_lockers).
+// FLOW: repositories -> AdminLockersMatrixLockerEntity -> table admin_lockers
+
 import { Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminLockerStatus {

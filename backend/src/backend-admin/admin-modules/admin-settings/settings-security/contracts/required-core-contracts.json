@@ -4,6 +4,13 @@
   "domain": "admin-settings",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
-  "consumedEvents": []
+  "emittedEvents": [
+    "ADMIN.SETTINGS_SECURITY.POLICY_UPDATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "settings-security",
+  "maxContracts": 7,
+  "contracts": []
 }

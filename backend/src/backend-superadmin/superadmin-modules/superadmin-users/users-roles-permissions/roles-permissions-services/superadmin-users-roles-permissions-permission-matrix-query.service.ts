@@ -14,6 +14,10 @@ import type { CoreAuthorizationGrantReadRepository } from '@/core/authorization/
  */
 export class SuperadminUsersPermissionMatrixQueryService {
   constructor(private readonly policy: CorePlatformCommandPolicyService, private readonly repository: CoreAuthorizationGrantReadRepository, private readonly permissionKey: string) {}
+  /**
+   * @description Executes matrix operation.
+   * @returns Promise resolving to the operation result.
+   */
   async matrix(tx: PermissionTransaction, token: unknown, roleId: string, page: number, pageSize: number) {
     const grant = await this.policy.authorize(tx, token, this.permissionKey, false);
     const result = await this.repository.matrix(tx, roleId, page, pageSize);

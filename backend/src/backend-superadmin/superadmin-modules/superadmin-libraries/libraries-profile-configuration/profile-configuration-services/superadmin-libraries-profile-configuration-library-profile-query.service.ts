@@ -37,6 +37,10 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileQueryService {
     return mapLibraryProfileToResponseDto(profile, context.requestId);
   }
 
+  /**
+   * @description Executes getProfileRag operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getProfileRag(context: StandalonePlatformActorContext): Promise<string> {
     this.auth.assertAuthorized(context);
     const profile = await this.reader.findByActorId(context.actorId);

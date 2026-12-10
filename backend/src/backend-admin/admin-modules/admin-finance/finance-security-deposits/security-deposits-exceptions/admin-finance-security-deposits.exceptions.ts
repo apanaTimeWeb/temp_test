@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for security deposits.
+// FLOW: AdminFinanceSecurityDepositsService -> AdminFinanceDepositsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_FINANCE_SECURITY_DEPOSITS_ERRORS } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-constants/admin-finance-security-deposits.constants.js';
 
 export class AdminFinanceDepositsValidationException extends HttpException {

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-finance-refunds (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINFINANCEREFUNDS_8_STATES } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-tests/fixtures/admin-finance-refunds-8states.fixture.js';
 import { createAdminFinanceRefundsHarness } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-tests/harness/admin-finance-refunds.harness.js';
 import { mapAdminFinanceRefundsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-mappers/admin-finance-refunds-rag.mapper.js';

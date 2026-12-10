@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-members-coupons (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminMembersCouponsCommandController | AdminMembersCouponsQueryController -> admin-members-coupons-rag.mapper.ts -> mapped output
 
 export interface AdminMembersCouponsRagDocument {
   readonly id: string;

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for tenant membership plans (Rule 89).
+// FLOW: AdminMembersPlansCommandController | AdminMembersPlansMapper | AdminMembersPlansQueryController | AdminMembersPlansRepository | +1 more -> admin-members-plans.domain.ts
+
 export interface AdminMembersPlanDomain {
   readonly id: string;
   readonly libraryId: string;

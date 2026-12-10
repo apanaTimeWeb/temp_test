@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for finance refunds.
+// FLOW: AdminFinanceRefundsCommandController | AdminFinanceRefundsQueryController | AdminFinanceRefundsValidationException -> admin-finance-refunds.constants.ts
+
 export const ADMIN_FINANCE_REFUNDS_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_FINANCE_REFUNDS_ERRORS = {

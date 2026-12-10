@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for admin membership plans.
+// FLOW: AdminMembersPlansCommandController | AdminMembersPlansQueryController | AdminMembersPlansValidationException -> admin-members-plans.constants.ts
+
 export const ADMIN_MEMBERS_PLANS_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_MEMBERS_PLANS_ERRORS = {

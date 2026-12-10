@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for Admin support tickets raised to platform support.
-// FLOW: AdminSettingsSupportRepository -> AdminSettingsSupportTicketEntity -> PostgreSQL (admin_support_tickets).
+// FLOW: repositories -> AdminSettingsSupportTicketEntity -> table admin_support_tickets
+
 import { Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminSupportTicketPriority {

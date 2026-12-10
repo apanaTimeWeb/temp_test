@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_members (Rule 89).
+// FLOW: AdminMembersDirectoryRepository | AdminMembersDirectoryRepositoryBase -> AdminMembersDirectoryMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
 
 export interface AdminMemberDbRow {

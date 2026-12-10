@@ -29,11 +29,19 @@ export class SuperadminSupportTicketsSearchRepository {
     return true;
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly SupportTicketRecord[]): void {
     this.tickets.clear();
     for (const item of items) this.tickets.set(item.id, item);
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<SupportTicketRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -53,6 +61,10 @@ export class SuperadminSupportTicketsSearchRepository {
     return Array.from(this.tickets.values());
   }
 
+  /**
+   * @description Executes findByIdAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdAsync(ticketId: string): Promise<SupportTicketRecord | undefined> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -64,6 +76,10 @@ export class SuperadminSupportTicketsSearchRepository {
     return this.tickets.get(ticketId);
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: SupportTicketRecord): Promise<SupportTicketRecord> {
     this.tickets.set(record.id, record);
     if (await this.ensureTables()) {
@@ -77,6 +93,10 @@ export class SuperadminSupportTicketsSearchRepository {
     return record;
   }
 
+  /**
+   * @description Executes countAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async countAsync(): Promise<number> {
     return (await this.findAllAsync()).length;
   }

@@ -1,6 +1,10 @@
-// RESPONSIBILITY: Admin module artifact for backend-admin.module.ts.
+// RESPONSIBILITY: NestJS module wiring for backend-admin.module.ts: registers its controllers, services, repositories and mappers.
+// FLOW: admin domain aggregator module -> BackendAdminModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { AdminCoreModule } from '@/backend-admin/admin-core/admin-core.module.js';
+
 import { AdminAccountingDomainModule } from '@/backend-admin/admin-modules/admin-accounting/admin-accounting.module.js';
 import { AdminAssetsDomainModule } from '@/backend-admin/admin-modules/admin-assets/admin-assets.module.js';
 import { AdminCommunicationDomainModule } from '@/backend-admin/admin-modules/admin-communication/admin-communication.module.js';

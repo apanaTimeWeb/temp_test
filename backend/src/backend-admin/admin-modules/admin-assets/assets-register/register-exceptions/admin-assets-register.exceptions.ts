@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for assets register.
+// FLOW: AdminAssetsRegisterRepository | AdminAssetsRegisterRepositoryBase | AdminAssetsRegisterService -> AdminAssetsRegisterValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_ASSETS_REGISTER_ERRORS } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
 
 export class AdminAssetsRegisterValidationException extends HttpException {

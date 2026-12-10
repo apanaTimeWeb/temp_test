@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for daily cash settlements.
+// FLOW: AdminAccountingDailySettlementCommandController | AdminAccountingDailySettlementQueryController | AdminAccountingSettlementValidationException -> admin-accounting-daily-settlement.constants.ts
+
 export const ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_ACCOUNTING_SETTLEMENT_ERRORS = {

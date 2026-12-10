@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-communication-notification-center (Gate 8).
+// FLOW: unit tests -> admin-communication-notification-center.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminCommunicationNotificationCenterHarness() {

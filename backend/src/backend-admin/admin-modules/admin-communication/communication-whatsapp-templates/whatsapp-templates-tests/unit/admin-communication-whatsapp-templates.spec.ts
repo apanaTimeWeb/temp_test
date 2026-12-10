@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-communication-whatsapp-templates (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINCOMMUNICATIONWHATSAPPTEMPLATES_8_STATES } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-tests/fixtures/admin-communication-whatsapp-templates-8states.fixture.js';
 import { createAdminCommunicationWhatsappTemplatesHarness } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-tests/harness/admin-communication-whatsapp-templates.harness.js';
 import { mapAdminCommunicationWhatsappTemplatesListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-mappers/admin-communication-whatsapp-templates-rag.mapper.js';

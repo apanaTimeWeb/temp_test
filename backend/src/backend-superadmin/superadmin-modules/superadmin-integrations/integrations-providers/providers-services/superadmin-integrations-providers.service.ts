@@ -31,12 +31,20 @@ export class SuperadminIntegrationsProvidersService {
     this.repo = repository ?? new SuperadminIntegrationsProvidersReadRepository();
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.integrations.providers.view', 'INTEGRATIONS.PROVIDERS.FORBIDDEN');
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes configure operation.
+   * @returns Promise resolving to the operation result.
+   */
   async configure(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.integrations.providers.manage', 'INTEGRATIONS.PROVIDERS.FORBIDDEN');
     const parsed = SuperadminIntegrationProviderUpsertSchema.safeParse(rawInput);
@@ -48,10 +56,14 @@ export class SuperadminIntegrationsProvidersService {
     return this.repo.saveAsync(record);
   }
 
+  /**
+   * @description Executes testGateway operation.
+   * @returns Operation result.
+   */
   testGateway(actor: { actorId: string; roleId: string; permissions: readonly string[] }, gatewayId: string) {
     assertSuperadminActor(actor, 'superadmin.integrations.providers.manage', 'INTEGRATIONS.PROVIDERS.FORBIDDEN');
     const cleanId = gatewayId.trim();
-    if (!cleanId) throw new BadRequestException('gatewayId is required');
+    if (!cleanId) throw new BadRequestException('INTEGRATIONS.GATEWAY_ID.REQUIRED');
     return { gatewayId: cleanId, testedAt: new Date().toISOString(), status: 'HEALTHY', actorId: actor.actorId };
   }
 }

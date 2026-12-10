@@ -22,6 +22,10 @@ function snapshot(value:unknown,libraryId:string,masterDatabase:string):Readonly
  */
 export class SuperadminBranchesOverviewDirectoryReadService {
   constructor(private readonly authority:BranchDirectoryAuthority,private readonly registry:BranchTenantRegistry,private readonly lease:BranchTenantReadLease,private readonly masterDatabase:string,private readonly repository=new SuperadminBranchesOverviewDirectoryReadRepository()){}
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(libraryId:unknown,input:unknown):Promise<readonly BranchDirectoryEntry[]> {
     if(!isUuid(libraryId)||!isDatabaseName(this.masterDatabase))throw new InternalServerErrorException('BRANCH.READ.BOUNDARY_INVALID');
     const filter=normalizeDirectoryFilter(input);
@@ -34,6 +38,10 @@ export class SuperadminBranchesOverviewDirectoryReadService {
     if(Object.keys(tenant).some(k=>tenant[k as keyof ActiveBranchTenant]!==current[k as keyof ActiveBranchTenant]))throw new InternalServerErrorException('BRANCH.READ.REGISTRY_CHANGED');
     return result;
   }
+  /**
+   * @description Executes detail operation.
+   * @returns Promise resolving to the operation result.
+   */
   async detail(libraryId:unknown,branchId:unknown):Promise<BranchDirectoryEntry|null> {
     if(!isUuid(libraryId)||!isUuid(branchId)||!isDatabaseName(this.masterDatabase))throw new InternalServerErrorException('BRANCH.READ.BOUNDARY_INVALID');
     const grant=await this.authority.authorize(libraryId,'READ_DETAIL',branchId),e='BRANCH.READ.FORBIDDEN';

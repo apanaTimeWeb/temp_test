@@ -1,16 +1,22 @@
 // RESPONSIBILITY: Parameterized SQL repository for monthly staff payroll generation, slips & disbursal.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminStaffPayrollService -> AdminStaffPayrollRepository -> PostgreSQL (admin_staff_payrolls, branches, admin_staff, ledger_entries)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
+
 import {
   AdminStaffPayrollConflictException,
   AdminStaffPayrollNotFoundException,
   AdminStaffPayrollValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-exceptions/admin-staff-payroll.exceptions.js';
 import { type AdminStaffPayrollSqlRow, mapAdminPayrollRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
+
 /**
  * [Scope: TENANT_DB] admin-staff-payroll.repository implementation.
  */
@@ -53,6 +59,10 @@ export class AdminStaffPayrollRepository {
     return rows.map(mapAdminPayrollRowToDomain);
   }
 
+  /**
+   * @description Executes getSlipById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getSlipById(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminStaffPayrollDomain> {
     const rows = (await manager.query(
       `SELECT p.*,

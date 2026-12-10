@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for finance auto-suspend.
+// FLOW: AdminFinanceAutoSuspendService -> AdminFinanceAutoSuspendValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_FINANCE_AUTO_SUSPEND_ERRORS } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-constants/admin-finance-auto-suspend.constants.js';
 
 export class AdminFinanceAutoSuspendValidationException extends HttpException {

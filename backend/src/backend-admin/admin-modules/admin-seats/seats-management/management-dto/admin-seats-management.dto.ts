@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Request DTOs for seats management (Rule 37, Rule 116).
+// FLOW: AdminSeatsManagementCommandController | AdminSeatsManagementService -> AdminSeatsCreateRequestDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 const SEAT_STATUS_VALUES = ['FREE', 'OCCUPIED', 'EXPIRING', 'MAINTENANCE', 'BROKEN'] as const;
 
 export class AdminSeatsCreateRequestDto {

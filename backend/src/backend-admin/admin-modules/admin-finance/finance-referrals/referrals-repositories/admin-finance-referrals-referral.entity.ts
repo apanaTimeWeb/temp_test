@@ -1,7 +1,10 @@
 // RESPONSIBILITY: TENANT_DB entity for member referral bonuses.
-// FLOW: AdminFinanceReferralsRepository -> AdminFinanceReferralsReferralEntity -> PostgreSQL (admin_referrals).
+// FLOW: AdminFinanceReferralsPayoutVoucherEntity -> AdminFinanceReferralsReferralEntity -> table admin_referrals
+
 import { Check, Column, Entity, Index, OneToMany } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+
 import { AdminFinanceReferralsPayoutVoucherEntity } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-repositories/admin-finance-referrals-payout-voucher.entity.js';
 
 /**

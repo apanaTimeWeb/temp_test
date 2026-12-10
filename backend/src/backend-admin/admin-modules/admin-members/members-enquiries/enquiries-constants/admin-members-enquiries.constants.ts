@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for member enquiries (CRM).
+// FLOW: AdminMembersEnquiriesCommandController | AdminMembersEnquiriesQueryController | AdminMembersEnquiriesValidationException -> admin-members-enquiries.constants.ts
+
 export const ADMIN_MEMBERS_ENQUIRIES_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_MEMBERS_ENQUIRIES_ERRORS = {

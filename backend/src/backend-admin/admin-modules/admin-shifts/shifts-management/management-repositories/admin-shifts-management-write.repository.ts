@@ -1,14 +1,20 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_shifts (Rule 7, 99).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminShiftsManagementService -> AdminShiftsManagementWriteRepository -> PostgreSQL (admin_shifts)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-domain/admin-shifts-management.domain.js';
+
 import {
   AdminShiftsManagementMapper,
   type AdminShiftDbRow,
 } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-mappers/admin-shifts-management.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-domain/admin-shifts-management.domain.js';
+
 @Injectable()
 export class AdminShiftsManagementWriteRepository {
   constructor(private readonly mapper: AdminShiftsManagementMapper) {}

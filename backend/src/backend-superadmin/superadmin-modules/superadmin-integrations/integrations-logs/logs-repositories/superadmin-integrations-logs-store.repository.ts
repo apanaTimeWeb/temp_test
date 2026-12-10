@@ -23,10 +23,18 @@ export class SuperadminIntegrationsLogsStoreRepository {
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly IntegrationDiagnosticLog[]): void {
     this.logs = [...items];
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(): readonly IntegrationDiagnosticLog[] {
     void this.dataSource;
     return this.logs;

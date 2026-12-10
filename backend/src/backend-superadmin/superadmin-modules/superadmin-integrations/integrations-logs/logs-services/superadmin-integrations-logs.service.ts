@@ -22,10 +22,18 @@ export class SuperadminIntegrationsLogsService {
     private readonly repository: SuperadminIntegrationsLogsStoreRepository = new SuperadminIntegrationsLogsStoreRepository(),
   ) {}
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly IntegrationDiagnosticLog[]): void {
     this.repository.seed(items);
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.integrations.logs.view', 'INTEGRATIONS.LOGS.FORBIDDEN');
     const items = this.repository.list();

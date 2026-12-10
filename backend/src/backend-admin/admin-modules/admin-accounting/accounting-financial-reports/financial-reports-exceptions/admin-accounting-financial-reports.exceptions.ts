@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for financial reports.
+// FLOW: AdminAccountingFinancialReportsService -> AdminAccountingFinancialReportsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_ACCOUNTING_FINANCIAL_REPORTS_ERRORS } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-constants/admin-accounting-financial-reports.constants.js';
 
 export class AdminAccountingFinancialReportsValidationException extends HttpException {

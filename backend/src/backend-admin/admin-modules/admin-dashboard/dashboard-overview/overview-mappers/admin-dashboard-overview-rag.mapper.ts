@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-dashboard-overview (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminDashboardOverviewQueryController -> admin-dashboard-overview-rag.mapper.ts -> mapped output
 
 export interface AdminDashboardOverviewRagDocument {
   readonly id: string;

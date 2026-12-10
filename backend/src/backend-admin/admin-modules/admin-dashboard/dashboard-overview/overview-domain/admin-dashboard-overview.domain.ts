@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for dashboard overview KPIs.
+// FLOW: AdminDashboardOverviewQueryController | AdminDashboardOverviewRepository | AdminDashboardOverviewService -> admin-dashboard-overview.domain.ts
+
 export interface AdminDashboardOverviewDomain {
   readonly libraryId: string;
   readonly branchId: string | null;

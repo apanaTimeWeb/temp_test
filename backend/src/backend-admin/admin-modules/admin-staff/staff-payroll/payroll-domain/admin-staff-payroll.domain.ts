@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain models for staff payroll and salary slip.
+// FLOW: AdminStaffPayrollCommandController | AdminStaffPayrollQueryController | AdminStaffPayrollRepository | AdminStaffPayrollService | +1 more -> admin-staff-payroll.domain.ts
+
 export type AdminPayrollDisbursalStatus = 'PENDING' | 'DISBURSED' | 'ON_HOLD';
 
 export interface AdminStaffPayrollDomain {

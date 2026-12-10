@@ -14,6 +14,10 @@ import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-mod
  */
 @Injectable()
 export class SuperadminSubscriptionsOverviewAuthorizationService {
+  /**
+   * @description Executes assertAuthorized operation.
+   * @returns Operation result.
+   */
   assertAuthorized(actor: SuperadminActorContext, requiredPermission: string): void {
     if (!actor || typeof actor.actorId !== 'string' || actor.actorId.trim().length === 0) {
       throw new SuperadminSubscriptionsOverviewForbiddenException('SUBSCRIPTIONS.OVERVIEW.ACTOR_MISSING');

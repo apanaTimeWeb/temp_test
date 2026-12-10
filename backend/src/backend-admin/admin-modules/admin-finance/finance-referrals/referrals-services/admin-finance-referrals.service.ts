@@ -1,16 +1,14 @@
 // RESPONSIBILITY: Service orchestrating referral bonus tracking & voucher issuance.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminFinanceReferralsCommandController | AdminFinanceReferralsQueryController -> AdminFinanceReferralsService -> DataSource | AdminFinanceReferralsRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminFinanceReferralDomain,
-  AdminFinanceReferralVoucherDomain,
-} from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-domain/admin-finance-referrals.domain.js';
+
 import {
   AdminFinanceReferralCreateDto,
   AdminFinanceReferralVoucherCreateDto,
@@ -22,6 +20,14 @@ import {
   AdminFinanceReferralsValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-exceptions/admin-finance-referrals.exceptions.js';
 import { AdminFinanceReferralsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-repositories/admin-finance-referrals.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type {
+  AdminFinanceReferralDomain,
+  AdminFinanceReferralVoucherDomain,
+} from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-domain/admin-finance-referrals.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -47,6 +53,10 @@ export class AdminFinanceReferralsService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listReferrals operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listReferrals(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceReferralDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -60,6 +70,10 @@ export class AdminFinanceReferralsService {
     }
   }
 
+  /**
+   * @description Executes createReferral operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createReferral(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceReferralDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceReferralsValidationException('Invalid referral payload');

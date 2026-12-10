@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Request DTOs for member directory CRUD (Rule 37, Rule 116).
+// FLOW: AdminMembersDirectoryCommandController | AdminMembersDirectoryQueryController | AdminMembersDirectoryService -> AdminMembersDirectoryCreateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsDateString, IsEmail, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class AdminMembersDirectoryCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

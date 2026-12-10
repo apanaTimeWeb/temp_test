@@ -15,6 +15,10 @@ export interface DataResiliencePostureRecord {
  */
 @Injectable()
 export class SuperadminDataResilienceRepository {
+  /**
+   * @description Executes getPosture operation.
+   * @returns Operation result.
+   */
   getPosture(): DataResiliencePostureRecord {
     return {
       rpoMinutes: 15,

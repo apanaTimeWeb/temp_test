@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Typed HTTP exceptions for admin settings profile (Rule 6, Rule 64).
-// FLOW: Service -> Exceptions -> Global ExceptionFilter
+// FLOW: AdminSettingsProfileService -> AdminSettingsProfileValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_SETTINGS_PROFILE_ERRORS } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
 
 export class AdminSettingsProfileValidationException extends HttpException {

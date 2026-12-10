@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Request DTOs for auto-suspend rules & execution (Rule 37, Rule 116).
+// FLOW: AdminFinanceAutoSuspendCommandController | AdminFinanceAutoSuspendQueryController | AdminFinanceAutoSuspendService -> AdminFinanceAutoSuspendUpsertDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsBoolean, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class AdminFinanceAutoSuspendUpsertDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-finance-security-deposits (Gate 8).
+// FLOW: unit tests -> admin-finance-security-deposits.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminFinanceSecurityDepositsHarness() {

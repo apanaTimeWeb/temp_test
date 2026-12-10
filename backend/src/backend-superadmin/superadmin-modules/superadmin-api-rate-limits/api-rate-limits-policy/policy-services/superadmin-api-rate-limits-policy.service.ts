@@ -35,12 +35,20 @@ export class SuperadminApiRateLimitsPolicyService {
     this.repo = repository ?? new SuperadminApiRateLimitsPolicyRepository();
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.api_rate_limits.view', 'API_RATE_LIMITS.FORBIDDEN');
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes upsert operation.
+   * @returns Promise resolving to the operation result.
+   */
   async upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.api_rate_limits.manage', 'API_RATE_LIMITS.FORBIDDEN');
     const parsed = ApiRateLimitPolicySchema.safeParse(rawInput);

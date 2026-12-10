@@ -14,6 +14,10 @@ import { SuperadminAnalyticsBillingReportsReadRepository } from '@/backend-super
 export class SuperadminAnalyticsBillingReportsService {
   constructor(@Optional() private readonly readRepository?: SuperadminAnalyticsBillingReportsReadRepository) {}
 
+  /**
+   * @description Executes getReport operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getReport(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.analytics.view', 'ANALYTICS.BILLING_REPORTS.FORBIDDEN');
     const { paidMinor, totalMinor } = (await this.readRepository?.getInvoiceTotals()) ?? { paidMinor: 0, totalMinor: 0 };

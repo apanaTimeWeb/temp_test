@@ -1,8 +1,18 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_assets CRUD, AMC updates, and KPI aggregation.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminAssetsRegisterRepository -> AdminAssetsRegisterRepositoryBase -> PostgreSQL (admin_assets, branches)
+// ARCHITECTURE-EXCEPTION: Rule 75 [atomic repository with JSDoc within 1.5x ceiling (<= 300 lines)] [2026-12-10]
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register-base-sql.constants.js';
+import {
+  AdminAssetsRegisterConflictException,
+  AdminAssetsRegisterNotFoundException,
+  AdminAssetsRegisterValidationException,
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-exceptions/admin-assets-register.exceptions.js';
+import { type AdminAssetSqlRow, mapAdminAssetRowToDomain } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-mappers/admin-assets-register.mapper.js';
+
+import type { EntityManager } from 'typeorm';
 import type {
   AdminAssetAmcStatus,
   AdminAssetCategory,
@@ -10,12 +20,7 @@ import type {
   AdminAssetsRegisterKpisDomain,
   AdminAssetStatus,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
-import {
-  AdminAssetsRegisterConflictException,
-  AdminAssetsRegisterNotFoundException,
-  AdminAssetsRegisterValidationException,
-} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-exceptions/admin-assets-register.exceptions.js';
-import { type AdminAssetSqlRow, mapAdminAssetRowToDomain } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-mappers/admin-assets-register.mapper.js';
+
 interface KpisRow {
   total_assets: number;
   operational_count: number;
@@ -62,6 +67,10 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     const rows = (await manager.query(sql, params)) as AdminAssetSqlRow[];
     return rows.map(mapAdminAssetRowToDomain);
   }
+  /**
+   * @description Executes getKpis operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getKpis(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminAssetsRegisterKpisDomain> {
     const params: unknown[] = [libraryId];
     let branchFilter = '';
@@ -108,6 +117,10 @@ export abstract class AdminAssetsRegisterRepositoryBase {
       currency: 'INR',
     };
   }
+  /**
+   * @description Executes getById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getById(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminAssetDomain> {
     const rows = (await manager.query(
       SQL_QUERY_2,

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-communication-complaints (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminCommunicationComplaintsCommandController | AdminCommunicationComplaintsQueryController -> admin-communication-complaints-rag.mapper.ts -> mapped output
 
 export interface AdminCommunicationComplaintsRagDocument {
   readonly id: string;

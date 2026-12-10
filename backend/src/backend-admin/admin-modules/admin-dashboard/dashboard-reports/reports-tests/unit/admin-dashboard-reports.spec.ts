@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-dashboard-reports (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINDASHBOARDREPORTS_8_STATES } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-tests/fixtures/admin-dashboard-reports-8states.fixture.js';
 import { createAdminDashboardReportsHarness } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-tests/harness/admin-dashboard-reports.harness.js';
 import { mapAdminDashboardReportsListToRag } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-mappers/admin-dashboard-reports-rag.mapper.js';

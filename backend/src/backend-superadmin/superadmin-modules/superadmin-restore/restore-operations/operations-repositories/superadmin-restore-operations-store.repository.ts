@@ -22,11 +22,19 @@ export class SuperadminRestoreOperationsStoreRepository {
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(): readonly RestoreJobRecord[] {
     void this.dataSource;
     return this.jobs;
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(job: RestoreJobRecord): void {
     this.jobs.unshift(job);
   }

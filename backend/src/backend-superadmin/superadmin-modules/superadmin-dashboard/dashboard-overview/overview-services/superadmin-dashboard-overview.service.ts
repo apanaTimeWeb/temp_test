@@ -17,6 +17,10 @@ export class SuperadminDashboardOverviewService {
     private readonly readRepository?: SuperadminDashboardOverviewReadRepository,
   ) {}
 
+  /**
+   * @description Executes getOverview operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getOverview(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {
     assertSuperadminActor(actor, 'superadmin.dashboard.overview.view', 'DASHBOARD.OVERVIEW.FORBIDDEN');
 

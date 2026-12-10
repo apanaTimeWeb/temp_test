@@ -1,7 +1,10 @@
 // RESPONSIBILITY: TENANT_DB entity for enquiry follow-up logs.
-// FLOW: AdminMembersEnquiriesRepository -> AdminMembersEnquiriesFollowUpEntity -> PostgreSQL (admin_enquiry_follow_ups).
+// FLOW: AdminMembersEnquiriesEnquiryEntity -> AdminMembersEnquiriesFollowUpEntity -> table admin_enquiry_follow_ups
+
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+
 import { AdminMembersEnquiriesEnquiryEntity } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries-enquiry.entity.js';
 
 /**

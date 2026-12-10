@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-finance-auto-suspend (Gate 8).
+// FLOW: unit tests -> admin-finance-auto-suspend.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminFinanceAutoSuspendHarness() {

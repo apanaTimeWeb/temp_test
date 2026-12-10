@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for shift capacity vs enrollment gap analytics (Rule 89).
+// FLOW: AdminShiftsGapQueryController | AdminShiftsGapReadRepository | AdminShiftsGapService -> admin-shifts-gap.domain.ts
+
 export interface AdminShiftsGapItemDomain {
   readonly shiftId: string;
   readonly branchId: string;

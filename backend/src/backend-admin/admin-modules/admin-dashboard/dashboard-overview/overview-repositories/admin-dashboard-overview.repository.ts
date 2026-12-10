@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL repository aggregating real-time dashboard overview KPIs.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminDashboardOverviewService -> AdminDashboardOverviewRepository -> PostgreSQL (admin_members, admin_seats, admin_lockers, admin_payments, admin_expenses, admin_complaints, admin_enquiries, admin_notifications)
+
 import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type { AdminDashboardOverviewDomain } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-domain/admin-dashboard-overview.domain.js';
 
@@ -27,6 +29,10 @@ interface OverviewSqlRow {
  */
 @Injectable()
 export class AdminDashboardOverviewRepository {
+  /**
+   * @description Executes getOverview operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getOverview(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminDashboardOverviewDomain> {
     const params: unknown[] = [libraryId];
     let branchFilter = '';

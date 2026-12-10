@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating seat CRUD & validation.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminSeatsManagementCommandController | AdminSeatsManagementQueryController -> AdminSeatsManagementService -> DataSource | AdminSeatsManagementReadRepository | AdminSeatsManagementWriteRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
+
 import {
   AdminSeatsCreateRequestDto,
   AdminSeatsUpdateRequestDto,
@@ -21,6 +22,11 @@ import {
 } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-exceptions/admin-seats-management.exceptions.js';
 import { AdminSeatsManagementReadRepository } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-repositories/admin-seats-management-read.repository.js';
 import { AdminSeatsManagementWriteRepository } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-repositories/admin-seats-management-write.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -53,6 +59,10 @@ export class AdminSeatsManagementService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listSeats operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listSeats(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminSeatsManagementDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -66,6 +76,10 @@ export class AdminSeatsManagementService {
     }
   }
 
+  /**
+   * @description Executes createSeat operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createSeat(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {

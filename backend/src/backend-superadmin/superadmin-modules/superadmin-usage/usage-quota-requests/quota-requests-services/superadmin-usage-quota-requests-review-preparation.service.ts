@@ -16,6 +16,10 @@ export interface QuotaReviewReadPort {
  */
 export class SuperadminUsageQuotaRequestsReviewPreparationService {
   constructor(private readonly port:QuotaReviewReadPort) {}
+  /**
+   * @description Executes prepare operation.
+   * @returns Promise resolving to the operation result.
+   */
   async prepare(libraryId:string,requestId:string,proposal:ReviewProposal):Promise<ReviewPreview> {
     if(typeof libraryId!=='string'||!libraryId.trim()||typeof requestId!=='string'||!requestId.trim()||!proposal||typeof proposal!=='object') throw new InternalServerErrorException('QUOTA_REVIEW_INPUT_INVALID');
     const decision=proposal.decision;

@@ -14,6 +14,10 @@ import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-
  */
 @Injectable()
 export class SuperadminUsageQuotaRequestsAuthorizationService {
+  /**
+   * @description Executes assertAuthorized operation.
+   * @returns Operation result.
+   */
   assertAuthorized(actor: QuotaRequestsActorContext, requiredPermission: string): void {
     if (!actor || typeof actor.actorId !== 'string' || actor.actorId.trim().length === 0) {
       throw new SuperadminUsageQuotaRequestsForbiddenException('USAGE.QUOTA_REQUESTS.ACTOR_MISSING');

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-members-enquiries (Gate 8).
+// FLOW: unit tests -> admin-members-enquiries.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminMembersEnquiriesHarness() {

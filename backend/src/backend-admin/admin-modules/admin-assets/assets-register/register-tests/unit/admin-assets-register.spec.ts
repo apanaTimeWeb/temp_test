@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-assets-register (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINASSETSREGISTER_8_STATES } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-tests/fixtures/admin-assets-register-8states.fixture.js';
 import { createAdminAssetsRegisterHarness } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-tests/harness/admin-assets-register.harness.js';
 import { mapAdminAssetsRegisterListToRag } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-mappers/admin-assets-register-rag.mapper.js';

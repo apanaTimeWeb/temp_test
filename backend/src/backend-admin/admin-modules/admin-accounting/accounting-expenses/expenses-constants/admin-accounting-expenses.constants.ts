@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for accounting expenses.
+// FLOW: AdminAccountingExpensesCommandController | AdminAccountingExpensesQueryController | AdminAccountingExpensesValidationException -> admin-accounting-expenses.constants.ts
+
 export const ADMIN_ACCOUNTING_EXPENSES_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_ACCOUNTING_EXPENSES_ERRORS = {

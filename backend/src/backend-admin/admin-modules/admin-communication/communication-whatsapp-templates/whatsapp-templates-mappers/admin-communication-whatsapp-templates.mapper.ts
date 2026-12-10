@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure mapper transforming admin_whatsapp_templates rows to domain model.
+// FLOW: AdminCommunicationWhatsappTemplatesRepository -> admin-communication-whatsapp-templates.mapper.ts -> mapped output
+
 import type {
   AdminCommunicationWhatsappTemplateDomain,
   AdminWhatsappDispatchModeType,

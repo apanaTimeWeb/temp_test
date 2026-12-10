@@ -1,9 +1,16 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for WhatsApp templates.
+// FLOW: AdminCommunicationWhatsappTemplatesCommandController | AdminCommunicationWhatsappTemplatesQueryController | AdminCommunicationWhatsappTemplatesService -> AdminCommunicationWhatsappTemplateCreateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 import { ADMIN_WA_DISPATCH_MODE_VALUES } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.js';
+
 import type { AdminWhatsappDispatchModeType } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
+
 export class AdminCommunicationWhatsappTemplateCreateDto {
   @ApiProperty({ example: 'fee_reminder' })
   @IsString()

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-members-enquiries (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINMEMBERSENQUIRIES_8_STATES } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-tests/fixtures/admin-members-enquiries-8states.fixture.js';
 import { createAdminMembersEnquiriesHarness } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-tests/harness/admin-members-enquiries.harness.js';
 import { mapAdminMembersEnquiriesListToRag } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-mappers/admin-members-enquiries-rag.mapper.js';

@@ -14,6 +14,10 @@ import type { CoreAuthorizationGrantReadRepository } from '@/core/authorization/
  */
 export class SuperadminUsersDirectoryRoleAssignmentsQueryService {
   constructor(private readonly policy: CorePlatformCommandPolicyService, private readonly repository: CoreAuthorizationGrantReadRepository, private readonly permissionKey: string) {}
+  /**
+   * @description Executes assignments operation.
+   * @returns Promise resolving to the operation result.
+   */
   async assignments(tx: PermissionTransaction, token: unknown, userId: string, page: number, pageSize: number) {
     const grant = await this.policy.authorize(tx, token, this.permissionKey, false);
     const result = await this.repository.assignments(tx, userId, page, pageSize);

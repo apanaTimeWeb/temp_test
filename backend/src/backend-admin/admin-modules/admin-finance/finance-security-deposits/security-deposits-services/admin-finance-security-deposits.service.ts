@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating security deposits collection & settlement.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminFinanceSecurityDepositsCommandController | AdminFinanceSecurityDepositsQueryController -> AdminFinanceSecurityDepositsService -> DataSource | AdminFinanceSecurityDepositsRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
+
 import {
   AdminFinanceSecurityDepositCreateDto,
   AdminFinanceSecurityDepositSettleDto,
@@ -19,6 +20,11 @@ import {
   AdminFinanceDepositsValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-exceptions/admin-finance-security-deposits.exceptions.js';
 import { AdminFinanceSecurityDepositsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-repositories/admin-finance-security-deposits.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -44,6 +50,10 @@ export class AdminFinanceSecurityDepositsService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listDeposits operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listDeposits(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -57,6 +67,10 @@ export class AdminFinanceSecurityDepositsService {
     }
   }
 
+  /**
+   * @description Executes createDeposit operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createDeposit(libraryId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
@@ -88,6 +102,10 @@ export class AdminFinanceSecurityDepositsService {
     }
   }
 
+  /**
+   * @description Executes settleDeposit operation.
+   * @returns Promise resolving to the operation result.
+   */
   async settleDeposit(libraryId: string | undefined, depositId: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(depositId, 'depositId');

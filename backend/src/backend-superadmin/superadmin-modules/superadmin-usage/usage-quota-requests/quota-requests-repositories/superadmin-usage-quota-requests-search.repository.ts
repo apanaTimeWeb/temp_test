@@ -51,6 +51,10 @@ export class SuperadminUsageQuotaRequestsSearchRepository {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly QuotaRequestRecord[]): void {
     this.records.clear();
     for (const item of items) {
@@ -58,10 +62,18 @@ export class SuperadminUsageQuotaRequestsSearchRepository {
     }
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(record: QuotaRequestRecord): void {
     this.records.set(record.id, record);
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: QuotaRequestRecord): Promise<void> {
     this.records.set(record.id, record);
     if (await this.ensureTables()) {
@@ -74,10 +86,18 @@ export class SuperadminUsageQuotaRequestsSearchRepository {
     }
   }
 
+  /**
+   * @description Executes findById operation.
+   * @returns Operation result.
+   */
   findById(id: string): QuotaRequestRecord | null {
     return this.records.get(id) ?? null;
   }
 
+  /**
+   * @description Executes findByIdAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdAsync(id: string): Promise<QuotaRequestRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -89,20 +109,36 @@ export class SuperadminUsageQuotaRequestsSearchRepository {
     return this.records.get(id) ?? null;
   }
 
+  /**
+   * @description Executes all operation.
+   * @returns Operation result.
+   */
   all(): readonly QuotaRequestRecord[] {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes allAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async allAsync(): Promise<readonly QuotaRequestRecord[]> {
     return this.loadAllRecords();
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(status?: string): readonly QuotaRequestRecord[] {
     const all = this.all();
     if (!status || status === 'ALL') return all;
     return all.filter((r) => r.status === status);
   }
 
+  /**
+   * @description Executes listAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listAsync(status?: string): Promise<readonly QuotaRequestRecord[]> {
     const all = await this.loadAllRecords();
     if (!status || status === 'ALL') return all;

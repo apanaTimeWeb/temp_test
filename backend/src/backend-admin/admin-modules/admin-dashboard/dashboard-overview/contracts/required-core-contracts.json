@@ -4,6 +4,13 @@
   "domain": "admin-dashboard",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
-  "consumedEvents": []
+  "emittedEvents": [
+    "admin.dashboard.overview.viewed"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "dashboard-overview",
+  "maxContracts": 7,
+  "contracts": []
 }

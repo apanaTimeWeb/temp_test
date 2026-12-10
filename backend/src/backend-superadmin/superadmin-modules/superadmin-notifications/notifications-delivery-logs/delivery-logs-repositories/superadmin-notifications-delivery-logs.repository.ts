@@ -18,10 +18,18 @@ export interface NotificationDeliveryLogEntityRecord {
 export class SuperadminNotificationsDeliveryLogsRepository {
   private logs: NotificationDeliveryLogEntityRecord[] = [];
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly NotificationDeliveryLogEntityRecord[]): void {
     this.logs = [...items];
   }
 
+  /**
+   * @description Executes findByChannel operation.
+   * @returns Operation result.
+   */
   findByChannel(channel?: string): NotificationDeliveryLogEntityRecord[] {
     return channel && channel !== 'ALL'
       ? this.logs.filter((l) => l.channel === channel)

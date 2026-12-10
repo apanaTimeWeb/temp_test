@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Leaf bank details DTO for staff directory to avoid circular ESM imports.
+// FLOW: AdminStaffDirectoryCreateDto | AdminStaffDirectoryUpdateDto -> AdminStaffBankDetailsDto
+
 import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export class AdminStaffBankDetailsDto {

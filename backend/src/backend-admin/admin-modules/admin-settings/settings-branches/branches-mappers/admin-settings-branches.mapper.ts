@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_branch_settings (Rule 89).
+// FLOW: AdminSettingsBranchesReadRepository | AdminSettingsBranchesService | AdminSettingsBranchesWriteRepository -> AdminSettingsBranchesMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminSettingsBranchDomain } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-domain/admin-settings-branches.domain.js';
 import type { AdminSettingsBranchResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
 

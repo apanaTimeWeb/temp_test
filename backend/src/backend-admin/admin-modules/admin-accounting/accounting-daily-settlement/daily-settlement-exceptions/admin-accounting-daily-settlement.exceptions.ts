@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for daily settlements.
+// FLOW: AdminAccountingDailySettlementService -> AdminAccountingSettlementValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_ACCOUNTING_SETTLEMENT_ERRORS } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
 
 export class AdminAccountingSettlementValidationException extends HttpException {

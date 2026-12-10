@@ -38,6 +38,10 @@ export class SuperadminFeaturesTenantOverridesQueryService {
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Promise resolving to the operation result.
+   */
   async save(actor: TenantOverridesActorContext, rawInput: unknown): Promise<TenantModuleOverrideRecord> {
     this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.SAVE);
     const parsed = SuperadminTenantModuleOverrideSaveSchema.safeParse(rawInput);

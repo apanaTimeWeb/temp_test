@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and rate-tier for admin lockers matrix.
+// FLOW: AdminLockersMatrixCommandController | AdminLockersMatrixQueryController | AdminLockersMatrixValidationException -> admin-lockers-matrix.constants.ts
+
 export const ADMIN_LOCKERS_MATRIX_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_LOCKERS_MATRIX_ERRORS = {

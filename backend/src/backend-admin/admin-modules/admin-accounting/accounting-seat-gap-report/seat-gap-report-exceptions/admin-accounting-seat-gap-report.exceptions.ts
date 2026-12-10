@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for seat gap reports.
+// FLOW: AdminAccountingSeatGapReportService -> AdminAccountingSeatGapValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_ACCOUNTING_SEAT_GAP_ERRORS } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
 
 export class AdminAccountingSeatGapValidationException extends HttpException {

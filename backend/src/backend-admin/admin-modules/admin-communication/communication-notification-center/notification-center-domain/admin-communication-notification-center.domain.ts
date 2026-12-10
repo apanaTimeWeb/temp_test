@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for persistent admin notifications.
+// FLOW: AdminCommunicationNotificationCenterCommandController | AdminCommunicationNotificationCenterQueryController | AdminCommunicationNotificationCenterRepository | AdminCommunicationNotificationCenterService | +2 more -> admin-communication-notification-center.domain.ts
+
 export type AdminNotificationPriorityType = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 
 export interface AdminCommunicationNotificationDomain {

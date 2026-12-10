@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for finance referrals.
+// FLOW: AdminFinanceReferralsCommandController | AdminFinanceReferralsQueryController | AdminFinanceReferralsValidationException -> admin-finance-referrals.constants.ts
+
 export const ADMIN_FINANCE_REFERRALS_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_FINANCE_REFERRALS_ERRORS = {

@@ -39,15 +39,27 @@ export class SuperadminNotificationsTemplatesRepository {
     return true;
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly NotificationTemplateEntityRecord[]): void {
     this.templates.clear();
     for (const item of items) this.templates.set(item.id, item);
   }
 
+  /**
+   * @description Executes findAll operation.
+   * @returns Operation result.
+   */
   findAll(): NotificationTemplateEntityRecord[] {
     return Array.from(this.templates.values());
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<NotificationTemplateEntityRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -67,11 +79,19 @@ export class SuperadminNotificationsTemplatesRepository {
     return Array.from(this.templates.values());
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(record: NotificationTemplateEntityRecord): NotificationTemplateEntityRecord {
     this.templates.set(record.id, record);
     return record;
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: NotificationTemplateEntityRecord): Promise<NotificationTemplateEntityRecord> {
     this.templates.set(record.id, record);
     if (await this.ensureTables()) {

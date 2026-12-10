@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure mapper transforming SQL rows from admin_staff into AdminStaffDirectoryDomain.
+// FLOW: AdminStaffDirectoryRepository | AdminStaffDirectoryRepositoryBase -> admin-staff-directory.mapper.ts -> mapped output
+
 import type {
   AdminStaffAccountStatus,
   AdminStaffBankDetailsDomain,

@@ -28,12 +28,20 @@ export class SuperadminExportManagementService {
     private readonly repository: SuperadminExportManagementStoreRepository = new SuperadminExportManagementStoreRepository(),
   ) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.export.view', 'EXPORT.MANAGEMENT.FORBIDDEN');
     const items = this.repository.list();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes requestExport operation.
+   * @returns Operation result.
+   */
   requestExport(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.export.create', 'EXPORT.MANAGEMENT.FORBIDDEN');
     const parsed = ExportJobRequestSchema.safeParse(rawInput);

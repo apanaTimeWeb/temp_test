@@ -59,11 +59,19 @@ export class SuperadminSettingsLibraryConfigurationService {
     updatedAt: '2026-06-01T00:00:00.000Z',
   };
 
+  /**
+   * @description Executes getDefaults operation.
+   * @returns Operation result.
+   */
   getDefaults(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.settings.library_config.view', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
     return this.defaults;
   }
 
+  /**
+   * @description Executes updateDefaults operation.
+   * @returns Operation result.
+   */
   updateDefaults(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.settings.library_config.update', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
     const parsed = SuperadminLibraryConfigurationDefaultsSchema.safeParse(rawInput);

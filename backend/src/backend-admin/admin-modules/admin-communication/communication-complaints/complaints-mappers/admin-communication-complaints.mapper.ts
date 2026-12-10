@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure mapper transforming admin_complaints rows to AdminCommunicationComplaintDomain.
+// FLOW: AdminCommunicationComplaintsRepository -> admin-communication-complaints.mapper.ts -> mapped output
+
 import type {
   AdminCommunicationComplaintDomain,
   AdminComplaintPriorityType,

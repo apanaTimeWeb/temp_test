@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for lockers matrix.
+// FLOW: AdminLockersMatrixService -> AdminLockersMatrixValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_LOCKERS_MATRIX_ERRORS } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
 
 export class AdminLockersMatrixValidationException extends HttpException {

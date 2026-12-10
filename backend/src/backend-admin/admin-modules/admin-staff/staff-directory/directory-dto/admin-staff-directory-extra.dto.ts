@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for staff directory CRUD.
+// FLOW: controllers/services -> AdminStaffDirectoryUpdateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { Type } from 'class-transformer';
 import {
   IsEmail,
@@ -12,10 +15,14 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { AdminStaffBankDetailsDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-bank-details.dto.js';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+import { AdminStaffBankDetailsDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-bank-details.dto.js';
 import { ADMIN_STAFF_STATUS_VALUES } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
+
 import type { AdminStaffAccountStatus } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+
 export class AdminStaffDirectoryUpdateDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
@@ -60,4 +67,3 @@ export class AdminStaffDirectoryUpdateDto {
 }
 
 export class AdminStaffDirectoryListQueryDto extends PaginationQueryDto {}
-

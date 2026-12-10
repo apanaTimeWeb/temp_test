@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Role-based access control guard for backend-admin (Rule 0G, Rule 83).
 // FLOW: AdminCoreJwtAuthGuard -> AdminCoreRolesGuard -> Controller Route
+
 import { ForbiddenException, Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
+
 import { ADMIN_ROLES_KEY } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 
 @Injectable()

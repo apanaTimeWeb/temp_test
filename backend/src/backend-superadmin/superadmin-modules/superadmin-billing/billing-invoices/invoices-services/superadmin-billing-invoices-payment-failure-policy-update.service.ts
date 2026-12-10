@@ -34,6 +34,10 @@ export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateService {
     @Optional() private readonly outbox?: BillingInvoicesOutboxPort,
   ) {}
 
+  /**
+   * @description Executes getPolicy operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getPolicy(actor: SuperadminBillingActorContext): Promise<SuperadminPaymentFailurePolicy> {
     this.auth.assertAuthorized(actor, SUPERADMIN_BILLING_INVOICES_PERMISSIONS.VIEW);
     return this.repository.getFailurePolicyAsync();

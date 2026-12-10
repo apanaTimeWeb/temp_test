@@ -40,6 +40,10 @@ export class SuperadminImportMigrationTenantBatchReadRepository {
     if (!Array.isArray(rows) || rows.length !== 1 || field(rows[0], 'name', 'IMPORT_MASTER_DATABASE_MISMATCH') !== database) throw new InternalServerErrorException('IMPORT_MASTER_DATABASE_MISMATCH');
     return new SuperadminImportMigrationTenantBatchReadRepository(source, database, authority);
   }
+  /**
+   * @description Executes read operation.
+   * @returns Promise resolving to the operation result.
+   */
   async read(libraryId: string, batchId: string): Promise<ImportBatchMetadata | null> {
     if (!uuid(libraryId) || !uuid(batchId)) throw new InternalServerErrorException('IMPORT_SCOPE_INVALID');
     const grant = await this.authority.authorize(libraryId, batchId);

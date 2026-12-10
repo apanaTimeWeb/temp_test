@@ -29,6 +29,10 @@ export class SuperadminWebhooksEndpointsReadRepository {
     return true;
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<WebhookEndpointRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -39,6 +43,10 @@ export class SuperadminWebhooksEndpointsReadRepository {
     return Array.from(this.endpoints.values());
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: WebhookEndpointRecord): Promise<WebhookEndpointRecord> {
     this.endpoints.set(record.id, record);
     if (await this.ensureTables()) {

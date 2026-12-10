@@ -1,17 +1,24 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for assets register CRUD & AMC updates.
+// FLOW: AdminAssetsRegisterCommandController | AdminAssetsRegisterQueryController | AdminAssetsRegisterService -> AdminAssetsRegisterCreateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsDateString, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 import {
   ADMIN_ASSET_AMC_STATUS_VALUES,
   ADMIN_ASSET_CATEGORY_VALUES,
   ADMIN_ASSET_STATUS_VALUES,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
+
 import type {
   AdminAssetAmcStatus,
   AdminAssetCategory,
   AdminAssetStatus,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
+
 export class AdminAssetsRegisterCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

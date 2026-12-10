@@ -15,14 +15,26 @@ export class SuperadminSubscriptionsActiveSubscribersReadRepository
 {
   private records: SuperadminActiveSubscriberRecord[] = [];
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(records: readonly SuperadminActiveSubscriberRecord[]): void {
     this.records = [...records];
   }
 
+  /**
+   * @description Executes all operation.
+   * @returns Operation result.
+   */
   all(): readonly SuperadminActiveSubscriberRecord[] {
     return this.records;
   }
 
+  /**
+   * @description Executes findByIds operation.
+   * @returns Operation result.
+   */
   findByIds(ids: readonly string[]): readonly SuperadminActiveSubscriberRecord[] {
     const idSet = new Set(ids);
     return this.records.filter((r) => idSet.has(r.id));

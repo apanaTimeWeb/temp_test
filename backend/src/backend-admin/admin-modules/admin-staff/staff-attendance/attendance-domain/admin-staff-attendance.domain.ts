@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain models for staff attendance records, weekly roster slots, and leave requests.
+// FLOW: AdminStaffAttendanceCommandController | AdminStaffAttendanceMarkDto | AdminStaffAttendanceQueryController | AdminStaffAttendanceRepository | +4 more -> admin-staff-attendance.domain.ts
+
 export type AdminStaffAttendanceStatus = 'PRESENT' | 'LATE' | 'ABSENT' | 'ON_LEAVE';
 export type AdminStaffLeaveType = 'CASUAL' | 'SICK' | 'VACATION' | 'EMERGENCY' | 'UNPAID';
 export type AdminStaffLeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED';

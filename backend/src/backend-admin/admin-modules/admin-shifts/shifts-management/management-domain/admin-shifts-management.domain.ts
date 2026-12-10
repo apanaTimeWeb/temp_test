@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for branch operating shifts (Rule 89).
+// FLOW: AdminShiftsManagementCommandController | AdminShiftsManagementMapper | AdminShiftsManagementQueryController | AdminShiftsManagementReadRepository | +2 more -> admin-shifts-management.domain.ts
+
 export interface AdminShiftsManagementDomain {
   readonly id: string;
   readonly libraryId: string;

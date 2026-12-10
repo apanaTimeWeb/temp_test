@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for admin support tickets (Rule 89).
+// FLOW: AdminSettingsSupportCommandController | AdminSettingsSupportMapper | AdminSettingsSupportQueryController | AdminSettingsSupportReadRepository | +2 more -> admin-settings-support.domain.ts
+
 export interface AdminSettingsSupportTicketDomain {
   readonly id: string;
   readonly libraryId: string;

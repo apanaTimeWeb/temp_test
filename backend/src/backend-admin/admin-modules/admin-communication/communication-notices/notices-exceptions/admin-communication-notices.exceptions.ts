@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for communication notices.
+// FLOW: AdminCommunicationNoticesRepository | AdminCommunicationNoticesService -> AdminCommunicationNoticesValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_COMMUNICATION_NOTICES_ERRORS } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
 
 export class AdminCommunicationNoticesValidationException extends HttpException {

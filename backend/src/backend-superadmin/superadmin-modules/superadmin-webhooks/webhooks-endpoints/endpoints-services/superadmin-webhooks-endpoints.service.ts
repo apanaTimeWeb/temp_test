@@ -34,12 +34,20 @@ export class SuperadminWebhooksEndpointsService {
     this.repo = repository ?? new SuperadminWebhooksEndpointsReadRepository();
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.view', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes register operation.
+   * @returns Promise resolving to the operation result.
+   */
   async register(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.manage', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
     const parsed = WebhookEndpointCreateSchema.safeParse(rawInput);
@@ -52,10 +60,14 @@ export class SuperadminWebhooksEndpointsService {
     return this.repo.saveAsync(record);
   }
 
+  /**
+   * @description Executes pingWebhook operation.
+   * @returns Operation result.
+   */
   pingWebhook(actor: { actorId: string; roleId: string; permissions: readonly string[] }, webhookId: string) {
     assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.manage', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
     const cleanId = webhookId.trim();
-    if (!cleanId) throw new BadRequestException('webhookId is required');
+    if (!cleanId) throw new BadRequestException('WEBHOOKS.WEBHOOK_ID.REQUIRED');
     return { webhookId: cleanId, pingedAt: new Date().toISOString(), actorId: actor.actorId };
   }
 }

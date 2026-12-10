@@ -29,6 +29,10 @@ export class SuperadminApiAccessKeysReadRepository {
     return true;
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<ApiAccessKeyMetadataRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -39,6 +43,10 @@ export class SuperadminApiAccessKeysReadRepository {
     return Array.from(this.keys.values());
   }
 
+  /**
+   * @description Executes findByIdAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdAsync(keyId: string): Promise<ApiAccessKeyMetadataRecord | undefined> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -50,6 +58,10 @@ export class SuperadminApiAccessKeysReadRepository {
     return this.keys.get(keyId);
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: ApiAccessKeyMetadataRecord): Promise<ApiAccessKeyMetadataRecord> {
     this.keys.set(record.id, record);
     if (await this.ensureTables()) {

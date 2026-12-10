@@ -40,15 +40,27 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
     return true;
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly WebhookDeliveryEntityRecord[]): void {
     this.deliveries.clear();
     for (const d of items) this.deliveries.set(d.id, d);
   }
 
+  /**
+   * @description Executes findAll operation.
+   * @returns Operation result.
+   */
   findAll(): WebhookDeliveryEntityRecord[] {
     return Array.from(this.deliveries.values());
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<WebhookDeliveryEntityRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -68,10 +80,18 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
     return Array.from(this.deliveries.values());
   }
 
+  /**
+   * @description Executes findById operation.
+   * @returns Operation result.
+   */
   findById(deliveryId: string): WebhookDeliveryEntityRecord | undefined {
     return this.deliveries.get(deliveryId);
   }
 
+  /**
+   * @description Executes findByIdAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdAsync(deliveryId: string): Promise<WebhookDeliveryEntityRecord | undefined> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -83,11 +103,19 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
     return this.deliveries.get(deliveryId);
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(record: WebhookDeliveryEntityRecord): WebhookDeliveryEntityRecord {
     this.deliveries.set(record.id, record);
     return record;
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: WebhookDeliveryEntityRecord): Promise<WebhookDeliveryEntityRecord> {
     this.deliveries.set(record.id, record);
     if (await this.ensureTables()) {

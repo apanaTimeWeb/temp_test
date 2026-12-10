@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating fee payments & reversals.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminFinancePaymentsCommandController | AdminFinancePaymentsQueryController -> AdminFinancePaymentsService -> DataSource | AdminFinancePaymentsRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain.js';
+
 import { AdminFinancePaymentCreateDto } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-dto/admin-finance-payments.dto.js';
 import {
   AdminFinancePaymentsConflictException,
@@ -17,6 +18,11 @@ import {
   AdminFinancePaymentsValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions.js';
 import { AdminFinancePaymentsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -46,6 +52,10 @@ export class AdminFinancePaymentsService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listPayments operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listPayments(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -59,6 +69,10 @@ export class AdminFinancePaymentsService {
     }
   }
 
+  /**
+   * @description Executes createPayment operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createPayment(libraryId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
@@ -99,6 +113,10 @@ export class AdminFinancePaymentsService {
     }
   }
 
+  /**
+   * @description Executes reversePayment operation.
+   * @returns Promise resolving to the operation result.
+   */
   async reversePayment(libraryId: string | undefined, paymentId: string, branchId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(paymentId, 'paymentId');

@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Role-level framework infrastructure container for backend-admin (Rule 2, Rule 0G, Rule 103).
-// FLOW: AdminCoreModule -> Global Admin Guards, Decorators & Interceptors
+// FLOW: admin domain aggregator module -> AdminCoreModule -> controllers/providers
+
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+
 import { AdminCoreJwtAuthGuard, JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { AdminCoreRolesGuard, RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminCoreIdempotencyInterceptor, IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';

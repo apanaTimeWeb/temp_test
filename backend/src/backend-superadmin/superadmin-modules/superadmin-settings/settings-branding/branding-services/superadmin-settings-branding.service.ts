@@ -35,11 +35,19 @@ export class SuperadminSettingsBrandingService {
     updatedAt: '2026-06-01T00:00:00.000Z',
   };
 
+  /**
+   * @description Executes getBranding operation.
+   * @returns Operation result.
+   */
   getBranding(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.settings.branding.view', 'SETTINGS.BRANDING.FORBIDDEN');
     return this.state;
   }
 
+  /**
+   * @description Executes updateBranding operation.
+   * @returns Operation result.
+   */
   updateBranding(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.settings.branding.update', 'SETTINGS.BRANDING.FORBIDDEN');
     const parsed = SuperadminSettingsBrandingSchema.safeParse(rawInput);

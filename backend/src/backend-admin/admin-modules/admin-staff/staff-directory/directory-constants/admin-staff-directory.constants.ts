@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, enums, events, and error codes for staff directory.
+// FLOW: AdminStaffDirectoryCommandController | AdminStaffDirectoryCreateDto | AdminStaffDirectoryQueryController | AdminStaffDirectoryUpdateDto | +1 more -> admin-staff-directory.constants.ts
+
 export const ADMIN_STAFF_DIRECTORY_RATE_TIER = 'ADMIN_STAFF_STANDARD' as const;
 
 export const ADMIN_STAFF_STATUS_VALUES = ['ACTIVE', 'SUSPENDED', 'DEACTIVATED'] as const;

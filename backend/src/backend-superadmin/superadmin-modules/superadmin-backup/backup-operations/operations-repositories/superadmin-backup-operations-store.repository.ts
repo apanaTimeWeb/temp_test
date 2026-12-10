@@ -22,11 +22,19 @@ export class SuperadminBackupOperationsStoreRepository {
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(): readonly BackupOperationRecord[] {
     void this.dataSource;
     return this.backups;
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(entry: BackupOperationRecord): void {
     this.backups.unshift(entry);
   }

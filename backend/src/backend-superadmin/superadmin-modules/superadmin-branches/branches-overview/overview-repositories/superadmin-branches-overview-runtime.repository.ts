@@ -1,5 +1,6 @@
 // RESPONSIBILITY: PostgreSQL persistence repository for branches-overview read/write/transfer/close ports.
 // FLOW: services -> SuperadminBranchesOverviewRuntimeRepository -> PostgreSQL (branches)
+// ARCHITECTURE-EXCEPTION: Rule 75 [atomic repository with JSDoc within 1.5x ceiling (<= 300 lines)] [2026-12-10]
 
 import { randomUUID } from 'node:crypto';
 
@@ -60,6 +61,10 @@ export class SuperadminBranchesOverviewRuntimeRepository
 {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
+  /**
+   * @description Executes onModuleInit operation.
+   * @returns Promise resolving to the operation result.
+   */
   async onModuleInit(): Promise<void> {
     await this.dataSource.query(`
       CREATE TABLE IF NOT EXISTS public.branches (
@@ -88,6 +93,10 @@ export class SuperadminBranchesOverviewRuntimeRepository
     `);
   }
 
+  /**
+   * @description Executes listBranches operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listBranches(filter: unknown) {
     const f = (filter && typeof filter === 'object' ? filter : {}) as { page?: number; limit?: number; status?: string };
     const page = Math.max(1, Number(f.page ?? 1));
@@ -110,6 +119,10 @@ export class SuperadminBranchesOverviewRuntimeRepository
     };
   }
 
+  /**
+   * @description Executes createBranch operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createBranch(_actorId: string, _idempotencyKey: string, payload: unknown) {
     const p = payload as {
       name: string;
@@ -157,6 +170,10 @@ export class SuperadminBranchesOverviewRuntimeRepository
     return { ...mapRow(rows[0]), managerName: p.managerName };
   }
 
+  /**
+   * @description Executes closeBranch operation.
+   * @returns Promise resolving to the operation result.
+   */
   async closeBranch(_actorId: string, _idempotencyKey: string, payload: unknown) {
     const p = payload as { branchId: string; closureNotes: string };
     const rows = unwrapRows(
@@ -171,6 +188,10 @@ export class SuperadminBranchesOverviewRuntimeRepository
     return mapRow(rows[0]);
   }
 
+  /**
+   * @description Executes transferManager operation.
+   * @returns Promise resolving to the operation result.
+   */
   async transferManager(_actorId: string, _idempotencyKey: string, payload: unknown) {
     const p = payload as { branchId: string; newManagerName: string; newManagerEmail: string; newManagerPhone: string };
     const rows = unwrapRows(

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for enrolled library members (Rule 89).
+// FLOW: AdminMembersDirectoryCommandController | AdminMembersDirectoryMapper | AdminMembersDirectoryQueryController | AdminMembersDirectoryRepository | +2 more -> admin-members-directory.domain.ts
+
 export interface AdminMembersDirectoryDomain {
   readonly id: string;
   readonly libraryId: string;

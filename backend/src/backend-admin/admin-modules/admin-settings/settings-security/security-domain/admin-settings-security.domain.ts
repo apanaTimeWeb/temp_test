@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain models for admin security policy & fraud alerts (Rule 89).
+// FLOW: AdminSettingsSecurityCommandController | AdminSettingsSecurityMapper | AdminSettingsSecurityQueryController | AdminSettingsSecurityReadRepository | +2 more -> admin-settings-security.domain.ts
+
 export interface AdminSettingsSecurityPolicyDomain {
   readonly id: string;
   readonly libraryId: string;

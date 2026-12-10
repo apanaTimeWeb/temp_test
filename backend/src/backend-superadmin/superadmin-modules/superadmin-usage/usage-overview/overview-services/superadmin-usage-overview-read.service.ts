@@ -17,6 +17,10 @@ const nonblank=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0;
  */
 export class SuperadminUsageOverviewReadService {
   constructor(private readonly port:UsageSnapshotPort,private readonly clock:()=>Date,private readonly maxAgeMs:number) {}
+  /**
+   * @description Executes read operation.
+   * @returns Promise resolving to the operation result.
+   */
   async read(libraryId:string):Promise<MetricResult[]> {
     if(!nonblank(libraryId)||!Number.isSafeInteger(this.maxAgeMs)||this.maxAgeMs<0) throw new InternalServerErrorException('USAGE_SCOPE_INVALID');
     const authorized=await this.port.authorize(libraryId);

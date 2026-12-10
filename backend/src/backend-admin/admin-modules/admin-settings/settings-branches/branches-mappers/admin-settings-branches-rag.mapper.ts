@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-settings-branches (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminSettingsBranchesQueryController -> admin-settings-branches-rag.mapper.ts -> mapped output
 
 export interface AdminSettingsBranchesRagDocument {
   readonly id: string;

@@ -56,9 +56,17 @@ function receiptFor(value: unknown, target: Target): WriteReceipt {
  */
 export class SuperadminPlansPromotionsWriteService {
   constructor(private readonly repository: Repository, private readonly authority: CommandAuthority, private readonly retry: RetryTransaction, private readonly policy: CommandPolicy, private readonly effects: CommandEffects) {}
+  /**
+   * @description Executes create operation.
+   * @returns Promise resolving to the operation result.
+   */
   async create(key: unknown, draft: unknown): Promise<WriteReceipt> {
     return this.execute(Object.freeze({operation: 'CREATE', id: null, expectedRevision: null}), key, draft);
   }
+  /**
+   * @description Executes replace operation.
+   * @returns Promise resolving to the operation result.
+   */
   async replace(id: unknown, expectedRevision: unknown, key: unknown, draft: unknown): Promise<WriteReceipt> {
     if (!uuid(id) || typeof expectedRevision !== 'number' || !Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= 2147483647) throw new InternalServerErrorException(error);
     return this.execute(Object.freeze({operation: 'REPLACE', id, expectedRevision}), key, draft);

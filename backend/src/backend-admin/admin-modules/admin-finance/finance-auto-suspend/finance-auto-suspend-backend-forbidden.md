@@ -1,8 +1,31 @@
-# admin-finance / finance-auto-suspend — Forbidden Anti-Patterns (Rule 78)
+# Admin finance-auto-suspend Forbidden Invariants & Anti-Patterns
 
-1. **No Cross-Module Direct Imports (Rule 0A.2 / Rule 10):** Never import services, repositories, or entities from another `admin-modules/*` sub-module or from `backend-superadmin` / `backend-manager`.
-2. **No SQL or ORM Queries in Services/Controllers (Rule 7 / Rule 89):** All database queries and transactions must live strictly inside `*-repositories`.
-3. **No Direct `process.env` Access (Rule 13):** Configuration must be injected via `ConfigService` or `admin-core`, never read from `process.env` inside feature modules.
-4. **No Cross-Tenant Leakage:** Never accept `libraryId` without verifying it against the authenticated tenant actor scope.
-5. **No Mutating Endpoints Without `Idempotency-Key` (Rule 103):** All `POST`, `PUT`, and `PATCH` routes must enforce idempotency and validated DTO/Zod schemas.
-6. **No `console.log`, `@ts-ignore`, or Explicit `any` (Rule 14 / Rule 18 / Rule 70):** Use structured logging and strict TypeScript types.
+## What is NEVER allowed in this sub-module
+
+1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (finance-payments, finance-referrals, finance-refunds, finance-security-deposits) from finance-auto-suspend.**
+   Consequence: The Backend Sub-Module ZIP Guarantee breaks: finance-auto-suspend can no longer be compiled/repaired in isolation and a change in a sibling silently alters finance-auto-suspend behaviour.
+   Rule: 0A.2 items 4 & 7, Gate 3
+
+2. **Never create `admin-finance/common/`, `admin-finance/shared/` or loose business files at the admin-finance root.**
+   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
+   Rule: 0A.2 item 3, Critical Structure Gate
+
+3. **Never call AdminFinanceAutoSuspendRepository (tables admin_auto_suspend_rules, admin_members) from controllers such as AdminFinanceAutoSuspendCommandController; only services of finance-auto-suspend may call it.**
+   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
+   Rule: 7, 8 (Orchestrator/Repository), 89
+
+4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
+   Consequence: Persistence logic outside finance-auto-suspend's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
+   Rule: 7, 89, 29
+
+5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
+   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
+   Rule: 0G, 83
+
+6. **Never drop the Idempotency-Key handling on PUT /api/v1/admin/finance/auto-suspend/rules.**
+   Consequence: Client/network retries will create duplicate invoices/records/side effects.
+   Rule: 103
+
+7. **Never return ORM entities (`AdminFinanceAutoSuspendRuleEntity`) from services or controllers; map to domain/response objects first.**
+   Consequence: A column rename or lazy relation leaks into API responses and breaks the frozen contract.
+   Rule: 89

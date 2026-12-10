@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-members-blacklist (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminMembersBlacklistCommandController | AdminMembersBlacklistQueryController -> admin-members-blacklist-rag.mapper.ts -> mapped output
 
 export interface AdminMembersBlacklistRagDocument {
   readonly id: string;

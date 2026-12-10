@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for library branch staff & managers.
-// FLOW: AdminStaffDirectoryRepository -> AdminStaffDirectoryStaffEntity -> PostgreSQL (admin_staff).
+// FLOW: repositories -> AdminStaffDirectoryStaffEntity -> table admin_staff
+
 import { Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminStaffStatus {

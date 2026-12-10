@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for fee refunds.
-// FLOW: AdminFinanceRefundsRepository -> AdminFinanceRefundsRefundEntity -> PostgreSQL (admin_refunds).
+// FLOW: repositories -> AdminFinanceRefundsRefundEntity -> table admin_refunds
+
 import { Check, Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminRefundStatus {

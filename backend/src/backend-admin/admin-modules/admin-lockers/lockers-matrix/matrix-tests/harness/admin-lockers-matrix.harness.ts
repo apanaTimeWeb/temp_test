@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-lockers-matrix (Gate 8).
+// FLOW: unit tests -> admin-lockers-matrix.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminLockersMatrixHarness() {

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain models for referrals and payout vouchers (Rule 89).
+// FLOW: AdminFinanceReferralsCommandController | AdminFinanceReferralsQueryController | AdminFinanceReferralsRepository | AdminFinanceReferralsService -> admin-finance-referrals.domain.ts
+
 export interface AdminFinanceReferralDomain {
   readonly id: string;
   readonly libraryId: string;

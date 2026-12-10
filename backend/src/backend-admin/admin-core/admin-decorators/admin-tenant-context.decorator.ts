@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Extracts verified TenantContext (libraryId, branchId, actorId, roles) from JWT claims (Rule 0G, Rule 83).
+// FLOW: callers in admin-core -> admin-tenant-context.decorator.ts
+
 import { ForbiddenException, createParamDecorator, type ExecutionContext } from '@nestjs/common';
 
 export interface AdminTenantContext {

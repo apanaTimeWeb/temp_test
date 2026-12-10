@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Persistence layer for subscriptions-overview (search): parameterized data access on superadmin_subscriptions_overview_records, superadmin_subscriptions_overview_history; ORM rows never leave this layer (Rule 89).
 // FLOW: SuperadminSubscriptionsOverviewSubscriptionActionService | SuperadminSubscriptionsOverviewSubscriptionCreateService | SuperadminSubscriptionsOverviewSubscriptionHistoryService | SuperadminSubscriptionsOverviewSubscriptionListQueryService | +2 more -> SuperadminSubscriptionsOverviewSearchRepository -> PostgreSQL (superadmin_subscriptions_overview_records, superadmin_subscriptions_overview_history)
+// ARCHITECTURE-EXCEPTION: Rule 75 [atomic search + DDL bootstrap repository within 1.5x ceiling (<= 300 lines)] [2026-12-10]
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -85,6 +86,10 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     }
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Promise resolving to the operation result.
+   */
   async save(record: SuperadminSubscriptionViewRecord): Promise<void> {
     this.records.set(record.id, record);
     if (await this.ensureTables()) {
@@ -97,6 +102,10 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     }
   }
 
+  /**
+   * @description Executes appendHistory operation.
+   * @returns Promise resolving to the operation result.
+   */
   async appendHistory(entry: SuperadminSubscriptionHistoryEntry): Promise<void> {
     const list = this.historyBySubscription.get(entry.subscriptionId) ?? [];
     list.unshift(entry);
@@ -111,10 +120,18 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     }
   }
 
+  /**
+   * @description Executes all operation.
+   * @returns Operation result.
+   */
   all(): readonly SuperadminSubscriptionViewRecord[] {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes allAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async allAsync(): Promise<readonly SuperadminSubscriptionViewRecord[]> {
     return this.loadAllRecords();
   }
@@ -181,6 +198,10 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     };
   }
 
+  /**
+   * @description Executes findById operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findById(id: string): Promise<SuperadminSubscriptionViewRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(

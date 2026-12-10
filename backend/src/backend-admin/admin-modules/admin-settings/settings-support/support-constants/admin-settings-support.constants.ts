@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for admin support tickets.
+// FLOW: AdminSettingsSupportCommandController | AdminSettingsSupportQueryController | AdminSettingsSupportValidationException -> admin-settings-support.constants.ts
+
 export const ADMIN_SETTINGS_SUPPORT_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_SETTINGS_SUPPORT_ERRORS = {

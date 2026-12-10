@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Request DTOs for member enquiries & follow-ups (Rule 37, Rule 116).
+// FLOW: AdminMembersEnquiriesCommandController | AdminMembersEnquiriesQueryController | AdminMembersEnquiriesService -> AdminMembersEnquiryCreateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class AdminMembersEnquiryCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

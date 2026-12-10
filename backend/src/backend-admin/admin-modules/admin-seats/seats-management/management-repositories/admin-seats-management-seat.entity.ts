@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for physical study seats and shift association.
-// FLOW: AdminSeatsManagementRepository -> AdminSeatsManagementSeatEntity -> PostgreSQL (admin_seats).
+// FLOW: repositories -> AdminSeatsManagementSeatEntity -> table admin_seats
+
 import { Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminSeatStatus {

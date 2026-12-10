@@ -16,6 +16,10 @@ export interface NotificationChannelUsageRecord {
  */
 @Injectable()
 export class SuperadminNotificationsUsageRepository {
+  /**
+   * @description Executes getSummary operation.
+   * @returns Operation result.
+   */
   getSummary(): NotificationChannelUsageRecord {
     return {
       emailSent: 12450,

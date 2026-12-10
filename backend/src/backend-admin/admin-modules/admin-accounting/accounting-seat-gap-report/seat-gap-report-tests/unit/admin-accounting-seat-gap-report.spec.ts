@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-accounting-seat-gap-report (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINACCOUNTINGSEATGAPREPORT_8_STATES } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-tests/fixtures/admin-accounting-seat-gap-report-8states.fixture.js';
 import { createAdminAccountingSeatGapReportHarness } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-tests/harness/admin-accounting-seat-gap-report.harness.js';
 import { mapAdminAccountingSeatGapReportListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-mappers/admin-accounting-seat-gap-report-rag.mapper.js';

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-accounting-daily-settlement (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminAccountingDailySettlementCommandController | AdminAccountingDailySettlementQueryController -> admin-accounting-daily-settlement-rag.mapper.ts -> mapped output
 
 export interface AdminAccountingDailySettlementRagDocument {
   readonly id: string;

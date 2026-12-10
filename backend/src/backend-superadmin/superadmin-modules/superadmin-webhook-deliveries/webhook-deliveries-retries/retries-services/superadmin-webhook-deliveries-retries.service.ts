@@ -27,16 +27,28 @@ export class SuperadminWebhookDeliveriesRetriesService {
     this.repo = repository ?? new SuperadminWebhookDeliveriesRetriesRepository();
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly WebhookDeliveryRecord[]): void {
     this.repo.seed(items);
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.webhook_deliveries.view', 'WEBHOOK_DELIVERIES.FORBIDDEN');
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes retry operation.
+   * @returns Promise resolving to the operation result.
+   */
   async retry(actor: { actorId: string; roleId: string; permissions: readonly string[] }, deliveryId: string) {
     assertSuperadminActor(actor, 'superadmin.webhook_deliveries.retry', 'WEBHOOK_DELIVERIES.FORBIDDEN');
     const existing = await this.repo.findByIdAsync(deliveryId);

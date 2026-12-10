@@ -45,6 +45,10 @@ export class SuperadminBranchesOverviewBranchDirectoryQueryService {
     return mapBranchDirectoryResponse(page.items, page.meta, context.requestId);
   }
 
+  /**
+   * @description Executes listRag operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listRag(context: StandalonePlatformActorContext, query: unknown): Promise<string> {
     this.auth.assertAuthorized(context);
     const parsed = BranchDirectoryFilterSchema.safeParse(query ?? {});

@@ -1,7 +1,12 @@
 // RESPONSIBILITY: DTOs for lockers matrix CRUD & allotment (Rule 37, Rule 116).
+// FLOW: AdminLockersMatrixCommandController | AdminLockersMatrixQueryController | AdminLockersMatrixService -> AdminLockersCreateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class AdminLockersCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

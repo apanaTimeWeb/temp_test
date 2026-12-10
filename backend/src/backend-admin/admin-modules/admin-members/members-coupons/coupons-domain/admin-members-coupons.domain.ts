@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for member discount coupons (Rule 89).
+// FLOW: AdminMembersCouponsCommandController | AdminMembersCouponsMapper | AdminMembersCouponsQueryController | AdminMembersCouponsRepository | +1 more -> admin-members-coupons.domain.ts
+
 export interface AdminMembersCouponDomain {
   readonly id: string;
   readonly libraryId: string;

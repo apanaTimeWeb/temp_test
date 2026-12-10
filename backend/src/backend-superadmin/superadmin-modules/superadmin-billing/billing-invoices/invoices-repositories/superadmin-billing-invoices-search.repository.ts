@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Persistence layer for billing-invoices (search): parameterized data access on superadmin_billing_invoices_records, superadmin_billing_failure_policies; ORM rows never leave this layer (Rule 89).
 // FLOW: SuperadminBillingInvoicesCreditNoteIssueService | SuperadminBillingInvoicesInvoiceCreateService | SuperadminBillingInvoicesInvoiceDetailQueryService | SuperadminBillingInvoicesInvoiceListQueryService | +2 more -> SuperadminBillingInvoicesSearchRepository -> PostgreSQL (superadmin_billing_invoices_records, superadmin_billing_failure_policies)
+// ARCHITECTURE-EXCEPTION: Rule 75 [atomic search + DDL bootstrap repository within 1.5x ceiling (<= 300 lines)] [2026-12-10]
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -72,6 +73,10 @@ export class SuperadminBillingInvoicesSearchRepository {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(records: readonly SuperadminBillingInvoiceRecord[]): void {
     this.records.clear();
     for (const item of records) {
@@ -79,10 +84,18 @@ export class SuperadminBillingInvoicesSearchRepository {
     }
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(record: SuperadminBillingInvoiceRecord): void {
     this.records.set(record.id, record);
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: SuperadminBillingInvoiceRecord): Promise<void> {
     this.records.set(record.id, record);
     if (await this.ensureTables()) {
@@ -95,14 +108,26 @@ export class SuperadminBillingInvoicesSearchRepository {
     }
   }
 
+  /**
+   * @description Executes all operation.
+   * @returns Operation result.
+   */
   all(): readonly SuperadminBillingInvoiceRecord[] {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes allAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async allAsync(): Promise<readonly SuperadminBillingInvoiceRecord[]> {
     return this.loadAllRecords();
   }
 
+  /**
+   * @description Executes findByIdOrNumber operation.
+   * @returns Operation result.
+   */
   findByIdOrNumber(idOrNumber: string): SuperadminBillingInvoiceRecord | null {
     const direct = this.records.get(idOrNumber);
     if (direct) return direct;
@@ -112,6 +137,10 @@ export class SuperadminBillingInvoicesSearchRepository {
     return null;
   }
 
+  /**
+   * @description Executes findByIdOrNumberAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdOrNumberAsync(idOrNumber: string): Promise<SuperadminBillingInvoiceRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -123,10 +152,18 @@ export class SuperadminBillingInvoicesSearchRepository {
     return this.findByIdOrNumber(idOrNumber);
   }
 
+  /**
+   * @description Executes getFailurePolicy operation.
+   * @returns Operation result.
+   */
   getFailurePolicy(): SuperadminPaymentFailurePolicy {
     return this.failurePolicy;
   }
 
+  /**
+   * @description Executes getFailurePolicyAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getFailurePolicyAsync(): Promise<SuperadminPaymentFailurePolicy> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -140,11 +177,19 @@ export class SuperadminBillingInvoicesSearchRepository {
     return this.failurePolicy;
   }
 
+  /**
+   * @description Executes saveFailurePolicy operation.
+   * @returns Operation result.
+   */
   saveFailurePolicy(policy: SuperadminPaymentFailurePolicy): SuperadminPaymentFailurePolicy {
     this.failurePolicy = policy;
     return this.failurePolicy;
   }
 
+  /**
+   * @description Executes saveFailurePolicyAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveFailurePolicyAsync(policy: SuperadminPaymentFailurePolicy): Promise<SuperadminPaymentFailurePolicy> {
     this.failurePolicy = policy;
     if (await this.ensureTables()) {

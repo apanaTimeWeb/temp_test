@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for admin branch settings.
+// FLOW: AdminSettingsBranchesCommandController | AdminSettingsBranchesQueryController | AdminSettingsBranchesValidationException -> admin-settings-branches.constants.ts
+
 export const ADMIN_SETTINGS_BRANCHES_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_SETTINGS_BRANCHES_ERRORS = {

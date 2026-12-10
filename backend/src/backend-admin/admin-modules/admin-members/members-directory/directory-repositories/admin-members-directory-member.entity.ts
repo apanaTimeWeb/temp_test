@@ -1,7 +1,10 @@
 // RESPONSIBILITY: TENANT_DB entity for enrolled library members with plan, shift, seat, and locker relationships.
-// FLOW: AdminMembersDirectoryRepository -> AdminMembersDirectoryMemberEntity -> PostgreSQL (admin_members).
+// FLOW: repositories -> AdminMembersDirectoryMemberEntity -> table admin_members
+
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+
 export enum AdminMemberStatus {
   ACTIVE = 'ACTIVE',
   EXPIRED = 'EXPIRED',

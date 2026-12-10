@@ -22,11 +22,19 @@ export const RetentionPolicySchema = z
 export class SuperadminDataArchivalRetentionPolicyService {
   private policy = { archiveAfterDays: 365, purgeAfterDays: 1095, legalHoldEnabled: false, updatedAt: '2026-06-01T00:00:00.000Z' };
 
+  /**
+   * @description Executes getPolicy operation.
+   * @returns Operation result.
+   */
   getPolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.data_archival.view', 'DATA_ARCHIVAL.FORBIDDEN');
     return this.policy;
   }
 
+  /**
+   * @description Executes updatePolicy operation.
+   * @returns Operation result.
+   */
   updatePolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
     const parsed = RetentionPolicySchema.safeParse(rawInput);
@@ -35,17 +43,25 @@ export class SuperadminDataArchivalRetentionPolicyService {
     return this.policy;
   }
 
+  /**
+   * @description Executes unarchiveRecord operation.
+   * @returns Operation result.
+   */
   unarchiveRecord(actor: { actorId: string; roleId: string; permissions: readonly string[] }, recordId: string) {
     assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
     const cleanId = recordId.trim();
-    if (!cleanId) throw new BadRequestException('recordId is required');
+    if (!cleanId) throw new BadRequestException('ARCHIVAL.RECORD_ID.REQUIRED');
     return { recordId: cleanId, status: 'QUEUED_UNARCHIVE', actorId: actor.actorId };
   }
 
+  /**
+   * @description Executes legalHoldRecord operation.
+   * @returns Operation result.
+   */
   legalHoldRecord(actor: { actorId: string; roleId: string; permissions: readonly string[] }, recordId: string) {
     assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
     const cleanId = recordId.trim();
-    if (!cleanId) throw new BadRequestException('recordId is required');
+    if (!cleanId) throw new BadRequestException('ARCHIVAL.RECORD_ID.REQUIRED');
     return { recordId: cleanId, legalHold: true, actorId: actor.actorId };
   }
 }

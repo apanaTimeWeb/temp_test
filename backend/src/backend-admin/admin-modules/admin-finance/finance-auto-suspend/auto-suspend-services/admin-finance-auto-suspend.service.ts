@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating auto-suspend policies & execution.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminFinanceAutoSuspendCommandController | AdminFinanceAutoSuspendQueryController -> AdminFinanceAutoSuspendService -> DataSource | AdminFinanceAutoSuspendRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminFinanceAutoSuspendRuleDomain } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-domain/admin-finance-auto-suspend.domain.js';
+
 import { AdminFinanceAutoSuspendUpsertDto } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-dto/admin-finance-auto-suspend.dto.js';
 import {
   AdminFinanceAutoSuspendDatabaseUnavailableException,
@@ -15,6 +16,11 @@ import {
   AdminFinanceAutoSuspendValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-exceptions/admin-finance-auto-suspend.exceptions.js';
 import { AdminFinanceAutoSuspendRepository } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-repositories/admin-finance-auto-suspend.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminFinanceAutoSuspendRuleDomain } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-domain/admin-finance-auto-suspend.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -40,6 +46,10 @@ export class AdminFinanceAutoSuspendService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listRules operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listRules(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -53,6 +63,10 @@ export class AdminFinanceAutoSuspendService {
     }
   }
 
+  /**
+   * @description Executes upsertRule operation.
+   * @returns Promise resolving to the operation result.
+   */
   async upsertRule(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceAutoSuspendValidationException('Invalid auto-suspend payload');

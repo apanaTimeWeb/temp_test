@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Parameterized SQL aggregation for P&L across admin_payments, admin_expenses, and admin_refunds.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminAccountingFinancialReportsService -> AdminAccountingFinancialReportsRepository -> PostgreSQL (admin_payments, admin_expenses, admin_refunds, income_m, expense_m)
+
 import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type {
   AdminAccountingFinancialReportDomain,

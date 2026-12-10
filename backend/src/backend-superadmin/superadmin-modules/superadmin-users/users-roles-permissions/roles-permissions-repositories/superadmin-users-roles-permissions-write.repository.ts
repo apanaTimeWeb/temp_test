@@ -36,11 +36,19 @@ export class SuperadminUsersRolesPermissionsWriteRepository {
     return true;
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(roles: readonly RoleDefinitionRecord[]): void {
     this.roles.clear();
     for (const r of roles) this.roles.set(r.roleKey, r);
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<RoleDefinitionRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -60,6 +68,10 @@ export class SuperadminUsersRolesPermissionsWriteRepository {
     return Array.from(this.roles.values());
   }
 
+  /**
+   * @description Executes findByKeyAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByKeyAsync(roleKey: string): Promise<RoleDefinitionRecord | undefined> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -71,6 +83,10 @@ export class SuperadminUsersRolesPermissionsWriteRepository {
     return this.roles.get(roleKey);
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: RoleDefinitionRecord): Promise<RoleDefinitionRecord> {
     this.roles.set(record.roleKey, record);
     if (await this.ensureTables()) {

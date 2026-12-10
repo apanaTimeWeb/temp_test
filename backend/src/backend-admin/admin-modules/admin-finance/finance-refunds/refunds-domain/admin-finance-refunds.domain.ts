@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for member refunds (Rule 89).
+// FLOW: AdminFinanceRefundsCommandController | AdminFinanceRefundsMapper | AdminFinanceRefundsQueryController | AdminFinanceRefundsRepository | +1 more -> admin-finance-refunds.domain.ts
+
 export interface AdminFinanceRefundDomain {
   readonly id: string;
   readonly libraryId: string;

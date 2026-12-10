@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for monthly staff salary payroll & disbursal.
-// FLOW: AdminStaffPayrollRepository -> AdminStaffPayrollSalaryEntity -> PostgreSQL (admin_staff_payrolls).
+// FLOW: repositories -> AdminStaffPayrollSalaryEntity -> table admin_staff_payrolls
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminPayrollDisbursalStatus {

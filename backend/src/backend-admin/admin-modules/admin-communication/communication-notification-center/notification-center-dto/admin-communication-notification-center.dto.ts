@@ -1,9 +1,16 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for notification center.
+// FLOW: AdminCommunicationNotificationCenterCommandController | AdminCommunicationNotificationCenterQueryController | AdminCommunicationNotificationCenterService -> AdminCommunicationNotificationCreateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 import { ADMIN_NOTIFICATION_PRIORITY_VALUES } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-constants/admin-communication-notification-center.constants.js';
+
 import type { AdminNotificationPriorityType } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
+
 export class AdminCommunicationNotificationCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

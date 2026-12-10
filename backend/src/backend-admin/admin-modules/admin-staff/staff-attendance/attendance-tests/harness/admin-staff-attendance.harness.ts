@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-staff-attendance (Gate 8).
+// FLOW: unit tests -> admin-staff-attendance.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminStaffAttendanceHarness() {

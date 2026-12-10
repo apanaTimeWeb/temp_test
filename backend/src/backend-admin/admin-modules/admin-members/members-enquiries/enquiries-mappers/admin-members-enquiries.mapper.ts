@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_enquiries & admin_enquiry_follow_ups (Rule 89).
+// FLOW: AdminMembersEnquiriesRepository -> AdminMembersEnquiriesMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type {
   AdminMembersEnquiryDomain,
   AdminMembersEnquiryFollowUpDomain,

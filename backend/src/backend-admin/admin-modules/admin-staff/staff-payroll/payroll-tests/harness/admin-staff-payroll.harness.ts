@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-staff-payroll (Gate 8).
+// FLOW: unit tests -> admin-staff-payroll.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminStaffPayrollHarness() {

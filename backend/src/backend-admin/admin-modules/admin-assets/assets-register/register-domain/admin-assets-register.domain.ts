@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain models for assets register and KPI summary.
+// FLOW: AdminAssetsRegisterCommandController | AdminAssetsRegisterCreateDto | AdminAssetsRegisterQueryController | AdminAssetsRegisterRepository | +5 more -> admin-assets-register.domain.ts
+
 export type AdminAssetCategory =
   | 'AC_HVAC'
   | 'INVERTER_POWER'

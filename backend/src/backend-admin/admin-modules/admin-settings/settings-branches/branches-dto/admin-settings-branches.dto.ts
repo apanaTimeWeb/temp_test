@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Request & response DTOs for branch settings (Rule 37, Rule 116).
+// FLOW: AdminSettingsBranchesCommandController | AdminSettingsBranchesMapper | AdminSettingsBranchesQueryController | AdminSettingsBranchesService -> AdminSettingsBranchUpsertRequestDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class AdminSettingsBranchUpsertRequestDto {
   @ApiPropertyOptional({ example: 'Vikram Singh', maxLength: 120 })
   @IsOptional()

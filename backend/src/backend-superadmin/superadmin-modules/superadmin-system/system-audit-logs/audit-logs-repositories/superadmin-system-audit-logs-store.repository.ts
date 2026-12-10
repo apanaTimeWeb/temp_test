@@ -22,10 +22,18 @@ export class SuperadminSystemAuditLogsStoreRepository {
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly SystemAuditLogRecord[]): void {
     this.logs = [...items];
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(): Promise<readonly SystemAuditLogRecord[]> {
     if (!this.dataSource?.isInitialized) {
       return this.logs;

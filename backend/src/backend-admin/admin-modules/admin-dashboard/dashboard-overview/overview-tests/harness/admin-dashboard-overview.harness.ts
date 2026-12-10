@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-dashboard-overview (Gate 8).
+// FLOW: unit tests -> admin-dashboard-overview.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminDashboardOverviewHarness() {

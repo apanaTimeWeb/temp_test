@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-members-enquiries (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminMembersEnquiriesCommandController | AdminMembersEnquiriesQueryController -> admin-members-enquiries-rag.mapper.ts -> mapped output
 
 export interface AdminMembersEnquiriesRagDocument {
   readonly id: string;

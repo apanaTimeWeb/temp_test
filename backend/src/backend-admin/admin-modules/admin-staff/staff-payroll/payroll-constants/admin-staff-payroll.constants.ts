@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, enums, events, and error codes for staff payroll.
+// FLOW: AdminStaffPayrollAttendanceStatsDto | AdminStaffPayrollCommandController | AdminStaffPayrollQueryController | AdminStaffPayrollValidationException -> admin-staff-payroll.constants.ts
+
 export const ADMIN_STAFF_PAYROLL_RATE_TIER = 'ADMIN_STAFF_PAYROLL' as const;
 
 export const ADMIN_PAYROLL_STATUS_VALUES = ['PENDING', 'DISBURSED', 'ON_HOLD'] as const;

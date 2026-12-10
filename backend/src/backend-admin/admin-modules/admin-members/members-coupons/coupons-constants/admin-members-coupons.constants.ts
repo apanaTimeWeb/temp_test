@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for admin coupons.
+// FLOW: AdminMembersCouponsCommandController | AdminMembersCouponsQueryController | AdminMembersCouponsValidationException -> admin-members-coupons.constants.ts
+
 export const ADMIN_MEMBERS_COUPONS_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_MEMBERS_COUPONS_ERRORS = {

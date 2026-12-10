@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_blacklist_entries (Rule 89).
+// FLOW: AdminMembersBlacklistRepository -> AdminMembersBlacklistMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
 
 export interface AdminBlacklistDbRow {

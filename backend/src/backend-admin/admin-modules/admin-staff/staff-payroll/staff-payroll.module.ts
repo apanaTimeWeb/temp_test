@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Admin module artifact for staff-payroll.module.ts.
+// RESPONSIBILITY: NestJS module wiring for staff-payroll: registers its controllers, services, repositories and mappers.
+// FLOW: admin domain aggregator module -> StaffPayrollModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { AdminStaffPayrollQueryController } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-controllers/admin-staff-payroll-query.controller.js';
 import { AdminStaffPayrollCommandController } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-controllers/admin-staff-payroll-command.controller.js';
 import { AdminStaffPayrollRepository } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll.repository.js';

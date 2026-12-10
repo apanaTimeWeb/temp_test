@@ -51,6 +51,10 @@ export class SuperadminFeaturesOverviewSearchRepository {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(records: readonly PlatformModuleStateRecord[]): void {
     this.records.clear();
     for (const mod of records) {
@@ -58,10 +62,18 @@ export class SuperadminFeaturesOverviewSearchRepository {
     }
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(record: PlatformModuleStateRecord): void {
     this.records.set(record.moduleId, record);
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: PlatformModuleStateRecord): Promise<void> {
     this.records.set(record.moduleId, record);
     if (await this.ensureTables()) {
@@ -74,10 +86,18 @@ export class SuperadminFeaturesOverviewSearchRepository {
     }
   }
 
+  /**
+   * @description Executes findById operation.
+   * @returns Operation result.
+   */
   findById(moduleId: string): PlatformModuleStateRecord | null {
     return this.records.get(moduleId) ?? null;
   }
 
+  /**
+   * @description Executes findByIdAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdAsync(moduleId: string): Promise<PlatformModuleStateRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -89,18 +109,34 @@ export class SuperadminFeaturesOverviewSearchRepository {
     return this.records.get(moduleId) ?? null;
   }
 
+  /**
+   * @description Executes all operation.
+   * @returns Operation result.
+   */
   all(): readonly PlatformModuleStateRecord[] {
     return Array.from(this.records.values());
   }
 
+  /**
+   * @description Executes allAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async allAsync(): Promise<readonly PlatformModuleStateRecord[]> {
     return this.loadAllRecords();
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(filters: { search?: string; category?: string }): readonly PlatformModuleStateRecord[] {
     return this.filterRows(Array.from(this.records.values()), filters);
   }
 
+  /**
+   * @description Executes listAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listAsync(filters: { search?: string; category?: string }): Promise<readonly PlatformModuleStateRecord[]> {
     return this.filterRows(await this.loadAllRecords(), filters);
   }

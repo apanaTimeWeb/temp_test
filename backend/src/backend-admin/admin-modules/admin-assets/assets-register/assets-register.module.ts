@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Admin module artifact for assets-register.module.ts.
+// RESPONSIBILITY: NestJS module wiring for assets-register: registers its controllers, services, repositories and mappers.
+// FLOW: admin domain aggregator module -> AssetsRegisterModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { AdminAssetsRegisterQueryController } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-controllers/admin-assets-register-query.controller.js';
 import { AdminAssetsRegisterCommandController } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-controllers/admin-assets-register-command.controller.js';
 import { AdminAssetsRegisterRepository } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register.repository.js';

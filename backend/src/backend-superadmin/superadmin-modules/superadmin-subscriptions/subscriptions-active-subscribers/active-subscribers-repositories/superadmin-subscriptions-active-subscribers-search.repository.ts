@@ -14,6 +14,10 @@ import type { SuperadminActiveSubscriberRecord } from '@/backend-superadmin/supe
 export class SuperadminSubscriptionsActiveSubscribersSearchRepository {
   constructor(private readonly readRepo: SuperadminSubscriptionsActiveSubscribersReadRepository) {}
 
+  /**
+   * @description Executes searchOverdueWithPhone operation.
+   * @returns Operation result.
+   */
   searchOverdueWithPhone(): readonly SuperadminActiveSubscriberRecord[] {
     return this.readRepo
       .all()

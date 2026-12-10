@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for admin support tickets (Rule 6, Rule 64).
+// FLOW: AdminSettingsSupportService -> AdminSettingsSupportValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_SETTINGS_SUPPORT_ERRORS } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support.constants.js';
 
 export class AdminSettingsSupportValidationException extends HttpException {

@@ -12,10 +12,18 @@ import type { SuperadminSecurityAuditLogItemDto } from '@/backend-superadmin/sup
 export class SuperadminSecurityAuditLogsRepository {
   private logs: SuperadminSecurityAuditLogItemDto[] = [];
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly SuperadminSecurityAuditLogItemDto[]): void {
     this.logs = [...items];
   }
 
+  /**
+   * @description Executes findAll operation.
+   * @returns Operation result.
+   */
   findAll(): readonly SuperadminSecurityAuditLogItemDto[] {
     return [...this.logs];
   }

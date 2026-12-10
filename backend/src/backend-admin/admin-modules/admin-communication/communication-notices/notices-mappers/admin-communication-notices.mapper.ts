@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure mapper transforming admin_notices rows to AdminCommunicationNoticeDomain.
+// FLOW: AdminCommunicationNoticesRepository -> admin-communication-notices.mapper.ts -> mapped output
+
 import type {
   AdminCommunicationNoticeDomain,
   AdminNoticePriorityType,

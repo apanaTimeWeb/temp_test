@@ -26,10 +26,18 @@ export class SuperadminNotificationsDeliveryLogsService {
     this.repo = repository ?? new SuperadminNotificationsDeliveryLogsRepository();
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly NotificationDeliveryLogRecord[]): void {
     this.repo.seed(items);
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, channel?: string) {
     assertSuperadminActor(actor, 'superadmin.notifications.delivery_logs.view', 'NOTIFICATIONS.DELIVERY_LOGS.FORBIDDEN');
     const items = this.repo.findByChannel(channel);

@@ -22,11 +22,19 @@ export class SuperadminExportManagementStoreRepository {
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(): readonly ExportJobRecord[] {
     void this.dataSource;
     return this.exportsList;
   }
 
+  /**
+   * @description Executes save operation.
+   * @returns Operation result.
+   */
   save(job: ExportJobRecord): void {
     this.exportsList.unshift(job);
   }

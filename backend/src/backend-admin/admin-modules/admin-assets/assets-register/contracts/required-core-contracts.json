@@ -4,6 +4,16 @@
   "domain": "admin-assets",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
-  "consumedEvents": []
+  "emittedEvents": [
+    "admin.assets.created",
+    "admin.assets.updated",
+    "admin.assets.amc_updated",
+    "admin.assets.deleted"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "assets-register",
+  "maxContracts": 7,
+  "contracts": []
 }

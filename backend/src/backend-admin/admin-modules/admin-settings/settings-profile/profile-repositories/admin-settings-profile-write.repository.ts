@@ -1,15 +1,21 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_profile_settings (Rule 7, 99).
-// FLOW: Service -> AdminSettingsProfileWriteRepository -> TENANT_DB
+// FLOW: AdminSettingsProfileService -> AdminSettingsProfileWriteRepository -> PostgreSQL (admin_profile_settings)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type { AdminSettingsProfileDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
+
 import {
   AdminSettingsProfileMapper,
   type AdminSettingsProfileDbRow,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminSettingsProfileDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 import type { UpsertProfileSettingInput } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-types/admin-settings-profile.types.js';
+
 @Injectable()
 export class AdminSettingsProfileWriteRepository {
   constructor(private readonly mapper: AdminSettingsProfileMapper) {}

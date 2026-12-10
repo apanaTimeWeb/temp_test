@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Request DTOs for daily settlements (Rule 37, Rule 116).
+// FLOW: AdminAccountingDailySettlementCommandController | AdminAccountingDailySettlementQueryController | AdminAccountingDailySettlementService -> AdminAccountingDailySettlementCreateDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export class AdminAccountingDailySettlementCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

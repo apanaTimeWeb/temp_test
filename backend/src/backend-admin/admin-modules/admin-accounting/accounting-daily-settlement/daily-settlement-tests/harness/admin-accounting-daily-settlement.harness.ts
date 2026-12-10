@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-accounting-daily-settlement (Gate 8).
+// FLOW: unit tests -> admin-accounting-daily-settlement.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminAccountingDailySettlementHarness() {

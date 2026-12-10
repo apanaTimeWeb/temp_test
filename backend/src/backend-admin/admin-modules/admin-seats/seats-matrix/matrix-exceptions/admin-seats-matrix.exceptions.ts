@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for admin seats matrix.
+// FLOW: AdminSeatsMatrixService -> AdminSeatsMatrixValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_SEATS_MATRIX_ERRORS } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
 
 export class AdminSeatsMatrixValidationException extends HttpException {

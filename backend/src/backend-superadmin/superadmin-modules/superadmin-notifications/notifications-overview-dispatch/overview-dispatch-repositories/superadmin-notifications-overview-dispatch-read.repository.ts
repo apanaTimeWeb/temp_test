@@ -29,6 +29,10 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
     return true;
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<NotificationDispatchRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -39,6 +43,10 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
     return Array.from(this.dispatches.values());
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: NotificationDispatchRecord): Promise<NotificationDispatchRecord> {
     this.dispatches.set(record.id, record);
     if (await this.ensureTables()) {

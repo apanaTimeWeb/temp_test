@@ -29,12 +29,20 @@ export class SuperadminImportMigrationService {
     private readonly repository: SuperadminImportMigrationStoreRepository = new SuperadminImportMigrationStoreRepository(),
   ) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.import.view', 'IMPORT.MIGRATION.FORBIDDEN');
     const items = this.repository.list();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes submit operation.
+   * @returns Operation result.
+   */
   submit(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.import.create', 'IMPORT.MIGRATION.FORBIDDEN');
     const parsed = ImportBatchSchema.safeParse(rawInput);

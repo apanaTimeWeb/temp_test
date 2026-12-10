@@ -55,12 +55,20 @@ export class SuperadminNotificationsOverviewDispatchService {
     assertSuperadminActor(actor, perm, 'NOTIFICATIONS.DISPATCH.FORBIDDEN');
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.view');
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes dispatch operation.
+   * @returns Promise resolving to the operation result.
+   */
   async dispatch(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.create');
     const parsed = SuperadminNotificationDispatchSchema.safeParse(rawInput);

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants and error codes for admin security settings.
+// FLOW: AdminSettingsSecurityCommandController | AdminSettingsSecurityQueryController | AdminSettingsSecurityValidationException -> admin-settings-security.constants.ts
+
 export const ADMIN_SETTINGS_SECURITY_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_SETTINGS_SECURITY_ERRORS = {

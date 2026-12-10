@@ -26,18 +26,34 @@ export class SuperadminSubscriptionsOverviewOrchestratorService {
     private readonly historyService: SuperadminSubscriptionsOverviewSubscriptionHistoryService,
   ) {}
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: SuperadminActorContext, filter: unknown) {
     return this.listQuery.execute(actor, filter);
   }
 
+  /**
+   * @description Executes detail operation.
+   * @returns Operation result.
+   */
   detail(actor: SuperadminActorContext, subscriptionId: string) {
     return this.listQuery.findDetail(actor, subscriptionId);
   }
 
+  /**
+   * @description Executes summary operation.
+   * @returns Operation result.
+   */
   summary(actor: SuperadminActorContext) {
     return this.summaryQuery.execute(actor);
   }
 
+  /**
+   * @description Executes create operation.
+   * @returns Operation result.
+   */
   create(actor: SuperadminActorContext, input: unknown, idempotencyKey?: string) {
     return this.createService.execute(actor, input, idempotencyKey);
   }
@@ -51,10 +67,18 @@ export class SuperadminSubscriptionsOverviewOrchestratorService {
     return this.updateService.execute(actor, subscriptionId, input, idempotencyKey);
   }
 
+  /**
+   * @description Executes applyAction operation.
+   * @returns Operation result.
+   */
   applyAction(actor: SuperadminActorContext, input: unknown, idempotencyKey?: string) {
     return this.actionService.execute(actor, input, idempotencyKey);
   }
 
+  /**
+   * @description Executes history operation.
+   * @returns Operation result.
+   */
   history(actor: SuperadminActorContext, input: unknown) {
     return this.historyService.execute(actor, input);
   }

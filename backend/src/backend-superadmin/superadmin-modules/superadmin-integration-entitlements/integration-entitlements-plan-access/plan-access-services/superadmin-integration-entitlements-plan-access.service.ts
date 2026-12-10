@@ -31,12 +31,20 @@ export class SuperadminIntegrationEntitlementsPlanAccessService {
     this.repo = repository ?? new SuperadminIntegrationEntitlementsPlanAccessReadRepository();
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.integration_entitlements.view', 'INTEGRATION_ENTITLEMENTS.FORBIDDEN');
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes upsert operation.
+   * @returns Promise resolving to the operation result.
+   */
   async upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.integration_entitlements.manage', 'INTEGRATION_ENTITLEMENTS.FORBIDDEN');
     const parsed = PlanProviderEntitlementSchema.safeParse(rawInput);

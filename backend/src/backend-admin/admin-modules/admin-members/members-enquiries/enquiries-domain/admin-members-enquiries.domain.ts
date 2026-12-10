@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain models for enquiries and follow-ups (Rule 89).
+// FLOW: AdminMembersEnquiriesCommandController | AdminMembersEnquiriesMapper | AdminMembersEnquiriesQueryController | AdminMembersEnquiriesRepository | +1 more -> admin-members-enquiries.domain.ts
+
 export interface AdminMembersEnquiryFollowUpDomain {
   readonly id: string;
   readonly enquiryId: string;

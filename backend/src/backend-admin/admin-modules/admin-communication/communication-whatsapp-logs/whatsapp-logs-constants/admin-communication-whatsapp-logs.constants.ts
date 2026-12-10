@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, enums, events, and error codes for WhatsApp logs.
+// FLOW: AdminCommunicationWhatsappLogCreateDto | AdminCommunicationWhatsappLogsCommandController | AdminCommunicationWhatsappLogsQueryController | AdminWhatsappLogsValidationException -> admin-communication-whatsapp-logs.constants.ts
+
 export const ADMIN_WA_LOGS_RATE_TIER = 'ADMIN_COMM_STANDARD' as const;
 
 export const ADMIN_WA_DELIVERY_STATUS_VALUES = ['QUEUED', 'SENT', 'DELIVERED', 'FAILED'] as const;

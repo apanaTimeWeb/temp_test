@@ -1,12 +1,14 @@
 // RESPONSIBILITY: Service orchestrating branch operational settings reads & upserts.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminSettingsBranchesCommandController | AdminSettingsBranchesQueryController -> AdminSettingsBranchesService -> DataSource | AdminSettingsBranchesReadRepository | AdminSettingsBranchesWriteRepository | AdminSettingsBranchesMapper
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
+
 import {
   AdminSettingsBranchUpsertRequestDto,
   type AdminSettingsBranchResponseDto,
@@ -20,6 +22,10 @@ import {
 import { AdminSettingsBranchesMapper } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-mappers/admin-settings-branches.mapper.js';
 import { AdminSettingsBranchesReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-repositories/admin-settings-branches-read.repository.js';
 import { AdminSettingsBranchesWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-repositories/admin-settings-branches-write.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -53,6 +59,10 @@ export class AdminSettingsBranchesService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listBranches operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listBranches(libraryId?: string): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();

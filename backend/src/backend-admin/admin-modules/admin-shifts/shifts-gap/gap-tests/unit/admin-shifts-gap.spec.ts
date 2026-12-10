@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-shifts-gap (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINSHIFTSGAP_8_STATES } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-tests/fixtures/admin-shifts-gap-8states.fixture.js';
 import { createAdminShiftsGapHarness } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-tests/harness/admin-shifts-gap.harness.js';
 import { mapAdminShiftsGapListToRag } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-mappers/admin-shifts-gap-rag.mapper.js';

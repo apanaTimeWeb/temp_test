@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for admin seats management (Rule 6, Rule 64).
+// FLOW: AdminSeatsManagementService -> AdminSeatsManagementValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_SEATS_MANAGEMENT_ERRORS } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-constants/admin-seats-management.constants.js';
 
 export class AdminSeatsManagementValidationException extends HttpException {

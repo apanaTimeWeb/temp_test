@@ -1,15 +1,10 @@
 // RESPONSIBILITY: Parameterized SQL repository for staff attendance, roster slots & leave requests.
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceRepositoryBase -> PostgreSQL (admin_staff, admin_staff_attendance, admin_staff_roster_slots)
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type {
-  AdminStaffAttendanceRecordDomain,
-  AdminStaffAttendanceStatus,
-  AdminStaffLeaveRequestDomain,
-  AdminStaffLeaveType,
-  AdminStaffRosterSlotDomain,
-} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
+
 import {
   AdminStaffAttendanceNotFoundException,
   AdminStaffAttendanceValidationException,
@@ -22,6 +17,16 @@ import {
   mapLeaveRow,
   mapRosterRow,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-mappers/admin-staff-attendance.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminStaffAttendanceRecordDomain,
+  AdminStaffAttendanceStatus,
+  AdminStaffLeaveRequestDomain,
+  AdminStaffLeaveType,
+  AdminStaffRosterSlotDomain,
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
+
 /**
  * [Scope: TENANT_DB] admin-staff-attendance-base.repository implementation.
  */
@@ -135,6 +140,10 @@ export abstract class AdminStaffAttendanceRepositoryBase {
   }
 
 
+  /**
+   * @description Executes listRoster operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listRoster(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminStaffRosterSlotDomain[]> {
     const params: unknown[] = [libraryId];
     let sql = `

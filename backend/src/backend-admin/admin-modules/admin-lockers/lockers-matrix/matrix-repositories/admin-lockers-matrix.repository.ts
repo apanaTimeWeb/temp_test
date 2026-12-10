@@ -1,14 +1,20 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_lockers (Rule 7).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminLockersMatrixService -> AdminLockersMatrixRepository -> PostgreSQL (admin_lockers, branches)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+
 import {
   AdminLockersMatrixMapper,
   type AdminLockerDbRow,
 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+
 @Injectable()
 export class AdminLockersMatrixRepository {
   constructor(private readonly mapper: AdminLockersMatrixMapper) {}

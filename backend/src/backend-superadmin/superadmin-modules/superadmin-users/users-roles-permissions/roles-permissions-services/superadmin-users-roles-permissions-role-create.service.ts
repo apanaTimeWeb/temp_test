@@ -28,6 +28,10 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
     this.repo = repository ?? new SuperadminUsersRolesPermissionsWriteRepository();
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(roles: readonly RoleDefinitionRecord[]): void {
     this.repo.seed(roles);
   }
@@ -36,12 +40,20 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
     assertSuperadminActor(actor, perm, 'USERS.ROLES.FORBIDDEN');
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.VIEW);
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes create operation.
+   * @returns Promise resolving to the operation result.
+   */
   async create(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.CREATE);
     const parsed = SuperadminUsersRoleCreateSchema.safeParse(rawInput);
@@ -57,6 +69,10 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
     return this.repo.saveAsync(record);
   }
 
+  /**
+   * @description Executes updatePermissions operation.
+   * @returns Promise resolving to the operation result.
+   */
   async updatePermissions(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.UPDATE);
     const parsed = SuperadminUsersRolePermissionUpdateSchema.safeParse(rawInput);

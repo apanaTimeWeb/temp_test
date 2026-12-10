@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-settings-branches (Gate 8).
+// FLOW: unit tests -> admin-settings-branches.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminSettingsBranchesHarness() {

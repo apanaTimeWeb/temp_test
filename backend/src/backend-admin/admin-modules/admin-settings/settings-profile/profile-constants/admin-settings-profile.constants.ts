@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Constants, rate-tier, and error codes for admin settings profile.
-// FLOW: SettingsProfileConstants -> Exceptions / Controller / Service
+// FLOW: AdminSettingsProfileCommandController | AdminSettingsProfileQueryController | AdminSettingsProfileValidationException -> admin-settings-profile.constants.ts
+
 export const ADMIN_SETTINGS_PROFILE_RATE_TIER = 'ADMIN_STANDARD' as const;
 
 export const ADMIN_SETTINGS_PROFILE_ERRORS = {

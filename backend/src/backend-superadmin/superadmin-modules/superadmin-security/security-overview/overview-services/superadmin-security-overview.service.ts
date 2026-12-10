@@ -20,6 +20,10 @@ export interface SecurityOverviewPosture {
  */
 @Injectable()
 export class SuperadminSecurityOverviewService {
+  /**
+   * @description Executes getPosture operation.
+   * @returns Operation result.
+   */
   getPosture(actor: { actorId: string; roleId: string; permissions: readonly string[] }): SecurityOverviewPosture {
     assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
     return {

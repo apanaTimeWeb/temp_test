@@ -1,12 +1,15 @@
 // RESPONSIBILITY: Read repository for TENANT_DB admin_seats (Rule 7, 39A).
-// FLOW: Service -> Repository -> TenantDB
+// FLOW: AdminSeatsManagementService -> AdminSeatsManagementReadRepository -> PostgreSQL (admin_seats, branches)
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
-import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
+
 import {
   AdminSeatsManagementMapper,
   type AdminSeatDbRow,
 } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-mappers/admin-seats-management.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
 
 @Injectable()
 export class AdminSeatsManagementReadRepository {

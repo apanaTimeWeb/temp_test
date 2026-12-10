@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for settings-support.
+// FLOW: admin domain aggregator module -> SettingsSupportModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { AdminSettingsSupportCommandController } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-controllers/admin-settings-support-command.controller.js';
 import { AdminSettingsSupportQueryController } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-controllers/admin-settings-support-query.controller.js';
 import { AdminSettingsSupportMapper } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support.mapper.js';

@@ -29,6 +29,10 @@ export class SuperadminIntegrationsProvidersReadRepository {
     return true;
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<IntegrationProviderRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -39,6 +43,10 @@ export class SuperadminIntegrationsProvidersReadRepository {
     return Array.from(this.providers.values());
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(record: IntegrationProviderRecord): Promise<IntegrationProviderRecord> {
     this.providers.set(record.providerKey, record);
     if (await this.ensureTables()) {

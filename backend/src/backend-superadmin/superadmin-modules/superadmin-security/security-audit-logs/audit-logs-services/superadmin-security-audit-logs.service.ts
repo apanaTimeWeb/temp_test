@@ -23,10 +23,18 @@ export class SuperadminSecurityAuditLogsService {
     this.store = repository ?? new SuperadminSecurityAuditLogsRepository();
   }
 
+  /**
+   * @description Executes seed operation.
+   * @returns Operation result.
+   */
   seed(items: readonly SecurityAuditLogRecord[]): void {
     this.store.seed(items);
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Operation result.
+   */
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {
     assertSuperadminActor(actor, 'superadmin.security.audit_logs.view', 'SECURITY.AUDIT_LOGS.FORBIDDEN');
     return mapSecurityAuditLogsResponse(this.store.findAll(), format);

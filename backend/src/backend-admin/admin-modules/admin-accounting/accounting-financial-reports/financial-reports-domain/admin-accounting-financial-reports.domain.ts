@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain models for financial P&L summary, monthly trends, and expense categories.
+// FLOW: AdminAccountingFinancialReportsQueryController | AdminAccountingFinancialReportsRepository | AdminAccountingFinancialReportsService -> admin-accounting-financial-reports.domain.ts
+
 export interface AdminFinancialReportMonthlyPoint {
   readonly month: string;
   readonly incomeMinor: string;

@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating member coupon CRUD & validation.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminMembersCouponsCommandController | AdminMembersCouponsQueryController -> AdminMembersCouponsService -> DataSource | AdminMembersCouponsRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
+
 import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-dto/admin-members-coupons.dto.js';
 import {
   AdminMembersCouponsConflictException,
@@ -17,6 +18,11 @@ import {
   AdminMembersCouponsValidationException,
 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-exceptions/admin-members-coupons.exceptions.js';
 import { AdminMembersCouponsRepository } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -46,6 +52,10 @@ export class AdminMembersCouponsService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes listCoupons operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listCoupons(libraryId?: string): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
@@ -58,6 +68,10 @@ export class AdminMembersCouponsService {
     }
   }
 
+  /**
+   * @description Executes createCoupon operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createCoupon(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersCouponDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersCouponsValidationException('Invalid coupon payload');
@@ -96,6 +110,10 @@ export class AdminMembersCouponsService {
     }
   }
 
+  /**
+   * @description Executes updateCoupon operation.
+   * @returns Promise resolving to the operation result.
+   */
   async updateCoupon(libraryId: string | undefined, couponId: string, rawInput: unknown): Promise<ApiSuccess<AdminMembersCouponDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validCouponId = this.assertUuid(couponId, 'couponId');

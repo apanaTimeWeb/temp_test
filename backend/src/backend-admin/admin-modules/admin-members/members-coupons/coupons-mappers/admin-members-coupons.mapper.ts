@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_coupons (Rule 89).
+// FLOW: AdminMembersCouponsRepository -> AdminMembersCouponsMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
 
 export interface AdminCouponDbRow {

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for member fee payments & receipts.
-// FLOW: AdminFinancePaymentsRepository -> AdminFinancePaymentsPaymentEntity -> PostgreSQL (admin_payments).
+// FLOW: repositories -> AdminFinancePaymentsPaymentEntity -> table admin_payments
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminPaymentMode {

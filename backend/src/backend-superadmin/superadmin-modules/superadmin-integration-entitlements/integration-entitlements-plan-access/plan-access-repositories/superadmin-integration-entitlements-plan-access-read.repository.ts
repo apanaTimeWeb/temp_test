@@ -29,6 +29,10 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
     return true;
   }
 
+  /**
+   * @description Executes findAllAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findAllAsync(): Promise<PlanProviderEntitlementRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
@@ -39,6 +43,10 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
     return Array.from(this.entitlements.values());
   }
 
+  /**
+   * @description Executes saveAsync operation.
+   * @returns Promise resolving to the operation result.
+   */
   async saveAsync(key: string, record: PlanProviderEntitlementRecord): Promise<PlanProviderEntitlementRecord> {
     this.entitlements.set(key, record);
     if (await this.ensureTables()) {

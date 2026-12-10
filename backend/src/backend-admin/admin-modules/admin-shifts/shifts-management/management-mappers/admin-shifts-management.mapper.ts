@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_shifts (Rule 89).
+// FLOW: AdminShiftsManagementReadRepository | AdminShiftsManagementWriteRepository -> AdminShiftsManagementMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-domain/admin-shifts-management.domain.js';
 
 export interface AdminShiftDbRow {

@@ -15,6 +15,10 @@ import type { SystemUsageAggregates } from '@/backend-superadmin/superadmin-modu
 export class SuperadminUsageOverviewAnalyticsRepository {
   constructor(private readonly searchRepo: SuperadminUsageOverviewSearchRepository) {}
 
+  /**
+   * @description Executes computeAggregates operation.
+   * @returns Operation result.
+   */
   computeAggregates(): SystemUsageAggregates {
     return computeSystemUsageAggregates(this.searchRepo.all());
   }

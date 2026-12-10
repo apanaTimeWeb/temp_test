@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for persistent in-app notifications (Rule 111).
-// FLOW: AdminCommunicationNotificationCenterRepository -> AdminCommunicationNotificationCenterNotificationEntity -> PostgreSQL (admin_notifications).
+// FLOW: repositories -> AdminCommunicationNotificationCenterNotificationEntity -> table admin_notifications
+
 import { Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminNotificationPriority {

@@ -1,7 +1,10 @@
 // RESPONSIBILITY: TENANT_DB entity for prospective student enquiries / leads.
-// FLOW: AdminMembersEnquiriesRepository -> AdminMembersEnquiriesEnquiryEntity -> PostgreSQL (admin_enquiries).
+// FLOW: AdminMembersEnquiriesFollowUpEntity -> AdminMembersEnquiriesEnquiryEntity -> table admin_enquiries
+
 import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+
 import { AdminMembersEnquiriesFollowUpEntity } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries-follow-up.entity.js';
 
 export enum AdminEnquiryStatus {

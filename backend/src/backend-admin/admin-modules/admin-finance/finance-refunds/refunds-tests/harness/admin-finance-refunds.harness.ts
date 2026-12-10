@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-finance-refunds (Gate 8).
+// FLOW: unit tests -> admin-finance-refunds.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminFinanceRefundsHarness() {

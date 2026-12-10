@@ -1,5 +1,8 @@
-import { HttpStatus } from '@nestjs/common';
 // RESPONSIBILITY: 8-state canonical test fixture for admin-finance-security-deposits (Gate 9).
+// FLOW: callers in finance-security-deposits -> admin-finance-security-deposits-8states.fixture.ts
+
+import { HttpStatus } from '@nestjs/common';
+
 export const ADMINFINANCESECURITYDEPOSITS_8_STATES = Object.freeze({
   empty: { items: [], total: 0, page: 1, limit: 25 },
   populated: { items: [{ id: '00000000-0000-4000-8000-000000000001', name: 'admin-finance-security-deposits sample', email: 'pii@example.com' }], total: 1, page: 1, limit: 25 },

@@ -29,18 +29,30 @@ export class SuperadminBranchesOverviewConditionalWriteRepository {
     return p;
   }
   // Requires verified quota reservation, canonical manager eligibility and local durable commit contract. Unbound.
+  /**
+   * @description Executes create operation.
+   * @returns Promise resolving to the operation result.
+   */
   async create(tx:BranchMutationTransaction,b:BranchReadBoundary,input:unknown):Promise<BranchDirectoryEntry> {
     const c=createCommand(input),p=await this.boundary(tx,b),id=randomUUID();
     const result=single(await tx.query(`WITH changed AS (INSERT INTO public.branches(id,library_id,code,name,city,address,capacity,opening_date,working_hours,weekly_holidays,status,revision) SELECT $4::uuid,$1::uuid,$5,$6,$7,$8,$9,$10::date,$11,$12,'active',0 WHERE current_database()=$2 AND current_setting('library.tenant_database',true)=$2 AND current_setting('library.master_database',true)=$3 AND current_setting('library.tenant_id',true)=$1::uuid::text RETURNING ${columns}) SELECT * FROM changed`,[...p,id,...profileArgs(c.profile)]));
     const created=checkResult(result,p[0],id,0);if(created.status!=='active'||!matchesProfile(created,c.profile))throw new InternalServerErrorException('BRANCH.COMMAND.RESULT_INVALID');
     await this.insertAssignment(tx,p,id,c.managerUserId,c.reason,null);return created;
   }
+  /**
+   * @description Executes edit operation.
+   * @returns Promise resolving to the operation result.
+   */
   async edit(tx:BranchMutationTransaction,b:BranchReadBoundary,input:unknown):Promise<BranchDirectoryEntry> {
     const c=editCommand(input),p=await this.boundary(tx,b);
     const row=single(await tx.query(`WITH changed AS (UPDATE public.branches SET code=$6,name=$7,city=$8,address=$9,capacity=$10,opening_date=$11::date,working_hours=$12,weekly_holidays=$13,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE ${guard} AND id=$4::uuid AND revision=$5 AND deleted_at IS NULL AND status IN ('active','suspended') RETURNING ${columns}) SELECT * FROM changed`,[...p,c.branchId,c.expectedRevision,...profileArgs(c.profile)]));
     const entry=checkResult(row,p[0],c.branchId,c.expectedRevision+1);editableStatus(entry.status);if(!matchesProfile(entry,c.profile))throw new InternalServerErrorException('BRANCH.COMMAND.RESULT_INVALID');return entry;
   }
   // Requires trusted identity eligibility proof and cross-DB saga/outbox before host activation. Never resolves name/email as identity.
+  /**
+   * @description Executes transfer operation.
+   * @returns Promise resolving to the operation result.
+   */
   async transfer(tx:BranchMutationTransaction,b:BranchReadBoundary,input:unknown):Promise<BranchDirectoryEntry> {
     const c=transferCommand(input),p=await this.boundary(tx,b),params=[...p,c.branchId,c.expectedRevision];
     const locked=single(await tx.query(`SELECT ${columns} FROM public.branches WHERE ${guard} AND id=$4::uuid AND revision=$5 AND deleted_at IS NULL FOR UPDATE`,params));

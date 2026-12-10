@@ -14,6 +14,10 @@ import type { SuperadminBillingActorContext } from '@/backend-superadmin/superad
  */
 @Injectable()
 export class SuperadminBillingInvoicesAuthorizationService {
+  /**
+   * @description Executes assertAuthorized operation.
+   * @returns Operation result.
+   */
   assertAuthorized(actor: SuperadminBillingActorContext, requiredPermission: string): void {
     if (!actor || typeof actor.actorId !== 'string' || actor.actorId.trim().length === 0) {
       throw new SuperadminBillingInvoicesForbiddenException('BILLING.INVOICES.ACTOR_MISSING');

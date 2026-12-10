@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure aggregator NestJS domain module for admin-finance (Rule 2).
+// FLOW: admin domain aggregator module -> AdminFinanceDomainModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { FinanceAutoSuspendModule } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/finance-auto-suspend.module.js';
 import { FinancePaymentsModule } from '@/backend-admin/admin-modules/admin-finance/finance-payments/finance-payments.module.js';
 import { FinanceReferralsModule } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/finance-referrals.module.js';

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for member blacklist.
+// FLOW: AdminMembersBlacklistService -> AdminMembersBlacklistValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_MEMBERS_BLACKLIST_ERRORS } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-constants/admin-members-blacklist.constants.js';
 
 export class AdminMembersBlacklistValidationException extends HttpException {

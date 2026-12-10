@@ -4,6 +4,15 @@
   "domain": "admin-communication",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
-  "emittedEvents": [],
-  "consumedEvents": []
+  "emittedEvents": [
+    "admin.communication.notification.created",
+    "admin.communication.notification.read",
+    "admin.communication.notification.all_read"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
+  "subModule": "communication-notification-center",
+  "maxContracts": 7,
+  "contracts": []
 }

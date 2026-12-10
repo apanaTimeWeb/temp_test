@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for discount coupons.
-// FLOW: AdminMembersCouponsRepository -> AdminMembersCouponsCouponEntity -> PostgreSQL (admin_coupons).
+// FLOW: repositories -> AdminMembersCouponsCouponEntity -> table admin_coupons
+
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
+
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 export enum AdminCouponDiscountType {

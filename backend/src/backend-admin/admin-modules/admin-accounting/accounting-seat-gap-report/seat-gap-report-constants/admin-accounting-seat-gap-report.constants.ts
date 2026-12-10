@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, events, and error codes for seat-gap & revenue-loss report.
+// FLOW: AdminAccountingSeatGapReportQueryController | AdminAccountingSeatGapValidationException -> admin-accounting-seat-gap-report.constants.ts
+
 export const ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER = 'ADMIN_FINANCE_REPORT_READ' as const;
 
 export const ADMIN_ACCOUNTING_SEAT_GAP_EVENTS = {

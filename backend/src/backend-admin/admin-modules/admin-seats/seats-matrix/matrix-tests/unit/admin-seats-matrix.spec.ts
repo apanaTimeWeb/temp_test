@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-seats-matrix (Rule 11, Gate 8-9).
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { ADMINSEATSMATRIX_8_STATES } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-tests/fixtures/admin-seats-matrix-8states.fixture.js';
 import { createAdminSeatsMatrixHarness } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-tests/harness/admin-seats-matrix.harness.js';
 import { mapAdminSeatsMatrixListToRag } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-mappers/admin-seats-matrix-rag.mapper.js';

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for seat occupancy matrix (Rule 89).
+// FLOW: AdminSeatsMatrixCommandController | AdminSeatsMatrixQueryController | AdminSeatsMatrixRepository | AdminSeatsMatrixService -> admin-seats-matrix.domain.ts
+
 export interface AdminSeatsMatrixCellDomain {
   readonly id: string;
   readonly seatCode: string;

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for staff attendance, roster & leaves.
+// FLOW: AdminStaffAttendanceRepository | AdminStaffAttendanceRepositoryBase | AdminStaffAttendanceService -> AdminStaffAttendanceValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_STAFF_ATTENDANCE_ERRORS } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-constants/admin-staff-attendance.constants.js';
 
 export class AdminStaffAttendanceValidationException extends HttpException {

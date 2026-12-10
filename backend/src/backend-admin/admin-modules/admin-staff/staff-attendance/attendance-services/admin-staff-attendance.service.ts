@@ -1,17 +1,14 @@
 // RESPONSIBILITY: Service orchestrating staff attendance marking, regularization, roster & leaves.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminStaffAttendanceCommandController | AdminStaffAttendanceQueryController -> AdminStaffAttendanceService -> DataSource | AdminStaffAttendanceRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminStaffAttendanceRecordDomain,
-  AdminStaffLeaveRequestDomain,
-  AdminStaffRosterSlotDomain,
-} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
+
 import {
   AdminStaffAttendanceMarkDto,
   AdminStaffAttendanceRegularizeDto,
@@ -25,6 +22,15 @@ import {
   AdminStaffAttendanceValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-exceptions/admin-staff-attendance.exceptions.js';
 import { AdminStaffAttendanceRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type {
+  AdminStaffAttendanceRecordDomain,
+  AdminStaffLeaveRequestDomain,
+  AdminStaffRosterSlotDomain,
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -79,6 +85,10 @@ export class AdminStaffAttendanceService {
     }
   }
 
+  /**
+   * @description Executes markAttendance operation.
+   * @returns Promise resolving to the operation result.
+   */
   async markAttendance(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
@@ -111,6 +121,10 @@ export class AdminStaffAttendanceService {
     }
   }
 
+  /**
+   * @description Executes regularizeAttendance operation.
+   * @returns Promise resolving to the operation result.
+   */
   async regularizeAttendance(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
@@ -146,6 +160,10 @@ export class AdminStaffAttendanceService {
     }
   }
 
+  /**
+   * @description Executes listRoster operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listRoster(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminStaffRosterSlotDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -159,6 +177,10 @@ export class AdminStaffAttendanceService {
     }
   }
 
+  /**
+   * @description Executes createRosterSlot operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createRosterSlot(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffRosterSlotDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
@@ -185,6 +207,10 @@ export class AdminStaffAttendanceService {
     }
   }
 
+  /**
+   * @description Executes listLeaves operation.
+   * @returns Promise resolving to the operation result.
+   */
   async listLeaves(libraryId?: string, branchId?: string, status?: string): Promise<ApiSuccess<AdminStaffLeaveRequestDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -198,6 +224,10 @@ export class AdminStaffAttendanceService {
     }
   }
 
+  /**
+   * @description Executes createLeaveRequest operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createLeaveRequest(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {

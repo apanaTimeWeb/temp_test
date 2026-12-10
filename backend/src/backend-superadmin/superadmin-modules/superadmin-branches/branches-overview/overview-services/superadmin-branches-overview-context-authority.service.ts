@@ -14,6 +14,10 @@ export interface BranchReadPermissionPort {authorize(scope:Readonly<ReadScope>,o
  */
 export class SuperadminBranchesOverviewContextAuthority implements BranchDirectoryAuthority {
   constructor(private readonly context:ReadContext,private readonly permissions:BranchReadPermissionPort){}
+  /**
+   * @description Executes authorize operation.
+   * @returns Promise resolving to the operation result.
+   */
   async authorize(libraryId:string,operation:'READ_DIRECTORY'|'READ_DETAIL',branchId?:string):Promise<unknown>{
     const scope=this.context.current();
     const deny=()=>{throw new InternalServerErrorException('BRANCH.READ.FORBIDDEN');};

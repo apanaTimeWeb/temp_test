@@ -1,6 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for member complaints & resolution tracking.
-// FLOW: AdminCommunicationComplaintsRepository -> AdminCommunicationComplaintsComplaintEntity -> PostgreSQL (admin_complaints).
+// FLOW: repositories -> AdminCommunicationComplaintsComplaintEntity -> table admin_complaints
+
 import { Column, Entity, Index } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 export enum AdminComplaintStatus {

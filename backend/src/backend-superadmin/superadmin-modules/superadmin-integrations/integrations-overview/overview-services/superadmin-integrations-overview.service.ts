@@ -10,6 +10,10 @@ import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/supe
  */
 @Injectable()
 export class SuperadminIntegrationsOverviewService {
+  /**
+   * @description Executes getSummary operation.
+   * @returns Operation result.
+   */
   getSummary(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.integrations.overview.view', 'INTEGRATIONS.OVERVIEW.FORBIDDEN');
     return {

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-staff-attendance (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminStaffAttendanceCommandController | AdminStaffAttendanceQueryController -> admin-staff-attendance-rag.mapper.ts -> mapped output
 
 export interface AdminStaffAttendanceRagDocument {
   readonly id: string;

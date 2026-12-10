@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for finance refunds.
+// FLOW: AdminFinanceRefundsService -> AdminFinanceRefundsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_FINANCE_REFUNDS_ERRORS } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-constants/admin-finance-refunds.constants.js';
 
 export class AdminFinanceRefundsValidationException extends HttpException {

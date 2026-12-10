@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_security_deposits (Rule 89).
+// FLOW: AdminFinanceSecurityDepositsRepository -> AdminFinanceSecurityDepositsMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
 
 export interface AdminSecurityDepositDbRow {

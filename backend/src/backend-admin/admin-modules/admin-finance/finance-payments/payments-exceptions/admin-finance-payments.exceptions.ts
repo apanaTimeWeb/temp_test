@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Typed exceptions for finance payments.
+// FLOW: AdminFinancePaymentsService -> AdminFinancePaymentsValidationException -> HTTP error mapping
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ADMIN_FINANCE_PAYMENTS_ERRORS } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
 
 export class AdminFinancePaymentsValidationException extends HttpException {

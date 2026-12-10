@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure mapper transforming SQL rows from admin_staff_payrolls into AdminStaffPayrollDomain.
+// FLOW: AdminStaffPayrollRepository -> admin-staff-payroll.mapper.ts -> mapped output
+
 import type {
   AdminPayrollDisbursalStatus,
   AdminStaffPayrollDomain,

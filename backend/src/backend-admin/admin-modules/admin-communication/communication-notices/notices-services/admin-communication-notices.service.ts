@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating branch notice listing, creation & deletion.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminCommunicationNoticesCommandController | AdminCommunicationNoticesQueryController -> AdminCommunicationNoticesService -> DataSource | AdminCommunicationNoticesRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminCommunicationNoticeDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
+
 import { AdminCommunicationNoticeCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-dto/admin-communication-notices.dto.js';
 import {
   AdminCommunicationNoticesDatabaseUnavailableException,
@@ -15,6 +16,11 @@ import {
   AdminCommunicationNoticesValidationException,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-exceptions/admin-communication-notices.exceptions.js';
 import { AdminCommunicationNoticesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-repositories/admin-communication-notices.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminCommunicationNoticeDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -66,6 +72,10 @@ export class AdminCommunicationNoticesService {
     }
   }
 
+  /**
+   * @description Executes createNotice operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createNotice(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {

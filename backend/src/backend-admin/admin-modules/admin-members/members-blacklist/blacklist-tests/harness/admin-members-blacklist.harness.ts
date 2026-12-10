@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Standalone test harness for admin-members-blacklist (Gate 8).
+// FLOW: unit tests -> admin-members-blacklist.harness.ts -> seeded in-memory state
+
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 export function createAdminMembersBlacklistHarness() {

@@ -38,6 +38,10 @@ export class SuperadminBranchesOverviewDirectoryReadRepository {
     }
     return Object.freeze(result);
   }
+  /**
+   * @description Executes detail operation.
+   * @returns Promise resolving to the operation result.
+   */
   async detail(source:BranchReadQuery,boundary:BranchReadBoundary,id:unknown):Promise<BranchDirectoryEntry|null> {
     if(!isUuid(id))throw new InternalServerErrorException('BRANCH.READ.ID_INVALID');
     await this.assertBoundary(source,boundary);

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain models for dashboard analytics reports.
+// FLOW: AdminDashboardReportsQueryController | AdminDashboardReportsRepository | AdminDashboardReportsService -> admin-dashboard-reports.domain.ts
+
 export type AdminDashboardReportRange = 'thisMonth' | 'last3Months' | 'thisYear';
 
 export interface AdminDashboardShiftOccupancyPoint {

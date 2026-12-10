@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure mappers for staff attendance records, roster slots, and leave requests.
+// FLOW: AdminStaffAttendanceRepository | AdminStaffAttendanceRepositoryBase -> admin-staff-attendance.mapper.ts -> mapped output
+
 import type {
   AdminStaffAttendanceRecordDomain,
   AdminStaffAttendanceStatus,

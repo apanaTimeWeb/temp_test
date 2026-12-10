@@ -33,12 +33,20 @@ export class SuperadminApiAccessKeysService {
     this.repo = repository ?? new SuperadminApiAccessKeysReadRepository();
   }
 
+  /**
+   * @description Executes list operation.
+   * @returns Promise resolving to the operation result.
+   */
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.api_access.keys.view', 'API_ACCESS.KEYS.FORBIDDEN');
     const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
+  /**
+   * @description Executes issue operation.
+   * @returns Promise resolving to the operation result.
+   */
   async issue(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.api_access.keys.create', 'API_ACCESS.KEYS.FORBIDDEN');
     const parsed = ApiAccessKeyCreateSchema.safeParse(rawInput);
@@ -54,6 +62,10 @@ export class SuperadminApiAccessKeysService {
     return this.repo.saveAsync(record);
   }
 
+  /**
+   * @description Executes revoke operation.
+   * @returns Promise resolving to the operation result.
+   */
   async revoke(actor: { actorId: string; roleId: string; permissions: readonly string[] }, keyId: string) {
     assertSuperadminActor(actor, 'superadmin.api_access.keys.revoke', 'API_ACCESS.KEYS.FORBIDDEN');
     const existing = await this.repo.findByIdAsync(keyId);

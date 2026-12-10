@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-finance-auto-suspend (Rule 117).
-// FLOW: Domain/API Response -> RagMapper -> PII-Stripped RAG Document
+// FLOW: AdminFinanceAutoSuspendCommandController | AdminFinanceAutoSuspendQueryController -> admin-finance-auto-suspend-rag.mapper.ts -> mapped output
 
 export interface AdminFinanceAutoSuspendRagDocument {
   readonly id: string;

@@ -14,6 +14,10 @@ import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-
  */
 @Injectable()
 export class SuperadminUsageOverviewAuthorizationService {
+  /**
+   * @description Executes assertAuthorized operation.
+   * @returns Operation result.
+   */
   assertAuthorized(actor: UsageOverviewActorContext, requiredPermission: string): void {
     if (!actor || typeof actor.actorId !== 'string' || actor.actorId.trim().length === 0) {
       throw new SuperadminUsageOverviewForbiddenException('USAGE.OVERVIEW.ACTOR_MISSING');

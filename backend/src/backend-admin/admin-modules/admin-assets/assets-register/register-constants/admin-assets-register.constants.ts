@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Constants, enums, events, and error codes for assets register.
+// FLOW: AdminAssetsRegisterCommandController | AdminAssetsRegisterCreateDto | AdminAssetsRegisterQueryController | AdminAssetsRegisterUpdateAmcDto | +2 more -> admin-assets-register.constants.ts
+
 export const ADMIN_ASSETS_REGISTER_RATE_TIER = 'ADMIN_ASSETS_STANDARD' as const;
 
 export const ADMIN_ASSET_CATEGORY_VALUES = [

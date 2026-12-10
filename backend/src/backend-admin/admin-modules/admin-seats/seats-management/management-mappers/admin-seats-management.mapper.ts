@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Pure mapper for admin_seats (Rule 89).
+// FLOW: AdminSeatsManagementReadRepository | AdminSeatsManagementWriteRepository -> AdminSeatsManagementMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
 
 export interface AdminSeatDbRow {

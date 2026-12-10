@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Service orchestrating seat matrix queries & status toggles.
-// FLOW: Controller -> Service -> Repository
+// FLOW: AdminSeatsMatrixCommandController | AdminSeatsMatrixQueryController -> AdminSeatsMatrixService -> DataSource | AdminSeatsMatrixRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminSeatsMatrixCellDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
+
 import { AdminSeatsMatrixStatusUpdateDto } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix.dto.js';
 import {
   AdminSeatsMatrixDatabaseUnavailableException,
@@ -16,6 +17,11 @@ import {
   AdminSeatsMatrixValidationException,
 } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
 import { AdminSeatsMatrixRepository } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSeatsMatrixCellDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -41,6 +47,10 @@ export class AdminSeatsMatrixService {
     return this.dataSource;
   }
 
+  /**
+   * @description Executes getMatrix operation.
+   * @returns Promise resolving to the operation result.
+   */
   async getMatrix(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminSeatsMatrixCellDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;

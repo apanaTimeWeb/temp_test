@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure domain model for member blacklist records (Rule 89).
+// FLOW: AdminMembersBlacklistCommandController | AdminMembersBlacklistMapper | AdminMembersBlacklistQueryController | AdminMembersBlacklistRepository | +1 more -> admin-members-blacklist.domain.ts
+
 export interface AdminMembersBlacklistDomain {
   readonly id: string;
   readonly libraryId: string;
