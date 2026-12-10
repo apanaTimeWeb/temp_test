@@ -1384,6 +1384,119 @@
           }
         },
         {
+          "name": "PATCH /api/v1/superadmin/branches/:id (branches-overview)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is not 5xx server error', () => {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Valid JSON response with no SQL/secret leakage', () => {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('SELECT ');",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "  pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superadminToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Main Branch Updated\",\n  \"city\": \"Delhi\",\n  \"address\": \"123 Library Rd\",\n  \"capacity\": 120\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/superadmin/branches/{{branchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "branches",
+                "{{branchId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/superadmin/branches/:id/status (branches-overview)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is not 5xx server error', () => {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Valid JSON response with no SQL/secret leakage', () => {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('SELECT ');",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "  pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superadminToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\",\n  \"reason\": \"Verified operational readiness\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/superadmin/branches/{{branchId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "branches",
+                "{{branchId}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
           "name": "GET /api/v1/superadmin/subscriptions/active-subscribers (subscriptions-active-subscribers)",
           "event": [
             {
