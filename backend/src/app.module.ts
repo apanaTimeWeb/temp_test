@@ -14,6 +14,6 @@ import {CoreHostReadinessService} from '@/core/host/services/core-host-readiness
 export class AppModule {
  static register(source:DataSource,plans:DynamicModule,readiness:CoreHostReadinessService,libraries?:DynamicModule,publicAuth:DynamicModule|Type<unknown>=BackendPublicAuthModule,admin:DynamicModule|Type<unknown>=BackendAdminModule,manager:DynamicModule|Type<unknown>=BackendManagerModule,superadmin:DynamicModule|Type<unknown>=BackendSuperadminModule):DynamicModule {
   if(!source.isInitialized||source.options.type!=='postgres')throw Error('HOST.DATABASE.UNAVAILABLE');
-  return {module:AppModule,imports:[ConfigModule.forRoot({ignoreEnvFile:true,cache:true,validate:env=>{readPlansHostConfig(env);return env;}}),TypeOrmModule.forRootAsync({useFactory:()=>source.options,dataSourceFactory:async()=>source}),plans,...(libraries?[libraries]:[]),publicAuth,admin,manager,superadmin],controllers:[CoreHostHealthController],providers:[{provide:CoreHostReadinessService,useValue:readiness}]};
+  return {module:AppModule,imports:[ConfigModule.forRoot({isGlobal:true,ignoreEnvFile:true,cache:true,validate:env=>{readPlansHostConfig(env);return env;}}),TypeOrmModule.forRootAsync({useFactory:()=>source.options,dataSourceFactory:async()=>source}),plans,...(libraries?[libraries]:[]),publicAuth,admin,manager,superadmin],controllers:[CoreHostHealthController],providers:[{provide:CoreHostReadinessService,useValue:readiness}]};
  }
 }
