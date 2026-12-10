@@ -1,15 +1,16 @@
 // RESPONSIBILITY: Orchestrates payload-bound idempotent account registration, validation, and role assignment.
 // FLOW: PublicAuthAccountRegistrationCommandController -> PublicAuthAccountRegistrationService -> Repositories
+
+import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
+
 import { PUBLIC_AUTH_REGISTRATION_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration-events.constants.js';
 import { PublicAuthRegistrationRequestDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-request.dto.js';
-import type { PublicAuthRegistrationResponseDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-response.dto.js';
 import {
   PublicAuthRegistrationDatabaseUnavailableException,
   PublicAuthRegistrationEmailConflictException,
@@ -22,6 +23,10 @@ import {
 import { PublicAuthRegistrationMapper } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-mappers/public-auth-registration.mapper.js';
 import { PublicAuthRegistrationReadRepository } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-repositories/public-auth-registration-read.repository.js';
 import { PublicAuthRegistrationWriteRepository } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-repositories/public-auth-registration-write.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { PublicAuthRegistrationResponseDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-response.dto.js';
 
 const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -90,6 +95,10 @@ export class PublicAuthAccountRegistrationService {
     return dto;
   }
 
+  /**
+   * @description Executes register operation.
+   * @returns Promise resolving to the operation result.
+   */
   async register(rawInput: unknown, idempotencyKey?: string): Promise<ApiSuccess<PublicAuthRegistrationResponseDto>> {
     const dto = this.validateInput(rawInput, idempotencyKey);
 

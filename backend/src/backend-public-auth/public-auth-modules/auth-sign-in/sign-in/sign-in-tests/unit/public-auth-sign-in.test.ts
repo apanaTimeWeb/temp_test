@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { DataSource } from 'typeorm';
+
 import {
   PublicAuthSignInAccountLockedException,
   PublicAuthSignInDatabaseUnavailableException,
@@ -9,6 +9,8 @@ import {
   PublicAuthSignInRoleNotAssignedException,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-exceptions/public-auth-sign-in.exceptions.js';
 import { PublicAuthSignInService } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-services/public-auth-sign-in.service.js';
+
+import type { DataSource } from 'typeorm';
 
 function createSignInDataSource(initialFailedCount = 0) {
   const attempts: Array<{ userId: string | null; status: string; reason: string | null }> = [];

@@ -1,15 +1,16 @@
 // RESPONSIBILITY: Orchestrates identity-bound atomic OTP verification, password reset, and session revocation.
 // FLOW: PublicAuthPasswordResetCommandController -> Service -> Read/Write Repositories -> Outbox
+
+import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
+
 import { PUBLIC_AUTH_PASSWORD_RESET_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-constants/public-auth-password-reset-events.constants.js';
 import { PublicAuthPasswordResetRequestDto } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-dto/public-auth-password-reset-request.dto.js';
-import type { PublicAuthPasswordResetResponseDto } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-dto/public-auth-password-reset-response.dto.js';
 import {
   PublicAuthPasswordResetDatabaseUnavailableException,
   PublicAuthPasswordResetIdempotencyConflictException,
@@ -21,6 +22,10 @@ import {
 import { PublicAuthPasswordResetMapper } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-mappers/public-auth-password-reset.mapper.js';
 import { PublicAuthPasswordResetReadRepository } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-repositories/public-auth-password-reset-read.repository.js';
 import { PublicAuthPasswordResetWriteRepository } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-repositories/public-auth-password-reset-write.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { PublicAuthPasswordResetResponseDto } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-dto/public-auth-password-reset-response.dto.js';
 
 const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -74,6 +79,10 @@ export class PublicAuthPasswordResetService {
     return dto;
   }
 
+  /**
+   * @description Executes resetPassword operation.
+   * @returns Promise resolving to the operation result.
+   */
   async resetPassword(rawInput: unknown, idempotencyKey?: string): Promise<ApiSuccess<PublicAuthPasswordResetResponseDto>> {
     const dto = this.validateInput(rawInput, idempotencyKey);
 

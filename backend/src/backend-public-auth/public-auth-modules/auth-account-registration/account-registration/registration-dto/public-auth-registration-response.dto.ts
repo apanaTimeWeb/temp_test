@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Response DTO for account registration (Rule 28, Rule 82, Rule 82A, Rule 116).
 // FLOW: PublicAuthRegistrationMapper -> PublicAuthRegistrationResponseDto -> ApiSuccess
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { PublicAuthRegistrationStatus } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration.constants.js';
 
 export class PublicAuthRegistrationResponseDto {

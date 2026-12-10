@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Translates password recovery DB rows into domain models and response DTOs (Rule 89).
 // FLOW: Repository -> PublicAuthPasswordRecoveryMapper -> Domain / ResponseDto
+
 import { Injectable } from '@nestjs/common';
+
 import type {
   PublicAuthPasswordRecoveryIdentityMatchDomain,
   PublicAuthPasswordRecoveryResultDomain,

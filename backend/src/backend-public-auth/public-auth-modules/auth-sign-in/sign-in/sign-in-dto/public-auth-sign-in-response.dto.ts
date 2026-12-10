@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Response DTO for public auth sign-in (Rule 28, Rule 82, Rule 82A, Rule 116).
 // FLOW: PublicAuthSignInMapper -> PublicAuthSignInResponseDto -> ApiSuccess<PublicAuthSignInResponseDto>
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { PublicAuthSignInRole, type PublicAuthRole } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 
 /**

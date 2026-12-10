@@ -1,13 +1,17 @@
 // RESPONSIBILITY: Command controller for public password recovery requests (Rule 48, Rule 116).
 // FLOW: HTTP POST /auth/forgot-password -> PublicAuthPasswordRecoveryCommandController -> Service
+
 import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
-import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
+
+import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
+
 import { PUBLIC_AUTH_PASSWORD_RECOVERY_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-constants/public-auth-password-recovery.constants.js';
 import { PublicAuthPasswordRecoveryRequestDto } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-dto/public-auth-password-recovery-request.dto.js';
 import { PublicAuthPasswordRecoveryResponseDto } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-dto/public-auth-password-recovery-response.dto.js';
 import { PublicAuthPasswordRecoveryService } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-services/public-auth-password-recovery.service.js';
+
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 
 @ApiTags('Public Auth - Password Recovery')
 @Public()

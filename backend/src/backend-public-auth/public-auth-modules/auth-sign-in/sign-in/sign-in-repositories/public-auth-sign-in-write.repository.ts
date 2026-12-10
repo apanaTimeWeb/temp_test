@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Write-only repository for public auth sign-in session and attempt persistence (Rule 7, 99).
 // FLOW: PublicAuthSignInService -> PublicAuthSignInWriteRepository -> Master PostgreSQL DataSource
-import { Injectable } from '@nestjs/common';
+
 import { randomUUID } from 'node:crypto';
+
+import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type {
   CreateSignInSessionInput,

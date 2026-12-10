@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Role-level NestJS core infrastructure module for public_auth (zero business logic).
 // FLOW: BackendPublicAuthModule -> PublicAuthCoreModule
+
 import { Module } from '@nestjs/common';
 
 /**

@@ -1,5 +1,6 @@
 // RESPONSIBILITY: 8-state mock scenario catalog for public auth account registration (Gate 9).
 // FLOW: Unit / Harness Tests -> PUBLIC_AUTH_REGISTRATION_MOCK_SCENARIOS
+
 import { HttpStatus } from '@nestjs/common';
 
 export const PUBLIC_AUTH_REGISTRATION_MOCK_SCENARIOS = {

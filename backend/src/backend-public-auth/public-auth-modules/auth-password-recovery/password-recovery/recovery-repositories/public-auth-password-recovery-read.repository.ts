@@ -1,12 +1,15 @@
 // RESPONSIBILITY: Read repository for password recovery user identity lookup (Rule 7, 39A).
 // FLOW: Service -> PublicAuthPasswordRecoveryReadRepository -> Master PostgreSQL
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
-import type { PublicAuthPasswordRecoveryIdentityMatchDomain } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-domain/public-auth-password-recovery.domain.js';
+
 import {
   PublicAuthPasswordRecoveryMapper,
   type PublicAuthPasswordRecoveryIdentityDbRow,
 } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-mappers/public-auth-password-recovery.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { PublicAuthPasswordRecoveryIdentityMatchDomain } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-domain/public-auth-password-recovery.domain.js';
 import type { RecoveryIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-types/public-auth-password-recovery.types.js';
 
 @Injectable()

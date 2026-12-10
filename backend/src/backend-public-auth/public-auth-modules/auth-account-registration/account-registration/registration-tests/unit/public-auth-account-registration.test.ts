@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { DataSource } from 'typeorm';
+
 import {
   PublicAuthRegistrationDatabaseUnavailableException,
   PublicAuthRegistrationEmailConflictException,
@@ -8,6 +8,8 @@ import {
   PublicAuthRegistrationPhoneConflictException,
 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-exceptions/public-auth-registration.exceptions.js';
 import { PublicAuthAccountRegistrationService } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-services/public-auth-account-registration.service.js';
+
+import type { DataSource } from 'typeorm';
 
 function createRegistrationDataSource() {
   const usersByEmail = new Map<string, { id: string; email: string; phone: string }>();

@@ -1,5 +1,6 @@
 // RESPONSIBILITY: 8-state mock scenario catalog for public auth password reset (Gate 9).
 // FLOW: Unit / Harness Tests -> PUBLIC_AUTH_PASSWORD_RESET_MOCK_SCENARIOS
+
 import { HttpStatus } from '@nestjs/common';
 
 export const PUBLIC_AUTH_PASSWORD_RESET_MOCK_SCENARIOS = {

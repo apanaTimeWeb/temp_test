@@ -1,18 +1,25 @@
 // RESPONSIBILITY: Read repository for account registration idempotency and duplicate checks (Rule 7, 39A).
 // FLOW: Service -> PublicAuthRegistrationReadRepository -> Master PostgreSQL
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
-import type { PublicAuthRegistrationDomain } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-domain/public-auth-registration.domain.js';
+
 import {
   PublicAuthRegistrationMapper,
   type PublicAuthRegistrationDbRow,
 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-mappers/public-auth-registration.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { PublicAuthRegistrationDomain } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-domain/public-auth-registration.domain.js';
 import type { RegistrationIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-types/public-auth-registration.types.js';
 
 @Injectable()
 export class PublicAuthRegistrationReadRepository {
   constructor(private readonly mapper: PublicAuthRegistrationMapper = new PublicAuthRegistrationMapper()) {}
 
+  /**
+   * @description Executes findByIdempotencyKey operation.
+   * @returns Promise resolving to the operation result.
+   */
   async findByIdempotencyKey(manager: EntityManager, key: string): Promise<PublicAuthRegistrationDomain | null> {
     const rows = (await manager.query(
       `SELECT id::text AS id, user_id::text AS user_id, owner_name, library_name, email, phone, status, idempotency_key, created_at
@@ -25,6 +32,10 @@ export class PublicAuthRegistrationReadRepository {
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;
   }
 
+  /**
+   * @description Executes existsByEmail operation.
+   * @returns Promise resolving to the operation result.
+   */
   async existsByEmail(manager: EntityManager, normalizedEmail: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT id::text AS id FROM public.users
@@ -35,6 +46,10 @@ export class PublicAuthRegistrationReadRepository {
     return Boolean(rows[0]);
   }
 
+  /**
+   * @description Executes existsByPhone operation.
+   * @returns Promise resolving to the operation result.
+   */
   async existsByPhone(manager: EntityManager, normalizedPhone: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT id::text AS id FROM public.users

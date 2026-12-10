@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import type { DataSource } from 'typeorm';
+
 import {
   PublicAuthPasswordResetDatabaseUnavailableException,
   PublicAuthPasswordResetOtpInvalidException,
   PublicAuthPasswordResetValidationException,
 } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-exceptions/public-auth-password-reset.exceptions.js';
 import { PublicAuthPasswordResetService } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-services/public-auth-password-reset.service.js';
+
+import type { DataSource } from 'typeorm';
 
 test('auth-password-reset consumes identity-bound OTP, updates user password, revokes sessions, and emits outbox events', async () => {
   const expectedDigest = createHash('sha256').update('482910').digest('hex');

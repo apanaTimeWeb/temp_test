@@ -1,12 +1,15 @@
 // RESPONSIBILITY: Read-only repository for public auth sign-in against core identity/role tables (Rule 7, 39A).
 // FLOW: PublicAuthSignInService -> PublicAuthSignInReadRepository -> Master PostgreSQL DataSource
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
-import type { PublicAuthSignInUserDomain } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in.domain.js';
+
 import {
   PublicAuthSignInMapper,
   type PublicAuthSignInUserDbRow,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-mappers/public-auth-sign-in.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { PublicAuthSignInUserDomain } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in.domain.js';
 import type { SignInIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
 
 /**

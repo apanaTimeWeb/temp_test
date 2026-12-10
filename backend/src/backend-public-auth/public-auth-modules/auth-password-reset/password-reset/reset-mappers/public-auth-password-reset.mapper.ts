@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Translates password reset OTP rows into domain models and response DTOs (Rule 89).
 // FLOW: Repository -> PublicAuthPasswordResetMapper -> Domain / ResponseDto
+
 import { Injectable } from '@nestjs/common';
+
 import type {
   PublicAuthPasswordResetOtpDomain,
   PublicAuthPasswordResetResultDomain,

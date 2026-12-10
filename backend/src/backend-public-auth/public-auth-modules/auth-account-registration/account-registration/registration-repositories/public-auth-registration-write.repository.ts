@@ -1,13 +1,17 @@
 // RESPONSIBILITY: Write repository for account registration user, role assignment, and registration row (Rule 7, 99).
 // FLOW: Service -> PublicAuthRegistrationWriteRepository -> Master PostgreSQL
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+
 import { randomUUID } from 'node:crypto';
-import type { EntityManager } from 'typeorm';
-import type { PublicAuthRegistrationDomain } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-domain/public-auth-registration.domain.js';
+
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+
 import {
   PublicAuthRegistrationMapper,
   type PublicAuthRegistrationDbRow,
 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-mappers/public-auth-registration.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { PublicAuthRegistrationDomain } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-domain/public-auth-registration.domain.js';
 import type {
   CreateRegistrationRecordInput,
   CreateRegistrationUserInput,
@@ -19,6 +23,10 @@ const PUBLIC_AUTH_SYSTEM_ACTOR_ID = '00000000-0000-0000-0000-000000000000';
 export class PublicAuthRegistrationWriteRepository {
   constructor(private readonly mapper: PublicAuthRegistrationMapper = new PublicAuthRegistrationMapper()) {}
 
+  /**
+   * @description Executes createUser operation.
+   * @returns Promise resolving to the operation result.
+   */
   async createUser(manager: EntityManager, input: CreateRegistrationUserInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.users (id, display_name, email, phone, status, revision, password_hash)
@@ -27,6 +35,10 @@ export class PublicAuthRegistrationWriteRepository {
     );
   }
 
+  /**
+   * @description Executes assignRole operation.
+   * @returns Promise resolving to the operation result.
+   */
   async assignRole(manager: EntityManager, roleId: string, userId: string): Promise<void> {
     await manager.query(
       `INSERT INTO public.role_user_assignments (id, role_id, user_id, library_id, branch_ref_id, expires_at)

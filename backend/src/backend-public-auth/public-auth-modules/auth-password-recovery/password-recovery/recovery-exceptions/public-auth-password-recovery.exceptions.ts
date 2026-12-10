@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Typed HTTP exceptions for password recovery (Rule 6, Rule 64).
 // FLOW: PublicAuthPasswordRecoveryService -> Exceptions -> ApiFailure
+
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-constants/public-auth-password-recovery.constants.js';
 
 export class PublicAuthPasswordRecoveryValidationException extends HttpException {

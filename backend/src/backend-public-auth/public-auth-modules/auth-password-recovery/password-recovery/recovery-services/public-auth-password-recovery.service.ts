@@ -1,19 +1,20 @@
 // RESPONSIBILITY: Orchestrates enumeration-safe, serialized, idempotent password recovery OTP issuance.
 // FLOW: PublicAuthPasswordRecoveryCommandController -> Service -> Read/Write Repositories -> Outbox
+
+import { createHash, randomInt, randomUUID } from 'node:crypto';
+
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { createHash, randomInt, randomUUID } from 'node:crypto';
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
+
 import { PUBLIC_AUTH_PASSWORD_RECOVERY_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-constants/public-auth-password-recovery-events.constants.js';
 import {
   PUBLIC_AUTH_PASSWORD_RECOVERY_OTP_MAX_ATTEMPTS,
   PUBLIC_AUTH_PASSWORD_RECOVERY_OTP_TTL_MINUTES,
 } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-constants/public-auth-password-recovery.constants.js';
 import { PublicAuthPasswordRecoveryRequestDto } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-dto/public-auth-password-recovery-request.dto.js';
-import type { PublicAuthPasswordRecoveryResponseDto } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-dto/public-auth-password-recovery-response.dto.js';
 import {
   PublicAuthPasswordRecoveryDatabaseUnavailableException,
   PublicAuthPasswordRecoveryIdempotencyConflictException,
@@ -23,6 +24,10 @@ import {
 import { PublicAuthPasswordRecoveryMapper } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-mappers/public-auth-password-recovery.mapper.js';
 import { PublicAuthPasswordRecoveryReadRepository } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-repositories/public-auth-password-recovery-read.repository.js';
 import { PublicAuthPasswordRecoveryWriteRepository } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-repositories/public-auth-password-recovery-write.repository.js';
+
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { PublicAuthPasswordRecoveryResponseDto } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-dto/public-auth-password-recovery-response.dto.js';
 
 const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -76,6 +81,10 @@ export class PublicAuthPasswordRecoveryService {
     return dto;
   }
 
+  /**
+   * @description Executes requestRecovery operation.
+   * @returns Promise resolving to the operation result.
+   */
   async requestRecovery(rawInput: unknown, idempotencyKey?: string): Promise<ApiSuccess<PublicAuthPasswordRecoveryResponseDto>> {
     const dto = this.validateInput(rawInput, idempotencyKey);
 

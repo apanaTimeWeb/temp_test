@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Write repository for atomic OTP consumption, attempt tracking, password hash update, and session revocation (Rule 7, 99).
 // FLOW: Service -> PublicAuthPasswordResetWriteRepository -> Master PostgreSQL
-import { Injectable } from '@nestjs/common';
+
 import { randomUUID } from 'node:crypto';
+
+import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type { ResetOutboxEventInput } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-types/public-auth-password-reset.types.js';
 

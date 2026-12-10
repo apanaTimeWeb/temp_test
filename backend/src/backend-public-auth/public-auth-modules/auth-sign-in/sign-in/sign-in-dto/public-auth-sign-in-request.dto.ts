@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Validated request DTO for public auth sign-in (Rule 3, Rule 37, Rule 116).
 // FLOW: HTTP Body -> PublicAuthSignInRequestDto -> PublicAuthSignInCommandController -> PublicAuthSignInService
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { IsEnum, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+
 import {
   PublicAuthRoleIds,
   PublicAuthSignInRole,

@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Write repository for password recovery OTP revocation and issuance (Rule 7, 99).
 // FLOW: Service -> PublicAuthPasswordRecoveryWriteRepository -> Master PostgreSQL
-import { Injectable } from '@nestjs/common';
+
 import { randomUUID } from 'node:crypto';
+
+import { Injectable } from '@nestjs/common';
+
 import type { EntityManager } from 'typeorm';
 import type { IssueRecoveryOtpInput } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-types/public-auth-password-recovery.types.js';
 

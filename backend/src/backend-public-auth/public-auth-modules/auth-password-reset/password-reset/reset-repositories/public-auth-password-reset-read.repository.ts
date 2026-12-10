@@ -1,12 +1,15 @@
 // RESPONSIBILITY: Read repository for identity-bound password reset OTP lookup & idempotency (Rule 7, 39A).
 // FLOW: Service -> PublicAuthPasswordResetReadRepository -> Master PostgreSQL
+
 import { Injectable } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
-import type { PublicAuthPasswordResetOtpDomain } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-domain/public-auth-password-reset.domain.js';
+
 import {
   PublicAuthPasswordResetMapper,
   type PublicAuthPasswordResetOtpDbRow,
 } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-mappers/public-auth-password-reset.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { PublicAuthPasswordResetOtpDomain } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-domain/public-auth-password-reset.domain.js';
 import type { ResetIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-types/public-auth-password-reset.types.js';
 
 @Injectable()

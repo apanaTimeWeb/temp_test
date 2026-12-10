@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Pure NestJS aggregator module for the auth-sign-in domain.
 // FLOW: BackendPublicAuthModule -> AuthSignInDomainModule -> AuthSignInModule
+
 import { Module } from '@nestjs/common';
+
 import { AuthSignInModule } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/auth-sign-in.module.js';
 
 /**

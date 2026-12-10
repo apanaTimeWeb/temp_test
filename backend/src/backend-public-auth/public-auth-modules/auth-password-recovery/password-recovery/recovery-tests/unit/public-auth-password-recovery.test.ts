@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { DataSource } from 'typeorm';
+
 import { PublicAuthPasswordRecoveryService } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-services/public-auth-password-recovery.service.js';
+
+import type { DataSource } from 'typeorm';
 
 test('auth-password-recovery persists OTP + outbox handoff only for matched user and replays idempotently', async () => {
   const insertedOtps: unknown[] = [];
