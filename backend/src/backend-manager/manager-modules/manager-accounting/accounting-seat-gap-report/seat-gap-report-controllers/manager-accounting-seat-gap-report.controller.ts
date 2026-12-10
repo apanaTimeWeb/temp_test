@@ -1,21 +1,20 @@
 // RESPONSIBILITY: Query controller for manager seat gap report (Rule 48).
 // FLOW: HTTP -> Controller -> Service
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { mapManagerAccountingSeatGapReportListToRag } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-mappers/manager-accounting-seat-gap-report-rag.mapper.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { MANAGER_SEAT_GAP_RATE_TIER } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-constants/manager-accounting-seat-gap-report.constants.js';
 import type { ManagerSeatGapReportRowDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-domain/manager-accounting-seat-gap-report.domain.js';
 import { ManagerSeatGapReportQueryDto } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-dto/manager-accounting-seat-gap-report.dto.js';
 import { ManagerAccountingSeatGapReportService } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-services/manager-accounting-seat-gap-report.service.js';
-
 @ApiTags('Manager Accounting - Seat Gap Report')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('MANAGER', 'BRANCH_MANAGER', 'ADMIN')
+@Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/accounts/seat-gap-report')
 export class ManagerAccountingSeatGapReportQueryController {
   constructor(private readonly service: ManagerAccountingSeatGapReportService) {}

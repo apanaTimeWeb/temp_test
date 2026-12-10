@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Transactional SQL repository for manager new member admission, options lookup, and seat/locker/subscription/payment creation.
 // FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
-import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3, SQL_QUERY_4, SQL_QUERY_5 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-sql.constants.js';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
+import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3, SQL_QUERY_4, SQL_QUERY_5 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-sql.constants.js';
 import type {
   ManagerNewAdmissionMemberDomain,
   ManagerNewAdmissionOptionsDomain,
@@ -14,9 +14,7 @@ import {
   ManagerNewAdmissionNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
 import { ManagerMembersNewAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-base.repository.js';
-
 import type { PlanLookupRow, SeatLookupRow, LockerLookupRow, InsertedMemberRow } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-rows.types.js';
-
 /**
  * [Scope: TENANT_DB] manager-members-new-admission.repository implementation.
  */

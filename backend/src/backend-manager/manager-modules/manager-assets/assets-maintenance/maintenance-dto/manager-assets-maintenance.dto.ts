@@ -1,10 +1,9 @@
 // RESPONSIBILITY: Validated DTOs for manager asset maintenance logs.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { MANAGER_ASSET_MAINTENANCE_STATUSES } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
-
 export class ManagerAssetsMaintenanceQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

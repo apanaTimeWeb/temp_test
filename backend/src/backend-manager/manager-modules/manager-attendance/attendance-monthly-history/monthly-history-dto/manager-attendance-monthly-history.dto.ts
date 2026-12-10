@@ -1,8 +1,7 @@
 // RESPONSIBILITY: Validated query DTO for manager monthly attendance history.
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsOptional, IsString, IsUUID, Matches } from 'class-validator';
-
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 export class ManagerAttendanceMonthlyHistoryQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

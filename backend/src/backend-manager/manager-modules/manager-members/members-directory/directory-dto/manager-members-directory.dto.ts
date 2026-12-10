@@ -1,9 +1,8 @@
 // RESPONSIBILITY: Validated DTOs for manager members directory queries and updates.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { MANAGER_MEMBERS_DIRECTORY_STATUSES } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
-
 export class ManagerMembersDirectoryListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

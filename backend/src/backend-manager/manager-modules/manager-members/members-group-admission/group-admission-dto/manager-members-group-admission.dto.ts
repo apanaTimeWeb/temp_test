@@ -1,6 +1,5 @@
 // RESPONSIBILITY: Validated DTOs for manager group admission.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
@@ -14,7 +13,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 export class GroupAdmissionMemberItemDto {
   @ApiProperty()
   @IsString()

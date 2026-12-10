@@ -1,8 +1,7 @@
 // RESPONSIBILITY: Validated DTOs for manager branch info & Wi-Fi settings.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsEmail, IsOptional, IsString, IsUUID } from 'class-validator';
-
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 export class ManagerBranchInfoQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

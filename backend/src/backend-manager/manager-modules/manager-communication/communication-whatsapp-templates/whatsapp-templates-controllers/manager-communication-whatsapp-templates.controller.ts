@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query controller for manager WhatsApp templates (Rule 48).
 // FLOW: HTTP -> Controller -> Service
 import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { mapManagerCommunicationWhatsappTemplatesListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates-rag.mapper.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { MANAGER_WHATSAPP_TEMPLATES_RATE_TIER } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
@@ -18,10 +18,9 @@ import {
   ManagerWhatsappTemplatesQueryDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.js';
 import { ManagerCommunicationWhatsappTemplatesService } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-services/manager-communication-whatsapp-templates.service.js';
-
 @ApiTags('Manager Communication - WhatsApp Templates')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('MANAGER', 'BRANCH_MANAGER', 'ADMIN')
+@Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/communication/whatsapp-templates')
 export class ManagerCommunicationWhatsappTemplatesQueryController {
   constructor(private readonly service: ManagerCommunicationWhatsappTemplatesService) {}

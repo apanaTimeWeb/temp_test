@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Query & Command controllers for manager members directory (Rule 48).
 // FLOW: HTTP -> Controller -> Service
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { mapManagerMembersDirectoryListToRag } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-mappers/manager-members-directory-rag.mapper.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { MANAGER_MEMBERS_DIRECTORY_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
@@ -17,10 +17,9 @@ import {
   UpdateManagerMemberStatusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
 import { ManagerMembersDirectoryService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory.service.js';
-
 @ApiTags('Manager Members - Directory')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('MANAGER', 'BRANCH_MANAGER', 'ADMIN')
+@Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/members/directory')
 export class ManagerMembersDirectoryCommandController {
   constructor(private readonly service: ManagerMembersDirectoryService) {}

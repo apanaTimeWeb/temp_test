@@ -1,8 +1,7 @@
 // RESPONSIBILITY: Validated DTOs for manager QR attendance scanner.
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
-
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 export class ManagerQrScannerRecentQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

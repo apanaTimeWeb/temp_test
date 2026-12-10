@@ -1,6 +1,5 @@
 // RESPONSIBILITY: Validated DTOs for manager daily attendance queries and mark/bulk-mark commands.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
@@ -13,8 +12,8 @@ import {
   IsUUID,
   ValidateNested,
 } from 'class-validator';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { MANAGER_ATTENDANCE_STATUSES } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
-
 export class ManagerAttendanceDailyQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
