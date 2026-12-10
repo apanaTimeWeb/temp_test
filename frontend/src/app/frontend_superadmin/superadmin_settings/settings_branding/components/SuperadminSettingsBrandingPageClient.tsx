@@ -113,8 +113,12 @@ export default function SuperadminSettingsBrandingPageClient() {
                 className="space-y-5"
                 noValidate
                 onSubmit={handleSubmit((data) => {
-                  void updateBrandingSettings({ libraryName: data.libraryName, tagline: data.tagline, primaryColor: data.primaryColor, accentColor: data.accentColor }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
-                  setValidationMessage(tCopy('COPY.BRANDING_VALUES_PASSED_LOCAL_VALIDATION_NOT_SAVED'));
+                  void updateBrandingSettings({ libraryName: data.libraryName, tagline: data.tagline, primaryColor: data.primaryColor, accentColor: data.accentColor })
+                    .then(() => {
+                      setValidationMessage('Branding settings saved successfully.');
+                      toast.success('Branding settings saved.');
+                    })
+                    .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
                 })}
                 data-testid="superadmin-superadmin-system-branding-page-client-form-line-110"
               >

@@ -68,9 +68,13 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
 
   const handleSave = handleSubmit((data) => {
     const { updatedAt: _u, ...cleanPayload } = data as unknown as Record<string, unknown>;
-    void updateLibraryConfigurationSettings(cleanPayload).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
-    setSaved(true);
-    setSaveNotice(tCopy('COPY.SETTINGS_PREVIEW_ONLY_NOTICE'));
+    void updateLibraryConfigurationSettings(cleanPayload)
+      .then(() => {
+        setSaved(true);
+        setSaveNotice('Library configuration settings saved successfully.');
+        toast.success('Library configuration saved.');
+      })
+      .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
   });
 
   return (
