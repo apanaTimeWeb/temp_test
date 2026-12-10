@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager security overview (admin_security_policies + admin_security_fraud_alerts).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerSecurityAlertDomain,
@@ -9,7 +9,6 @@ import type {
   ManagerSettingsSecurityOverviewDomain,
 } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-domain/manager-settings-security.domain.js';
 import type { UpdateManagerSecurityPolicyDto } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-dto/manager-settings-security.dto.js';
-
 /**
  * [Scope: TENANT_DB] manager-settings-security.repository implementation.
  */

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager payment promises (manager_payment_promises + trust score sync).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinancePaymentPromiseDomain } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
 import type {
@@ -10,7 +10,6 @@ import type {
   UpdateManagerPaymentPromiseDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
 import { ManagerFinancePaymentPromisesNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-exceptions/manager-finance-payment-promises.exceptions.js';
-
 /**
  * [Scope: TENANT_DB] manager-finance-payment-promises.repository implementation.
  */

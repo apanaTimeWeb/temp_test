@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Transactional SQL repository for manager new member admission, options lookup, and seat/locker/subscription/payment creation.
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3, SQL_QUERY_4, SQL_QUERY_5 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-sql.constants.js';
 import type {

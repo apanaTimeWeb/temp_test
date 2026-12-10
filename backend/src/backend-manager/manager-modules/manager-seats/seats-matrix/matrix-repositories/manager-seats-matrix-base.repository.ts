@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager seats matrix, allocations, and seat transfer/release.
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { buildSqlQuery1, buildSqlQuery2 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix-base-sql.helper.js';
 import type {

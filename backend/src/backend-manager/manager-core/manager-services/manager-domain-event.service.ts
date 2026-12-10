@@ -1,9 +1,8 @@
 // RESPONSIBILITY: Domain event emitter & audit/analytics hook dispatcher for backend-manager (Rule 108-110).
 // FLOW: Service/Interceptor -> ManagerDomainEventService -> Subscribers
-import { Injectable } from '@nestjs/common';
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
-
+import { Injectable } from '@nestjs/common';
 export interface ManagerDomainEvent {
   readonly eventId: string;
   readonly eventName: string;

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager fines (manager_fines + admin_payments).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-domain/manager-finance-fines-payments.domain.js';
 import type {
@@ -13,7 +13,6 @@ import {
   ManagerFinanceFinesPaymentsConflictException,
   ManagerFinanceFinesPaymentsNotFoundException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-exceptions/manager-finance-fines-payments.exceptions.js';
-
 /**
  * [Scope: TENANT_DB] manager-finance-fines-payments.repository implementation.
  */

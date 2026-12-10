@@ -1,0 +1,61 @@
+{
+  "info": {
+    "name": "Manager - manager-communication / communication-whatsapp-templates",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for manager-communication/communication-whatsapp-templates (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "GET /api/v1/manager/communication/whatsapp-templates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/communication/whatsapp-templates",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "communication",
+            "whatsapp-templates"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/manager/communication/whatsapp-templates/:id/preview",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/communication/whatsapp-templates/:id/preview",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "communication",
+            "whatsapp-templates",
+            ":id",
+            "preview"
+          ]
+        }
+      }
+    }
+  ]
+}

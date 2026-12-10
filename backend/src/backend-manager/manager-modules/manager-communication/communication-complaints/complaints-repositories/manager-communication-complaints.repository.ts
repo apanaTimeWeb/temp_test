@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager member complaints (admin_complaints).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
 import type {
@@ -10,7 +10,6 @@ import type {
   ResolveManagerComplaintDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
 import { ManagerCommunicationComplaintsNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-exceptions/manager-communication-complaints.exceptions.js';
-
 /**
  * [Scope: TENANT_DB] manager-communication-complaints.repository implementation.
  */

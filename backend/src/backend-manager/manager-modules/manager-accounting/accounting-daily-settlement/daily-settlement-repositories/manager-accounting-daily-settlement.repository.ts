@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager daily cash settlements (admin_daily_settlements).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerDailySettlementDomain,
@@ -12,7 +12,6 @@ import type {
   SettleManagerShiftDto,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-dto/manager-accounting-daily-settlement.dto.js';
 import { ManagerAccountingDailySettlementRepositoryBase } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement-base.repository.js';
-
 /**
  * [Scope: TENANT_DB] manager-accounting-daily-settlement.repository implementation.
  */

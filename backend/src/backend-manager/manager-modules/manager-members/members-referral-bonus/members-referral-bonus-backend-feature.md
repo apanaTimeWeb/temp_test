@@ -1,26 +1,70 @@
-# manager-members-referral-bonus Backend Feature
+# manager-members / members-referral-bonus — Backend Feature Specification
 
-## 1. Overview & Responsibility
-- **Role:** `backend-manager`
-- **Domain:** `manager-members`
-- **Submodule:** `members-referral-bonus`
-- **Database Scope:** `TENANT_DB` (strict `gym_id` + `deleted_at IS NULL` isolation)
+## 1. Module Identity & Ownership
+- Role: `backend-manager` | Domain: `manager-members` | Sub-module: `members-referral-bonus`
 
-## 2. CQRS Architecture (Rule 48)
-- Query and Command controllers are separated cleanly.
-- Controllers delegate to domain services; services orchestrate repositories and mappers.
+## 2. Business Purpose & Scope
+- Manages branch-scoped manager operations for `members-referral-bonus` within `manager-members`.
 
-## 3. Authentication, RBAC & Tenant Isolation (Rule 0G, 39, 83)
-- Guarded by `JwtAuthGuard` and `RolesGuard` with `@Roles(...)`.
-- Tenant identity (`libraryId`) is extracted exclusively from JWT-verified `TenantContext`.
-- Any mismatched `x-library-id` header is rejected with `403 Forbidden`.
+## 3. Actors & RBAC Permissions
+- Enforced via `ManagerJwtAuthGuard`, `ManagerRolesGuard`, and `ManagerBranchScopeGuard` using `UserRole`.
 
-## 4. API Contracts: Pagination, Idempotency & RAG (Rule 17, 94, 103, 117)
-- List query DTOs inherit `PaginationQueryDto` (`page`, `limit`) and return `PaginationMeta`.
-- Mutation `@Post` endpoints enforce `Idempotency-Key` via `IdempotencyInterceptor`.
-- Read endpoints support `?format=rag` via `manager-members-referral-bonus-rag.mapper.ts` with PII stripped.
+## 4. API Endpoints & Route Surface
+- `POST /api/v1/manager/members/referral-bonus` (manager-members-referral-bonus-command.controller.ts)
+- `PATCH /api/v1/manager/members/referral-bonus/:id/approve` (manager-members-referral-bonus-command.controller.ts)
+- `GET /api/v1/manager/members/referral-bonus` (manager-members-referral-bonus-query.controller.ts)
+- `GET /api/v1/manager/members/referral-bonus/export-csv` (manager-members-referral-bonus-query.controller.ts)
 
-## 5. Testing, Fixtures & Harness (Rule 11, Gate 8-9)
-- Unit specs: `referral-bonus-tests/unit/manager-members-referral-bonus.spec.ts`
-- 8-state fixtures: `referral-bonus-tests/fixtures/manager-members-referral-bonus-8states.fixture.ts`
-- Standalone harness: `referral-bonus-tests/harness/manager-members-referral-bonus.harness.ts`
+## 5. Request DTOs & Validation
+- DTOs (1): `manager-members-referral-bonus.dto.ts`
+
+## 6. Response Contracts & RAG Mode (`?format=rag`)
+- Active GET endpoints support `?format=rag` and OpenAPI `@ApiTags` / `@ApiOperation`.
+
+## 7. Controllers Inventory
+- `manager-members-referral-bonus-command.controller.ts`, `manager-members-referral-bonus-query.controller.ts`
+
+## 8. Application Services Inventory
+- `manager-members-referral-bonus.service.ts`
+
+## 9. Repositories & Persistence Boundary
+- `manager-members-referral-bonus.repository.ts`
+
+## 10. Entities & Schema Ownership
+- None
+
+## 11. Migrations & DDL Strategy
+- Schema changes tracked via migrations; soft-delete (`deleted_at`) preserved on mutable tables.
+
+## 12. Tenant & Branch Scoping (`libraryId`, `branchId`)
+- All branch reads/writes strictly bind `libraryId` and `branchId` from verified actor context.
+
+## 13. Idempotency & Concurrency Control
+- State-changing `POST`/`PUT`/`PATCH` endpoints require `Idempotency-Key` via `ManagerIdempotencyInterceptor`.
+
+## 14. Pagination, Filtering & Sorting
+- List endpoints use bounded `page` / `limit` pagination and UTC ISO-8601 timestamps.
+
+## 15. Error Handling & i18n Keys
+- Errors map to NestJS HTTP exceptions with i18n bundles in `*-locales/{en,hi}`.
+
+## 16. Security Controls & Sanitization
+- Zero `process.env` in module files, zero raw SQL in services, strict `Zod`/`DTO` validation.
+
+## 17. External Adapters & Resilience
+- External integrations isolated in `*-adapters` with explicit timeouts.
+
+## 18. Events, Queues & Side Effects
+- Asynchronous side effects decoupled via `ManagerDomainEventService`.
+
+## 19. Audit Logging & Observability
+- Critical mutations emit structured audit records without PII leakage.
+
+## 20. Localization (`en` & `hi`)
+- Error and status message bundles maintained in `en` and `hi` locale files.
+
+## 21. Testing & Verification Matrix
+- Unit, harness, and fixture tests reside under `*-tests/{unit,harness,fixtures}`.
+
+## 22. AI Repair Scope & Contracts Budget
+- Governed by `AI_REPAIR_SCOPE.md` and `contracts/` (<= 7 contract files).

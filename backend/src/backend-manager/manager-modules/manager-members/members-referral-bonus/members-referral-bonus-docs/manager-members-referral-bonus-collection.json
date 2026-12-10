@@ -1,0 +1,128 @@
+{
+  "info": {
+    "name": "Manager - manager-members / members-referral-bonus",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for manager-members/members-referral-bonus (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "POST /api/v1/manager/members/referral-bonus",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/members/referral-bonus",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "members",
+            "referral-bonus"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/v1/manager/members/referral-bonus/:id/approve",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/members/referral-bonus/:id/approve",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "members",
+            "referral-bonus",
+            ":id",
+            "approve"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/manager/members/referral-bonus",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/members/referral-bonus",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "members",
+            "referral-bonus"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/manager/members/referral-bonus/export-csv",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/members/referral-bonus/export-csv",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "members",
+            "referral-bonus",
+            "export-csv"
+          ]
+        }
+      }
+    }
+  ]
+}

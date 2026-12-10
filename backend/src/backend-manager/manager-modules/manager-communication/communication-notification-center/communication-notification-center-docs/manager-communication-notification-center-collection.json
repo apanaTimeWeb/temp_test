@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "Manager - manager-communication / communication-notification-center",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for manager-communication/communication-notification-center (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "PATCH /api/v1/manager/communication/notifications/:id/read",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/communication/notifications/:id/read",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "communication",
+            "notifications",
+            ":id",
+            "read"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /api/v1/manager/communication/notifications/clear-all",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/communication/notifications/clear-all",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "communication",
+            "notifications",
+            "clear-all"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/manager/communication/notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/communication/notifications",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "communication",
+            "notifications"
+          ]
+        }
+      }
+    }
+  ]
+}

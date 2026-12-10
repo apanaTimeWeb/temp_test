@@ -1,4 +1,5 @@
 // RESPONSIBILITY: JWT authentication guard & TenantContext hydration for backend-manager (Rule 0G, Rule 39, Rule 83).
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import {
   BadRequestException,
   ForbiddenException,
@@ -9,11 +10,9 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { ManagerTenantContext } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { uuid } from '@/core/database/database-policy.js';
 import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
-
 interface VerifiedJwtPayload {
   sub?: unknown;
   actorId?: unknown;

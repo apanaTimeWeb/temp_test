@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager referral bonus ledger (admin_referrals + admin_referral_payout_vouchers).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { ManagerReferralBonusDomain } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-domain/manager-members-referral-bonus.domain.js';
 import type {
@@ -12,7 +12,6 @@ import {
   ManagerMembersReferralBonusNotFoundException,
   ManagerMembersReferralBonusValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-exceptions/manager-members-referral-bonus.exceptions.js';
-
 interface ReferralRow {
   id: string;
   branch_id: string;

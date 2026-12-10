@@ -1,9 +1,8 @@
 // RESPONSIBILITY: Runtime i18n locale message resolver loading en/hi JSON bundles for backend-manager (Rule 107).
 // FLOW: Request Accept-Language -> ManagerI18nService -> Localized Message
-import { Injectable } from '@nestjs/common';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-
+import { Injectable } from '@nestjs/common';
 /**
  * [Scope: TENANT_DB] manager-i18n.service implementation.
  */

@@ -1,0 +1,102 @@
+{
+  "info": {
+    "name": "Manager - manager-members / members-id-card-generator",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for manager-members/members-id-card-generator (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "POST /api/v1/manager/members/id-cards",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/members/id-cards",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "members",
+            "id-cards"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/v1/manager/members/id-cards/:id/print",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/members/id-cards/:id/print",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "members",
+            "id-cards",
+            ":id",
+            "print"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/manager/members/id-cards",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/members/id-cards",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "members",
+            "id-cards"
+          ]
+        }
+      }
+    }
+  ]
+}

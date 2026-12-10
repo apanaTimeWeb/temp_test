@@ -1,0 +1,162 @@
+{
+  "info": {
+    "name": "Manager - manager-finance / finance-payment-promises",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for manager-finance/finance-payment-promises (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "POST /api/v1/manager/finance/payment-promises",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/finance/payment-promises",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "finance",
+            "payment-promises"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/v1/manager/finance/payment-promises/:id",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/finance/payment-promises/:id",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "finance",
+            "payment-promises",
+            ":id"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /api/v1/manager/finance/payment-promises/:id/mark-paid",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/finance/payment-promises/:id/mark-paid",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "finance",
+            "payment-promises",
+            ":id",
+            "mark-paid"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/manager/finance/payment-promises",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/finance/payment-promises",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "finance",
+            "payment-promises"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/manager/finance/payment-promises/export-csv",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{MANAGER_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/manager/finance/payment-promises/export-csv",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "manager",
+            "finance",
+            "payment-promises",
+            "export-csv"
+          ]
+        }
+      }
+    }
+  ]
+}

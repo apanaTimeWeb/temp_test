@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Transactional SQL repository for manager new member admission, options lookup, and seat/locker/subscription/payment creation.
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerNewAdmissionMemberDomain,
@@ -12,7 +12,6 @@ import {
   ManagerNewAdmissionConflictException,
   ManagerNewAdmissionNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
-
 interface PlanLookupRow {
   id: string;
   price_minor: string;

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager CRM enquiries and follow-ups.
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerEnquiryDomain,
@@ -13,7 +13,6 @@ import type {
   UpdateManagerEnquiryStatusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
 import { ManagerMembersEnquiriesNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
-
 interface EnquiryRow {
   id: string;
   branch_id: string;

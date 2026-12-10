@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager daily attendance (manager_member_attendances).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { ManagerAttendanceDailyRecordDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-domain/manager-attendance-daily.domain.js';
 import type {
@@ -9,7 +9,6 @@ import type {
   MarkManagerDailyAttendanceDto,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-dto/manager-attendance-daily.dto.js';
 import { ManagerAttendanceDailyNotFoundException } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-exceptions/manager-attendance-daily.exceptions.js';
-
 interface AttendanceRow {
   id: string;
   branch_id: string;
