@@ -121,10 +121,8 @@ export default function AdminMembersBlacklistMain() {
       cellRenderer: ({ data }: DataGridCellParams<AdminBlacklistRecord>) => (
         <button
           type="button"
-          disabled={!isDemoMode}
           className="admin-btn-icon min-h-11 min-w-11 disabled:cursor-not-allowed disabled:opacity-50 text-danger-text hover:bg-danger-bg"
           aria-label={t('REMOVE_ARIA', { name: data.name })}
-          title={!isDemoMode ? t('LIVE_UNAVAILABLE') : undefined}
           onClick={(e) => {
             e.stopPropagation();
             setRemoveId(data.id);
@@ -152,7 +150,6 @@ export default function AdminMembersBlacklistMain() {
     <>
       <Toaster position="bottom-right" richColors closeButton />
       <div className="w-full space-y-6 text-text-primary pb-10">
-        {!isDemoMode && <p role="status" className="rounded-xl border border-warning bg-warning-bg p-4 text-warning-text">{t('LIVE_UNAVAILABLE')}</p>}
 
         <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 md:p-6 shadow-card">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -184,9 +181,7 @@ export default function AdminMembersBlacklistMain() {
               <button
                 type="button"
                 className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
-                onClick={() => { if (isDemoMode) setShowForm(true); }}
-                disabled={!isDemoMode}
-                title={!isDemoMode ? t('LIVE_UNAVAILABLE') : undefined}
+                onClick={() => setShowForm(true)}
               >
                 <AlertOctagon size={16} strokeWidth={2} aria-hidden="true" />
                 <span>{t('ADD_ACTION')}</span>

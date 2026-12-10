@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  executeAdminAutoSuspend,
+  upsertAdminAutoSuspendRules,
+} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.api';
 import { AdminFinanceAutoSuspendKioskModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKioskModal';
 import { AdminFinanceAutoSuspendKpiGrid } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKpiGrid';
 import { AdminFinanceAutoSuspendTable } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendTable';
@@ -30,7 +34,7 @@ const SHIFT_LABELS: Record<string, string> = { Morning: 'Morning', Afternoon: 'A
 export function AdminFinanceAutoSuspendPage() {
   useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
 
   const [config, setConfig] = useState<AdminFinanceAutoSuspendConfig>(() =>
     isDemoMode
@@ -179,10 +183,56 @@ export function AdminFinanceAutoSuspendPage() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <span className="text-xs font-semibold text-text-secondary">
             Grace Period: <strong className="text-text-primary font-bold">{config.daysBeforeSuspend} Days</strong>
           </span>
+          {!isDemoMode && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextDays = config.daysBeforeSuspend === 7 ? 3 : 7;
+                  const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
+                  void upsertAdminAutoSuspendRules({
+                    ...(targetBranchId ? { branchId: targetBranchId } : {}),
+                    graceDays: nextDays,
+                    autoSuspendEnabled: true,
+                  })
+                    .then(() => {
+                      setConfig((prev) => ({ ...prev, daysBeforeSuspend: nextDays }));
+                      toast.success(`Grace period updated to ${nextDays} days.`, { id: 'admin-auto-suspend-rule-save' });
+                    })
+                    .catch((err) => {
+                      toast.error(err instanceof Error ? err.message : 'Failed to update rule', { id: 'admin-auto-suspend-rule-error' });
+                    });
+                }}
+                className="rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary hover:opacity-90"
+              >
+                Toggle Grace ({config.daysBeforeSuspend === 7 ? '3d' : '7d'})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
+                  if (!targetBranchId) {
+                    toast.error('Select a branch to run auto-suspend.', { id: 'admin-auto-suspend-run-error' });
+                    return;
+                  }
+                  void executeAdminAutoSuspend(targetBranchId)
+                    .then(() => {
+                      toast.success('Auto-suspend check executed for branch.', { id: 'admin-auto-suspend-run-success' });
+                    })
+                    .catch((err) => {
+                      toast.error(err instanceof Error ? err.message : 'Failed to execute auto-suspend', { id: 'admin-auto-suspend-run-error' });
+                    });
+                }}
+                className="rounded-xl bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90"
+              >
+                Run Auto-Suspend
+              </button>
+            </>
+          )}
         </div>
       </div>
 

@@ -26,7 +26,7 @@ export class ManagerDashboardReportsContractBlockedError extends Error {
 
 export async function fetchManagerReports(dateRange: ManagerDashboardReportsDateRange): Promise<ManagerDashboardReportsData> {
   const endpoint = MANAGER_DASHBOARD_REPORTS_API.REPORTS;
-  if (!endpoint) return getManagerReportsDemoData(dateRange);
+  if (isFrontendDemoModeEnabled()) return getManagerReportsDemoData(dateRange); if (!endpoint) throw new ManagerDashboardReportsContractBlockedError();
   try {
     const params = new URLSearchParams({ range: dateRange });
     const response = await apiFetch<unknown>(`${endpoint}?${params.toString()}`);

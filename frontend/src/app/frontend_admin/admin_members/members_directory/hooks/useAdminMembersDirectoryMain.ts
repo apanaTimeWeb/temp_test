@@ -168,7 +168,40 @@ export default function useAdminMembersDirectoryMain() {
   };
   const handleBulkAddMembers = (newMembers: Array<Omit<AdminMembersMember, 'id' | 'status' | 'feeStatus' | 'expiryDate'>>) => {
     if (!isDemoMode) {
-      toast.info(t('PERSISTENCE_BLOCKED'), { id: 'admin_members-bulk-import-blocked' });
+      const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
+      if (!targetBranchId) {
+        toast.error('No active branch available for member import.', { id: 'admin_members-bulk-import-blocked' });
+        return;
+      }
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const nextMonthIso = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+      void Promise.allSettled(
+        newMembers.map((m) =>
+          createAdminDirectoryMember({
+            branchId: targetBranchId,
+            name: m.name.trim(),
+            email: m.email.trim(),
+            phone: m.phone.trim(),
+            joinDate: todayIso,
+            expiryDate: nextMonthIso,
+            category: m.plan.trim() || undefined,
+          }),
+        ),
+      ).then((results) => {
+        const succeeded = results
+          .filter((r): r is PromiseFulfilledResult<AdminMembersMember | null> => r.status === 'fulfilled')
+          .map((r) => r.value)
+          .filter((v): v is AdminMembersMember => v !== null);
+        const failedCount = results.filter((r) => r.status === 'rejected').length;
+        if (succeeded.length > 0) {
+          setLiveMembers((current) => [...succeeded, ...current]);
+          setActiveTab('all');
+          toast.success(`Successfully imported ${succeeded.length} students into directory.`, { id: 'admin-members-bulk-imported' });
+        }
+        if (failedCount > 0) {
+          toast.error(`${failedCount} student(s) failed to import.`, { id: 'admin_members-bulk-import-blocked' });
+        }
+      });
       return;
     }
     let seq = nextDemoMemberSequence;

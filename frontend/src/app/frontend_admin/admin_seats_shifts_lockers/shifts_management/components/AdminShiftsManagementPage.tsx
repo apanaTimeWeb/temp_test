@@ -187,8 +187,7 @@ export function AdminShiftsManagementPage() {
   }, [visibleShifts]);
 
   const exportCsv = () => {
-    if (!isDemoMode) return;
-    const blob = new Blob([serializeAdminShiftsCsv(shifts)], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([serializeAdminShiftsCsv(visibleShifts)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -201,11 +200,6 @@ export function AdminShiftsManagementPage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      {!isDemoMode && (
-        <p role="status" className="mb-4 rounded-md border border-warning bg-warning-bg p-3 text-warning-text">
-          {t('liveShiftNotice')}
-        </p>
-      )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -239,8 +233,7 @@ export function AdminShiftsManagementPage() {
             type="button"
             data-testid="admin_shifts-page-control-002"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-3 py-2 font-medium text-primary motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 justify-start cursor-pointer"
-            disabled={!isDemoMode}
-            title={!isDemoMode ? t('liveShiftNotice') : undefined}
+            disabled={visibleShifts.length === 0}
             onClick={exportCsv}
           >
             <Download size={18} strokeWidth={2} aria-hidden="true" />{t('csv')}
@@ -249,8 +242,7 @@ export function AdminShiftsManagementPage() {
             type="button"
             data-testid="admin_shifts-page-control-003"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-3 py-2 font-medium text-primary motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 justify-start cursor-pointer"
-            disabled={!isDemoMode}
-            title={!isDemoMode ? t('liveShiftNotice') : undefined}
+            disabled={visibleShifts.length === 0}
             onClick={() => window.print()}
           >
             <Printer size={18} strokeWidth={2} aria-hidden="true" />{t('print')}

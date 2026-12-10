@@ -68,21 +68,19 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   useEffect(() => {
-    setRows(
-      MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS.filter((s) =>
-        (statusFilter === 'all' || s.status === statusFilter) &&
-        (planFilter === 'all' || s.plan === planFilter) &&
-        (shiftFilter === 'all' || s.shift === shiftFilter)
-      )
-    );
     setPage(0);
   }, [statusFilter, planFilter, shiftFilter]);
 
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((s) => s.studentName.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q) || s.plan.toLowerCase().includes(q) || s.shift.toLowerCase().includes(q));
-  }, [rows, searchQuery]);
+    return rows.filter((s) => {
+      if (statusFilter !== 'all' && s.status !== statusFilter) return false;
+      if (planFilter !== 'all' && s.plan !== planFilter) return false;
+      if (shiftFilter !== 'all' && s.shift !== shiftFilter) return false;
+      if (!q) return true;
+      return s.studentName.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q) || s.plan.toLowerCase().includes(q) || s.shift.toLowerCase().includes(q);
+    });
+  }, [rows, statusFilter, planFilter, shiftFilter, searchQuery]);
 
   const sortedRows = useMemo(() => {
     if (!sortField) return filteredRows;

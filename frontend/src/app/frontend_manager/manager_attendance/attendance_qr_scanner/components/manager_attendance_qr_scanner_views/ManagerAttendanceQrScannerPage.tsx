@@ -14,7 +14,7 @@ import {
   type QrRecentScanLog,
 } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
 import { ArrowRightLeft, ChevronRight, Maximize2, Search, UserCheck } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -48,7 +48,7 @@ export default function ManagerAttendanceQrScannerPage({
     if (!isDemoMode) {
       void apiFetch<Record<string, unknown>>('/api/v1/manager/attendance/qr-scanner/scan', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
         body: JSON.stringify({ smartId: manualInput.trim(), action }),
       })
         .then((res) => {

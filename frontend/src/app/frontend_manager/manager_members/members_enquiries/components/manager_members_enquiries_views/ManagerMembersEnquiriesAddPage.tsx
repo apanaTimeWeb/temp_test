@@ -9,6 +9,7 @@ import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager
 
 import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesConfirm';
 import { useManagerMembersEnquiriesUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesUnsavedChangesGuard';
+import { createManagerEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
 import {
   MANAGER_CRM_DEMO_SHIFT_OPTIONS,
   MANAGER_CRM_DEMO_SOURCE_OPTIONS,
@@ -47,8 +48,22 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
 
 
   useManagerMembersEnquiriesUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi });
-  const onValidateDraft = handleSubmit(() => {
-    setDraftFeedback(tManagerUi('crm_mutations_unavailable_host_contract'));
+  const onValidateDraft = handleSubmit(async (values) => {
+    try {
+      const branchId = typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '00000000-0000-4000-8000-000000000020') : '00000000-0000-4000-8000-000000000020';
+      await createManagerEnquiriesEnquiry({
+        branchId,
+        name: values.name.trim(),
+        phone: values.phone.trim(),
+        ...(values.preferredShift ? { preferredShift: values.preferredShift } : {}),
+        ...(values.source ? { source: values.source } : {}),
+        ...(values.handledBy ? { handledBy: values.handledBy } : {}),
+        ...(values.notes?.trim() ? { notes: values.notes.trim() } : {}),
+      });
+      router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST);
+    } catch (err) {
+      setDraftFeedback(err instanceof Error ? err.message : tManagerUi('crm_mutations_unavailable_host_contract'));
+    }
   });
   const handleClose = () => {
     if (!isDirty) { router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST); return; }
@@ -85,7 +100,6 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             <X size={18} />
           </button>
         </div>
-        <p className="crm-contract-warning text-xs p-2.5 rounded-xl bg-warning-bg border border-warning text-warning" role="status" data-testid="manager-crm-create-contract-warning">{tManagerUi('crm_mutations_unavailable_host_contract')}</p>
         {draftFeedback && <p className="crm-contract-warning text-xs p-2.5 rounded-xl bg-warning-bg border border-warning text-warning" role="status" aria-live="polite" data-testid="manager-crm-create-draft-feedback">{draftFeedback}</p>}
         <form onSubmit={onValidateDraft} noValidate className="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
           <div className="space-y-3">
@@ -143,8 +157,8 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
             <button type="button" className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground cursor-not-allowed opacity-60" disabled title={tManagerUi('crm_mutations_unavailable_host_contract')}>
-              <Save size={14} />{tManagerUi('crm_creation_unavailable')}
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer">
+              <Save size={14} />{tManagerUi('save_enquiry')}
             </button>
           </div>
         </form>

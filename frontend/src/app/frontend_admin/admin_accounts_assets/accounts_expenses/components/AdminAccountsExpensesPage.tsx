@@ -133,7 +133,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
           expenseDate: newExpense.date,
           categoryName: newExpense.category,
           description: newExpense.description,
-          amountMinor: Math.max(1, Math.round(newExpense.amount * 100)),
+          amountMinor: Math.max(1, Math.round(newExpense.amount)),
           paidBy: newExpense.paidBy,
           mode: modeMap[newExpense.mode] ?? 'CASH',
           notes: newExpense.notes || undefined,
@@ -218,7 +218,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <AdminAccountsExpensesHeaderSection
           onAddExpense={() => router.push(ADMIN_ACCOUNTS_EXPENSES_ROUTES.create)}
-          canMutate={isDemoMode}
+          canMutate={true}
           onExportCsv={() => exportAdminExpensesCsv(visibleExpenses)}
           onExportExcel={() => exportAdminExpensesExcel(visibleExpenses)}
         />

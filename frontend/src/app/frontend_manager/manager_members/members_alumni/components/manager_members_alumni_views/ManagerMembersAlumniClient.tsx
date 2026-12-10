@@ -18,7 +18,7 @@ import {
   writeStoredJsonList,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -161,7 +161,32 @@ export function ManagerMembersAlumniClient() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const handleAddAlumni = (newRecord: MembersAlumniRow) => {
+  const handleAddAlumni = async (newRecord: MembersAlumniRow) => {
+    if (!isDemoMode) {
+      try {
+        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/members/alumni', {
+          method: 'POST',
+          idempotencyKey: createIdempotencyKey(),
+          body: JSON.stringify({
+            memberId: (newRecord as unknown as { memberId?: string }).memberId ?? newRecord.id,
+            leftDate: newRecord.leftDate,
+            duration: newRecord.duration,
+            exam: newRecord.exam,
+            currentStatus: newRecord.currentStatus,
+            ...(newRecord.designation ? { designation: newRecord.designation } : {}),
+            ...(newRecord.testimonial ? { testimonial: newRecord.testimonial } : {}),
+          }),
+        });
+        if (res.success && res.data && typeof res.data === 'object') {
+          setRecords((prev) => [{ ...newRecord, id: String((res.data as Record<string, unknown>).id ?? newRecord.id) }, ...prev]);
+          setToastMsg(`Alumni record created for ${newRecord.name} (${newRecord.exam})`);
+          return;
+        }
+      } catch {
+        setToastMsg('Failed to archive alumni record.');
+        return;
+      }
+    }
     const updated = [newRecord, ...records];
     setRecords(updated);
     writeStoredJsonList(ALUMNI_STORAGE_KEY, updated);

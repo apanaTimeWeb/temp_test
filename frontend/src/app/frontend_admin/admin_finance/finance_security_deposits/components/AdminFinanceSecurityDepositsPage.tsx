@@ -19,7 +19,7 @@ import {
   getTimeHorizonLabel,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsExports';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Download, Printer, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -34,6 +34,7 @@ export function AdminFinanceSecurityDepositsPage() {
   const [depositsList, setDepositsList] = useState<AdminFinanceSecurityDeposit[]>(() =>
     isDemoMode ? [...ADMIN_FINANCE_DEMO_SECURITY_DEPOSITS] : []
   );
+  const [depositUuidMap, setDepositUuidMap] = useState<Record<number, string>>({});
 
   useEffect(() => {
     if (isDemoMode) return;
@@ -47,13 +48,16 @@ export function AdminFinanceSecurityDepositsPage() {
           : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
             ? ((res.data as { items: unknown[] }).items)
             : [];
+        const uuidMap: Record<number, string> = {};
         const mapped: AdminFinanceSecurityDeposit[] = rows.map((raw, idx) => {
           const r = raw as Record<string, unknown>;
+          const numericId = typeof r.id === 'number' ? r.id : idx + 1;
+          uuidMap[numericId] = String(r.id ?? numericId);
           const st = String(r.status ?? 'held').trim().toUpperCase();
           const status: SecurityDepositStatus =
             st === 'REFUNDED' || st === 'SETTLED' ? 'refunded' : st === 'FORFEITED' ? 'forfeited' : 'held';
           return {
-            id: typeof r.id === 'number' ? r.id : idx + 1,
+            id: numericId,
             studentName: String(r.memberName ?? r.studentName ?? 'Member'),
             smartId: String(r.memberCode ?? r.smartId ?? '—'),
             depositAmount: r.amountMinor !== undefined ? Math.round(Number(r.amountMinor) / 100) : Number(r.depositAmount ?? 0),
@@ -68,6 +72,7 @@ export function AdminFinanceSecurityDepositsPage() {
             branch: String(r.branchName ?? r.branch ?? selectedBranch?.name ?? 'Main Branch'),
           };
         });
+        setDepositUuidMap(uuidMap);
         setDepositsList(mapped);
       })
       .catch(() => {
@@ -129,9 +134,42 @@ export function AdminFinanceSecurityDepositsPage() {
   const handleConfirmRefund = (e: React.FormEvent) => {
     e.preventDefault();
     if (!refundTarget) return;
-    const netRefund = Math.max(0, refundTarget.depositAmount - (refundTarget.deductionAmount || 0));
-    setDepositsList((prev) => prev.map((item) => item.id === refundTarget.id ? { ...item, status: 'refunded', refundedDate: new Date().toISOString().slice(0, 10) } : item));
-    toast.success(`Exit clearance complete! Refund of ₹${netRefund.toLocaleString('en-IN')} disbursed for ${refundTarget.studentName} via ${refundMode.toUpperCase()}.`, { id: 'security-deposit-refund-complete' });
+    const target = refundTarget;
+    const netRefund = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
+    const today = new Date().toISOString().slice(0, 10);
+    if (!isDemoMode) {
+      const backendId = depositUuidMap[target.id];
+      if (!backendId) {
+        toast.error('Unable to resolve security deposit ID.', { id: 'security-deposit-refund-error' });
+        return;
+      }
+      void apiFetch<unknown>(`/api/v1/admin/finance/security-deposits/${encodeURIComponent(backendId)}/settle`, {
+        method: 'PATCH',
+        idempotencyKey: createIdempotencyKey(),
+        body: JSON.stringify({
+          status: 'REFUNDED',
+          deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
+          ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
+          refundedDate: today,
+        }),
+      })
+        .then((res) => {
+          if (!res.success) {
+            toast.error(res.message || 'Failed to settle security deposit', { id: 'security-deposit-refund-error' });
+            return;
+          }
+          setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, status: 'refunded', refundedDate: today } : item));
+          toast.success(`Exit clearance complete! Refund of ₹${netRefund.toLocaleString('en-IN')} disbursed for ${target.studentName} via ${refundMode.toUpperCase()}.`, { id: 'security-deposit-refund-complete' });
+          setRefundTarget(null);
+          setRefundRef('');
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to settle security deposit', { id: 'security-deposit-refund-error' });
+        });
+      return;
+    }
+    setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, status: 'refunded', refundedDate: today } : item));
+    toast.success(`Exit clearance complete! Refund of ₹${netRefund.toLocaleString('en-IN')} disbursed for ${target.studentName} via ${refundMode.toUpperCase()}.`, { id: 'security-deposit-refund-complete' });
     setRefundTarget(null);
     setRefundRef('');
   };
@@ -139,9 +177,35 @@ export function AdminFinanceSecurityDepositsPage() {
   const handleConfirmDeduction = (e: React.FormEvent) => {
     e.preventDefault();
     if (!deductionTarget) return;
+    const target = deductionTarget;
     const amt = Number(deductionAmount) || 0;
-    setDepositsList((prev) => prev.map((item) => item.id === deductionTarget.id ? { ...item, deductionAmount: (item.deductionAmount || 0) + amt, deductionReason: deductionReason.trim() || 'Penalty' } : item));
-    toast.success(`Deduction of ₹${amt.toLocaleString('en-IN')} applied to ${deductionTarget.studentName} (${deductionReason}).`, { id: 'security-deposit-deduction-applied' });
+    const newDeductionTotal = (target.deductionAmount || 0) + amt;
+    const reasonText = deductionReason.trim() || 'Penalty';
+    if (!isDemoMode && newDeductionTotal >= target.depositAmount) {
+      const backendId = depositUuidMap[target.id];
+      if (backendId) {
+        void apiFetch<unknown>(`/api/v1/admin/finance/security-deposits/${encodeURIComponent(backendId)}/settle`, {
+          method: 'PATCH',
+          idempotencyKey: createIdempotencyKey(),
+          body: JSON.stringify({
+            status: 'FORFEITED',
+            deductionAmountMinor: Math.max(0, Math.round(newDeductionTotal * 100)),
+            deductionReason: reasonText,
+          }),
+        })
+          .then((res) => {
+            if (res.success) {
+              setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, status: 'forfeited', deductionAmount: newDeductionTotal, deductionReason: reasonText } : item));
+              toast.success(`Deposit forfeited with ₹${amt.toLocaleString('en-IN')} deduction for ${target.studentName}.`, { id: 'security-deposit-deduction-applied' });
+            }
+          })
+          .catch(() => undefined);
+        setDeductionTarget(null);
+        return;
+      }
+    }
+    setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, deductionAmount: newDeductionTotal, deductionReason: reasonText } : item));
+    toast.success(`Deduction of ₹${amt.toLocaleString('en-IN')} applied to ${target.studentName} (${deductionReason}).`, { id: 'security-deposit-deduction-applied' });
     setDeductionTarget(null);
   };
 

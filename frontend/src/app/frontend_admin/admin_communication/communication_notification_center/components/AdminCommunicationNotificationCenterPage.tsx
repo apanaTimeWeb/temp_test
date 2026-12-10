@@ -10,7 +10,7 @@ import {
   markAdminCommunicationNotificationsRead,
 } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   Armchair,
@@ -121,8 +121,26 @@ export function AdminCommunicationNotificationCenterPage() {
 
   const unread = countUnreadAdminCommunicationNotifications(branchFiltered);
   const highPriorityCount = branchFiltered.filter((n) => n.priority === 'High').length;
-  const markAllRead = () => setNotifs((previous) => markAdminCommunicationNotificationsRead(previous));
-  const toggleNotificationRead = (id: string) => setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, read: !n.read } : n)));
+  const markAllRead = () => {
+    if (!isDemoMode) {
+      const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+      void apiFetch<unknown>(`/api/v1/admin/communication/notifications/mark-all-read${qs}`, {
+        method: 'PATCH',
+        idempotencyKey: createIdempotencyKey(),
+      }).catch(() => undefined);
+    }
+    setNotifs((previous) => markAdminCommunicationNotificationsRead(previous));
+  };
+  const toggleNotificationRead = (id: string) => {
+    const target = notifs.find((n) => n.id === id);
+    if (!isDemoMode && target && !target.read) {
+      void apiFetch<unknown>(`/api/v1/admin/communication/notifications/${encodeURIComponent(id)}/read`, {
+        method: 'PATCH',
+        idempotencyKey: createIdempotencyKey(),
+      }).catch(() => undefined);
+    }
+    setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, read: !n.read } : n)));
+  };
 
   const getCategoryCount = (categoryId: AdminCommunicationNotificationCategory) => {
     if (categoryId === 'All') return branchFiltered.length;

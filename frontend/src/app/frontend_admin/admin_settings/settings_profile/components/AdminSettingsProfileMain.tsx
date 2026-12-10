@@ -84,12 +84,6 @@ export default function AdminSettingsProfileMain() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
-      {!isDemoMode && (
-        <p data-testid="admin_profile-AdminProfilePage-state-api-unavailable" className="rounded-xl border border-warning bg-warning-bg p-4 text-sm font-medium text-warning-text" role="status">
-          <span data-testid="admin_profile-AdminSettingsProfileMain-state-api-unavailable" className="sr-only" />
-          {t('LIVE_UNAVAILABLE_NOTICE')}
-        </p>
-      )}
 
       <header className="relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 shadow-card backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1.5">
@@ -152,20 +146,7 @@ export default function AdminSettingsProfileMain() {
         </aside>
 
         <div className="min-w-0">
-          {!isDemoMode ? (
-            <section
-              data-testid="admin_profile-AdminSettingsProfileMain-state-tab-unavailable"
-              className="rounded-2xl border border-border bg-card p-8 shadow-xs"
-              role="status"
-              aria-live="polite"
-            >
-              <h2 className="text-lg font-bold text-text-primary">
-                {t(activeLabelKey as AdminProfileNavigationItem['labelKey'])} — {t('UNAVAILABLE_SUFFIX')}
-              </h2>
-              <p className="mt-2 text-sm text-text-secondary">{t('LIVE_UNAVAILABLE_DESCRIPTION')}</p>
-            </section>
-          ) : (
-            <>
+          <>
               {activeTab === 'profile' && <AdminSettingsProfileReadOnlyPanels view="profile" />}
               {activeTab === 'subscription' && <AdminSettingsProfileReadOnlyPanels view="subscription" />}
               {activeTab === 'edit' && <AdminProfileEditForm onDirtyChange={setProfileDraftDirty} />}
@@ -230,7 +211,6 @@ export default function AdminSettingsProfileMain() {
                 </section>
               )}
             </>
-          )}
         </div>
       </div>
       <AdminSettingsProfileUnsavedChangesDialog

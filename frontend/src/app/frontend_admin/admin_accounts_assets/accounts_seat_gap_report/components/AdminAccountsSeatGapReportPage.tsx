@@ -162,10 +162,6 @@ export function AdminAccountsSeatGapReportPage() {
   const totalLoss = Math.round(visible.reduce((sum, row) => sum + row.revenueLoss, 0) * horizonMultiplier);
 
   const exportCsv = () => {
-    if (!isDemoMode) {
-      toast.info(t('EXPORT_BLOCKED'), { id: 'admin_accounts_assets-accounts_seat_gap_report-blocked' });
-      return;
-    }
     const csv = buildAdminAccountsSeatGapReportCsv(visible);
     downloadAdminAccountingCsv('admin-accounting-seat-gap-report.csv', csv);
     toast.info(t('DEMO_EXPORTED'), { id: 'admin_accounts_assets-accounts_seat_gap_report-exported' });

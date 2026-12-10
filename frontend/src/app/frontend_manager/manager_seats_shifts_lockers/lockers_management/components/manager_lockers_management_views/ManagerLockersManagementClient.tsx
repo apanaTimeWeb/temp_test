@@ -15,7 +15,7 @@ import { sanitizeManagerLockersCsvCell } from '@/app/frontend_manager/manager_se
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, DoorClosed, Download, LayoutGrid, List, Plus } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -109,8 +109,23 @@ export function ManagerLockersManagementClient() {
   const newLockerId = watch('lockerId');
   const addError = formState.errors.lockerId?.message;
 
-  const handleAssignLocker = (studentName: string, studentId: string, keyNumber?: string, expiryDate?: string) => {
+  const handleAssignLocker = async (studentName: string, studentId: string, keyNumber?: string, expiryDate?: string) => {
     if (!showAssign) return;
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/lockers/${encodeURIComponent(showAssign.lockerId)}/allot`, {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            memberId: studentId || showAssign.lockerId,
+            expiryDate: expiryDate || undefined,
+          }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : `Failed to allot locker #${showAssign.lockerId}`);
+        return;
+      }
+    }
     setLockers((prev) =>
       prev.map((l) =>
         l.lockerId === showAssign.lockerId
@@ -134,7 +149,21 @@ export function ManagerLockersManagementClient() {
     setShowAssign(null);
   };
 
-  const handleConfirmLostKey = (lockerId: string, fineAmount: number, _deductFromDeposit: boolean, vacateNow: boolean) => {
+  const handleConfirmLostKey = async (lockerId: string, fineAmount: number, _deductFromDeposit: boolean, vacateNow: boolean) => {
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/lockers/${encodeURIComponent(lockerId)}/report-lost-key`, {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            fineMinor: Math.max(0, Math.round(Number(fineAmount || 0) * 100)),
+          }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : `Failed to report lost key for locker #${lockerId}`);
+        return;
+      }
+    }
     setLockers((prev) =>
       prev.map((l) => {
         if (l.lockerId !== lockerId) return l;
@@ -153,8 +182,19 @@ export function ManagerLockersManagementClient() {
     setLostKeyTarget(null);
   };
 
-  const handleConfirmVacateLocker = () => {
+  const handleConfirmVacateLocker = async () => {
     if (!freeTarget) return;
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/lockers/${encodeURIComponent(freeTarget.lockerId)}/release`, {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : `Failed to release locker #${freeTarget.lockerId}`);
+        return;
+      }
+    }
     const netRefund = keyStatus === 'lost' ? 350 : 500;
     setLockers((prev) =>
       prev.map((l) => (l.lockerId === freeTarget.lockerId ? { ...l, status: 'Free' as const, assignedTo: '-', assignedSince: '-' } : l))

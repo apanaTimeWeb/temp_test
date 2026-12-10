@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import type { RenewalRecord } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsBulkWhatsAppModal';
 
 interface UseRenewalsActionsParams<T extends RenewalRecord> {
@@ -53,6 +55,25 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
       'Renew (+30 Days)'
     );
     if (!confirmed) return;
+    if (!isFrontendDemoModeEnabled()) {
+      const target = renewalsList.find((item) => String(item.id) === String(id));
+      const planId = String((target as { planId?: string } | undefined)?.planId || id);
+      const amountPaidMinor = Math.max(100, Math.round(Number(target?.due || 1200) * 100));
+      try {
+        await apiFetch(`/api/v1/manager/finance/renewals/${encodeURIComponent(String(id))}/renew`, {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            planId,
+            amountPaidMinor,
+            paymentMode: 'CASH',
+          }),
+        });
+      } catch (err) {
+        setFeedbackMsg(err instanceof Error ? err.message : `Failed to renew subscription for ${studentName}.`);
+        return;
+      }
+    }
     setRenewalsList((prev) =>
       prev.map((item) => {
         if (String(item.id) === String(id)) {

@@ -20,7 +20,7 @@ import type { ManagerAccountsDailySettlementMainProps } from '@/app/frontend_man
 import { formatInrRupees } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
 import { exportDailySettlementsCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementExport';
 import { useTranslations } from 'next-intl';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -121,9 +121,28 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
 
   const handleRequestSettleShift = (shiftName: string) => setPendingSettlementShift(shiftName);
 
-  const handleConfirmSettleShift = () => {
+  const handleConfirmSettleShift = async () => {
     if (!pendingSettlementShift) return;
     const shiftToSettle = pendingSettlementShift;
+    if (!isDemoMode) {
+      const targetEntry = entries.find((e) => e.shift === shiftToSettle);
+      const branchId = String((targetEntry as { branchId?: string } | undefined)?.branchId || '00000000-0000-4000-8000-000000000020');
+      const actualHandoverCashMinor = Math.max(0, Math.round(Number(targetEntry?.cashCollected ?? 0)));
+      try {
+        await apiFetch(`/api/v1/manager/accounts/daily-settlements/${encodeURIComponent(shiftToSettle)}/settle`, {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            branchId,
+            settlementDate,
+            actualHandoverCashMinor,
+          }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : `Failed to settle shift "${shiftToSettle}"`);
+        return;
+      }
+    }
     setEntries((prev) =>
       prev.map((e) => (e.shift === shiftToSettle ? { ...e, status: 'settled', settledBy: 'Branch Manager Satyam' } : e))
     );

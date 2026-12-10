@@ -24,7 +24,7 @@ import {
   exportAutoSuspendCsv,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
 import { Ban, ShieldAlert } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -75,7 +75,23 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   const [sortField, setSortField] = useState<SuspendSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
-  const handleRestoreStudent = (student: SuspendedStudent) => {
+  const handleRestoreStudent = async (student: SuspendedStudent) => {
+    if (!isDemoMode) {
+      try {
+        const res = await apiFetch<unknown>(`/api/v1/manager/finance/auto-suspend/${encodeURIComponent(String(student.id))}/reinstate`, {
+          method: 'POST',
+          idempotencyKey: createIdempotencyKey(),
+          body: JSON.stringify({}),
+        });
+        if (!res.success) {
+          toast.error(res.message || 'Failed to reinstate student');
+          return;
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to reinstate student');
+        return;
+      }
+    }
     setSuspended((prev) => prev.filter((item) => item.id !== student.id));
     toast.success(`Student ${student.studentName} (${student.smartId}) restored and dues cleared!`, {
       id: 'autosuspend-restore-success',

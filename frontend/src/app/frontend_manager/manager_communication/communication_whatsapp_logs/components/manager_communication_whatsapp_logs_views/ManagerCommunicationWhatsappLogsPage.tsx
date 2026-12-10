@@ -124,12 +124,31 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
   };
 
   const handlePrint = () => window.print();
-  const handleRefresh = () => toast.success('WhatsApp delivery logs feed refreshed', { id: 'manager-wa-logs-refresh' });
+  const handleRefresh = () => {
+    if (!isDemoMode) {
+      void apiFetch<unknown>('/api/v1/manager/communication/whatsapp-logs', { method: 'GET' })
+        .then((res) => {
+          if (!res.success) return;
+          const rows = Array.isArray(res.data)
+            ? res.data
+            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+              ? ((res.data as { items: unknown[] }).items)
+              : [];
+          setLiveLogs(rows as WaLog[]);
+          toast.success('WhatsApp delivery logs feed refreshed', { id: 'manager-wa-logs-refresh' });
+        })
+        .catch(() => {
+          toast.error('Failed to refresh WhatsApp delivery logs', { id: 'manager-wa-logs-refresh-err' });
+        });
+      return;
+    }
+    toast.success('WhatsApp delivery logs feed refreshed', { id: 'manager-wa-logs-refresh' });
+  };
 
-  const totalCount = LOGS.length;
-  const deliveredCount = LOGS.filter((l) => l.status === 'Delivered').length;
-  const sentCount = LOGS.filter((l) => l.status === 'Sent').length;
-  const failedCount = LOGS.filter((l) => l.status === 'Failed').length;
+  const totalCount = sourceLogs.length;
+  const deliveredCount = sourceLogs.filter((l) => l.status === 'Delivered').length;
+  const sentCount = sourceLogs.filter((l) => l.status === 'Sent').length;
+  const failedCount = sourceLogs.filter((l) => l.status === 'Failed').length;
 
   const colDefs = useMemo(() => buildLogColumns({ tManagerUi, onViewLog: setViewLog }), [tManagerUi]);
 

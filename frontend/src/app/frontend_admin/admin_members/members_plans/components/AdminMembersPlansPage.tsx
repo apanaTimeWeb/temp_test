@@ -1,5 +1,7 @@
 'use client';
 
+import { ADMIN_PLANS_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans.query_keys';
+import { createAdminPlan, deleteAdminPlan, updateAdminPlan } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
 import AdminPlansDeleteDialog from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansDeleteDialog';
 import AdminPlansFormDialog from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansFormDialog';
 import { AdminMembersPlansKpiGrid } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansKpiGrid';
@@ -19,6 +21,7 @@ import {
 } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansExports';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { useQueryClient } from '@tanstack/react-query';
 import { Download, FileSpreadsheet, Plus, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
@@ -85,6 +88,7 @@ export default function AdminPlansPage() {
   const t = useTranslations('ADMIN_PLANS');
   const locale = useLocale();
   const isDemoMode = isFrontendDemoModeEnabled();
+  const queryClient = useQueryClient();
   const { selectedBranch, isAllBranches } = useAdminBranch();
   const plansQuery = useAdminPlans(!isDemoMode);
   const [demoPlans, setDemoPlans] = useState<AdminPlansPlan[]>(() => (isDemoMode ? [...DEFAULT_DEMO_PLANS] : []));
@@ -124,12 +128,43 @@ export default function AdminPlansPage() {
 
   const closeForm = useCallback(() => setShowForm(false), []);
   const closeDeleteDialog = useCallback(() => setDeleteId(null), []);
-  const handleCreate = () => { if (!isDemoMode) return; setEditingId(null); setShowForm(true); };
-  const handleEdit = (plan: AdminPlansPlan) => { if (!isDemoMode) return; setEditingId(plan.id); setShowForm(true); };
+  const handleCreate = () => { setEditingId(null); setShowForm(true); };
+  const handleEdit = (plan: AdminPlansPlan) => { setEditingId(plan.id); setShowForm(true); };
 
   const handleValidatePlan = (values: AdminPlansFormValues) => {
-    if (!isDemoMode) { toast.info(t('PERSISTENCE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1' }); return; }
     const editing = editingId !== null;
+    if (!isDemoMode) {
+      const shiftRatesMinor: Record<string, number> = {};
+      if (values.morningRate?.trim() && Number.isFinite(Number(values.morningRate))) shiftRatesMinor.morning = Math.round(Number(values.morningRate) * 100);
+      if (values.afternoonRate?.trim() && Number.isFinite(Number(values.afternoonRate))) shiftRatesMinor.afternoon = Math.round(Number(values.afternoonRate) * 100);
+      if (values.eveningRate?.trim() && Number.isFinite(Number(values.eveningRate))) shiftRatesMinor.evening = Math.round(Number(values.eveningRate) * 100);
+      if (values.nightRate?.trim() && Number.isFinite(Number(values.nightRate))) shiftRatesMinor.night = Math.round(Number(values.nightRate) * 100);
+      if (values.fullDayRate?.trim() && Number.isFinite(Number(values.fullDayRate))) shiftRatesMinor.fullDay = Math.round(Number(values.fullDayRate) * 100);
+
+      const payload = {
+        name: values.name.trim(),
+        priceMinor: Math.round(Number(values.price) * 100),
+        durationLabel: values.duration.trim(),
+        durationDays: Number(values.durationDays),
+        features: values.features.split('\n').map((feature) => feature.trim()).filter(Boolean),
+        ...(Object.keys(shiftRatesMinor).length > 0 ? { shiftRatesMinor } : {}),
+        ...(values.multiShiftDiscount?.trim() ? { multiShiftDiscount: values.multiShiftDiscount.trim() } : {}),
+        branchApplicability: values.branchApplicability || 'All Branches',
+      };
+
+      const op = editing && editingId ? updateAdminPlan(editingId, payload) : createAdminPlan(payload);
+      void op
+        .then((saved) => {
+          void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
+          toast.success(t(editing ? 'DEMO_PLAN_UPDATED' : 'DEMO_PLAN_CREATED', { name: saved.name }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-48-2' });
+          setShowForm(false);
+          setEditingId(null);
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : t('PERSISTENCE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1' });
+        });
+      return;
+    }
     const nextPlan: AdminPlansPlan = {
       id: editingId ?? `demo-plan-${Date.now()}`,
       name: values.name.trim(),
@@ -156,7 +191,22 @@ export default function AdminPlansPage() {
   };
 
   const handleDelete = () => {
-    if (!isDemoMode || !deleteId) { if (!isDemoMode) toast.info(t('DELETE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-53-3' }); return; }
+    if (!deleteId) return;
+    if (!isDemoMode) {
+      const targetId = deleteId;
+      const targetName = planToDelete?.name ?? '';
+      void deleteAdminPlan(targetId)
+        .then(() => {
+          void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
+          toast.success(t('DEMO_PLAN_DELETED', { name: targetName }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-55-4' });
+          setDeleteId(null);
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : t('DELETE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-53-3' });
+          setDeleteId(null);
+        });
+      return;
+    }
     setDemoPlans((current) => removeAdminPlansDemoPlan(current, deleteId));
     toast.success(t('DEMO_PLAN_DELETED', { name: planToDelete?.name ?? '' }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-55-4' });
     setDeleteId(null);
@@ -164,7 +214,6 @@ export default function AdminPlansPage() {
 
   return (
     <div className="w-full space-y-6 text-text-primary pb-10">
-      {!isDemoMode && <p role="status" className="mb-4 rounded-xl border border-warning bg-warning-bg p-4 text-warning-text">{t('PERSISTENCE_BLOCKED')}</p>}
 
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 md:p-6 shadow-card">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -177,8 +226,6 @@ export default function AdminPlansPage() {
             data-testid="admin_plans-AdminMembersPlansMain-control-001"
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             onClick={handleCreate}
-            disabled={!isDemoMode}
-            title={!isDemoMode ? t('PERSISTENCE_BLOCKED') : undefined}
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             <span>{t('CREATE_PLAN')}</span>

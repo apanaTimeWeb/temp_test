@@ -1,6 +1,6 @@
 import { ADMIN_MEMBERS_ENQUIRIES_API } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import type { AdminEnquiriesEnquiryDetail, Enquiry, EnquirySource, EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 
 function mapBackendStatusToUi(status: unknown): EnquiryStatus {
   const s = String(status ?? '').trim().toUpperCase();
@@ -92,10 +92,37 @@ export async function createAdminEnquiry(payload: {
 }): Promise<Enquiry> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.LIST, {
     method: 'POST',
+    idempotencyKey: createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
     throw new Error(res.message || 'Failed to create enquiry');
   }
   return mapRowToEnquiry(res.data);
+}
+
+export async function updateAdminEnquiryStatus(id: string, status: EnquiryStatus): Promise<Enquiry> {
+  const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_ENQUIRIES_API.DETAIL(id)}/status`, {
+    method: 'PATCH',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify({ status: mapUiStatusToBackend(status) }),
+  });
+  if (!res.success || !res.data) {
+    throw new Error(res.message || 'Failed to update enquiry status');
+  }
+  return mapRowToEnquiry(res.data);
+}
+
+export async function addAdminEnquiryFollowUp(
+  id: string,
+  payload: { followUpDate: string; remark: string; byStaff: string },
+): Promise<void> {
+  const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_ENQUIRIES_API.DETAIL(id)}/follow-ups`, {
+    method: 'POST',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to add follow-up');
+  }
 }

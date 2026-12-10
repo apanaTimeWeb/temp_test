@@ -5,16 +5,19 @@ import {
   ManagerCommunicationNotificationCenterAlertCard,
   type SystemNotificationItem,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterAlertCard';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { AlertTriangle, Bell, CheckCheck, CheckCircle2, Filter, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [selectedNotificationId, setSelectedNotificationId] = useState<string | null>('notif-1');
-  const [notificationList, setNotificationList] = useState<SystemNotificationItem[]>([
+  const [selectedNotificationId, setSelectedNotificationId] = useState<string | null>(isDemoMode ? 'notif-1' : null);
+  const [notificationList, setNotificationList] = useState<SystemNotificationItem[]>(() => (isDemoMode ? [
     {
       id: 'notif-1',
       title: tManagerUi('sample_notification_student_enrollment_title'),
@@ -60,12 +63,62 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
       category: 'security',
       isRead: false,
     },
-  ]);
+  ] : []));
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/communication/notifications', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setNotificationList(
+          (rows as Array<Record<string, unknown>>).map((row) => ({
+            id: String(row.id ?? ''),
+            title: String(row.title ?? ''),
+            desc: String(row.message ?? row.body ?? row.desc ?? ''),
+            time: String(row.createdAt ?? row.time ?? ''),
+            icon: Bell,
+            borderClass: 'border-l-4 border-l-emerald-500',
+            badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+            iconBox: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+            activeFill: 'border-emerald-500',
+            activeGlowClass: 'mnc-alert--emerald',
+            tag: String(row.category ?? 'General'),
+            category: (['admissions', 'maintenance', 'security'].includes(String(row.category ?? '').toLowerCase())
+              ? String(row.category).toLowerCase()
+              : 'admissions') as SystemNotificationItem['category'],
+            isRead: Boolean(row.isRead),
+          }))
+        );
+      })
+      .catch(() => {
+        if (active) setNotificationList([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
 
   const unreadCount = notificationList.filter((n) => !n.isRead).length;
 
-  const handleToggleRead = (id: string, e?: React.MouseEvent) => {
+  const handleToggleRead = async (id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
+    if (!isDemoMode) {
+      try {
+        await apiFetch(`/api/v1/manager/communication/notifications/${encodeURIComponent(id)}/read`, {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to update notification status');
+        return;
+      }
+    }
     setNotificationList((prev) =>
       prev.map((item) => {
         if (item.id === id) {
@@ -78,7 +131,18 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
     );
   };
 
-  const handleMarkAllRead = () => {
+  const handleMarkAllRead = async () => {
+    if (!isDemoMode) {
+      try {
+        await apiFetch('/api/v1/manager/communication/notifications/clear-all', {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to mark all notifications as read');
+        return;
+      }
+    }
     setNotificationList((prev) => prev.map((item) => ({ ...item, isRead: true })));
     toast.success('All system notifications marked as read', { id: 'manager-notif-mark-all-read' });
   };

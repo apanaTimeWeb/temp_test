@@ -58,10 +58,6 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
   };
 
   const handleSave = form.handleSubmit((values) => {
-    if (!isDemoMode) {
-      toast.error(t('CREATE_BLOCKED'), { id: 'admin-accounts-expenses-create-blocked' });
-      return;
-    }
     const enteredAmount = Number(values.amount);
     const requiresAdminApproval = enteredAmount > 2000;
     const newExpense: AdminAccountingExpense = {
@@ -101,7 +97,6 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
 
   return (
     <div className="mx-auto w-full max-w-xl space-y-6">
-      {!isDemoMode && <p role="status" className="rounded-lg border border-warning-bg bg-warning-bg p-3 text-warning-text">{t('LIVE_UNAVAILABLE')}</p>}
       <div><h1 className="text-page-title font-bold text-text-primary">{t('TITLE')}</h1><p className="mt-2 text-sm text-text-secondary">{t('SUBTITLE')}</p></div>
       <form className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-card" onSubmit={handleSave} noValidate>
         <div>

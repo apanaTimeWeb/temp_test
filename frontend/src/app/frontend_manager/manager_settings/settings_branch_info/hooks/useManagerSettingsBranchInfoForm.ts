@@ -1,10 +1,11 @@
 import { MANAGER_BRANCH_INFO_DEMO_DRAFT } from '@/app/frontend_manager/manager_settings/settings_branch_info/config/manager_settings_branch_info.demo_data';
 import { managerBranchInfoDraftSchema,type ManagerSettingsBranchInfoDraft } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 const EMPTY_BRANCH_INFO_DRAFT: ManagerSettingsBranchInfoDraft = {
   branchName: '',
@@ -59,7 +60,30 @@ export function useManagerBranchInfoForm() {
   }, [isDemoMode, reset]);
 
   const branchData = watch();
-  const onValidateLocalDraft = handleSubmit(() => {
+  const onValidateLocalDraft = handleSubmit(async (data) => {
+    if (!isDemoMode) {
+      try {
+        await apiFetch('/api/v1/manager/settings/branch-info', {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            branchId: String((data as { branchId?: string }).branchId || '00000000-0000-4000-8000-000000000020'),
+            timingLabel: data.workingHours || undefined,
+            supportPhone: data.supportPhone || undefined,
+            supportEmail: data.supportEmail || undefined,
+            wifiSsid: data.wifiSsid || undefined,
+            wifiPassword: data.wifiPassword || undefined,
+            wifiSecurity: data.wifiSecurity || undefined,
+            wifiFrequency: data.wifiFrequency || undefined,
+            wifiInstructions: data.wifiInstructions || undefined,
+          }),
+        });
+        toast.success('Branch settings updated successfully.');
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to update branch settings');
+        return;
+      }
+    }
     setIsDraftValidated(true);
   });
 

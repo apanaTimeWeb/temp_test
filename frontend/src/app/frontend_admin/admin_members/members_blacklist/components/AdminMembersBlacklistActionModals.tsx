@@ -52,7 +52,6 @@ export function AdminMembersBlacklistActionModals({
             <button
               type="button"
               className="rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
-              disabled={!isDemoMode}
               onClick={onConfirmRemove}
             >
               {t('CONFIRM')}
@@ -97,9 +96,9 @@ export function AdminMembersBlacklistActionModals({
             <button
               type="button"
               className="rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 disabled:opacity-40"
-              disabled={!isDemoMode || !pardonReason.trim()}
+              disabled={!pardonReason.trim()}
               onClick={() => {
-                if (!isDemoMode || !pardonTarget) return;
+                if (!pardonTarget) return;
                 onConfirmPardon(pardonTarget.id, pardonReason);
                 onClosePardon();
               }}

@@ -19,6 +19,8 @@ Send,
 UploadCloud,
 X,
 } from 'lucide-react';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -55,9 +57,31 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
     });
   };
 
-  const onSubmit = (data: ManagerSettingsHelpSupportTicketDraft) => {
+  const onSubmit = async (data: ManagerSettingsHelpSupportTicketDraft) => {
+    let ticketCode = `TKT-${Date.now().toString().slice(-4)}`;
+    if (!isFrontendDemoModeEnabled()) {
+      try {
+        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/settings/help-support/tickets', {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            branchId: '00000000-0000-4000-8000-000000000020',
+            category: data.category,
+            subject: data.subject,
+            description: data.description,
+            priority: data.priority,
+          }),
+        });
+        if (res.success && res.data && typeof res.data === 'object' && 'ticketNumber' in res.data) {
+          ticketCode = String((res.data as Record<string, unknown>).ticketNumber || ticketCode);
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to submit support ticket');
+        return;
+      }
+    }
     toast.success(
-      `Support ticket "${data.subject}" submitted successfully. Ticket ID: TKT-${Date.now().toString().slice(-4)}`,
+      `Support ticket "${data.subject}" submitted successfully. Ticket ID: ${ticketCode}`,
       { id: 'manager-support-ticket-submit' }
     );
     onCancel();

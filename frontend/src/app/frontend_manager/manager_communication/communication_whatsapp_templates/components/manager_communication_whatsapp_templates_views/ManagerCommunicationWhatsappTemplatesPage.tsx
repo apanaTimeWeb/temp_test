@@ -80,13 +80,14 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
   }, []);
 
   const active = templates.find((t) => t.id === activeId) || templates[0];
-  const charCount = active.body.length;
-  const activeConfig = TEMPLATE_CONFIGS[active.id] || TEMPLATE_CONFIGS.welcome;
+  const charCount = active?.body?.length ?? 0;
+  const activeConfig = TEMPLATE_CONFIGS[active?.id ?? 'welcome'] || TEMPLATE_CONFIGS.welcome;
 
   const updateBody = (body: string) =>
     setTemplates((prev) => prev.map((t) => (t.id === activeId ? { ...t, body } : t)));
 
   const insertVar = (v: string) => {
+    if (!active) return;
     const el = textareaRef.current;
     if (!el) {
       if (active.body.length + v.length <= MAX_CHARS) updateBody(active.body + v);
@@ -108,6 +109,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
   const [toastFeedback, setToastFeedback] = useState<string | null>(null);
 
   const handleSave = () => {
+    if (!active) return;
     toast.success(`Template "${templateLabel(active)}" saved successfully!`, { id: 'manager-wa-tpl-save' });
     setToastFeedback(`Template "${templateLabel(active)}" saved successfully!`);
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
@@ -125,7 +127,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
     setTestPhone('');
   };
 
-  const preview = active.body
+  const preview = (active?.body ?? '')
     .replace(/{(?:name|student_name|student)}/g, 'Rahul Sharma')
     .replace(/{(?:amount|fee|fees)}/g, DEMO_PREVIEW_AMOUNT)
     .replace(/{(?:duedate|due_date|date)}/g, '15-Apr-2026')
@@ -133,6 +135,16 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
     .replace(/{(?:libraryname|branch)}/g, 'Library OS')
     .replace(/{(?:phone|mobile)}/g, '+91 98765 43210')
     .replace(/{(?:seat|seat_no)}/g, 'S-03');
+
+  if (!active) {
+    return (
+      <div className="mgr-page-animate relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+        <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-secondary">
+          No WhatsApp templates available.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

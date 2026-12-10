@@ -27,7 +27,7 @@ import {
   formatComplaintCalendarDate,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsExport';
 import { CheckCircle, CheckCircle2, Clock, MessageSquare, MessageSquarePlus, Printer, X } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -70,7 +70,7 @@ export default function ManagerCommunicationComplaintsPage({
       if (!isFrontendDemoModeEnabled()) {
         void apiFetch<unknown>(`/api/v1/manager/communication/complaints/${encodeURIComponent(complaintId)}/status`, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
           body: JSON.stringify({ status: 'RESOLVED', resolvedNote }),
         }).catch((err) => {
           toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');

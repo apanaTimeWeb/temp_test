@@ -36,7 +36,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
   private async ensureTable(): Promise<void> {
     if (this.tableEnsured || !this.dataSource?.isInitialized) return;
     await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.idempotency_keys (
+      CREATE TABLE IF NOT EXISTS public.manager_idempotency_keys (
         cache_key TEXT PRIMARY KEY,
         actor_id TEXT NOT NULL,
         library_id TEXT NOT NULL,
@@ -97,7 +97,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
       if (this.dataSource?.isInitialized) {
         await this.ensureTable();
         const rows = (await this.dataSource.query(
-          `SELECT payload_hash, response_body FROM public.idempotency_keys WHERE cache_key = $1 AND expires_at > NOW() LIMIT 1`,
+          `SELECT payload_hash, response_body FROM public.manager_idempotency_keys WHERE cache_key = $1 AND expires_at > NOW() LIMIT 1`,
           [cacheKey],
         )) as Array<{ payload_hash: string; response_body: unknown }>;
         if (rows[0]) {
@@ -127,7 +127,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
                 });
                 if (this.dataSource?.isInitialized) {
                   await this.dataSource.query(
-                    `INSERT INTO public.idempotency_keys (cache_key, actor_id, library_id, branch_id, endpoint, idempotency_key, payload_hash, response_body, expires_at)
+                    `INSERT INTO public.manager_idempotency_keys (cache_key, actor_id, library_id, branch_id, endpoint, idempotency_key, payload_hash, response_body, expires_at)
                      VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, NOW() + INTERVAL '24 hours')
                      ON CONFLICT (cache_key) DO NOTHING`,
                     [cacheKey, actorId, tenantId, branchId === 'all' ? null : branchId, endpoint, trimmedKey, payloadHash, JSON.stringify(body ?? null)],

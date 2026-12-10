@@ -142,14 +142,18 @@ export default function AdminDashboardOverviewMain() {
       .then((res) => {
         if (res.success && res.data && typeof res.data === 'object') {
           setRemoteOverview(res.data);
+          toast.success(t('SYNC_SUCCESS_TOAST'), { id: 'admin-dashboard-sync-overview' });
+        } else {
+          toast.error('Failed to sync dashboard overview', { id: 'admin-dashboard-sync-overview' });
         }
       })
-      .catch(() => undefined)
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to sync dashboard overview', { id: 'admin-dashboard-sync-overview' });
+      })
       .finally(() => {
         syncTimerRef.current = setTimeout(() => {
           syncTimerRef.current = null;
           setIsSyncing(false);
-          toast.success(t('SYNC_SUCCESS_TOAST'), { id: 'admin-dashboard-sync-overview' });
         }, 250);
       });
   };

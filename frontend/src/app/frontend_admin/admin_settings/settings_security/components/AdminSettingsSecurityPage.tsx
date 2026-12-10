@@ -48,7 +48,6 @@ export default function AdminSecurityPage() {
   };
   return (
     <div className="mx-auto w-full max-w-7xl space-y-4 p-6">
-      {!isDemoMode && <p role="status" className="rounded-md border border-warning-bg bg-warning-bg p-3 text-warning-text">{t('LIVE_UNAVAILABLE_NOTICE')}</p>}
       <header><h1 className="text-page-title font-bold text-text-primary">{t('PAGE_TITLE')}</h1><p className="mt-1 text-sm text-text-secondary">{t('PAGE_SUBTITLE')}</p></header>
       <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
         <nav aria-label={t('NAV_LABEL')} className="admin-card flex gap-2 overflow-x-auto lg:flex-col">
@@ -59,7 +58,7 @@ export default function AdminSecurityPage() {
             </button>
           ))}
         </nav>
-        <div className="min-w-0">{!isDemoMode ? <section data-testid="admin_security-AdminSettingsSecurityMain-state-api-unavailable" className="admin-card p-6" role="status" aria-live="polite"><h2 className="text-section-title font-semibold text-text-primary">{t('LIVE_UNAVAILABLE_TITLE')}</h2><p className="mt-2 text-text-secondary">{t('LIVE_UNAVAILABLE_DESCRIPTION')}</p></section> : <>
+        <div className="min-w-0"><>
           {activeTab === 'login-security' && <section className="admin-card p-6" aria-labelledby="admin-security-policy-title">
             <h2 id="admin-security-policy-title" className="text-section-title font-semibold text-text-primary">{t('LOGIN_SECURITY_TITLE')}</h2>
             <p className="mt-1 text-sm text-text-secondary">{t('LOGIN_SECURITY_DESCRIPTION')}</p>
@@ -104,7 +103,7 @@ export default function AdminSecurityPage() {
             </div><div className="mt-4 space-y-3">{visibleSecurityEvents.length === 0 ? <p role="status" className="p-4 text-text-secondary">{t('EVENTS_EMPTY')}</p> : visibleSecurityEvents.map((event) => <article key={event.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4"><div className="min-w-0"><p className={`font-semibold ${event.tone === 'info' ? 'text-info-text' : event.tone === 'danger' ? 'text-danger-text' : event.tone === 'success' ? 'text-success-text' : 'text-warning-text'}`}>{t(event.actionKey)}</p><p className="mt-1 text-sm text-text-primary">{t(event.userKey)}</p></div><p className="text-sm text-text-secondary">{t(event.timeKey)}</p></article>)}</div>
           </section>}
           {activeTab === 'audit-trail' && <AdminSettingsSecurityAuditTrailPanel />}
-        </>}</div>
+        </></div>
       </div>
     </div>
   );

@@ -145,9 +145,13 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
               {...form.register('branchId')} aria-invalid={Boolean(errors.branchId)} aria-describedby={errors.branchId ? 'admin-staff-users-branch-error' : undefined}
             >
               <option value="">{t('SELECT_BRANCH')}</option>
-              {ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS.map((branch) => (
-                <option key={branch.id} value={branch.id}>{branch.id === 'b1' ? t('BRANCH_DOWNTOWN') : t('BRANCH_WESTSIDE')}</option>
-              ))}
+              {branches.length > 0
+                ? branches.map((branch) => (
+                    <option key={branch.id} value={branch.id}>{branch.name}</option>
+                  ))
+                : ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS.map((branch) => (
+                    <option key={branch.id} value={branch.id}>{branch.id === 'b1' ? t('BRANCH_DOWNTOWN') : t('BRANCH_WESTSIDE')}</option>
+                  ))}
             </select>
             {errors.branchId && <p id="admin-staff-users-branch-error" className="admin-error" role="alert">{errors.branchId.message}</p>}
           </div>

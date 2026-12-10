@@ -154,7 +154,6 @@ export default function AdminEnquiriesPageView() {
           <select
             data-testid="admin_enquiries-AdminEnquiriesPageView-control-009"
             aria-label={t('FILTER_ARIA')}
-            disabled={!isDemoMode}
             className="min-h-9 rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -197,10 +196,10 @@ export default function AdminEnquiriesPageView() {
             <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-003" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-1.5 text-xs font-medium text-warning-text hover:opacity-90 motion-safe:transition-opacity" type="button" onClick={() => setIsImportModalOpen(true)} title={t('IMPORT_TITLE')}>
               <Upload size={14} strokeWidth={2} aria-hidden="true" /> {t('IMPORT')}
             </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-004" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={!isDemoMode || timeFiltered.length === 0} title={isDemoMode ? t('EXPORT_DEMO_TITLE') : t('EXPORT_LIVE_TITLE')} onClick={downloadCsv}>
+            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-004" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title={t('EXPORT_DEMO_TITLE')} onClick={downloadCsv}>
               <Download size={14} strokeWidth={2} aria-hidden="true" /> {t('CSV')}
             </button>
-            <button className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={!isDemoMode || timeFiltered.length === 0} title="Export Excel spreadsheet (.xls)" onClick={downloadExcel}>
+            <button className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title="Export Excel spreadsheet (.xls)" onClick={downloadExcel}>
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" /> Excel
             </button>
             <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-005" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" onClick={() => printAdminEnquiriesRoster(timeFiltered)}>
@@ -220,9 +219,7 @@ export default function AdminEnquiriesPageView() {
         </div>
 
         {view === 'kanban' && (
-          !isDemoMode ? (
-            <p data-testid="admin_enquiries-AdminEnquiriesPageView-state-live-unavailable" role="status" className="mt-12 rounded-xl border border-warning bg-warning-bg p-4 text-warning-text">{t('LIVE_WARNING')}</p>
-          ) : timeFiltered.length === 0 ? (
+          timeFiltered.length === 0 ? (
             <div data-testid="admin_enquiries-AdminEnquiriesPageView-state-010" className="mt-12"><AdminEmptyState showIcon={false} title={t('NO_ENQUIRIES')} description={t('NO_MATCHING_ENQUIRIES')} /></div>
           ) : (
             <div className="grid min-w-0 grid-cols-[repeat(5,minmax(15rem,84vw))] gap-4 overflow-x-auto pb-2 md:grid-cols-[repeat(5,minmax(15rem,1fr))]">

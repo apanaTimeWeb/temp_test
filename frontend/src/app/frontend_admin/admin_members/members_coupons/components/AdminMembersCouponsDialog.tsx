@@ -128,7 +128,7 @@ export function AdminCouponsDialog({
   };
 
   const submit = form.handleSubmit((values) => {
-    if (isDemoMode && intent === 'create') {
+    if (intent === 'create') {
       onCreateDemoCoupon(schema.parse(values));
       onOpenChange(false);
       return;
