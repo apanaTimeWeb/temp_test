@@ -40,8 +40,7 @@ export class SuperadminNotificationsOverviewDispatchCommandController {
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST notifications-overview-dispatch (:id/retry)' })
   @Post(':id/retry')
-  retryDispatch(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string, @Body() body: unknown) {
-    const payload = body && typeof body === 'object' ? { ...(body as Record<string, unknown>), notificationId: id } : { notificationId: id };
-    return this.dispatch(req, payload);
+  retryDispatch(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
+    return this.service.retry(this.extractActor(req), id);
   }
 }

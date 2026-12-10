@@ -9,4 +9,5 @@ export interface CommunicationNoticeRecord {
   readonly targetLibrariesCount: number;
   readonly status: 'ACTIVE' | 'EXPIRED';
   readonly createdAt: string;
+  readonly lastBroadcastAt?: string;
 }

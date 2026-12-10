@@ -2,12 +2,14 @@
 // RESPONSIBILITY: TanStack Query v5 hooks for quota upgrade requests list and KPIs with debouncing.
 import { useState, useEffect } from 'react';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useQuery } from '@tanstack/react-query';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.query_keys';
 import {
   fetchQuotaRequestsList,
   fetchQuotaRequestsKpis,
 } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.api';
+import type { QuotaUpgradeRequestRecord } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/types/SuperadminUsageQuotaRequestsTypes';
 import { useSuperadminUsageQuotaRequestsStore } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/state/useSuperadminUsageQuotaRequestsStore';
 import {
   getMockQuotaRequestsResponse,
@@ -32,7 +34,7 @@ export function useSuperadminUsageQuotaRequestsQueries() {
     queryFn: async () => {
       try {
         const res = await fetchQuotaRequestsList(filters);
-        if (res.success && res.data) return res.data;
+        if (res.success && res.data) return (extractSuperadminArray(res) ?? res.data) as QuotaUpgradeRequestRecord[];
         if (isFrontendDemoModeEnabled()) {
           return getMockQuotaRequestsResponse(debouncedSearch, status, resourceType).data ?? [];
         }

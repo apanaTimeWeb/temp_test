@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminWebhooksEndpointsCommandController -> SuperadminWebhooksEndpointsService -> response envelope
 
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -41,6 +41,12 @@ export class SuperadminWebhooksEndpointsCommandController {
   @Patch(':id')
   patchWebhook(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string, @Body() body: unknown) {
     return this.updateWebhook(req, id, body);
+  }
+
+  @ApiOperation({ summary: 'DELETE webhooks-endpoints (:id)' })
+  @Delete(':id')
+  deleteWebhook(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
+    return this.service.remove(this.extractActor(req), id);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)

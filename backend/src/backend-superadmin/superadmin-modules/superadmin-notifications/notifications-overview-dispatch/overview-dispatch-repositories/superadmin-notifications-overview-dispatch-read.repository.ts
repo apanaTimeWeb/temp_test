@@ -43,6 +43,17 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
     return Array.from(this.dispatches.values());
   }
 
+  async findByIdAsync(id: string): Promise<NotificationDispatchRecord | undefined> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_notifications_dispatch_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        [id],
+      )) as Array<{ payload: NotificationDispatchRecord }>;
+      if (rows[0]?.payload) return rows[0].payload;
+    }
+    return this.dispatches.get(id);
+  }
+
   /**
    * @description Executes saveAsync operation.
    * @returns Promise resolving to the operation result.

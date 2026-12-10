@@ -1,6 +1,7 @@
 // FLOW: Feature caller -> superadmin_communication/communication_notices/api/superadmin_communication_notices_read.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
 /** Responsibility: Communication Notices read API boundary; owns only the notices resource. */
 import { apiFetch } from '@/lib/api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { parseSuperadminCommunicationNoticesApiResponse } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/utils/SuperadminCommunicationNoticesApiResponse';
 import { SUPERADMIN_COMMUNICATION_NOTICES_API as __SUPERADMIN_COMMUNICATION_NOTICES_API } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/config/superadmin_communication_notices.url_config';
@@ -19,7 +20,10 @@ export async function fetchSuperadminCommunicationNotices(): Promise<SuperadminC
   let rows: Array<{ id: string; title?: string; message?: string; createdAt?: string; validTill?: string }> = [];
   try {
     const payload: unknown = await apiFetch(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICES_LIST);
-    rows = parseSuperadminCommunicationNoticesApiResponse(payload, (data) => SuperadminCommunicationNoticesResponseSchema.parse(data));
+    const unwrapped = extractSuperadminArray(payload);
+    rows = unwrapped
+      ? SuperadminCommunicationNoticesResponseSchema.parse(unwrapped)
+      : parseSuperadminCommunicationNoticesApiResponse(payload, (data) => SuperadminCommunicationNoticesResponseSchema.parse(data));
   } catch (err) {
     if (isFrontendDemoModeEnabled()) {
       rows = [...SUPERADMIN_COMMUNICATION_NOTICE_FIXTURES];
@@ -41,5 +45,39 @@ export async function fetchSuperadminCommunicationNotices(): Promise<SuperadminC
       validTill: SuperadminCommunicationDateOnly(item.validTill),
       status: validExpiry && validExpiry >= today ? 'Active' : 'Expired',
     };
+  });
+}
+
+export async function createSuperadminCommunicationNotice(
+  payload: { title: string; message: string; validTill: string; targetLibrariesCount?: number },
+  idempotencyKey?: string,
+) {
+  return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICES_LIST, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateSuperadminCommunicationNotice(
+  id: string,
+  payload: { title?: string; message?: string; validTill?: string; targetLibrariesCount?: number },
+) {
+  return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteSuperadminCommunicationNotice(id: string) {
+  return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {
+    method: 'DELETE',
+  });
+}
+
+export async function broadcastSuperadminCommunicationNotice(id: string, idempotencyKey?: string) {
+  return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_BROADCAST(id), {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
   });
 }

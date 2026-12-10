@@ -2,9 +2,11 @@
 // RESPONSIBILITY: Orchestrates TanStack Query fetching for 12-resource usage overview with debouncing.
 import { useState, useEffect } from 'react';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useQuery } from '@tanstack/react-query';
 import { SUPERADMIN_USAGE_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/api/superadmin_usage_overview.query_keys';
 import { fetchUsageOverviewList, fetchSystemUsageSummary } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/api/superadmin_usage_overview.api';
+import type { LibraryUsageRecord } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/types/SuperadminUsageOverviewTypes';
 import { useSuperadminUsageOverviewStore } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/state/useSuperadminUsageOverviewStore';
 import { getMockUsageOverviewResponse, getMockSystemSummaryResponse } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/mocks/handlers/superadmin_usage_overview.handlers';
 
@@ -31,7 +33,7 @@ export function useSuperadminUsageOverviewList() {
     queryFn: async () => {
       try {
         const res = await fetchUsageOverviewList(queryFilters);
-        if (res.success && res.data) return res.data;
+        if (res.success && res.data) return (extractSuperadminArray(res) ?? res.data) as LibraryUsageRecord[];
         if (isFrontendDemoModeEnabled()) {
           // Fallback to local deterministic mock
         return getMockUsageOverviewResponse('ACTIVE', debouncedSearch, planTier).data ?? [];

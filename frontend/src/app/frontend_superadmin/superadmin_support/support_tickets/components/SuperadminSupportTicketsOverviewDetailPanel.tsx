@@ -222,7 +222,6 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
           onSavePreview={() => {
             onSave({ ...tkt, status, assignee, priority, messages, internalNotes, attachmentsList: attachments, escalation, resolution, timeLimitedAccess });
             setOperationMessage(t('COPY.LOCAL_PREVIEW_APPLIED_MESSAGE'));
-            toast.success('Ticket preview state saved');
           }}
           t={t}
         />

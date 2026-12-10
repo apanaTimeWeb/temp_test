@@ -39,8 +39,7 @@ export class SuperadminApiAccessKeysCommandController {
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST api-access-keys (:keyId/rotate)' })
   @Post(':keyId/rotate')
-  rotate(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('keyId') keyId: string, @Body() body: unknown) {
-    const payload = body && typeof body === 'object' ? { ...(body as Record<string, unknown>), rotateKeyId: keyId } : { rotateKeyId: keyId };
-    return this.service.issue(this.extractActor(req), payload);
+  rotate(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('keyId') keyId: string) {
+    return this.service.rotate(this.extractActor(req), keyId);
   }
 }

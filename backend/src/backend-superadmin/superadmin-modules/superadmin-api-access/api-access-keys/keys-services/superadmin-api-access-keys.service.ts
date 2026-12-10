@@ -62,6 +62,18 @@ export class SuperadminApiAccessKeysService {
     return this.repo.saveAsync(record);
   }
 
+  async rotate(actor: { actorId: string; roleId: string; permissions: readonly string[] }, keyId: string) {
+    assertSuperadminActor(actor, 'superadmin.api_access.keys.create', 'API_ACCESS.KEYS.FORBIDDEN');
+    const existing = await this.repo.findByIdAsync(keyId);
+    if (!existing) throw new NotFoundException(`API_ACCESS.KEYS.NOT_FOUND:${keyId}`);
+    const rotated: ApiAccessKeyMetadataRecord = {
+      ...existing,
+      keyPrefix: `libos_${randomBytes(4).toString('hex')}`,
+      status: 'ACTIVE',
+    };
+    return this.repo.saveAsync(rotated);
+  }
+
   /**
    * @description Executes revoke operation.
    * @returns Promise resolving to the operation result.

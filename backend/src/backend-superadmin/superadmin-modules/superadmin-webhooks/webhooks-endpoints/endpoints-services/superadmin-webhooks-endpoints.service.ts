@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
 
@@ -58,6 +58,13 @@ export class SuperadminWebhooksEndpointsService {
       createdAt: new Date().toISOString(),
     };
     return this.repo.saveAsync(record);
+  }
+
+  async remove(actor: { actorId: string; roleId: string; permissions: readonly string[] }, webhookId: string) {
+    assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.manage', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
+    const deleted = await this.repo.softDeleteAsync(webhookId);
+    if (!deleted) throw new NotFoundException(`WEBHOOKS.ENDPOINTS.NOT_FOUND:${webhookId}`);
+    return { id: webhookId, deleted: true };
   }
 
   /**

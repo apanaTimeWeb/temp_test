@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminCommunicationNoticesCommandController -> SuperadminCommunicationNoticesService -> response envelope
 
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -24,6 +24,29 @@ export class SuperadminCommunicationNoticesCommandController {
   @Post()
   publish(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.publish(this.extractActor(req), body);
+  }
+
+  @ApiOperation({ summary: 'PATCH communication-notices/:id' })
+  @Patch(':id')
+  update(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.service.update(this.extractActor(req), id, body);
+  }
+
+  @ApiOperation({ summary: 'DELETE communication-notices/:id' })
+  @Delete(':id')
+  remove(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
+    return this.service.remove(this.extractActor(req), id);
+  }
+
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST communication-notices/:id/broadcast' })
+  @Post(':id/broadcast')
+  broadcast(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
+    return this.service.broadcast(this.extractActor(req), id);
   }
 
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {

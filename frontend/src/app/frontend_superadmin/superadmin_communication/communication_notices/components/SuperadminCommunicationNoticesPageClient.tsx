@@ -13,6 +13,12 @@ import { Plus, AlertCircle, ShieldCheck } from 'lucide-react';
 import { useSuperadminCommunicationNoticesConfirm } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/hooks/useSuperadminCommunicationNoticesConfirm';
 import { useSuperadminCommunicationNoticesUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/hooks/useSuperadminCommunicationNoticesUnsavedChangesGuard';
 import { useSuperadminCommunicationNoticesQuery } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/hooks/useSuperadminCommunicationNoticesQueries';
+import {
+  createSuperadminCommunicationNotice,
+  updateSuperadminCommunicationNotice,
+  deleteSuperadminCommunicationNotice,
+  broadcastSuperadminCommunicationNotice,
+} from '@/app/frontend_superadmin/superadmin_communication/communication_notices/api/superadmin_communication_notices_read.api';
 import { SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/api/superadmin_communication_notices.query_keys';
 import {
   SuperadminCommunicationNoticeSchema,
@@ -77,9 +83,56 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
     setShowAdd(true);
   };
 
-  const handleSave = () => showToast(tCopy('COPY.TOAST_NOTICE_WRITE_API_UNAVAILABLE'));
-  const handleDelete = () => { if (deleteItem) showToast(tCopy('COPY.TOAST_NOTICE_DELETE_API_UNAVAILABLE')); };
-  const handleBroadcast = () => { setBroadcastItem(null); showToast(tCopy('COPY.TOAST_WHATSAPP_BROADCAST_UNAVAILABLE')); };
+  const handleSave = async (values: SuperadminCommunicationNoticeFormValues) => {
+    try {
+      if (editItem) {
+        await updateSuperadminCommunicationNotice(editItem.id, {
+          title: values.title.trim(),
+          message: values.message.trim(),
+          validTill: values.validTill,
+        });
+        showToast(`Updated notice "${values.title.trim()}"`);
+      } else {
+        await createSuperadminCommunicationNotice({
+          title: values.title.trim(),
+          message: values.message.trim(),
+          validTill: values.validTill,
+          targetLibrariesCount: 1,
+        });
+        showToast(`Published notice "${values.title.trim()}"`);
+      }
+      reset({ title: '', message: '', validTill: '' });
+      setEditItem(null);
+      setShowAdd(false);
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save notice');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteItem) return;
+    try {
+      await deleteSuperadminCommunicationNotice(deleteItem.id);
+      showToast(`Deleted notice "${deleteItem.title}"`);
+      setDeleteItem(null);
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete notice');
+    }
+  };
+
+  const handleBroadcast = async () => {
+    if (!broadcastItem) return;
+    try {
+      await broadcastSuperadminCommunicationNotice(broadcastItem.id);
+      showToast(`Broadcast dispatched for "${broadcastItem.title}"`);
+      setBroadcastItem(null);
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to broadcast notice');
+    }
+  };
 
   const filteredNotices = useMemo(() => {
     return notices.filter((n) => {

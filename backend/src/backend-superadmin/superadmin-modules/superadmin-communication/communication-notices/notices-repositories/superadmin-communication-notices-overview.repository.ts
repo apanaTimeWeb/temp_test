@@ -38,9 +38,32 @@ export class SuperadminCommunicationNoticesOverviewRepository {
       const rows = (await this.dataSource!.query(
         `SELECT payload FROM public.superadmin_communication_notices_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: CommunicationNoticeRecord }>;
-      if (rows.length > 0) return rows.map((r) => r.payload);
+      return rows.map((r) => r.payload);
     }
     return Array.from(this.notices.values());
+  }
+
+  async findByIdAsync(id: string): Promise<CommunicationNoticeRecord | undefined> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_communication_notices_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        [id],
+      )) as Array<{ payload: CommunicationNoticeRecord }>;
+      return rows[0]?.payload;
+    }
+    return this.notices.get(id);
+  }
+
+  async softDeleteAsync(id: string): Promise<boolean> {
+    const existedInMemory = this.notices.delete(id);
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `UPDATE public.superadmin_communication_notices_records SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id`,
+        [id],
+      )) as Array<{ id: string }>;
+      return rows.length > 0;
+    }
+    return existedInMemory;
   }
 
   /**

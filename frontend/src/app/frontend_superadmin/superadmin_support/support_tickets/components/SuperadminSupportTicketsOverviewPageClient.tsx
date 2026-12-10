@@ -27,6 +27,47 @@ import SuperadminSupportTicketsHeroControls from '@/app/frontend_superadmin/supe
 import { useTranslations } from 'next-intl';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
+function mapBackendTicketToUi(
+  raw: Record<string, unknown>,
+  fallback?: Partial<SuperadminSupportTicket>,
+): SuperadminSupportTicket {
+  const createdAt = typeof raw.createdAt === 'string' ? raw.createdAt : undefined;
+  const age =
+    typeof raw.age === 'string'
+      ? raw.age
+      : createdAt
+        ? new Date(createdAt).toLocaleDateString()
+        : (fallback?.age ?? 'Just now');
+  const escalatedTo = raw.escalatedTo as SuperadminSupportTicket['escalation'] extends infer E
+    ? E extends { escalatedTo?: infer T }
+      ? T
+      : never
+    : never;
+  const resolutionNotes = typeof raw.resolutionNotes === 'string' ? raw.resolutionNotes : undefined;
+
+  return {
+    ...(fallback ?? {}),
+    id: String(raw.id ?? fallback?.id ?? ''),
+    subject: String(raw.subject ?? fallback?.subject ?? ''),
+    tenant: String(raw.tenantName ?? raw.tenant ?? fallback?.tenant ?? 'Unknown Tenant'),
+    priority: (raw.priority ?? fallback?.priority ?? 'Medium') as SuperadminSupportTicket['priority'],
+    status: (raw.status ?? fallback?.status ?? 'Open') as SuperadminSupportTicket['status'],
+    category: (raw.category ?? fallback?.category ?? 'Technical issue') as SuperadminSupportTicket['category'],
+    assignee: String(raw.assignee ?? fallback?.assignee ?? 'Unassigned'),
+    slaBreach: typeof raw.slaBreach === 'boolean' ? raw.slaBreach : Boolean(fallback?.slaBreach),
+    age,
+    replies: typeof raw.replies === 'number' ? raw.replies : (fallback?.replies ?? 0),
+    hasAttachment: typeof raw.hasAttachment === 'boolean' ? raw.hasAttachment : Boolean(fallback?.hasAttachment),
+    desc: String(raw.desc ?? fallback?.desc ?? raw.subject ?? ''),
+    escalation: escalatedTo
+      ? { ...(fallback?.escalation ?? {}), isEscalated: true, escalatedTo }
+      : fallback?.escalation,
+    resolution: resolutionNotes
+      ? { ...(fallback?.resolution ?? {}), notes: resolutionNotes }
+      : fallback?.resolution,
+  };
+}
+
 export default function SuperadminSupportTicketsOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_SUPPORT_TICKETS');
   const [tickets, setTickets] = useState<SuperadminSupportTicket[]>(() =>
@@ -38,7 +79,7 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
     void fetchSupportTickets().then((res) => {
       const items = extractSuperadminArray(res);
       if (active && items) {
-        setTickets(items as any);
+        setTickets(items.map((item) => mapBackendTicketToUi((item ?? {}) as Record<string, unknown>)));
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {
@@ -160,10 +201,19 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
           onCreateTicket={(newTicket) => {
-            setTickets((prev) => [newTicket, ...prev]);
-            void createSupportTicket(newTicket as unknown as Record<string, unknown>)
-              .then(() => {
-                showToast(`Support Ticket ${newTicket.id} created successfully for ${newTicket.tenant}`);
+            const payload = {
+              libraryId: newTicket.tenant.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lib-default',
+              tenantName: newTicket.tenant.trim(),
+              category: newTicket.category,
+              priority: newTicket.priority,
+              subject: newTicket.subject.trim(),
+            };
+            void createSupportTicket(payload)
+              .then((res) => {
+                const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
+                const savedTicket = mapBackendTicketToUi(raw ?? {}, newTicket);
+                setTickets((prev) => [savedTicket, ...prev]);
+                showToast(`Support Ticket ${savedTicket.id} created successfully for ${savedTicket.tenant}`);
               })
               .catch((err) => {
                 toast.error(err instanceof Error ? err.message : 'Failed to create support ticket');
@@ -201,6 +251,8 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
         <SuperadminSupportTicketsOverviewSemanticTable
           rowData={filtered}
           columnDefs={colDefs}
+          pagination={true}
+          paginationPageSize={10}
           onRowClick={setSelected}
         />
       </div>

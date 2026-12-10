@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
 
@@ -84,5 +84,16 @@ export class SuperadminNotificationsOverviewDispatchService {
       createdAt: new Date().toISOString(),
     };
     return this.repo.saveAsync(record);
+  }
+
+  async retry(actor: { actorId: string; roleId: string; permissions: readonly string[] }, id: string) {
+    this.assertAuth(actor, 'superadmin.notifications.dispatch.create');
+    const existing = await this.repo.findByIdAsync(id);
+    if (!existing) throw new NotFoundException(`NOTIFICATIONS.DISPATCH.NOT_FOUND:${id}`);
+    const retried: NotificationDispatchRecord = {
+      ...existing,
+      status: 'DISPATCHED',
+    };
+    return this.repo.saveAsync(retried);
   }
 }
