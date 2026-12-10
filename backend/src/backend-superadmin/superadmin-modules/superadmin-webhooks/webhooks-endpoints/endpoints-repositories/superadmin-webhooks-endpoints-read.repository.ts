@@ -1,7 +1,51 @@
-/**
- * superadmin-webhooks-endpoints-read.repository module.
- */
-// RESPONSIBILITY: Reserved structural artifact superadmin-webhooks-endpoints-read.repository.ts.
-// FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-repositories/superadmin-webhooks-endpoints-deliveries-read.repository.ts; no executable behavior.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+// RESPONSIBILITY: Persists and queries superadmin webhook endpoints in PostgreSQL.
+// FLOW: SuperadminWebhooksEndpointsService -> SuperadminWebhooksEndpointsReadRepository -> PostgreSQL
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
+import type { WebhookEndpointRecord } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-services/superadmin-webhooks-endpoints.service.js';
+
+@Injectable()
+export class SuperadminWebhooksEndpointsReadRepository {
+  private readonly endpoints = new Map<string, WebhookEndpointRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_webhooks_endpoints_records (
+        id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
+
+  async findAllAsync(): Promise<WebhookEndpointRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_webhooks_endpoints_records ORDER BY updated_at DESC`,
+      )) as Array<{ payload: WebhookEndpointRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+    }
+    return Array.from(this.endpoints.values());
+  }
+
+  async saveAsync(record: WebhookEndpointRecord): Promise<WebhookEndpointRecord> {
+    this.endpoints.set(record.id, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_webhooks_endpoints_records (id, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.id, JSON.stringify(record)],
+      );
+    }
+    return record;
+  }
+}

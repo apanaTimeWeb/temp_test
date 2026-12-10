@@ -30,13 +30,13 @@ export class SuperadminApiRateLimitsPolicyService {
     this.repo = repository ?? new SuperadminApiRateLimitsPolicyRepository();
   }
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.api_rate_limits.view', 'API_RATE_LIMITS.FORBIDDEN');
-    const items = this.repo.findAll();
+    const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
-  upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.api_rate_limits.manage', 'API_RATE_LIMITS.FORBIDDEN');
     const parsed = ApiRateLimitPolicySchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -44,6 +44,6 @@ export class SuperadminApiRateLimitsPolicyService {
       ...parsed.data,
       updatedAt: new Date().toISOString(),
     };
-    return this.repo.save(record);
+    return this.repo.saveAsync(record);
   }
 }

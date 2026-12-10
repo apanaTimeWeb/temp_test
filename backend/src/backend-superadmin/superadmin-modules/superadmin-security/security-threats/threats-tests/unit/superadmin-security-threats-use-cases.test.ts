@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SuperadminSecurityThreatsService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-services/superadmin-security-threats.service.js';
 
-test('security-threats reports and lists threats', () => {
+test('security-threats reports and lists threats', async () => {
   const service = new SuperadminSecurityThreatsService();
   const actor = {
     actorId: 'superadmin-1',
@@ -10,11 +10,11 @@ test('security-threats reports and lists threats', () => {
     permissions: ['superadmin.security.threats.view', 'superadmin.security.threats.create'],
   };
 
-  const reported = service.report(actor, {
+  const reported = await service.report(actor, {
     severity: 'HIGH',
     sourceIp: '203.0.113.42',
     description: 'Credential stuffing burst detected on login endpoint',
   });
   assert.equal(reported.status, 'OPEN');
-  assert.equal(service.list(actor).total, 1);
+  assert.equal((await service.list(actor)).total, 1);
 });

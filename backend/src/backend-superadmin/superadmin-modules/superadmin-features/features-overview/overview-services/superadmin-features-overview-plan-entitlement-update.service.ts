@@ -49,7 +49,7 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
       throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
     }
 
-    const existing = this.repository.findById(parsed.data.moduleId);
+    const existing = await this.repository.findByIdAsync(parsed.data.moduleId);
     if (!existing) {
       throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
     }
@@ -62,7 +62,7 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
       updatedAt: new Date().toISOString(),
     });
 
-    this.repository.save(updated);
+    await this.repository.saveAsync(updated);
 
     await (this.audit ?? this.stubs.audit).record({
       actor,

@@ -38,11 +38,11 @@ export class SuperadminFeaturesOverviewPlatformModuleStateQueryService {
       throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
     }
 
-    const items = this.repository.list({
+    const items = await this.repository.listAsync({
       search: parsed.data.search,
       category: parsed.data.category,
     });
-    const response = this.responseMapper.toStateResponse(items, this.repository.all());
+    const response = this.responseMapper.toStateResponse(items, await this.repository.allAsync());
 
     if (parsed.data.format === 'rag') {
       return this.ragMapper.toRagDocument(response);

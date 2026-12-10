@@ -1,8 +1,9 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { SuperadminWebhooksEndpointsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-read.repository.js';
 
 export const WebhookEndpointCreateSchema = z
   .object({
@@ -27,14 +28,19 @@ export interface WebhookEndpointRecord {
  */
 @Injectable()
 export class SuperadminWebhooksEndpointsService {
-  private readonly endpoints = new Map<string, WebhookEndpointRecord>();
+  private readonly repo: SuperadminWebhooksEndpointsReadRepository;
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.view', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
-    return { total: this.endpoints.size, items: Array.from(this.endpoints.values()) };
+  constructor(@Optional() repository?: SuperadminWebhooksEndpointsReadRepository) {
+    this.repo = repository ?? new SuperadminWebhooksEndpointsReadRepository();
   }
 
-  register(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.view', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
+  }
+
+  async register(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.manage', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
     const parsed = WebhookEndpointCreateSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -43,8 +49,7 @@ export class SuperadminWebhooksEndpointsService {
       ...parsed.data,
       createdAt: new Date().toISOString(),
     };
-    this.endpoints.set(record.id, record);
-    return record;
+    return this.repo.saveAsync(record);
   }
 
   pingWebhook(actor: { actorId: string; roleId: string; permissions: readonly string[] }, webhookId: string) {

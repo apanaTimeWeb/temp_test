@@ -1,5 +1,7 @@
 // FLOW: Service -> Repository -> Database
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
 import type { TenantModuleOverrideRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-types/superadmin-features-tenant-overrides-types.js';
 
 /**
@@ -8,6 +10,43 @@ import type { TenantModuleOverrideRecord } from '@/backend-superadmin/superadmin
 @Injectable()
 export class SuperadminFeaturesTenantOverridesSearchRepository {
   private readonly records = new Map<string, TenantModuleOverrideRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_features_tenant_overrides_records (
+        id TEXT PRIMARY KEY,
+        tenant_id TEXT NOT NULL,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
+
+  private async loadAllRecords(): Promise<readonly TenantModuleOverrideRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_features_tenant_overrides_records ORDER BY updated_at DESC`,
+      )) as Array<{ payload: TenantModuleOverrideRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+      if (this.records.size > 0) {
+        for (const item of this.records.values()) {
+          await this.dataSource!.query(
+            `INSERT INTO public.superadmin_features_tenant_overrides_records (id, tenant_id, payload, updated_at)
+             VALUES ($1, $2, $3::jsonb, NOW()) ON CONFLICT (id) DO NOTHING`,
+            [item.id, item.tenantId, JSON.stringify(item)],
+          );
+        }
+      }
+    }
+    return Array.from(this.records.values());
+  }
 
   seed(items: readonly TenantModuleOverrideRecord[]): void {
     this.records.clear();
@@ -20,16 +59,57 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
     this.records.set(record.id, record);
   }
 
+  async saveAsync(record: TenantModuleOverrideRecord): Promise<void> {
+    this.records.set(record.id, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_features_tenant_overrides_records (id, tenant_id, payload, updated_at)
+         VALUES ($1, $2, $3::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET tenant_id = EXCLUDED.tenant_id, payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.id, record.tenantId, JSON.stringify(record)],
+      );
+    }
+  }
+
   deleteById(id: string): boolean {
     return this.records.delete(id);
+  }
+
+  async deleteByIdAsync(id: string): Promise<boolean> {
+    const deletedLocal = this.records.delete(id);
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `DELETE FROM public.superadmin_features_tenant_overrides_records WHERE id = $1 RETURNING id`,
+        [id],
+      )) as Array<{ id: string }>;
+      return rows.length > 0 || deletedLocal;
+    }
+    return deletedLocal;
   }
 
   findById(id: string): TenantModuleOverrideRecord | null {
     return this.records.get(id) ?? null;
   }
 
+  async findByIdAsync(id: string): Promise<TenantModuleOverrideRecord | null> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_features_tenant_overrides_records WHERE id = $1 LIMIT 1`,
+        [id],
+      )) as Array<{ payload: TenantModuleOverrideRecord }>;
+      if (rows[0]?.payload) return rows[0].payload;
+    }
+    return this.records.get(id) ?? null;
+  }
+
   list(tenantId?: string): readonly TenantModuleOverrideRecord[] {
     const all = Array.from(this.records.values());
+    if (!tenantId) return all;
+    return all.filter((r) => r.tenantId === tenantId);
+  }
+
+  async listAsync(tenantId?: string): Promise<readonly TenantModuleOverrideRecord[]> {
+    const all = await this.loadAllRecords();
     if (!tenantId) return all;
     return all.filter((r) => r.tenantId === tenantId);
   }

@@ -1,5 +1,7 @@
 // FLOW: Service -> Repository -> Database
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
 import type {
   SuperadminBillingInvoiceRecord,
   SuperadminPaymentFailurePolicy,
@@ -20,6 +22,50 @@ export class SuperadminBillingInvoicesSearchRepository {
     notifyEmailOnFailure: true,
     updatedAt: '2026-01-01T00:00:00.000Z',
   };
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_billing_invoices_records (
+        id TEXT PRIMARY KEY,
+        invoice_number TEXT NOT NULL,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_billing_failure_policies (
+        id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
+
+  private async loadAllRecords(): Promise<readonly SuperadminBillingInvoiceRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_billing_invoices_records ORDER BY updated_at DESC`,
+      )) as Array<{ payload: SuperadminBillingInvoiceRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+      if (this.records.size > 0) {
+        for (const rec of this.records.values()) {
+          await this.dataSource!.query(
+            `INSERT INTO public.superadmin_billing_invoices_records (id, invoice_number, payload, updated_at)
+             VALUES ($1, $2, $3::jsonb, NOW()) ON CONFLICT (id) DO NOTHING`,
+            [rec.id, rec.invoiceNumber, JSON.stringify(rec)],
+          );
+        }
+      }
+    }
+    return Array.from(this.records.values());
+  }
 
   seed(records: readonly SuperadminBillingInvoiceRecord[]): void {
     this.records.clear();
@@ -32,8 +78,24 @@ export class SuperadminBillingInvoicesSearchRepository {
     this.records.set(record.id, record);
   }
 
+  async saveAsync(record: SuperadminBillingInvoiceRecord): Promise<void> {
+    this.records.set(record.id, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_billing_invoices_records (id, invoice_number, payload, updated_at)
+         VALUES ($1, $2, $3::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET invoice_number = EXCLUDED.invoice_number, payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.id, record.invoiceNumber, JSON.stringify(record)],
+      );
+    }
+  }
+
   all(): readonly SuperadminBillingInvoiceRecord[] {
     return Array.from(this.records.values());
+  }
+
+  async allAsync(): Promise<readonly SuperadminBillingInvoiceRecord[]> {
+    return this.loadAllRecords();
   }
 
   findByIdOrNumber(idOrNumber: string): SuperadminBillingInvoiceRecord | null {
@@ -45,12 +107,49 @@ export class SuperadminBillingInvoicesSearchRepository {
     return null;
   }
 
+  async findByIdOrNumberAsync(idOrNumber: string): Promise<SuperadminBillingInvoiceRecord | null> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_billing_invoices_records WHERE id = $1 OR invoice_number = $1 LIMIT 1`,
+        [idOrNumber],
+      )) as Array<{ payload: SuperadminBillingInvoiceRecord }>;
+      if (rows[0]?.payload) return rows[0].payload;
+    }
+    return this.findByIdOrNumber(idOrNumber);
+  }
+
   getFailurePolicy(): SuperadminPaymentFailurePolicy {
+    return this.failurePolicy;
+  }
+
+  async getFailurePolicyAsync(): Promise<SuperadminPaymentFailurePolicy> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_billing_failure_policies WHERE id = 'default' LIMIT 1`,
+      )) as Array<{ payload: SuperadminPaymentFailurePolicy }>;
+      if (rows[0]?.payload) {
+        this.failurePolicy = rows[0].payload;
+        return rows[0].payload;
+      }
+    }
     return this.failurePolicy;
   }
 
   saveFailurePolicy(policy: SuperadminPaymentFailurePolicy): SuperadminPaymentFailurePolicy {
     this.failurePolicy = policy;
+    return this.failurePolicy;
+  }
+
+  async saveFailurePolicyAsync(policy: SuperadminPaymentFailurePolicy): Promise<SuperadminPaymentFailurePolicy> {
+    this.failurePolicy = policy;
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_billing_failure_policies (id, payload, updated_at)
+         VALUES ('default', $1::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [JSON.stringify(policy)],
+      );
+    }
     return this.failurePolicy;
   }
 
@@ -67,12 +166,42 @@ export class SuperadminBillingInvoicesSearchRepository {
     page: number;
     limit: number;
   } {
+    return this.filterSlice(Array.from(this.records.values()), filters);
+  }
+
+  async listAsync(filters: {
+    search?: string;
+    status?: string;
+    billingCycle?: string;
+    gateway?: string;
+    page: number;
+    limit: number;
+  }): Promise<{
+    items: readonly SuperadminBillingInvoiceRecord[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    return this.filterSlice(await this.loadAllRecords(), filters);
+  }
+
+  private filterSlice(
+    rows: readonly SuperadminBillingInvoiceRecord[],
+    filters: {
+      search?: string;
+      status?: string;
+      billingCycle?: string;
+      gateway?: string;
+      page: number;
+      limit: number;
+    },
+  ) {
     const search = filters.search?.trim().toLowerCase() ?? '';
     const status = filters.status?.trim() ?? '';
     const cycle = filters.billingCycle?.trim() ?? '';
     const gateway = filters.gateway?.trim() ?? '';
 
-    const filtered = Array.from(this.records.values()).filter((inv) => {
+    const filtered = rows.filter((inv) => {
       if (search) {
         const hay = `${inv.id} ${inv.invoiceNumber} ${inv.tenant} ${inv.gst}`.toLowerCase();
         if (!hay.includes(search)) return false;

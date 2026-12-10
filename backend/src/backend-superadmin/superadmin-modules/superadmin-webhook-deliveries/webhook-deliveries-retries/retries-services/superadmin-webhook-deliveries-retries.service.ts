@@ -27,15 +27,15 @@ export class SuperadminWebhookDeliveriesRetriesService {
     this.repo.seed(items);
   }
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.webhook_deliveries.view', 'WEBHOOK_DELIVERIES.FORBIDDEN');
-    const items = this.repo.findAll();
+    const items = await this.repo.findAllAsync();
     return { total: items.length, items };
   }
 
-  retry(actor: { actorId: string; roleId: string; permissions: readonly string[] }, deliveryId: string) {
+  async retry(actor: { actorId: string; roleId: string; permissions: readonly string[] }, deliveryId: string) {
     assertSuperadminActor(actor, 'superadmin.webhook_deliveries.retry', 'WEBHOOK_DELIVERIES.FORBIDDEN');
-    const existing = this.repo.findById(deliveryId);
+    const existing = await this.repo.findByIdAsync(deliveryId);
     if (!existing) throw new NotFoundException(`WEBHOOK_DELIVERIES.NOT_FOUND:${deliveryId}`);
     const retried: WebhookDeliveryRecord = {
       ...existing,
@@ -43,6 +43,6 @@ export class SuperadminWebhookDeliveriesRetriesService {
       attemptCount: existing.attemptCount + 1,
       lastAttemptAt: new Date().toISOString(),
     };
-    return this.repo.save(retried);
+    return this.repo.saveAsync(retried);
   }
 }

@@ -1,0 +1,51 @@
+// RESPONSIBILITY: Persists and queries superadmin communication notices in PostgreSQL.
+// FLOW: SuperadminCommunicationNoticesService -> SuperadminCommunicationNoticesOverviewRepository -> PostgreSQL
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
+import type { CommunicationNoticeRecord } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices.service.js';
+
+@Injectable()
+export class SuperadminCommunicationNoticesOverviewRepository {
+  private readonly notices = new Map<string, CommunicationNoticeRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_communication_notices_records (
+        id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
+
+  async findAllAsync(): Promise<CommunicationNoticeRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_communication_notices_records ORDER BY updated_at DESC`,
+      )) as Array<{ payload: CommunicationNoticeRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+    }
+    return Array.from(this.notices.values());
+  }
+
+  async saveAsync(record: CommunicationNoticeRecord): Promise<CommunicationNoticeRecord> {
+    this.notices.set(record.id, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_communication_notices_records (id, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.id, JSON.stringify(record)],
+      );
+    }
+    return record;
+  }
+}

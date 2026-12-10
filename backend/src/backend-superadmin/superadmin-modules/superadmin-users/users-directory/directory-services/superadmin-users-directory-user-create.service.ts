@@ -38,13 +38,13 @@ export class SuperadminUsersDirectoryUserCreateService {
     @Optional() private readonly audit?: UsersDirectoryAuditPort,
   ) {}
 
-  list(actor: UsersDirectoryActorContext, rawFilter: unknown) {
+  async list(actor: UsersDirectoryActorContext, rawFilter: unknown) {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.VIEW);
     const parsed = SuperadminUsersDirectoryFilterSchema.safeParse(rawFilter ?? {});
     if (!parsed.success) {
       throw new SuperadminUsersDirectoryValidationException(parsed.error.message);
     }
-    const pageResult = this.repository.list({
+    const pageResult = await this.repository.listAsync({
       search: parsed.data.search,
       role: parsed.data.role,
       status: parsed.data.status,
@@ -56,7 +56,7 @@ export class SuperadminUsersDirectoryUserCreateService {
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItems: this.repository.all(),
+      allItems: await this.repository.allAsync(),
     });
     if (parsed.data.format === 'rag') {
       return this.ragMapper.toRagDocument(res);
@@ -74,7 +74,7 @@ export class SuperadminUsersDirectoryUserCreateService {
       throw new SuperadminUsersDirectoryValidationException(parsed.error.message);
     }
 
-    if (this.repository.findByUsernameOrEmail(parsed.data.username, parsed.data.email)) {
+    if (await this.repository.findByUsernameOrEmailAsync(parsed.data.username, parsed.data.email)) {
       throw new SuperadminUsersDirectoryConflictException('USERS.DIRECTORY.DUPLICATE_USER');
     }
 
@@ -85,7 +85,7 @@ export class SuperadminUsersDirectoryUserCreateService {
       status: 'Active',
       updatedAt: now,
     });
-    this.repository.save(record);
+    await this.repository.saveAsync(record);
 
     await (this.audit ?? this.stubs.audit).record({
       actor,

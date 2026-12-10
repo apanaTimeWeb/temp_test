@@ -37,7 +37,7 @@ export class SuperadminBillingInvoicesInvoiceListQueryService {
       throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
     }
 
-    const pageResult = this.repository.list({
+    const pageResult = await this.repository.listAsync({
       search: parsed.data.search,
       status: parsed.data.status,
       billingCycle: parsed.data.billingCycle,
@@ -51,7 +51,7 @@ export class SuperadminBillingInvoicesInvoiceListQueryService {
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItemsForSummary: this.repository.all(),
+      allItemsForSummary: await this.repository.allAsync(),
     });
 
     if (parsed.data.format === 'rag') {

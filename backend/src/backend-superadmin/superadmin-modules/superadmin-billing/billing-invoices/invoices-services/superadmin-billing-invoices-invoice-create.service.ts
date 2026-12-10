@@ -57,7 +57,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
     const runner = this.idempotency ?? this.stubs.idempotency;
 
     return runner.execute(key, 'billing.invoices.create', async () => {
-      if (this.repository.findByIdOrNumber(input.invoiceId)) {
+      if (await this.repository.findByIdOrNumberAsync(input.invoiceId)) {
         throw new SuperadminBillingInvoicesConflictException(
           `BILLING.INVOICES.DUPLICATE_NUMBER:${input.invoiceId}`,
         );
@@ -119,7 +119,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         updatedAt: now,
       });
 
-      this.repository.save(record);
+      await this.repository.saveAsync(record);
 
       await (this.audit ?? this.stubs.audit).record({
         actor,

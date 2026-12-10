@@ -23,15 +23,16 @@ export class SuperadminUsageQuotaRequestsQuotaRequestListQueryService {
     private readonly ragMapper: SuperadminUsageQuotaRequestsRagMapper,
   ) {}
 
-  execute(
+  async execute(
     actor: QuotaRequestsActorContext,
     filter?: { status?: string; format?: 'json' | 'rag' },
-  ):
+  ): Promise<
     | SuperadminUsageQuotaRequestsQuotaRequestListResponseDto
-    | SuperadminUsageQuotaRequestsRagDocument {
+    | SuperadminUsageQuotaRequestsRagDocument
+  > {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.VIEW);
-    const items = this.repository.list(filter?.status);
-    const response = this.responseMapper.toListResponse(items, this.repository.all());
+    const items = await this.repository.listAsync(filter?.status);
+    const response = this.responseMapper.toListResponse(items, await this.repository.allAsync());
     if (filter?.format === 'rag') {
       return this.ragMapper.toRagDocument(response);
     }

@@ -24,14 +24,14 @@ export class SuperadminUsageQuotaRequestsQuotaRequestRejectService {
     private readonly repository: SuperadminUsageQuotaRequestsSearchRepository,
   ) {}
 
-  execute(actor: QuotaRequestsActorContext, rawInput: unknown): QuotaRequestRecord {
+  async execute(actor: QuotaRequestsActorContext, rawInput: unknown): Promise<QuotaRequestRecord> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.REJECT);
     const parsed = SuperadminUsageQuotaRequestRejectSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminUsageQuotaRequestsValidationException(parsed.error.message);
     }
 
-    const existing = this.repository.findById(parsed.data.requestId);
+    const existing = await this.repository.findByIdAsync(parsed.data.requestId);
     if (!existing) {
       throw new SuperadminUsageQuotaRequestsNotFoundException(parsed.data.requestId);
     }
@@ -48,7 +48,7 @@ export class SuperadminUsageQuotaRequestsQuotaRequestRejectService {
       reviewedAt: new Date().toISOString(),
       reviewedBy: actor.actorId,
     });
-    this.repository.save(updated);
+    await this.repository.saveAsync(updated);
     return updated;
   }
 }

@@ -22,15 +22,15 @@ export class SuperadminUsageOverviewLibraryUsageDetailQueryService {
     private readonly responseMapper: SuperadminUsageOverviewResponseMapper,
   ) {}
 
-  execute(
+  async execute(
     actor: UsageOverviewActorContext,
     libraryId: string,
-  ): SuperadminUsageOverviewLibraryUsageDetailResponseDto {
+  ): Promise<SuperadminUsageOverviewLibraryUsageDetailResponseDto> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS.DETAIL);
     if (!libraryId || libraryId.trim().length === 0) {
       throw new SuperadminUsageOverviewValidationException('USAGE.OVERVIEW.ID_REQUIRED');
     }
-    const found = this.repository.findById(libraryId.trim());
+    const found = await this.repository.findByIdAsync(libraryId.trim());
     if (!found) {
       throw new SuperadminUsageOverviewNotFoundException(libraryId);
     }

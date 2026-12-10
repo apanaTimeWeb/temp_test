@@ -1,5 +1,7 @@
 // FLOW: Service -> Repository -> Database
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
 import type { SuperadminDirectoryUserRecord } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 /**
@@ -8,6 +10,44 @@ import type { SuperadminDirectoryUserRecord } from '@/backend-superadmin/superad
 @Injectable()
 export class SuperadminUsersDirectorySearchRepository {
   private readonly records = new Map<string, SuperadminDirectoryUserRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_users_directory_records (
+        id TEXT PRIMARY KEY,
+        username TEXT NOT NULL,
+        email TEXT NOT NULL,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
+
+  private async loadAllRecords(): Promise<readonly SuperadminDirectoryUserRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_users_directory_records ORDER BY updated_at DESC`,
+      )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+      if (this.records.size > 0) {
+        for (const rec of this.records.values()) {
+          await this.dataSource!.query(
+            `INSERT INTO public.superadmin_users_directory_records (id, username, email, payload, updated_at)
+             VALUES ($1, $2, $3, $4::jsonb, NOW()) ON CONFLICT (id) DO NOTHING`,
+            [rec.id, rec.username, rec.email, JSON.stringify(rec)],
+          );
+        }
+      }
+    }
+    return Array.from(this.records.values());
+  }
 
   seed(items: readonly SuperadminDirectoryUserRecord[]): void {
     this.records.clear();
@@ -20,11 +60,38 @@ export class SuperadminUsersDirectorySearchRepository {
     this.records.set(record.id, record);
   }
 
+  async saveAsync(record: SuperadminDirectoryUserRecord): Promise<void> {
+    this.records.set(record.id, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_users_directory_records (id, username, email, payload, updated_at)
+         VALUES ($1, $2, $3, $4::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET username = EXCLUDED.username, email = EXCLUDED.email, payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.id, record.username, record.email, JSON.stringify(record)],
+      );
+    }
+  }
+
   all(): readonly SuperadminDirectoryUserRecord[] {
     return Array.from(this.records.values());
   }
 
+  async allAsync(): Promise<readonly SuperadminDirectoryUserRecord[]> {
+    return this.loadAllRecords();
+  }
+
   findById(id: string): SuperadminDirectoryUserRecord | null {
+    return this.records.get(id) ?? null;
+  }
+
+  async findByIdAsync(id: string): Promise<SuperadminDirectoryUserRecord | null> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_users_directory_records WHERE id = $1 LIMIT 1`,
+        [id],
+      )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
+      if (rows[0]?.payload) return rows[0].payload;
+    }
     return this.records.get(id) ?? null;
   }
 
@@ -35,6 +102,17 @@ export class SuperadminUsersDirectorySearchRepository {
       }
     }
     return null;
+  }
+
+  async findByUsernameOrEmailAsync(username: string, email: string): Promise<SuperadminDirectoryUserRecord | null> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_users_directory_records WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($2) LIMIT 1`,
+        [username, email],
+      )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
+      if (rows[0]?.payload) return rows[0].payload;
+    }
+    return this.findByUsernameOrEmail(username, email);
   }
 
   list(filters: {
@@ -49,11 +127,33 @@ export class SuperadminUsersDirectorySearchRepository {
     page: number;
     limit: number;
   } {
+    return this.filterSlice(Array.from(this.records.values()), filters);
+  }
+
+  async listAsync(filters: {
+    search?: string;
+    role?: string;
+    status?: string;
+    page: number;
+    limit: number;
+  }): Promise<{
+    items: readonly SuperadminDirectoryUserRecord[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    return this.filterSlice(await this.loadAllRecords(), filters);
+  }
+
+  private filterSlice(
+    rows: readonly SuperadminDirectoryUserRecord[],
+    filters: { search?: string; role?: string; status?: string; page: number; limit: number },
+  ) {
     const search = filters.search?.trim().toLowerCase() ?? '';
     const role = filters.role?.trim() ?? '';
     const status = filters.status?.trim() ?? '';
 
-    const filtered = Array.from(this.records.values()).filter((u) => {
+    const filtered = rows.filter((u) => {
       if (search) {
         const hay = `${u.name} ${u.username} ${u.email} ${u.branch}`.toLowerCase();
         if (!hay.includes(search)) return false;

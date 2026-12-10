@@ -1,8 +1,9 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { SuperadminApiAccessKeysReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-repositories/superadmin-api-access-keys-read.repository.js';
 
 export const ApiAccessKeyCreateSchema = z
   .object({
@@ -27,14 +28,19 @@ export interface ApiAccessKeyMetadataRecord {
  */
 @Injectable()
 export class SuperadminApiAccessKeysService {
-  private readonly keys = new Map<string, ApiAccessKeyMetadataRecord>();
+  private readonly repo: SuperadminApiAccessKeysReadRepository;
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    assertSuperadminActor(actor, 'superadmin.api_access.keys.view', 'API_ACCESS.KEYS.FORBIDDEN');
-    return { total: this.keys.size, items: Array.from(this.keys.values()) };
+  constructor(@Optional() repository?: SuperadminApiAccessKeysReadRepository) {
+    this.repo = repository ?? new SuperadminApiAccessKeysReadRepository();
   }
 
-  issue(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.api_access.keys.view', 'API_ACCESS.KEYS.FORBIDDEN');
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
+  }
+
+  async issue(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.api_access.keys.create', 'API_ACCESS.KEYS.FORBIDDEN');
     const parsed = ApiAccessKeyCreateSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -46,16 +52,14 @@ export class SuperadminApiAccessKeysService {
       status: 'ACTIVE',
       createdAt: new Date().toISOString(),
     };
-    this.keys.set(record.id, record);
-    return record;
+    return this.repo.saveAsync(record);
   }
 
-  revoke(actor: { actorId: string; roleId: string; permissions: readonly string[] }, keyId: string) {
+  async revoke(actor: { actorId: string; roleId: string; permissions: readonly string[] }, keyId: string) {
     assertSuperadminActor(actor, 'superadmin.api_access.keys.revoke', 'API_ACCESS.KEYS.FORBIDDEN');
-    const existing = this.keys.get(keyId);
+    const existing = await this.repo.findByIdAsync(keyId);
     if (!existing) throw new NotFoundException(`API_ACCESS.KEYS.NOT_FOUND:${keyId}`);
     const revoked: ApiAccessKeyMetadataRecord = { ...existing, status: 'REVOKED' };
-    this.keys.set(keyId, revoked);
-    return revoked;
+    return this.repo.saveAsync(revoked);
   }
 }

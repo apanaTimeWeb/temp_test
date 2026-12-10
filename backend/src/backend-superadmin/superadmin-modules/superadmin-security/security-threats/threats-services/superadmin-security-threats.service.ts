@@ -1,8 +1,9 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { SuperadminSecurityThreatsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-read.repository.js';
 
 export const SuperadminSecurityThreatCreateSchema = z
   .object({
@@ -26,18 +27,23 @@ export interface SecurityThreatRecord {
  */
 @Injectable()
 export class SuperadminSecurityThreatsService {
-  private readonly threats = new Map<string, SecurityThreatRecord>();
+  private readonly repo: SuperadminSecurityThreatsReadRepository;
+
+  constructor(@Optional() repository?: SuperadminSecurityThreatsReadRepository) {
+    this.repo = repository ?? new SuperadminSecurityThreatsReadRepository();
+  }
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
     assertSuperadminActor(actor, perm, 'SECURITY.THREATS.FORBIDDEN');
   }
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.security.threats.view');
-    return { total: this.threats.size, items: Array.from(this.threats.values()) };
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
   }
 
-  report(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async report(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.security.threats.create');
     const parsed = SuperadminSecurityThreatCreateSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -47,7 +53,6 @@ export class SuperadminSecurityThreatsService {
       status: 'OPEN',
       detectedAt: new Date().toISOString(),
     };
-    this.threats.set(threat.id, threat);
-    return threat;
+    return this.repo.saveAsync(threat);
   }
 }

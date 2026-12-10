@@ -37,7 +37,7 @@ export class SuperadminUsageOverviewUsageListQueryService {
       throw new SuperadminUsageOverviewValidationException(parsed.error.message);
     }
 
-    const pageResult = this.repository.list({
+    const pageResult = await this.repository.listAsync({
       search: parsed.data.search,
       overagePolicy: parsed.data.overagePolicy,
       hasPendingRequest: parsed.data.hasPendingRequest,
@@ -50,7 +50,7 @@ export class SuperadminUsageOverviewUsageListQueryService {
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItemsForSummary: this.repository.all(),
+      allItemsForSummary: await this.repository.allAsync(),
     });
 
     if (parsed.data.format === 'rag') {

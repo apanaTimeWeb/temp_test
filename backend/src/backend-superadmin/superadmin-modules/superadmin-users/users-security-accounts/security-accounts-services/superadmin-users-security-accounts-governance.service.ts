@@ -35,7 +35,7 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
     assertSuperadminActor(actor, perm, 'USERS.SECURITY_ACCOUNTS.FORBIDDEN');
   }
 
-  lockAccount(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async lockAccount(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.users.security_accounts.lock');
     const parsed = SuperadminAccountLockSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -44,10 +44,10 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
       reason: parsed.data.reason,
       lockedAt: new Date().toISOString(),
     };
-    return this.repo.saveLock(entry);
+    return this.repo.saveLockAsync(entry);
   }
 
-  grantTempElevation(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async grantTempElevation(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.users.security_accounts.elevate');
     const parsed = SuperadminAccountTempElevationSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -58,6 +58,6 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
       expiresAt,
       justification: parsed.data.justification,
     };
-    return this.repo.saveElevation(entry);
+    return this.repo.saveElevationAsync(entry);
   }
 }

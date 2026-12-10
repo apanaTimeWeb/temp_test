@@ -1,0 +1,83 @@
+// RESPONSIBILITY: Persists superadmin custom roles and permission matrices in PostgreSQL.
+// FLOW: SuperadminUsersRolesPermissionsRoleCreateService -> SuperadminUsersRolesPermissionsWriteRepository -> PostgreSQL
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
+
+export interface RoleDefinitionRecord {
+  readonly roleKey: string;
+  readonly name: string;
+  readonly description: string;
+  readonly permissions: Record<string, Record<string, boolean>>;
+  readonly updatedAt: string;
+}
+
+@Injectable()
+export class SuperadminUsersRolesPermissionsWriteRepository {
+  private readonly roles = new Map<string, RoleDefinitionRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_users_roles_records (
+        role_key TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
+
+  seed(roles: readonly RoleDefinitionRecord[]): void {
+    this.roles.clear();
+    for (const r of roles) this.roles.set(r.roleKey, r);
+  }
+
+  async findAllAsync(): Promise<RoleDefinitionRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_users_roles_records ORDER BY role_key ASC`,
+      )) as Array<{ payload: RoleDefinitionRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+      if (this.roles.size > 0) {
+        for (const r of this.roles.values()) {
+          await this.dataSource!.query(
+            `INSERT INTO public.superadmin_users_roles_records (role_key, payload, updated_at)
+             VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (role_key) DO NOTHING`,
+            [r.roleKey, JSON.stringify(r)],
+          );
+        }
+      }
+    }
+    return Array.from(this.roles.values());
+  }
+
+  async findByKeyAsync(roleKey: string): Promise<RoleDefinitionRecord | undefined> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_users_roles_records WHERE role_key = $1 LIMIT 1`,
+        [roleKey],
+      )) as Array<{ payload: RoleDefinitionRecord }>;
+      if (rows[0]?.payload) return rows[0].payload;
+    }
+    return this.roles.get(roleKey);
+  }
+
+  async saveAsync(record: RoleDefinitionRecord): Promise<RoleDefinitionRecord> {
+    this.roles.set(record.roleKey, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_users_roles_records (role_key, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (role_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.roleKey, JSON.stringify(record)],
+      );
+    }
+    return record;
+  }
+}

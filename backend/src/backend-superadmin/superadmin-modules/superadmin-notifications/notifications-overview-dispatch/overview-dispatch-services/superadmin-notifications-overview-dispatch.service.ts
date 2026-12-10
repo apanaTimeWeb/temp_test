@@ -1,8 +1,9 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { SuperadminNotificationsOverviewDispatchReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-read.repository.js';
 
 export const SuperadminNotificationDispatchSchema = z
   .object({
@@ -46,18 +47,23 @@ export interface NotificationDispatchRecord {
  */
 @Injectable()
 export class SuperadminNotificationsOverviewDispatchService {
-  private readonly dispatches = new Map<string, NotificationDispatchRecord>();
+  private readonly repo: SuperadminNotificationsOverviewDispatchReadRepository;
+
+  constructor(@Optional() repository?: SuperadminNotificationsOverviewDispatchReadRepository) {
+    this.repo = repository ?? new SuperadminNotificationsOverviewDispatchReadRepository();
+  }
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
     assertSuperadminActor(actor, perm, 'NOTIFICATIONS.DISPATCH.FORBIDDEN');
   }
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.view');
-    return { total: this.dispatches.size, items: Array.from(this.dispatches.values()) };
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
   }
 
-  dispatch(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async dispatch(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.create');
     const parsed = SuperadminNotificationDispatchSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -71,7 +77,6 @@ export class SuperadminNotificationsOverviewDispatchService {
       status: 'DISPATCHED',
       createdAt: new Date().toISOString(),
     };
-    this.dispatches.set(record.id, record);
-    return record;
+    return this.repo.saveAsync(record);
   }
 }

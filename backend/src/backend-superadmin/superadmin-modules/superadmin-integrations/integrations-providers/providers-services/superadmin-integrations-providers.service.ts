@@ -1,7 +1,8 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { z } from 'zod';
+import { SuperadminIntegrationsProvidersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-read.repository.js';
 
 export const SuperadminIntegrationProviderUpsertSchema = z
   .object({
@@ -23,14 +24,19 @@ export interface IntegrationProviderRecord {
  */
 @Injectable()
 export class SuperadminIntegrationsProvidersService {
-  private readonly providers = new Map<string, IntegrationProviderRecord>();
+  private readonly repo: SuperadminIntegrationsProvidersReadRepository;
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    assertSuperadminActor(actor, 'superadmin.integrations.providers.view', 'INTEGRATIONS.PROVIDERS.FORBIDDEN');
-    return { total: this.providers.size, items: Array.from(this.providers.values()) };
+  constructor(@Optional() repository?: SuperadminIntegrationsProvidersReadRepository) {
+    this.repo = repository ?? new SuperadminIntegrationsProvidersReadRepository();
   }
 
-  configure(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.integrations.providers.view', 'INTEGRATIONS.PROVIDERS.FORBIDDEN');
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
+  }
+
+  async configure(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.integrations.providers.manage', 'INTEGRATIONS.PROVIDERS.FORBIDDEN');
     const parsed = SuperadminIntegrationProviderUpsertSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -38,8 +44,7 @@ export class SuperadminIntegrationsProvidersService {
       ...parsed.data,
       updatedAt: new Date().toISOString(),
     };
-    this.providers.set(record.providerKey, record);
-    return record;
+    return this.repo.saveAsync(record);
   }
 
   testGateway(actor: { actorId: string; roleId: string; permissions: readonly string[] }, gatewayId: string) {

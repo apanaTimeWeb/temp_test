@@ -58,7 +58,7 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
     const runner = this.idempotency ?? this.stubs.idempotency;
 
     return runner.execute(key, 'billing.invoices.update', async () => {
-      const existing = this.repository.findByIdOrNumber(invoiceId.trim());
+      const existing = await this.repository.findByIdOrNumberAsync(invoiceId.trim());
       if (!existing) {
         throw new SuperadminBillingInvoicesNotFoundException(invoiceId);
       }
@@ -94,7 +94,7 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
         updatedAt: now,
       });
 
-      this.repository.save(updated);
+      await this.repository.saveAsync(updated);
 
       await (this.audit ?? this.stubs.audit).record({
         actor,

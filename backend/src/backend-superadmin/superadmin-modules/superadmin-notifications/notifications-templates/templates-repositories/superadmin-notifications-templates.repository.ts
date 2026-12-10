@@ -1,5 +1,7 @@
 // FLOW: Service -> Repository -> Database
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
 
 export interface NotificationTemplateEntityRecord {
   readonly id: string;
@@ -15,6 +17,23 @@ export interface NotificationTemplateEntityRecord {
 @Injectable()
 export class SuperadminNotificationsTemplatesRepository {
   private readonly templates = new Map<string, NotificationTemplateEntityRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_notifications_templates_records (
+        id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
 
   seed(items: readonly NotificationTemplateEntityRecord[]): void {
     this.templates.clear();
@@ -25,8 +44,40 @@ export class SuperadminNotificationsTemplatesRepository {
     return Array.from(this.templates.values());
   }
 
+  async findAllAsync(): Promise<NotificationTemplateEntityRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_notifications_templates_records ORDER BY updated_at DESC`,
+      )) as Array<{ payload: NotificationTemplateEntityRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+      if (this.templates.size > 0) {
+        for (const rec of this.templates.values()) {
+          await this.dataSource!.query(
+            `INSERT INTO public.superadmin_notifications_templates_records (id, payload, updated_at)
+             VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (id) DO NOTHING`,
+            [rec.id, JSON.stringify(rec)],
+          );
+        }
+      }
+    }
+    return Array.from(this.templates.values());
+  }
+
   save(record: NotificationTemplateEntityRecord): NotificationTemplateEntityRecord {
     this.templates.set(record.id, record);
+    return record;
+  }
+
+  async saveAsync(record: NotificationTemplateEntityRecord): Promise<NotificationTemplateEntityRecord> {
+    this.templates.set(record.id, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_notifications_templates_records (id, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.id, JSON.stringify(record)],
+      );
+    }
     return record;
   }
 }

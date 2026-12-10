@@ -1,5 +1,7 @@
 // FLOW: Service -> Repository -> Database
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
 
 export interface LockedAccountEntry {
   readonly userId: string;
@@ -21,14 +23,64 @@ export interface TempElevationEntry {
 export class SuperadminUsersSecurityAccountsGovernanceRepository {
   private readonly lockedAccounts = new Map<string, LockedAccountEntry>();
   private readonly elevations = new Map<string, TempElevationEntry>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_security_account_locks (
+        user_id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_security_account_elevations (
+        user_id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
 
   saveLock(entry: LockedAccountEntry): LockedAccountEntry {
     this.lockedAccounts.set(entry.userId, entry);
     return entry;
   }
 
+  async saveLockAsync(entry: LockedAccountEntry): Promise<LockedAccountEntry> {
+    this.lockedAccounts.set(entry.userId, entry);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_security_account_locks (user_id, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (user_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [entry.userId, JSON.stringify(entry)],
+      );
+    }
+    return entry;
+  }
+
   saveElevation(entry: TempElevationEntry): TempElevationEntry {
     this.elevations.set(entry.userId, entry);
+    return entry;
+  }
+
+  async saveElevationAsync(entry: TempElevationEntry): Promise<TempElevationEntry> {
+    this.elevations.set(entry.userId, entry);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_security_account_elevations (user_id, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (user_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [entry.userId, JSON.stringify(entry)],
+      );
+    }
     return entry;
   }
 

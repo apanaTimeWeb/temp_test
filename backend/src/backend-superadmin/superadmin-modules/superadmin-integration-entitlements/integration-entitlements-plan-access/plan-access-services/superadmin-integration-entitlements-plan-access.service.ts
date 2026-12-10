@@ -1,7 +1,8 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { z } from 'zod';
+import { SuperadminIntegrationEntitlementsPlanAccessReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-read.repository.js';
 
 export const PlanProviderEntitlementSchema = z
   .object({
@@ -23,14 +24,19 @@ export interface PlanProviderEntitlementRecord {
  */
 @Injectable()
 export class SuperadminIntegrationEntitlementsPlanAccessService {
-  private readonly entitlements = new Map<string, PlanProviderEntitlementRecord>();
+  private readonly repo: SuperadminIntegrationEntitlementsPlanAccessReadRepository;
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    assertSuperadminActor(actor, 'superadmin.integration_entitlements.view', 'INTEGRATION_ENTITLEMENTS.FORBIDDEN');
-    return { total: this.entitlements.size, items: Array.from(this.entitlements.values()) };
+  constructor(@Optional() repository?: SuperadminIntegrationEntitlementsPlanAccessReadRepository) {
+    this.repo = repository ?? new SuperadminIntegrationEntitlementsPlanAccessReadRepository();
   }
 
-  upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.integration_entitlements.view', 'INTEGRATION_ENTITLEMENTS.FORBIDDEN');
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
+  }
+
+  async upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     assertSuperadminActor(actor, 'superadmin.integration_entitlements.manage', 'INTEGRATION_ENTITLEMENTS.FORBIDDEN');
     const parsed = PlanProviderEntitlementSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -39,7 +45,6 @@ export class SuperadminIntegrationEntitlementsPlanAccessService {
       ...parsed.data,
       updatedAt: new Date().toISOString(),
     };
-    this.entitlements.set(key, record);
-    return record;
+    return this.repo.saveAsync(key, record);
   }
 }

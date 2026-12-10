@@ -23,17 +23,17 @@ export class SuperadminFeaturesOverviewApiGuardSimulationService {
     private readonly repository: SuperadminFeaturesOverviewSearchRepository,
   ) {}
 
-  simulate(
+  async simulate(
     actor: FeaturesOverviewActorContext,
     rawInput: unknown,
-  ): ApiDenialSimulationResult {
+  ): Promise<ApiDenialSimulationResult> {
     this.auth.assertAuthorized(actor, SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS.API_SIMULATE);
     const parsed = SuperadminFeaturesOverviewApiGuardSimulationSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
     }
 
-    const mod = this.repository.findById(parsed.data.moduleId);
+    const mod = await this.repository.findByIdAsync(parsed.data.moduleId);
     if (!mod) {
       throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
     }

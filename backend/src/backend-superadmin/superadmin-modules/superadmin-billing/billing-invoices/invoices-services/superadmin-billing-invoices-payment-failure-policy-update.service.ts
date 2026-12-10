@@ -30,9 +30,9 @@ export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateService {
     @Optional() private readonly outbox?: BillingInvoicesOutboxPort,
   ) {}
 
-  getPolicy(actor: SuperadminBillingActorContext): SuperadminPaymentFailurePolicy {
+  async getPolicy(actor: SuperadminBillingActorContext): Promise<SuperadminPaymentFailurePolicy> {
     this.auth.assertAuthorized(actor, SUPERADMIN_BILLING_INVOICES_PERMISSIONS.VIEW);
-    return this.repository.getFailurePolicy();
+    return this.repository.getFailurePolicyAsync();
   }
 
   async execute(
@@ -48,7 +48,7 @@ export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateService {
       throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
     }
 
-    const updated = this.repository.saveFailurePolicy({
+    const updated = await this.repository.saveFailurePolicyAsync({
       ...parsed.data,
       updatedAt: new Date().toISOString(),
     });

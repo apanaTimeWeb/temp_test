@@ -31,7 +31,7 @@ test('features-overview lists modules, toggles platform/plan levels, simulates A
     enterprisePlanAllowed: true,
   });
 
-  const simAllowed = simulationService.simulate(superadminActor, {
+  const simAllowed = await simulationService.simulate(superadminActor, {
     moduleId: 'mod-biometric',
     endpoint: '/api/v1/attendance/biometric',
     method: 'POST',
@@ -41,7 +41,7 @@ test('features-overview lists modules, toggles platform/plan levels, simulates A
   assert.equal(simAllowed.allowed, true);
   assert.equal(simAllowed.httpStatus, 200);
 
-  const simDenied = simulationService.simulate(superadminActor, {
+  const simDenied = await simulationService.simulate(superadminActor, {
     moduleId: 'mod-biometric',
     endpoint: '/api/v1/attendance/biometric',
     method: 'POST',

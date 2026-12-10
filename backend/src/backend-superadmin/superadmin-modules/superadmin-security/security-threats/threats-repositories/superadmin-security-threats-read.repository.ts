@@ -1,6 +1,51 @@
-/**
- * superadmin-security-threats-read.repository module.
- */
-// RESPONSIBILITY: Reserved structural path for superadmin-security-threats-read.repository.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Persists and queries superadmin security threats in PostgreSQL.
+// FLOW: SuperadminSecurityThreatsService -> SuperadminSecurityThreatsReadRepository -> PostgreSQL
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
+import type { SecurityThreatRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-services/superadmin-security-threats.service.js';
+
+@Injectable()
+export class SuperadminSecurityThreatsReadRepository {
+  private readonly threats = new Map<string, SecurityThreatRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_security_threats_records (
+        id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
+
+  async findAllAsync(): Promise<SecurityThreatRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_security_threats_records ORDER BY updated_at DESC`,
+      )) as Array<{ payload: SecurityThreatRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+    }
+    return Array.from(this.threats.values());
+  }
+
+  async saveAsync(record: SecurityThreatRecord): Promise<SecurityThreatRecord> {
+    this.threats.set(record.id, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_security_threats_records (id, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.id, JSON.stringify(record)],
+      );
+    }
+    return record;
+  }
+}

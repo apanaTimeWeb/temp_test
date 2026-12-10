@@ -1,8 +1,9 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { SuperadminSecurityIpFirewallReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-read.repository.js';
 
 export const SuperadminSecurityIpRuleSchema = z
   .object({
@@ -25,18 +26,23 @@ export interface IpFirewallRuleRecord {
  */
 @Injectable()
 export class SuperadminSecurityIpFirewallService {
-  private readonly rules = new Map<string, IpFirewallRuleRecord>();
+  private readonly repo: SuperadminSecurityIpFirewallReadRepository;
+
+  constructor(@Optional() repository?: SuperadminSecurityIpFirewallReadRepository) {
+    this.repo = repository ?? new SuperadminSecurityIpFirewallReadRepository();
+  }
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
     assertSuperadminActor(actor, perm, 'SECURITY.IP_FIREWALL.FORBIDDEN');
   }
 
-  listRules(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async listRules(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.security.ip_firewall.view');
-    return { total: this.rules.size, items: Array.from(this.rules.values()) };
+    const items = await this.repo.findAllAsync();
+    return { total: items.length, items };
   }
 
-  addRule(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async addRule(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.security.ip_firewall.manage');
     const parsed = SuperadminSecurityIpRuleSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
@@ -45,7 +51,6 @@ export class SuperadminSecurityIpFirewallService {
       ...parsed.data,
       createdAt: new Date().toISOString(),
     };
-    this.rules.set(rule.id, rule);
-    return rule;
+    return this.repo.saveAsync(rule);
   }
 }

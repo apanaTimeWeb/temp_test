@@ -1,5 +1,7 @@
 // FLOW: Service -> Repository -> Database
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
 
 export interface WebhookDeliveryEntityRecord {
   readonly id: string;
@@ -16,6 +18,23 @@ export interface WebhookDeliveryEntityRecord {
 @Injectable()
 export class SuperadminWebhookDeliveriesRetriesRepository {
   private readonly deliveries = new Map<string, WebhookDeliveryEntityRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_webhook_deliveries_records (
+        id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
 
   seed(items: readonly WebhookDeliveryEntityRecord[]): void {
     this.deliveries.clear();
@@ -26,12 +45,55 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
     return Array.from(this.deliveries.values());
   }
 
+  async findAllAsync(): Promise<WebhookDeliveryEntityRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_webhook_deliveries_records ORDER BY updated_at DESC`,
+      )) as Array<{ payload: WebhookDeliveryEntityRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+      if (this.deliveries.size > 0) {
+        for (const d of this.deliveries.values()) {
+          await this.dataSource!.query(
+            `INSERT INTO public.superadmin_webhook_deliveries_records (id, payload, updated_at)
+             VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (id) DO NOTHING`,
+            [d.id, JSON.stringify(d)],
+          );
+        }
+      }
+    }
+    return Array.from(this.deliveries.values());
+  }
+
   findById(deliveryId: string): WebhookDeliveryEntityRecord | undefined {
+    return this.deliveries.get(deliveryId);
+  }
+
+  async findByIdAsync(deliveryId: string): Promise<WebhookDeliveryEntityRecord | undefined> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_webhook_deliveries_records WHERE id = $1 LIMIT 1`,
+        [deliveryId],
+      )) as Array<{ payload: WebhookDeliveryEntityRecord }>;
+      if (rows[0]?.payload) return rows[0].payload;
+    }
     return this.deliveries.get(deliveryId);
   }
 
   save(record: WebhookDeliveryEntityRecord): WebhookDeliveryEntityRecord {
     this.deliveries.set(record.id, record);
+    return record;
+  }
+
+  async saveAsync(record: WebhookDeliveryEntityRecord): Promise<WebhookDeliveryEntityRecord> {
+    this.deliveries.set(record.id, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_webhook_deliveries_records (id, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.id, JSON.stringify(record)],
+      );
+    }
     return record;
   }
 }

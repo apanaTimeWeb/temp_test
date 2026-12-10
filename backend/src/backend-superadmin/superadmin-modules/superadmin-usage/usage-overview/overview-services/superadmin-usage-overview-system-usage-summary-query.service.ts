@@ -18,10 +18,10 @@ export class SuperadminUsageOverviewSystemUsageSummaryQueryService {
     private readonly responseMapper: SuperadminUsageOverviewResponseMapper,
   ) {}
 
-  execute(
+  async execute(
     actor: UsageOverviewActorContext,
-  ): SuperadminUsageOverviewSystemUsageSummaryResponseDto {
+  ): Promise<SuperadminUsageOverviewSystemUsageSummaryResponseDto> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS.VIEW);
-    return this.responseMapper.toSummaryResponse(this.repository.all());
+    return this.responseMapper.toSummaryResponse(await this.repository.allAsync());
   }
 }

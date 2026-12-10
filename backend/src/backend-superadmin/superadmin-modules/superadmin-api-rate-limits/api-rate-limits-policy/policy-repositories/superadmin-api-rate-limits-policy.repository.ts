@@ -1,5 +1,7 @@
 // FLOW: Service -> Repository -> Database
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
 
 export interface ApiRateLimitPolicyEntityRecord {
   readonly planCode: string;
@@ -14,13 +16,53 @@ export interface ApiRateLimitPolicyEntityRecord {
 @Injectable()
 export class SuperadminApiRateLimitsPolicyRepository {
   private readonly policies = new Map<string, ApiRateLimitPolicyEntityRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_api_rate_limits_records (
+        plan_code TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
 
   findAll(): ApiRateLimitPolicyEntityRecord[] {
     return Array.from(this.policies.values());
   }
 
+  async findAllAsync(): Promise<ApiRateLimitPolicyEntityRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_api_rate_limits_records ORDER BY plan_code ASC`,
+      )) as Array<{ payload: ApiRateLimitPolicyEntityRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+    }
+    return Array.from(this.policies.values());
+  }
+
   save(record: ApiRateLimitPolicyEntityRecord): ApiRateLimitPolicyEntityRecord {
     this.policies.set(record.planCode, record);
+    return record;
+  }
+
+  async saveAsync(record: ApiRateLimitPolicyEntityRecord): Promise<ApiRateLimitPolicyEntityRecord> {
+    this.policies.set(record.planCode, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_api_rate_limits_records (plan_code, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (plan_code) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.planCode, JSON.stringify(record)],
+      );
+    }
     return record;
   }
 }

@@ -1,5 +1,7 @@
 // FLOW: Service -> Repository -> Database
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
 import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 /**
@@ -8,6 +10,42 @@ import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-
 @Injectable()
 export class SuperadminFeaturesOverviewSearchRepository {
   private readonly records = new Map<string, PlatformModuleStateRecord>();
+  private schemaEnsured = false;
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private async ensureTables(): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) return false;
+    if (this.schemaEnsured) return true;
+    await this.dataSource.query(`
+      CREATE TABLE IF NOT EXISTS public.superadmin_features_overview_records (
+        module_id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    this.schemaEnsured = true;
+    return true;
+  }
+
+  private async loadAllRecords(): Promise<readonly PlatformModuleStateRecord[]> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_features_overview_records ORDER BY module_id ASC`,
+      )) as Array<{ payload: PlatformModuleStateRecord }>;
+      if (rows.length > 0) return rows.map((r) => r.payload);
+      if (this.records.size > 0) {
+        for (const mod of this.records.values()) {
+          await this.dataSource!.query(
+            `INSERT INTO public.superadmin_features_overview_records (module_id, payload, updated_at)
+             VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (module_id) DO NOTHING`,
+            [mod.moduleId, JSON.stringify(mod)],
+          );
+        }
+      }
+    }
+    return Array.from(this.records.values());
+  }
 
   seed(records: readonly PlatformModuleStateRecord[]): void {
     this.records.clear();
@@ -20,7 +58,30 @@ export class SuperadminFeaturesOverviewSearchRepository {
     this.records.set(record.moduleId, record);
   }
 
+  async saveAsync(record: PlatformModuleStateRecord): Promise<void> {
+    this.records.set(record.moduleId, record);
+    if (await this.ensureTables()) {
+      await this.dataSource!.query(
+        `INSERT INTO public.superadmin_features_overview_records (module_id, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (module_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [record.moduleId, JSON.stringify(record)],
+      );
+    }
+  }
+
   findById(moduleId: string): PlatformModuleStateRecord | null {
+    return this.records.get(moduleId) ?? null;
+  }
+
+  async findByIdAsync(moduleId: string): Promise<PlatformModuleStateRecord | null> {
+    if (await this.ensureTables()) {
+      const rows = (await this.dataSource!.query(
+        `SELECT payload FROM public.superadmin_features_overview_records WHERE module_id = $1 LIMIT 1`,
+        [moduleId],
+      )) as Array<{ payload: PlatformModuleStateRecord }>;
+      if (rows[0]?.payload) return rows[0].payload;
+    }
     return this.records.get(moduleId) ?? null;
   }
 
@@ -28,10 +89,25 @@ export class SuperadminFeaturesOverviewSearchRepository {
     return Array.from(this.records.values());
   }
 
+  async allAsync(): Promise<readonly PlatformModuleStateRecord[]> {
+    return this.loadAllRecords();
+  }
+
   list(filters: { search?: string; category?: string }): readonly PlatformModuleStateRecord[] {
+    return this.filterRows(Array.from(this.records.values()), filters);
+  }
+
+  async listAsync(filters: { search?: string; category?: string }): Promise<readonly PlatformModuleStateRecord[]> {
+    return this.filterRows(await this.loadAllRecords(), filters);
+  }
+
+  private filterRows(
+    rows: readonly PlatformModuleStateRecord[],
+    filters: { search?: string; category?: string },
+  ): readonly PlatformModuleStateRecord[] {
     const search = filters.search?.trim().toLowerCase() ?? '';
     const category = filters.category?.trim().toLowerCase() ?? '';
-    return Array.from(this.records.values()).filter((mod) => {
+    return rows.filter((mod) => {
       if (search) {
         const hay = `${mod.moduleId} ${mod.key} ${mod.name} ${mod.description}`.toLowerCase();
         if (!hay.includes(search)) return false;

@@ -26,13 +26,13 @@ export class SuperadminFeaturesTenantOverridesQueryService {
     assertSuperadminActor(actor, perm, 'FEATURES.TENANT_OVERRIDES.FORBIDDEN');
   }
 
-  list(actor: TenantOverridesActorContext, tenantId?: string): { total: number; items: readonly TenantModuleOverrideRecord[] } {
+  async list(actor: TenantOverridesActorContext, tenantId?: string): Promise<{ total: number; items: readonly TenantModuleOverrideRecord[] }> {
     this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.VIEW);
-    const items = this.repository.list(tenantId);
+    const items = await this.repository.listAsync(tenantId);
     return { total: items.length, items };
   }
 
-  save(actor: TenantOverridesActorContext, rawInput: unknown): TenantModuleOverrideRecord {
+  async save(actor: TenantOverridesActorContext, rawInput: unknown): Promise<TenantModuleOverrideRecord> {
     this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.SAVE);
     const parsed = SuperadminTenantModuleOverrideSaveSchema.safeParse(rawInput);
     if (!parsed.success) {
@@ -45,13 +45,13 @@ export class SuperadminFeaturesTenantOverridesQueryService {
       updatedAt: new Date().toISOString(),
       updatedBy: actor.actorId,
     });
-    this.repository.save(record);
+    await this.repository.saveAsync(record);
     return record;
   }
 
-  remove(actor: TenantOverridesActorContext, overrideId: string): { deleted: boolean; id: string } {
+  async remove(actor: TenantOverridesActorContext, overrideId: string): Promise<{ deleted: boolean; id: string }> {
     this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.DELETE);
-    const removed = this.repository.deleteById(overrideId);
+    const removed = await this.repository.deleteByIdAsync(overrideId);
     if (!removed) {
       throw new SuperadminTenantOverridesNotFoundException(overrideId);
     }

@@ -31,7 +31,7 @@ export class SuperadminBillingInvoicesInvoiceDetailQueryService {
       throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.ID_REQUIRED');
     }
 
-    const found = this.repository.findByIdOrNumber(invoiceId.trim());
+    const found = await this.repository.findByIdOrNumberAsync(invoiceId.trim());
     if (!found) {
       throw new SuperadminBillingInvoicesNotFoundException(invoiceId);
     }
