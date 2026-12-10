@@ -21,7 +21,7 @@ const BranchUpdateSchema = z.object({
   capacity: z.number().int().min(1).max(10000).optional(),
   workingHours: z.string().trim().max(120).optional(),
   weeklyHolidays: z.string().trim().max(120).optional(),
-  allowedModules: z.union([z.record(z.boolean()), z.array(z.string())]).optional(),
+  allowedModules: z.union([z.record(z.string(), z.boolean()), z.array(z.string())]).optional(),
 });
 
 export interface BranchUpdateWritePort {
