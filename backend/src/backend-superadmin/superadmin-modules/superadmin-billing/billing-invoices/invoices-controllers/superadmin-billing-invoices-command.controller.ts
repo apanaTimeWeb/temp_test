@@ -41,7 +41,7 @@ export class SuperadminBillingInvoicesCommandController {
     return this.createService.execute(
       this.extractActor(req),
       body,
-      req.headers?.['x-idempotency-key'],
+      req.headers?.['idempotency-key'] ?? req.headers?.['x-idempotency-key'],
     );
   }
 
@@ -56,7 +56,7 @@ export class SuperadminBillingInvoicesCommandController {
       this.extractActor(req),
       invoiceId,
       body,
-      req.headers?.['x-idempotency-key'],
+      req.headers?.['idempotency-key'] ?? req.headers?.['x-idempotency-key'],
     );
   }
 
@@ -69,7 +69,7 @@ export class SuperadminBillingInvoicesCommandController {
     return this.creditNoteService.execute(
       this.extractActor(req),
       body,
-      req.headers?.['x-idempotency-key'],
+      req.headers?.['idempotency-key'] ?? req.headers?.['x-idempotency-key'],
     );
   }
 

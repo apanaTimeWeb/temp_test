@@ -1,8 +1,11 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
 import { toast } from 'sonner';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { fetchBillingOutstandingReports } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
 import {
   BarChart3, AlertOctagon, Send, ShieldAlert, Download, Printer,
   Calendar, IndianRupee, ArrowUpRight, TrendingUp, Clock, AlertTriangle
@@ -25,7 +28,39 @@ const SAMPLE_OVERDUE_RECORDS: OverdueTenantRecord[] = [
 ];
 
 export default function SuperadminBillingOutstandingRevenueReports() {
-  const [records, setRecords] = useState<OverdueTenantRecord[]>(SAMPLE_OVERDUE_RECORDS);
+  const [records, setRecords] = useState<OverdueTenantRecord[]>(() =>
+    isFrontendDemoModeEnabled() ? SAMPLE_OVERDUE_RECORDS : [],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void fetchBillingOutstandingReports()
+      .then((res) => {
+        const payload = (res as { data?: { items?: unknown[] } })?.data;
+        const rawItems = Array.isArray(payload?.items) ? payload.items : extractSuperadminArray(res);
+        if (active && rawItems) {
+          const mapped: OverdueTenantRecord[] = rawItems.map((raw, idx) => {
+            const r = raw as Record<string, unknown>;
+            return {
+              id: String(r.invoiceId ?? r.libraryId ?? idx),
+              tenant: String(r.tenant ?? 'Library Tenant'),
+              invoiceId: String(r.invoiceId ?? '—'),
+              daysOverdue: Number(r.daysOverdue ?? 0),
+              amount: Number(r.outstandingAmount ?? r.amount ?? 0),
+              contact: String(r.contact ?? 'Billing Contact'),
+              phone: String(r.phone ?? '—'),
+            };
+          });
+          setRecords(mapped);
+        }
+      })
+      .catch((err) => {
+        if (!isFrontendDemoModeEnabled()) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load outstanding revenue report');
+        }
+      });
+    return () => { active = false; };
+  }, []);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 

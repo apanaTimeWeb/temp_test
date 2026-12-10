@@ -25,6 +25,8 @@ export const SUPERADMIN_BILLING_INVOICES_API = {
   create: '/api/v1/superadmin/billing/invoices',
   update: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${invoiceId}`,
   creditNotes: '/api/v1/superadmin/billing/invoices/credit-notes',
+  transactionsLedger: '/api/v1/superadmin/billing/transactions-ledger',
+  outstandingReports: '/api/v1/superadmin/billing/outstanding-revenue-reports',
 } as const;
 
 export const SUPERADMIN_NAVIGATION_ROUTES = {

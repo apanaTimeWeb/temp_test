@@ -1,9 +1,11 @@
 'use client';
 
 import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { fetchBillingTransactionsLedger } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
 import {
   CreditCard, Search, RotateCcw, Download, Printer, CheckCircle2,
   AlertTriangle, RefreshCw, ArrowUpRight, ShieldCheck, Zap
@@ -15,6 +17,24 @@ export default function SuperadminBillingTransactionsLedger() {
   const [transactions, setTransactions] = useState<SuperadminPaymentTransaction[]>(() =>
     isFrontendDemoModeEnabled() ? SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS : [],
   );
+
+  useEffect(() => {
+    let active = true;
+    void fetchBillingTransactionsLedger()
+      .then((res) => {
+        const payload = (res as { data?: { items?: unknown[] } })?.data;
+        const items = Array.isArray(payload?.items) ? payload.items : extractSuperadminArray(res);
+        if (active && items) {
+          setTransactions(items as SuperadminPaymentTransaction[]);
+        }
+      })
+      .catch((err) => {
+        if (!isFrontendDemoModeEnabled()) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load transactions ledger');
+        }
+      });
+    return () => { active = false; };
+  }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [methodFilter, setMethodFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
