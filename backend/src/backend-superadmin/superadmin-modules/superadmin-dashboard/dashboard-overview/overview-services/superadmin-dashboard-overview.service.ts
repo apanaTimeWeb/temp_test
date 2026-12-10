@@ -84,7 +84,7 @@ export class SuperadminDashboardOverviewService {
       ipAddress: '127.0.0.1',
       location: '—',
       device: 'Web',
-      timestamp: l.created_at ? new Date(l.created_at).toLocaleString('en-IN') : '—',
+      timestamp: l.created_at ? new Date(l.created_at).toISOString() : '—',
       status: (l.status?.toUpperCase() === 'SUCCESS' ? 'success' : 'failed') as 'success' | 'mfa_verified' | 'failed',
     }));
 
@@ -94,7 +94,7 @@ export class SuperadminDashboardOverviewService {
       action: a.operation,
       target: a.outcome,
       module: a.operation.split('.')[0] || 'Platform',
-      timestamp: a.occurred_at ? new Date(a.occurred_at).toLocaleString('en-IN') : '—',
+      timestamp: a.occurred_at ? new Date(a.occurred_at).toISOString() : '—',
       ipAddress: a.ip_address || '127.0.0.1',
     }));
 
@@ -103,7 +103,7 @@ export class SuperadminDashboardOverviewService {
       dotCls: a.outcome === 'SUCCESS' ? 'bg-success' : 'bg-warning',
       title: a.operation,
       description: `${a.actor_role || 'Actor'} — ${a.outcome}`,
-      timeLabel: a.occurred_at ? new Date(a.occurred_at).toLocaleString('en-IN') : '—',
+      timeLabel: a.occurred_at ? new Date(a.occurred_at).toISOString() : '—',
       href: '/superadmin/superadmin_system/system_audit_logs',
     }));
 

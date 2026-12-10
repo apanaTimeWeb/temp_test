@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-types.ts.
 export type SuperadminDirectoryRole = 'SuperAdmin' | 'Admin' | 'Manager';
 export type SuperadminUserStatus = 'Active' | 'Locked' | 'Suspended';
 

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Superadmin application service for superadmin-webhooks-endpoints.service.
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminWebhooksEndpointsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-read.repository.js';

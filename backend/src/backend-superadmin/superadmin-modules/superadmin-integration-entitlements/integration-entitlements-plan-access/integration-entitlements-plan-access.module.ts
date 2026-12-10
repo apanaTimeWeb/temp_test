@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for integration-entitlements-plan-access.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminIntegrationEntitlementsPlanAccessQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-controllers/superadmin-integration-entitlements-plan-access-query.controller.js';
 import { SuperadminIntegrationEntitlementsPlanAccessCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-controllers/superadmin-integration-entitlements-plan-access-command.controller.js';

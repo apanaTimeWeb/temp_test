@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-webhooks-endpoints-conditional.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateEndpoint as validate } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-domain/superadmin-webhooks-endpoints-metadata.domain.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-users-roles-permissions-role-create-request.dto.ts.
 import { z } from 'zod';
 
 export const SuperadminUsersRoleCreateSchema = z

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for mock-scenarios.ts.
 import type { LibraryUsageRecord } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 
 function metric(current: number, limit: number, unit: string) {

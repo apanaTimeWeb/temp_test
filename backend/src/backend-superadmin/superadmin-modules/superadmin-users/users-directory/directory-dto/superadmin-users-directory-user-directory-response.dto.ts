@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-user-directory-response.dto.ts.
 import { ApiProperty } from '@nestjs/swagger';
 import type {
   SuperadminDirectoryUserRecord,

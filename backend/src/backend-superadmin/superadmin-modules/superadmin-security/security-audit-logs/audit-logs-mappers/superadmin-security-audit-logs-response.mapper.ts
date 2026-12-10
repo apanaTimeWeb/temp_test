@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-security-audit-logs-response.mapper.ts.
 import type {
   SuperadminSecurityAuditLogItemDto,
   SuperadminSecurityAuditLogsJsonResponseDto,

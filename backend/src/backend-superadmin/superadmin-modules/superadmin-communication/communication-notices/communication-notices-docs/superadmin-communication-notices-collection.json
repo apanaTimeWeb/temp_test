@@ -1,0 +1,65 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-communication / communication-notices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-communication/communication-notices (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "POST /api/v1/superadmin/communication-notices",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/communication-notices",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "communication-notices"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/communication-notices",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/communication-notices",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "communication-notices"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-restore-operations-tenant-execution-read.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminRestoreOperationsTenantExecutionReadRepository as Repository} from '@/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-tenant-execution-read.repository.js';

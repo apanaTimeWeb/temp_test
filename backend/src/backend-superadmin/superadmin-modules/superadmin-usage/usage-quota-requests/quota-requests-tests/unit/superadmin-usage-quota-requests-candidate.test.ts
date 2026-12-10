@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-candidate.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {quotaQuantity, validateQuotaCandidate} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-candidate.domain.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-api-access-keys-key-material.domain.ts.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 // API-key-specific candidate format; not a host authentication or issuance contract.
 const secretPattern = /^pk_v1_[A-Za-z0-9_-]{43}$/;

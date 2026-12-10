@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for mock-scenarios.ts.
 import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 export const FEATURES_OVERVIEW_MOCK_SCENARIOS: readonly PlatformModuleStateRecord[] = [

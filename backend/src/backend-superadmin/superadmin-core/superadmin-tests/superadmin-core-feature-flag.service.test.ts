@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-core-feature-flag.service.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminCoreFeatureFlagService} from '@/backend-superadmin/superadmin-core/superadmin-services/superadmin-core-feature-flag.service.js';

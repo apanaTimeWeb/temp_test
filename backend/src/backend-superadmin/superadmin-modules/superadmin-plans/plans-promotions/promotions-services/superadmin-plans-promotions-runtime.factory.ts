@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Construct the owner-local runtime candidate from real initialized host infrastructure.
 // Explicit trusted configuration only; does not register routes, seed roles, or enable redemption.
-import type {DataSource} from 'typeorm';
 import { InternalServerErrorException } from '@nestjs/common';
+import type {DataSource} from 'typeorm';
 import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-active-subscribers-response.dto.ts.
 import { ApiProperty } from '@nestjs/swagger';
 import type {
   SuperadminActiveSubscriberRecord,

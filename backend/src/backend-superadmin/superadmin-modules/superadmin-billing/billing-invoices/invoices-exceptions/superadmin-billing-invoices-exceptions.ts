@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-exceptions.ts.
 import {
   BadRequestException,
   ConflictException,

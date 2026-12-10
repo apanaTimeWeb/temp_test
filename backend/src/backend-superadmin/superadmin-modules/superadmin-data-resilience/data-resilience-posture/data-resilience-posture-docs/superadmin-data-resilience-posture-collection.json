@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-data-resilience / data-resilience-posture",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-data-resilience/data-resilience-posture (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "POST /api/v1/superadmin/data-resilience-posture/quick-backup",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-resilience-posture/quick-backup",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-resilience-posture",
+            "quick-backup"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/data-resilience-posture",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-resilience-posture",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-resilience-posture"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/data-resilience-posture/metrics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-resilience-posture/metrics",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-resilience-posture",
+            "metrics"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/data-resilience-posture/rpo-rto-status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-resilience-posture/rpo-rto-status",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-resilience-posture",
+            "rpo-rto-status"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/data-resilience-posture/recent-activity",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-resilience-posture/recent-activity",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-resilience-posture",
+            "recent-activity"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/data-resilience-posture/storage-breakdown",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-resilience-posture/storage-breakdown",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-resilience-posture",
+            "storage-breakdown"
+          ]
+        }
+      }
+    }
+  ]
+}

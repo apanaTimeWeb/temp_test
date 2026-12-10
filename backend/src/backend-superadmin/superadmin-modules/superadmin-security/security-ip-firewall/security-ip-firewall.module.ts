@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for security-ip-firewall.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminSecurityIpFirewallQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-controllers/superadmin-security-ip-firewall-query.controller.js';
 import { SuperadminSecurityIpFirewallCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-controllers/superadmin-security-ip-firewall-command.controller.js';

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Superadmin application service for superadmin-subscriptions-overview-subscription-action.service.
 // FLOW: Controller -> Service -> Repository
-import { Injectable, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable, Optional } from '@nestjs/common';
 import {
   createInMemoryCoreStubs,
   type CoreAuditPort,
@@ -29,7 +29,6 @@ import type {
   SuperadminSubscriptionViewRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
-
 /**
  * superadmin-subscriptions-overview-subscription-action.service implementation.
  */

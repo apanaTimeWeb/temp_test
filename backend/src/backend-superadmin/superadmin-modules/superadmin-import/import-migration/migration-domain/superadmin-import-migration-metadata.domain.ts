@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-import-migration-metadata.domain.ts.
 import { InternalServerErrorException } from '@nestjs/common';
 /**
  * Validate import count metadata without reading files or granting import authority.

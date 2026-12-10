@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-read-model.domain.ts.
 import type {
   SuperadminDirectoryUserRecord,
   UsersDirectoryKpiSummary,

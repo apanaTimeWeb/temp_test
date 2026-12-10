@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-integrations-logs-safe-metadata.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HttpStatus } from '@nestjs/common';

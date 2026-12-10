@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-usage / usage-quota-requests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-usage/usage-quota-requests (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "POST /api/v1/superadmin/usage-quota-requests/approve",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/usage-quota-requests/approve",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "usage-quota-requests",
+            "approve"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /api/v1/superadmin/usage-quota-requests/:id/approve",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/usage-quota-requests/:id/approve",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "usage-quota-requests",
+            ":id",
+            "approve"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /api/v1/superadmin/usage-quota-requests/reject",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/usage-quota-requests/reject",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "usage-quota-requests",
+            "reject"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /api/v1/superadmin/usage-quota-requests/:id/reject",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/usage-quota-requests/:id/reject",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "usage-quota-requests",
+            ":id",
+            "reject"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/usage-quota-requests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/usage-quota-requests",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "usage-quota-requests"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/usage-quota-requests/kpis",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/usage-quota-requests/kpis",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "usage-quota-requests",
+            "kpis"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 // RESPONSIBILITY: JWT authentication guard & TenantContext hydration for backend-superadmin (Rule 0G, Rule 39, Rule 83).
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   Injectable,
   Optional,
@@ -7,9 +8,7 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
-
 interface VerifiedSuperadminJwtPayload {
   sub?: unknown;
   actorId?: unknown;

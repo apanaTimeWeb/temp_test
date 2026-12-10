@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-rag.mapper.ts.
 import { Injectable } from '@nestjs/common';
 import type { SuperadminUsageOverviewUsageListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-usage-list-response.dto.js';
 

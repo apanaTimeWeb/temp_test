@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for 1796477800005-SuperadminSupportTickets-CreateConditionalSupport.ts.
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 /** Unregistered candidate; no production activation. */
 export class SuperadminSupportTicketsCreateConditionalSupport1796477800005 implements MigrationInterface {

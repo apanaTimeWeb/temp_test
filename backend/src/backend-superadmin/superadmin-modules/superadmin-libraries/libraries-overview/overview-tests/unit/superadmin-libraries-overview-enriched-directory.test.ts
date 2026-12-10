@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-libraries-overview-enriched-directory.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {snapshotDirectoryFilter,SuperadminLibrariesOverviewEnrichedDirectoryRepository as Repo} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-enriched-directory.repository.js';

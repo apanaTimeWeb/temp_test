@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-outstanding-revenue-reports-types.ts.
 export interface OutstandingRevenueBucketRecord {
   readonly libraryId: string;
   readonly tenant: string;

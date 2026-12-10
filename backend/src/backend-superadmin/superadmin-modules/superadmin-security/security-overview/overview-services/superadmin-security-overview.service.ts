@@ -2,6 +2,7 @@
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 
 export interface SecurityOverviewPosture {
   readonly securityScore: number;
@@ -24,7 +25,7 @@ export class SuperadminSecurityOverviewService {
       activeSessionsCount: 18,
       blockedIpsCount: 4,
       activeThreatsCount: 1,
-      mfaEnforcedRoles: ['SUPERADMIN', 'ADMIN'],
+      mfaEnforcedRoles: [UserRole.SUPERADMIN, UserRole.ADMIN],
       generatedAt: new Date().toISOString(),
     };
   }

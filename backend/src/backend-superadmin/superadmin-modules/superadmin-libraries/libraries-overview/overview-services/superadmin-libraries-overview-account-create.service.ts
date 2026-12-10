@@ -4,8 +4,8 @@
 // RESPONSIBILITY: Compose a separately authorized library account invitation command with canonical identity owner.
 // FLOW: Controller -> Service -> Repository
 // Pending identity and role creation require separately configured grants. No delivery or credential activation.
-import type {DataSource,EntityManager} from 'typeorm';
 import {isIP} from 'node:net';
+import type {DataSource,EntityManager} from 'typeorm';
 import {invariant,uuid} from '@/core/database/database-policy.js';
 import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';

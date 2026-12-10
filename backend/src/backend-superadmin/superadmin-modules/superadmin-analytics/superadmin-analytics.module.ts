@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-analytics.module.ts.
 import { Module } from '@nestjs/common';
 import { AnalyticsBillingReportsModule } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/analytics-billing-reports.module.js';
 import { AnalyticsPlatformReportsModule } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/analytics-platform-reports.module.js';

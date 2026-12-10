@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-constants.ts.
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_MODULE = 'superadmin-subscriptions-overview' as const;
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_RESOURCE = 'SUBSCRIPTION' as const;
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX = 'superadmin/subscriptions/overview' as const;

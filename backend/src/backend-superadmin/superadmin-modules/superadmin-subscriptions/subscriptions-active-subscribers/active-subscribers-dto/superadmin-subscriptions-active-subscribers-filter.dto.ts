@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-filter.dto.ts.
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import {

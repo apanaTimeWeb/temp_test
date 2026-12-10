@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for security-threats.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminSecurityThreatsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-controllers/superadmin-security-threats-query.controller.js';
 import { SuperadminSecurityThreatsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-controllers/superadmin-security-threats-command.controller.js';

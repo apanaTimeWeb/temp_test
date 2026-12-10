@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-transactions-ledger-read-model.domain.ts.
 import type {
   SuperadminPaymentTransactionRecord,
   TransactionsLedgerProjection,

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-types.ts.
 export type SubscriptionLifecycleStatus =
   | 'DRAFT'
   | 'TRIAL'

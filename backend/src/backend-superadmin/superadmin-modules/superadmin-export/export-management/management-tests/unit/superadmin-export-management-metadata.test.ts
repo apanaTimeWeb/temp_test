@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-export-management-metadata.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateExportMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-domain/superadmin-export-management-metadata.domain.js';

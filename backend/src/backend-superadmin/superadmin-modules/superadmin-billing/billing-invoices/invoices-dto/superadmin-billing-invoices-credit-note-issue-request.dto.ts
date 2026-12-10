@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-credit-note-issue-request.dto.ts.
 import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 

@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-billing / billing-outstanding-revenue-reports",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-billing/billing-outstanding-revenue-reports (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "GET /api/v1/superadmin/billing-outstanding-revenue-reports",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/billing-outstanding-revenue-reports",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "billing-outstanding-revenue-reports"
+          ]
+        }
+      }
+    }
+  ]
+}

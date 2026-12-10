@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-exceptions.ts.
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
 export class SuperadminActiveSubscribersForbiddenException extends ForbiddenException {

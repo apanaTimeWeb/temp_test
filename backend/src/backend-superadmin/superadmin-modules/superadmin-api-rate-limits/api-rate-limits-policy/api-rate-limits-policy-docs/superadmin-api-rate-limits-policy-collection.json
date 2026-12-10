@@ -1,0 +1,65 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-api-rate-limits / api-rate-limits-policy",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-api-rate-limits/api-rate-limits-policy (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "PUT /api/v1/superadmin/api-rate-limits-policy",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/api-rate-limits-policy",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "api-rate-limits-policy"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/api-rate-limits-policy",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/api-rate-limits-policy",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "api-rate-limits-policy"
+          ]
+        }
+      }
+    }
+  ]
+}

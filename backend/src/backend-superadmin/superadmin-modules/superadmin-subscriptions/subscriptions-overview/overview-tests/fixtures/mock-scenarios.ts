@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for mock-scenarios.ts.
 import type {
   SuperadminSubscriptionHistoryEntry,
   SuperadminSubscriptionViewRecord,

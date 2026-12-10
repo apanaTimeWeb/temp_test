@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-notifications-templates-metadata.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateTemplateChannels,validateTemplateVariables,validateVariant } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-domain/superadmin-notifications-templates-metadata.domain.js';

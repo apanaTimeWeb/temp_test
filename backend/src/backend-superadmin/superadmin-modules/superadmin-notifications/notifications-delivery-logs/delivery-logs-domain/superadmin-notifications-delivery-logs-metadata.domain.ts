@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-notifications-delivery-logs-metadata.domain.ts.
 import { InternalServerErrorException } from '@nestjs/common';
 // Allowlisted internal delivery outcome; never copies provider messages, addresses, payloads or cost.
 export function validateAttemptMetadata(channel:unknown,attemptNumber:unknown,status:unknown,failureCode:unknown){

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-subscription.mapper.ts.
 import { Injectable } from '@nestjs/common';
 import type { SubscriptionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-subscription.domain.js';
 import {

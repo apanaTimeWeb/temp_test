@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-financial-ledger-entry.domain.ts.
 export interface BillingInvoiceLedgerEntryProjection {
   readonly entryId: string;
   readonly invoiceId: string;

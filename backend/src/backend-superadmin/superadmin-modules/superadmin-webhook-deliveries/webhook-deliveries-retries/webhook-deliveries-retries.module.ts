@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for webhook-deliveries-retries.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminWebhookDeliveriesRetriesQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-controllers/superadmin-webhook-deliveries-retries-query.controller.js';
 import { SuperadminWebhookDeliveriesRetriesCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-controllers/superadmin-webhook-deliveries-retries-command.controller.js';

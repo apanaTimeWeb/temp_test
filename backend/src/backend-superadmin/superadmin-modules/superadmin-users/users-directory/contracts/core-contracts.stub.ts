@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for core-contracts.stub.ts.
 import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 export interface UsersDirectoryAuditPort {

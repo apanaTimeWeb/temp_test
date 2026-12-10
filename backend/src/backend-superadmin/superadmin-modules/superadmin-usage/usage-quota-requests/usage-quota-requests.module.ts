@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for usage-quota-requests.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminUsageQuotaRequestsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests-query.controller.js';
 import { SuperadminUsageQuotaRequestsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests-command.controller.js';

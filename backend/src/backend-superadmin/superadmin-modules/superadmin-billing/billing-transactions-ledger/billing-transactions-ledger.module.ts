@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for billing-transactions-ledger.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminBillingTransactionsLedgerQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-controllers/superadmin-billing-transactions-ledger-query.controller.js';
 import { SuperadminBillingTransactionsLedgerResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-mappers/superadmin-billing-transactions-ledger-response.mapper.js';

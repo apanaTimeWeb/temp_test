@@ -1,0 +1,58 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-security / security-active-sessions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-security/security-active-sessions (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "DELETE /api/v1/superadmin/security-active-sessions/:sessionId",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/security-active-sessions/:sessionId",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "security-active-sessions",
+            ":sessionId"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/security-active-sessions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/security-active-sessions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "security-active-sessions"
+          ]
+        }
+      }
+    }
+  ]
+}

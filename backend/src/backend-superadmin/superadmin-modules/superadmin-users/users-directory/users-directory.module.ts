@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for users-directory.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminUsersDirectoryCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-controllers/superadmin-users-directory-command.controller.js';
 import { SuperadminUsersDirectoryQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-controllers/superadmin-users-directory-query.controller.js';

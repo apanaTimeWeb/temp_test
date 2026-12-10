@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for subscriptions-overview.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminSubscriptionsOverviewCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-controllers/superadmin-subscriptions-overview-command.controller.js';
 import { SuperadminSubscriptionsOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-controllers/superadmin-subscriptions-overview-query.controller.js';

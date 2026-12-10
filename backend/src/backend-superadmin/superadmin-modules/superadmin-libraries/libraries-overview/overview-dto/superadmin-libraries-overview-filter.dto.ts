@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-libraries-overview-filter.dto.ts.
 // Parse directory pagination before passing it to the authorized library runtime.
 import { InternalServerErrorException } from '@nestjs/common';
 import { parseNumberedPage } from '@/core/utils/pagination.utils.js';

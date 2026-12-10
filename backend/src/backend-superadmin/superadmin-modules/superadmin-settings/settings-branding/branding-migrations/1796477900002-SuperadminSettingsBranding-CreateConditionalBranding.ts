@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for 1796477900002-SuperadminSettingsBranding-CreateConditionalBranding.ts.
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 /** Unregistered candidate; all writes remain blocked. */
 export class SuperadminSettingsBrandingCreateConditionalBranding1796477900002 implements MigrationInterface {

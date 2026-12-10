@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-system / system-health-overview",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-system/system-health-overview (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "GET /api/v1/superadmin/system-health-overview",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/system-health-overview",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "system-health-overview"
+          ]
+        }
+      }
+    }
+  ]
+}

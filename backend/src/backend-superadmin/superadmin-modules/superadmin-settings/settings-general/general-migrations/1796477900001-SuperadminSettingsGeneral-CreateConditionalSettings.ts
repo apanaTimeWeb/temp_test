@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for 1796477900001-SuperadminSettingsGeneral-CreateConditionalSettings.ts.
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 /** Unregistered candidate; all writes remain blocked. */
 export class SuperadminSettingsGeneralCreateConditionalSettings1796477900001 implements MigrationInterface {

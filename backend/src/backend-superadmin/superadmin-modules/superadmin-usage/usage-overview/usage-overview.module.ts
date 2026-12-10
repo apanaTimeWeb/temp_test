@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for usage-overview.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminUsageOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-controllers/superadmin-usage-overview-query.controller.js';
 import { SuperadminUsageOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-rag.mapper.js';

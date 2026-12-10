@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-create-conditional-entitlements-migration-boundary.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminFeaturesOverviewCreateConditionalEntitlements1796477300001} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477300001-SuperadminFeaturesOverview-CreateConditionalEntitlements.js';

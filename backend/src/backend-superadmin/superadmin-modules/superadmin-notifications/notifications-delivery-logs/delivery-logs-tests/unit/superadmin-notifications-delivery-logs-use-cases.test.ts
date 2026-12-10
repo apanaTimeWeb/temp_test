@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-notifications-delivery-logs-use-cases.test.ts.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SuperadminNotificationsDeliveryLogsService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-services/superadmin-notifications-delivery-logs.service.js';

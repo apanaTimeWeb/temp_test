@@ -1,9 +1,9 @@
 // RESPONSIBILITY: PostgreSQL persistence repository for branches-overview read/write/transfer/close ports.
 // FLOW: BranchesOverview Services -> SuperadminBranchesOverviewRuntimeRepository -> PostgreSQL
+import { randomUUID } from 'node:crypto';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { randomUUID } from 'node:crypto';
 import type { BranchCreateWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
 import type { BranchCloseWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-close.service.js';
 import type { ManagerTransferWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-manager-transfer.service.js';
@@ -12,7 +12,6 @@ import type {
   BranchOperatingStatus,
   BranchOverviewDomainRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
-
 function unwrapRows(res: unknown): Record<string, unknown>[] {
   if (Array.isArray(res) && res.length === 2 && Array.isArray(res[0]) && typeof res[1] === 'number') {
     return res[0] as Record<string, unknown>[];

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-filter.dto.ts.
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import { SUPERADMIN_FEATURE_CATEGORIES } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';

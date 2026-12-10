@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-create-conditional-defaults-migration-boundary.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminFeaturesOverviewCreateConditionalDefaults1796477200002} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477200002-SuperadminFeaturesOverview-CreateConditionalDefaults.js';

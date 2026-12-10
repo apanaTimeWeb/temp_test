@@ -1,0 +1,69 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-libraries / libraries-onboarding-setup",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-libraries/libraries-onboarding-setup (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "POST /api/v1/superadmin/libraries/onboarding/save",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/libraries/onboarding/save",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "libraries",
+            "onboarding",
+            "save"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/libraries/onboarding/:libraryId",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/libraries/onboarding/:libraryId",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "libraries",
+            "onboarding",
+            ":libraryId"
+          ]
+        }
+      }
+    }
+  ]
+}

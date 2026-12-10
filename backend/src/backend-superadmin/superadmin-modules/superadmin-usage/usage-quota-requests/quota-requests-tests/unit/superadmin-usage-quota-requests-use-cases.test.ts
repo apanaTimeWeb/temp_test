@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-use-cases.test.ts.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createUsageQuotaRequestsHarness } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/harness/usage-quota-requests.harness.js';

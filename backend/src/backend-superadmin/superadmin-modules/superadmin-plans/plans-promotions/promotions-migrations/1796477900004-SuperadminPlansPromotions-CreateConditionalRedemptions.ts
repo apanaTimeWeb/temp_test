@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for 1796477900004-SuperadminPlansPromotions-CreateConditionalRedemptions.ts.
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 /** Unregistered candidate; all writes remain blocked. */
 export class SuperadminPlansPromotionsCreateConditionalRedemptions1796477900004 implements MigrationInterface {

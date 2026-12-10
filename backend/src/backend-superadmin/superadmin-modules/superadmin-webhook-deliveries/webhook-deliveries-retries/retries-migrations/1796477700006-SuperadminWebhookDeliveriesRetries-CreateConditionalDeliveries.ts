@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for 1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.ts.
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 export class SuperadminWebhookDeliveriesRetriesCreateConditionalDeliveries1796477700006 implements MigrationInterface {
   name = 'SuperadminWebhookDeliveriesRetriesCreateConditionalDeliveries1796477700006';

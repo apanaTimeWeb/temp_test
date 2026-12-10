@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for core-contracts.stub.ts.
 import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 export interface FeaturesOverviewAuditPort {

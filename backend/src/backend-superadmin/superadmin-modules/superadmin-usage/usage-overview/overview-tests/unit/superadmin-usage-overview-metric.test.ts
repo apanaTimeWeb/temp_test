@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-metric.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {metricSeverity,projectUsage,type MetricSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-domain/superadmin-usage-overview-metric.domain.js';

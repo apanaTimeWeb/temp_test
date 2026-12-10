@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts.
 // Conditional MASTER_DB configuration; does not enforce request limits.
 import { Entity, Column, Check, Unique } from 'typeorm';
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for core-contracts.stub.ts.
 import type { SuperadminActiveSubscriberRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
 export interface ActiveSubscribersWhatsAppDispatchPort {

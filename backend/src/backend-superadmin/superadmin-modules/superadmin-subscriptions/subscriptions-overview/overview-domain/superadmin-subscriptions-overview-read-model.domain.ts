@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-read-model.domain.ts.
 import type {
   SubscriptionBillingCycle,
   SubscriptionDisplayCycle,

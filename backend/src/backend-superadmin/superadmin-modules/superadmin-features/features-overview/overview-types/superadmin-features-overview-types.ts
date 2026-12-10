@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-types.ts.
 export type FeatureCategory = 'core' | 'operations' | 'finance' | 'engagement' | 'developer';
 export type PlanTier = 'Starter' | 'Professional' | 'Enterprise';
 export type GovernanceToggleLevel = 'platform_default' | 'starter' | 'professional' | 'enterprise';

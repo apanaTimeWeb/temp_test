@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Superadmin application service for superadmin-notifications-overview-dispatch.service.
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminNotificationsOverviewDispatchReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-read.repository.js';

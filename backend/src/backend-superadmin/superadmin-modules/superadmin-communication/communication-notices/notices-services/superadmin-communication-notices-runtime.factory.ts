@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Bind internal notice metadata services to verified platform identity and shared retry/audit/outbox; no public route or audience authority.
-import type {DataSource} from 'typeorm';
 import {isIP} from 'node:net';
+import type {DataSource} from 'typeorm';
 import {invariant,uuid} from '@/core/database/database-policy.js';
 import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';

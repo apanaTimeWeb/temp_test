@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for 1796477800001-SuperadminCommunicationNotices-CreateConditionalNotices.ts.
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 /** Unregistered metadata migration. No live CRUD, broadcast or audience authority. */
 export class SuperadminCommunicationNoticesCreateConditionalNotices1796477800001 implements MigrationInterface {

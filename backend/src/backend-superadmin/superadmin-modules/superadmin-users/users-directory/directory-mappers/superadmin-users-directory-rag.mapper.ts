@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-rag.mapper.ts.
 import { Injectable } from '@nestjs/common';
 import type { SuperadminUsersDirectoryUserDirectoryResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-user-directory-response.dto.js';
 

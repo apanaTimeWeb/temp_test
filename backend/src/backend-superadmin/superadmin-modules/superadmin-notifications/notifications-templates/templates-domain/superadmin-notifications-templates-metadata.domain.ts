@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-notifications-templates-metadata.domain.ts.
 import { InternalServerErrorException } from '@nestjs/common';
 // Pure template metadata validation; no template activation or provider approval.
 const channels=['EMAIL','SMS','WHATSAPP'];

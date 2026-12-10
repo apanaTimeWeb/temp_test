@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-financial-evidence.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validatePaymentReceiptEvidence,validateFullCreditNoteEvidence,type PaymentReceiptEvidence,type CreditNoteEvidence} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-financial-evidence.domain.js';

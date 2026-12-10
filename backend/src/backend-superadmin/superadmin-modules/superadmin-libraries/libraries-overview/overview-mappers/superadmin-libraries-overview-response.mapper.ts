@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-libraries-overview-response.mapper.ts.
 // Map authorized master directory rows to the documented six-field response.
 import type { LibraryDirectoryRowDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-directory-response.dto.js';
 import type { LibrarySummary } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-read.repository.js';

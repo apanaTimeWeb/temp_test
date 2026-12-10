@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-branches-overview-tenant-integrity.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {verifyBranchTenantIntegrity} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/superadmin-branches-overview-tenant-integrity.js';

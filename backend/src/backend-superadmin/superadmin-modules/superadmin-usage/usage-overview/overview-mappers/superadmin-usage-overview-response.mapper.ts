@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-response.mapper.ts.
 import { Injectable } from '@nestjs/common';
 import { computeSystemUsageAggregates } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-domain/superadmin-usage-overview-read-model.domain.js';
 import type { SuperadminUsageOverviewLibraryUsageDetailResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-library-usage-detail-response.dto.js';

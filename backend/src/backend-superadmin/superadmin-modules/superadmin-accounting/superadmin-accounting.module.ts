@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-accounting.module.ts.
 import { Module } from '@nestjs/common';
 import { AccountingFinancialLedgerModule } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/accounting-financial-ledger.module.js';
 

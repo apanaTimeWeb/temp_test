@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for notifications-templates.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminNotificationsTemplatesQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-controllers/superadmin-notifications-templates-query.controller.js';
 import { SuperadminNotificationsTemplatesCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-controllers/superadmin-notifications-templates-command.controller.js';

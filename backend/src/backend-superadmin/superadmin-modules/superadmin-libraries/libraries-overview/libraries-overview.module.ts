@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for libraries-overview.module.ts.
 // Register the directory controller when the host supplies a bound and authorized library runtime.
 import { Module, type DynamicModule } from '@nestjs/common';
 import type { VerifiedPlatformIdentityPort } from '@/core/authorization/services/core-platform-command-policy.service.js';

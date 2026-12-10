@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-transactions-ledger-exceptions.ts.
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
 export class SuperadminTransactionsLedgerForbiddenException extends ForbiddenException {

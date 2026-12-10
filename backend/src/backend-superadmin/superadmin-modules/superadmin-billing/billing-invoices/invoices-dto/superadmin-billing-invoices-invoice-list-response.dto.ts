@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-invoice-list-response.dto.ts.
 import { ApiProperty } from '@nestjs/swagger';
 import type {
   SuperadminBillingInvoiceRecord,

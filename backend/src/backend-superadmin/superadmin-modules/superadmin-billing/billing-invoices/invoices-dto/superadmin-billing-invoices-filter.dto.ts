@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-filter.dto.ts.
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import {

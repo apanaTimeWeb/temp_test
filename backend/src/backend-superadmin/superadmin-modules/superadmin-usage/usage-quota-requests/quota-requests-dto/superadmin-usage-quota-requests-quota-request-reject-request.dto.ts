@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-quota-request-reject-request.dto.ts.
 import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 

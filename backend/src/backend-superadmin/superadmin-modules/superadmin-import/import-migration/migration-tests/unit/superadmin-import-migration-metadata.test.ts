@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-import-migration-metadata.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateImportCounts} from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-domain/superadmin-import-migration-metadata.domain.js';

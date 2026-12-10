@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch-request.dto.ts.
 import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 import { SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.js';

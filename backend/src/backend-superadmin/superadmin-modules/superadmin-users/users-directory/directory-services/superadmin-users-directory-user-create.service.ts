@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Superadmin application service for superadmin-users-directory-user-create.service.
 // FLOW: Controller -> Service -> Repository
-import { Injectable, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable, Optional } from '@nestjs/common';
 import {
   createUsersDirectoryCoreStubs,
   type UsersDirectoryAuditPort,
@@ -23,7 +23,6 @@ import type {
   UsersDirectoryActorContext,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 import { SuperadminUsersDirectoryAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js';
-
 /**
  * superadmin-users-directory-user-create.service implementation.
  */

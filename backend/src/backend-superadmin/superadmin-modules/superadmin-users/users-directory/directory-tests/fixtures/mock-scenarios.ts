@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for mock-scenarios.ts.
 import type { SuperadminDirectoryUserRecord } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 export const USERS_DIRECTORY_MOCK_SCENARIOS: readonly SuperadminDirectoryUserRecord[] = [

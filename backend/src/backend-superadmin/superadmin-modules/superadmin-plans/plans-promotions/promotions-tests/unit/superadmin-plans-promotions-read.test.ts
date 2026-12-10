@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-plans-promotions-read.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mapPromotion,page,validatePromotionDraft,preparePromotionReplacement} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';

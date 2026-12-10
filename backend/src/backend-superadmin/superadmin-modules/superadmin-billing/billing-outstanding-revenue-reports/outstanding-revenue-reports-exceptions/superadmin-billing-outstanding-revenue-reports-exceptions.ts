@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-outstanding-revenue-reports-exceptions.ts.
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
 export class SuperadminOutstandingRevenueReportsForbiddenException extends ForbiddenException {

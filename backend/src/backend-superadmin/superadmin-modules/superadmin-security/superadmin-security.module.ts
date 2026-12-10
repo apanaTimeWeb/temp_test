@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-security.module.ts.
 import { Module } from '@nestjs/common';
 import { SecurityActiveSessionsModule } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/security-active-sessions.module.js';
 import { SecurityAuditLogsModule } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/security-audit-logs.module.js';

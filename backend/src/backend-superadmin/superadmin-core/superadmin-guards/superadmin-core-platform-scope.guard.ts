@@ -3,6 +3,7 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { SUPERADMIN_PLATFORM_PERMISSIONS_KEY } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-platform-permissions.decorator.js';
+import { UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 
 interface AuthenticatedPlatformUser {
   role?: string;
@@ -18,12 +19,12 @@ export class SuperadminPlatformScopeGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<{ user?: AuthenticatedPlatformUser }>();
     const user = request?.user;
     if (!user) {
-      throw new ForbiddenException('Platform actor context is required.');
+      throw new ForbiddenException('AUTH.PLATFORM_ACTOR.REQUIRED');
     }
 
     const role = String(user.role ?? '').toUpperCase();
-    if (role !== 'SUPERADMIN' && role !== 'PLATFORM_ADMIN') {
-      throw new ForbiddenException('Platform scope requires superadmin authority.');
+    if (role !== UserRole.SUPERADMIN && role !== UserRole.PLATFORM_ADMIN) {
+      throw new ForbiddenException('AUTH.PLATFORM_SCOPE.FORBIDDEN');
     }
 
     const requiredPermissions =
@@ -36,7 +37,7 @@ export class SuperadminPlatformScopeGuard implements CanActivate {
       const granted = new Set(user.permissions);
       const hasAll = requiredPermissions.every((perm) => granted.has(perm));
       if (!hasAll) {
-        throw new ForbiddenException('Missing required platform permission.');
+        throw new ForbiddenException('AUTH.PERMISSION.FORBIDDEN');
       }
     }
 

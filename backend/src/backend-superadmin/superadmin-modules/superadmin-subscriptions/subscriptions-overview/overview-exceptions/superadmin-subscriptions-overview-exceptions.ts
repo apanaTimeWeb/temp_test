@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-exceptions.ts.
 import {
   BadRequestException,
   ConflictException,

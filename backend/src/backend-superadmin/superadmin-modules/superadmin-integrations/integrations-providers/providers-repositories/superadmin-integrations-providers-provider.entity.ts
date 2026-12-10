@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-integrations-providers-provider.entity.ts.
 // Conditional MASTER_DB metadata; owner: integrations-providers. Do not register before host verification.
 import { Entity, Column, Check, Index, Unique } from 'typeorm';
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';

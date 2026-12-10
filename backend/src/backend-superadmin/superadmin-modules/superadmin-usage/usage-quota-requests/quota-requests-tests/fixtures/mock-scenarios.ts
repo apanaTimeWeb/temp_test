@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for mock-scenarios.ts.
 import type { QuotaRequestRecord } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
 export const USAGE_QUOTA_REQUESTS_MOCK_SCENARIOS: readonly QuotaRequestRecord[] = [

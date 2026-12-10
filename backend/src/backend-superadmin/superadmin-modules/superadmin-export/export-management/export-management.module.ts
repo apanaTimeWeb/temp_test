@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for export-management.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminExportManagementQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-controllers/superadmin-export-management-query.controller.js';
 import { SuperadminExportManagementCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-controllers/superadmin-export-management-command.controller.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-exceptions.ts.
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
 export class SuperadminFeaturesOverviewForbiddenException extends ForbiddenException {

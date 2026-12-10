@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for settings-branding.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminSettingsBrandingQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-controllers/superadmin-settings-branding-query.controller.js';
 import { SuperadminSettingsBrandingCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-controllers/superadmin-settings-branding-command.controller.js';

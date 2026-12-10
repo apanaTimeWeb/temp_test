@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-types.ts.
 export type QuotaRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface QuotaRequestRecord {

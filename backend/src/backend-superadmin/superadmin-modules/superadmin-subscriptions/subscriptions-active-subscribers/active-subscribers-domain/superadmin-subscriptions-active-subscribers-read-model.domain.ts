@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-read-model.domain.ts.
 import type {
   SuperadminActiveSubscriberRecord,
   SuperadminActiveSubscribersKpiSummary,

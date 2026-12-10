@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-constants.ts.
 export const SUPERADMIN_USAGE_QUOTA_REQUESTS_MODULE =
   'superadmin-usage-quota-requests' as const;
 export const SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTE_PREFIX =

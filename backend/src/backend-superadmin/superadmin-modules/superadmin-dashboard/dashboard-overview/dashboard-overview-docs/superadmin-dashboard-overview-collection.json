@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-dashboard / dashboard-overview",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-dashboard/dashboard-overview (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "GET /api/v1/superadmin/dashboard-overview",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/dashboard-overview",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "dashboard-overview"
+          ]
+        }
+      }
+    }
+  ]
+}

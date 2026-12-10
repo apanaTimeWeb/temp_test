@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for core-contracts.stub.ts.
 import type {
   SuperadminActorContext,
   SuperadminSubscriptionHistoryEntry,

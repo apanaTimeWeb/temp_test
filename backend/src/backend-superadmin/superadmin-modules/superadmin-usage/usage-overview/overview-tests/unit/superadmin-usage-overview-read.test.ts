@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-read.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminUsageOverviewReadService,type UsageSnapshotPort} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-read.service.js';

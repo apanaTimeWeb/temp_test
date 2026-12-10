@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-api-access-keys-api-key.entity.ts.
 // Conditional MASTER_DB candidate; no active credential issuance or authentication.
 import { Entity, Column, Check, Index, Unique, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';

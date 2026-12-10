@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for users-security-accounts.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminUsersSecurityAccountsController } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-controllers/superadmin-users-security-accounts.controller.js';
 import { SuperadminUsersSecurityAccountsGovernanceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-repositories/superadmin-users-security-accounts-governance.repository.js';

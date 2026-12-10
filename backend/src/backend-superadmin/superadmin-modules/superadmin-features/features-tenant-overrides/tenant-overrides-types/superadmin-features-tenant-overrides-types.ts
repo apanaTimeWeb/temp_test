@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-tenant-overrides-types.ts.
 export type TenantOverrideStatus = 'Force_Enabled' | 'Force_Disabled';
 
 export interface TenantModuleOverrideRecord {

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for 1796477700003-SuperadminApiAccessKeys-CreateConditionalMetadata.ts.
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 /** Unregistered candidate. All data mutations are blocked until authority is verified. */
 export class SuperadminApiAccessKeysCreateConditionalMetadata1796477700003 implements MigrationInterface {

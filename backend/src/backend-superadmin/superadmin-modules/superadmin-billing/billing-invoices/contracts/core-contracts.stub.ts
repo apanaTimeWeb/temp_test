@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for core-contracts.stub.ts.
 import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 export interface BillingInvoicesIdempotencyPort {

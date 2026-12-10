@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-read-model.domain.ts.
 import type {
   LibraryUsageRecord,
   SystemUsageAggregates,

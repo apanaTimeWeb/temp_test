@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-data-archival-retention-policy-tenant-archive-read.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminDataArchivalRetentionPolicyTenantArchiveReadRepository as Repository} from '@/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-tenant-archive-read.repository.js';

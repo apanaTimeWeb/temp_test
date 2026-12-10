@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-messaging-wallets-credit-overview-projection-response.dto.ts.
 export interface MessagingWalletCreditProjectionItemDto {
   readonly channel: 'SMS' | 'WHATSAPP' | 'EMAIL';
   readonly availableCredits: number;

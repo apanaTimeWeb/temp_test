@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for features-overview.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminFeaturesOverviewCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-controllers/superadmin-features-overview-command.controller.js';
 import { SuperadminFeaturesOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-controllers/superadmin-features-overview-query.controller.js';

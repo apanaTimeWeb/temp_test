@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-outstanding-revenue-reports-read-model.domain.ts.
 import type {
   OutstandingRevenueBucketRecord,
   OutstandingRevenueProjection,

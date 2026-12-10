@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-notifications-overview-dispatch-metadata.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateDispatchTarget,validateDispatchChannels } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-domain/superadmin-notifications-overview-dispatch-metadata.domain.js';

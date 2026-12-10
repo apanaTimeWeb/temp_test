@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-constants.ts.
 export const SUPERADMIN_USAGE_OVERVIEW_MODULE = 'superadmin-usage-overview' as const;
 export const SUPERADMIN_USAGE_OVERVIEW_ROUTE_PREFIX = 'superadmin/usage/overview' as const;
 

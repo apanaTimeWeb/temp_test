@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-accounting-financial-ledger-journal.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateJournal,reverseJournalLines,type LedgerJournal} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';

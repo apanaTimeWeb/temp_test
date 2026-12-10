@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Superadmin application service for superadmin-billing-invoices-invoice-update.service.
 // FLOW: Controller -> Service -> Repository
-import { Injectable, Optional } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
+import { Injectable, Optional } from '@nestjs/common';
 import {
   createBillingInvoicesCoreStubs,
   type BillingInvoicesAuditPort,
@@ -24,7 +24,6 @@ import type {
   SuperadminBillingInvoiceRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
-
 /**
  * superadmin-billing-invoices-invoice-update.service implementation.
  */

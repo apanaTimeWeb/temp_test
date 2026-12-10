@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-types.ts.
 export type ActiveSubscriberPaymentStatus = 'Paid' | 'Due Soon' | 'Overdue';
 export type ActiveSubscriberCycle = 'Monthly' | 'Yearly';
 

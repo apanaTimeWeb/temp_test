@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-platform-module-state-response.dto.ts.
 import { ApiProperty } from '@nestjs/swagger';
 import type {
   FeaturesOverviewKpiSummary,

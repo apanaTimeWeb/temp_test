@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for restore-operations.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminRestoreOperationsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-controllers/superadmin-restore-operations-query.controller.js';
 import { SuperadminRestoreOperationsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-controllers/superadmin-restore-operations-command.controller.js';

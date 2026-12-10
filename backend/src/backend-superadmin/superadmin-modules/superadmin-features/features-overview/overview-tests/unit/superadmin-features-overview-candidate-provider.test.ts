@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-candidate-provider.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminFeaturesOverviewCandidateProvider,type FeatureSnapshotPort} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-candidate-provider.service.js';

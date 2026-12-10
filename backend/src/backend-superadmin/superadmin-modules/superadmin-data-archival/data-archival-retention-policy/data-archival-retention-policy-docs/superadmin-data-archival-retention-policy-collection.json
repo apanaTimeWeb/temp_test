@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-data-archival / data-archival-retention-policy",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-data-archival/data-archival-retention-policy (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "PUT /api/v1/superadmin/data-archival-retention-policy",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-archival-retention-policy",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-archival-retention-policy"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /api/v1/superadmin/data-archival-retention-policy/retention/rules",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-archival-retention-policy/retention/rules",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-archival-retention-policy",
+            "retention",
+            "rules"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/v1/superadmin/data-archival-retention-policy/retention/rules/:id",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-archival-retention-policy/retention/rules/:id",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-archival-retention-policy",
+            "retention",
+            "rules",
+            ":id"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /api/v1/superadmin/data-archival-retention-policy/archive/records/:id/unarchive",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-archival-retention-policy/archive/records/:id/unarchive",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-archival-retention-policy",
+            "archive",
+            "records",
+            ":id",
+            "unarchive"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /api/v1/superadmin/data-archival-retention-policy/archive/records/:id/legal-hold",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-archival-retention-policy/archive/records/:id/legal-hold",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-archival-retention-policy",
+            "archive",
+            "records",
+            ":id",
+            "legal-hold"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/data-archival-retention-policy",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-archival-retention-policy",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-archival-retention-policy"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/data-archival-retention-policy/retention/overview",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-archival-retention-policy/retention/overview",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-archival-retention-policy",
+            "retention",
+            "overview"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/superadmin/data-archival-retention-policy/archive/records",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/data-archival-retention-policy/archive/records",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "data-archival-retention-policy",
+            "archive",
+            "records"
+          ]
+        }
+      }
+    }
+  ]
+}

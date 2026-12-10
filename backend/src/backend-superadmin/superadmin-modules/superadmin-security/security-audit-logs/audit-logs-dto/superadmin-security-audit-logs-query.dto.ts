@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-security-audit-logs-query.dto.ts.
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 export interface SuperadminSecurityAuditLogItemDto {

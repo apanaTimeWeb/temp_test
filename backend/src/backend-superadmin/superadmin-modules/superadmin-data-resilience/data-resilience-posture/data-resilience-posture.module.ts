@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for data-resilience-posture.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminDataResilienceController } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-controllers/superadmin-data-resilience.controller.js';
 import { SuperadminDataResilienceCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-controllers/superadmin-data-resilience-command.controller.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-import-migration-conditional-transfer.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminImportMigrationCreateConditionalTransfer1796477600001 as Migration} from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/1796477600001-SuperadminImportMigration-CreateConditionalTransfer.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for 1796477700005-SuperadminWebhooksEndpoints-CreateConditionalEndpoints.ts.
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 export class SuperadminWebhooksEndpointsCreateConditionalEndpoints1796477700005 implements MigrationInterface {
   name = 'SuperadminWebhooksEndpointsCreateConditionalEndpoints1796477700005';

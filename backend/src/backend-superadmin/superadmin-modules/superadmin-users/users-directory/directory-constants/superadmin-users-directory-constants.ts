@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-constants.ts.
 export const SUPERADMIN_USERS_DIRECTORY_MODULE = 'superadmin-users-directory' as const;
 export const SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX = 'superadmin/users/directory' as const;
 

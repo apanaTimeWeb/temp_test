@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for 1796477700002-SuperadminIntegrationEntitlementsPlanAccess-CreateConditionalEntitlements.ts.
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 /** Candidate metadata only. Both authoritative parent tables must exist before execution. */
 export class SuperadminIntegrationEntitlementsPlanAccessCreateConditionalEntitlements1796477700002 implements MigrationInterface {

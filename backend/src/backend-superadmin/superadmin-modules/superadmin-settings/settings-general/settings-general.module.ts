@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for settings-general.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminSettingsGeneralQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-controllers/superadmin-settings-general-query.controller.js';
 import { SuperadminSettingsGeneralCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-controllers/superadmin-settings-general-command.controller.js';

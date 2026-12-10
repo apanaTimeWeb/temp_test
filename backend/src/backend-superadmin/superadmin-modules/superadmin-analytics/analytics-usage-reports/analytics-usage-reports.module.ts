@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for analytics-usage-reports.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminAnalyticsUsageReportsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-controllers/superadmin-analytics-usage-reports-command.controller.js';
 import { SuperadminAnalyticsUsageReportsController } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-controllers/superadmin-analytics-usage-reports.controller.js';

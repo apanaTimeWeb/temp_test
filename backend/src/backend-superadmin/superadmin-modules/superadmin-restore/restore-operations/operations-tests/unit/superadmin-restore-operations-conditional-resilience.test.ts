@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-restore-operations-conditional-resilience.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminRestoreOperationsCreateConditionalResilience1796477500002 as Migration} from '@/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-migrations/1796477500002-SuperadminRestoreOperations-CreateConditionalResilience.js';

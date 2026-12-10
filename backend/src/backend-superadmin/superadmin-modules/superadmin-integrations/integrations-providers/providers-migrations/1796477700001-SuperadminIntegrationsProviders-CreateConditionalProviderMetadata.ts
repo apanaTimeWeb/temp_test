@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for 1796477700001-SuperadminIntegrationsProviders-CreateConditionalProviderMetadata.ts.
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 /** Candidate schema only: no credential custody, provider activation, or live execution. */
 export class SuperadminIntegrationsProvidersCreateConditionalProviderMetadata1796477700001 implements MigrationInterface {

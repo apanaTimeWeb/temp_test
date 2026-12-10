@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-response.mapper.ts.
 import { Injectable } from '@nestjs/common';
 import { computeUsersDirectoryKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-domain/superadmin-users-directory-read-model.domain.js';
 import type { SuperadminUsersDirectoryCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-command-response.dto.js';

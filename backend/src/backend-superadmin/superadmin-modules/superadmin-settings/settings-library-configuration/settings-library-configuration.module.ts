@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for settings-library-configuration.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminSettingsLibraryConfigurationQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-controllers/superadmin-settings-library-configuration-query.controller.js';
 import { SuperadminSettingsLibraryConfigurationCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-controllers/superadmin-settings-library-configuration-command.controller.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-branches-overview-directory-read.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeDirectoryFilter} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-directory-read.domain.js';

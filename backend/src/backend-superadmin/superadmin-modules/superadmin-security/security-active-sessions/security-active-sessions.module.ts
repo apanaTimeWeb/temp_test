@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for security-active-sessions.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminSecurityActiveSessionsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-controllers/superadmin-security-active-sessions-query.controller.js';
 import { SuperadminSecurityActiveSessionsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-controllers/superadmin-security-active-sessions-command.controller.js';

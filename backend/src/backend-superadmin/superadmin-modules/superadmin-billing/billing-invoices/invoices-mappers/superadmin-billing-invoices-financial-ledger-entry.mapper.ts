@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-financial-ledger-entry.mapper.ts.
 import { Injectable } from '@nestjs/common';
 import {
   buildInvoiceLedgerEntries,

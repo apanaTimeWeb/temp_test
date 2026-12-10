@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-snapshot-read.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminFeaturesOverviewSnapshotReadRepository} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-snapshot-read.repository.js';

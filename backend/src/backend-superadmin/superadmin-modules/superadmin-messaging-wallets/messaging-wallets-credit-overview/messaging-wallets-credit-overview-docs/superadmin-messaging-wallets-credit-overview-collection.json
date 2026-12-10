@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-messaging-wallets / messaging-wallets-credit-overview",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for superadmin-messaging-wallets/messaging-wallets-credit-overview (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "GET /api/v1/superadmin/messaging-wallets-credit-overview",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SUPERADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/superadmin/messaging-wallets-credit-overview",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "superadmin",
+            "messaging-wallets-credit-overview"
+          ]
+        }
+      }
+    }
+  ]
+}

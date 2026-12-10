@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-exceptions.ts.
 import {
   BadRequestException,
   ConflictException,

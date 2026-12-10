@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for api-rate-limits-policy.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminApiRateLimitsPolicyQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-controllers/superadmin-api-rate-limits-policy-query.controller.js';
 import { SuperadminApiRateLimitsPolicyCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-controllers/superadmin-api-rate-limits-policy-command.controller.js';

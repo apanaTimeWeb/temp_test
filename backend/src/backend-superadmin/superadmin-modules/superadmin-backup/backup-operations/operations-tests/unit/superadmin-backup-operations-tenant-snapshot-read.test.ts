@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-backup-operations-tenant-snapshot-read.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SuperadminBackupOperationsTenantSnapshotReadRepository as Repository} from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-tenant-snapshot-read.repository.js';

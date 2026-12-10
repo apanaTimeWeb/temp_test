@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-support-tickets-metadata.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateTicketMetadata,isTenantVisibleMessage } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-domain/superadmin-support-tickets-metadata.domain.js';

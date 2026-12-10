@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-use-cases.test.ts.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSubscriptionsOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/harness/subscriptions-overview.harness.js';

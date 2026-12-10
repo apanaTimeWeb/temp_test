@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-settings.module.ts.
 import { Module } from '@nestjs/common';
 import { SettingsBrandingModule } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/settings-branding.module.js';
 import { SettingsGeneralModule } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/settings-general.module.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-support-tickets-metadata.domain.ts.
 import { InternalServerErrorException } from '@nestjs/common';
 // Candidate support metadata. No assignment, access grant, escalation or tenant authority.
 export function validateTicketMetadata(subject:unknown,description:unknown,priority:unknown){

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-api-guard-simulation-request.dto.ts.
 import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 

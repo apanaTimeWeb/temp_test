@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-bulk-whatsapp-dispatch-request.dto.ts.
 import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 

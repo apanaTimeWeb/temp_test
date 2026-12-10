@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for billing-invoices.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminBillingInvoicesCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-controllers/superadmin-billing-invoices-command.controller.js';
 import { SuperadminBillingInvoicesQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-controllers/superadmin-billing-invoices-query.controller.js';

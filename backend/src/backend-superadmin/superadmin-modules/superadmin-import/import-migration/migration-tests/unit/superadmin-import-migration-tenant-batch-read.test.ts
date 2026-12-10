@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-import-migration-tenant-batch-read.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SuperadminImportMigrationTenantBatchReadRepository as Repository } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-tenant-batch-read.repository.js';

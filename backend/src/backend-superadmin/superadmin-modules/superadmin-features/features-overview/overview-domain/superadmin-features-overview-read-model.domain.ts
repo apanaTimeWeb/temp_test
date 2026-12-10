@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-read-model.domain.ts.
 import type {
   FeaturesOverviewKpiSummary,
   PlatformModuleStateRecord,

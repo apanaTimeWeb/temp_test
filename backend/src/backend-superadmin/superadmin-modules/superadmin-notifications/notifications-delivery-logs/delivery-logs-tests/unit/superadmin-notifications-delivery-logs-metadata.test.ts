@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-notifications-delivery-logs-metadata.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateAttemptMetadata } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-domain/superadmin-notifications-delivery-logs-metadata.domain.js';

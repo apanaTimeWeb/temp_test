@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-types.ts.
 export type SuperadminInvoicePaymentStatus =
   | 'Paid'
   | 'Overdue'

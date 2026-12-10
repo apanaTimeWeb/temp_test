@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-candidate-policy.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {resolveCandidateFeature,type CandidateFeatureSnapshot,type CandidateOverride} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-candidate-policy.domain.js';

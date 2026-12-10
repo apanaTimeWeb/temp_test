@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-exceptions.ts.
 import {
   BadRequestException,
   ConflictException,

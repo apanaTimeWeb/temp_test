@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-transactions-ledger-types.ts.
 export interface SuperadminPaymentTransactionRecord {
   readonly id: string;
   readonly invoiceId: string;

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for features-tenant-overrides.module.ts.
 import { Module } from '@nestjs/common';
 import { SuperadminFeaturesTenantOverridesQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-controllers/superadmin-features-tenant-overrides-query.controller.js';
 import { SuperadminFeaturesTenantOverridesCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-controllers/superadmin-features-tenant-overrides-command.controller.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-plan-entitlement.test.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {resolvePlanFeatureCandidate,type PlanFeatureSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-plan-entitlement.domain.js';
