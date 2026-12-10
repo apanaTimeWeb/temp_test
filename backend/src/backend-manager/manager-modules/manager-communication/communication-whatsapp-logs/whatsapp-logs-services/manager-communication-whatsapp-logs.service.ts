@@ -74,7 +74,7 @@ export class ManagerCommunicationWhatsappLogsService {
 
     try {
       const rows = await this.repository.listLogs(ds.manager, validLibraryId, query);
-      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const escape = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
       const header = ['Recipient', 'Phone', 'Type', 'Mode', 'Status', 'Created At'].join(',');
       const lines = rows.map((r) =>
         [
