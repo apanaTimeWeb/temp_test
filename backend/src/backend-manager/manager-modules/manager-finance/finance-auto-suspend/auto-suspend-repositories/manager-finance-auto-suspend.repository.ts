@@ -116,14 +116,14 @@ export class ManagerFinanceAutoSuspendRepository {
     if (shouldReleaseSeat && member.seat_id) {
       await manager.query(
         `UPDATE public.admin_seats SET status = 'AVAILABLE', updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, member.seat_id],
+          WHERE library_id = $1::uuid AND branch_id = $3::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, member.seat_id, member.branch_id],
       );
       await manager.query(
         `UPDATE public.manager_seat_allocation_history
             SET status = 'RELEASED', occupied_till = CURRENT_DATE, updated_at = NOW()
-          WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
-        [libraryId, memberId],
+          WHERE library_id = $1::uuid AND branch_id = $3::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
+        [libraryId, memberId, member.branch_id],
       );
     }
 

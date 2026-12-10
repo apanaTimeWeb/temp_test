@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 
 import { ManagerFinancePaymentPromisesNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-exceptions/manager-finance-payment-promises.exceptions.js';
 
@@ -142,7 +142,7 @@ export class ManagerFinancePaymentPromisesRepository {
     id: string,
   ): Promise<ManagerFinancePaymentPromiseDomain> {
     const existing = (await manager.query(
-      `SELECT id, branch_id, member_id, promised_amount_minor::text, currency
+      `SELECT id, branch_id, member_id, promised_amount_minor::text, currency, status
          FROM public.manager_payment_promises
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
@@ -153,10 +153,14 @@ export class ManagerFinancePaymentPromisesRepository {
       member_id: string;
       promised_amount_minor: string;
       currency: string;
+      status: string;
     }>;
 
     const promise = existing[0];
     if (!promise) throw new ManagerFinancePaymentPromisesNotFoundException('Payment promise not found');
+    if (promise.status === 'FULFILLED') {
+      throw new ConflictException('PAYMENT_PROMISE.ALREADY_FULFILLED');
+    }
 
     const today = new Date().toISOString().slice(0, 10);
     await manager.query(
