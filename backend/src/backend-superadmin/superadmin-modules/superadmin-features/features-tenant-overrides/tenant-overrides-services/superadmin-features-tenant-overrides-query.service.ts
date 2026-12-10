@@ -1,8 +1,12 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-features-tenant-overrides-query.service.
-import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
-// FLOW: Controller -> Service -> Repository
-import { Injectable } from '@nestjs/common';
+// RESPONSIBILITY: Application service for features-tenant-overrides (query): orchestrates SuperadminFeaturesTenantOverridesSearchRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminFeaturesTenantOverridesCommandController | SuperadminFeaturesTenantOverridesQueryController -> SuperadminFeaturesTenantOverridesQueryService -> SuperadminFeaturesTenantOverridesSearchRepository
+
 import { randomUUID } from 'node:crypto';
+
+import { Injectable } from '@nestjs/common';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-constants/superadmin-features-tenant-overrides-constants.js';
 import { SuperadminTenantModuleOverrideSaveSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-dto/superadmin-features-tenant-overrides-save-request.dto.js';
 import {
@@ -11,6 +15,7 @@ import {
   SuperadminTenantOverridesValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-exceptions/superadmin-features-tenant-overrides-exceptions.js';
 import { SuperadminFeaturesTenantOverridesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.js';
+
 import type {
   TenantModuleOverrideRecord,
   TenantOverridesActorContext,

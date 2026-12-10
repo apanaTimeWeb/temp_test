@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Save immutable unlinked drafts with actor ownership and revision CAS; no provisioning.
-// FLOW: Service -> Repository -> Database
+// FLOW: superadmin-libraries-onboarding-setup-runtime.factory.ts -> SuperadminLibrariesOnboardingSetupWriteRepository -> PostgreSQL (superadmin_libraries_onboarding_setups, changed)
+
 import {randomUUID} from 'node:crypto';
+
 import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+
 import {snapshotSetup,mapSetup,type SetupInput} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-domain/superadmin-libraries-onboarding-setup-draft-input.domain.js';
 import {active,verifySetupTx,setupColumns,type SetupTx} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-read.repository.js';
+
 /**
  * superadmin-libraries-onboarding-setup-write.repository implementation.
  */

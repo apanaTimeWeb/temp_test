@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional owner-local metadata; no outbound or retry authority.
+// FLOW: repositories -> SuperadminWebhookDeliveriesRetriesWebhookDeliveryEntity -> table superadmin_webhook_deliveries_webhook_deliveries
+
 import { Entity, Column, Check, Index, Unique, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
+
 /**
  * Conditional owner-local metadata; no outbound or retry authority.
  * Maps persistence table `superadmin_webhook_deliveries_webhook_deliveries`.

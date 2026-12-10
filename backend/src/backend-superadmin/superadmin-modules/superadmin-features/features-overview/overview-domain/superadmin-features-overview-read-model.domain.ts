@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-read-model.domain.ts.
+// RESPONSIBILITY: Framework-free domain rules/models for features-overview (read model).
+// FLOW: SuperadminFeaturesOverviewResponseMapper -> superadmin-features-overview-read-model.domain.ts
+
 import type {
   FeaturesOverviewKpiSummary,
   PlatformModuleStateRecord,

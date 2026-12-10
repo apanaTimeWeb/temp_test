@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-payment-failure-policy-update-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for billing-invoices (payment failure policy update request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminBillingInvoicesPaymentFailurePolicyUpdateService -> SuperadminBillingInvoicesPaymentFailurePolicyUpdateRequestDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { z } from 'zod';
 
 export const SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema = z

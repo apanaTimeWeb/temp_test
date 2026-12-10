@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-read-model.domain.ts.
+// RESPONSIBILITY: Framework-free domain rules/models for subscriptions-active-subscribers (read model).
+// FLOW: SuperadminSubscriptionsActiveSubscribersResponseMapper -> superadmin-subscriptions-active-subscribers-read-model.domain.ts
+
 import type {
   SuperadminActiveSubscriberRecord,
   SuperadminActiveSubscribersKpiSummary,

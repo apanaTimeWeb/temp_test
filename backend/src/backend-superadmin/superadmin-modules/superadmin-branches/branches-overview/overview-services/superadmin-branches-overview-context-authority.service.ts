@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Branch-specific read authorization derived from trusted tenant request context, not HTTP claims.
-// FLOW: Scope match -> exact operation/resource authorization -> recheck -> minimal actor grant.
+// FLOW: superadmin-branches-overview-read-composition.service.ts -> SuperadminBranchesOverviewContextAuthority -> ReadContext | BranchReadPermissionPort
+
 import { InternalServerErrorException } from '@nestjs/common';
+
+import {isUuid} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-directory-read.domain.js';
+
 import type {ReadContext,ReadScope} from '@/core/database/tenant-read-transaction.js';
 import type {BranchDirectoryAuthority} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-directory-read.service.js';
-import {isUuid} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-directory-read.domain.js';
+
 export interface BranchReadPermissionPort {authorize(scope:Readonly<ReadScope>,operation:'READ_DIRECTORY'|'READ_DETAIL',branchId?:string):Promise<boolean>}
 /**
  * superadmin-branches-overview-context-authority.service implementation.

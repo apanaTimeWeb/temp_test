@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Validate authoritative plan persistence without rounding money or inventing defaults.
+// FLOW: SuperadminPlansPricingCatalogActivationService | SuperadminPlansPricingCatalogHttpBoundary | SuperadminPlansPricingCatalogPlanListQueryService | SuperadminPlansPricingCatalogQueryActivationService | +7 more -> superadmin-plans-pricing-catalog-snapshot.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export interface PlanSnapshot {
  readonly id:string;readonly revision:number;readonly name:string;readonly currency:string;
  readonly monthlyMinor:string;readonly yearlyMinor:string|null;readonly halfYearlyMinor:string|null;

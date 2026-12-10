@@ -1,12 +1,15 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-import-migration-query.controller.
+// RESPONSIBILITY: HTTP boundary of import-migration: serves GET /superadmin/import/migration, GET /superadmin/import/migration/overview, GET /superadmin/import/migration/batches, GET /superadmin/import/migration/batches/errors.csv, GET /superadmin/import/migration/batches/:batchId/errors.csv; verifies the actor via guards and delegates to SuperadminImportMigrationService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminImportMigrationQueryController -> SuperadminImportMigrationService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import { Body, Controller, Get, Param, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+
 import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-services/superadmin-import-migration.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

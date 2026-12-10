@@ -1,6 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Command response DTO for branch lifecycle mutations (Rule 28 & Rule 116).
-// FLOW: CommandController -> superadmin-branches-overview-command-response.dto.ts -> ApiSuccess envelope.
+// FLOW: SuperadminBranchesOverviewBranchCloseService | SuperadminBranchesOverviewBranchCreateService | SuperadminBranchesOverviewCommandController | SuperadminBranchesOverviewManagerTransferService | +1 more -> SuperadminBranchesOverviewCommandResponseDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import type { BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 

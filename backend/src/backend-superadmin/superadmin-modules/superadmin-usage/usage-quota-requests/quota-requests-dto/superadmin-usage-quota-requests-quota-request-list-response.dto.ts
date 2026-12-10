@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-quota-request-list-response.dto.ts.
+// RESPONSIBILITY: Request/response contract for usage-quota-requests (quota request list response); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminUsageQuotaRequestsQuotaRequestListQueryService | SuperadminUsageQuotaRequestsRagMapper | SuperadminUsageQuotaRequestsResponseMapper -> SuperadminUsageQuotaRequestsQuotaRequestListResponseDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import type {
   QuotaRequestRecord,
   QuotaRequestsKpiSummary,

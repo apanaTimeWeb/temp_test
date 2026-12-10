@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Owner-local persistence/domain mapping; never expose ORM relation or payment data.
+// FLOW: SuperadminBillingInvoicesReadRepository -> SuperadminBillingInvoicesInvoiceMapper -> mapped output
+
 import { SuperadminBillingInvoicesInvoiceEntity } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice.entity.js';
 import { SuperadminBillingInvoicesInvoiceLineItemEntity } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice-line-item.entity.js';
 import { validateInvoiceDraft, SuperadminBillingInvoicesDraftValidationError, type InvoiceDraft } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-invoice.domain.js';
+
 export class SuperadminBillingInvoicesInvoiceMapper {
   static toDomain(invoice:SuperadminBillingInvoicesInvoiceEntity,items:readonly SuperadminBillingInvoicesInvoiceLineItemEntity[]):InvoiceDraft {
     if(invoice.deletedAt!==null||invoice.invoiceNumber!==null||invoice.issuedAt!==null||invoice.paymentStatus!==null)throw new SuperadminBillingInvoicesDraftValidationError('draftState');

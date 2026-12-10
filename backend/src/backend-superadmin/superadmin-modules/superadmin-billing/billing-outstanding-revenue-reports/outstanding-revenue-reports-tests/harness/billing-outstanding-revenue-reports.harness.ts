@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for billing-outstanding-revenue-reports.harness.ts.
+// RESPONSIBILITY: Standalone harness for billing-outstanding-revenue-reports (offline test execution).
+// FLOW: unit tests -> billing-outstanding-revenue-reports.harness.ts -> seeded in-memory state
+
 import { SUPERADMIN_BILLING_OUTSTANDING_REPORTS_PERMISSION } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
 import { SuperadminBillingOutstandingRevenueReportsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-mappers/superadmin-billing-outstanding-revenue-reports-response.mapper.js';
 import { SuperadminBillingOutstandingRevenueReportsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-repositories/superadmin-billing-outstanding-revenue-reports-read.repository.js';

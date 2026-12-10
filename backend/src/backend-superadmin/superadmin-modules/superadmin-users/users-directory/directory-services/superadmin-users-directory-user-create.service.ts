@@ -1,14 +1,16 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-users-directory-user-create.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for users-directory (user create): orchestrates SuperadminUsersDirectoryAuthorizationService, SuperadminUsersDirectorySearchRepository, SuperadminUsersDirectoryResponseMapper, SuperadminUsersDirectoryRagMapper, UsersDirectoryAuditPort; owns no SQL (Rule 7).
+// FLOW: SuperadminUsersDirectoryCommandController | SuperadminUsersDirectoryQueryController -> SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectoryAuthorizationService | SuperadminUsersDirectorySearchRepository | SuperadminUsersDirectoryResponseMapper | SuperadminUsersDirectoryRagMapper | UsersDirectoryAuditPort
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable, Optional } from '@nestjs/common';
+
 import {
   createUsersDirectoryCoreStubs,
   type UsersDirectoryAuditPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/contracts/core-contracts.stub.js';
 import { SUPERADMIN_USERS_DIRECTORY_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
 import { SUPERADMIN_USERS_DIRECTORY_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-events.constants.js';
-import type { SuperadminUsersDirectoryCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-command-response.dto.js';
 import { SuperadminUsersDirectoryFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-filter.dto.js';
 import { SuperadminUsersDirectoryUserCreateSchema } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-user-create-request.dto.js';
 import {
@@ -18,11 +20,14 @@ import {
 import { SuperadminUsersDirectoryRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-rag.mapper.js';
 import { SuperadminUsersDirectoryResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-response.mapper.js';
 import { SuperadminUsersDirectorySearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-repositories/superadmin-users-directory-search.repository.js';
+import { SuperadminUsersDirectoryAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js';
+
+import type { SuperadminUsersDirectoryCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-command-response.dto.js';
 import type {
   SuperadminDirectoryUserRecord,
   UsersDirectoryActorContext,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
-import { SuperadminUsersDirectoryAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js';
+
 /**
  * superadmin-users-directory-user-create.service implementation.
  */

@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for integrations-providers.module.ts.
+// RESPONSIBILITY: NestJS module wiring for integrations-providers: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> IntegrationsProvidersModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminIntegrationsProvidersQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-controllers/superadmin-integrations-providers-query.controller.js';
 import { SuperadminIntegrationsProvidersCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-controllers/superadmin-integrations-providers-command.controller.js';
 import { SuperadminIntegrationsProvidersService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-services/superadmin-integrations-providers.service.js';

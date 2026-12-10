@@ -1,9 +1,14 @@
 // RESPONSIBILITY: Persist an internally authorized balanced journal using the host-owned transaction.
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminAccountingFinancialLedgerPostService -> SuperadminAccountingFinancialLedgerWriteRepository -> PostgreSQL (libraries, superadmin_accounting_ledger_journals, superadmin_accounting_ledger_entries)
+
 import {randomUUID} from 'node:crypto';
+
 import { InternalServerErrorException } from '@nestjs/common';
-import type {EntityManager} from 'typeorm';
+
 import {snapshotJournal,type LedgerJournal} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
+
+import type {EntityManager} from 'typeorm';
+
 /**
  * superadmin-accounting-financial-ledger-write.repository implementation.
  */

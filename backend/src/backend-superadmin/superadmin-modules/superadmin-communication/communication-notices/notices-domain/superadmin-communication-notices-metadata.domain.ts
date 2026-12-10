@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Pure Superadmin notice input validation; not a host DTO or authorization decision.
+// FLOW: SuperadminCommunicationNoticesCommandService | SuperadminCommunicationNoticesWriteRepository | superadmin-communication-notices-runtime.factory.ts | superadmin-communication-notices-snapshot.domain.ts -> superadmin-communication-notices-metadata.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export interface NoticeMetadata {
   readonly title:string;
   readonly message:string;

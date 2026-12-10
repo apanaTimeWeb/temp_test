@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Typed domain exceptions for libraries-profile-configuration (Rule 6 & Rule 64).
-// FLOW: Services -> superadmin-libraries-profile-configuration-exceptions.ts -> canonical HTTP errorCode.
+// FLOW: SuperadminLibrariesProfileConfigurationAuthorizationService | SuperadminLibrariesProfileConfigurationLibraryProfileQueryService | SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService -> SuperadminLibrariesProfileConfigurationException -> HTTP error mapping
 
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-constants/superadmin-libraries-profile-configuration-constants.js';
 
 export class SuperadminLibrariesProfileConfigurationException extends HttpException {

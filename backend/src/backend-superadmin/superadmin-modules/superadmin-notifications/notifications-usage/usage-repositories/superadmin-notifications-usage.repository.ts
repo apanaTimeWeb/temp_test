@@ -1,5 +1,6 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-notifications-usage.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for notifications-usage (notifications usage): parameterized data access; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminNotificationsUsageService -> SuperadminNotificationsUsageRepository -> PostgreSQL
+
 import { Injectable } from '@nestjs/common';
 
 export interface NotificationChannelUsageRecord {

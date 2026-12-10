@@ -1,12 +1,13 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-subscriptions-overview-subscription-list-query.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for subscriptions-overview (subscription list query): orchestrates SuperadminSubscriptionsOverviewAuthorizationService, SuperadminSubscriptionsOverviewSearchRepository, SuperadminSubscriptionsOverviewResponseMapper, SuperadminSubscriptionsOverviewRagMapper; owns no SQL (Rule 7).
+// FLOW: SuperadminSubscriptionsOverviewOrchestratorService | SuperadminSubscriptionsOverviewQueryController -> SuperadminSubscriptionsOverviewSubscriptionListQueryService -> SuperadminSubscriptionsOverviewAuthorizationService | SuperadminSubscriptionsOverviewSearchRepository | SuperadminSubscriptionsOverviewResponseMapper | SuperadminSubscriptionsOverviewRagMapper
+
 import { Injectable } from '@nestjs/common';
+
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 import {
   SuperadminSubscriptionsOverviewFilterSchema,
   type SuperadminSubscriptionsOverviewFilterInput,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-filter.dto.js';
-import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.js';
 import {
   SuperadminSubscriptionsOverviewNotFoundException,
   SuperadminSubscriptionsOverviewValidationException,
@@ -17,11 +18,13 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-rag.mapper.js';
 import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
 import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
+import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+
+import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.js';
 import type {
   SuperadminActorContext,
   SuperadminSubscriptionViewRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
-import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
 
 /**
  * superadmin-subscriptions-overview-subscription-list-query.service implementation.

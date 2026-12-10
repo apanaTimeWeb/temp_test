@@ -1,10 +1,16 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-export-management.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for export-management (export management): orchestrates SuperadminExportManagementStoreRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminExportManagementCommandController | SuperadminExportManagementQueryController -> SuperadminExportManagementService -> SuperadminExportManagementStoreRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminExportManagementStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-store.repository.js';
+
 export const ExportJobRequestSchema = z
   .object({
     dataset: z.enum(['SUBSCRIPTIONS', 'INVOICES', 'USAGE', 'AUDIT_LOGS']),

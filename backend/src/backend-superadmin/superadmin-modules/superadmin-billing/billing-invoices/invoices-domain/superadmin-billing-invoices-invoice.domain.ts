@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Pure owner-local draft aggregate arithmetic; no payment or legal issuance.
+// FLOW: SuperadminBillingInvoicesDraftCreateService | SuperadminBillingInvoicesDraftPersistenceError | SuperadminBillingInvoicesInvoiceMapper | SuperadminBillingInvoicesWriteRepository -> SuperadminBillingInvoicesDraftValidationError
+
 export interface DraftLine {
   description: string;
   quantity: string;

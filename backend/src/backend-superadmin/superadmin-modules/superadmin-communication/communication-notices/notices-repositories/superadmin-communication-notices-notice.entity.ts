@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Conditional owner-local notice metadata; not a cross-role notice authority.
+// FLOW: repositories -> SuperadminCommunicationNoticesNoticeEntity -> table superadmin_communication_notices
+
 import { Entity, Column, Check, Index, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**

@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-command-response.dto.ts.
+// RESPONSIBILITY: Request/response contract for features-overview (command response); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminFeaturesOverviewPlanEntitlementUpdateService | SuperadminFeaturesOverviewPlatformToggleService | SuperadminFeaturesOverviewResponseMapper -> SuperadminFeaturesOverviewCommandResponseDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 export class SuperadminFeaturesOverviewCommandResponseDto {

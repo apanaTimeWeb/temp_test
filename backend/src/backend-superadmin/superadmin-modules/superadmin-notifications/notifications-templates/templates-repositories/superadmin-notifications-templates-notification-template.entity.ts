@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
+// FLOW: repositories -> SuperadminNotificationsTemplatesNotificationTemplateEntity -> table superadmin_notifications_notification_templates
+
 import { Entity, Column, Check, Index, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
+
 /**
  * Conditional owner-local persistence; no registration or operational authority.
  * Maps persistence table `superadmin_notifications_notification_templates`.

@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-subscription-history-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for subscriptions-overview (subscription history request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminSubscriptionsOverviewSubscriptionHistoryService -> SuperadminSubscriptionsOverviewSubscriptionHistoryRequestDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { z } from 'zod';
 
 export const SuperadminSubscriptionsOverviewHistoryRequestSchema = z.object({

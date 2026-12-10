@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Persists and queries superadmin integration providers in PostgreSQL.
-// FLOW: SuperadminIntegrationsProvidersService -> SuperadminIntegrationsProvidersReadRepository -> PostgreSQL
+// FLOW: SuperadminIntegrationsProvidersService -> SuperadminIntegrationsProvidersReadRepository -> PostgreSQL (superadmin_integrations_providers_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 import type { IntegrationProviderRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-types/superadmin-integrations-providers-record.types.js';
 

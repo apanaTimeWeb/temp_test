@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-constants.ts.
+// RESPONSIBILITY: Route prefix, permission codes, limits and event names for billing-invoices.
+// FLOW: SuperadminBillingInvoicesCommandController | SuperadminBillingInvoicesCreditNoteIssueService | SuperadminBillingInvoicesFilterDto | SuperadminBillingInvoicesInvoiceCreateRequestDto | +8 more -> superadmin-billing-invoices-constants.ts
+
 export const SUPERADMIN_BILLING_INVOICES_MODULE = 'superadmin-billing-invoices' as const;
 export const SUPERADMIN_BILLING_INVOICES_RESOURCE = 'INVOICE' as const;
 export const SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX = 'superadmin/billing/invoices' as const;

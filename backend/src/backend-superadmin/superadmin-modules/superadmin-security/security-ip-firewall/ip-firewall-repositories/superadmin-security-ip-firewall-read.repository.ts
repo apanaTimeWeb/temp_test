@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Persists and queries superadmin IP firewall rules in PostgreSQL.
-// FLOW: SuperadminSecurityIpFirewallService -> SuperadminSecurityIpFirewallReadRepository -> PostgreSQL
+// FLOW: SuperadminSecurityIpFirewallService -> SuperadminSecurityIpFirewallReadRepository -> PostgreSQL (superadmin_security_ip_firewall_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 import type { IpFirewallRuleRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-types/superadmin-security-ip-firewall-record.types.js';
 

@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-draft.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import {calculateDraftLineAmount,validateInvoiceDraft,type InvoiceDraft} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-invoice.domain.js';
+
 const draft:InvoiceDraft={currency:'INR',subtotalMinor:'10000',discountMinor:'1000',taxMinor:'1620',amountMinor:'10620',cgstMinor:'810',sgstMinor:'810',igstMinor:null,lines:[{description:'Draft service',quantity:'2.5',unitRateMinor:'4000',lineAmountMinor:'10000',currency:'INR'}]};
 test('exact minor arithmetic including values beyond JS safe integer',()=>{assert.equal(calculateDraftLineAmount('2.5','4000'),'10000');assert.equal(calculateDraftLineAmount('1','9007199254740993'),'9007199254740993');assert.doesNotThrow(()=>validateInvoiceDraft(draft));});
 test('reject fractional minor units, overflow, negative and noncanonical amounts',()=>{for(const [q,r] of [['0.1','1'],['2','9223372036854775807'],['-1','1'],['1','0.1'],['1','01'],['0','1'],['1','9223372036854775808']])assert.throws(()=>calculateDraftLineAmount(q,r));});

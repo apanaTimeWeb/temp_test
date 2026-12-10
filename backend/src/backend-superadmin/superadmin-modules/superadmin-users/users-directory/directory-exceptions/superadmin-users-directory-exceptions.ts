@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-exceptions.ts.
+// RESPONSIBILITY: Typed exception classes and error codes for users-directory.
+// FLOW: SuperadminUsersDirectoryAuthorizationService | SuperadminUsersDirectoryBulkWhatsappDispatchService | SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectoryForbiddenException -> HTTP error mapping
+
 import {
   BadRequestException,
   ConflictException,

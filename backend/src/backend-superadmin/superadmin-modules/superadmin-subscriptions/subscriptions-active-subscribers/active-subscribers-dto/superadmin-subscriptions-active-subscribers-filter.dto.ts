@@ -1,6 +1,10 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-filter.dto.ts.
+// RESPONSIBILITY: Request/response contract for subscriptions-active-subscribers (filter); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService -> SuperadminSubscriptionsActiveSubscribersFilterDto
+
 import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
+
 import {
   SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS,
   SUPERADMIN_ACTIVE_SUBSCRIBER_PAYMENT_STATUSES,

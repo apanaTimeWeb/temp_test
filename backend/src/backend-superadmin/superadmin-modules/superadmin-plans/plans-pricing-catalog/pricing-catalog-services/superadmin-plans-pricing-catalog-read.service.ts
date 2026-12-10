@@ -1,10 +1,15 @@
 // RESPONSIBILITY: Internal plan catalog reads, not a public HTTP authorization contract.
-// FLOW: Controller -> Service -> Repository
+// FLOW: SuperadminPlansPricingCatalogQueryActivationService -> SuperadminPlansPricingCatalogReadService -> MasterCatalogSource | CatalogAuthority
+
 import { InternalServerErrorException } from '@nestjs/common';
+
+import {parseNumberedPage} from '@/core/utils/pagination.utils.js';
+
 import {page,uuid,own,type PlanSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
 import {SuperadminPlansPricingCatalogReadRepository,type CatalogQuery,type CatalogResult} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.js';
-import {parseNumberedPage} from '@/core/utils/pagination.utils.js';
+
 import type {NumberedPage} from '@/core/types/pagination.types.js';
+
 export interface CatalogAuthority {authorize(operation:'READ_CATALOG'|'READ_PLAN',planId?:string):Promise<unknown>;}
 export interface MasterCatalogSource {readonly isInitialized:boolean;readonly options:{readonly type:string;readonly database?:unknown};transaction<T>(isolation:'REPEATABLE READ',work:(q:CatalogQuery)=>Promise<T>):Promise<T>;}
 /**

@@ -1,16 +1,18 @@
 // RESPONSIBILITY: Use-case query service for library profile configuration reads & RAG projection (Rule 1, Rule 48, Rule 117).
-// FLOW: QueryController -> superadmin-libraries-profile-configuration-library-profile-query.service.ts -> ResponseMapper.
+// FLOW: SuperadminLibrariesProfileConfigurationQueryController -> SuperadminLibrariesProfileConfigurationLibraryProfileQueryService -> SuperadminLibrariesProfileConfigurationAuthorizationService | LibraryProfileReadPort
 
 import { Injectable } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
-import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-types/superadmin-libraries-profile-configuration-types.js';
-import type { SuperadminLibrariesProfileConfigurationLibraryProfileResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-library-profile-response.dto.js';
+
 import {
   mapLibraryProfileToRagMarkdown,
   mapLibraryProfileToResponseDto,
 } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-mappers/superadmin-libraries-profile-configuration-response.mapper.js';
 import { SuperadminLibrariesProfileConfigurationAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-authorization.service.js';
 import { LibraryProfileNotFoundException } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-exceptions/superadmin-libraries-profile-configuration-exceptions.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
+import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-types/superadmin-libraries-profile-configuration-types.js';
+import type { SuperadminLibrariesProfileConfigurationLibraryProfileResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-library-profile-response.dto.js';
 
 export interface LibraryProfileReadPort {
   findByActorId(actorId: string): Promise<LibraryProfileConfigurationDomainRecord | null>;

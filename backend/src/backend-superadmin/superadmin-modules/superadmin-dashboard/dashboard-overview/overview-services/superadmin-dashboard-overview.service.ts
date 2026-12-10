@@ -1,7 +1,10 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-dashboard-overview.service.
-// FLOW: Controller -> Service -> ReadRepository -> PostgreSQL (master DataSource)
+// RESPONSIBILITY: Application service for dashboard-overview (dashboard overview): orchestrates SuperadminDashboardOverviewReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminDashboardOverviewController -> SuperadminDashboardOverviewService -> SuperadminDashboardOverviewReadRepository
+
 import { Injectable, Optional } from '@nestjs/common';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminDashboardOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-repositories/superadmin-dashboard-overview-read.repository.js';
 
 /**

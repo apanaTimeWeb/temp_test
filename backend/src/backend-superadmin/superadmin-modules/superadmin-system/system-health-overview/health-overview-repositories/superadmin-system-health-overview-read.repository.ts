@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Executes PostgreSQL health check and outbox lag queries for system-health-overview.
-// FLOW: SuperadminSystemHealthOverviewService -> SuperadminSystemHealthOverviewReadRepository -> PostgreSQL
+// FLOW: SuperadminSystemHealthOverviewService -> SuperadminSystemHealthOverviewReadRepository -> PostgreSQL (outbox_events)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 @Injectable()

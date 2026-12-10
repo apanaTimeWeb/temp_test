@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Authoritative superadmin_saas_promotions MASTER_DB persistence; no public API.
+// FLOW: repositories -> SuperadminPlansPromotionsPromotionEntity -> table superadmin_saas_promotions
+
 import { Entity, Column, Check, Index, Unique } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**

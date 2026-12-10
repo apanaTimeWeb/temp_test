@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Executes PostgreSQL read queries for superadmin billing analytics reports.
-// FLOW: SuperadminAnalyticsBillingReportsService -> SuperadminAnalyticsBillingReportsReadRepository -> PostgreSQL
+// FLOW: SuperadminAnalyticsBillingReportsService -> SuperadminAnalyticsBillingReportsReadRepository -> PostgreSQL (superadmin_billing_invoices)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 @Injectable()

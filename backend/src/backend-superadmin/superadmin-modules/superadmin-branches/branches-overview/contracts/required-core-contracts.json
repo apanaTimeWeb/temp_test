@@ -1,4 +1,27 @@
 {
+  "submodule": "branches-overview",
+  "role": "superadmin",
+  "domain": "superadmin-branches",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [
+    "BRANCHES.BRANCH.CREATED",
+    "BRANCHES.BRANCH.UPDATED",
+    "BRANCHES.BRANCH.STATUS_CHANGED",
+    "BRANCHES.BRANCH.CLOSED",
+    "BRANCHES.BRANCH.RESTORED",
+    "BRANCHES.MANAGER.TRANSFERRED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
   "subModule": "branches-overview",
   "maxContracts": 7,
   "contracts": [

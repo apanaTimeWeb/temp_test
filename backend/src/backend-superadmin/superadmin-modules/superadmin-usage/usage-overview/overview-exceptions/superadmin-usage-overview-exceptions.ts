@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-exceptions.ts.
+// RESPONSIBILITY: Typed exception classes and error codes for usage-overview.
+// FLOW: SuperadminUsageOverviewAuthorizationService | SuperadminUsageOverviewLibraryUsageDetailQueryService | SuperadminUsageOverviewUsageListQueryService -> SuperadminUsageOverviewForbiddenException -> HTTP error mapping
+
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
 export class SuperadminUsageOverviewForbiddenException extends ForbiddenException {

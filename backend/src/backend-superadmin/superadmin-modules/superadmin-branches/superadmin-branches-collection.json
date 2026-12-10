@@ -1,0 +1,209 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-branches",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "SUPERADMIN_JWT",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "branches-overview",
+      "item": [
+        {
+          "name": "POST /api/v1/superadmin/branches",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"code\": \"\",\n  \"libraryId\": \"\",\n  \"city\": \"\",\n  \"address\": \"\",\n  \"capacity\": \"\",\n  \"shifts\": \"\",\n  \"managerName\": \"\",\n  \"managerPhone\": \"\",\n  \"managerEmail\": \"\",\n  \"openingDate\": \"\",\n  \"workingHours\": \"\",\n  \"weeklyHolidays\": \"\",\n  \"status\": \"\",\n  \"allowedModules\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/branches",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "branches"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/branches/close",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"outstandingBooks\": \"\",\n  \"memberDuesMinor\": \"\",\n  \"closureNotes\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/branches/close",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "branches",
+                "close"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/branches/transfer-manager",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"newManagerName\": \"\",\n  \"newManagerEmail\": \"\",\n  \"newManagerPhone\": \"\",\n  \"reason\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/branches/transfer-manager",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "branches",
+                "transfer-manager"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/branches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/branches?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/branches (format=rag)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/branches?page=1&limit=20&format=rag",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "format",
+                  "value": "rag"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,12 @@
 // RESPONSIBILITY: Executable isolated read-lease and resource authorization integration tests.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import {TenantReadTransactionLease,ManagedTenantReadDataSource,type ReadRunner,type ReadScope,type ActiveReadTenant,type ReadQuery} from '@/core/database/tenant-read-transaction.js';
+
 import {bindBranchReadService} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-read-composition.service.js';
+
 const library='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222',branch='33333333-3333-4333-8333-333333333333',other='44444444-4444-4444-8444-444444444444';
 const tenant:ActiveReadTenant={libraryId:library,databaseIdentifier:'tenant_one',status:'ACTIVE',revision:3,schemaVersion:'v1',attemptId:other,verifiedAt:'2026-12-06T00:00:00.000Z'};
 const row={id:branch,library_id:library,code:'BR-01',name:'Main Branch',city:'Patna',status:'active',revision:0,capacity:null};

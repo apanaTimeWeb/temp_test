@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Typed domain exceptions for plans-pricing-catalog (Rule 6 & Rule 64).
-// FLOW: Services/boundaries -> superadmin-plans-pricing-catalog-exceptions.ts -> canonical HTTP status & errorCode.
+// FLOW: SuperadminPlansPricingCatalogAuthorizationService | SuperadminPlansPricingCatalogPlanCreateService | SuperadminPlansPricingCatalogPlanUpdateService -> SuperadminPlansPricingCatalogException -> HTTP error mapping
 
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.js';
 
 /**

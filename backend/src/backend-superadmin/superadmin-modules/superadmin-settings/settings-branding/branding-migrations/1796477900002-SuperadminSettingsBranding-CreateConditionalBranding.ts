@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for 1796477900002-SuperadminSettingsBranding-CreateConditionalBranding.ts.
+// RESPONSIBILITY: TypeORM migration for settings-branding: 1796477900002 SuperadminSettingsBranding CreateConditionalBranding.ts.
+// FLOW: migration runner -> SuperadminSettingsBrandingCreateConditionalBranding1796477900002 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Unregistered candidate; all writes remain blocked. */
 export class SuperadminSettingsBrandingCreateConditionalBranding1796477900002 implements MigrationInterface {
   name = 'SuperadminSettingsBrandingCreateConditionalBranding1796477900002';

@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Read-only exact-integer usage projection; no quota enforcement or invented telemetry.
+// FLOW: SuperadminUsageOverviewReadService -> superadmin-usage-overview-metric.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export const resourceKeys=['BRANCH','ADMIN','STAFF','MEMBER','STORAGE','FILE_UPLOAD','SMS','WHATSAPP','EMAIL','API','EXPORT','BACKUP'] as const;
 export type ResourceKey=typeof resourceKeys[number];
 export type Severity='NORMAL'|'WARNING_80'|'CRITICAL_90'|'EXCEEDED_100';

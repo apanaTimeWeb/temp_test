@@ -1,6 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Response DTOs for promotion list and detail reads (Rule 28, Rule 82A, Rule 94).
-// FLOW: ResponseMapper -> superadmin-plans-promotions-promotion-list-response.dto.ts -> QueryController JSON envelope.
+// FLOW: SuperadminPlansPromotionsCommandResponseDto | SuperadminPlansPromotionsPromotionListQueryService | superadmin-plans-promotions-response.mapper.ts -> SuperadminPlansPromotionsPromotionItemResponseDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import type { PromotionCampaignStatus, PromotionDiscountKind } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 import type { StandalonePaginationMeta } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';

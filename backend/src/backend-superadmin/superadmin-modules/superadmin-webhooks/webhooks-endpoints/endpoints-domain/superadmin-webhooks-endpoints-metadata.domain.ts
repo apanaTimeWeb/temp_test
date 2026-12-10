@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Syntax validation only; no network access or SSRF authorization.
+// FLOW: services/repositories -> superadmin-webhooks-endpoints-metadata.domain.ts
+
 import { isIP } from 'node:net';
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 const events = ["tenant.created","tenant.suspended","branch.created","subscription.renewed","subscription.expired","payment.success","payment.failed","attendance.checkin","attendance.biometric_sync","invoice.generated","invoice.overdue","member.admitted","member.expired"] as const;
 export function validateEndpoint(url:unknown, selected:unknown):Readonly<{url:string;events:readonly string[]}> {
   if(typeof url!=='string'||url.length>2048||!/^https:\/\//.test(url)||/[\s?#@\\]/.test(url))throw new InternalServerErrorException('WEBHOOK_URL_INVALID');

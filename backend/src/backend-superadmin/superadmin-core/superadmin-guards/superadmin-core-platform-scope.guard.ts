@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Enforces platform-level superadmin scope and declared platform permissions on incoming requests.
 // FLOW: Request -> SuperadminJwtAuthGuard -> SuperadminPlatformScopeGuard -> Controller
+
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+
 import { SUPERADMIN_PLATFORM_PERMISSIONS_KEY } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-platform-permissions.decorator.js';
 import { UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 

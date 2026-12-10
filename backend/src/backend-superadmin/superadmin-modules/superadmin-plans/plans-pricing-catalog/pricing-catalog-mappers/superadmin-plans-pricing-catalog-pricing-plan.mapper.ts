@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Maps PlanSnapshot persistence records to pure PricingPlanDomainRecord objects (Rule 89).
-// FLOW: ReadRepository / QueryService -> superadmin-plans-pricing-catalog-pricing-plan.mapper.ts -> DomainModel.
+// FLOW: SuperadminPlansPricingCatalogHttpBoundary | SuperadminPlansPricingCatalogPlanListQueryService -> superadmin-plans-pricing-catalog-pricing-plan.mapper.ts -> mapped output
 
 import type { PlanSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
 import type {

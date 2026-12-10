@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-integrations-providers-metadata.domain.ts.
+// RESPONSIBILITY: Framework-free domain rules/models for integrations-providers (metadata).
+// FLOW: services/repositories -> superadmin-integrations-providers-metadata.domain.ts
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 // Pure candidate vocabulary validation, not a public DTO or provider authorization.
 const categories = ['payment','messaging','email','storage','hardware','biometric'] as const;
 const environments = ['Production','Sandbox'] as const;

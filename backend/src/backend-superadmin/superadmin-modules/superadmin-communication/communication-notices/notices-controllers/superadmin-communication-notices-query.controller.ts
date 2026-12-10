@@ -1,12 +1,15 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-communication-notices-query.controller.
+// RESPONSIBILITY: HTTP boundary of communication-notices: serves GET /superadmin/communication/notices; verifies the actor via guards and delegates to SuperadminCommunicationNoticesService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminCommunicationNoticesQueryController -> SuperadminCommunicationNoticesService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import { Body, Controller, Get, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+
 import { SuperadminCommunicationNoticesService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

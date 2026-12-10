@@ -1,8 +1,12 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-settings-general.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for settings-general (settings general): orchestrates domain rules; owns no SQL (Rule 7).
+// FLOW: SuperadminSettingsGeneralCommandController | SuperadminSettingsGeneralQueryController -> SuperadminSettingsGeneralService -> domain rules only
+
 import { BadRequestException, Injectable } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 export const SuperadminSettingsGeneralConfigSchema = z
   .object({
     platformName: z.string().trim().min(1).max(80),

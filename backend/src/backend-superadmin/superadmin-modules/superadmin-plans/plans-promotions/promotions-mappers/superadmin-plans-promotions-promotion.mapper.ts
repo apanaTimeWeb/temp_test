@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Maps PromotionSnapshot persistence records to pure PromotionDomainRecord objects (Rule 89).
-// FLOW: ReadRepository / QueryService -> superadmin-plans-promotions-promotion.mapper.ts -> DomainModel.
+// FLOW: SuperadminPlansPromotionsHttpBoundary | SuperadminPlansPromotionsPromotionListQueryService -> superadmin-plans-promotions-promotion.mapper.ts -> mapped output
 
 import type { PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 import type {

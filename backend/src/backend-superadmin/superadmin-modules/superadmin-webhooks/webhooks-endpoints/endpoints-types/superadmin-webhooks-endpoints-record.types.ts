@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Shared domain record type for webhooks-endpoints.
+// FLOW: SuperadminWebhooksEndpointsReadRepository | SuperadminWebhooksEndpointsService -> superadmin-webhooks-endpoints-record.types.ts
+
 export interface WebhookEndpointRecord {
   readonly id: string;
   readonly libraryId: string;

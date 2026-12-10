@@ -1,6 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Owner-local conditional import batch metadata reader; no execution authority.
-// FLOW: Service -> Repository -> Database
+// FLOW: services -> SuperadminImportMigrationTenantBatchReadRepository -> PostgreSQL (superadmin_import_batches)
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export interface ImportBatchQuerySource { query(sql: string, parameters?: unknown[]): Promise<unknown>; }
 /** Proposed internal authorization port; not a verified host RBAC binding. */
 export interface ImportBatchReadAuthority {

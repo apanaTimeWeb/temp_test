@@ -1,10 +1,16 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-restore-operations.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for restore-operations (restore operations): orchestrates SuperadminRestoreOperationsStoreRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminRestoreOperationsCommandController | SuperadminRestoreOperationsQueryController -> SuperadminRestoreOperationsService -> SuperadminRestoreOperationsStoreRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminRestoreOperationsStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-store.repository.js';
+
 export const RestoreRequestSchema = z
   .object({
     snapshotId: z.string().uuid(),

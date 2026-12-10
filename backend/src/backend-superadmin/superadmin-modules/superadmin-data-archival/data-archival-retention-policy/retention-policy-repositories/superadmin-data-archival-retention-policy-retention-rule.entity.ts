@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional MASTER_DB retention-rule persistence owned by data-archival-retention-policy.
+// FLOW: repositories -> SuperadminDataArchivalRetentionPolicyRetentionRuleEntity -> table superadmin_retention_rules
+
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
+
 import { Entity, Column, Check, Index, Unique, OneToMany } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_retention_rules')

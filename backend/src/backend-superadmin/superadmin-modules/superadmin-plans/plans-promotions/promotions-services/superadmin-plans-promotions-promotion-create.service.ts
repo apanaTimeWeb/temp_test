@@ -1,12 +1,14 @@
 // RESPONSIBILITY: Use-case command service for creating promotion campaigns (Rule 1, Rule 48, Rule 103).
-// FLOW: CommandController -> superadmin-plans-promotions-promotion-create.service.ts -> ActivationService.
+// FLOW: controller/service callers -> SuperadminPlansPromotionsPromotionCreateService -> SuperadminPlansPromotionsAuthorizationService | PromotionCreateExecutor
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
+
 import { PromotionCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-dto/superadmin-plans-promotions-promotion-create-request.dto.js';
 import { SuperadminPlansPromotionsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-authorization.service.js';
 import { SuperadminPlansPromotionsException } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-exceptions/superadmin-plans-promotions-exceptions.js';
 import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-constants/superadmin-plans-promotions-constants.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
 
 export interface PromotionCreateExecutor {
   create(context: StandalonePlatformActorContext, idempotencyKey: string, input: unknown): Promise<unknown>;

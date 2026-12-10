@@ -1,4 +1,6 @@
 // RESPONSIBILITY: ADDITIVE / guarded reversible MASTER_DB migration adding billing_cycle and active query indexes to superadmin_billing_invoices.
+// FLOW: migration runner -> SuperadminBillingInvoicesAddBillingCycleAndIndexes1796479600009 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class SuperadminBillingInvoicesAddBillingCycleAndIndexes1796479600009 implements MigrationInterface {

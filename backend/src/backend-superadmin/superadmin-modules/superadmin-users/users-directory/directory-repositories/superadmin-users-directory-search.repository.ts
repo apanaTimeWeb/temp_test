@@ -1,7 +1,9 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-users-directory-search.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for users-directory (search): parameterized data access on superadmin_users_directory_records; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminUsersDirectoryBulkWhatsappDispatchService | SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectorySearchRepository -> PostgreSQL (superadmin_users_directory_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 import type { SuperadminDirectoryUserRecord } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 

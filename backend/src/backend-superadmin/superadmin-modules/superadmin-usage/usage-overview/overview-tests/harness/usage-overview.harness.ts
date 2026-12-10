@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for usage-overview.harness.ts.
+// RESPONSIBILITY: Standalone harness for usage-overview (offline test execution).
+// FLOW: unit tests -> usage-overview.harness.ts -> seeded in-memory state
+
 import { SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-constants/superadmin-usage-overview-constants.js';
 import { SuperadminUsageOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-rag.mapper.js';
 import { SuperadminUsageOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-response.mapper.js';

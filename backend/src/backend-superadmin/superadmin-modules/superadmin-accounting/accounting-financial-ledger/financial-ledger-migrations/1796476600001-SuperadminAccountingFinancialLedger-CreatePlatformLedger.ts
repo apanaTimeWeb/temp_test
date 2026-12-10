@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Additive platform ledger schema. No account seed, no posting authority, no runtime activation.
+// FLOW: migration runner -> SuperadminAccountingFinancialLedgerCreatePlatformLedger1796476600001 -> PostgreSQL schema
+
 import type {MigrationInterface, QueryRunner} from 'typeorm';
+
 export class SuperadminAccountingFinancialLedgerCreatePlatformLedger1796476600001 implements MigrationInterface {
   public readonly name='SuperadminAccountingFinancialLedgerCreatePlatformLedger1796476600001';
   async up(queryRunner:QueryRunner):Promise<void>{

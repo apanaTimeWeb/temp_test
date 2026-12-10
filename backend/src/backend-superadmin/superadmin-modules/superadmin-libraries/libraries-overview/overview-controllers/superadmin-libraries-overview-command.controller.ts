@@ -1,12 +1,16 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-libraries-overview-command.controller.
+// RESPONSIBILITY: HTTP boundary of libraries-overview: serves POST /superadmin/libraries/directory, PUT /superadmin/libraries/directory/:id, PUT /superadmin/libraries/directory/:id/status, PUT /superadmin/libraries/directory/:id/settings; verifies the actor via guards and delegates to CorePlatformRequestService, LibraryRuntime (no business logic or SQL).
+// FLOW: HTTP request -> LibraryDirectoryCommandController -> CorePlatformRequestService | LibraryRuntime -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
-﻿import { Body, Controller, Header, Inject, InternalServerErrorException, Param, Post, Put, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
+import { Body, Controller, Header, Inject, InternalServerErrorException, Param, Post, Put, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
+
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 import { CorePlatformRequestService, newRequestId } from '@/core/http/services/core-platform-request.service.js';
 import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
+
 import { parseDirectoryCommand, type DirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';
+
 import type { LibraryRuntime } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.js';
 
 export const DIRECTORY_RUNTIME = Symbol('library-directory-runtime');

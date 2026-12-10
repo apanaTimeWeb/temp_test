@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-exceptions.ts.
+// RESPONSIBILITY: Typed exception classes and error codes for subscriptions-active-subscribers.
+// FLOW: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService | SuperadminSubscriptionsActiveSubscribersAuthorizationService | SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService -> SuperadminActiveSubscribersForbiddenException -> HTTP error mapping
+
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
 export class SuperadminActiveSubscribersForbiddenException extends ForbiddenException {

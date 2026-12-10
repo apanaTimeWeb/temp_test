@@ -1,6 +1,10 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-filter.dto.ts.
+// RESPONSIBILITY: Request/response contract for users-directory (filter); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectoryFilterDto
+
 import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
+
 import { SUPERADMIN_USERS_ROLE_VALUES } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
 
 export const SuperadminUsersDirectoryFilterSchema = z.object({

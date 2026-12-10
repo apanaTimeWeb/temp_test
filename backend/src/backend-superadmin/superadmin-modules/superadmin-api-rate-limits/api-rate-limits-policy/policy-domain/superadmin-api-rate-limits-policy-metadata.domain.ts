@@ -1,6 +1,10 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-api-rate-limits-policy-metadata.domain.ts.
+// RESPONSIBILITY: Framework-free domain rules/models for api-rate-limits-policy (metadata).
+// FLOW: services/repositories -> superadmin-api-rate-limits-policy-metadata.domain.ts
+
 import { isIP } from 'node:net';
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 const int32 = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= 2147483647;
 /** Syntax validation only; PostgreSQL CIDR additionally validates network alignment. */
 function cidr(v: unknown): v is string {

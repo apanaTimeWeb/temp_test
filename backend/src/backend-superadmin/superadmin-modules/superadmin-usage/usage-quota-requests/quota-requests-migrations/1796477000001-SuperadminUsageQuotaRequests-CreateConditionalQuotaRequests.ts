@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Unregistered conditional quota schema; no live quota authority.
+// FLOW: migration runner -> SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001 -> PostgreSQL schema
+
 import type {MigrationInterface, QueryRunner} from 'typeorm';
+
 export class SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001 implements MigrationInterface {
   name = 'SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001';
   async up(q: QueryRunner): Promise<void> {

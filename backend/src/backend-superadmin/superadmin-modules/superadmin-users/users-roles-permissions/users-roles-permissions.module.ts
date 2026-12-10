@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for users-roles-permissions.module.ts.
+// RESPONSIBILITY: NestJS module wiring for users-roles-permissions: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> UsersRolesPermissionsModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminUsersRolesPermissionsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-controllers/superadmin-users-roles-permissions-query.controller.js';
 import { SuperadminUsersRolesPermissionsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-controllers/superadmin-users-roles-permissions-command.controller.js';
 import { SuperadminUsersRolesPermissionsRoleCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-create.service.js';

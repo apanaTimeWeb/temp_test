@@ -1,9 +1,12 @@
 // RESPONSIBILITY: Atomic actor-owned onboarding handoff to canonical library draft owner. No provisioning or tenant-side writes.
-// FLOW: Service -> Repository -> Database
+// FLOW: superadmin-libraries-onboarding-setup-handoff.factory.ts -> SuperadminLibrariesOnboardingSetupHandoffRepository -> PostgreSQL (superadmin_libraries_onboarding_setups, changed, libraries)
+
 import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
 import {CoreLibraryDraftRepository,snapshotLibraryDraft,type LibraryReceipt} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+
 import {mapSetup} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-domain/superadmin-libraries-onboarding-setup-draft-input.domain.js';
 import {active,verifySetupTx,setupColumns,type SetupTx} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-read.repository.js';
+
 export interface HandoffEvidence {readonly setupId:string;readonly setupRevision:number;readonly libraryId:string|null;readonly libraryRevision:number|null;readonly libraryStatus:string|null}
 const rev=(x:unknown):x is number=>typeof x==='number'&&Number.isInteger(x)&&x>=0&&x<=2147483647;
 export function handoffCode(input:unknown):string{

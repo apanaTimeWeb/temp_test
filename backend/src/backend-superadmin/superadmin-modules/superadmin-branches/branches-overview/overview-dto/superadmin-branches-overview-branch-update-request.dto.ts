@@ -1,8 +1,10 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for updating a branch (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-branches-overview-branch-update-request.dto.ts -> BranchUpdateService.
+// FLOW: controllers/services -> SuperadminBranchesOverviewBranchUpdateRequestDto
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
+
 import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
 
 export const BranchUpdateRequestSchema = z

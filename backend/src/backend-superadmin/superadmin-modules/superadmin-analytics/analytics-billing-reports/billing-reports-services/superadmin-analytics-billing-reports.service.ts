@@ -1,7 +1,10 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-analytics-billing-reports.service.
-// FLOW: Controller -> Service -> ReadRepository -> PostgreSQL
+// RESPONSIBILITY: Application service for analytics-billing-reports (analytics billing reports): orchestrates SuperadminAnalyticsBillingReportsReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminAnalyticsBillingReportsCommandController | SuperadminAnalyticsBillingReportsController -> SuperadminAnalyticsBillingReportsService -> SuperadminAnalyticsBillingReportsReadRepository
+
 import { Injectable, Optional } from '@nestjs/common';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminAnalyticsBillingReportsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-repositories/superadmin-analytics-billing-reports-read.repository.js';
 
 /**

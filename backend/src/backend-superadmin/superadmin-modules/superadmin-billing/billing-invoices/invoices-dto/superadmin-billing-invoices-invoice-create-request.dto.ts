@@ -1,6 +1,10 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-invoice-create-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for billing-invoices (invoice create request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminBillingInvoicesInvoiceCreateService -> SuperadminBillingInvoicesInvoiceCreateRequestDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
+
 import {
   SUPERADMIN_BILLING_CYCLES,
   SUPERADMIN_BILLING_INVOICES_LIMITS,

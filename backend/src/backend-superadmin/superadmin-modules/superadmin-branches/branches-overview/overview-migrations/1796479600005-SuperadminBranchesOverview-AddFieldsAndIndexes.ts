@@ -1,6 +1,9 @@
 // RESPONSIBILITY: ADDITIVE, guarded reversible TENANT_DB migration adding frontend parity columns and search indexes to public.branches.
-import type { MigrationInterface, QueryRunner } from 'typeorm';
+// FLOW: migration runner -> SuperadminBranchesOverviewAddFieldsAndIndexes1796479600005 -> PostgreSQL schema
+
 import { databaseName, uuid } from '@/core/database/database-policy.js';
+
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class SuperadminBranchesOverviewAddFieldsAndIndexes1796479600005 implements MigrationInterface {
   public readonly name = 'SuperadminBranchesOverviewAddFieldsAndIndexes1796479600005';

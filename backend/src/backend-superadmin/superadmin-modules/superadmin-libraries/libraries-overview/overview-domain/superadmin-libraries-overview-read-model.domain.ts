@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure read-model KPI projections for libraries-overview (Rule 82A & Rule 89).
-// FLOW: Query services -> superadmin-libraries-overview-read-model.domain.ts -> KPI summary aggregates.
+// FLOW: services/repositories -> superadmin-libraries-overview-read-model.domain.ts
 
 import type { LibraryOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-types/superadmin-libraries-overview-types.js';
 

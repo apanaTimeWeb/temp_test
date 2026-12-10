@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Own the onboarding provisioning recovery polling lifecycle; no public job payload or queue registration.
+// FLOW: superadmin-libraries-onboarding-setup-provisioning-processor.factory.ts -> SuperadminLibrariesOnboardingSetupTenantProvisioningProcessor
+
 import {invariant} from '@/core/database/database-policy.js';
+
 export interface RecoveryPass {readonly attempted:number;readonly ready:number;readonly failed:number;readonly wrapped:boolean}
 export interface RecoveryWorker {runPass():Promise<Readonly<RecoveryPass>>}
 export type ProcessorSignal='PASS_COMPLETE'|'PASS_FAILED';

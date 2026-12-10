@@ -1,4 +1,6 @@
 // RESPONSIBILITY: ADDITIVE / guarded reversible MASTER_DB migration indexing superadmin SaaS plans by tier and popularity.
+// FLOW: migration runner -> SuperadminPlansPricingCatalogAddCatalogIndexes1796479600006 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class SuperadminPlansPricingCatalogAddCatalogIndexes1796479600006 implements MigrationInterface {

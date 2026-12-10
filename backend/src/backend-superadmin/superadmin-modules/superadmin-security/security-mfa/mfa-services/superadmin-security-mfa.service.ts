@@ -1,8 +1,12 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-security-mfa.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for security-mfa (security mfa): orchestrates domain rules; owns no SQL (Rule 7).
+// FLOW: SuperadminSecurityMfaCommandController | SuperadminSecurityMfaQueryController -> SuperadminSecurityMfaService -> domain rules only
+
 import { BadRequestException, Injectable } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 export const SuperadminSecurityMfaPolicySchema = z
   .object({
     enforcedForSuperadmin: z.boolean(),

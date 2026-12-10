@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-events.constants.ts.
+// RESPONSIBILITY: Route prefix, permission codes, limits and event names for subscriptions-overview.
+// FLOW: SuperadminSubscriptionsOverviewSubscriptionActionService | SuperadminSubscriptionsOverviewSubscriptionCreateService | SuperadminSubscriptionsOverviewSubscriptionUpdateService -> superadmin-subscriptions-overview-events.constants.ts
+
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS = {
   SUBSCRIPTION_CREATED: 'SUBSCRIPTIONS.SUBSCRIPTION.CREATED',
   SUBSCRIPTION_UPDATED: 'SUBSCRIPTIONS.SUBSCRIPTION.UPDATED',

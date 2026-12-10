@@ -1,6 +1,7 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO for audited Superadmin support impersonation request (Rule 3, Rule 30, Rule 116).
-// FLOW: CommandController -> superadmin-libraries-overview-impersonation-request.dto.ts -> ImpersonationService.
+// FLOW: controllers/services -> SuperadminLibrariesOverviewImpersonationRequestDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
 

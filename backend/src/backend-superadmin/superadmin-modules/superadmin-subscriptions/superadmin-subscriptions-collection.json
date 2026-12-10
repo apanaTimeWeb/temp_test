@@ -1,0 +1,419 @@
+{
+  "info": {
+    "name": "Superadmin - superadmin-subscriptions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "SUPERADMIN_JWT",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "subscriptions-active-subscribers",
+      "item": [
+        {
+          "name": "POST /api/v1/superadmin/subscriptions/active-subscribers/whatsapp-dispatch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscriberIds\": \"\",\n  \"templateKey\": \"\",\n  \"message\": \"\",\n  \"includeOverdueOnly\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/active-subscribers/whatsapp-dispatch",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "active-subscribers",
+                "whatsapp-dispatch"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/subscriptions/active-subscribers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/active-subscribers?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "active-subscribers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/subscriptions/active-subscribers (format=rag)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/active-subscribers?page=1&limit=20&format=rag",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "active-subscribers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "format",
+                  "value": "rag"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "subscriptions-overview",
+      "item": [
+        {
+          "name": "POST /api/v1/superadmin/subscriptions/overview",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenant\": \"\",\n  \"email\": \"\",\n  \"plan\": \"\",\n  \"cycle\": \"\",\n  \"customPrice\": \"\",\n  \"branchesCount\": \"\",\n  \"isTrial\": \"\",\n  \"couponCode\": \"\",\n  \"libraryId\": \"\",\n  \"planId\": \"\",\n  \"startsAt\": \"\",\n  \"expiresAt\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/overview",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "overview"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/superadmin/subscriptions/overview/:subscriptionId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"\",\n  \"cycle\": \"\",\n  \"mrr\": \"\",\n  \"gracePeriodDays\": \"\",\n  \"autoRenewal\": \"\",\n  \"discountPercent\": \"\",\n  \"branchesCount\": \"\",\n  \"expectedRevision\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/overview/:subscriptionId",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "overview",
+                ":subscriptionId"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/subscriptions/overview/actions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscriptionId\": \"\",\n  \"plan\": \"\",\n  \"cycle\": \"\",\n  \"mrr\": \"\",\n  \"status\": \"\",\n  \"gracePeriodDays\": \"\",\n  \"autoRenewal\": \"\",\n  \"discountPercent\": \"\",\n  \"reason\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/overview/actions",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "overview",
+                "actions"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/subscriptions/overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/overview?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "overview"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/subscriptions/overview (format=rag)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/overview?page=1&limit=20&format=rag",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "overview"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "format",
+                  "value": "rag"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/subscriptions/overview/summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/overview/summary",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "overview",
+                "summary"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/subscriptions/overview/:subscriptionId",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/overview/:subscriptionId",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "overview",
+                ":subscriptionId"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/superadmin/subscriptions/overview/:subscriptionId/history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/overview/:subscriptionId/history?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "overview",
+                ":subscriptionId",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

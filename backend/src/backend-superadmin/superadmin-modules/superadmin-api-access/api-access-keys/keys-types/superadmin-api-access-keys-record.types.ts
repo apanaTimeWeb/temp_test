@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Shared domain record type for api-access-keys.
+// FLOW: SuperadminApiAccessKeysReadRepository | SuperadminApiAccessKeysService -> superadmin-api-access-keys-record.types.ts
+
 export interface ApiAccessKeyMetadataRecord {
   readonly id: string;
   readonly libraryId: string;

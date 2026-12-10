@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-types.ts.
+// RESPONSIBILITY: Type definitions for subscriptions-active-subscribers.
+// FLOW: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService | SuperadminSubscriptionsActiveSubscribersActiveSubscribersResponseDto | SuperadminSubscriptionsActiveSubscribersAuthorizationService | SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService | +7 more -> superadmin-subscriptions-active-subscribers-types.ts
+
 export type ActiveSubscriberPaymentStatus = 'Paid' | 'Due Soon' | 'Overdue';
 export type ActiveSubscriberCycle = 'Monthly' | 'Yearly';
 

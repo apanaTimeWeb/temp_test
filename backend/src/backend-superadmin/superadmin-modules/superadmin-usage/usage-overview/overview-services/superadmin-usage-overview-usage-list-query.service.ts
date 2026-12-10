@@ -1,9 +1,10 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-usage-overview-usage-list-query.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for usage-overview (usage list query): orchestrates SuperadminUsageOverviewAuthorizationService, SuperadminUsageOverviewSearchRepository, SuperadminUsageOverviewResponseMapper, SuperadminUsageOverviewRagMapper; owns no SQL (Rule 7).
+// FLOW: SuperadminUsageOverviewQueryController -> SuperadminUsageOverviewUsageListQueryService -> SuperadminUsageOverviewAuthorizationService | SuperadminUsageOverviewSearchRepository | SuperadminUsageOverviewResponseMapper | SuperadminUsageOverviewRagMapper
+
 import { Injectable } from '@nestjs/common';
+
 import { SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-constants/superadmin-usage-overview-constants.js';
 import { SuperadminUsageOverviewFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-filter.dto.js';
-import type { SuperadminUsageOverviewUsageListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-usage-list-response.dto.js';
 import { SuperadminUsageOverviewValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
 import {
   SuperadminUsageOverviewRagMapper,
@@ -11,8 +12,10 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-rag.mapper.js';
 import { SuperadminUsageOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-response.mapper.js';
 import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.repository.js';
-import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 import { SuperadminUsageOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-authorization.service.js';
+
+import type { SuperadminUsageOverviewUsageListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-usage-list-response.dto.js';
+import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 
 /**
  * superadmin-usage-overview-usage-list-query.service implementation.

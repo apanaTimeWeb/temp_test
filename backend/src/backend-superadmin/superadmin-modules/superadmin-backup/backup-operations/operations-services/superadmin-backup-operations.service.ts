@@ -1,10 +1,16 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-backup-operations.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for backup-operations (backup operations): orchestrates SuperadminBackupOperationsStoreRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminBackupOperationsCommandController | SuperadminBackupOperationsQueryController -> SuperadminBackupOperationsService -> SuperadminBackupOperationsStoreRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminBackupOperationsStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-store.repository.js';
+
 export const BackupTriggerSchema = z
   .object({
     scope: z.enum(['PLATFORM_FULL', 'TENANT_SNAPSHOT']),

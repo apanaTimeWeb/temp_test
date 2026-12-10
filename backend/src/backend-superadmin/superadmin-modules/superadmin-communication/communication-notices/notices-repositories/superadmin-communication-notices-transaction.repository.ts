@@ -1,9 +1,12 @@
+// RESPONSIBILITY: Assert the owner transaction identity, isolation and write/read mode before any notice SQL.
+// FLOW: SuperadminCommunicationNoticesCommandService | SuperadminCommunicationNoticesQueryService | SuperadminCommunicationNoticesReadRepository | SuperadminCommunicationNoticesWriteRepository | +1 more -> superadmin-communication-notices-transaction.repository.ts -> PostgreSQL
+
 /**
  * superadmin-communication-notices-transaction.repository module.
  */
-// RESPONSIBILITY: Assert the owner transaction identity, isolation and write/read mode before any notice SQL.
-// FLOW: Service -> Repository -> Database
+
 import {databaseName,invariant} from '@/core/database/database-policy.js';
+
 export interface NoticeTransaction {readonly queryRunner?:{readonly isTransactionActive:boolean}|null;query(sql:string,parameters?:unknown[]):Promise<unknown>}
 export interface NoticeReadSource {transaction<T>(isolation:'REPEATABLE READ',work:(tx:NoticeTransaction)=>Promise<T>):Promise<T>}
 export function active(tx:NoticeTransaction):void {invariant(tx?.queryRunner?.isTransactionActive===true,'NOTICES.TRANSACTION_REQUIRED');}

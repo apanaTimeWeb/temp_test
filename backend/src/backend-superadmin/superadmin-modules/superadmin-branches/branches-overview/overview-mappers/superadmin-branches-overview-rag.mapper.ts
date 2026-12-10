@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Maps BranchOverviewDomainRecord collections to token-optimized RAG markdown (Rule 117).
-// FLOW: QueryController (?format=rag) -> superadmin-branches-overview-rag.mapper.ts -> sanitized Markdown string.
+// FLOW: SuperadminBranchesOverviewBranchDirectoryQueryService -> superadmin-branches-overview-rag.mapper.ts -> mapped output
 
 import type { BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 

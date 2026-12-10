@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-api-guard-simulation-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for features-overview (api guard simulation request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminFeaturesOverviewApiGuardSimulationService -> SuperadminFeaturesOverviewApiGuardSimulationRequestDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { z } from 'zod';
 
 export const SuperadminFeaturesOverviewApiGuardSimulationSchema = z

@@ -1,10 +1,12 @@
 // RESPONSIBILITY: Actor authorization guard helpers for branches-overview (Rule 83).
-// FLOW: Services -> superadmin-branches-overview-authorization.service.ts -> fail-closed actor check.
+// FLOW: SuperadminBranchesOverviewBranchCloseService | SuperadminBranchesOverviewBranchCreateService | SuperadminBranchesOverviewBranchDirectoryQueryService | SuperadminBranchesOverviewManagerTransferService -> SuperadminBranchesOverviewAuthorizationService -> domain rules only
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
+
 import { SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
 import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
 
 /**
  * superadmin-branches-overview-authorization.service implementation.

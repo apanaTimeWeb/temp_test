@@ -1,5 +1,6 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-notifications-delivery-logs.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for notifications-delivery-logs (notifications delivery logs): parameterized data access; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminNotificationsDeliveryLogsService -> SuperadminNotificationsDeliveryLogsRepository -> PostgreSQL
+
 import { Injectable } from '@nestjs/common';
 
 export interface NotificationDeliveryLogEntityRecord {

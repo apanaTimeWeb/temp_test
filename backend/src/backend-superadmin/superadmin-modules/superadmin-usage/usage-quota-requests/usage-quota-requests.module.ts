@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for usage-quota-requests.module.ts.
+// RESPONSIBILITY: NestJS module wiring for usage-quota-requests: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> UsageQuotaRequestsModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminUsageQuotaRequestsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests-query.controller.js';
 import { SuperadminUsageQuotaRequestsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests-command.controller.js';
 import { SuperadminUsageQuotaRequestsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.js';

@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-command-response.dto.ts.
+// RESPONSIBILITY: Request/response contract for users-directory (command response); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminUsersDirectoryResponseMapper | SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectoryCommandResponseDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import type { SuperadminDirectoryUserRecord } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 export class SuperadminUsersDirectoryCommandResponseDto {

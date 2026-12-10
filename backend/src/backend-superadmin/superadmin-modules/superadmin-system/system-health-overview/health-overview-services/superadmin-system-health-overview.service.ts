@@ -1,8 +1,11 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-system-health-overview.service.
-// FLOW: Controller -> Service -> ReadRepository -> PostgreSQL
+// RESPONSIBILITY: Application service for system-health-overview (system health overview): orchestrates SuperadminSystemHealthOverviewReadRepository, ConfigService; owns no SQL (Rule 7).
+// FLOW: SuperadminSystemHealthOverviewController -> SuperadminSystemHealthOverviewService -> SuperadminSystemHealthOverviewReadRepository | ConfigService
+
 import { Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminSystemHealthOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-repositories/superadmin-system-health-overview-read.repository.js';
 
 /**

@@ -1,6 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Command response DTO for pricing plan create/update mutations (Rule 28 & Rule 116).
-// FLOW: CommandController -> superadmin-plans-pricing-catalog-command-response.dto.ts -> Canonical ApiSuccess envelope.
+// FLOW: controllers/services -> SuperadminPlansPricingCatalogCommandResponseDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import type { SuperadminPlansPricingCatalogPlanItemResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.js';
 

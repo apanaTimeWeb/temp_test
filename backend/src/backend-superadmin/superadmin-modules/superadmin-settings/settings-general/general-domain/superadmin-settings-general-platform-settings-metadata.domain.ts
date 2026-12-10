@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Internal metadata validation; no public DTO or access authority.
+// FLOW: services/repositories -> superadmin-settings-general-platform-settings-metadata.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 const clean=(v:string)=>!/[\u0000\uD800-\uDFFF]/u.test(v);
 const keys=["scopeKey","platformName","supportEmail","supportPhone","currency","timezone","defaultLanguage","defaultMemberCapacity","openingTime","closingTime","slotDurationMinutes","checkInGraceMinutes","autoApproveMembers","weekendSchedule","revision"];
 function field(row:object,key:string,accept:(v:unknown)=>boolean):unknown {

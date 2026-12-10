@@ -1,10 +1,15 @@
 // RESPONSIBILITY: Read authoritative usage and database time after locking the promotion row.
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminPlansPromotionsQuoteService -> SuperadminPlansPromotionsQuoteEvidenceRepository -> PostgreSQL (superadmin_plans_promotion_redemptions)
+
 // Conditional redemption schema must exist. Missing or inaccessible data is never zero.
+
 import {databaseName,invariant} from '@/core/database/database-policy.js';
+
 import {own,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
-import type {QuoteEvidence} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-discount-quote.domain.js';
 import {SuperadminPlansPromotionsWriteRepository,type WriteTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
+
+import type {QuoteEvidence} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-discount-quote.domain.js';
+
 export interface LockedQuoteEvidence {readonly promotion:PromotionSnapshot;readonly evidence:QuoteEvidence}
 /**
  * superadmin-plans-promotions-quote-evidence.repository implementation.

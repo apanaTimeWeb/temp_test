@@ -1,8 +1,11 @@
 // RESPONSIBILITY: Superadmin module artifact for superadmin-security-ip-firewall-conditional-schema.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+
 import {SuperadminSecurityIpFirewallCreateConditionalSchema1796477400001} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/1796477400001-SuperadminSecurityIpFirewall-CreateConditionalSchema.js';
+
 const table='public.superadmin_security_ip_rules';
 const expected=["PK_superadmin_security_ip_rules","FK_superadmin_security_ip_rules_actor","CHK_superadmin_security_ip_rules_type","CHK_superadmin_security_ip_rules_reason","CHK_superadmin_security_ip_rules_revision","IDX_superadmin_security_ip_rules_actor","IDX_superadmin_security_ip_rules_created","UQ_superadmin_security_ip_rules_active_range"];
 const entity=readFileSync(new URL('../../ip-firewall-repositories/superadmin-security-ip-firewall-ip-rule.entity.ts',import.meta.url),'utf8');

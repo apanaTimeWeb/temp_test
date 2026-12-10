@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Owner-local internal branch query and result contract, not a public API DTO.
+// FLOW: SuperadminBranchesOverviewConditionalWriteRepository | SuperadminBranchesOverviewContextAuthority | SuperadminBranchesOverviewDirectoryReadRepository | SuperadminBranchesOverviewDirectoryReadService | +1 more -> superadmin-branches-overview-directory-read.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export const isUuid = (v:unknown):v is string => typeof v==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);
 export const isDatabaseName = (v:unknown):v is string => typeof v==='string' && /^[a-z][a-z0-9_]{0,62}$/.test(v);
 const statuses=['active','suspended','deactivated','closed'] as const;

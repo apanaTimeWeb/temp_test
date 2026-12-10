@@ -1,10 +1,15 @@
 // RESPONSIBILITY: Internal posting composition only; host port must resolve authoritative settled source and chart.
-// FLOW: Controller -> Service -> Repository
+// FLOW: controller/service callers -> SuperadminAccountingFinancialLedgerPostService -> AuthorizedPlatformPosting | RetryPort | SuperadminAccountingFinancialLedgerWriteRepository
+
 import {createHash} from 'node:crypto';
+
 import { InternalServerErrorException } from '@nestjs/common';
-import type {EntityManager} from 'typeorm';
+
 import {isLedgerUuid,snapshotJournal,type LedgerJournal} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
 import {SuperadminAccountingFinancialLedgerWriteRepository} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-write.repository.js';
+
+import type {EntityManager} from 'typeorm';
+
 type Receipt={id:string;revision:number};
 export interface AuthorizedPlatformPosting {
  resolve(sourceId:string):Promise<{actorId:string;journal:LedgerJournal}>;

@@ -1,7 +1,10 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-notifications-usage.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for notifications-usage (notifications usage): orchestrates SuperadminNotificationsUsageRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminNotificationsUsageController -> SuperadminNotificationsUsageService -> SuperadminNotificationsUsageRepository
+
 import { Injectable, Optional } from '@nestjs/common';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminNotificationsUsageRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage/usage-repositories/superadmin-notifications-usage.repository.js';
 
 export interface NotificationChannelUsageSummary {

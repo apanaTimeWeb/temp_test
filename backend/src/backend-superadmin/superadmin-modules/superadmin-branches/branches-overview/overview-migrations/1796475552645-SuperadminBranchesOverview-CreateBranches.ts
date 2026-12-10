@@ -1,5 +1,8 @@
 // RESPONSIBILITY: ADDITIVE / guarded reversible TENANT_DB migration; explicit stream only.
+// FLOW: migration runner -> SuperadminBranchesOverviewCreateBranches1796475552645 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class SuperadminBranchesOverviewCreateBranches1796475552645 implements MigrationInterface {
   public readonly name = 'SuperadminBranchesOverviewCreateBranches1796475552645';
   public async up(queryRunner: QueryRunner): Promise<void> {

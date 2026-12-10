@@ -1,4 +1,20 @@
 {
+  "submodule": "support-tickets",
+  "role": "superadmin",
+  "domain": "superadmin-support",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
   "subModule": "support-tickets",
   "maxContracts": 7,
   "contracts": [

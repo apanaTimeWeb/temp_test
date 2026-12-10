@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-usage-list-response.dto.ts.
+// RESPONSIBILITY: Request/response contract for usage-overview (usage list response); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminUsageOverviewRagMapper | SuperadminUsageOverviewResponseMapper | SuperadminUsageOverviewUsageListQueryService -> SuperadminUsageOverviewUsageListResponseDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import type {
   LibraryUsageRecord,
   SystemUsageAggregates,

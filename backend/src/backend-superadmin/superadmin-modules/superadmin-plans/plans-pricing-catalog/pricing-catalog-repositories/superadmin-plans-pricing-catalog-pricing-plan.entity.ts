@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Authoritative superadmin_saas_plans MASTER_DB persistence; no public API.
+// FLOW: repositories -> SuperadminPlansPricingCatalogPricingPlanEntity -> table superadmin_saas_plans
+
 import { Entity, Column, Check, Index } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**

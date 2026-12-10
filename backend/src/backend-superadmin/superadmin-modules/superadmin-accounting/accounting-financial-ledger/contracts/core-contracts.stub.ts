@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Ambient host contract stubs for standalone compilation of accounting-financial-ledger.
-// FLOW: Standalone compilation -> contracts/core-contracts.stub.ts
+// FLOW: accounting-financial-ledger tests/harness -> core-contracts.stub.ts -> in-memory idempotency/audit/outbox ports
 
 export interface SuperadminCoreContractsStub {
   readonly requestId: string;

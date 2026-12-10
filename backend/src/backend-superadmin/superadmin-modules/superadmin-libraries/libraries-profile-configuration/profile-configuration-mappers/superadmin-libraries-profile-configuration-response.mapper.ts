@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Maps LibraryProfileConfigurationDomainRecord into canonical response & RAG markdown (Rule 28, Rule 117).
-// FLOW: QueryService -> superadmin-libraries-profile-configuration-response.mapper.ts -> ApiSuccess envelope.
+// FLOW: SuperadminLibrariesProfileConfigurationLibraryProfileQueryService | SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService -> superadmin-libraries-profile-configuration-response.mapper.ts -> mapped output
 
 import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-types/superadmin-libraries-profile-configuration-types.js';
 import type { SuperadminLibrariesProfileConfigurationLibraryProfileResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-library-profile-response.dto.js';

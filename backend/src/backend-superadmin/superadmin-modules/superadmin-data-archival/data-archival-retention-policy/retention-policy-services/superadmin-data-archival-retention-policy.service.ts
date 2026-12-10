@@ -1,8 +1,12 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-data-archival-retention-policy.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for data-archival-retention-policy (data archival retention policy): orchestrates domain rules; owns no SQL (Rule 7).
+// FLOW: SuperadminDataArchivalRetentionPolicyCommandController | SuperadminDataArchivalRetentionPolicyQueryController -> SuperadminDataArchivalRetentionPolicyService -> domain rules only
+
 import { BadRequestException, Injectable } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 export const RetentionPolicySchema = z
   .object({
     archiveAfterDays: z.coerce.number().int().min(30).max(3650),

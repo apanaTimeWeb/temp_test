@@ -1,4 +1,20 @@
 {
+  "submodule": "settings-library-configuration",
+  "role": "superadmin",
+  "domain": "superadmin-settings",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
   "subModule": "settings-library-configuration",
   "maxContracts": 7,
   "contracts": [

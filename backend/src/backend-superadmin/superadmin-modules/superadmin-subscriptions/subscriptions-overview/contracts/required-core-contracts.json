@@ -1,4 +1,27 @@
 {
+  "submodule": "subscriptions-overview",
+  "role": "superadmin",
+  "domain": "superadmin-subscriptions",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [
+    "SUBSCRIPTIONS.SUBSCRIPTION.CREATED",
+    "SUBSCRIPTIONS.SUBSCRIPTION.UPDATED",
+    "SUBSCRIPTIONS.SUBSCRIPTION.ACTION_APPLIED",
+    "SUBSCRIPTIONS.SUBSCRIPTION.RENEWED",
+    "SUBSCRIPTIONS.SUBSCRIPTION.SUSPENDED",
+    "SUBSCRIPTIONS.SUBSCRIPTION.CANCELLED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
   "subModule": "subscriptions-overview",
   "maxContracts": 7,
   "contracts": [

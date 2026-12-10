@@ -1,12 +1,14 @@
 // RESPONSIBILITY: Use-case command service for creating pricing catalog plans (Rule 1, Rule 48, Rule 103).
-// FLOW: CommandController -> superadmin-plans-pricing-catalog-plan-create.service.ts -> ActivationService.
+// FLOW: controller/service callers -> SuperadminPlansPricingCatalogPlanCreateService -> SuperadminPlansPricingCatalogAuthorizationService | PlanCreateExecutor
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.js';
+
 import { PlanCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.js';
 import { SuperadminPlansPricingCatalogAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-authorization.service.js';
 import { SuperadminPlansPricingCatalogException } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-exceptions/superadmin-plans-pricing-catalog-exceptions.js';
 import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.js';
 
 export interface PlanCreateExecutor {
   create(context: StandalonePlatformActorContext, idempotencyKey: string, input: unknown): Promise<unknown>;

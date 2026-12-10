@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Repository for superadmin-export-management (Rule 7).
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminExportManagementService -> SuperadminExportManagementStoreRepository -> PostgreSQL
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 export interface ExportJobRecord {

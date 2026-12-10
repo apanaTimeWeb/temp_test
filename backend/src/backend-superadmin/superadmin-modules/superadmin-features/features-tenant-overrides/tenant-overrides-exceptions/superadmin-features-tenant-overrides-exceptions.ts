@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-features-tenant-overrides-exceptions.ts.
+// RESPONSIBILITY: Typed exception classes and error codes for features-tenant-overrides.
+// FLOW: SuperadminFeaturesTenantOverridesQueryService -> SuperadminTenantOverridesForbiddenException -> HTTP error mapping
+
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
 export class SuperadminTenantOverridesForbiddenException extends ForbiddenException {

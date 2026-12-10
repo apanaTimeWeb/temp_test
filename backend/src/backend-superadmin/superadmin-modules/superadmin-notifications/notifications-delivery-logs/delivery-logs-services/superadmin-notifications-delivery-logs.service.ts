@@ -1,7 +1,10 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-notifications-delivery-logs.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for notifications-delivery-logs (notifications delivery logs): orchestrates SuperadminNotificationsDeliveryLogsRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminNotificationsDeliveryLogsController -> SuperadminNotificationsDeliveryLogsService -> SuperadminNotificationsDeliveryLogsRepository
+
 import { Injectable, Optional } from '@nestjs/common';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminNotificationsDeliveryLogsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs.repository.js';
 
 export interface NotificationDeliveryLogRecord {

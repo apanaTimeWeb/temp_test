@@ -1,10 +1,12 @@
 // RESPONSIBILITY: Actor authorization guard helpers for plans-pricing-catalog (Rule 83).
-// FLOW: Controllers/Services -> superadmin-plans-pricing-catalog-authorization.service.ts -> fail-closed actor check.
+// FLOW: SuperadminPlansPricingCatalogPlanCreateService | SuperadminPlansPricingCatalogPlanListQueryService | SuperadminPlansPricingCatalogPlanUpdateService -> SuperadminPlansPricingCatalogAuthorizationService -> domain rules only
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.js';
+
 import { SuperadminPlansPricingCatalogException } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-exceptions/superadmin-plans-pricing-catalog-exceptions.js';
 import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.js';
 
 /**
  * Enforces authenticated Superadmin actor presence and non-expired session before catalog operations.

@@ -1,7 +1,10 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-data-resilience.service.
-import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for data-resilience-posture (data resilience): orchestrates SuperadminDataResilienceRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminDataResilienceController -> SuperadminDataResilienceService -> SuperadminDataResilienceRepository
+
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import {
   SuperadminDataResilienceRepository,
   type DataResiliencePostureRecord,

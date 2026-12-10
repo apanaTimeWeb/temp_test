@@ -1,7 +1,10 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-webhook-deliveries-retries.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for webhook-deliveries-retries (webhook deliveries retries): orchestrates SuperadminWebhookDeliveriesRetriesRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminWebhookDeliveriesRetriesCommandController | SuperadminWebhookDeliveriesRetriesQueryController -> SuperadminWebhookDeliveriesRetriesService -> SuperadminWebhookDeliveriesRetriesRepository
+
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminWebhookDeliveriesRetriesRepository } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries.repository.js';
 
 export interface WebhookDeliveryRecord {

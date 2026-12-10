@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Unregistered owner-local candidate schema, no provider or destructive authority.
+// FLOW: migration runner -> SuperadminRestoreOperationsCreateConditionalResilience1796477500002 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Transactional candidate DDL. Blocks all writes and refuses rollback of nonempty evidence. */
 export class SuperadminRestoreOperationsCreateConditionalResilience1796477500002 implements MigrationInterface {
   name = 'SuperadminRestoreOperationsCreateConditionalResilience1796477500002';

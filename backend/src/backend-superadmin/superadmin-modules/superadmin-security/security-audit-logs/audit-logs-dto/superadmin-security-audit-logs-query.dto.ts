@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-security-audit-logs-query.dto.ts.
+// RESPONSIBILITY: Request/response contract for security-audit-logs (query); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminSecurityAuditLogsRepository | SuperadminSecurityAuditLogsService | superadmin-security-audit-logs-response.mapper.ts -> SuperadminSecurityAuditLogsQueryDto
+
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 export interface SuperadminSecurityAuditLogItemDto {

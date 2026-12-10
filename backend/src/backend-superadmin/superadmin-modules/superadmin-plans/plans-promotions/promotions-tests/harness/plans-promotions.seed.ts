@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Deterministic idempotent seed dataset for plans-promotions (Rule 55 & Section 20).
-// FLOW: Standalone harness -> plans-promotions.seed.ts -> fixed UUID promotion records.
+// FLOW: unit tests -> plans-promotions.seed.ts -> seeded in-memory state
 
 import type { PromotionDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 

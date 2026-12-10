@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Owner-local conditional metadata; not operational authority.
+// FLOW: repositories -> SuperadminPlansPromotionsPromotionRedemptionEntity -> table superadmin_plans_promotion_redemptions
+
 import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
+
 import { ImmutableBaseEntity } from '@/core/entities/immutable-base.entity.js';
+
 /**
  * Owner-local conditional metadata; not operational authority.
  * Maps persistence table `superadmin_plans_promotion_redemptions`.

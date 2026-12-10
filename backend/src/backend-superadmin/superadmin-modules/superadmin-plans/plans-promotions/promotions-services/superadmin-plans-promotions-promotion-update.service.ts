@@ -1,12 +1,14 @@
 // RESPONSIBILITY: Use-case command service for replacing/updating promotion campaigns (Rule 1, Rule 41, Rule 103).
-// FLOW: CommandController -> superadmin-plans-promotions-promotion-update.service.ts -> ActivationService.
+// FLOW: controller/service callers -> SuperadminPlansPromotionsPromotionUpdateService -> SuperadminPlansPromotionsAuthorizationService | PromotionUpdateExecutor
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
+
 import { PromotionUpdateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-dto/superadmin-plans-promotions-promotion-update-request.dto.js';
 import { SuperadminPlansPromotionsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-authorization.service.js';
 import { SuperadminPlansPromotionsException } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-exceptions/superadmin-plans-promotions-exceptions.js';
 import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-constants/superadmin-plans-promotions-constants.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
 
 export interface PromotionUpdateExecutor {
   replace(

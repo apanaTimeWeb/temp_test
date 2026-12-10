@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Superadmin module artifact for superadmin-libraries-overview-enriched-directory.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import {snapshotDirectoryFilter,SuperadminLibrariesOverviewEnrichedDirectoryRepository as Repo} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-enriched-directory.repository.js';
+
 const id='11111111-1111-4111-8111-111111111111',sub='22222222-2222-4222-8222-222222222222',plan='33333333-3333-4333-8333-333333333333';
 const base={id,code:'LIB-1',name:'Library',city:'Patna',status:'ACTIVE',revision:2};
 const row={...base,joined_at:'2023-01-15',state:'Bihar',next_renewal:null,subscription_id:sub,plan_id:plan,plan_name:'Professional',plan_tier:'PROFESSIONAL',subscription_status:'ACTIVE',plan_retired:false};

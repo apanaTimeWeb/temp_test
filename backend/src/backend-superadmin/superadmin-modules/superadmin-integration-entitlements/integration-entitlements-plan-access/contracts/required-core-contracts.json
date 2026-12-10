@@ -1,4 +1,20 @@
 {
+  "submodule": "integration-entitlements-plan-access",
+  "role": "superadmin",
+  "domain": "superadmin-integration-entitlements",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
   "subModule": "integration-entitlements-plan-access",
   "maxContracts": 7,
   "contracts": [

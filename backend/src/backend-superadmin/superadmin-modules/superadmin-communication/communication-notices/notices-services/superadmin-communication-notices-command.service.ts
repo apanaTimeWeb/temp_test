@@ -1,11 +1,16 @@
 // RESPONSIBILITY: Conditional metadata command composition; host must provide verified transaction-bound authorization, retry and audit/outbox.
-// FLOW: Controller -> Service -> Repository
+// FLOW: superadmin-communication-notices-runtime.factory.ts -> SuperadminCommunicationNoticesCommandService -> NoticeCommandHost | SuperadminCommunicationNoticesWriteRepository
+
 import {createHash} from 'node:crypto';
+
 import {invariant} from '@/core/database/database-policy.js';
-import type {NoticeMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
+
 import {noticeId,revision,snapshotMetadata,type NoticeSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-snapshot.domain.js';
-import type {SuperadminCommunicationNoticesWriteRepository} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-write.repository.js';
 import {active,type NoticeTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.js';
+
+import type {NoticeMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
+import type {SuperadminCommunicationNoticesWriteRepository} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-write.repository.js';
+
 export type NoticeAction='CREATE'|'REPLACE'|'DELETE';
 export interface NoticeCommandIdentity {readonly actorId:string;readonly scopeKey:string;readonly operation:NoticeAction;readonly key:string;readonly fingerprint:string;readonly resourceId:string|null}
 export interface NoticeReceipt {readonly id:string;readonly revision:number}

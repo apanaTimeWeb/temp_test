@@ -1,6 +1,8 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-support-tickets.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for support-tickets (support tickets): orchestrates SuperadminSupportTicketsSearchRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSupportTicketsCommandController | SuperadminSupportTicketsQueryController -> SuperadminSupportTicketsService -> SuperadminSupportTicketsSearchRepository
+
 import { randomUUID } from 'node:crypto';
+
 import {
   BadRequestException,
   ForbiddenException,
@@ -8,14 +10,19 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminSupportTicketsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-search.repository.js';
+
 import type {
   SupportTicketPriority,
   SupportTicketRecord,
   SupportTicketStatus,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-types/superadmin-support-tickets-record.types.js';
+
 export type { SupportTicketPriority, SupportTicketRecord, SupportTicketStatus };
 
 export const SuperadminSupportTicketCreateSchema = z

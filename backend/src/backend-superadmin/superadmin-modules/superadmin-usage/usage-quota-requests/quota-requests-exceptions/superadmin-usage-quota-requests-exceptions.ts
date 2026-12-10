@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-exceptions.ts.
+// RESPONSIBILITY: Typed exception classes and error codes for usage-quota-requests.
+// FLOW: SuperadminUsageQuotaRequestsAuthorizationService | SuperadminUsageQuotaRequestsQuotaRequestApproveService | SuperadminUsageQuotaRequestsQuotaRequestRejectService -> SuperadminUsageQuotaRequestsForbiddenException -> HTTP error mapping
+
 import {
   BadRequestException,
   ConflictException,

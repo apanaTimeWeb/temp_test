@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Executes PostgreSQL read queries for superadmin platform analytics reports.
-// FLOW: SuperadminAnalyticsPlatformReportsService -> SuperadminAnalyticsPlatformReportsReadRepository -> PostgreSQL
+// FLOW: SuperadminAnalyticsPlatformReportsService -> SuperadminAnalyticsPlatformReportsReadRepository -> PostgreSQL (libraries)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 @Injectable()

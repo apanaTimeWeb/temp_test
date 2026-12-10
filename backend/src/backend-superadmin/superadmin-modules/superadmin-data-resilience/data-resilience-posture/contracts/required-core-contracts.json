@@ -3,13 +3,12 @@
   "role": "superadmin",
   "domain": "superadmin-data-resilience",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [
-    "ApiResponse",
-    "AuthGuard",
-    "PinoLogger"
-  ],
+  "consumedHostContracts": [],
   "emittedEvents": [],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": true
+  "offlineTestable": false,
+  "subModule": "data-resilience-posture",
+  "maxContracts": 7,
+  "contracts": []
 }

@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Superadmin module artifact for superadmin-export-management-conditional-transfer.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import {SuperadminExportManagementCreateConditionalTransfer1796477600002 as Migration} from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-migrations/1796477600002-SuperadminExportManagement-CreateConditionalTransfer.js';
+
 const tables=["superadmin_export_jobs"];
 function runner(active:boolean,failOn?:string){const calls:string[]=[];return {calls,q:{isTransactionActive:active,query:async(sql:string)=>{calls.push(sql);if(failOn&&sql.includes(failOn))throw Error('simulated failure');}}};}
 test('no SQL without transaction',async()=>{const f=runner(false);await assert.rejects(new Migration().up(f.q as never),/requires transaction/);await assert.rejects(new Migration().down(f.q as never),/requires transaction/);assert.deepEqual(f.calls,[]);});

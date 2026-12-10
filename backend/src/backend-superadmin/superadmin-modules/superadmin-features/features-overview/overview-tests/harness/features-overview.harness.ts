@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for features-overview.harness.ts.
+// RESPONSIBILITY: Standalone harness for features-overview (offline test execution).
+// FLOW: unit tests -> features-overview.harness.ts -> seeded in-memory state
+
 import { createFeaturesOverviewCoreStubs } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/contracts/core-contracts.stub.js';
 import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
 import { SuperadminFeaturesOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-mappers/superadmin-features-overview-rag.mapper.js';
@@ -9,8 +11,9 @@ import { SuperadminFeaturesOverviewAuthorizationService } from '@/backend-supera
 import { SuperadminFeaturesOverviewPlanEntitlementUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-plan-entitlement-update.service.js';
 import { SuperadminFeaturesOverviewPlatformModuleStateQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-platform-module-state-query.service.js';
 import { SuperadminFeaturesOverviewPlatformToggleService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-platform-toggle.service.js';
-import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 import { seedFeaturesOverviewRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/harness/features-overview.seed.js';
+
+import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 export function createFeaturesOverviewHarness() {
   const repository = new SuperadminFeaturesOverviewSearchRepository();

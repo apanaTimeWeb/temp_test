@@ -1,4 +1,23 @@
 {
+  "submodule": "usage-quota-requests",
+  "role": "superadmin",
+  "domain": "superadmin-usage",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [
+    "USAGE.QUOTA_REQUEST.APPROVED",
+    "USAGE.QUOTA_REQUEST.REJECTED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
   "subModule": "usage-quota-requests",
   "maxContracts": 7,
   "contracts": [

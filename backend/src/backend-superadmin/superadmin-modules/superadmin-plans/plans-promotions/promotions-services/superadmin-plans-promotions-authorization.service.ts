@@ -1,10 +1,12 @@
 // RESPONSIBILITY: Actor authorization guard helpers for plans-promotions (Rule 83).
-// FLOW: Controllers/Services -> superadmin-plans-promotions-authorization.service.ts -> fail-closed actor check.
+// FLOW: SuperadminPlansPromotionsPromotionCreateService | SuperadminPlansPromotionsPromotionListQueryService | SuperadminPlansPromotionsPromotionUpdateService -> SuperadminPlansPromotionsAuthorizationService -> domain rules only
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
+
 import { SuperadminPlansPromotionsException } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-exceptions/superadmin-plans-promotions-exceptions.js';
 import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-constants/superadmin-plans-promotions-constants.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
 
 /**
  * Enforces authenticated Superadmin actor presence and non-expired session before promotion operations.

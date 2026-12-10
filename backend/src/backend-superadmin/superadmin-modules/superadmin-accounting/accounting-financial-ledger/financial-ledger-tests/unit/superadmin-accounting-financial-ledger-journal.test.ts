@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Superadmin module artifact for superadmin-accounting-financial-ledger-journal.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import {validateJournal,reverseJournalLines,type LedgerJournal} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
+
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',c='33333333-3333-4333-8333-333333333333';
 const j:LedgerJournal={libraryId:a,currency:'INR',reference:'TEST',sourceType:'FIXTURE',sourceId:c,occurredAt:'2026-01-01T00:00:00.000Z',reversalOfId:null,lines:[{accountId:a,direction:'DEBIT',amountMinorUnits:'9007199254740993'},{accountId:b,direction:'CREDIT',amountMinorUnits:'9007199254740993'}]};
 test('balanced exact integers above JS safe integer',()=>assert.doesNotThrow(()=>validateJournal(j)));

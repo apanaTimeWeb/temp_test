@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Owner-local exact journal invariants; no gateway, account-code or tax assumptions.
+// FLOW: SuperadminAccountingFinancialLedgerPostService | SuperadminAccountingFinancialLedgerWriteRepository -> SuperadminAccountingFinancialLedgerValidationError
+
 export type LedgerDirection='DEBIT'|'CREDIT';
 export interface LedgerLine {readonly accountId:string;readonly direction:LedgerDirection;readonly amountMinorUnits:string}
 export interface LedgerJournal {readonly libraryId:string;readonly currency:string;readonly reference:string;readonly sourceType:string;readonly sourceId:string;readonly occurredAt:string;readonly reversalOfId:string|null;readonly lines:readonly LedgerLine[]}

@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Persists and queries superadmin support tickets in PostgreSQL.
-// FLOW: SuperadminSupportTicketsService -> SuperadminSupportTicketsSearchRepository -> PostgreSQL
+// FLOW: SuperadminSupportTicketsService -> SuperadminSupportTicketsSearchRepository -> PostgreSQL (superadmin_support_tickets_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 import type { SupportTicketRecord } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-types/superadmin-support-tickets-record.types.js';
 

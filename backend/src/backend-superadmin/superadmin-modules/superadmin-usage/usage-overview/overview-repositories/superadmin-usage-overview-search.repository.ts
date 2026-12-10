@@ -1,7 +1,9 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-usage-overview-search.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for usage-overview (search): parameterized data access on superadmin_usage_overview_records; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminUsageOverviewAnalyticsRepository | SuperadminUsageOverviewLibraryUsageDetailQueryService | SuperadminUsageOverviewSystemUsageSummaryQueryService | SuperadminUsageOverviewUsageListQueryService -> SuperadminUsageOverviewSearchRepository -> PostgreSQL (superadmin_usage_overview_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 import type { LibraryUsageRecord } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 

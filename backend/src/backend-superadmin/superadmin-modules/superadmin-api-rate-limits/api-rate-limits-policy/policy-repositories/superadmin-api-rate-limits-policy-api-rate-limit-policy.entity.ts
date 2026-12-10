@@ -1,7 +1,12 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts.
+// RESPONSIBILITY: ORM entity SuperadminApiRateLimitsPolicyApiRateLimitPolicyEntity mapped to table superadmin_api_rate_limits_api_rate_limit_policies for api-rate-limits-policy; persistence-only shape (Rule 89).
+// FLOW: repositories -> SuperadminApiRateLimitsPolicyApiRateLimitPolicyEntity -> table superadmin_api_rate_limits_api_rate_limit_policies
+
 // Conditional MASTER_DB configuration; does not enforce request limits.
+
 import { Entity, Column, Check, Unique } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
+
 /**
  * Conditional MASTER_DB configuration; does not enforce request limits.
  * Maps persistence table `superadmin_api_rate_limits_api_rate_limit_policies`.

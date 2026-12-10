@@ -1,9 +1,15 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-libraries-overview-library-update-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for libraries-overview (library update request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: LibraryDirectoryCommandController | LibrarySettingsRepository | superadmin-libraries-overview-runtime.factory.ts -> superadmin-libraries-overview-library-update-request.dto.ts
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { uuid } from '@/core/database/database-policy.js';
 import { snapshotLibraryDraft } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+
 import type { LibraryDraft } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+
 const settings = z.object({
   adminPanelEnabled: z.boolean().optional(),
   managerModules: z.object({

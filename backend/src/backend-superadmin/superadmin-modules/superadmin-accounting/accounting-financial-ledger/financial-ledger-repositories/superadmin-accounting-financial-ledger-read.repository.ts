@@ -1,5 +1,6 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-accounting-financial-ledger-read.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for accounting-financial-ledger (read): parameterized data access; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminAccountingFinancialLedgerQueryService -> SuperadminAccountingFinancialLedgerReadRepository -> PostgreSQL
+
 import { Injectable } from '@nestjs/common';
 
 export interface AccountingLedgerJournalSummary {

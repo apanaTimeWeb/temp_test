@@ -1,6 +1,9 @@
 // RESPONSIBILITY: ADDITIVE, guarded reversible TENANT_DB-only hardening; no existing migration rewritten.
-import type { MigrationInterface, QueryRunner } from 'typeorm';
+// FLOW: migration runner -> SuperadminBranchesOverviewEnforceTenantAndHistory1796476031685 -> PostgreSQL schema
+
 import { databaseName, uuid } from '@/core/database/database-policy.js';
+
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class SuperadminBranchesOverviewEnforceTenantAndHistory1796476031685 implements MigrationInterface {
   public readonly name = 'SuperadminBranchesOverviewEnforceTenantAndHistory1796476031685';

@@ -1,11 +1,14 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-subscriptions-overview-query.controller.
+// RESPONSIBILITY: HTTP boundary of subscriptions-overview: serves GET /superadmin/subscriptions/overview, GET /superadmin/subscriptions/overview/summary, GET /superadmin/subscriptions/overview/:subscriptionId, GET /superadmin/subscriptions/overview/:subscriptionId/history; verifies the actor via guards and delegates to SuperadminSubscriptionsOverviewSubscriptionListQueryService, SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService, SuperadminSubscriptionsOverviewSubscriptionHistoryService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminSubscriptionsOverviewQueryController -> SuperadminSubscriptionsOverviewSubscriptionListQueryService | SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService | SuperadminSubscriptionsOverviewSubscriptionHistoryService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+
 import {
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS,
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX,
@@ -13,6 +16,7 @@ import {
 import { SuperadminSubscriptionsOverviewSubscriptionHistoryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-history.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-list-query.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.js';
+
 import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

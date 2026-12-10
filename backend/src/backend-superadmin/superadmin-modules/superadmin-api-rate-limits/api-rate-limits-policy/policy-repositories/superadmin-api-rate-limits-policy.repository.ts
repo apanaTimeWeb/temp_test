@@ -1,7 +1,9 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-api-rate-limits-policy.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for api-rate-limits-policy (api rate limits policy): parameterized data access on superadmin_api_rate_limits_records; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminApiRateLimitsPolicyService -> SuperadminApiRateLimitsPolicyRepository -> PostgreSQL (superadmin_api_rate_limits_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 export interface ApiRateLimitPolicyEntityRecord {

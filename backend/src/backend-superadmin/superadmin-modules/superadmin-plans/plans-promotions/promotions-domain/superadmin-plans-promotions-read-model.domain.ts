@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure read-model projection helpers for plans-promotions (Rule 82A & Rule 89).
-// FLOW: Read/Query services -> superadmin-plans-promotions-read-model.domain.ts -> campaign KPI aggregates.
+// FLOW: services/repositories -> superadmin-plans-promotions-read-model.domain.ts
 
 import type { PromotionDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 

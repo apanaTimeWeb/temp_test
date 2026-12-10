@@ -1,10 +1,14 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-security-audit-logs.service.
-import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for security-audit-logs (security audit logs): orchestrates SuperadminSecurityAuditLogsRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSecurityAuditLogsController -> SuperadminSecurityAuditLogsService -> SuperadminSecurityAuditLogsRepository
+
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
-import type { SuperadminSecurityAuditLogItemDto } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-dto/superadmin-security-audit-logs-query.dto.js';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { mapSecurityAuditLogsResponse } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-mappers/superadmin-security-audit-logs-response.mapper.js';
 import { SuperadminSecurityAuditLogsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-repositories/superadmin-security-audit-logs.repository.js';
+
+import type { SuperadminSecurityAuditLogItemDto } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-dto/superadmin-security-audit-logs-query.dto.js';
 
 export type SecurityAuditLogRecord = SuperadminSecurityAuditLogItemDto;
 

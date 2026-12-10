@@ -1,6 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Command response DTO for promotion create/update mutations (Rule 28 & Rule 116).
-// FLOW: CommandController -> superadmin-plans-promotions-command-response.dto.ts -> Canonical ApiSuccess envelope.
+// FLOW: controllers/services -> SuperadminPlansPromotionsCommandResponseDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import type { SuperadminPlansPromotionsPromotionItemResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-dto/superadmin-plans-promotions-promotion-list-response.dto.js';
 

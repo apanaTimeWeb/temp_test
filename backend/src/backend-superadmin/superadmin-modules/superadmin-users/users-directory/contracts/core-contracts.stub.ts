@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for core-contracts.stub.ts.
+// RESPONSIBILITY: Ambient host-contract stubs for offline compilation/tests of users-directory (Rule 0A.2 item 7).
+// FLOW: users-directory tests/harness -> core-contracts.stub.ts -> in-memory idempotency/audit/outbox ports
+
 import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 export interface UsersDirectoryAuditPort {

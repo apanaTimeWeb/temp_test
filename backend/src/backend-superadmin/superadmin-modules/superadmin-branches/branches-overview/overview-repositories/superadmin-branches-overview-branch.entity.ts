@@ -1,5 +1,8 @@
 // RESPONSIBILITY: TENANT_DB schema, sole owner superadmin/branches-overview.
+// FLOW: SuperadminBranchesOverviewBranchMapper -> SuperadminBranchesOverviewBranchEntity -> table branches
+
 import { Entity, Column, Unique, Check, Index, OneToMany } from 'typeorm';
+
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 /**

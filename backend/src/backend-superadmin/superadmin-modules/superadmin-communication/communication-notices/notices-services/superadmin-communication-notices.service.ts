@@ -1,10 +1,16 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-communication-notices.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for communication-notices (communication notices): orchestrates SuperadminCommunicationNoticesOverviewRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminCommunicationNoticesCommandController | SuperadminCommunicationNoticesQueryController -> SuperadminCommunicationNoticesService -> SuperadminCommunicationNoticesOverviewRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminCommunicationNoticesOverviewRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-overview.repository.js';
+
 export const SuperadminCommunicationNoticeCreateSchema = z
   .object({
     title: z.string().trim().min(3).max(120),

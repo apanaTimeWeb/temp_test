@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-notifications-templates-metadata.domain.ts.
+// RESPONSIBILITY: Framework-free domain rules/models for notifications-templates (metadata).
+// FLOW: services/repositories -> superadmin-notifications-templates-metadata.domain.ts
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 // Pure template metadata validation; no template activation or provider approval.
 const channels=['EMAIL','SMS','WHATSAPP'];
 export function validateTemplateChannels(values:unknown):readonly string[]{

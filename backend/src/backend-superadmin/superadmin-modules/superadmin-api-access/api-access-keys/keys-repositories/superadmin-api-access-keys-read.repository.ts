@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Persists and queries superadmin API access keys in PostgreSQL.
-// FLOW: SuperadminApiAccessKeysService -> SuperadminApiAccessKeysReadRepository -> PostgreSQL
+// FLOW: SuperadminApiAccessKeysService -> SuperadminApiAccessKeysReadRepository -> PostgreSQL (superadmin_api_access_keys_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 import type { ApiAccessKeyMetadataRecord } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-types/superadmin-api-access-keys-record.types.js';
 

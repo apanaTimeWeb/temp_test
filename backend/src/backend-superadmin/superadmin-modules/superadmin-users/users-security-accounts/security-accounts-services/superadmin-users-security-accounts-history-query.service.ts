@@ -1,9 +1,12 @@
 // RESPONSIBILITY: Internal authorized security history projection; no public contract or route activation.
-// FLOW: Controller -> Service -> Repository
+// FLOW: controller/service callers -> SuperadminUsersSecurityAccountsHistoryQueryService -> CorePlatformCommandPolicyService | CoreIdentitySecurityHistoryRepository
+
 import {invariant} from '@/core/database/database-policy.js';
+
 import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import type {CoreIdentitySecurityHistoryRepository} from '@/core/identity/repositories/core-identity-security-history.repository.js';
+
 type Kind='sessions'|'logins'|'enrollments';
 /**
  * superadmin-users-security-accounts-history-query.service implementation.

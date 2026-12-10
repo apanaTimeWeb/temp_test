@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-read-model.domain.ts.
+// RESPONSIBILITY: Framework-free domain rules/models for subscriptions-overview (read model).
+// FLOW: SuperadminSubscriptionsOverviewResponseMapper | SuperadminSubscriptionsOverviewSubscriptionActionService | SuperadminSubscriptionsOverviewSubscriptionCreateService | SuperadminSubscriptionsOverviewSubscriptionMapper | +1 more -> superadmin-subscriptions-overview-read-model.domain.ts
+
 import type {
   SubscriptionBillingCycle,
   SubscriptionDisplayCycle,

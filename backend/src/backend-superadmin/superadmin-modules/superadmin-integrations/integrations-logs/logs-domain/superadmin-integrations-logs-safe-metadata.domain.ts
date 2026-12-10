@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Redacted internal diagnostics projection; no log-store access or public DTO.
+// FLOW: services/repositories -> superadmin-integrations-logs-safe-metadata.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 const uuid = (v:unknown):v is string => typeof v==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);
 function field(row:unknown,key:string):unknown {
   if(!row||typeof row!=='object'||Array.isArray(row))throw new InternalServerErrorException('DIAGNOSTIC_METADATA_INVALID');

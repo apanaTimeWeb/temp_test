@@ -1,6 +1,7 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for creating a library tenant (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-libraries-overview-library-create-request.dto.ts -> LibraryCreateService.
+// FLOW: controllers/services -> SuperadminLibrariesOverviewLibraryCreateRequestDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
 

@@ -3,14 +3,12 @@
   "role": "superadmin",
   "domain": "superadmin-accounting",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [
-    "ApiResponse",
-    "AuthGuard",
-    "DataSource",
-    "PinoLogger"
-  ],
+  "consumedHostContracts": [],
   "emittedEvents": [],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": true
+  "offlineTestable": false,
+  "subModule": "accounting-financial-ledger",
+  "maxContracts": 7,
+  "contracts": []
 }

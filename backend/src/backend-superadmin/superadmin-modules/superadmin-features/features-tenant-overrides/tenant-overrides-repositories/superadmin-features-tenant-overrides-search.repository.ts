@@ -1,9 +1,12 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-features-tenant-overrides-search.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for features-tenant-overrides (search): parameterized data access on superadmin_features_tenant_overrides_records; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminFeaturesTenantOverridesQueryService -> SuperadminFeaturesTenantOverridesSearchRepository -> PostgreSQL (superadmin_features_tenant_overrides_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { DataSource } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
+
+import type { DataSource } from 'typeorm';
 import type { TenantModuleOverrideRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-types/superadmin-features-tenant-overrides-types.js';
 
 /**

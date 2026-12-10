@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-invoice-list-response.dto.ts.
+// RESPONSIBILITY: Request/response contract for billing-invoices (invoice list response); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminBillingInvoicesInvoiceListQueryService | SuperadminBillingInvoicesRagMapper | SuperadminBillingInvoicesResponseMapper -> SuperadminBillingInvoicesInvoiceListResponseDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import type {
   SuperadminBillingInvoiceRecord,
   SuperadminBillingInvoicesKpiSummary,

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Conditional MASTER_DB schema; must not activate until entitlement authority is frozen.
+// FLOW: migration runner -> SuperadminFeaturesOverviewCreateConditionalEntitlements1796477300001 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class SuperadminFeaturesOverviewCreateConditionalEntitlements1796477300001 implements MigrationInterface {
   name='SuperadminFeaturesOverviewCreateConditionalEntitlements1796477300001';
   async up(q:QueryRunner):Promise<void>{

@@ -1,6 +1,10 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-filter.dto.ts.
+// RESPONSIBILITY: Request/response contract for usage-overview (filter); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminUsageOverviewUsageListQueryService -> SuperadminUsageOverviewFilterDto
+
 import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
+
 import { SUPERADMIN_USAGE_OVERAGE_POLICIES } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-constants/superadmin-usage-overview-constants.js';
 
 export const SuperadminUsageOverviewFilterSchema = z.object({

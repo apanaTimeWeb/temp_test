@@ -1,9 +1,12 @@
-import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for creating a SaaS pricing catalog plan (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-plans-pricing-catalog-plan-create-request.dto.ts -> HttpBoundary / CommandService.
+// FLOW: SuperadminPlansPricingCatalogPlanCreateService | SuperadminPlansPricingCatalogPlanUpdateRequestDto -> SuperadminPlansPricingCatalogPlanCreateRequestDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import { z } from 'zod';
+
 import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.js';
+
 import type { PlanBackupPolicy, PlanSupportLevel, PlanTierType } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
 
 /**

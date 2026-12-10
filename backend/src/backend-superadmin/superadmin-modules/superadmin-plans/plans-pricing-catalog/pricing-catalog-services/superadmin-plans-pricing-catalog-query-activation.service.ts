@@ -1,13 +1,18 @@
 // RESPONSIBILITY: Bind existing read service to verified platform permission evidence.
-// FLOW: Controller -> Service -> Repository
+// FLOW: SuperadminPlansPricingCatalogHttpBoundary | superadmin-plans-pricing-catalog-runtime.factory.ts -> SuperadminPlansPricingCatalogQueryActivationService -> VerifiedReadSource | CorePlatformCommandPolicyService
+
 // Two authorization checks use separate short transactions; never nest a pool lease during business reads.
+
 import { InternalServerErrorException } from '@nestjs/common';
-import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
+
 import {uuid,own,type PlanSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
-import type {CatalogResult} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.js';
 import {SuperadminPlansPricingCatalogReadService,type CatalogAuthority,type MasterCatalogSource} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.js';
+
+import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import type {CatalogResult} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.js';
 import type {WriteTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.js';
 import type {NumberedPage} from '@/core/types/pagination.types.js';
+
 interface VerifiedReadSource extends MasterCatalogSource {
  transaction<T>(isolation:'REPEATABLE READ',work:(tx:WriteTransaction)=>Promise<T>):Promise<T>;
 }

@@ -1,8 +1,12 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-features-overview-authorization.service.
-import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for features-overview (authorization): orchestrates domain rules; owns no SQL (Rule 7).
+// FLOW: SuperadminFeaturesOverviewApiGuardSimulationService | SuperadminFeaturesOverviewPlanEntitlementUpdateService | SuperadminFeaturesOverviewPlatformModuleStateQueryService | SuperadminFeaturesOverviewPlatformToggleService -> SuperadminFeaturesOverviewAuthorizationService -> domain rules only
+
 import { Injectable } from '@nestjs/common';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminFeaturesOverviewForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
+
 import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 /**

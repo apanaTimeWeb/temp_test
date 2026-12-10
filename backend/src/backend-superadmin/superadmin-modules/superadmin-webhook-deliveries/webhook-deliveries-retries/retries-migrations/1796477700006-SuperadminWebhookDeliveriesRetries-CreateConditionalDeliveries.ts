@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for 1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.ts.
+// RESPONSIBILITY: TypeORM migration for webhook-deliveries-retries: 1796477700006 SuperadminWebhookDeliveriesRetries CreateConditionalDeliveries.ts.
+// FLOW: migration runner -> SuperadminWebhookDeliveriesRetriesCreateConditionalDeliveries1796477700006 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class SuperadminWebhookDeliveriesRetriesCreateConditionalDeliveries1796477700006 implements MigrationInterface {
   name = 'SuperadminWebhookDeliveriesRetriesCreateConditionalDeliveries1796477700006';
   async up(q:QueryRunner):Promise<void> {

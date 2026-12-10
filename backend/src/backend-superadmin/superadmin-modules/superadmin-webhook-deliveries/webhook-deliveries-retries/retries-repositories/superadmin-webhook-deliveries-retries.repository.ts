@@ -1,7 +1,9 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-webhook-deliveries-retries.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for webhook-deliveries-retries (webhook deliveries retries): parameterized data access on superadmin_webhook_deliveries_records; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminWebhookDeliveriesRetriesService -> SuperadminWebhookDeliveriesRetriesRepository -> PostgreSQL (superadmin_webhook_deliveries_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 export interface WebhookDeliveryEntityRecord {

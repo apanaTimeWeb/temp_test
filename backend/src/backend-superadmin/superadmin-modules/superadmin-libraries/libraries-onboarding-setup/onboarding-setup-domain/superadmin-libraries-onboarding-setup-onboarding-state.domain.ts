@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Pure onboarding draft and exact INR minor-unit conversion, no operational writes.
+// FLOW: SuperadminLibrariesOnboardingSetupOnboardingStateMapper -> superadmin-libraries-onboarding-setup-onboarding-state.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export interface ShiftDraft { name:string; start:string; end:string }
 export interface PlanDraft { name:string; days:number; priceMinor:string; currency:'INR' }
 export interface OnboardingDraft {

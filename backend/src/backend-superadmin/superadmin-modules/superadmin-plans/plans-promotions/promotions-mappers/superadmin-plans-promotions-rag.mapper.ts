@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Maps PromotionDomainRecord collections to token-optimized RAG markdown (Rule 117).
-// FLOW: QueryController (?format=rag) -> superadmin-plans-promotions-rag.mapper.ts -> sanitized Markdown string.
+// FLOW: SuperadminPlansPromotionsHttpBoundary | SuperadminPlansPromotionsPromotionListQueryService -> superadmin-plans-promotions-rag.mapper.ts -> mapped output
 
 import type { PromotionDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 

@@ -1,9 +1,12 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Query filter DTO for paginated pricing catalog reads (Rule 17, Rule 92, Rule 94).
-// FLOW: QueryController -> superadmin-plans-pricing-catalog-filter.dto.ts -> QueryService / SearchRepository.
+// FLOW: controllers/services -> SuperadminPlansPricingCatalogFilterDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
+
 import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.js';
+
 import type { PlanTierType } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
 
 /**

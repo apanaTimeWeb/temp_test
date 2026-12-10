@@ -1,9 +1,12 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Query filter DTO for paginated promotion reads (Rule 17, Rule 92, Rule 94).
-// FLOW: QueryController -> superadmin-plans-promotions-filter.dto.ts -> QueryService / SearchRepository.
+// FLOW: controllers/services -> SuperadminPlansPromotionsFilterDto
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
+
 import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-constants/superadmin-plans-promotions-constants.js';
+
 import type { PromotionDiscountKind } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 
 /**

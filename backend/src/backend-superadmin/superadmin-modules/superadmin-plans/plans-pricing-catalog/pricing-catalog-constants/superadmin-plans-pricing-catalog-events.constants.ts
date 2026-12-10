@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Local domain event names for plans-pricing-catalog (Rule 50).
-// FLOW: Write/activation services -> superadmin-plans-pricing-catalog-events.constants.ts -> outbox event metadata.
+// FLOW: controllers/services -> superadmin-plans-pricing-catalog-events.constants.ts
 
 /**
  * Canonical 3-segment `DOMAIN.ENTITY.ACTION` event constants for `plans-pricing-catalog`.

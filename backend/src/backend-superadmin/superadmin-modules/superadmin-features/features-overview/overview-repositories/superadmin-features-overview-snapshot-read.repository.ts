@@ -1,8 +1,11 @@
 // RESPONSIBILITY: Conditional feature snapshot read; no writes, registration or public authorization.
-// FLOW: Service -> Repository -> Database
+// FLOW: services -> SuperadminFeaturesOverviewSnapshotReadRepository -> PostgreSQL (libraries, superadmin_saas_subscriptions, superadmin_saas_plans, feature_definitions, superadmin_platform_feature_defaults, superadmin_plan_feature_entitlements, superadmin_tenant_feature_overrides)
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 import type {PlanFeatureSnapshot,PlanEntitlementRow} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-plan-entitlement.domain.js';
 import type {CandidateOverride} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-candidate-policy.domain.js';
+
 export interface SnapshotQuery {libraryId:string;featureKey:string;branchRefId?:string}
 export interface SnapshotQuerySource {query(sql:string,parameters?:unknown[]):Promise<unknown>}
 export interface SnapshotAuthority {

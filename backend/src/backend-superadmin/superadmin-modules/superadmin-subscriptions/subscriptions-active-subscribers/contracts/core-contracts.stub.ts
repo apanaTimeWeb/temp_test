@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for core-contracts.stub.ts.
+// RESPONSIBILITY: Ambient host-contract stubs for offline compilation/tests of subscriptions-active-subscribers (Rule 0A.2 item 7).
+// FLOW: subscriptions-active-subscribers tests/harness -> core-contracts.stub.ts -> in-memory idempotency/audit/outbox ports
+
 import type { SuperadminActiveSubscriberRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
 export interface ActiveSubscribersWhatsAppDispatchPort {

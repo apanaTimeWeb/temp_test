@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-constants.ts.
+// RESPONSIBILITY: Route prefix, permission codes, limits and event names for users-directory.
+// FLOW: SuperadminUsersDirectoryBulkWhatsappDispatchService | SuperadminUsersDirectoryCommandController | SuperadminUsersDirectoryFilterDto | SuperadminUsersDirectoryQueryController | +3 more -> superadmin-users-directory-constants.ts
+
 export const SUPERADMIN_USERS_DIRECTORY_MODULE = 'superadmin-users-directory' as const;
 export const SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX = 'superadmin/users/directory' as const;
 

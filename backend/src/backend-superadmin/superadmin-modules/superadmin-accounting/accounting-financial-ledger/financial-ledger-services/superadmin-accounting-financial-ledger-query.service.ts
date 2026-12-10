@@ -1,7 +1,10 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-accounting-financial-ledger-query.service.
-import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for accounting-financial-ledger (query): orchestrates SuperadminAccountingFinancialLedgerReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminAccountingFinancialLedgerQueryController -> SuperadminAccountingFinancialLedgerQueryService -> SuperadminAccountingFinancialLedgerReadRepository
+
 import { ForbiddenException, Injectable } from '@nestjs/common';
+
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import {
   SuperadminAccountingFinancialLedgerReadRepository,
   type AccountingLedgerJournalSummary,

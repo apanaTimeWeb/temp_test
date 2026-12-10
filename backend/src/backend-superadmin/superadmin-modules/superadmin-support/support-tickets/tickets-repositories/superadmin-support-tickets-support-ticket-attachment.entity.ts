@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
+// FLOW: repositories -> SuperadminSupportTicketsSupportTicketAttachmentEntity -> table superadmin_support_ticket_attachments
+
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
+
 /**
  * Conditional owner-local persistence; no registration or operational authority.
  * Maps persistence table `superadmin_support_ticket_attachments`.

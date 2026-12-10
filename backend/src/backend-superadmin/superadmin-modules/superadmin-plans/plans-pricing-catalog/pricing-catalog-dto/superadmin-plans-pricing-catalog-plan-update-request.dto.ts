@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Request DTO and Zod schema for updating/replacing a SaaS pricing catalog plan (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-plans-pricing-catalog-plan-update-request.dto.ts -> HttpBoundary / CommandService.
+// FLOW: SuperadminPlansPricingCatalogPlanUpdateService -> SuperadminPlansPricingCatalogPlanUpdateRequestDto
 
 import { PlanCreateRequestSchema, SuperadminPlansPricingCatalogPlanCreateRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.js';
 

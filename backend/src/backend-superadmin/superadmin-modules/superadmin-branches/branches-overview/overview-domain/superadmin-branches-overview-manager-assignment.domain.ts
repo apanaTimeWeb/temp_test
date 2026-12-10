@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Pure assignment history; userId is a logical global reference.
+// FLOW: SuperadminBranchesOverviewManagerAssignmentMapper -> superadmin-branches-overview-manager-assignment.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export interface BranchManagerAssignment {
   id:string;libraryId:string;branchId:string;userId:string;startsAt:Date;endsAt:Date|null;reason:string|null;
   createdAt:Date;updatedAt:Date;deletedAt:Date|null;

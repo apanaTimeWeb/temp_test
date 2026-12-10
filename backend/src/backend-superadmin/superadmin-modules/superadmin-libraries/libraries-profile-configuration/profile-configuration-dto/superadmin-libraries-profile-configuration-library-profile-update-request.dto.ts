@@ -1,8 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for updating Superadmin library profile configuration (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-libraries-profile-configuration-library-profile-update-request.dto.ts -> ProfileUpdateService.
+// FLOW: SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService -> SuperadminLibrariesProfileConfigurationLibraryProfileUpdateRequestDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import { z } from 'zod';
+
 import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-constants/superadmin-libraries-profile-configuration-constants.js';
 
 export const LibraryProfileUpdateRequestSchema = z

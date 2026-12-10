@@ -1,6 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Command response DTO for onboarding setup mutations (Rule 28 & Rule 116).
-// FLOW: CommandController -> superadmin-libraries-onboarding-setup-command-response.dto.ts -> ApiSuccess envelope.
+// FLOW: SuperadminLibrariesOnboardingSetupCommandController | SuperadminLibrariesOnboardingSetupOnboardingSaveService -> SuperadminLibrariesOnboardingSetupCommandResponseDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import type { OnboardingSetupDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-types/superadmin-libraries-onboarding-setup-types.js';
 

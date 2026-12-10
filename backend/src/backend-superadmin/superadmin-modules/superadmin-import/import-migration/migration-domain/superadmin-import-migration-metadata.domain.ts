@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-import-migration-metadata.domain.ts.
+// RESPONSIBILITY: Framework-free domain rules/models for import-migration (metadata).
+// FLOW: services/repositories -> superadmin-import-migration-metadata.domain.ts
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 /**
  * Validate import count metadata without reading files or granting import authority.
  * Duplicate counts may overlap other categories; no partition semantics are assumed.

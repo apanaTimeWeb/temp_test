@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Conditional owner-local persistence primitives for the registered MASTER_DB table.
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminPlansPromotionsActivationService | SuperadminPlansPromotionsInvoiceQuoteService | SuperadminPlansPromotionsQueryActivationService | SuperadminPlansPromotionsQuoteEvidenceRepository | +3 more -> SuperadminPlansPromotionsWriteRepository -> PostgreSQL (superadmin_saas_promotions, inserted, changed)
+
 // NOT REGISTERED: caller must first supply approved authorization, idempotency, audit/outbox and lifecycle policy.
 // This repository does not authorize a mutation, decide pricing/redemption behavior or expose a route.
+
 import { randomUUID } from 'node:crypto';
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 import { own, uuid, mapPromotion, validatePromotionDraft, type PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 
 export interface WriteTransaction {

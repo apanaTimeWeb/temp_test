@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Persists superadmin custom roles and permission matrices in PostgreSQL.
-// FLOW: SuperadminUsersRolesPermissionsRoleCreateService -> SuperadminUsersRolesPermissionsWriteRepository -> PostgreSQL
+// FLOW: SuperadminUsersRolesPermissionsRoleCreateService -> SuperadminUsersRolesPermissionsWriteRepository -> PostgreSQL (superadmin_users_roles_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 export interface RoleDefinitionRecord {

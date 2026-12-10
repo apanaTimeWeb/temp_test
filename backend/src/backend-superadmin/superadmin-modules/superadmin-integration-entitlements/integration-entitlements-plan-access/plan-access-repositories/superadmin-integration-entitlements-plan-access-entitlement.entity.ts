@@ -1,6 +1,10 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-integration-entitlements-plan-access-entitlement.entity.ts.
+// RESPONSIBILITY: ORM entity SuperadminIntegrationEntitlementsPlanAccessEntitlementEntity mapped to table superadmin_integration_entitlements_plan_provider_entitlements for integration-entitlements-plan-access; persistence-only shape (Rule 89).
+// FLOW: repositories -> SuperadminIntegrationEntitlementsPlanAccessEntitlementEntity -> table superadmin_integration_entitlements_plan_provider_entitlements
+
 // Conditional MASTER_DB metadata; no effective entitlement or authorization authority.
+
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**

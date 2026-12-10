@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Maps BranchOverviewDomainRecord into canonical API response envelopes (Rule 28 & Rule 94).
-// FLOW: Query/CommandService -> superadmin-branches-overview-response.mapper.ts -> ApiSuccess envelope.
+// FLOW: SuperadminBranchesOverviewBranchCloseService | SuperadminBranchesOverviewBranchCreateService | SuperadminBranchesOverviewBranchDirectoryQueryService | SuperadminBranchesOverviewManagerTransferService -> superadmin-branches-overview-response.mapper.ts -> mapped output
 
 import type { BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 import type { StandalonePaginationMeta } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';

@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-credit-note-issue-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for billing-invoices (credit note issue request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminBillingInvoicesCreditNoteIssueService -> SuperadminBillingInvoicesCreditNoteIssueRequestDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { z } from 'zod';
 
 export const SuperadminBillingInvoicesCreditNoteIssueSchema = z

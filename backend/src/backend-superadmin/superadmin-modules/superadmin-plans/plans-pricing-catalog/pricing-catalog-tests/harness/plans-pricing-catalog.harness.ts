@@ -1,10 +1,11 @@
 // RESPONSIBILITY: Standalone in-memory run & test harness for plans-pricing-catalog (Section 20).
-// FLOW: Unit tests -> plans-pricing-catalog.harness.ts -> isolated actor & query/command doubles.
+// FLOW: unit tests -> plans-pricing-catalog.harness.ts -> seeded in-memory state
 
-import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.js';
 import { PLANS_PRICING_CATALOG_DETERMINISTIC_SEEDS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/harness/plans-pricing-catalog.seed.js';
 import { SuperadminPlansPricingCatalogAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-authorization.service.js';
 import { SuperadminPlansPricingCatalogPlanListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-plan-list-query.service.js';
+
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.js';
 import type { PlanSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
 
 /**

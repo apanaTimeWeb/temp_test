@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-types.ts.
+// RESPONSIBILITY: Type definitions for billing-invoices.
+// FLOW: SuperadminBillingInvoicesAuthorizationService | SuperadminBillingInvoicesCommandController | SuperadminBillingInvoicesCommandResponseDto | SuperadminBillingInvoicesCreditNoteIssueService | +14 more -> superadmin-billing-invoices-types.ts
+
 export type SuperadminInvoicePaymentStatus =
   | 'Paid'
   | 'Overdue'

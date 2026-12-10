@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Conditional evidence schema; NOT registered in active migration stream until approved activation.
+// FLOW: migration runner -> SuperadminBillingInvoicesCreateConditionalFinancialEvidence1796476800001 -> PostgreSQL schema
+
 import type {MigrationInterface, QueryRunner} from 'typeorm';
+
 export class SuperadminBillingInvoicesCreateConditionalFinancialEvidence1796476800001 implements MigrationInterface {
   public readonly name='SuperadminBillingInvoicesCreateConditionalFinancialEvidence1796476800001';
   async up(queryRunner:QueryRunner):Promise<void>{

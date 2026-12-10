@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-rag.mapper.ts.
+// RESPONSIBILITY: Pure mapping for subscriptions-overview (rag); no I/O, no framework state (Rule 89).
+// FLOW: SuperadminSubscriptionsOverviewSubscriptionListQueryService -> SuperadminSubscriptionsOverviewRagMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.js';
 
 export interface SuperadminSubscriptionsOverviewRagDocument {

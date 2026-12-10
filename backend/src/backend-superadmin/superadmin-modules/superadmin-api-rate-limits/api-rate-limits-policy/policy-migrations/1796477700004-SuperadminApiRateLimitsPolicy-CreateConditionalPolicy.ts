@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for 1796477700004-SuperadminApiRateLimitsPolicy-CreateConditionalPolicy.ts.
+// RESPONSIBILITY: TypeORM migration for api-rate-limits-policy: 1796477700004 SuperadminApiRateLimitsPolicy CreateConditionalPolicy.ts.
+// FLOW: migration runner -> SuperadminApiRateLimitsPolicyCreateConditionalPolicy1796477700004 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Unregistered candidate; no change to the centralized Redis limiter. */
 export class SuperadminApiRateLimitsPolicyCreateConditionalPolicy1796477700004 implements MigrationInterface {
   name = 'SuperadminApiRateLimitsPolicyCreateConditionalPolicy1796477700004';

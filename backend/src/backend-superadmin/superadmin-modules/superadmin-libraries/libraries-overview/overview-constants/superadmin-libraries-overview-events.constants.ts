@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Local domain event names for libraries-overview (Rule 50).
-// FLOW: Write services -> superadmin-libraries-overview-events.constants.ts -> outbox event metadata.
+// FLOW: controllers/services -> superadmin-libraries-overview-events.constants.ts
 
 /**
  * Canonical 3-segment `DOMAIN.ENTITY.ACTION` event constants for `libraries-overview`.

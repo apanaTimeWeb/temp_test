@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for usage-quota-requests.harness.ts.
+// RESPONSIBILITY: Standalone harness for usage-quota-requests (offline test execution).
+// FLOW: unit tests -> usage-quota-requests.harness.ts -> seeded in-memory state
+
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-constants/superadmin-usage-quota-requests-constants.js';
 import { SuperadminUsageQuotaRequestsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.js';
 import { SuperadminUsageQuotaRequestsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.js';
@@ -9,7 +11,7 @@ import { SuperadminUsageQuotaRequestsQuotaRequestApproveService } from '@/backen
 import { SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-kpis-query.service.js';
 import { SuperadminUsageQuotaRequestsQuotaRequestListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-list-query.service.js';
 import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-reject.service.js';
-import { USAGE_QUOTA_REQUESTS_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/fixtures/mock-scenarios.js';
+import { USAGE_QUOTA_REQUESTS_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/fixtures/superadmin-usage-quota-requests-mock-scenarios.js';
 
 export function createUsageQuotaRequestsHarness() {
   const repository = new SuperadminUsageQuotaRequestsSearchRepository();

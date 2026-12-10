@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional MASTER_DB feature governance schema; not a live authorization grant.
+// FLOW: repositories -> SuperadminFeaturesTenantOverridesTenantFeatureOverrideEntity -> table superadmin_tenant_feature_overrides
+
 import {Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn} from 'typeorm';
+
 import {BaseMasterEntity} from '@/core/entities/base-master.entity.js';
+
 /**
  * Conditional MASTER_DB feature governance schema; not a live authorization grant.
  * Maps persistence table `superadmin_tenant_feature_overrides`.

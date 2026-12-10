@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Persists and queries superadmin notification dispatches in PostgreSQL.
-// FLOW: SuperadminNotificationsOverviewDispatchService -> SuperadminNotificationsOverviewDispatchReadRepository -> PostgreSQL
+// FLOW: SuperadminNotificationsOverviewDispatchService -> SuperadminNotificationsOverviewDispatchReadRepository -> PostgreSQL (superadmin_notifications_dispatch_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 import type { NotificationDispatchRecord } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-types/superadmin-notifications-overview-dispatch-record.types.js';
 

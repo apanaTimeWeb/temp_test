@@ -1,11 +1,13 @@
+// RESPONSIBILITY: Compose a separately authorized library account invitation command with canonical identity owner.
+// FLOW: controller/service callers -> superadmin-libraries-overview-account-create.service.ts -> domain rules only
+
 /**
  * superadmin-libraries-overview-account-create.service module.
  */
-// RESPONSIBILITY: Compose a separately authorized library account invitation command with canonical identity owner.
-// FLOW: Controller -> Service -> Repository
 // Pending identity and role creation require separately configured grants. No delivery or credential activation.
+
 import {isIP} from 'node:net';
-import type {DataSource,EntityManager} from 'typeorm';
+
 import {invariant,uuid} from '@/core/database/database-policy.js';
 import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
@@ -18,6 +20,9 @@ import {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/re
 import {CoreIdentityLibraryInvitationRepository,InvitationTokenCodec,type InvitationConfig} from '@/core/identity/repositories/core-identity-library-invitation.repository.js';
 import {CoreIdentityPendingUserRepository,snapshotPendingUser} from '@/core/identity/repositories/core-identity-pending-user.repository.js';
 import {CoreLibraryPendingRoleAssignmentRepository} from '@/core/authorization/repositories/core-library-pending-role-assignment.repository.js';
+
+import type {DataSource,EntityManager} from 'typeorm';
+
 export interface LibraryInvitationRuntimeConfig {readonly masterDatabase:string;readonly platform:PlatformPolicyConfiguration;readonly permission:string;readonly createPermissions?:Readonly<{CREATE_ACCOUNT:string;ASSIGN_ROLE:string}>;readonly invitation:InvitationConfig;readonly redis:{namespace:string;ttlMs:number}}
 export interface LibraryInvitationRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}
 export interface LibraryInvitationOperation {createPending(libraryId:string,input:unknown,key:string):Promise<Readonly<{id:string;revision:number}>>;issue(libraryId:string,userId:string,key:string):Promise<Readonly<{id:string;revision:number}>>}

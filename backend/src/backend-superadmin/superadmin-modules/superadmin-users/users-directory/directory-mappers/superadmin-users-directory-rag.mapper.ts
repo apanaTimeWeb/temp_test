@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-rag.mapper.ts.
+// RESPONSIBILITY: Pure mapping for users-directory (rag); no I/O, no framework state (Rule 89).
+// FLOW: SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectoryRagMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { SuperadminUsersDirectoryUserDirectoryResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-user-directory-response.dto.js';
 
 export interface SuperadminUsersDirectoryRagDocument {

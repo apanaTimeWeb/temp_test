@@ -1,7 +1,9 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-billing-invoices-search.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for billing-invoices (search): parameterized data access on superadmin_billing_invoices_records, superadmin_billing_failure_policies; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminBillingInvoicesCreditNoteIssueService | SuperadminBillingInvoicesInvoiceCreateService | SuperadminBillingInvoicesInvoiceDetailQueryService | SuperadminBillingInvoicesInvoiceListQueryService | +2 more -> SuperadminBillingInvoicesSearchRepository -> PostgreSQL (superadmin_billing_invoices_records, superadmin_billing_failure_policies)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 import type {
   SuperadminBillingInvoiceRecord,

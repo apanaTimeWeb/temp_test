@@ -1,9 +1,12 @@
 // RESPONSIBILITY: Superadmin module artifact for superadmin-api-access-keys-conditional.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+
 import { SuperadminApiAccessKeysCreateConditionalMetadata1796477700003 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-migrations/1796477700003-SuperadminApiAccessKeys-CreateConditionalMetadata.js';
 import { createCandidateKeyMaterial as create, matchesCandidateKeyDigest as match, isCandidateKeyTimeEligible as eligible } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-domain/superadmin-api-access-keys-key-material.domain.js';
+
 function runner(active:boolean,fail?:string) {
   const calls:string[]=[];
   return {calls,q:{isTransactionActive:active,query:async(sql:string)=>{calls.push(sql);if(fail && sql.includes(fail))throw Error('mock failure');}}};

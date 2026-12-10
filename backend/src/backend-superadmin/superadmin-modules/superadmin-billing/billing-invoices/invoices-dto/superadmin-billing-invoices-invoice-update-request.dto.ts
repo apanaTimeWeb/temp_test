@@ -1,6 +1,10 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-invoice-update-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for billing-invoices (invoice update request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminBillingInvoicesInvoiceUpdateService -> SuperadminBillingInvoicesInvoiceUpdateRequestDto
+
 import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
+
 import { SUPERADMIN_BILLING_INVOICE_STATUSES } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 
 export const SuperadminBillingInvoicesUpdateRequestSchema = z

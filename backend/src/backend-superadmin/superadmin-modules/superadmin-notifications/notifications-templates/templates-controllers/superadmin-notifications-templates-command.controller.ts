@@ -1,12 +1,15 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-notifications-templates-command.controller.
+// RESPONSIBILITY: HTTP boundary of notifications-templates: serves PUT /superadmin/notifications/templates, PUT /superadmin/notifications/templates/:id, PATCH /superadmin/notifications/templates/:id; verifies the actor via guards and delegates to SuperadminNotificationsTemplatesService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminNotificationsTemplatesCommandController -> SuperadminNotificationsTemplatesService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import {Body, Controller, Get, Param, Patch, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+
 import { SuperadminNotificationsTemplatesService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-services/superadmin-notifications-templates.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

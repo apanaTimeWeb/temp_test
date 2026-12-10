@@ -1,6 +1,10 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-subscription-action-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for subscriptions-overview (subscription action request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminSubscriptionsOverviewSubscriptionActionService -> SuperadminSubscriptionsOverviewSubscriptionActionRequestDto
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
+
 import {
   SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES,
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS,

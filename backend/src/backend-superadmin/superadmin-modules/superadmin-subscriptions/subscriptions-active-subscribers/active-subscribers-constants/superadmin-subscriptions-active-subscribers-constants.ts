@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-constants.ts.
+// RESPONSIBILITY: Route prefix, permission codes, limits and event names for subscriptions-active-subscribers.
+// FLOW: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService | SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchRequestDto | SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService | SuperadminSubscriptionsActiveSubscribersFilterDto | +2 more -> superadmin-subscriptions-active-subscribers-constants.ts
+
 export const SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_MODULE =
   'superadmin-subscriptions-active-subscribers' as const;
 export const SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX =

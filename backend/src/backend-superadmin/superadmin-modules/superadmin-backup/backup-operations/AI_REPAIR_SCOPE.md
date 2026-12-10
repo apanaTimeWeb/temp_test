@@ -1,6 +1,19 @@
-# AI Repair Scope: backup-operations
+# AI Repair Scope & Boundary Contract: backup-operations
 
-- **Domain:** `superadmin-backup`
-- **Sub-module:** `backup-operations`
-- **Allowed Edit Root:** `backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/`
-- **Forbidden:** Cross-domain imports, cross-submodule imports, SQL in services, `new Map()` business state, raw HTTP status integers, `process.env` reads.
+## 1. Allowed Writable Scope
+- This sub-module directory ONLY: `backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/**`
+- Strictly prohibited from creating or modifying files outside this folder.
+
+## 2. Consumed Core Contracts (Budget <= 7)
+- Declared in `contracts/required-core-contracts.json`:
+  1. SuperadminJwtAuthGuard
+  2. SuperadminRolesGuard
+  3. SuperadminIdempotencyInterceptor
+  4. SuperadminCurrentUserDecorator
+  5. SuperadminValidationPipe
+  6. SuperadminResponseInterceptor
+
+## 3. Host Verification Commands (Deferred to Host Runtime if Runner Unavailable — Rule 113)
+- Execute local test suite: `npm test`
+- Execute local compilation check: `npx tsc --noEmit`
+- Verify with the 8-State Mock Catalog in `operations-tests/fixtures/superadmin-backup-operations-mock-scenarios.ts`

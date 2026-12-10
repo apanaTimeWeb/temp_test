@@ -3,6 +3,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
 import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
 import { SuperadminBranchesOverviewBranchCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
@@ -10,7 +11,7 @@ import { SuperadminBranchesOverviewBranchCloseService } from '@/backend-superadm
 import { SuperadminBranchesOverviewManagerTransferService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-manager-transfer.service.js';
 import { buildBranchesOverviewKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-read-model.domain.js';
 import { BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/harness/branches-overview.seed.js';
-import { SUPERADMIN_BRANCHES_OVERVIEW_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/fixtures/mock-scenarios.js';
+import { SUPERADMIN_BRANCHES_OVERVIEW_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/fixtures/superadmin-branches-overview-mock-scenarios.js';
 
 test('8-state mock scenario catalog defines all required canonical states', () => {
   assert.equal(Object.keys(SUPERADMIN_BRANCHES_OVERVIEW_MOCK_SCENARIOS).length, 8);

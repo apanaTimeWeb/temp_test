@@ -1,10 +1,14 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-users-security-accounts-query.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for users-security-accounts (query): orchestrates CorePlatformCommandPolicyService, CoreIdentityAccountReadRepository; owns no SQL (Rule 7).
+// FLOW: controller/service callers -> SuperadminUsersSecurityAccountsQueryService -> CorePlatformCommandPolicyService | CoreIdentityAccountReadRepository
+
 // Internal candidate only; trusted host must bind the approved platform permission key.
+
 import {invariant} from '@/core/database/database-policy.js';
+
 import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import type {CoreIdentityAccountReadRepository} from '@/core/identity/repositories/core-identity-account-read.repository.js';
+
 /**
  * superadmin-users-security-accounts-query.service implementation.
  */

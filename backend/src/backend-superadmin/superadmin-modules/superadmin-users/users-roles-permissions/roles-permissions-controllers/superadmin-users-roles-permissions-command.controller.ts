@@ -1,12 +1,15 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-users-roles-permissions-command.controller.
+// RESPONSIBILITY: HTTP boundary of users-roles-permissions: serves POST /superadmin/users/roles-permissions, PUT /superadmin/users/roles-permissions/matrix; verifies the actor via guards and delegates to SuperadminUsersRolesPermissionsRoleCreateService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminUsersRolesPermissionsCommandController -> SuperadminUsersRolesPermissionsRoleCreateService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import { Body, Controller, Get, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+
 import {
   SUPERADMIN_USERS_ROLES_PERMISSIONS,
   SUPERADMIN_USERS_ROLES_ROUTE_PREFIX,

@@ -1,11 +1,14 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-billing-invoices-command.controller.
+// RESPONSIBILITY: HTTP boundary of billing-invoices: serves POST /superadmin/billing/invoices, PATCH /superadmin/billing/invoices/:invoiceId, POST /superadmin/billing/invoices/credit-notes, PUT /superadmin/billing/invoices/failure-policy; verifies the actor via guards and delegates to SuperadminBillingInvoicesInvoiceCreateService, SuperadminBillingInvoicesInvoiceUpdateService, SuperadminBillingInvoicesCreditNoteIssueService, SuperadminBillingInvoicesPaymentFailurePolicyUpdateService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminBillingInvoicesCommandController -> SuperadminBillingInvoicesInvoiceCreateService | SuperadminBillingInvoicesInvoiceUpdateService | SuperadminBillingInvoicesCreditNoteIssueService | SuperadminBillingInvoicesPaymentFailurePolicyUpdateService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import { Body, Controller, Param, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+
 import {
   SUPERADMIN_BILLING_INVOICES_PERMISSIONS,
   SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX,
@@ -14,6 +17,7 @@ import { SuperadminBillingInvoicesCreditNoteIssueService } from '@/backend-super
 import { SuperadminBillingInvoicesInvoiceCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-create.service.js';
 import { SuperadminBillingInvoicesInvoiceUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-update.service.js';
 import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.js';
+
 import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

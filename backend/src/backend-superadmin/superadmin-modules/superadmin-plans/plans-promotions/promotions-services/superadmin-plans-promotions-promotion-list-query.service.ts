@@ -1,15 +1,17 @@
 // RESPONSIBILITY: Use-case service for paginated & RAG-ready promotion queries (Rule 1, Rule 48, Rule 117).
-// FLOW: QueryController/HttpBoundary -> superadmin-plans-promotions-promotion-list-query.service.ts -> QueryActivationService + Mappers.
+// FLOW: controller/service callers -> SuperadminPlansPromotionsPromotionListQueryService -> SuperadminPlansPromotionsAuthorizationService | PromotionListQueryExecutor
 
 import { Injectable } from '@nestjs/common';
-import type { NumberedPage } from '@/core/types/pagination.types.js';
-import type { PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+
 import { mapPromotionSnapshotToDomain } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-mappers/superadmin-plans-promotions-promotion.mapper.js';
 import { mapPromotionsListResponse } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-mappers/superadmin-plans-promotions-response.mapper.js';
 import { mapPromotionsToRagMarkdown } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-mappers/superadmin-plans-promotions-rag.mapper.js';
+import { SuperadminPlansPromotionsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-authorization.service.js';
+
+import type { NumberedPage } from '@/core/types/pagination.types.js';
+import type { PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 import type { SuperadminPlansPromotionsPromotionListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-dto/superadmin-plans-promotions-promotion-list-response.dto.js';
 import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
-import { SuperadminPlansPromotionsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-authorization.service.js';
 
 export interface PromotionListQueryExecutor {
   listPage(context: StandalonePlatformActorContext, input: unknown): Promise<NumberedPage<PromotionSnapshot>>;

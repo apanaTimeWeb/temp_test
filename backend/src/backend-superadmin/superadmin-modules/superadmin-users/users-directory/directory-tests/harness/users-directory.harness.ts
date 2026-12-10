@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for users-directory.harness.ts.
+// RESPONSIBILITY: Standalone harness for users-directory (offline test execution).
+// FLOW: unit tests -> users-directory.harness.ts -> seeded in-memory state
+
 import { createUsersDirectoryCoreStubs } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/contracts/core-contracts.stub.js';
 import { SUPERADMIN_USERS_DIRECTORY_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
 import { SuperadminUsersDirectoryRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-rag.mapper.js';
@@ -7,8 +9,9 @@ import { SuperadminUsersDirectorySearchRepository } from '@/backend-superadmin/s
 import { SuperadminUsersDirectoryAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js';
 import { SuperadminUsersDirectoryBulkWhatsappDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-bulk-whatsapp-dispatch.service.js';
 import { SuperadminUsersDirectoryUserCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-create.service.js';
+import { USERS_DIRECTORY_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-tests/fixtures/superadmin-users-directory-mock-scenarios.js';
+
 import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
-import { USERS_DIRECTORY_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-tests/fixtures/mock-scenarios.js';
 
 export function createUsersDirectoryHarness() {
   const repository = new SuperadminUsersDirectorySearchRepository();

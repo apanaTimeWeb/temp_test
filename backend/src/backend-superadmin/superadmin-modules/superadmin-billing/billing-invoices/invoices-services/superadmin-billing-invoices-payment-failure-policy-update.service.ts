@@ -1,6 +1,8 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-billing-invoices-payment-failure-policy-update.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for billing-invoices (payment failure policy update): orchestrates SuperadminBillingInvoicesAuthorizationService, SuperadminBillingInvoicesSearchRepository, BillingInvoicesAuditPort, BillingInvoicesOutboxPort; owns no SQL (Rule 7).
+// FLOW: SuperadminBillingInvoicesCommandController | SuperadminBillingInvoicesOrchestratorService | SuperadminBillingInvoicesQueryController -> SuperadminBillingInvoicesPaymentFailurePolicyUpdateService -> SuperadminBillingInvoicesAuthorizationService | SuperadminBillingInvoicesSearchRepository | BillingInvoicesAuditPort | BillingInvoicesOutboxPort
+
 import { Injectable, Optional } from '@nestjs/common';
+
 import {
   createBillingInvoicesCoreStubs,
   type BillingInvoicesAuditPort,
@@ -11,11 +13,12 @@ import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superad
 import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-payment-failure-policy-update-request.dto.js';
 import { SuperadminBillingInvoicesValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
 import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
+import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
+
 import type {
   SuperadminBillingActorContext,
   SuperadminPaymentFailurePolicy,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
-import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
 /**
  * superadmin-billing-invoices-payment-failure-policy-update.service implementation.

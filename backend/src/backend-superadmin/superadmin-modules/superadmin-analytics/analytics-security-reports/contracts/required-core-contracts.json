@@ -1,4 +1,20 @@
 {
+  "submodule": "analytics-security-reports",
+  "role": "superadmin",
+  "domain": "superadmin-analytics",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
   "subModule": "analytics-security-reports",
   "maxContracts": 7,
   "contracts": [

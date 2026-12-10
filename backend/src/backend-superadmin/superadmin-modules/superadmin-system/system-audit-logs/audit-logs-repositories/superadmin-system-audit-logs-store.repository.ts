@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Repository for superadmin-system-audit-logs (Rule 7).
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminSystemAuditLogsService -> SuperadminSystemAuditLogsStoreRepository -> PostgreSQL (audit_logs)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 export interface SystemAuditLogRecord {

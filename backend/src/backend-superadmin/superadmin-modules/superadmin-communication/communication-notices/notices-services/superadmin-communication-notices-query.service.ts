@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Internal platform metadata queries with authorization before and after one bounded consistent read transaction.
-// FLOW: Controller -> Service -> Repository
+// FLOW: superadmin-communication-notices-runtime.factory.ts -> SuperadminCommunicationNoticesQueryService -> NoticeReadSource | NoticeReadAuthorization | SuperadminCommunicationNoticesReadRepository
+
 import {invariant} from '@/core/database/database-policy.js';
+
 import {noticeId,pageInput,type NoticePage,type NoticeSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-snapshot.domain.js';
-import type {SuperadminCommunicationNoticesReadRepository} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-read.repository.js';
 import {active,type NoticeReadSource,type NoticeTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.js';
+
+import type {SuperadminCommunicationNoticesReadRepository} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-read.repository.js';
+
 export interface NoticeReadAuthorization {authorize(tx:NoticeTransaction,actorId:string,resourceId:string|null):Promise<boolean>}
 /**
  * superadmin-communication-notices-query.service implementation.

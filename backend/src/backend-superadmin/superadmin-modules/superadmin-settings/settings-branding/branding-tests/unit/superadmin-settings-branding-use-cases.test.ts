@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Superadmin module artifact for superadmin-settings-branding-use-cases.test.ts.
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
+
 import { SuperadminSettingsBrandingService } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-services/superadmin-settings-branding.service.js';
 
 test('settings-branding validates hex colors and updates state', () => {

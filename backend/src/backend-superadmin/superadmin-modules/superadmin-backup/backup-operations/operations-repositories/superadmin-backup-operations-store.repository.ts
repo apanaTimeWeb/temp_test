@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Repository for superadmin-backup-operations (Rule 7).
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminBackupOperationsService -> SuperadminBackupOperationsStoreRepository -> PostgreSQL
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 export interface BackupOperationRecord {

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Local domain event names for branches-overview (Rule 50).
-// FLOW: Command services -> superadmin-branches-overview-events.constants.ts -> outbox metadata.
+// FLOW: controllers/services -> superadmin-branches-overview-events.constants.ts
 
 export const SUPERADMIN_BRANCHES_OVERVIEW_EVENTS = Object.freeze({
   BRANCH_CREATED: 'BRANCHES.BRANCH.CREATED',

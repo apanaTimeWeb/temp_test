@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Verify tenant-bound branch and retained assignment integrity beyond named catalog evidence.
+// FLOW: callers in branches-overview -> superadmin-branches-overview-tenant-integrity.ts
+
 import {invariant,uuid} from '@/core/database/database-policy.js';
+
 export interface BranchIntegritySource {query(sql:string,parameters?:unknown[]):Promise<unknown>}
 const invalid='TENANT.BRANCH.INTEGRITY_UNVERIFIED';
 function requireTrue(value:unknown):void{invariant(Array.isArray(value)&&value.length===1&&Object.getOwnPropertyDescriptor(value[0]??{},'valid')?.value===true,invalid);}

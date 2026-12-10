@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-transactions-ledger-types.ts.
+// RESPONSIBILITY: Type definitions for billing-transactions-ledger.
+// FLOW: SuperadminBillingTransactionsLedgerProjectionResponseDto | SuperadminBillingTransactionsLedgerReadRepository | SuperadminBillingTransactionsLedgerResponseMapper | core-contracts.stub.ts | +1 more -> superadmin-billing-transactions-ledger-types.ts
+
 export interface SuperadminPaymentTransactionRecord {
   readonly id: string;
   readonly invoiceId: string;

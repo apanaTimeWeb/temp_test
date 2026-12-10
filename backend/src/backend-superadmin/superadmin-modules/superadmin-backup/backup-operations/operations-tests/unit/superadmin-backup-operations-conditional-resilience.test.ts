@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Superadmin module artifact for superadmin-backup-operations-conditional-resilience.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import {SuperadminBackupOperationsCreateConditionalResilience1796477500001 as Migration} from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-migrations/1796477500001-SuperadminBackupOperations-CreateConditionalResilience.js';
+
 const tables=["superadmin_backup_schedules","superadmin_backup_executions","superadmin_backup_snapshots"];
 function runner(active:boolean, failOn?:string){const calls:string[]=[];return {calls,q:{isTransactionActive:active,query:async(sql:string)=>{calls.push(sql);if(failOn&&sql.includes(failOn))throw Error('simulated query failure');}}};}
 test('candidate DDL rejects inactive transaction before any SQL',async()=>{const f=runner(false);const m=new Migration();await assert.rejects(m.up(f.q as never),/requires transaction/);await assert.rejects(m.down(f.q as never),/requires transaction/);assert.deepEqual(f.calls,[]);});

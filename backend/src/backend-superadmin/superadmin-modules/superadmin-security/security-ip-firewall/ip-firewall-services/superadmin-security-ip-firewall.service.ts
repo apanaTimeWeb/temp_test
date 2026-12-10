@@ -1,10 +1,16 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-security-ip-firewall.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for security-ip-firewall (security ip firewall): orchestrates SuperadminSecurityIpFirewallReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSecurityIpFirewallCommandController | SuperadminSecurityIpFirewallQueryController -> SuperadminSecurityIpFirewallService -> SuperadminSecurityIpFirewallReadRepository
+
 import { randomUUID } from 'node:crypto';
+
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminSecurityIpFirewallReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-read.repository.js';
+
 export const SuperadminSecurityIpRuleSchema = z
   .object({
     cidr: z.string().trim().min(7).max(64),

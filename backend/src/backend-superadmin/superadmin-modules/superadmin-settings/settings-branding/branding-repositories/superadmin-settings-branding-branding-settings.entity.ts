@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Owner-local conditional metadata; not operational authority.
+// FLOW: repositories -> SuperadminSettingsBrandingBrandingSettingsEntity -> table superadmin_settings_branding_settings
+
 import { Entity, Column, Check } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
+
 /**
  * Owner-local conditional metadata; not operational authority.
  * Maps persistence table `superadmin_settings_branding_settings`.

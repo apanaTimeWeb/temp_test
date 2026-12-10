@@ -1,7 +1,9 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-libraries-overview-settings.repository.
-// FLOW: Service -> Repository -> Database
-﻿import { invariant } from '@/core/database/database-policy.js';
+// RESPONSIBILITY: Persistence layer for libraries-overview (settings): parameterized data access on libraries; ORM rows never leave this layer (Rule 89).
+// FLOW: superadmin-libraries-overview-runtime.factory.ts -> LibrarySettingsRepository -> PostgreSQL (libraries)
+
+import { invariant } from '@/core/database/database-policy.js';
 import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
+
 import type { LibraryReceipt, LibraryTx } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
 import type { DirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';
 

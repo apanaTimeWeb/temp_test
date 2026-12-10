@@ -3,6 +3,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import { PlanCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.js';
 import { PlanCatalogFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-filter.dto.js';
 import { SuperadminPlansPricingCatalogPricingPlanDomain } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-pricing-plan.domain.js';
@@ -11,7 +12,7 @@ import { mapPricingPlansToRagMarkdown } from '@/backend-superadmin/superadmin-mo
 import { SuperadminPlansPricingCatalogPlanCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-plan-create.service.js';
 import { createPlansPricingCatalogStandaloneHarness } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/harness/plans-pricing-catalog.harness.js';
 import { PLANS_PRICING_CATALOG_DETERMINISTIC_SEEDS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/harness/plans-pricing-catalog.seed.js';
-import { SUPERADMIN_PLANS_PRICING_CATALOG_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/fixtures/mock-scenarios.js';
+import { SUPERADMIN_PLANS_PRICING_CATALOG_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/fixtures/superadmin-plans-pricing-catalog-mock-scenarios.js';
 
 test('8-state mock scenario catalog defines all required canonical states', () => {
   const keys = Object.keys(SUPERADMIN_PLANS_PRICING_CATALOG_MOCK_SCENARIOS).sort();

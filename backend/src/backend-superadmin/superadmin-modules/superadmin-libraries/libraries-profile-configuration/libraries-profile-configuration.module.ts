@@ -1,10 +1,13 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for libraries-profile-configuration.
-// FLOW: SuperadminLibrariesModule -> libraries-profile-configuration.module.ts -> Controllers & Services.
+// FLOW: superadmin domain aggregator module -> LibrariesProfileConfigurationModule -> controllers/providers
 
 import { Module } from '@nestjs/common';
+
 import { DataSource } from 'typeorm';
+
 import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/superadmin-core.module.js';
 import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
+
 import { SuperadminLibrariesProfileConfigurationCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-controllers/superadmin-libraries-profile-configuration-command.controller.js';
 import { SuperadminLibrariesProfileConfigurationQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-controllers/superadmin-libraries-profile-configuration-query.controller.js';
 import { SuperadminLibrariesProfileConfigurationAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-authorization.service.js';
@@ -16,6 +19,7 @@ import {
   SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService,
   type LibraryProfileWritePort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-update.service.js';
+
 import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-types/superadmin-libraries-profile-configuration-types.js';
 
 @Module({

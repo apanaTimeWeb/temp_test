@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Executes PostgreSQL read queries for superadmin dashboard overview metrics and feeds.
-// FLOW: SuperadminDashboardOverviewService -> SuperadminDashboardOverviewReadRepository -> PostgreSQL
+// FLOW: SuperadminDashboardOverviewService -> SuperadminDashboardOverviewReadRepository -> PostgreSQL (libraries, branches, role_user_assignments, roles, superadmin_saas_subscriptions, user_sessions, user_login_attempts, users, audit_logs)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 export interface DashboardCountRow {

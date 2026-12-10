@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Internal metadata validation; no public DTO or access authority.
+// FLOW: services/repositories -> superadmin-plans-promotions-promotion-redemption-metadata.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 const keys=["promotionId","libraryId","subscriptionId","redeemedAt","idempotencyKey"];
 function field(row:object,key:string,accept:(v:unknown)=>boolean):unknown {
   const d=Object.getOwnPropertyDescriptor(row,key);

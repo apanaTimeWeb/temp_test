@@ -1,12 +1,15 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-features-overview-command.controller.
+// RESPONSIBILITY: HTTP boundary of features-overview: serves POST /superadmin/features/overview/toggle, PUT /superadmin/features/overview/plan-entitlements, POST /superadmin/features/overview/simulate-guard; verifies the actor via guards and delegates to SuperadminFeaturesOverviewPlatformToggleService, SuperadminFeaturesOverviewPlanEntitlementUpdateService, SuperadminFeaturesOverviewApiGuardSimulationService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminFeaturesOverviewCommandController -> SuperadminFeaturesOverviewPlatformToggleService | SuperadminFeaturesOverviewPlanEntitlementUpdateService | SuperadminFeaturesOverviewApiGuardSimulationService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import { Body, Controller, Post, Put, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+
 import {
   SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS,
   SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX,
@@ -14,6 +17,7 @@ import {
 import { SuperadminFeaturesOverviewApiGuardSimulationService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-api-guard-simulation.service.js';
 import { SuperadminFeaturesOverviewPlanEntitlementUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-plan-entitlement-update.service.js';
 import { SuperadminFeaturesOverviewPlatformToggleService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-platform-toggle.service.js';
+
 import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

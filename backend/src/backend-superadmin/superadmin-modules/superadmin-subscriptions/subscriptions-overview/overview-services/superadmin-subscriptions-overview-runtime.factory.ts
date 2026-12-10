@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Compose library-scoped draft commands and reads with verified platform permission and atomic audit/outbox.
+// FLOW: callers in subscriptions-overview -> superadmin-subscriptions-overview-runtime.factory.ts
+
 import {isIP} from 'node:net';
-import type {DataSource} from 'typeorm';
+
 import {invariant,uuid} from '@/core/database/database-policy.js';
 import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
@@ -10,10 +12,14 @@ import {withIdempotencyLease} from '@/core/idempotency/services/core-idempotency
 import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
 import {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
+
 import {subId,draftInput,revision,pageInput,type SubscriptionSnapshot,type SubscriptionPage} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-subscription.domain.js';
 import {SuperadminSubscriptionsOverviewReadRepository} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-read.repository.js';
 import {SuperadminSubscriptionsOverviewWriteRepository,type DraftReceipt} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-write.repository.js';
+
+import type {DataSource} from 'typeorm';
 import type {SubscriptionTx} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-transaction.repository.js';
+
 type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE';
 export interface SubscriptionRuntimeConfig {readonly masterDatabase:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Action,string>>;readonly redis:{namespace:string;ttlMs:number}}
 export interface SubscriptionRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}

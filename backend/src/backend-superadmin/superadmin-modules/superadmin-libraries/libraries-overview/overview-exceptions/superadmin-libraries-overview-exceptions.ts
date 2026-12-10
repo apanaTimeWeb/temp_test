@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Typed domain exceptions for libraries-overview (Rule 6 & Rule 64).
-// FLOW: Services/boundaries -> superadmin-libraries-overview-exceptions.ts -> canonical HTTP status & errorCode.
+// FLOW: SuperadminLibrariesOverviewAuthorizationService -> SuperadminLibrariesOverviewException -> HTTP error mapping
 
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { SUPERADMIN_LIBRARIES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-constants/superadmin-libraries-overview-constants.js';
 
 /**

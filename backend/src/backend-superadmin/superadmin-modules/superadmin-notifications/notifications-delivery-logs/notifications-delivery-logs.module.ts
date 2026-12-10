@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for notifications-delivery-logs.module.ts.
+// RESPONSIBILITY: NestJS module wiring for notifications-delivery-logs: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> NotificationsDeliveryLogsModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminNotificationsDeliveryLogsController } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-controllers/superadmin-notifications-delivery-logs.controller.js';
 import { SuperadminNotificationsDeliveryLogsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs.repository.js';
 import { SuperadminNotificationsDeliveryLogsService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-services/superadmin-notifications-delivery-logs.service.js';

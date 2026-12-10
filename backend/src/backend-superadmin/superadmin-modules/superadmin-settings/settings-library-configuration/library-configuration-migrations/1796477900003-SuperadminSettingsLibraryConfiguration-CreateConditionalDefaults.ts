@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for 1796477900003-SuperadminSettingsLibraryConfiguration-CreateConditionalDefaults.ts.
+// RESPONSIBILITY: TypeORM migration for settings-library-configuration: 1796477900003 SuperadminSettingsLibraryConfiguration CreateConditionalDefaults.ts.
+// FLOW: migration runner -> SuperadminSettingsLibraryConfigurationCreateConditionalDefaults1796477900003 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Unregistered candidate; all writes remain blocked. */
 export class SuperadminSettingsLibraryConfigurationCreateConditionalDefaults1796477900003 implements MigrationInterface {
   name = 'SuperadminSettingsLibraryConfigurationCreateConditionalDefaults1796477900003';

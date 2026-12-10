@@ -1,10 +1,13 @@
 // RESPONSIBILITY: Isolated command and repository regression, not live PostgreSQL verification.
 // FLOW: Exercise validated input, mock transaction boundary, SQL and returned identity checks.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import {createCommand,editCommand,transferCommand,profile} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-commands.domain.js';
 import {SuperadminBranchesOverviewConditionalWriteRepository as Repo} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-conditional-write.repository.js';
 import {SuperadminBranchesOverviewDirectoryReadService as ReadService,type ActiveBranchTenant,type BranchTenantReadLease} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-directory-read.service.js';
+
 const lib='00000000-0000-4000-8000-000000000001',branch='00000000-0000-4000-8000-000000000002',manager='00000000-0000-4000-8000-000000000003',previous='00000000-0000-4000-8000-000000000004',assignment='00000000-0000-4000-8000-000000000005';
 const boundary={libraryId:lib,databaseIdentifier:'tenant_one',masterDatabase:'master_db'};
 const identity={db:'tenant_one',tenant_db:'tenant_one',master_db:'master_db',library_id:lib,read_only:'off'};

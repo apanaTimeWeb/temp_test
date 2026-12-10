@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for features-tenant-overrides.module.ts.
+// RESPONSIBILITY: NestJS module wiring for features-tenant-overrides: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> FeaturesTenantOverridesModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminFeaturesTenantOverridesQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-controllers/superadmin-features-tenant-overrides-query.controller.js';
 import { SuperadminFeaturesTenantOverridesCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-controllers/superadmin-features-tenant-overrides-command.controller.js';
 import { SuperadminFeaturesTenantOverridesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.js';

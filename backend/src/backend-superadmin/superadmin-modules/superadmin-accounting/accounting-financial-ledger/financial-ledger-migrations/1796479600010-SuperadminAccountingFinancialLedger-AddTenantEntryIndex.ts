@@ -1,4 +1,6 @@
 // RESPONSIBILITY: ADDITIVE / guarded reversible MASTER_DB migration indexing platform ledger entries by library_id and created_at.
+// FLOW: migration runner -> SuperadminAccountingFinancialLedgerAddTenantEntryIndex1796479600010 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class SuperadminAccountingFinancialLedgerAddTenantEntryIndex1796479600010 implements MigrationInterface {

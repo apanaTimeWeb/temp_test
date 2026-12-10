@@ -1,13 +1,19 @@
 // RESPONSIBILITY: PostgreSQL persistence repository for libraries-onboarding-setup state read/write ports.
-// FLOW: OnboardingSetup Services -> SuperadminLibrariesOnboardingSetupStateRepository -> PostgreSQL
+// FLOW: services -> SuperadminLibrariesOnboardingSetupStateRepository -> PostgreSQL (libraries, superadmin_libraries_onboarding_setups)
+
 import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import { DataSource } from 'typeorm';
+
 import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
+
 import type { OnboardingStateWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-onboarding-save.service.js';
 import type { OnboardingStateReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-onboarding-state-query.service.js';
 import type { OnboardingSetupDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-types/superadmin-libraries-onboarding-setup-types.js';
+
 @Injectable()
 export class SuperadminLibrariesOnboardingSetupStateRepository
   implements OnboardingStateWritePort, OnboardingStateReadPort

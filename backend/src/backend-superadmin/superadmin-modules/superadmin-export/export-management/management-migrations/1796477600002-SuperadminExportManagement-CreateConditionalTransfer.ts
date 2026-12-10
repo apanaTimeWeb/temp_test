@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Conditional candidate schema; never register before host approval.
+// FLOW: migration runner -> SuperadminExportManagementCreateConditionalTransfer1796477600002 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Transactional metadata DDL; rejects all data mutations and destructive nonempty rollback. */
 export class SuperadminExportManagementCreateConditionalTransfer1796477600002 implements MigrationInterface {
   name = 'SuperadminExportManagementCreateConditionalTransfer1796477600002';

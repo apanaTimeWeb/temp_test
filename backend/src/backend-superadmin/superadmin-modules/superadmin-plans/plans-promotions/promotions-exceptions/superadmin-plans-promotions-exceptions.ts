@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Typed domain exceptions for plans-promotions (Rule 6 & Rule 64).
-// FLOW: Services/boundaries -> superadmin-plans-promotions-exceptions.ts -> canonical HTTP status & errorCode.
+// FLOW: SuperadminPlansPromotionsAuthorizationService | SuperadminPlansPromotionsPromotionCreateService | SuperadminPlansPromotionsPromotionUpdateService -> SuperadminPlansPromotionsException -> HTTP error mapping
 
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-constants/superadmin-plans-promotions-constants.js';
 
 /**

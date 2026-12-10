@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Aggregator module for all non-dynamic superadmin domain modules.
+// FLOW: superadmin domain aggregator module -> BackendSuperadminModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminAccountingModule } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/superadmin-accounting.module.js';
 import { SuperadminAnalyticsModule } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/superadmin-analytics.module.js';
 import { SuperadminApiAccessModule } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/superadmin-api-access.module.js';

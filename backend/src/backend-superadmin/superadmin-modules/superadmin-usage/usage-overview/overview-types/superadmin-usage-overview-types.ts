@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-types.ts.
+// RESPONSIBILITY: Type definitions for usage-overview.
+// FLOW: SuperadminUsageOverviewAnalyticsRepository | SuperadminUsageOverviewAuthorizationService | SuperadminUsageOverviewLibraryUsageDetailQueryService | SuperadminUsageOverviewLibraryUsageDetailResponseDto | +9 more -> superadmin-usage-overview-types.ts
+
 export type QuotaSeverity = 'NORMAL' | 'WARNING_80' | 'CRITICAL_90' | 'EXCEEDED_100';
 export type OveragePolicy = 'HARD_STOP' | 'UPGRADE_REQUIRED' | 'ADDON_ACTIVE';
 

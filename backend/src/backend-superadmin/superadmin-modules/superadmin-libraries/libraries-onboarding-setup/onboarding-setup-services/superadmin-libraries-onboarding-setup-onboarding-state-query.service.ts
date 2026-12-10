@@ -1,9 +1,8 @@
 // RESPONSIBILITY: Use-case query service for onboarding setup state reads & RAG projection (Rule 1, Rule 48, Rule 117).
-// FLOW: QueryController -> superadmin-libraries-onboarding-setup-onboarding-state-query.service.ts -> ResponseMapper.
+// FLOW: SuperadminLibrariesOnboardingSetupQueryController | SuperadminLibrariesOnboardingSetupStateRepository -> SuperadminLibrariesOnboardingSetupOnboardingStateQueryService -> SuperadminLibrariesOnboardingSetupAuthorizationService | OnboardingStateReadPort
 
 import { Injectable } from '@nestjs/common';
-import type { OnboardingSetupDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-types/superadmin-libraries-onboarding-setup-types.js';
-import type { SuperadminLibrariesOnboardingSetupOnboardingStateResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-onboarding-state-response.dto.js';
+
 import {
   mapOnboardingStateToRagMarkdown,
   mapOnboardingStateToResponseDto,
@@ -13,6 +12,9 @@ import {
   type OnboardingActorContext,
 } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-authorization.service.js';
 import { OnboardingDraftNotFoundException } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-exceptions/superadmin-libraries-onboarding-setup-exceptions.js';
+
+import type { OnboardingSetupDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-types/superadmin-libraries-onboarding-setup-types.js';
+import type { SuperadminLibrariesOnboardingSetupOnboardingStateResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-onboarding-state-response.dto.js';
 
 export interface OnboardingStateReadPort {
   findByLibraryId(libraryId: string): Promise<OnboardingSetupDomainRecord | null>;

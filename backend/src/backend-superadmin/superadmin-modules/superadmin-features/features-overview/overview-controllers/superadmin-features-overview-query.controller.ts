@@ -1,16 +1,20 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-features-overview-query.controller.
+// RESPONSIBILITY: HTTP boundary of features-overview: serves GET /superadmin/features/overview; verifies the actor via guards and delegates to SuperadminFeaturesOverviewPlatformModuleStateQueryService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminFeaturesOverviewQueryController -> SuperadminFeaturesOverviewPlatformModuleStateQueryService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+
 import {
   SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS,
   SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
 import { SuperadminFeaturesOverviewPlatformModuleStateQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-platform-module-state-query.service.js';
+
 import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

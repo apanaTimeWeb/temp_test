@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Sole owner of platform SaaS journal; separate from operational TENANT_DB ledger.
+// FLOW: repositories -> SuperadminAccountingFinancialLedgerJournalEntity -> table superadmin_accounting_ledger_journals
+
 import {Entity, Column, Check, Unique, Index, ManyToOne, OneToMany, JoinColumn} from 'typeorm';
+
 import {ImmutableBaseEntity} from '@/core/entities/immutable-base.entity.js';
 
 /**

@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for subscriptions-active-subscribers.module.ts.
+// RESPONSIBILITY: NestJS module wiring for subscriptions-active-subscribers: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> SubscriptionsActiveSubscribersModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminSubscriptionsActiveSubscribersQueryQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-controllers/superadmin-subscriptions-active-subscribers-query.controller.js';
 import { SuperadminSubscriptionsActiveSubscribersQueryCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-controllers/superadmin-subscriptions-active-subscribers-command.controller.js';
 import { SuperadminSubscriptionsActiveSubscribersRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-mappers/superadmin-subscriptions-active-subscribers-rag.mapper.js';

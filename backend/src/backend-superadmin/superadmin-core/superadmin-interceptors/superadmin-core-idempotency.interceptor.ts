@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Enforces Idempotency-Key header on backend-superadmin POST mutations (Rule 103).
+// FLOW: callers in superadmin-core -> SuperadminIdempotencyInterceptor
+
 import {
   BadRequestException,
   Injectable,
@@ -6,6 +8,7 @@ import {
   type ExecutionContext,
   type NestInterceptor,
 } from '@nestjs/common';
+
 import { of, tap, type Observable } from 'rxjs';
 
 interface CachedResponse {

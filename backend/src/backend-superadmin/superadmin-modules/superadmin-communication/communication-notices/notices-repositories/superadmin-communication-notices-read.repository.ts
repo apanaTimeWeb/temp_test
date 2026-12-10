@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Consistent read-only PostgreSQL queries for internal communication notices with soft-delete filtering.
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminCommunicationNoticesQueryService | superadmin-communication-notices-runtime.factory.ts -> SuperadminCommunicationNoticesReadRepository -> PostgreSQL (superadmin_communication_notices)
+
 import { databaseName, invariant } from '@/core/database/database-policy.js';
+
 import {
   mapNotice,
   noticeId,

@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Shared domain record type for support-tickets.
+// FLOW: SuperadminSupportTicketsSearchRepository | SuperadminSupportTicketsService -> superadmin-support-tickets-record.types.ts
+
 export type SupportTicketStatus =
   | 'Open'
   | 'In-Progress'

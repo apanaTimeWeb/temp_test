@@ -1,5 +1,6 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-data-resilience.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for data-resilience-posture (data resilience): parameterized data access; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminDataResilienceService -> SuperadminDataResilienceRepository -> PostgreSQL
+
 import { Injectable } from '@nestjs/common';
 
 export interface DataResiliencePostureRecord {

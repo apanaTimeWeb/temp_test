@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for notifications-overview-dispatch.module.ts.
+// RESPONSIBILITY: NestJS module wiring for notifications-overview-dispatch: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> NotificationsOverviewDispatchModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminNotificationsOverviewDispatchQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-controllers/superadmin-notifications-overview-dispatch-query.controller.js';
 import { SuperadminNotificationsOverviewDispatchCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-controllers/superadmin-notifications-overview-dispatch-command.controller.js';
 import { SuperadminNotificationsOverviewDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-services/superadmin-notifications-overview-dispatch.service.js';

@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Unregistered MASTER_DB candidate metadata owned by export-management.
+// FLOW: repositories -> SuperadminExportManagementExportJobEntity -> table superadmin_export_jobs
+
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_export_jobs')

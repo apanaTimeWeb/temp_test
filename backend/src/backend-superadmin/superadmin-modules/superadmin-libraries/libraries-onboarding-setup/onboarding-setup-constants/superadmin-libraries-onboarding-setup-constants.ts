@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Owner-local constants for libraries-onboarding-setup.
-// FLOW: DTOs/services -> superadmin-libraries-onboarding-setup-constants.ts -> bounded validation.
+// FLOW: SuperadminLibrariesOnboardingSetupAuthorizationService | SuperadminLibrariesOnboardingSetupException | SuperadminLibrariesOnboardingSetupOnboardingSaveService -> superadmin-libraries-onboarding-setup-constants.ts
 
 export const SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS = Object.freeze({
   ROUTE_PREFIX: 'api/v1/superadmin/libraries/onboarding',

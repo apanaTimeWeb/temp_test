@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-users-directory-bulk-whatsapp-dispatch-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for users-directory (bulk whatsapp dispatch request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminUsersDirectoryBulkWhatsappDispatchService -> SuperadminUsersDirectoryBulkWhatsappDispatchRequestDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { z } from 'zod';
 
 export const SuperadminUsersDirectoryBulkWhatsappDispatchSchema = z

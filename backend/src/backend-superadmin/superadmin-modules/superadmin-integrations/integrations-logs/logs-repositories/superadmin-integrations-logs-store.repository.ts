@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Repository for superadmin-integrations-logs (Rule 7).
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminIntegrationsLogsService -> SuperadminIntegrationsLogsStoreRepository -> PostgreSQL
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 export interface IntegrationDiagnosticLog {

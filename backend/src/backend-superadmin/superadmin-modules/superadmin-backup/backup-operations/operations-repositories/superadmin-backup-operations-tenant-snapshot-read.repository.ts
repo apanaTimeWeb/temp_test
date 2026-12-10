@@ -1,6 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Owner-local read-only conditional metadata projection; no storage access or execution authority.
-// FLOW: Service -> Repository -> Database
+// FLOW: services -> SuperadminBackupOperationsTenantSnapshotReadRepository -> PostgreSQL (superadmin_backup_snapshots)
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export interface QuerySource { query(sql:string,parameters?:unknown[]):Promise<unknown>; }
 /** Proposed internal authority port, not a verified or registered host RBAC contract. */
 export interface ReadAuthority { authorize(libraryId:string,recordId:string):Promise<{actorId:string;libraryId:string;recordId:string}|null>; }

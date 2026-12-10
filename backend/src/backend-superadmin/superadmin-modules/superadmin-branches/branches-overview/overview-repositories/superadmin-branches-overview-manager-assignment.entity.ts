@@ -1,5 +1,8 @@
 // RESPONSIBILITY: TENANT_DB schema, sole owner superadmin/branches-overview.
+// FLOW: SuperadminBranchesOverviewManagerAssignmentMapper -> SuperadminBranchesOverviewManagerAssignmentEntity -> table branch_manager_assignments
+
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
+
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
 /**

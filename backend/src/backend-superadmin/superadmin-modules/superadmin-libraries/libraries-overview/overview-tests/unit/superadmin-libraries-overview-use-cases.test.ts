@@ -3,6 +3,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import { LibraryCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-create-request.dto.js';
 import { LibraryAccountCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-account-create-request.dto.js';
 import { parseDirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';
@@ -10,7 +11,7 @@ import { buildLibrariesOverviewKpiSummary } from '@/backend-superadmin/superadmi
 import { mapLibrariesOverviewToRagMarkdown } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-mappers/superadmin-libraries-overview-rag.mapper.js';
 import { SuperadminLibrariesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-authorization.service.js';
 import { LIBRARIES_OVERVIEW_DETERMINISTIC_SEEDS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/harness/libraries-overview.seed.js';
-import { SUPERADMIN_LIBRARIES_OVERVIEW_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/fixtures/mock-scenarios.js';
+import { SUPERADMIN_LIBRARIES_OVERVIEW_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/fixtures/superadmin-libraries-overview-mock-scenarios.js';
 
 test('8-state mock scenario catalog defines all required canonical states', () => {
   assert.equal(Object.keys(SUPERADMIN_LIBRARIES_OVERVIEW_MOCK_SCENARIOS).length, 8);

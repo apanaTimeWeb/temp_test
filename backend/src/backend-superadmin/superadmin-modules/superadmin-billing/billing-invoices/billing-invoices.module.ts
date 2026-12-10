@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for billing-invoices.module.ts.
+// RESPONSIBILITY: NestJS module wiring for billing-invoices: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> BillingInvoicesModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminBillingInvoicesCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-controllers/superadmin-billing-invoices-command.controller.js';
 import { SuperadminBillingInvoicesQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-controllers/superadmin-billing-invoices-query.controller.js';
 import { SuperadminBillingInvoicesFinancialLedgerEntryMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-financial-ledger-entry.mapper.js';

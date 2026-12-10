@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for notifications-templates.module.ts.
+// RESPONSIBILITY: NestJS module wiring for notifications-templates: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> NotificationsTemplatesModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminNotificationsTemplatesQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-controllers/superadmin-notifications-templates-query.controller.js';
 import { SuperadminNotificationsTemplatesCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-controllers/superadmin-notifications-templates-command.controller.js';
 import { SuperadminNotificationsTemplatesRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates.repository.js';

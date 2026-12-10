@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-outstanding-revenue-reports-read-model.domain.ts.
+// RESPONSIBILITY: Framework-free domain rules/models for billing-outstanding-revenue-reports (read model).
+// FLOW: SuperadminBillingOutstandingRevenueReportsResponseMapper -> superadmin-billing-outstanding-revenue-reports-read-model.domain.ts
+
 import type {
   OutstandingRevenueBucketRecord,
   OutstandingRevenueProjection,

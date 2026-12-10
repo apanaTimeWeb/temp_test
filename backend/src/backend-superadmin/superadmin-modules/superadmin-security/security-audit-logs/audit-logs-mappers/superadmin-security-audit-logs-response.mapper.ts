@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-security-audit-logs-response.mapper.ts.
+// RESPONSIBILITY: Pure mapping for security-audit-logs (response); no I/O, no framework state (Rule 89).
+// FLOW: SuperadminSecurityAuditLogsService -> superadmin-security-audit-logs-response.mapper.ts -> mapped output
+
 import type {
   SuperadminSecurityAuditLogItemDto,
   SuperadminSecurityAuditLogsJsonResponseDto,

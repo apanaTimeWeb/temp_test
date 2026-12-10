@@ -1,7 +1,9 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-users-security-accounts-governance.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for users-security-accounts (governance): parameterized data access on superadmin_security_account_locks, superadmin_security_account_elevations; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminUsersSecurityAccountsGovernanceService -> SuperadminUsersSecurityAccountsGovernanceRepository -> PostgreSQL (superadmin_security_account_locks, superadmin_security_account_elevations)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 export interface LockedAccountEntry {

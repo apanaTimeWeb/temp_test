@@ -1,12 +1,15 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-data-archival-retention-policy-command.controller.
+// RESPONSIBILITY: HTTP boundary of data-archival-retention-policy: serves PUT /superadmin/data-archival/retention-policy, POST /superadmin/data-archival/retention-policy/retention/rules, PATCH /superadmin/data-archival/retention-policy/retention/rules/:id, POST /superadmin/data-archival/retention-policy/archive/records/:id/unarchive, POST /superadmin/data-archival/retention-policy/archive/records/:id/legal-hold; verifies the actor via guards and delegates to SuperadminDataArchivalRetentionPolicyService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminDataArchivalRetentionPolicyCommandController -> SuperadminDataArchivalRetentionPolicyService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+
 import { SuperadminDataArchivalRetentionPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-services/superadmin-data-archival-retention-policy.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-active-subscribers-rag.mapper.ts.
+// RESPONSIBILITY: Pure mapping for subscriptions-active-subscribers (rag); no I/O, no framework state (Rule 89).
+// FLOW: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService -> SuperadminSubscriptionsActiveSubscribersRagMapper -> mapped output
+
 import { Injectable } from '@nestjs/common';
+
 import type { SuperadminSubscriptionsActiveSubscribersActiveSubscribersResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-dto/superadmin-subscriptions-active-subscribers-active-subscribers-response.dto.js';
 
 export interface SuperadminSubscriptionsActiveSubscribersRagDocument {

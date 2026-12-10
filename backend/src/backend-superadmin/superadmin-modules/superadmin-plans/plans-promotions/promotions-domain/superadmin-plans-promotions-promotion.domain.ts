@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure business domain model for promotion campaigns (Rule 89).
-// FLOW: Services/Mappers -> superadmin-plans-promotions-promotion.domain.ts -> lifecycle & discount evaluation.
+// FLOW: services/repositories -> SuperadminPlansPromotionsPromotionDomain
 
 import type { PromotionCampaignStatus, PromotionDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 

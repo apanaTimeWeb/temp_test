@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional MASTER_DB backup-schedule persistence owned by backup-operations.
+// FLOW: repositories -> SuperadminBackupOperationsBackupScheduleEntity -> table superadmin_backup_schedules
+
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
+
 import { Entity, Column, Check, Index, OneToMany } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_backup_schedules')

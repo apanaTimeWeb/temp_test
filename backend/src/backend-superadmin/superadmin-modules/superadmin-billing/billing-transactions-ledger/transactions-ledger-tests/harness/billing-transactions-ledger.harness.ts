@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for billing-transactions-ledger.harness.ts.
+// RESPONSIBILITY: Standalone harness for billing-transactions-ledger (offline test execution).
+// FLOW: unit tests -> billing-transactions-ledger.harness.ts -> seeded in-memory state
+
 import { SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-constants/superadmin-billing-transactions-ledger-constants.js';
 import { SuperadminBillingTransactionsLedgerResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-mappers/superadmin-billing-transactions-ledger-response.mapper.js';
 import { SuperadminBillingTransactionsLedgerReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-repositories/superadmin-billing-transactions-ledger-read.repository.js';

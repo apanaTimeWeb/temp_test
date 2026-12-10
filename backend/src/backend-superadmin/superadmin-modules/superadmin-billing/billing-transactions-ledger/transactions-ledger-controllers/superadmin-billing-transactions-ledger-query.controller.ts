@@ -1,11 +1,14 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-billing-transactions-ledger-query.controller.
+// RESPONSIBILITY: HTTP boundary of billing-transactions-ledger: serves GET /superadmin/billing/transactions-ledger; verifies the actor via guards and delegates to SuperadminBillingTransactionsLedgerQueryService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminBillingTransactionsLedgerQueryController -> SuperadminBillingTransactionsLedgerQueryService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+
 import {
   SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION,
   SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_ROUTE_PREFIX,

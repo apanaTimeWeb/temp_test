@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-plan-entitlement-update-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for features-overview (plan entitlement update request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminFeaturesOverviewPlanEntitlementUpdateService -> SuperadminFeaturesOverviewPlanEntitlementUpdateRequestDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { z } from 'zod';
 
 export const SuperadminFeaturesOverviewPlanEntitlementUpdateSchema = z

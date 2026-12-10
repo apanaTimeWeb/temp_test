@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Read only the actor's unlinked onboarding drafts; no cross-tenant reads.
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminLibrariesOnboardingSetupHandoffRepository | SuperadminLibrariesOnboardingSetupWriteRepository | superadmin-libraries-onboarding-setup-handoff.factory.ts | superadmin-libraries-onboarding-setup-runtime.factory.ts -> SuperadminLibrariesOnboardingSetupReadRepository -> PostgreSQL (superadmin_libraries_onboarding_setups)
+
 import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+
 import {mapSetup,type SetupRecord} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-domain/superadmin-libraries-onboarding-setup-draft-input.domain.js';
+
 export interface SetupTx {readonly queryRunner?:{readonly isTransactionActive:boolean}|null;query(sql:string,args?:unknown[]):Promise<unknown>}
 export function active(tx:SetupTx):void{invariant(tx.queryRunner?.isTransactionActive===true,'ONBOARDING.TRANSACTION.REQUIRED');}
 export async function verifySetupTx(tx:SetupTx,db:string,write:boolean):Promise<void>{active(tx);const r=await tx.query("SELECT current_database() AS name,current_setting('transaction_isolation',true) AS isolation,current_setting('transaction_read_only',true) AS read_only");active(tx);invariant(Array.isArray(r)&&r.length===1&&r[0]?.name===db&&r[0]?.isolation===(write?'read committed':'repeatable read')&&(!write||r[0]?.read_only==='off'),'ONBOARDING.DATABASE.MISMATCH');}

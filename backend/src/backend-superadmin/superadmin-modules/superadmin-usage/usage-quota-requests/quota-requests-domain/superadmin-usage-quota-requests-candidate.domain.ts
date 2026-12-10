@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Exact integer validation; no quota entitlement mutation.
+// FLOW: SuperadminUsageQuotaRequestsReviewPreparationService | superadmin-usage-quota-requests-review-preview.domain.ts -> superadmin-usage-quota-requests-candidate.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 const MAX = 9223372036854775807n;
 export const quotaResources = ['BRANCH','ADMIN','STAFF','MEMBER','STORAGE','SMS','WHATSAPP','API'] as const;
 export function quotaQuantity(value: unknown): bigint {

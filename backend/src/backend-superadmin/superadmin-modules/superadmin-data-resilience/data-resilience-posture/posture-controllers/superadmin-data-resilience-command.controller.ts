@@ -1,8 +1,11 @@
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Command controller for data overview quick-backup (Rule 48, ISSUE-128).
-// FLOW: HTTP POST -> Controller -> Fail-closed queued response
-import { Controller, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+// FLOW: HTTP request -> SuperadminDataResilienceCommandController -> services -> response envelope
+
 import { randomUUID } from 'node:crypto';
+
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';

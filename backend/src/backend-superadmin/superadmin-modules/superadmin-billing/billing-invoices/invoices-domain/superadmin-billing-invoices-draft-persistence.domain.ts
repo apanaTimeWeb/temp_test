@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Internal draft-only ports. These are not public API or authenticated host claims.
+// FLOW: SuperadminBillingInvoicesDraftCreateService | SuperadminBillingInvoicesReadRepository | SuperadminBillingInvoicesWriteRepository -> SuperadminBillingInvoicesDraftPersistenceError
+
 import type {InvoiceDraft} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-invoice.domain.js';
+
 export interface DraftScope { readonly actorId:string; readonly libraryId:string }
 export interface DraftAuthorization {
   // Host MUST verify signed principal, permission, and explicit library access; never derive from request headers.

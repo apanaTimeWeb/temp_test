@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-subscription-list-response.dto.ts.
+// RESPONSIBILITY: Request/response contract for subscriptions-overview (subscription list response); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminSubscriptionsOverviewRagMapper | SuperadminSubscriptionsOverviewResponseMapper | SuperadminSubscriptionsOverviewSubscriptionListQueryService -> SuperadminSubscriptionsOverviewSubscriptionListResponseDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import type {
   SuperadminSubscriptionViewRecord,
   SuperadminSubscriptionsKpiSummary,

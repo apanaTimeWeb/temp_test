@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for 1796477800002-SuperadminNotificationsTemplates-CreateConditionalTemplates.ts.
+// RESPONSIBILITY: TypeORM migration for notifications-templates: 1796477800002 SuperadminNotificationsTemplates CreateConditionalTemplates.ts.
+// FLOW: migration runner -> SuperadminNotificationsTemplatesCreateConditionalTemplates1796477800002 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Unregistered candidate; no production activation. */
 export class SuperadminNotificationsTemplatesCreateConditionalTemplates1796477800002 implements MigrationInterface {
   name = 'SuperadminNotificationsTemplatesCreateConditionalTemplates1796477800002';

@@ -1,6 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Read-only subscription/plan limit projection; no usage, quota grant or public API.
-// FLOW: Verify MASTER_DB -> authorize tenant scope -> parameterized scoped read -> validate exact limits.
+// FLOW: services -> SuperadminUsageOverviewPlanLimitReadRepository -> PostgreSQL (libraries, superadmin_saas_subscriptions, superadmin_saas_plans)
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export interface PlanLimitQuerySource { query(sql:string, parameters?:unknown[]):Promise<unknown> }
 export interface PlanLimitReadAuthorization { authorize(libraryId:string):Promise<{libraryId:string;actorId:string}|null> }
 export const planLimitKeys=Object.freeze(['BRANCH','ADMIN','STAFF','MEMBER','STORAGE','SMS','WHATSAPP'] as const);

@@ -1,9 +1,14 @@
 // RESPONSIBILITY: Owner-local read-only queries of the registered MASTER_DB promotions table.
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminPlansPromotionsQueryActivationService | SuperadminPlansPromotionsReadService -> SuperadminPlansPromotionsReadRepository -> PostgreSQL (superadmin_saas_promotions)
+
 import { InternalServerErrorException } from '@nestjs/common';
-import {mapPromotion,own,page,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+
 import {buildPaginationMeta,parseNumberedPage} from '@/core/utils/pagination.utils.js';
+
+import {mapPromotion,own,page,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+
 import type {NumberedPage} from '@/core/types/pagination.types.js';
+
 export interface PromotionQuery {query(sql:string,parameters?:unknown[]):Promise<unknown>}
 export interface PromotionPage {readonly items:readonly PromotionSnapshot[];readonly nextAfterId:string|null;}
 const columns='id::text AS id,code,description,active,discount_kind,discount_amount_minor::text AS discount_amount_minor,currency,discount_percent::text AS discount_percent,expires_at,max_uses,revision';

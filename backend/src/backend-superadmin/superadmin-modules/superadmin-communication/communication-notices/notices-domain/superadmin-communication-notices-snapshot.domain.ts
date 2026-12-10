@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Validate stored notice metadata and bounded internal read/write inputs, not audience or public DTOs.
+// FLOW: SuperadminCommunicationNoticesCommandService | SuperadminCommunicationNoticesQueryService | SuperadminCommunicationNoticesReadRepository | SuperadminCommunicationNoticesWriteRepository -> superadmin-communication-notices-snapshot.domain.ts
+
 import {uuid,invariant} from '@/core/database/database-policy.js';
+
 import {validateNoticeMetadata,type NoticeMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
+
 export interface NoticeSnapshot extends NoticeMetadata {readonly id:string;readonly postedById:string|null;readonly revision:number;readonly createdAt:string;readonly updatedAt:string;readonly deletedAt:string|null}
 export interface NoticePage {readonly items:readonly NoticeSnapshot[];readonly page:number;readonly limit:number;readonly total:number}
 export function noticeId(value:unknown):string {invariant(uuid(value),'NOTICES.ID.INVALID');return value.toLowerCase();}

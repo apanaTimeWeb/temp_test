@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional MASTER_DB backup-snapshot persistence owned by backup-operations.
+// FLOW: repositories -> SuperadminBackupOperationsBackupSnapshotEntity -> table superadmin_backup_snapshots
+
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
+
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_backup_snapshots')

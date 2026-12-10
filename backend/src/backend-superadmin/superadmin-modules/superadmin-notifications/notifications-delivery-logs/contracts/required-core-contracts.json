@@ -1,4 +1,20 @@
 {
+  "submodule": "notifications-delivery-logs",
+  "role": "superadmin",
+  "domain": "superadmin-notifications",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": false,
   "subModule": "notifications-delivery-logs",
   "maxContracts": 7,
   "contracts": [

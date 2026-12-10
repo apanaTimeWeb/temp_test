@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-constants.ts.
+// RESPONSIBILITY: Route prefix, permission codes, limits and event names for usage-quota-requests.
+// FLOW: SuperadminUsageQuotaRequestsCommandController | SuperadminUsageQuotaRequestsQueryController | SuperadminUsageQuotaRequestsQuotaRequestApproveService | SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService | +2 more -> superadmin-usage-quota-requests-constants.ts
+
 export const SUPERADMIN_USAGE_QUOTA_REQUESTS_MODULE =
   'superadmin-usage-quota-requests' as const;
 export const SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTE_PREFIX =

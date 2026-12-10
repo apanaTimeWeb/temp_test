@@ -1,10 +1,14 @@
 // RESPONSIBILITY: Bind persisted invoice basis to a non-binding pre-tax quote; no redemption or billing write.
-// FLOW: Controller -> Service -> Repository
+// FLOW: controller/service callers -> SuperadminPlansPromotionsInvoiceQuoteService -> InvoiceBasisPort | SuperadminPlansPromotionsQuoteService | DraftQuoteAuthority
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 import {uuid} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+
 import type {PromotionQuote} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-discount-quote.domain.js';
 import type {WriteTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
 import type {SuperadminPlansPromotionsQuoteService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-quote.service.js';
+
 export interface DraftQuoteTarget {readonly libraryId:string;readonly invoiceId:string;readonly invoiceRevision:number;readonly promotionId:string;readonly promotionRevision:number}
 export interface InvoiceBasisPort {lockDraftBasis(tx:WriteTransaction,invoiceId:string,libraryId:string,revision:number):Promise<Readonly<{invoiceId:string;libraryId:string;subscriptionId:string;revision:number;subtotalMinor:string;currency:string}>>}
 export interface DraftQuoteAuthority {authorize(tx:WriteTransaction,target:Readonly<DraftQuoteTarget>):Promise<boolean>}

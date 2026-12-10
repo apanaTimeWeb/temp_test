@@ -1,9 +1,14 @@
 // RESPONSIBILITY: Conditional owner-local command orchestration; never registered as a public API.
-// FLOW: Controller -> Service -> Repository
+// FLOW: SuperadminPlansPromotionsActivationService -> SuperadminPlansPromotionsWriteService -> Repository | CommandAuthority | RetryTransaction | CommandPolicy | CommandEffects
+
 // Required host adapters are explicit dependencies, not fabricated production permissions or event contracts.
+
 import { createHash } from 'node:crypto';
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 import { own, uuid, validatePromotionDraft, type PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+
 import type { SuperadminPlansPromotionsWriteRepository, WriteTransaction, WriteReceipt } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
 
 type Operation = 'CREATE' | 'REPLACE';

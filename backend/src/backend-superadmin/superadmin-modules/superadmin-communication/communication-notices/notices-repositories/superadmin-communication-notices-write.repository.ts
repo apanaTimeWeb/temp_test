@@ -1,10 +1,15 @@
 // RESPONSIBILITY: Conditional metadata-only CAS persistence; deployed migration still blocks writes until owner activation.
-// FLOW: Service -> Repository -> Database
+// FLOW: SuperadminCommunicationNoticesCommandService | superadmin-communication-notices-runtime.factory.ts -> SuperadminCommunicationNoticesWriteRepository -> PostgreSQL (superadmin_communication_notices, changed)
+
 import {randomUUID} from 'node:crypto';
+
 import {databaseName,invariant} from '@/core/database/database-policy.js';
-import type {NoticeMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
+
 import {mapNotice,noticeId,revision,snapshotMetadata,type NoticeSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-snapshot.domain.js';
 import {active,noticeColumns,verifyNoticeTransaction,type NoticeTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.js';
+
+import type {NoticeMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
+
 /**
  * superadmin-communication-notices-write.repository implementation.
  */

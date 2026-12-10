@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional MASTER_DB security persistence; not live enforcement.
+// FLOW: repositories -> SuperadminSecurityMfaMfaPolicyEntity -> table superadmin_security_mfa_policies
+
 // One platform singleton, proposed canonical method codes (frontend display labels require mapping). Nullable admin/step-up flags are unresolved, not false. No MFA disable, enrollment, recovery codes, secrets, challenge, grace or step-up enforcement; identity remains owner.
+
 import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**

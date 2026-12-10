@@ -3,6 +3,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import { PromotionCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-dto/superadmin-plans-promotions-promotion-create-request.dto.js';
 import { PromotionFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-dto/superadmin-plans-promotions-filter.dto.js';
 import { SuperadminPlansPromotionsPromotionDomain } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-promotion.domain.js';
@@ -11,7 +12,7 @@ import { mapPromotionsToRagMarkdown } from '@/backend-superadmin/superadmin-modu
 import { SuperadminPlansPromotionsPromotionCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-promotion-create.service.js';
 import { createPlansPromotionsStandaloneHarness } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/harness/plans-promotions.harness.js';
 import { PLANS_PROMOTIONS_DETERMINISTIC_SEEDS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/harness/plans-promotions.seed.js';
-import { SUPERADMIN_PLANS_PROMOTIONS_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/fixtures/mock-scenarios.js';
+import { SUPERADMIN_PLANS_PROMOTIONS_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/fixtures/superadmin-plans-promotions-mock-scenarios.js';
 
 test('8-state mock scenario catalog defines all required canonical states', () => {
   const keys = Object.keys(SUPERADMIN_PLANS_PROMOTIONS_MOCK_SCENARIOS).sort();

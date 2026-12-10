@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Render authoritative plan metadata as Rule 117 Markdown without invented defaults.
-// FLOW: authorized query boundary -> owner-local RAG mapper -> text/markdown response.
+// FLOW: SuperadminPlansPricingCatalogHttpBoundary | SuperadminPlansPricingCatalogPlanListQueryService -> superadmin-plans-pricing-catalog-rag.mapper.ts -> mapped output
+
 import type { PricingPlanDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
 
 function display(value: string | number | boolean | null): string {

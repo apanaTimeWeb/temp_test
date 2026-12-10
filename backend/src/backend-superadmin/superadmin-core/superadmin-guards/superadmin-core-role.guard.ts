@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Role-based access control guard for backend-superadmin (Rule 0G, Rule 83).
+// FLOW: callers in superadmin-core -> SuperadminRolesGuard
+
 import { ForbiddenException, Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
+
 import { SUPERADMIN_ROLES_KEY } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 
 @Injectable()

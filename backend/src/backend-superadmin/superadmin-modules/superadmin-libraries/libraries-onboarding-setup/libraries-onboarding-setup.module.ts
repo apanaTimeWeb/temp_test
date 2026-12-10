@@ -1,9 +1,11 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for libraries-onboarding-setup.
-// FLOW: SuperadminLibrariesModule -> libraries-onboarding-setup.module.ts -> Controllers & Services.
+// FLOW: superadmin domain aggregator module -> LibrariesOnboardingSetupModule -> controllers/providers
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+
 import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/superadmin-core.module.js';
+
 import { SuperadminLibrariesOnboardingSetupOnboardingStateEntity } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.js';
 import { SuperadminLibrariesOnboardingSetupStateRepository } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-state.repository.js';
 import { SuperadminLibrariesOnboardingSetupCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-controllers/superadmin-libraries-onboarding-setup-command.controller.js';

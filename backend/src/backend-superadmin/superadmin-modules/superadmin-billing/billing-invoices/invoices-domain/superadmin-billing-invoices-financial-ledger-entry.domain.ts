@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-billing-invoices-financial-ledger-entry.domain.ts.
+// RESPONSIBILITY: Framework-free domain rules/models for billing-invoices (financial ledger entry).
+// FLOW: SuperadminBillingInvoicesFinancialLedgerEntryMapper | SuperadminBillingInvoicesInvoiceDetailResponseDto -> superadmin-billing-invoices-financial-ledger-entry.domain.ts
+
 export interface BillingInvoiceLedgerEntryProjection {
   readonly entryId: string;
   readonly invoiceId: string;

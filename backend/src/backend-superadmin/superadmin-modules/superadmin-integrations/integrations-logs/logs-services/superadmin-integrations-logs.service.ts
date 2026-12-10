@@ -1,7 +1,10 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-integrations-logs.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for integrations-logs (integrations logs): orchestrates SuperadminIntegrationsLogsStoreRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminIntegrationsLogsController -> SuperadminIntegrationsLogsService -> SuperadminIntegrationsLogsStoreRepository
+
 import { Injectable, Optional } from '@nestjs/common';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import {
   SuperadminIntegrationsLogsStoreRepository,
   type IntegrationDiagnosticLog,

@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Validate registered promotion metadata, without redemption or discount authority.
+// FLOW: SuperadminPlansPromotionsActivationService | SuperadminPlansPromotionsHttpBoundary | SuperadminPlansPromotionsInvoiceQuoteService | SuperadminPlansPromotionsPromotionListQueryService | +10 more -> superadmin-plans-promotions-snapshot.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);
 const invalid='PROMOTIONS.SNAPSHOT.INVALID';
 export function own(v:unknown,k:string,error=invalid):unknown {const d=v&&typeof v==='object'&&!Array.isArray(v)?Object.getOwnPropertyDescriptor(v,k):undefined;if(!d||!('value' in d))throw new InternalServerErrorException(error);return d.value;}

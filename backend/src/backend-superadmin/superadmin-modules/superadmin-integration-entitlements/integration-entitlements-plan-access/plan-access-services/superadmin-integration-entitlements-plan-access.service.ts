@@ -1,9 +1,14 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-integration-entitlements-plan-access.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for integration-entitlements-plan-access (integration entitlements plan access): orchestrates SuperadminIntegrationEntitlementsPlanAccessReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminIntegrationEntitlementsPlanAccessCommandController | SuperadminIntegrationEntitlementsPlanAccessQueryController -> SuperadminIntegrationEntitlementsPlanAccessService -> SuperadminIntegrationEntitlementsPlanAccessReadRepository
+
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminIntegrationEntitlementsPlanAccessReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-read.repository.js';
+
 export const PlanProviderEntitlementSchema = z
   .object({
     planCode: z.enum(['STARTER', 'PRO', 'ENTERPRISE']),

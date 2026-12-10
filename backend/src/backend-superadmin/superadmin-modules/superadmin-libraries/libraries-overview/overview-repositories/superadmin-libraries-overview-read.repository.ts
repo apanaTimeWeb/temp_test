@@ -1,8 +1,12 @@
 // RESPONSIBILITY: Redacted platform library directory; no tenant connection or contact/credential projection.
-// FLOW: Service -> Repository -> Database
+// FLOW: superadmin-libraries-overview-response.mapper.ts | superadmin-libraries-overview-runtime.factory.ts -> SuperadminLibrariesOverviewReadRepository -> PostgreSQL (libraries)
+
 import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
-import type {LibraryTx} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+
 import {normalizeLibraryDirectoryFilter} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-domain/superadmin-libraries-overview-directory-filter.domain.js';
+
+import type {LibraryTx} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+
 export interface LibrarySummary {readonly id:string;readonly code:string;readonly name:string;readonly city:string;readonly status:string;readonly revision:number}
 export interface LibraryPage {readonly page:number;readonly limit:number;readonly total:number;readonly items:readonly LibrarySummary[]}
 const fields='id::text AS id,code,name,city,status,revision';

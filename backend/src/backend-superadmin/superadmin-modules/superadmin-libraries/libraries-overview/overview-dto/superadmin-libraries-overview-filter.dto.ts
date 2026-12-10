@@ -1,7 +1,12 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-libraries-overview-filter.dto.ts.
+// RESPONSIBILITY: Request/response contract for libraries-overview (filter); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: LibraryDirectoryQueryService -> superadmin-libraries-overview-filter.dto.ts
+
 // Parse directory pagination before passing it to the authorized library runtime.
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 import { parseNumberedPage } from '@/core/utils/pagination.utils.js';
+
 export function parseLibraryDirectoryQuery(query: unknown): Readonly<{ page: number; limit: number }> {
   const pagination = parseNumberedPage(query);
   if (pagination.page > 10_000) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');

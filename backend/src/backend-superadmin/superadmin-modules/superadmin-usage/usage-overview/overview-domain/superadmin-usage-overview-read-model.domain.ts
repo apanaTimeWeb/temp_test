@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-read-model.domain.ts.
+// RESPONSIBILITY: Framework-free domain rules/models for usage-overview (read model).
+// FLOW: SuperadminUsageOverviewAnalyticsRepository | SuperadminUsageOverviewResponseMapper -> superadmin-usage-overview-read-model.domain.ts
+
 import type {
   LibraryUsageRecord,
   SystemUsageAggregates,

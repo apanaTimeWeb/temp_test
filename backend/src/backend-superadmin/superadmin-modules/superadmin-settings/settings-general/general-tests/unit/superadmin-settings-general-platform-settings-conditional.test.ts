@@ -1,9 +1,12 @@
 // RESPONSIBILITY: Superadmin module artifact for superadmin-settings-general-platform-settings-conditional.test.ts.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+
 import { validateMetadata as validate } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-domain/superadmin-settings-general-platform-settings-metadata.domain.js';
 import { SuperadminSettingsGeneralCreateConditionalSettings1796477900001 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-migrations/1796477900001-SuperadminSettingsGeneral-CreateConditionalSettings.js';
+
 const sample={"scopeKey":"PLATFORM","platformName":"Library OS","supportEmail":"support@example.com","supportPhone":"+91 12345 67890","currency":"INR","timezone":"Asia/Kolkata","defaultLanguage":"en","defaultMemberCapacity":500,"openingTime":"06:00","closingTime":"23:00","slotDurationMinutes":120,"checkInGraceMinutes":15,"autoApproveMembers":false,"weekendSchedule":"REGULAR","revision":0};
 function runner(active:boolean,fail=false){const sql:string[]=[];return {sql,q:{isTransactionActive:active,query:async(s:string)=>{sql.push(s);if(fail&&s.includes('Refusing to remove nonempty'))throw Error('nonempty');}}};}
 test('accepts only the documented candidate metadata shape',()=>{const result=validate(sample);assert.deepEqual(result,sample);assert.ok(Object.isFrozen(result));assert.throws(()=>validate({...sample,unexpected:'secret'}),/SHAPE_INVALID/);});

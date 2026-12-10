@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional MASTER_DB security persistence; not live enforcement.
+// FLOW: repositories -> SuperadminSecurityIpFirewallIpRuleEntity -> table superadmin_security_ip_rules
+
 // CIDR uses native PostgreSQL network type. Equal active networks unique regardless of rule type; overlap, trusted proxy/client IP and lockout-safe rule precedence require host contract. Client addedBy is not trusted actor identity.
+
 import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**

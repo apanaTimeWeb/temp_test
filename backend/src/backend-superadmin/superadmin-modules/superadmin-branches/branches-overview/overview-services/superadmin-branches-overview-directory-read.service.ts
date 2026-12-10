@@ -1,8 +1,11 @@
 // RESPONSIBILITY: Internal authorized tenant-directory orchestration. No controller or unverified host binding.
-// FLOW: Controller -> Service -> Repository
+// FLOW: SuperadminBranchesOverviewContextAuthority | superadmin-branches-overview-read-composition.service.ts -> SuperadminBranchesOverviewDirectoryReadService -> BranchDirectoryAuthority | BranchTenantRegistry | BranchTenantReadLease
+
 import { InternalServerErrorException } from '@nestjs/common';
+
 import {isUuid,isDatabaseName,own,normalizeDirectoryFilter,type BranchDirectoryEntry} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-directory-read.domain.js';
 import {SuperadminBranchesOverviewDirectoryReadRepository,type BranchReadQuery} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-directory-read.repository.js';
+
 // Proposed narrow host ports. The registry port is structurally compatible with TenantRegistry.active.
 export interface ActiveBranchTenant {readonly libraryId:string;readonly databaseIdentifier:string;readonly status:string;readonly revision:number;readonly schemaVersion:string|null;readonly attemptId:string;readonly verifiedAt:string|null;}
 export interface BranchDirectoryAuthority {authorize(libraryId:string,operation:'READ_DIRECTORY'|'READ_DETAIL',branchId?:string):Promise<unknown>;}

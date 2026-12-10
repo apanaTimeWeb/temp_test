@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Pure NestJS Domain Aggregator Module for superadmin-libraries (Rule 0A.2 Domain Quarantine).
-// FLOW: Host AppModule -> superadmin-libraries.module.ts -> autonomous child submodule modules.
+// FLOW: superadmin domain aggregator module -> SuperadminLibrariesModule -> controllers/providers
 
 import { Module } from '@nestjs/common';
+
 import { LibrariesOverviewModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/libraries-overview.module.js';
 import { LibrariesOnboardingSetupModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/libraries-onboarding-setup.module.js';
 import { LibrariesProfileConfigurationModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/libraries-profile-configuration.module.js';

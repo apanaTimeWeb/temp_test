@@ -1,6 +1,8 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-messaging-wallets-credit-overview.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for messaging-wallets-credit-overview (messaging wallets credit overview): parameterized data access; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminMessagingWalletsCreditOverviewQueryService -> SuperadminMessagingWalletsCreditOverviewRepository -> PostgreSQL
+
 import { Injectable } from '@nestjs/common';
+
 import type { MessagingWalletCreditProjectionItemDto } from '@/backend-superadmin/superadmin-modules/superadmin-messaging-wallets/messaging-wallets-credit-overview/credit-overview-dto/superadmin-messaging-wallets-credit-overview-projection-response.dto.js';
 
 /**

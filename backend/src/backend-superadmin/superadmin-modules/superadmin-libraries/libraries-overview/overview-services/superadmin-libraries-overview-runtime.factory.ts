@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Compose shared-owner library draft commands and platform reads with verified platform permission and atomic audit/outbox.
+// FLOW: LibraryDirectoryCommandController | LibraryDirectoryQueryService -> superadmin-libraries-overview-runtime.factory.ts
+
 import {isIP} from 'node:net';
+
 import { HttpStatus } from '@nestjs/common';
-import type {DataSource} from 'typeorm';
+
 import {invariant,uuid} from '@/core/database/database-policy.js';
 import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
@@ -12,13 +15,17 @@ import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '@/cor
 import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
 import {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
 import {CoreLibraryDraftRepository,snapshotLibraryDraft,type LibraryTx,type LibraryReceipt} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
-import {SuperadminLibrariesOverviewReadRepository,type LibraryPage,type LibrarySummary} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-read.repository.js';
 import {CoreLibraryOrganizationRepository,snapshotOrganization,type OrganizationRead} from '@/core/tenant-registry/repositories/core-library-organization.repository.js';
+
+import {SuperadminLibrariesOverviewReadRepository,type LibraryPage,type LibrarySummary} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-read.repository.js';
 import {SuperadminLibrariesOverviewEnrichedDirectoryRepository,snapshotDirectoryFilter,type DirectoryPage} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-enriched-directory.repository.js';
 import { LibrarySettingsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-settings.repository.js';
+
+import type {DataSource} from 'typeorm';
 import type { DirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';
 import type { IdempotencyReplay } from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
 import type { MutationResponse } from '@/core/idempotency/domain/core-idempotency-response.domain.js';
+
 type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE'|'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION'|'READ_PLAN_DIRECTORY'|'SEARCH_OWNER'|'UPDATE_STATUS'|'UPDATE_SETTINGS';
 export interface LibraryRuntimeConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Exclude<Action,'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION'|'READ_PLAN_DIRECTORY'|'SEARCH_OWNER'|'UPDATE_STATUS'|'UPDATE_SETTINGS'>,string>&{CONFIGURE_ORGANIZATION?:string;READ_ORGANIZATION?:string;READ_PLAN_DIRECTORY?:string;SEARCH_OWNER?:string;UPDATE_STATUS?:string;UPDATE_SETTINGS?:string}>;readonly redis:{namespace:string;ttlMs:number}}
 export interface LibraryRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}

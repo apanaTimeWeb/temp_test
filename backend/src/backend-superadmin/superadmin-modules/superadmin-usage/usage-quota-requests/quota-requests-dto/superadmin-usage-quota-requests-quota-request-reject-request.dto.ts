@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-usage-quota-requests-quota-request-reject-request.dto.ts.
+// RESPONSIBILITY: Request/response contract for usage-quota-requests (quota request reject request); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminUsageQuotaRequestsQuotaRequestRejectService -> SuperadminUsageQuotaRequestsQuotaRequestRejectRequestDto
+
 import { ApiProperty } from '@nestjs/swagger';
+
 import { z } from 'zod';
 
 export const SuperadminUsageQuotaRequestRejectSchema = z

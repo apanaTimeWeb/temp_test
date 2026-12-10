@@ -1,9 +1,12 @@
-import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for creating a promotion campaign (Rule 3 & Rule 116).
-// FLOW: CommandController -> superadmin-plans-promotions-promotion-create-request.dto.ts -> HttpBoundary / CommandService.
+// FLOW: SuperadminPlansPromotionsPromotionCreateService | SuperadminPlansPromotionsPromotionUpdateRequestDto -> SuperadminPlansPromotionsPromotionCreateRequestDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import { z } from 'zod';
+
 import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-constants/superadmin-plans-promotions-constants.js';
+
 import type { PromotionDiscountKind } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 
 /**

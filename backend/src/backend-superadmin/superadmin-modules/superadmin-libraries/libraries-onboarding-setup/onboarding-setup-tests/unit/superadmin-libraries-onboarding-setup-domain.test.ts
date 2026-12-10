@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Dependency-free domain regression suite.
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import {toMinorUnits,validateDraft,type OnboardingDraft} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-domain/superadmin-libraries-onboarding-setup-onboarding-state.domain.js';
+
 test('exact minor units and rejection of invalid amounts',()=>{
   assert.equal(toMinorUnits(123.45),'12345');assert.equal(toMinorUnits(0),'0');assert.equal(toMinorUnits(1.2),'120');
   for(const v of [-1,0.001,NaN,Infinity,1e20])assert.throws(()=>toMinorUnits(v));

@@ -1,11 +1,14 @@
-// RESPONSIBILITY: Superadmin HTTP controller for superadmin-billing-invoices-query.controller.
+// RESPONSIBILITY: HTTP boundary of billing-invoices: serves GET /superadmin/billing/invoices, GET /superadmin/billing/invoices/failure-policy, GET /superadmin/billing/invoices/:invoiceId; verifies the actor via guards and delegates to SuperadminBillingInvoicesInvoiceListQueryService, SuperadminBillingInvoicesInvoiceDetailQueryService, SuperadminBillingInvoicesPaymentFailurePolicyUpdateService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminBillingInvoicesQueryController -> SuperadminBillingInvoicesInvoiceListQueryService | SuperadminBillingInvoicesInvoiceDetailQueryService | SuperadminBillingInvoicesPaymentFailurePolicyUpdateService -> response envelope
+
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-// FLOW: HTTP -> Controller -> Service
 import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+
 import {
   SUPERADMIN_BILLING_INVOICES_PERMISSIONS,
   SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX,
@@ -13,6 +16,7 @@ import {
 import { SuperadminBillingInvoicesInvoiceDetailQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-detail-query.service.js';
 import { SuperadminBillingInvoicesInvoiceListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-list-query.service.js';
 import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.js';
+
 import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

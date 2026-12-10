@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Superadmin module artifact for core-contracts.stub.ts.
+// RESPONSIBILITY: Ambient host-contract stubs for offline compilation/tests of billing-invoices (Rule 0A.2 item 7).
+// FLOW: billing-invoices tests/harness -> core-contracts.stub.ts -> in-memory idempotency/audit/outbox ports
+
 import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 export interface BillingInvoicesIdempotencyPort {

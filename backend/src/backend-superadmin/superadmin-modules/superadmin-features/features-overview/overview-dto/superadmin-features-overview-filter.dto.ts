@@ -1,6 +1,10 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-features-overview-filter.dto.ts.
+// RESPONSIBILITY: Request/response contract for features-overview (filter); validated at the HTTP/service boundary and local to this sub-module (WET).
+// FLOW: SuperadminFeaturesOverviewPlatformModuleStateQueryService -> SuperadminFeaturesOverviewFilterDto
+
 import { ApiPropertyOptional } from '@nestjs/swagger';
+
 import { z } from 'zod';
+
 import { SUPERADMIN_FEATURE_CATEGORIES } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
 
 export const SuperadminFeaturesOverviewFilterSchema = z.object({

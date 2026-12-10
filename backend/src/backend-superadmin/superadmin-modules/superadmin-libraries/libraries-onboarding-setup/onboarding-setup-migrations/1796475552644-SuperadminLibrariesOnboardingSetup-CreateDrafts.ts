@@ -1,5 +1,8 @@
 // RESPONSIBILITY: ADDITIVE / guarded reversible MASTER_DB migration; explicit stream only.
+// FLOW: migration runner -> SuperadminLibrariesOnboardingSetupCreateDrafts1796475552644 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class SuperadminLibrariesOnboardingSetupCreateDrafts1796475552644 implements MigrationInterface {
   public readonly name = 'SuperadminLibrariesOnboardingSetupCreateDrafts1796475552644';
   public async up(queryRunner: QueryRunner): Promise<void> {

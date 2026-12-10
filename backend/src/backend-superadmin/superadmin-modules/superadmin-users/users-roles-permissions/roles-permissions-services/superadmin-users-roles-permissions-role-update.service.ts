@@ -1,15 +1,20 @@
 // RESPONSIBILITY: Compose authorized role-description changes; no role privilege or scope mutation.
-// FLOW: Controller -> Service -> Repository
+// FLOW: controller/service callers -> SuperadminUsersRoleUpdateService -> CoreAuthorizationRoleDescriptionWriteRepository | VerifiedPlatformIdentityPort | CorePlatformCommandPolicyService | CoreIdempotencyTransactionRepository | RetryLeasePort | CoreAuditAppendRepository | RoleDescriptionEventPort
+
 // Conditional candidate. An approved role-update event contract must be bound before any write.
+
 import {isIP} from 'node:net';
+
 import {invariant,uuid} from '@/core/database/database-policy.js';
 import {CoreAuthorizationRoleDescriptionWriteRepository,snapshotRoleDescription} from '@/core/authorization/repositories/core-authorization-role-description-write.repository.js';
-import type {CorePlatformCommandPolicyService,VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
-import type {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
 import {prepareIdempotentCommand} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
 import {withIdempotencyLease,type RetryLeasePort} from '@/core/idempotency/services/core-idempotency-command.service.js';
+
+import type {CorePlatformCommandPolicyService,VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import type {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
 import type {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
 import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+
 // Proposed owner integration port only, not a verified event binding.
 export interface RoleDescriptionEventPort {append(tx:PermissionTransaction,roleId:string,revision:number,requestId:string):Promise<void>}
 /**

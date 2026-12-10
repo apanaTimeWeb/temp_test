@@ -1,9 +1,14 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-api-rate-limits-policy.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for api-rate-limits-policy (api rate limits policy): orchestrates SuperadminApiRateLimitsPolicyRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminApiRateLimitsPolicyCommandController | SuperadminApiRateLimitsPolicyQueryController -> SuperadminApiRateLimitsPolicyService -> SuperadminApiRateLimitsPolicyRepository
+
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
 import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+
 import { SuperadminApiRateLimitsPolicyRepository } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy.repository.js';
+
 export const ApiRateLimitPolicySchema = z
   .object({
     planCode: z.enum(['STARTER', 'PRO', 'ENTERPRISE']),

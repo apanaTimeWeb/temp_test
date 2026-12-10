@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Maps PromotionDomainRecord into canonical API response DTOs and envelopes (Rule 28 & Rule 89).
-// FLOW: Query/CommandService -> superadmin-plans-promotions-response.mapper.ts -> ResponseDto.
+// FLOW: SuperadminPlansPromotionsPromotionListQueryService -> superadmin-plans-promotions-response.mapper.ts -> mapped output
 
 import type { PromotionDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 import type { StandalonePaginationMeta } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';

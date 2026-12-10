@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for 1796477700001-SuperadminIntegrationsProviders-CreateConditionalProviderMetadata.ts.
+// RESPONSIBILITY: TypeORM migration for integrations-providers: 1796477700001 SuperadminIntegrationsProviders CreateConditionalProviderMetadata.ts.
+// FLOW: migration runner -> SuperadminIntegrationsProvidersCreateConditionalProviderMetadata1796477700001 -> PostgreSQL schema
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Candidate schema only: no credential custody, provider activation, or live execution. */
 export class SuperadminIntegrationsProvidersCreateConditionalProviderMetadata1796477700001 implements MigrationInterface {
   name = 'SuperadminIntegrationsProvidersCreateConditionalProviderMetadata1796477700001';

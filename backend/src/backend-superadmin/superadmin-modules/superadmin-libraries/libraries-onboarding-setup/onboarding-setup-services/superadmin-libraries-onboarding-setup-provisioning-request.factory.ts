@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Compose explicit provisioning request metadata with verified platform permission and atomic audit/outbox.
+// FLOW: callers in libraries-onboarding-setup -> superadmin-libraries-onboarding-setup-provisioning-request.factory.ts
+
 import {isIP} from 'node:net';
-import type {DataSource} from 'typeorm';
-import type {EntityManager} from 'typeorm';
+
 import {invariant,uuid} from '@/core/database/database-policy.js';
 import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
@@ -12,6 +13,10 @@ import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '@/cor
 import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
 import {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
 import {TypeOrmMasterRegistryStore} from '@/core/tenant-registry/repositories/core-master-tenant-registry.repository.js';
+
+import type {DataSource} from 'typeorm';
+import type {EntityManager} from 'typeorm';
+
 type Action='INSPECT'|'REQUEST'|'RETRY';
 export interface ProvisioningRequestConfig {readonly masterDatabase:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Exclude<Action,'RETRY'>,string>&{RETRY?:string}>;readonly redis:{namespace:string;ttlMs:number}}
 export interface ProvisioningRequestContext {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}

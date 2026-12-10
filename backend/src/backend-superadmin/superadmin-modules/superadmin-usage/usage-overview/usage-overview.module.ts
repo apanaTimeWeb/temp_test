@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for usage-overview.module.ts.
+// RESPONSIBILITY: NestJS module wiring for usage-overview: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> UsageOverviewModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminUsageOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-controllers/superadmin-usage-overview-query.controller.js';
 import { SuperadminUsageOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-rag.mapper.js';
 import { SuperadminUsageOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-response.mapper.js';

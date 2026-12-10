@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Conditional immutable platform billing evidence; no payment/refund/issuance authority.
+// FLOW: repositories -> SuperadminBillingInvoicesCreditNoteEntity -> table superadmin_billing_credit_notes
+
 import {Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn} from 'typeorm';
+
 import {ImmutableBaseEntity} from '@/core/entities/immutable-base.entity.js';
+
 /**
  * Conditional immutable platform billing evidence; no payment/refund/issuance authority.
  * Maps persistence table `superadmin_billing_credit_notes`.

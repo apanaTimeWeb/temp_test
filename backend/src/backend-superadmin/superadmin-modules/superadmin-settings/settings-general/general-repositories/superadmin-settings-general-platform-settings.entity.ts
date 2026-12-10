@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Owner-local conditional metadata; not operational authority.
+// FLOW: repositories -> SuperadminSettingsGeneralPlatformSettingsEntity -> table superadmin_settings_platform_settings
+
 import { Entity, Column, Check, Unique } from 'typeorm';
+
 import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
+
 /**
  * Owner-local conditional metadata; not operational authority.
  * Maps persistence table `superadmin_settings_platform_settings`.

@@ -1,5 +1,8 @@
-// RESPONSIBILITY: Superadmin module artifact for analytics-platform-reports.module.ts.
+// RESPONSIBILITY: NestJS module wiring for analytics-platform-reports: registers its controllers, services, repositories and mappers.
+// FLOW: superadmin domain aggregator module -> AnalyticsPlatformReportsModule -> controllers/providers
+
 import { Module } from '@nestjs/common';
+
 import { SuperadminAnalyticsPlatformReportsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-controllers/superadmin-analytics-platform-reports-command.controller.js';
 import { SuperadminAnalyticsPlatformReportsController } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-controllers/superadmin-analytics-platform-reports.controller.js';
 import { SuperadminAnalyticsPlatformReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-services/superadmin-analytics-platform-reports.service.js';

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Maps LibraryOverviewDomainRecord collections to token-optimized RAG markdown (Rule 117).
-// FLOW: QueryController (?format=rag) -> superadmin-libraries-overview-rag.mapper.ts -> sanitized Markdown string.
+// FLOW: services -> superadmin-libraries-overview-rag.mapper.ts -> mapped output
 
 import type { LibraryOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-types/superadmin-libraries-overview-types.js';
 

@@ -1,6 +1,8 @@
-// RESPONSIBILITY: Superadmin application service for superadmin-integrations-overview.service.
-// FLOW: Controller -> Service -> Repository
+// RESPONSIBILITY: Application service for integrations-overview (integrations overview): orchestrates domain rules; owns no SQL (Rule 7).
+// FLOW: SuperadminIntegrationsOverviewController -> SuperadminIntegrationsOverviewService -> domain rules only
+
 import { Injectable } from '@nestjs/common';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 /**

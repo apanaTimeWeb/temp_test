@@ -1,5 +1,8 @@
-import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Validate internal library-directory filters without invoking accessors.
+// FLOW: SuperadminLibrariesOverviewReadRepository | superadmin-libraries-overview-runtime.factory.ts -> superadmin-libraries-overview-directory-filter.domain.ts
+
+import { InternalServerErrorException } from '@nestjs/common';
+
 export const libraryStatuses=['DRAFT','ACTIVE','TRIAL','MAINTENANCE','SUSPENDED'] as const;
 export type LibraryStatus=typeof libraryStatuses[number];
 export interface LibraryDirectoryFilter {readonly search:string;readonly status:LibraryStatus|null}

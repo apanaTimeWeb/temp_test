@@ -1,12 +1,15 @@
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Command controller for analytics billing reports & export (Rule 48, ISSUE-036).
-// FLOW: HTTP POST -> Controller -> Service
+// FLOW: HTTP request -> SuperadminAnalyticsBillingReportsCommandController -> SuperadminAnalyticsBillingReportsService -> response envelope
+
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+
 import { SuperadminAnalyticsBillingReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-services/superadmin-analytics-billing-reports.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

@@ -1,7 +1,9 @@
-// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-notifications-templates.repository.
-// FLOW: Service -> Repository -> Database
+// RESPONSIBILITY: Persistence layer for notifications-templates (notifications templates): parameterized data access on superadmin_notifications_templates_records; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminNotificationsTemplatesService -> SuperadminNotificationsTemplatesRepository -> PostgreSQL (superadmin_notifications_templates_records)
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
 import type { DataSource } from 'typeorm';
 
 export interface NotificationTemplateEntityRecord {

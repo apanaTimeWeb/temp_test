@@ -1,6 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Response DTOs for pricing catalog list and detail reads (Rule 28, Rule 82A, Rule 94).
-// FLOW: ResponseMapper -> superadmin-plans-pricing-catalog-list-response.dto.ts -> QueryController JSON envelope.
+// FLOW: SuperadminPlansPricingCatalogCommandResponseDto | SuperadminPlansPricingCatalogPlanListQueryService | superadmin-plans-pricing-catalog-response.mapper.ts -> SuperadminPlansPricingCatalogPlanItemResponseDto
+
+import { ApiProperty } from '@nestjs/swagger';
 
 import type { PlanBackupPolicy, PlanSupportLevel, PlanTierType } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
 import type { StandalonePaginationMeta } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.js';

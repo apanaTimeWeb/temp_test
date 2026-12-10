@@ -1,16 +1,21 @@
 // RESPONSIBILITY: Internal administrative display-name update with retry, audit and outbox evidence.
-// FLOW: Controller -> Service -> Repository
+// FLOW: controller/service callers -> SuperadminUsersDirectoryUserUpdateService -> CoreIdentityAdminProfileWriteRepository | VerifiedPlatformIdentityPort | CorePlatformCommandPolicyService | CoreIdempotencyTransactionRepository | RetryLeasePort | CoreAuditAppendRepository | CoreResourceChangeOutboxRepository
+
 // Host must provide independently verified permission key and transaction dependencies; no public route.
+
 import {isIP} from 'node:net';
+
 import {invariant,uuid} from '@/core/database/database-policy.js';
 import {CoreIdentityAdminProfileWriteRepository,snapshotAdminDisplayName} from '@/core/identity/repositories/core-identity-admin-profile-write.repository.js';
-import type {CorePlatformCommandPolicyService,VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
-import type {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
 import {prepareIdempotentCommand} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
 import {withIdempotencyLease,type RetryLeasePort} from '@/core/idempotency/services/core-idempotency-command.service.js';
+
+import type {CorePlatformCommandPolicyService,VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import type {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
 import type {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
 import type {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
 import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+
 /**
  * superadmin-users-directory-user-update.service implementation.
  */
