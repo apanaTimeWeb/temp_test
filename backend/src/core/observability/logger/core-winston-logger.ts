@@ -39,6 +39,24 @@ function redactSensitiveValue(value: unknown, depth = 0): unknown {
   return value;
 }
 
+const NOISY_NEST_BOOT_CONTEXTS = new Set([
+  'RouterExplorer',
+  'RoutesResolver',
+  'InstanceLoader',
+]);
+
+const suppressNestBootNoiseFormat = winston.format(info => {
+  if (
+    process.env.LOG_VERBOSE_NEST !== 'true' &&
+    info.level === 'info' &&
+    typeof info.context === 'string' &&
+    NOISY_NEST_BOOT_CONTEXTS.has(info.context)
+  ) {
+    return false;
+  }
+  return info;
+});
+
 const redactFormat = winston.format(info => {
   for (const [k, v] of Object.entries(info)) {
     if (SENSITIVE_KEYS.has(k.toLowerCase())) {
@@ -80,6 +98,7 @@ export function createCoreWinstonLogger(options: CoreWinstonLoggerOptions = {}):
   const jsonConsole = options.jsonConsole ?? (process.env.LOG_FORMAT === 'json' || nodeEnv === 'production');
 
   const baseFormats = [
+    suppressNestBootNoiseFormat(),
     redactFormat(),
     winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss.SSS' }),
     winston.format.errors({ stack: true }),
