@@ -15,6 +15,8 @@ export const SUPERADMIN_BRANCHES_OVERVIEW_ROUTES = {
 export const SUPERADMIN_BRANCHES_OVERVIEW_API = {
   list: '/api/v1/superadmin/branches',
   create: '/api/v1/superadmin/branches',
+  update: (id: string) => `/api/v1/superadmin/branches/${id}`,
+  updateStatus: (id: string) => `/api/v1/superadmin/branches/${id}/status`,
   close: '/api/v1/superadmin/branches/close',
   transferManager: '/api/v1/superadmin/branches/transfer-manager',
 } as const;

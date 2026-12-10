@@ -8,6 +8,7 @@ import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchSuperadminBranchesApi,
   createSuperadminBranchApi,
+  updateSuperadminBranchApi,
   updateSuperadminBranchStatusApi,
   transferSuperadminBranchManagerApi,
 } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api';
@@ -128,6 +129,17 @@ export function useSuperadminBranchesOverview() {
 
   const updateBranch = useCallback((id: string, updates: Partial<SuperadminBranchRecord>) => {
     setBranches((prev) => prev.map((b) => b.id === id ? { ...b, ...updates, lastAuditAction: 'Details Updated' } : b));
+    void updateSuperadminBranchApi(id, {
+      ...(updates.name !== undefined ? { name: updates.name } : {}),
+      ...(updates.city !== undefined ? { city: updates.city } : {}),
+      ...(updates.address !== undefined ? { address: updates.address } : {}),
+      ...(updates.capacity !== undefined ? { capacity: Number(updates.capacity) } : {}),
+      ...(updates.workingHours !== undefined ? { workingHours: updates.workingHours } : {}),
+      ...(updates.weeklyHolidays !== undefined ? { weeklyHolidays: updates.weeklyHolidays } : {}),
+      ...(updates.allowedModules !== undefined ? { allowedModules: updates.allowedModules } : {}),
+    }, createIdempotencyKey()).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update branch details');
+    });
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'EDIT', performedBy: 'SuperAdmin', details: 'Address, contact or operational settings updated' });
   }, [branches, recordAudit]);

@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import { DataSource } from 'typeorm';
 
+import { BranchNotFoundException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
+
 import type { BranchCreateWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
 import type { BranchCloseWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-close.service.js';
 import type { ManagerTransferWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-manager-transfer.service.js';
@@ -204,5 +206,80 @@ export class SuperadminBranchesOverviewRuntimeRepository
       ),
     );
     return { ...mapRow(rows[0]), managerName: p.newManagerName };
+  }
+
+  /**
+   * @description Updates mutable branch metadata fields in public.branches.
+   * @returns Promise resolving to the updated BranchOverviewDomainRecord.
+   */
+  async updateBranch(
+    _actorId: string,
+    branchId: string,
+    payload: {
+      name?: string;
+      city?: string;
+      address?: string;
+      capacity?: number;
+      workingHours?: string;
+      weeklyHolidays?: string;
+      allowedModules?: Record<string, boolean> | string[];
+    },
+  ): Promise<BranchOverviewDomainRecord> {
+    const modulesJson = payload.allowedModules !== undefined ? JSON.stringify(payload.allowedModules) : null;
+    const rows = unwrapRows(
+      await this.dataSource.query(
+        `UPDATE public.branches
+         SET name = COALESCE($2, name),
+             city = COALESCE($3, city),
+             address = COALESCE($4, address),
+             capacity = COALESCE($5, capacity),
+             working_hours = COALESCE($6, working_hours),
+             weekly_holidays = COALESCE($7, weekly_holidays),
+             allowed_modules = COALESCE($8::jsonb, allowed_modules),
+             revision = revision + 1,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1::uuid AND deleted_at IS NULL
+         RETURNING id::text, library_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
+        [
+          branchId,
+          payload.name ?? null,
+          payload.city ?? null,
+          payload.address ?? null,
+          payload.capacity ?? null,
+          payload.workingHours ?? null,
+          payload.weeklyHolidays ?? null,
+          modulesJson,
+        ],
+      ),
+    );
+    if (rows.length === 0) throw new BranchNotFoundException(branchId);
+    return mapRow(rows[0]);
+  }
+
+  /**
+   * @description Updates operational status of a branch in public.branches.
+   * @returns Promise resolving to the updated BranchOverviewDomainRecord.
+   */
+  async updateBranchStatus(
+    _actorId: string,
+    branchId: string,
+    status: BranchOperatingStatus,
+    reason?: string,
+  ): Promise<BranchOverviewDomainRecord> {
+    const rows = unwrapRows(
+      await this.dataSource.query(
+        `UPDATE public.branches
+         SET status = $2,
+             closure_notes = COALESCE($3, closure_notes),
+             closed_at = CASE WHEN $2 = 'closed' THEN CURRENT_TIMESTAMP ELSE NULL END,
+             revision = revision + 1,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1::uuid AND deleted_at IS NULL
+         RETURNING id::text, library_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
+        [branchId, status, reason ?? null],
+      ),
+    );
+    if (rows.length === 0) throw new BranchNotFoundException(branchId);
+    return mapRow(rows[0]);
   }
 }

@@ -19,6 +19,19 @@ export async function createSuperadminBranchApi(
   });
 }
 
+export async function updateSuperadminBranchApi(
+  branchId: string,
+  payload: Partial<Pick<SuperadminBranchRecord, 'name' | 'city' | 'address' | 'capacity' | 'workingHours' | 'weeklyHolidays' | 'allowedModules'>>,
+  idempotencyKey = createIdempotencyKey(),
+): Promise<ApiResponse<SuperadminBranchRecord>> {
+  return apiFetch<SuperadminBranchRecord>(SUPERADMIN_BRANCHES_OVERVIEW_API.update(branchId), {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}
+
 export async function updateSuperadminBranchStatusApi(
   branchId: string,
   status: SuperadminBranchRecord['status'],
@@ -27,14 +40,22 @@ export async function updateSuperadminBranchStatusApi(
   extra?: { outstandingBooks?: number; memberDuesMinor?: number },
 ): Promise<ApiResponse<{ branchId: string; status: string; reason?: string }>> {
   const closureNotes = reason && reason.trim().length >= 5 ? reason.trim() : `Status changed to ${status}`;
-  return apiFetch<{ branchId: string; status: string; reason?: string }>(SUPERADMIN_BRANCHES_OVERVIEW_API.close, {
-    method: 'POST',
-    body: JSON.stringify({
-      branchId,
-      outstandingBooks: extra?.outstandingBooks ?? 0,
-      memberDuesMinor: extra?.memberDuesMinor ?? 0,
-      closureNotes,
-    }),
+  if (status === 'closed') {
+    return apiFetch<{ branchId: string; status: string; reason?: string }>(SUPERADMIN_BRANCHES_OVERVIEW_API.close, {
+      method: 'POST',
+      body: JSON.stringify({
+        branchId,
+        outstandingBooks: extra?.outstandingBooks ?? 0,
+        memberDuesMinor: extra?.memberDuesMinor ?? 0,
+        closureNotes,
+      }),
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    });
+  }
+  return apiFetch<{ branchId: string; status: string; reason?: string }>(SUPERADMIN_BRANCHES_OVERVIEW_API.updateStatus(branchId), {
+    method: 'PATCH',
+    body: JSON.stringify({ status, reason: closureNotes }),
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });

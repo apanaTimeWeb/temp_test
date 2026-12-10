@@ -57,7 +57,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
 
   useEffect(() => {
     let active = true;
-    void fetchOnboardingState('default').then((res) => {
+    void fetchOnboardingState('00000000-0000-4000-8000-000000000000').then((res) => {
       const payloadObj = extractSuperadminObject(res);
       if (active && payloadObj) {
         const remote = payloadObj as Partial<{ branch: BranchDetailsData; shifts: ShiftsData; seats: SeatsData; plans: PlansData }>;
@@ -73,13 +73,13 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
   const nextStep = () => {
-    void saveOnboardingStep({ step, branch, shifts, seats, plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+    void saveOnboardingStep({ libraryId: '00000000-0000-4000-8000-000000000000', step, branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) }, shifts: shifts.shifts, seats, plans: plans.plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
     setStep(s => Math.min(STEPS.length, s + 1));
   };
   const prevStep = () => setStep(s => Math.max(1, s - 1));
 
   const handleLaunch = () => {
-    void saveOnboardingStep({ step, completed: true, branch, shifts, seats, plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+    void saveOnboardingStep({ libraryId: '00000000-0000-4000-8000-000000000000', step: STEPS.length, branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) }, shifts: shifts.shifts, seats, plans: plans.plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
     setLaunchNotice(tCopy('COPY.SETUP_LAUNCH_UNAVAILABLE'));
   };
 

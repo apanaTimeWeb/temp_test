@@ -75,29 +75,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
         });
       }
     }).catch(() => undefined);
-    const handleSaveProfile = async (data: SuperadminSystemProfileFormValues) => {
-    setIsSavingProfile(true);
-    setProfileErrorMessage('');
-    setProfilePreviewMessage('');
-    try {
-      await updateLibraryProfile(
-        {
-          fullName: data.fullName,
-          email: data.email,
-          phone: data.phone,
-        },
-        createIdempotencyKey(),
-      );
-      reset(data);
-      setProfilePreviewMessage(`Profile updated successfully for ${data.fullName}!`);
-    } catch (error) {
-      setProfileErrorMessage(error instanceof Error ? error.message : 'Failed to update profile.');
-    } finally {
-      setIsSavingProfile(false);
-    }
-  };
-
-  return () => { active = false; };
+    return () => { active = false; };
   }, [reset]);
   useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard(isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
 

@@ -95,12 +95,18 @@ export class SuperadminLibrariesOnboardingSetupStateRepository
    * @returns Promise resolving to the operation result.
    */
   async findByLibraryId(libraryId: string): Promise<OnboardingSetupDomainRecord | null> {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(libraryId);
     const rows = (await this.dataSource.query(
-      `SELECT id::text, library_id::text, revision
-       FROM public.superadmin_libraries_onboarding_setups
-       WHERE (library_id = $1::uuid OR id = $1::uuid OR library_id IS NULL) AND deleted_at IS NULL
-       ORDER BY created_at DESC LIMIT 1`,
-      [libraryId],
+      isUuid
+        ? `SELECT id::text, library_id::text, revision
+           FROM public.superadmin_libraries_onboarding_setups
+           WHERE (library_id = $1::uuid OR id = $1::uuid OR library_id IS NULL) AND deleted_at IS NULL
+           ORDER BY created_at DESC LIMIT 1`
+        : `SELECT id::text, library_id::text, revision
+           FROM public.superadmin_libraries_onboarding_setups
+           WHERE library_id IS NULL AND deleted_at IS NULL
+           ORDER BY created_at DESC LIMIT 1`,
+      isUuid ? [libraryId] : [],
     )) as { id: string; library_id: string | null; revision: number }[];
     if (rows.length === 0) return null;
     return {
