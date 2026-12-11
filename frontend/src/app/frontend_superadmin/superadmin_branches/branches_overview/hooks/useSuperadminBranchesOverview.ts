@@ -2,11 +2,12 @@
 // RESPONSIBILITY: Own state and lifecycle for Branch Management (Module 03).
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { createIdempotencyKey } from '@/lib/api';
 import { toast } from 'sonner';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchSuperadminBranchesApi,
+  fetchSuperadminBranchesLibrariesApi,
   createSuperadminBranchApi,
   updateSuperadminBranchApi,
   updateSuperadminBranchStatusApi,
@@ -35,7 +36,7 @@ export function useSuperadminBranchesOverview() {
         setBranches(items as any);
       }
     }).catch(() => undefined);
-    void apiFetch<unknown>('/api/v1/superadmin/libraries', { method: 'GET' }).then((res) => {
+    void fetchSuperadminBranchesLibrariesApi().then((res) => {
       const items = extractSuperadminArray(res);
       if (!active || !items || items.length === 0) return;
       const mapped = items.map((raw) => {

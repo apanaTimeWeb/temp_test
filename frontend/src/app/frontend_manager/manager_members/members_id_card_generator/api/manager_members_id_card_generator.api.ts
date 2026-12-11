@@ -24,7 +24,7 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
     const response = await apiFetch<unknown>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.LIST);
     if (response && typeof response === 'object' && 'success' in response) {
       if (!response.success) {
-        if (response.errorCode === 'UPSTREAM_UNAVAILABLE' || response.message === 'upstream unavailable') {
+        if (!isFrontendDemoModeEnabled() || response.errorCode === 'UPSTREAM_UNAVAILABLE' || response.message === 'upstream unavailable') {
           unwrapManagerApiResponse(response, 'Unable to load student records.');
         }
         return MANAGER_ID_CARD_DEMO_STUDENTS;
@@ -47,7 +47,7 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
     const response = await apiFetch<unknown>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.DETAIL(id));
     if (response && typeof response === 'object' && 'success' in response) {
       if (!response.success) {
-        if (response.errorCode === 'UPSTREAM_UNAVAILABLE' || response.message === 'upstream unavailable') {
+        if (!isFrontendDemoModeEnabled() || response.errorCode === 'UPSTREAM_UNAVAILABLE' || response.message === 'upstream unavailable') {
           unwrapManagerApiResponse(response, 'Unable to load the selected student.');
         }
         const found = MANAGER_ID_CARD_DEMO_STUDENTS.find((s) => s.id === id || s.smartId === id);
