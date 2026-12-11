@@ -9,6 +9,7 @@ import type {
   RegularizeAttendanceInput,
   StaffAttendanceRecord,
   StaffLeaveRequest,
+  StaffRosterSlot,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
 import type {
   AdminStaffAttendanceModel,
@@ -31,7 +32,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
 
   const [tab, setTab] = useState<StaffAttendanceViewTab>('logs');
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
-  const [selectedDate, setSelectedDate] = useState<string>('2026-11-04');
+  const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
   const [selectedShift, setSelectedShift] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -45,6 +46,9 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   );
   const [leaveRequests, setLeaveRequests] = useState<StaffLeaveRequest[]>(() =>
     isDemoMode ? ADMIN_STAFF_LEAVE_REQUEST_DEMO_DATA : []
+  );
+  const [rosterSlots, setRosterSlots] = useState<StaffRosterSlot[]>(() =>
+    isDemoMode ? ADMIN_STAFF_ROSTER_DEMO_DATA : []
   );
   const [inspectingRecord, setInspectingRecord] = useState<StaffAttendanceRecord | null>(null);
   const [regularizingRecord, setRegularizingRecord] = useState<StaffAttendanceRecord | null>(null);
@@ -85,6 +89,49 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
         setRecords(normalized);
       }
     }).catch(() => undefined);
+
+    const qs = effectiveBranchId && effectiveBranchId !== 'all' ? `?branchId=${encodeURIComponent(effectiveBranchId)}` : '';
+    void apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_ATTENDANCE_API.ROSTER}${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !Array.isArray(res.data)) return;
+        setRosterSlots(
+          res.data.map((r) => ({
+            id: String(r.id ?? ''),
+            staffId: String(r.staffId ?? ''),
+            staffName: String(r.staffName ?? 'Staff Member'),
+            role: String(r.role ?? 'STAFF'),
+            branchId: String(r.branchId ?? ''),
+            branchName: String(r.branchName ?? 'Main Branch'),
+            shiftType: (r.shiftType as StaffRosterSlot['shiftType']) ?? 'MORNING',
+            timing: String(r.timing ?? r.shiftTiming ?? ''),
+            daysActive: Array.isArray(r.daysActive) ? r.daysActive.map(String) : [],
+          })),
+        );
+      })
+      .catch(() => undefined);
+
+    void apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_ATTENDANCE_API.LIST}/leaves${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !Array.isArray(res.data)) return;
+        setLeaveRequests(
+          res.data.map((r) => ({
+            id: String(r.id ?? ''),
+            staffId: String(r.staffId ?? ''),
+            staffName: String(r.staffName ?? 'Staff Member'),
+            role: String(r.role ?? 'STAFF'),
+            branchId: String(r.branchId ?? ''),
+            branchName: String(r.branchName ?? 'Main Branch'),
+            leaveType: (r.leaveType as StaffLeaveRequest['leaveType']) ?? 'CASUAL',
+            startDate: String(r.startDate ?? '').slice(0, 10),
+            endDate: String(r.endDate ?? '').slice(0, 10),
+            daysCount: Number(r.daysCount ?? 1),
+            reason: String(r.reason ?? ''),
+            status: (r.status as StaffLeaveRequest['status']) ?? 'PENDING',
+          })),
+        );
+      })
+      .catch(() => undefined);
+
     return () => { active = false; };
   }, [effectiveBranchId, isDemoMode]);
 
@@ -100,7 +147,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   }, [records, effectiveBranchId, selectedShift, statusFilter, searchQuery]);
 
   const filteredRoster = useMemo(() => {
-    const rosterSource = isDemoMode ? ADMIN_STAFF_ROSTER_DEMO_DATA : [];
+    const rosterSource = isDemoMode ? ADMIN_STAFF_ROSTER_DEMO_DATA : rosterSlots;
     return rosterSource.filter((slot) => {
       if (effectiveBranchId !== 'all' && slot.branchId !== effectiveBranchId) return false;
       if (selectedShift !== 'all' && slot.shiftType !== selectedShift) return false;
@@ -108,7 +155,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
       const q = searchQuery.toLowerCase().trim();
       return slot.staffName.toLowerCase().includes(q) || slot.role.toLowerCase().includes(q);
     });
-  }, [effectiveBranchId, selectedShift, searchQuery]);
+  }, [effectiveBranchId, isDemoMode, rosterSlots, selectedShift, searchQuery]);
 
   const filteredLeaves = useMemo(() => {
     return leaveRequests.filter((l) => {

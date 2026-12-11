@@ -51,7 +51,11 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   useManagerMembersEnquiriesUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi });
   const onValidateDraft = handleSubmit(async (values) => {
     try {
-      const branchId = typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '00000000-0000-4000-8000-000000000020') : '00000000-0000-4000-8000-000000000020';
+      const branchId = typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '';
+      if (!branchId) {
+        setDraftFeedback('Select an active branch before creating an enquiry.');
+        return;
+      }
       await createManagerEnquiriesEnquiry({
         branchId,
         name: values.name.trim(),

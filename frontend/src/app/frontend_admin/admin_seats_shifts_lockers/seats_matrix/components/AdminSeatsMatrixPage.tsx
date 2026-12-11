@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminSeatMatrixSeatMatrixPage component owned by admin_seat_matrix; responsibility folder: admin_seat_matrix_components_views.
 
-import { updateAdminSeatMatrixStatus } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/api/admin_seats_matrix_api';
+import { createAdminMatrixSeat, updateAdminSeatMatrixStatus } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/api/admin_seats_matrix_api';
 import { ADMIN_SEAT_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/api/admin_seats_matrix.query_keys';
 import AdminSeatsMatrixBulkGenerateModal from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/components/AdminSeatsMatrixBulkGenerateModal';
 import {
@@ -44,7 +44,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
   const queryClient = useQueryClient();
   const queryKey = useMemo(() => ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ resource: 'seat-matrix', demo: isDemo }), [isDemo]);
 
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranch, isAllBranches, branches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
   const [activeTab, setActiveTab] = useState<(typeof ADMIN_SEAT_MATRIX_SHIFTS)[number]>('All');
   const [statusFilter, setStatusFilter] = useState<SeatStatusFilter>('all');
@@ -198,6 +198,30 @@ export function AdminSeatMatrixSeatMatrixPage() {
   };
 
   const handleBulkGenerateSeats = (newSeats: AdminSeatMatrixSeatMatrixViewModel[]) => {
+    if (!isDemo) {
+      const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
+      if (!targetBranchId) {
+        toast.error('Select a branch before generating seats.', { id: 'admin-seat-matrix-bulk-error' });
+        return;
+      }
+      void Promise.allSettled(
+        newSeats.map((s) =>
+          createAdminMatrixSeat({
+            branchId: targetBranchId,
+            seatCode: String(s.id),
+          }),
+        ),
+      ).then((results) => {
+        const okCount = results.filter((r) => r.status === 'fulfilled').length;
+        if (okCount > 0) {
+          void queryClient.invalidateQueries({ queryKey });
+          toast.success(`Created ${okCount} seat(s) in branch.`, { id: 'admin-seat-matrix-bulk-success' });
+        } else {
+          toast.error('Failed to create generated seats.', { id: 'admin-seat-matrix-bulk-error' });
+        }
+      });
+      return;
+    }
     queryClient.setQueryData<AdminSeatMatrixSeatMatrixViewModel[]>(queryKey, (current) => {
       const list = current && current.length > 0 ? current : generateFallbackSeatMatrix();
       const existingIds = new Set(list.map((s) => s.id));

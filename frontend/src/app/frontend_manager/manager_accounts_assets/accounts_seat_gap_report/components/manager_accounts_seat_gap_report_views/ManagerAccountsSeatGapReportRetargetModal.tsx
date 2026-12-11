@@ -11,6 +11,8 @@ import {
   buildRetargetWhatsAppMessage,
   formatSeatGapMinorInr,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Check, Clock, Copy, Megaphone, Send, Target, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -31,25 +33,60 @@ export function ManagerAccountsSeatGapReportRetargetModal({
   onClose,
   onOfferSent,
 }: ManagerAccountsSeatGapReportRetargetModalProps) {
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveLeads, setLiveLeads] = useState<MatchingLead[]>([]);
   const [selectedOfferType, setSelectedOfferType] = useState<string>('early_bird');
   const [selectedLeadId, setSelectedLeadId] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
   const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/members/enquiries', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveLeads(
+          rows.map((raw) => {
+            const r = raw as Record<string, unknown>;
+            return {
+              id: String(r.id ?? ''),
+              name: String(r.name ?? 'Lead'),
+              phone: String(r.phone ?? ''),
+              preferredShift: String(r.preferredShift ?? 'Morning'),
+              preferredFloor: String(r.preferredFloor ?? 'Any Floor'),
+              budget: String(r.budget ?? '—'),
+              intent: (r.status === 'VISITED' || r.status === 'FOLLOW_UP' ? 'High' : 'Medium') as MatchingLead['intent'],
+              inquiryDate: String(r.enquiryDate ?? r.createdAt ?? '').slice(0, 10),
+              status: String(r.status ?? 'New'),
+            };
+          }),
+        );
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [isOpen, isDemoMode]);
 
   useEffect(() => () => {
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
   }, []);
 
   const matchingLeads = useMemo(() => {
-    if (!seat) return DEMO_INQUIRY_LEADS;
+    const source = isDemoMode ? DEMO_INQUIRY_LEADS : liveLeads;
+    if (!seat) return source;
     const shiftKeyword = seat.shift.toLowerCase();
-    return DEMO_INQUIRY_LEADS.filter((l) => {
+    return source.filter((l) => {
       if (shiftKeyword.includes('morning') && l.preferredShift.toLowerCase() === 'morning') return true;
       if (shiftKeyword.includes('afternoon') && l.preferredShift.toLowerCase() === 'afternoon') return true;
       if (shiftKeyword.includes('night') && l.preferredShift.toLowerCase() === 'night') return true;
       return true;
     });
-  }, [seat]);
+  }, [isDemoMode, liveLeads, seat]);
 
   useEffect(() => {
     if (matchingLeads.length > 0 && !selectedLeadId) {

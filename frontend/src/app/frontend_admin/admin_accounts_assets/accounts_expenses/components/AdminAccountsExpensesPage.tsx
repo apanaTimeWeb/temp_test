@@ -164,6 +164,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
       try {
         await apiFetch<unknown>(`/api/v1/admin/accounting/expenses/${encodeURIComponent(backendId)}/approval`, {
           method: 'PATCH',
+          idempotencyKey: createIdempotencyKey(),
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: 'APPROVED' }),
         });
@@ -185,6 +186,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
       try {
         await apiFetch<unknown>(`/api/v1/admin/accounting/expenses/${encodeURIComponent(backendId)}/approval`, {
           method: 'PATCH',
+          idempotencyKey: createIdempotencyKey(),
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: 'REJECTED', rejectionReason: reason }),
         });

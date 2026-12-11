@@ -42,3 +42,15 @@ export async function updateAdminSeatMatrixStatus(seatId: string, status: string
   });
 }
 
+export async function createAdminMatrixSeat(body: {
+  branchId: string;
+  seatCode: string;
+  zoneLabel?: string;
+}) {
+  return apiFetch<unknown>('/api/v1/admin/seats', {
+    method: 'POST',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify(body),
+  });
+}
+

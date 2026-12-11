@@ -52,8 +52,8 @@ function mapAdminFinancePayment(record: AdminFinancePaymentApiRecord): AdminFina
     status,
     deletionReason: record.deletionReason,
     branch: rec.branch as string | undefined,
-    studentPhone: (rec.studentPhone as string) || (rec.phone as string) || '9876543210',
-    studentEmail: (rec.studentEmail as string) || (rec.email as string) || `${record.studentName.toLowerCase().replace(/\s+/g, '.')}@example.com`,
+    studentPhone: (rec.studentPhone as string) || (rec.phone as string) || '',
+    studentEmail: (rec.studentEmail as string) || (rec.email as string) || '',
   };
 }
 

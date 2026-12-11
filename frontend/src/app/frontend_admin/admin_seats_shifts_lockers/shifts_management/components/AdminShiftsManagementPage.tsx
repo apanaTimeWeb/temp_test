@@ -73,6 +73,7 @@ export function AdminShiftsManagementPage() {
       try {
         await apiFetch<unknown>(`/api/v1/admin/shifts/${encodeURIComponent(shiftId)}`, {
           method: 'PATCH',
+          idempotencyKey: createIdempotencyKey(),
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: nextActive ? 'ACTIVE' : 'INACTIVE' }),
         });
@@ -95,6 +96,7 @@ export function AdminShiftsManagementPage() {
       try {
         await apiFetch<unknown>(`/api/v1/admin/shifts/${encodeURIComponent(shiftId)}`, {
           method: 'DELETE',
+          idempotencyKey: createIdempotencyKey(),
         });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to delete shift');
@@ -110,6 +112,7 @@ export function AdminShiftsManagementPage() {
       try {
         await apiFetch<unknown>(`/api/v1/admin/shifts/${encodeURIComponent(updatedShift.id)}`, {
           method: 'PATCH',
+          idempotencyKey: createIdempotencyKey(),
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: updatedShift.name,

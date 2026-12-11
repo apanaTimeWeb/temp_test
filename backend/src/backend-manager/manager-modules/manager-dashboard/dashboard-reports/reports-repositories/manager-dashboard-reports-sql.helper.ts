@@ -89,7 +89,7 @@ export const buildSqlQuery7 = (branchFilter: string | number): string => `SELECT
 
 export const buildSqlQuery8 = (branchFilter: string | number): string => `SELECT
         COUNT(*)::int AS total,
-        COUNT(*) FILTER (WHERE status IN ('OCCUPIED', 'ALLOTTED'))::int AS occupied
+        COUNT(*) FILTER (WHERE status::text IN ('OCCUPIED', 'ALLOTTED', 'EXPIRING'))::int AS occupied
        FROM public.admin_lockers
       WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}`;
 

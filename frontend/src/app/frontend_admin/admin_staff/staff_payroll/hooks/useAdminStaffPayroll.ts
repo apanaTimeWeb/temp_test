@@ -24,7 +24,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   const isDemoMode = isFrontendDemoModeEnabled();
 
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
-  const [selectedMonth, setSelectedMonth] = useState<string>('2026-11');
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -161,15 +161,48 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
     }
     const totalDisbursedSum = pendingList.reduce((acc, r) => acc + r.netPayable, 0);
     const timestamp = new Date().toISOString();
+    const bulkRef = `BULK-NEFT-${Date.now().toString().slice(-8)}`;
+    if (!isDemoMode) {
+      void Promise.allSettled(
+        pendingList.map((r) => {
+          const idempotencyKey = createIdempotencyKey();
+          return apiFetch(ADMIN_STAFF_PAYROLL_API.DISBURSE, {
+            method: 'POST',
+            idempotencyKey,
+            headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+            body: JSON.stringify({
+              payrollId: r.id,
+              paymentMethod: 'BANK_TRANSFER',
+              transactionRef: bulkRef,
+            }),
+          });
+        }),
+      ).then((results) => {
+        const succeeded = results.filter((res) => res.status === 'fulfilled').length;
+        if (succeeded > 0) {
+          setRecords((prev) =>
+            prev.map((r) =>
+              r.status !== 'DISBURSED' && (!selectedMonth || r.month === selectedMonth)
+                ? { ...r, status: 'DISBURSED' as const, disbursedAt: timestamp, paymentMethod: 'BANK_TRANSFER' as const, transactionRef: bulkRef }
+                : r
+            )
+          );
+          toast.success(`Bulk disbursed ₹${totalDisbursedSum.toLocaleString('en-IN')} to ${succeeded} staff members`, { id: 'admin-staff-payroll-bulk-success' });
+        } else {
+          toast.error('Failed to bulk disburse payroll.', { id: 'admin-staff-payroll-bulk-error' });
+        }
+      });
+      return;
+    }
     setRecords((prev) =>
       prev.map((r) =>
         r.status !== 'DISBURSED' && (!selectedMonth || r.month === selectedMonth)
-          ? { ...r, status: 'DISBURSED' as const, disbursedAt: timestamp, paymentMethod: 'BANK_TRANSFER' as const, transactionRef: `BULK-NEFT-${Date.now().toString().slice(-8)}` }
+          ? { ...r, status: 'DISBURSED' as const, disbursedAt: timestamp, paymentMethod: 'BANK_TRANSFER' as const, transactionRef: bulkRef }
           : r
       )
     );
     toast.success(`Bulk disbursed ₹${totalDisbursedSum.toLocaleString('en-IN')} to ${pendingList.length} staff members`, { id: 'admin-staff-payroll-bulk-success' });
-  }, [records, selectedMonth]);
+  }, [isDemoMode, records, selectedMonth]);
 
   const filters: StaffPayrollFilterState = { selectedBranchId: effectiveBranchId, selectedMonth, statusFilter, searchQuery };
 

@@ -16,6 +16,8 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
 import { MAINTENANCE_CURRENCY_SYMBOL } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Building2, Calendar, IndianRupee, Wrench, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -28,6 +30,8 @@ interface ManagerAssetsMaintenanceAddModalProps {
 }
 
 export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }: ManagerAssetsMaintenanceAddModalProps) {
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveAssets, setLiveAssets] = useState<Array<{ name: string; category: string; location: string; status: string }>>([]);
   const [selectedPriority, setSelectedPriority] = useState<PriorityOption>('routine');
   const [selectedType, setSelectedType] = useState<TypeOption>('preventive');
   const [autoPostToExpenses, setAutoPostToExpenses] = useState<boolean>(true);
@@ -79,16 +83,42 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, reset, onClose]);
 
-  const assetOptions: ComboboxOption[] = useMemo(
-    () =>
-      MANAGER_ASSETS_MAINTENANCE_DEMO_ASSETS.map((a) => ({
-        value: a.name,
-        label: a.name,
-        subLabel: `${a.category} · Location: ${a.location}`,
-        badge: a.status,
-      })),
-    []
-  );
+  useEffect(() => {
+    if (!isOpen || isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/assets/register', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveAssets(
+          rows.map((raw) => {
+            const r = raw as Record<string, unknown>;
+            return {
+              name: String(r.name ?? 'Asset'),
+              category: String(r.category ?? 'Equipment'),
+              location: String(r.locationWithinBranch ?? r.location ?? 'Main Hall'),
+              status: String(r.status ?? 'Operational'),
+            };
+          }),
+        );
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [isOpen, isDemoMode]);
+
+  const assetOptions: ComboboxOption[] = useMemo(() => {
+    const source = isDemoMode ? MANAGER_ASSETS_MAINTENANCE_DEMO_ASSETS : liveAssets;
+    return source.map((a) => ({
+      value: a.name,
+      label: a.name,
+      subLabel: `${a.category} · Location: ${a.location}`,
+      badge: a.status,
+    }));
+  }, [isDemoMode, liveAssets]);
 
   if (!isOpen) return null;
 
