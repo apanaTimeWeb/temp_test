@@ -17,6 +17,7 @@ import type { SuperadminBranchesOverviewCommandResponseDto } from '@/backend-sup
 const BranchUpdateSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   city: z.string().trim().min(1).max(80).optional(),
+  state: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.INDIAN_STATES_AND_UTS).optional(),
   address: z.string().trim().max(300).optional(),
   capacity: z.number().int().min(1).max(10000).optional(),
   workingHours: z.string().trim().max(120).optional(),

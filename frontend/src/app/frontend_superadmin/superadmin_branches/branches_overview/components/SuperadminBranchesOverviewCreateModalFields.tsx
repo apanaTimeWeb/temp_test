@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Render form fields for branch location, manager, and operational schedule.
 import { MapPin, Armchair, Clock, Calendar } from 'lucide-react';
+import { SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/constants/SuperadminBranchesOverviewData';
 
 interface SuperadminBranchesOverviewCreateModalFieldsProps {
   city: string;
@@ -76,15 +77,17 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-secondary mb-1">State</label>
-            <input
-              maxLength={100}
-              type="text"
-              placeholder="e.g. Delhi NCR"
+            <label className="block text-[11px] font-semibold text-secondary mb-1">State / UT</label>
+            <select
               value={state}
               onChange={(e) => setState(e.target.value)}
               className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
-            />
+            >
+              <option value="" disabled>Select State / UT</option>
+              {SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-secondary mb-1">PIN Code</label>

@@ -93,6 +93,7 @@ export function useSuperadminBranchesOverview() {
       code: data.code.trim().toUpperCase(),
       libraryId: data.libraryId,
       city: data.city.trim(),
+      ...(data.state?.trim() ? { state: data.state.trim() } : {}),
       address: data.address.trim(),
       capacity: Math.max(1, Number(data.capacity) || 1),
       shifts: Number((data as unknown as Record<string, unknown>).shifts) || 2,
@@ -132,6 +133,7 @@ export function useSuperadminBranchesOverview() {
     void updateSuperadminBranchApi(id, {
       ...(updates.name !== undefined ? { name: updates.name } : {}),
       ...(updates.city !== undefined ? { city: updates.city } : {}),
+      ...(updates.state !== undefined ? { state: updates.state } : {}),
       ...(updates.address !== undefined ? { address: updates.address } : {}),
       ...(updates.capacity !== undefined ? { capacity: Number(updates.capacity) } : {}),
       ...(updates.workingHours !== undefined ? { workingHours: updates.workingHours } : {}),

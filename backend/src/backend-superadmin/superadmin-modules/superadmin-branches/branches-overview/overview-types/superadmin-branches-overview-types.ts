@@ -9,6 +9,7 @@ export interface BranchOverviewDomainRecord {
   readonly code: string;
   readonly name: string;
   readonly city: string;
+  readonly state?: string;
   readonly address: string;
   readonly capacity: number;
   readonly shiftsCount: number;

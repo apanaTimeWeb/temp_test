@@ -2,6 +2,7 @@
 /** Responsibility: Step A of Library Creation Wizard; captures organization identity, unique code, contact details, and location. */
 import { Building2, CheckCircle2, Globe, MapPin, Phone, Mail, Clock, ShieldCheck } from 'lucide-react';
 import type { LibraryOrganizationDetails } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
+import { SUPERADMIN_LIBRARIES_INDIAN_STATES_AND_UTS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/constants/SuperadminLibrariesOverviewConstants';
 
 interface StepOrganizationProps {
   data: LibraryOrganizationDetails;
@@ -176,15 +177,18 @@ export default function SuperadminLibrariesCreateStepOrganization({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">State</label>
-          <input maxLength={100}
-            type="text"
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">State / UT</label>
+          <select
             required
-            placeholder="Delhi"
             value={data.state}
             onChange={(e) => onChange({ ...data, state: e.target.value })}
             className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none"
-          />
+          >
+            <option value="" disabled>Select State / UT</option>
+            {SUPERADMIN_LIBRARIES_INDIAN_STATES_AND_UTS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
         </div>
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">PIN Code</label>
