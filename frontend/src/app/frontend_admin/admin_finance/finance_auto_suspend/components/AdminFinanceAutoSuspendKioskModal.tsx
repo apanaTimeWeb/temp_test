@@ -7,6 +7,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { AlertOctagon, CheckCircle2, Lock, QrCode, Unlock, X } from 'lucide-react';
 import { useState } from 'react';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface AdminFinanceAutoSuspendKioskModalProps {
   isOpen: boolean;
@@ -103,26 +104,26 @@ export function AdminFinanceAutoSuspendKioskModal({
             <label htmlFor="student-scan-select" className="text-xs font-semibold text-text-secondary">
               Select Student to Simulate at Gate Scanner
             </label>
-            <select
+            <SearchableCombobox
               id="student-scan-select"
-              value={selectedStudentId}
-              onChange={(e) => {
-                setSelectedStudentId(e.target.value);
+              options={[
+                ...suspendedStudents.map((s): ComboboxOption => ({
+                  value: String(s.id),
+                  label: `⛔ ${s.studentName} (${s.smartId})`,
+                  subLabel: `Seat ${s.seat} · ${s.daysOverdue}d overdue`,
+                })),
+                { value: 'active-student-test', label: '✅ Regular Active Member (Dues Cleared)' },
+              ]}
+              value={String(selectedStudentId)}
+              onChange={(val) => {
+                setSelectedStudentId(val);
                 setScanResult('idle');
               }}
-              className="w-full p-2.5 rounded-xl border border-border bg-input text-text-primary text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
-            >
-              <optgroup label="Suspended Defaulters">
-                {suspendedStudents.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    ⛔ {s.studentName} ({s.smartId}) — Seat {s.seat} · {s.daysOverdue}d overdue
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Active Students (Normal Access)">
-                <option value="active-student-test">✅ Regular Active Member (Dues Cleared)</option>
-              </optgroup>
-            </select>
+              placeholder="Select student..."
+              searchPlaceholder="Search student by name or ID..."
+              clearable={false}
+              countLabel="students"
+            />
           </div>
 
           <button

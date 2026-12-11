@@ -18,6 +18,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback,useMemo,useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 
 export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }: AdminAccountsExpensesAddPageProps) {
@@ -101,11 +102,22 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
       <form className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-card" onSubmit={handleSave} noValidate>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-branch">{t('BRANCH')}</label>
-          <select id="expense-branch" className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('branchName')}>
-            <option value="Downtown Central">Downtown Central</option>
-            <option value="Westside Branch">Westside Branch</option>
-            <option value="North Hub">North Hub</option>
-          </select>
+          <div className="mt-1">
+            <SearchableCombobox
+              id="expense-branch"
+              options={[
+                { value: 'Downtown Central', label: 'Downtown Central' },
+                { value: 'Westside Branch', label: 'Westside Branch' },
+                { value: 'North Hub', label: 'North Hub' },
+              ]}
+              value={form.watch('branchName')}
+              onChange={(val) => form.setValue('branchName', val, { shouldDirty: true, shouldValidate: true })}
+              placeholder="Select branch..."
+              searchPlaceholder="Search branch..."
+              clearable={false}
+              countLabel="branches"
+            />
+          </div>
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-date">{t('DATE')}</label>
@@ -114,9 +126,23 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-category">{t('CATEGORY')}</label>
-          <select id="expense-category" required aria-invalid={Boolean(form.formState.errors.category)} aria-describedby={form.formState.errors.category ? 'expense-category-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('category')}>
-            {ADMIN_ACCOUNTING_EXPENSE_CATEGORIES.map((category) => <option key={category} value={category}>{t(({ Electricity: 'CATEGORY_ELECTRICITY', Maintenance: 'CATEGORY_MAINTENANCE', Stationery: 'CATEGORY_STATIONERY', Internet: 'CATEGORY_INTERNET', Cleaning: 'CATEGORY_CLEANING', Miscellaneous: 'CATEGORY_MISCELLANEOUS', Rent: 'CATEGORY_RENT', Salary: 'CATEGORY_SALARY' } as const)[category])}</option>)}
-          </select>
+          <div className="mt-1">
+            <SearchableCombobox
+              id="expense-category"
+              options={ADMIN_ACCOUNTING_EXPENSE_CATEGORIES.map((category): ComboboxOption => ({
+                value: category,
+                label: t(({ Electricity: 'CATEGORY_ELECTRICITY', Maintenance: 'CATEGORY_MAINTENANCE', Stationery: 'CATEGORY_STATIONERY', Internet: 'CATEGORY_INTERNET', Cleaning: 'CATEGORY_CLEANING', Miscellaneous: 'CATEGORY_MISCELLANEOUS', Rent: 'CATEGORY_RENT', Salary: 'CATEGORY_SALARY' } as const)[category]),
+              }))}
+              value={form.watch('category')}
+              onChange={(val) => form.setValue('category', val as AdminAccountingExpenseFormValues['category'], { shouldDirty: true, shouldValidate: true })}
+              placeholder="Select category..."
+              searchPlaceholder="Search category..."
+              clearable={false}
+              countLabel="categories"
+              aria-invalid={Boolean(form.formState.errors.category)}
+              aria-describedby={form.formState.errors.category ? 'expense-category-error' : undefined}
+            />
+          </div>
           {form.formState.errors.category && <p id="expense-category-error" role="alert" className="mt-1 text-caption text-danger-text">{form.formState.errors.category.message}</p>}
         </div>
         <div>
