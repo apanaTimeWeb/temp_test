@@ -62,16 +62,19 @@ export async function createSuperadminCommunicationNotice(
 export async function updateSuperadminCommunicationNotice(
   id: string,
   payload: { title?: string; message?: string; validTill?: string; targetLibrariesCount?: number },
+  idempotencyKey?: string,
 ) {
   return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {
     method: 'PATCH',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
     body: JSON.stringify(payload),
   });
 }
 
-export async function deleteSuperadminCommunicationNotice(id: string) {
+export async function deleteSuperadminCommunicationNotice(id: string, idempotencyKey?: string) {
   return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {
     method: 'DELETE',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
   });
 }
 

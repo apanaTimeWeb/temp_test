@@ -259,9 +259,8 @@ export default function SuperadminPlansPromotionsPageClient() {
             <div>
               <h2 id="superadmin-promo-local-preview-title" className="text-base font-bold text-slate-100 flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                <span>{tCopy('COPY.CREATE_PROMO_CODE_PREVIEW')}</span>
+                <span>{promoPreview.code}</span>
               </h2>
-              <p className="text-xs text-amber-700 dark:text-amber-300 mt-1" role="status">{tCopy('COPY.PREVIEW_ONLY_THE_PROMO_CODE_IS_LOCAL_STATE_AND_IS_NOT_ACTIVE_IN_THE_BILLING_SERVICE')}</p>
             </div>
             <button
               type="button"

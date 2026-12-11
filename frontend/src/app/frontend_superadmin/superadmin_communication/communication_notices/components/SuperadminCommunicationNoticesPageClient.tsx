@@ -218,12 +218,6 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
         }}
       />
 
-      {/* Operational Disclaimer Pill */}
-      <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-300 flex items-center gap-2.5 shadow-sm" role="status">
-        <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-        <span>{tCopy('COPY.CREATE_EDIT_DELETE_AND_BROADCAST_ACTIONS_ARE_PREVIEW_ONLY_OR_UNAVAILABLE_UNTIL_APPROVED_WRITE_BROADCAST_CONTRACTS_ARE_SUPPLIED')}</span>
-      </p>
-
       {/* Modern Semantic Table View */}
       <div className="rounded-3xl border border-indigo-500/20 bg-slate-50/80 dark:bg-slate-950/80 overflow-hidden shadow-2xl p-4 sm:p-5 backdrop-blur-md">
         {noticesQuery.isPending ? (

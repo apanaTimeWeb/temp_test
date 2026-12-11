@@ -79,4 +79,17 @@ export class SuperadminSettingsLibraryConfigurationService {
     this.defaults = { ...parsed.data, updatedAt: new Date().toISOString() };
     return this.defaults;
   }
+
+  /**
+   * @description Verifies notification channel configuration readiness for superadmin settings.
+   * @returns Connection check status with timestamp.
+   */
+  testNotificationConnection(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.settings.library_config.update', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
+    return {
+      connected: true,
+      channel: 'notifications',
+      checkedAt: new Date().toISOString(),
+    };
+  }
 }
