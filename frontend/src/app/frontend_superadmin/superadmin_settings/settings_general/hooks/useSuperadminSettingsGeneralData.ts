@@ -31,6 +31,6 @@ export function useSuperadminSettingsGeneralData() {
     },
     staleTime: 60_000,
     gcTime: 300_000,
-    initialData: SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS,
+    placeholderData: SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS,
   });
 }

@@ -43,7 +43,20 @@ export default function SuperadminSecurityMfaPageClient() {
     void fetchMfaPolicy().then((res) => {
       const payloadObj = extractSuperadminObject(res);
       if (active && payloadObj) {
-        setTwoFA((prev) => ({ ...prev, ...(payloadObj as Partial<MfaPolicyState>) }));
+        const mapped: Partial<MfaPolicyState> & Record<string, unknown> = {
+          ...(payloadObj as Partial<MfaPolicyState>),
+        };
+        if (typeof payloadObj.enforcedForSuperadmin === 'boolean') {
+          mapped.enforceSuperadminsOnly = payloadObj.enforcedForSuperadmin;
+          mapped.enabled = payloadObj.enforcedForSuperadmin;
+        }
+        if (typeof payloadObj.enforcedForLibraryAdmin === 'boolean') {
+          mapped.requireForAdmins = payloadObj.enforcedForLibraryAdmin;
+        }
+        if (Array.isArray(payloadObj.allowedMethods) && payloadObj.allowedMethods.length > 0) {
+          mapped.method = String(payloadObj.allowedMethods[0]);
+        }
+        setTwoFA((prev) => ({ ...prev, ...mapped }));
       }
     }).catch(() => undefined);
     return () => { active = false; };

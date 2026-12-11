@@ -22,11 +22,18 @@ import {
 
 const IS_MOCK_ENV = isFrontendDemoModeEnabled();
 
+function assertNotExplicitFailure(res: unknown): void {
+  if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
+    throw new Error(String((res as { message?: unknown }).message || 'Request failed'));
+  }
+}
+
 export async function fetchArchiveOverview(): Promise<ArchiveRetentionOverview> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_ARCHIVE_OVERVIEW);
   const res = await apiFetch<unknown>(ARCHIVE_RETENTION_URLS.OVERVIEW);
-  if (!res.success) throw new Error(res.message);
-  const d = (res.data ?? {}) as Record<string, unknown>;
+  assertNotExplicitFailure(res);
+  const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
+  const d = (payload ?? {}) as Record<string, unknown>;
   if ('totalArchivedCount' in d) return d as unknown as ArchiveRetentionOverview;
   return {
     ...MOCK_ARCHIVE_OVERVIEW,
@@ -37,11 +44,12 @@ export async function fetchArchiveOverview(): Promise<ArchiveRetentionOverview> 
 export async function fetchRetentionRules(): Promise<RetentionRuleRecord[]> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_RETENTION_RULES);
   const res = await apiFetch<unknown>(ARCHIVE_RETENTION_URLS.RULES_LIST);
-  if (!res.success) throw new Error(res.message);
+  assertNotExplicitFailure(res);
   const items = extractSuperadminArray(res);
   if (items) return items as RetentionRuleRecord[];
-  if (Array.isArray(res.data)) return res.data as RetentionRuleRecord[];
-  const d = (res.data ?? {}) as Record<string, unknown>;
+  const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
+  if (Array.isArray(payload)) return payload as RetentionRuleRecord[];
+  const d = (payload ?? {}) as Record<string, unknown>;
   return [
     {
       ...MOCK_RETENTION_RULES[0],
@@ -108,10 +116,11 @@ export async function fetchArchivedRecords(filters?: {
   const endpoint = `${ARCHIVE_RETENTION_URLS.ARCHIVE_RECORDS_LIST}${qs ? `?${qs}` : ''}`;
 
   const res = await apiFetch<unknown>(endpoint);
-  if (!res.success) throw new Error(res.message);
+  assertNotExplicitFailure(res);
   const items = extractSuperadminArray(res);
   if (items) return items as ArchivedRecordItem[];
-  return Array.isArray(res.data) ? (res.data as ArchivedRecordItem[]) : [];
+  const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
+  return Array.isArray(payload) ? (payload as ArchivedRecordItem[]) : [];
 }
 
 export async function unarchiveRecord(id: string): Promise<{ success: boolean; recordId: string }> {

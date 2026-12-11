@@ -28,6 +28,14 @@ export async function fetchSecurityReportsOverview(
     if (res && typeof res.success === 'boolean') {
       return res;
     }
+    if (res && typeof res === 'object') {
+      return {
+        success: true,
+        message: 'OK',
+        data: res as unknown as SecurityReportsOverviewData,
+        requestId: 'req-security-reports',
+      };
+    }
     if (isFrontendDemoModeEnabled()) {
       return SUPERADMIN_SECURITY_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<SecurityReportsOverviewData>;
     }
@@ -60,12 +68,12 @@ export async function requestSecurityReportExport(params: {
     if (res && typeof res.success === 'boolean') {
       return res;
     }
-    if (isFrontendDemoModeEnabled()) {
+    if (res && typeof res === 'object') {
       return {
-      success: true,
-      message: `Export as ${params.format.toUpperCase()} generated successfully`,
-      data: { message: 'Export job queued' },
-      requestId: 'req-sec-exp-001',
+        success: true,
+        message: 'OK',
+        data: res as unknown as { downloadUrl?: string; message: string },
+        requestId: 'req-sec-exp-001',
     };
     }
     throw new Error('Unexpected response from export endpoint');

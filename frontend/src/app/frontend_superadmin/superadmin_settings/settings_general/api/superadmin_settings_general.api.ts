@@ -50,27 +50,26 @@ export async function updateSuperadminSettingsGeneral(
   idempotencyKey?: string
 ): Promise<ApiResponse<SuperadminSettingsFormValues>> {
   const key = idempotencyKey ?? (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-default-key');
-  if (SUPERADMIN_SETTINGS_GENERAL_API_CONTRACT_STATUS.networkCallsEnabled) {
-    try {
-      const res = await apiFetch<SuperadminSettingsFormValues>(SUPERADMIN_SETTINGS_GENERAL_API.update, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Idempotency-Key': key,
-        },
-        body: JSON.stringify(payload),
-      });
-      if (res.success && res.data) return res;
-    } catch {
-      // Fallback when backend server is unavailable
+  try {
+    return await apiFetch<SuperadminSettingsFormValues>(SUPERADMIN_SETTINGS_GENERAL_API.update, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    if (isFrontendDemoModeEnabled()) {
+      return {
+        success: true,
+        data: payload,
+        message: `Preview settings updated with idempotency key: ${key}`,
+        requestId: 'req-settings-general-update',
+      };
     }
+    throw err;
   }
-  return {
-    success: true,
-    data: payload,
-    message: `Preview settings updated with idempotency key: ${key}`,
-    requestId: 'req-settings-general-update',
-  };
 }
 
 /**
@@ -78,24 +77,23 @@ export async function updateSuperadminSettingsGeneral(
  */
 export async function resetSuperadminSettingsGeneral(idempotencyKey?: string): Promise<ApiResponse<SuperadminSettingsFormValues>> {
   const key = idempotencyKey ?? (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-reset-key');
-  if (SUPERADMIN_SETTINGS_GENERAL_API_CONTRACT_STATUS.networkCallsEnabled) {
-    try {
-      const res = await apiFetch<SuperadminSettingsFormValues>(SUPERADMIN_SETTINGS_GENERAL_API.reset, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Idempotency-Key': key,
-        },
-      });
-      if (res.success && res.data) return res;
-    } catch {
-      // Fallback when backend server is unavailable
+  try {
+    return await apiFetch<SuperadminSettingsFormValues>(SUPERADMIN_SETTINGS_GENERAL_API.reset, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+      },
+    });
+  } catch (err) {
+    if (isFrontendDemoModeEnabled()) {
+      return {
+        success: true,
+        data: SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS,
+        message: 'Preview settings reset to defaults',
+        requestId: 'req-settings-general-reset',
+      };
     }
+    throw err;
   }
-  return {
-    success: true,
-    data: SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS,
-    message: 'Preview settings reset to defaults',
-    requestId: 'req-settings-general-reset',
-  };
 }

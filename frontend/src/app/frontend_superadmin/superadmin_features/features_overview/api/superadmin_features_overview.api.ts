@@ -16,7 +16,7 @@ export interface FeaturesApiResponse<T> {
 
 export async function fetchPlatformModuleStates(): Promise<FeaturesApiResponse<PlatformModuleState[]>> {
   const res = await apiFetch<PlatformModuleState[]>(SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.PLATFORM_MODULES);
-  if (!res.success) {
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
     return { success: false, data: [], message: res.error || 'Failed to load platform module states.' };
   }
   return {
@@ -28,7 +28,7 @@ export async function fetchPlatformModuleStates(): Promise<FeaturesApiResponse<P
 
 export async function fetchTenantOverrides(): Promise<FeaturesApiResponse<TenantModuleOverride[]>> {
   const res = await apiFetch<TenantModuleOverride[]>(SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.TENANT_OVERRIDES);
-  if (!res.success) {
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
     return { success: false, data: [], message: res.error || 'Failed to load tenant overrides.' };
   }
   return {
@@ -38,20 +38,28 @@ export async function fetchTenantOverrides(): Promise<FeaturesApiResponse<Tenant
   };
 }
 
+const FIELD_TO_GOVERNANCE_LEVEL = {
+  platformDefault: 'platform_default',
+  starterPlanAllowed: 'starter',
+  professionalPlanAllowed: 'professional',
+  enterprisePlanAllowed: 'enterprise',
+} as const;
+
 export async function updatePlatformToggle(
   moduleId: string,
   field: 'platformDefault' | 'starterPlanAllowed' | 'professionalPlanAllowed' | 'enterprisePlanAllowed',
   value: boolean,
 ): Promise<FeaturesApiResponse<{ moduleId: string; field: string; value: boolean }>> {
+  const level = FIELD_TO_GOVERNANCE_LEVEL[field];
   const res = await apiFetch<{ moduleId: string; field: string; value: boolean }>(
     SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.TOGGLE_MODULE,
     {
       method: 'POST',
       headers: { 'Idempotency-Key': crypto.randomUUID() },
-      body: JSON.stringify({ moduleId, field, value }),
+      body: JSON.stringify({ moduleId, level, enabled: value }),
     },
   );
-  if (!res.success) {
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
     return { success: false, data: { moduleId, field, value }, message: res.error || 'Toggle failed.' };
   }
   return {

@@ -23,17 +23,24 @@ import {
 
 const IS_MOCK_ENV = isFrontendDemoModeEnabled();
 
+function assertNotExplicitFailure(res: unknown): void {
+  if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
+    throw new Error(String((res as { message?: unknown }).message || 'Request failed'));
+  }
+}
+
 export async function fetchImportOverview(): Promise<ImportOverview> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_IMPORT_OVERVIEW);
   const res = await apiFetch<unknown>(IMPORT_MIGRATION_URLS.OVERVIEW);
-  if (!res.success) throw new Error(res.message);
+  assertNotExplicitFailure(res);
   const items = extractSuperadminArray(res);
   if (items) {
     return {
       ...MOCK_IMPORT_OVERVIEW,
     };
   }
-  return res.data as ImportOverview;
+  const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
+  return (payload ?? MOCK_IMPORT_OVERVIEW) as ImportOverview;
 }
 
 export async function fetchImportBatches(filters?: {
@@ -57,10 +64,11 @@ export async function fetchImportBatches(filters?: {
   const endpoint = `${IMPORT_MIGRATION_URLS.BATCHES_LIST}${qs ? `?${qs}` : ''}`;
 
   const res = await apiFetch<unknown>(endpoint);
-  if (!res.success) throw new Error(res.message);
+  assertNotExplicitFailure(res);
   const items = extractSuperadminArray(res);
   if (items) return items as ImportBatchRecord[];
-  return Array.isArray(res.data) ? (res.data as ImportBatchRecord[]) : [];
+  const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
+  return Array.isArray(payload) ? (payload as ImportBatchRecord[]) : [];
 }
 
 export async function runPreflightValidation(

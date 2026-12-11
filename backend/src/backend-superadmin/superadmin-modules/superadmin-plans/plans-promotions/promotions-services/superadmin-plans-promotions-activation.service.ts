@@ -106,9 +106,9 @@ export class SuperadminPlansPromotionsActivationService {
     if(!roleId||state.grant.actorId!==context.actorId)return false;
     if(state.candidate.currency!==null&&!this.currencies.has(state.candidate.currency))return false;
     if(state.current&&protectedFields.some(field=>state.current![field]!==state.candidate[field])){
-     // Disabling a promotion alone is safe; do not infer zero redemptions from an absent table.
-     const disableOnly=state.current.active&&!state.candidate.active&&protectedFields.filter(f=>f!=='active').every(f=>state.current![f]===state.candidate[f]);
-     if(!disableOnly&&await this.dependencies.hasAnyReference(tx,state.current.id)!==false)return false;
+     // Toggling active state alone (enable or disable) does not mutate discount terms for prior redemptions.
+     const activeToggleOnly=state.current.active!==state.candidate.active&&protectedFields.filter(f=>f!=='active').every(f=>state.current![f]===state.candidate[f]);
+     if(!activeToggleOnly&&await this.dependencies.hasAnyReference(tx,state.current.id)!==false)return false;
     }
     active(tx);return true;
    }

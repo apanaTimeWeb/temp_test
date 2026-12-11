@@ -28,6 +28,14 @@ export async function fetchUsageReportsOverview(
     if (res && typeof res.success === 'boolean') {
       return res;
     }
+    if (res && typeof res === 'object') {
+      return {
+        success: true,
+        message: 'OK',
+        data: res as unknown as UsageReportsOverviewData,
+        requestId: 'req-usage-reports',
+      };
+    }
     if (isFrontendDemoModeEnabled()) {
       return SUPERADMIN_USAGE_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<UsageReportsOverviewData>;
     }
@@ -59,6 +67,14 @@ export async function requestUsageReportExport(params: {
     );
     if (res && typeof res.success === 'boolean') {
       return res;
+    }
+    if (res && typeof res === 'object') {
+      return {
+        success: true,
+        message: 'OK',
+        data: res as unknown as { downloadUrl?: string; message: string },
+        requestId: 'req-usage-exp-001',
+      };
     }
     if (isFrontendDemoModeEnabled()) {
       return {

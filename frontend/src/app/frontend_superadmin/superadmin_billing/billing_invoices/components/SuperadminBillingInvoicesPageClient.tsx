@@ -85,7 +85,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
     taxType: (inv.igst ?? 0) > 0 ? 'inter' : 'intra',
     method: inv.method || 'UPI',
     status: inv.status || 'Pending',
-    billingCycle: inv.billingCycle === 'Annual' ? 'Yearly' : 'Monthly',
+    billingCycle: inv.billingCycle === 'Annual' || (inv.billingCycle as string) === 'Yearly' ? 'Annual' : 'Monthly',
     ...(inv.email ? { email: inv.email } : {}),
     ...(inv.phone ? { phone: inv.phone } : {}),
   });

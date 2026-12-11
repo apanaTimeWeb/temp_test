@@ -83,12 +83,25 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
   const handleSaveAction = useCallback((updated: SuperadminSubscriptionRecord) => {
     setSubscribers((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     setIsActionModalOpen(false);
+    const statusMap: Record<string, string> = {
+      ACTIVE: 'Active',
+      TRIAL: 'Trial',
+      PAST_DUE: 'Past Due',
+      GRACE_PERIOD: 'Grace Period',
+      SUSPENDED: 'Suspended',
+      CANCELLED: 'Cancelled',
+      EXPIRED: 'Expired',
+    };
+    const rawStatus = String(updated.status ?? 'Active');
+    const normalizedStatus = statusMap[rawStatus.toUpperCase()] ?? rawStatus;
+    const rawCycle = String(updated.cycle ?? 'Monthly');
+    const normalizedCycle = rawCycle.toLowerCase() === 'yearly' ? 'Yearly' : 'Monthly';
     const actionPayload: Record<string, unknown> = {
       subscriptionId: updated.id,
       plan: updated.plan || 'Starter',
-      cycle: updated.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
+      cycle: normalizedCycle,
       mrr: Math.max(0, Number(updated.mrr) || 0),
-      status: updated.status,
+      status: normalizedStatus,
       gracePeriodDays: Math.min(60, Math.max(0, Math.round(Number(updated.gracePeriodDays) || 0))),
       autoRenewal: Boolean(updated.autoRenewal),
       ...(typeof updated.discountPercent === 'number'

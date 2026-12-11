@@ -77,7 +77,8 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 </thead>
                 <tbody className="divide-y divide-indigo-500/10">
                   {paginatedIpRules.map((rule) => {
-                    const isBlocked = rule.type === 'BLOCKED';
+                    const rawAction = String((rule as unknown as { action?: unknown }).action ?? rule.type ?? '').toUpperCase();
+                    const isBlocked = rawAction === 'BLOCK' || rawAction === 'BLOCKED';
                     return (
                       <tr key={rule.id} className="transition-colors hover:bg-indigo-950/20">
                         <td className="py-3.5 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200">
@@ -97,7 +98,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                             {tCopy(isBlocked ? 'COPY.STATUS_BLOCKED' : 'COPY.STATUS_ALLOWED')}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">{tCopy(`COPY.${rule.reason}`)}</td>
+                        <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">{rule.reason}</td>
                         <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400 text-xs font-mono">{rule.date}</td>
                         <td className="py-3.5 px-4 text-right">
                           <button
