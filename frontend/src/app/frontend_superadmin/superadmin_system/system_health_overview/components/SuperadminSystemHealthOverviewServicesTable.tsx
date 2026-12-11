@@ -6,6 +6,7 @@ import SuperadminSystemHealthOverviewInspectModal from '@/app/frontend_superadmi
 import SuperadminSystemHealthOverviewRestartModal from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewRestartModal';
 import { SuperadminSystemHealthOverviewServicesTableRow } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTableRow';
 import { SuperadminSystemHealthOverviewServicesPagination } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesPagination';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 export interface ServiceNode {
   id: string;
@@ -32,8 +33,24 @@ export const SAMPLE_SERVICE_NODES: ServiceNode[] = [
 
 const CATEGORIES = ['All', 'Database', 'Cache', 'Security', 'Compute', 'Integration', 'Storage', 'Search', 'Observability'] as const;
 
-export default function SuperadminSystemHealthOverviewServicesTable() {
-  const [services, setServices] = useState<ServiceNode[]>(SAMPLE_SERVICE_NODES);
+export default function SuperadminSystemHealthOverviewServicesTable({
+  remoteServices,
+}: {
+  remoteServices?: ServiceNode[];
+}) {
+  const [services, setServices] = useState<ServiceNode[]>(() =>
+    remoteServices && remoteServices.length > 0
+      ? remoteServices
+      : isFrontendDemoModeEnabled()
+        ? SAMPLE_SERVICE_NODES
+        : [],
+  );
+
+  useEffect(() => {
+    if (remoteServices && remoteServices.length > 0) {
+      setServices(remoteServices);
+    }
+  }, [remoteServices]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');

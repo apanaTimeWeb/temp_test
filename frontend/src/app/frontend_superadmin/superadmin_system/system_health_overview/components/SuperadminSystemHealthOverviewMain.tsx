@@ -10,13 +10,17 @@ export default function SuperadminSystemHealthOverviewMain() {
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [, setRemoteHealth] = useState<unknown>(null);
+  const [remoteHealth, setRemoteHealth] = useState<Record<string, unknown> | null>(null);
   const refreshTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
     void fetchSystemHealthOverview().then((res) => {
-      const payloadObj = extractSuperadminObject(res);
+      const rawObj = extractSuperadminObject(res);
+      const payloadObj =
+        rawObj && !('telemetry' in rawObj) && rawObj.data && typeof rawObj.data === 'object' && !Array.isArray(rawObj.data)
+          ? (rawObj.data as Record<string, unknown>)
+          : rawObj;
       if (active && payloadObj) {
         setRemoteHealth(payloadObj);
       }
@@ -64,7 +68,7 @@ export default function SuperadminSystemHealthOverviewMain() {
         autoRefreshInterval={autoRefreshInterval}
         setAutoRefreshInterval={setAutoRefreshInterval}
       />
-      <SuperadminSystemHealthOverviewDashboardSections refreshTrigger={refreshTrigger} />
+      <SuperadminSystemHealthOverviewDashboardSections refreshTrigger={refreshTrigger} remoteHealth={remoteHealth} />
     </div>
   );
 }
