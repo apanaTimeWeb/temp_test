@@ -16,7 +16,7 @@ export function SuperadminUsageOverviewOverageBanner({
   return (
     <div className="space-y-3">
       {/* ── Policy Guarantee Strip ── */}
-      <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-50/40 dark:from-emerald-950/40 via-white dark:via-[#0a0d24] to-slate-100 dark:to-slate-950/60 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-emerald-200 shadow-lg backdrop-blur-md">
+      <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-50/40 dark:from-emerald-950/40 via-white dark:via-[#0a0d24] to-slate-100 dark:to-slate-950/60 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-emerald-800 dark:text-emerald-200 shadow-lg backdrop-blur-md">
         <div className="flex items-center gap-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-xs">
             <ShieldCheck className="h-4 w-4" />

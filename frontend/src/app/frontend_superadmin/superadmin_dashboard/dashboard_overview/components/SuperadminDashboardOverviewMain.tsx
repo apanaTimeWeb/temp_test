@@ -234,8 +234,8 @@ export default function SuperadminDashboardOverviewMain() {
             </div>
 
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary flex items-center gap-2.5">
-                <LayoutDashboard className="text-primary shrink-0" size={28} />
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary flex items-center gap-2.5">
+                <LayoutDashboard className="text-primary-text shrink-0" size={28} />
                 {t('COPY.PLATFORM_OVERVIEW')}
               </h1>
             </div>

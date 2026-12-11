@@ -7,6 +7,7 @@ html.dark,
 :root.dark {
   /* Dark mode (Default) as mandated by SMART GYM 360 luxury gold theme */
   --color-primary: #FACC15;
+  --color-primary-text: #FACC15;
   --color-primary-hover: #EAB308;
   --color-primary-subtle: rgba(250, 204, 21, 0.15);
   --color-bg-page: #050505;
@@ -87,6 +88,7 @@ html.light,
 html:not(.dark) {
   /* Light mode as mandated by WEB_FRONTEND_UI_UX_DESIGN.md */
   --color-primary: #EAB308;
+  --color-primary-text: #854D0E;
   --color-primary-hover: #CA8A04;
   --color-primary-subtle: #FEF9C3;
   --color-bg-page: #F4F4F5;

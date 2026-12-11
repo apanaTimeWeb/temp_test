@@ -133,7 +133,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                 <button
                   type="button"
                   onClick={() => setIsExportOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 hover:text-white text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer"
                   data-testid="settings-top-export-btn"
                 >
                   <FileDown size={14} aria-hidden="true" />
@@ -143,7 +143,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                   type="button"
                   onClick={() => setIsResetOpen(true)}
                   disabled={resetSettings.isPending}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 hover:text-rose-100 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 hover:text-rose-900 dark:hover:text-rose-100 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   data-testid="settings-top-reset-btn"
                 >
                   <RotateCcw size={14} aria-hidden="true" />
@@ -187,8 +187,8 @@ export default function SuperadminSettingsGeneralPageClient() {
                   onClick={() => setActiveSection(pill.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-gradient-to-r from-indigo-500/25 to-purple-500/25 text-slate-100 border border-indigo-500/40 shadow-sm font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/50'
+                      ? 'bg-gradient-to-r from-indigo-500/25 to-purple-500/25 text-indigo-900 dark:text-white border border-indigo-500/40 shadow-sm font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-text-primary hover:bg-slate-100 dark:hover:bg-slate-800/50'
                   }`}
                   data-testid={`settings-pill-${pill.id}`}
                 >

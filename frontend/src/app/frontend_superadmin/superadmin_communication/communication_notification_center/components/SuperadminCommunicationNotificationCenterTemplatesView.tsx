@@ -199,7 +199,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
                 <button
                   type="button"
                   onClick={() => handleEdit(tmpl)}
-                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500/20 to-purple-500/20 hover:from-indigo-500/35 hover:to-purple-500/35 text-indigo-200 border border-indigo-500/40 text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
+                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500/20 to-purple-500/20 hover:from-indigo-500/35 hover:to-purple-500/35 text-indigo-700 dark:text-indigo-200 border border-indigo-500/40 text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
                   data-testid={`edit-template-btn-${tmpl.id}`}
                 >
                   <Edit3 className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300" />

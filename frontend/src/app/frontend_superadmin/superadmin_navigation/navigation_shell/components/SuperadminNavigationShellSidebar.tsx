@@ -65,7 +65,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
       inert={mobileNavigationHidden ? true : undefined}
     >
       {/* ─── Fixed Header: Brand & Scope Bar ─── */}
-      <div className="shrink-0 border-b border-white/[0.08] bg-black/40 backdrop-blur-xl z-10">
+      <div className="shrink-0 border-b border-border bg-sidebar/90 backdrop-blur-xl z-10">
         {/* Brand Logo Row */}
         <div className="h-16 px-4 flex items-center">
           <Link
@@ -86,7 +86,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                 <span className="text-[16px] font-extrabold tracking-tight text-slate-900 dark:text-white">
                   Library
                 </span>
-                <span className="text-[16px] bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent font-black ml-0.5">
+                <span className="text-[16px] bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent font-black ml-0.5">
                   OS
                 </span>
               </div>
