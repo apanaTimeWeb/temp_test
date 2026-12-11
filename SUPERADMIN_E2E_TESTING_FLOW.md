@@ -23,6 +23,23 @@
 
 ---
 
+## Phase 0.5: Component Library Verification (`SearchableCombobox`)
+
+| Step | Component / Mode | Target File / Scope | What to Test & Expected Result | Status |
+|---|---|---|---|---|
+| 0.5.1 | **SearchableCombobox** (Uncontrolled) | `frontend/src/components/ui/combobox/SearchableCombobox.tsx` | Client-side filtering works when typing in search box; options list updates immediately. | [ ] |
+| 0.5.2 | **SearchableCombobox** (Controlled) | `search` prop + `onSearchChange` callback | Controlled search value drives input and invokes `onSearchChange` on every keystroke. | [ ] |
+| 0.5.3 | **SearchableCombobox** (Debounced Server Search) | `SuperadminUsersDirectoryModal.tsx` | Typing triggers debounced (300ms) `GET /api/v1/superadmin/libraries/directory?search=...` (`200 OK`). | [ ] |
+| 0.5.4 | **SearchableCombobox** (Keyboard Nav) | `ArrowDown` / `ArrowUp` / `Enter` / `Escape` | Arrow keys move highlight, `Enter` selects highlighted option, `Escape` closes popover. | [ ] |
+| 0.5.5 | **SearchableCombobox** (Clear Search & Selection) | `X` clear buttons | Clicking search `X` clears query; clicking trigger `X` (when `clearable`) clears selection. | [ ] |
+| 0.5.6 | **SearchableCombobox** (Empty State) | Unmatched search query | Displays `"No matching results found"` when filter returns 0 options. | [ ] |
+| 0.5.7 | **SearchableCombobox** (Disabled State) | `disabled={true}` | Trigger is non-interactive (`opacity-50`, `cursor-not-allowed`) and popover does not open. | [ ] |
+| 0.5.8 | **SearchableCombobox** (`subLabel` & `badge`) | Rich option rendering | Renders `subLabel` and `badge` cleanly in both trigger and listbox options. | [ ] |
+| 0.5.9 | **SearchableCombobox** (`countLabel`) | Footer/header count badge | Displays pluralized/customized `countLabel` (e.g., `36 states`, `10 libraries`, `5 timezones`). | [ ] |
+| 0.5.10 | **SearchableCombobox** (Accessibility & Light Mode) | `role="listbox"`, `aria-expanded`, `text-text-primary` | ARIA attributes update on open/close; text is crisp black (`rgb(0, 0, 0)`) in Light Mode. | [ ] |
+
+---
+
 ## Phase 1: Platform Settings & Feature Flags (Foundation)
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
@@ -47,10 +64,15 @@
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 3.1 | **Libraries Directory** | `http://localhost:3000/superadmin/superadmin_libraries/libraries_overview` | `GET` / `POST /api/v1/superadmin/libraries/directory`<br>`PUT /api/v1/superadmin/libraries/directory/:id` | Create a new library (select Phase 2 plan). Verify it appears in directory & persists on reload. Test status/settings update. | [ ] |
+| 3.1 | **Libraries Directory** | `http://localhost:3000/superadmin/superadmin_libraries/libraries_overview` | `GET` / `POST /api/v1/superadmin/libraries/directory`<br>`PUT /api/v1/superadmin/libraries/directory/:id` | Create a new library (select Phase 2 plan & State/UT `SearchableCombobox`). Verify it appears in directory & persists on reload. Test status/settings update. | [ ] |
+| 3.1.1 | **Libraries Filter - Plan Dropdown** | `http://localhost:3000/superadmin/superadmin_libraries/libraries_overview` | Client filter (`SuperadminLibrariesOverviewFilterBar.tsx`) | `SearchableCombobox`: search & filter by plan tiers (`Starter`, `Pro`, `Enterprise`). | [ ] |
+| 3.1.2 | **Libraries Filter - Status Dropdown** | `http://localhost:3000/superadmin/superadmin_libraries/libraries_overview` | Client filter (`SuperadminLibrariesOverviewFilterBar.tsx`) | `SearchableCombobox`: search & filter by operating status (`Active`, `Maintenance`) + Reset button. | [ ] |
 | 3.2 | **Onboarding Setup Wizard** | `http://localhost:3000/superadmin/superadmin_libraries/libraries_onboarding_setup` | `GET /api/v1/superadmin/libraries/onboarding/state`<br>`POST /api/v1/superadmin/libraries/onboarding/save` | Complete Steps 1–4 (Branch Details, Shifts, Seats, Plans) and click **Launch Library Setup** on Step 5. Verify `200`/`201` save & redirect to dashboard (also test `?libraryId=<uuid>`). | [ ] |
 | 3.3 | **Library Profile Config** | `http://localhost:3000/superadmin/superadmin_libraries/libraries_profile_configuration` | `GET` / `PUT /api/v1/superadmin/libraries/profile-configuration` | View and update library-level profile configuration. | [ ] |
 | 3.4 | **Branches Overview** | `http://localhost:3000/superadmin/superadmin_branches/branches_overview` | `GET` / `POST /api/v1/superadmin/branches`<br>`PATCH /api/v1/superadmin/branches/:id` | Select the created library in dropdown, create a branch, then open **Edit Modal** (`branch.code` stays read-only) and update branch details. | [ ] |
+| 3.4.1 | **Branch Create - Library Dropdown** | `http://localhost:3000/superadmin/superadmin_branches/branches_overview` | `GET /api/v1/superadmin/libraries` | `SearchableCombobox`: search by library name, verify quota display (`currentBranchCount` / `maxBranchesAllowed`). | [ ] |
+| 3.4.2 | **Branch Create - State/UT Dropdown** | `http://localhost:3000/superadmin/superadmin_branches/branches_overview` | `POST /api/v1/superadmin/branches` (`state` enum) | `SearchableCombobox`: 36 Indian States & UTs, search by name (e.g., `"Mah"` → `Maharashtra`), verify backend persists `state`. | [ ] |
+| 3.4.3 | **Branch Edit - State/UT Dropdown** | `http://localhost:3000/superadmin/superadmin_branches/branches_overview` | `PATCH /api/v1/superadmin/branches/:id` (`state` enum) | `SearchableCombobox`: 36 Indian States & UTs + legacy state fallback option if existing row is non-canonical. | [ ] |
 
 ---
 
@@ -59,6 +81,7 @@
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
 | 4.1 | **Users Directory** | `http://localhost:3000/superadmin/superadmin_users/users_directory` | `GET` / `POST /api/v1/superadmin/users/directory`<br>`PATCH /api/v1/superadmin/users/directory/:id`<br>`PATCH .../status`, `POST .../whatsapp-dispatch` | Create a Library Admin/Manager user, edit details, toggle `Active` ↔ `Suspended`, test search/filters, export CSV/Excel, and WhatsApp dispatch. | [ ] |
+| 4.1.1 | **Users Create - Library Dropdown** | `http://localhost:3000/superadmin/superadmin_users/users_directory` | `GET /api/v1/superadmin/libraries/directory?search=...` | `SearchableCombobox`: server-side search debounced 300ms (`200 OK`), filters by name/code/city, assigns `libraryId`. | [ ] |
 | 4.2 | **Roles & Permissions** | `http://localhost:3000/superadmin/superadmin_users/users_roles_permissions` | `GET` / `PUT /api/v1/superadmin/users/roles-permissions` | Inspect role-permission assignments and verify permissions matrix loads cleanly. | [ ] |
 
 ---
@@ -70,6 +93,7 @@
 | 5.1 | **Subscriptions Overview** | `http://localhost:3000/superadmin/superadmin_subscriptions/subscriptions_overview` | `GET` / `POST /api/v1/superadmin/subscriptions` | Create subscription linking Library + Plan; test subscription actions and history modal. | [ ] |
 | 5.2 | **Active Subscribers** | `http://localhost:3000/superadmin/superadmin_subscriptions/subscriptions_active_subscribers` | `GET /api/v1/superadmin/subscriptions/active-subscribers` | Confirm newly created active subscriber appears with plan & renewal info. | [ ] |
 | 5.3 | **Billing & Invoices** | `http://localhost:3000/superadmin/superadmin_billing/billing_invoices` | `GET /api/v1/superadmin/billing/invoices` | Verify invoices list, status filters, minor-unit INR formatting, and invoice actions. | [ ] |
+| 5.3.1 | **Invoice Create - Tenant/Library Dropdown** | `http://localhost:3000/superadmin/superadmin_billing/billing_invoices` | `POST /api/v1/superadmin/billing/invoices` | `SearchableCombobox`: search canonical library tenants by name/city + select `Other / Custom Library...` option. | [ ] |
 | 5.4 | **Usage Overview** | `http://localhost:3000/superadmin/superadmin_usage/usage_overview` | `GET /api/v1/superadmin/usage/overview` | Verify storage, SMS/WhatsApp, and branch/member usage metrics load cleanly. | [ ] |
 | 5.5 | **Usage Quota Requests** | `http://localhost:3000/superadmin/superadmin_usage/usage_quota_requests` | `GET` / `POST` / `PATCH /api/v1/superadmin/usage/quota-requests` | Test quota increase request listing and approve/reject actions. | [ ] |
 
@@ -117,9 +141,13 @@
 | Step | Submodule / Screen | Frontend URL | What to Test | Status |
 |---|---|---|---|---|
 | 8.1 | **Platform Reports** | `http://localhost:3000/superadmin/superadmin_analytics/analytics_platform_reports` | Library growth, active/suspended metrics & charts | [ ] |
+| 8.1.1 | **Platform Reports - Filter Bar** | `http://localhost:3000/superadmin/superadmin_analytics/analytics_platform_reports` | `SearchableCombobox` for Library, Branch, Admin filters + Plan/Status/Date range controls | [ ] |
 | 8.2 | **Billing Reports** | `http://localhost:3000/superadmin/superadmin_analytics/analytics_billing_reports` | MRR, revenue & invoice analytics | [ ] |
+| 8.2.1 | **Billing Reports - Filter Bar** | `http://localhost:3000/superadmin/superadmin_analytics/analytics_billing_reports` | `SearchableCombobox` for Library, Branch, Admin filters + Plan/Status/Date range controls | [ ] |
 | 8.3 | **Usage Reports** | `http://localhost:3000/superadmin/superadmin_analytics/analytics_usage_reports` | Storage, SMS/WhatsApp & API consumption charts | [ ] |
+| 8.3.1 | **Usage Reports - Filter Bar** | `http://localhost:3000/superadmin/superadmin_analytics/analytics_usage_reports` | `SearchableCombobox` for Library, Branch, Admin filters + Plan/Status/Date range controls | [ ] |
 | 8.4 | **Security Reports** | `http://localhost:3000/superadmin/superadmin_analytics/analytics_security_reports` | Failed logins, blocked IPs & session analytics | [ ] |
+| 8.4.1 | **Security Reports - Filter Bar** | `http://localhost:3000/superadmin/superadmin_analytics/analytics_security_reports` | `SearchableCombobox` for Library, Branch, Admin filters + Plan/Status/Date range controls | [ ] |
 | 8.5 | **System Health** | `http://localhost:3000/superadmin/superadmin_system/system_health_overview` | DB, Redis, API latency & health probes | [ ] |
 | 8.6 | **System Audit Logs** | `http://localhost:3000/superadmin/superadmin_system/system_audit_logs` | Verify all actions performed in Phases 1–7 appear in immutable audit logs | [ ] |
 | 8.7 | **Final Dashboard Check** | `http://localhost:3000/superadmin/superadmin_dashboard/dashboard_overview` | Verify all KPIs (Libraries, Branches, Admins, Active Subscriptions, MRR, Open Tickets) match created test data | [ ] |
@@ -130,3 +158,18 @@
 - **Frontend Leaf Pages Covered:** `41 / 41` (100% of `src/app/frontend_superadmin/*/*/page.tsx` + `/auth/login`).
 - **Domain Root Redirects (`18` domains + `superadmin_navigation`):** Automatically tested whenever navigating to `/superadmin/{domain}` (redirects to primary submodule).
 - **Backend-Only Supporting Modules** (tested via API/integration or Phase 5–7 screens): `superadmin-accounting`, `superadmin-api-access`, `superadmin-api-rate-limits`, `superadmin-integration-entitlements`, `superadmin-messaging-wallets`, `superadmin-webhooks`, `superadmin-webhook-deliveries`.
+
+---
+
+## Backend Search & Filter API Verification Matrix
+
+| Domain | Endpoint | Supported Query Params | Phase |
+|---|---|---|---|
+| Libraries Directory | `GET /api/v1/superadmin/libraries/directory` | `page`, `limit`, `search` | Phase 0.5 / 3.1 / 4.1 |
+| Libraries Plans View | `GET /api/v1/superadmin/libraries` | `page`, `limit`, `search`, `plan`, `status` | Phase 3.1 |
+| Branches Overview | `GET /api/v1/superadmin/branches` | `page`, `limit`, `libraryId`, `status`, `search`, `sortBy`, `sortOrder` | Phase 3.4 |
+| Users Directory | `GET /api/v1/superadmin/users/directory` | `search` | Phase 4.1 |
+| Plans Pricing Catalog | `GET /api/v1/superadmin/plans/catalog` | Pagination / catalog listing | Phase 2.1 |
+| Subscriptions Overview | `GET /api/v1/superadmin/subscriptions` | Pagination / subscription listing | Phase 5.1 |
+| Billing Invoices | `GET /api/v1/superadmin/billing/invoices` | Invoice listing & status filters | Phase 5.3 |
+| Analytics Reports | `GET /api/v1/superadmin/analytics/*` | `dateRange`, `libraryId`, `branchId`, `plan`, `status`, `adminId`, `paymentStatus` | Phase 8.1–8.4 |

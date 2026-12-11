@@ -1,6 +1,7 @@
 'use client';
 /** Responsibility: Superadmin Libraries Overview Filter Bar; handles search text, plan dropdown, status tabs, reset action, and export triggers. */
 import { Search, X, RotateCcw, Download, FileSpreadsheet, Printer } from 'lucide-react';
+import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
 
 interface SuperadminLibrariesOverviewFilterBarProps {
   searchQuery: string;
@@ -58,36 +59,48 @@ export default function SuperadminLibrariesOverviewFilterBar({
       </div>
 
       {/* Plan Filter */}
-      <select
-        aria-label="Filter by plan"
-        value={planFilter}
-        onChange={(e) => setPlanFilter(e.target.value)}
-        className="rounded-xl border border-indigo-500/25 bg-card px-3 py-2 text-xs font-medium text-slate-900 dark:text-white hover:border-indigo-400 focus:ring-1 focus:ring-indigo-400 shadow-xs cursor-pointer w-full sm:w-auto"
-      >
-        <option value="all">All Membership Plans</option>
-        <option value="Enterprise">Enterprise Plan</option>
-        <option value="Pro">Pro Plan</option>
-        <option value="Starter">Starter Plan</option>
-      </select>
+      <div className="w-full sm:w-48">
+        <SearchableCombobox
+          aria-label="Filter by plan"
+          options={[
+            { value: 'all', label: 'All Membership Plans' },
+            { value: 'Enterprise', label: 'Enterprise Plan' },
+            { value: 'Pro', label: 'Pro Plan' },
+            { value: 'Starter', label: 'Starter Plan' },
+          ]}
+          value={planFilter}
+          onChange={setPlanFilter}
+          placeholder="All Membership Plans"
+          searchPlaceholder="Search plan..."
+          clearable={false}
+          countLabel="plans"
+        />
+      </div>
 
       {/* Status Filter */}
-      <select
-        aria-label="Filter by operating status"
-        value={statusFilter}
-        onChange={(e) => setStatusFilter(e.target.value)}
-        className="rounded-xl border border-indigo-500/25 bg-card px-3 py-2 text-xs font-medium text-slate-900 dark:text-white hover:border-indigo-400 focus:ring-1 focus:ring-indigo-400 shadow-xs cursor-pointer w-full sm:w-auto"
-      >
-        <option value="all">All Operating Statuses</option>
-        <option value="Active">Active Facilities</option>
-        <option value="Maintenance">Under Maintenance</option>
-      </select>
+      <div className="w-full sm:w-48">
+        <SearchableCombobox
+          aria-label="Filter by operating status"
+          options={[
+            { value: 'all', label: 'All Operating Statuses' },
+            { value: 'Active', label: 'Active Facilities' },
+            { value: 'Maintenance', label: 'Under Maintenance' },
+          ]}
+          value={statusFilter}
+          onChange={setStatusFilter}
+          placeholder="All Operating Statuses"
+          searchPlaceholder="Search status..."
+          clearable={false}
+          countLabel="statuses"
+        />
+      </div>
 
       {/* Reset Button */}
       {hasActiveFilters && (
         <button
           type="button"
           onClick={onResetFilters}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40 hover:bg-rose-500/35 hover:text-rose-100 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-rose-950/40"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40 hover:bg-rose-500/35 hover:text-rose-900 dark:hover:text-rose-100 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-rose-950/40"
           title="Clear all active filters"
         >
           <RotateCcw size={13} />
