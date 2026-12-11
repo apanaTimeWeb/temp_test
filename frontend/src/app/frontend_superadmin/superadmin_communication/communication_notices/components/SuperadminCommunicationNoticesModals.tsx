@@ -58,12 +58,12 @@ export function SuperadminCommunicationNoticesModals({
         >
           <div className="w-full max-w-lg rounded-3xl border border-indigo-500/30 bg-slate-50/95 dark:bg-slate-950/95 p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 motion-safe:duration-200 ease-out">
             <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
-              <p className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+              <div className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
                 <div className="p-1.5 rounded-lg bg-sky-500/15 text-sky-400">
                   <Plus size={18} />
                 </div>
                 <span>{editItem ? tCopy('COPY.EDIT_NOTICE_ACTION') : tCopy('COPY.POST_NOTICE_ACTION')}</span>
-              </p>
+              </div>
               <button
                 type="button"
                 onClick={onCloseAdd}
