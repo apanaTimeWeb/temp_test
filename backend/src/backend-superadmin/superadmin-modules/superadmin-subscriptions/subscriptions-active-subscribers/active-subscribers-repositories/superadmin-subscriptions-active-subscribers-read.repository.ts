@@ -6,7 +6,11 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 import type { ActiveSubscribersReadStoragePort } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/contracts/core-contracts.stub.js';
-import type { SuperadminActiveSubscriberRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
+import type {
+  ActiveSubscriberCycle,
+  ActiveSubscriberPaymentStatus,
+  SuperadminActiveSubscriberRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
 /**
  * superadmin-subscriptions-active-subscribers-read.repository implementation.
@@ -65,50 +69,44 @@ export class SuperadminSubscriptionsActiveSubscribersReadRepository
     let sourceRecords: readonly SuperadminActiveSubscriberRecord[] = this.records;
     if (this.dataSource?.isInitialized) {
       try {
-        const dbRows = await this.dataSource.query(
-          `SELECT s.id::text AS id,
-                  COALESCE(l.name, 'Library Account') AS tenant,
-                  '' AS email,
-                  COALESCE(p.name, 'Starter') AS plan,
-                  s.billing_cycle AS billing_cycle,
-                  s.status AS status,
-                  COALESCE(s.recurring_amount_minor, 0)::text AS recurring_amount_minor,
-                  s.renewal_date::text AS renewal_date,
-                  s.auto_renewal AS auto_renewal,
-                  s.grace_period_days AS grace_period_days
-           FROM public.superadmin_saas_subscriptions s
-           LEFT JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
-           LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id
-           WHERE s.deleted_at IS NULL
-           ORDER BY s.created_at DESC, s.id DESC`,
-        );
+        const dbRows = (await this.dataSource.query(
+          `SELECT payload FROM public.superadmin_subscriptions_overview_records
+           WHERE deleted_at IS NULL
+           ORDER BY updated_at DESC, id DESC`,
+        )) as Array<{ payload?: Record<string, unknown> }>;
         if (Array.isArray(dbRows) && dbRows.length > 0) {
-          sourceRecords = dbRows.map((row: Record<string, unknown>) => {
-            const rawStatus = String(row.status ?? 'ACTIVE').toUpperCase();
-            const statusMap: Record<string, SuperadminActiveSubscriberRecord['status']> = {
-              ACTIVE: 'Active',
-              TRIAL: 'Trial',
-              PAST_DUE: 'Past Due',
-              GRACE_PERIOD: 'Grace Period',
-              SUSPENDED: 'Suspended',
-              CANCELLED: 'Cancelled',
-              EXPIRED: 'Expired',
-            };
-            const cycleRaw = String(row.billing_cycle ?? 'MONTHLY').toUpperCase();
-            const cycle: SuperadminActiveSubscriberRecord['cycle'] = cycleRaw === 'YEARLY' ? 'Yearly' : 'Monthly';
-            return {
-              id: String(row.id ?? ''),
-              tenant: String(row.tenant ?? 'Library Account'),
-              email: row.email ? String(row.email) : undefined,
-              plan: String(row.plan ?? 'Starter'),
-              cycle,
-              status: statusMap[rawStatus] ?? 'Active',
-              mrr: Math.round(Number(row.recurring_amount_minor ?? 0) / 100),
-              renewalDate: row.renewal_date ? String(row.renewal_date) : undefined,
-              autoRenewal: Boolean(row.auto_renewal),
-              gracePeriodDays: Number(row.grace_period_days ?? 0),
-            };
-          });
+          sourceRecords = dbRows
+            .map((row) => row.payload)
+            .filter((p): p is Record<string, unknown> => Boolean(p && typeof p === 'object'))
+            .map((p) => {
+              const rawStatus = String(p.status ?? 'Active').toUpperCase();
+              const statusMap: Record<string, ActiveSubscriberPaymentStatus> = {
+                ACTIVE: 'Paid',
+                PAID: 'Paid',
+                TRIAL: 'Due Soon',
+                'DUE SOON': 'Due Soon',
+                GRACE_PERIOD: 'Due Soon',
+                'GRACE PERIOD': 'Due Soon',
+                PAST_DUE: 'Overdue',
+                'PAST DUE': 'Overdue',
+                OVERDUE: 'Overdue',
+                SUSPENDED: 'Overdue',
+                CANCELLED: 'Overdue',
+                EXPIRED: 'Overdue',
+              };
+              const cycleRaw = String(p.cycle ?? 'Monthly').toUpperCase();
+              const cycle: ActiveSubscriberCycle = cycleRaw === 'YEARLY' ? 'Yearly' : 'Monthly';
+              return {
+                id: String(p.id ?? ''),
+                tenant: String(p.tenant ?? 'Library Account'),
+                email: p.email ? String(p.email) : undefined,
+                phone: p.phone ? String(p.phone) : undefined,
+                plan: String(p.plan ?? 'Starter'),
+                cycle,
+                status: statusMap[rawStatus] ?? 'Paid',
+                mrr: Number(p.mrr ?? 0),
+              };
+            });
         }
       } catch {
         // Fallback to in-memory records when table is absent in unit environments
