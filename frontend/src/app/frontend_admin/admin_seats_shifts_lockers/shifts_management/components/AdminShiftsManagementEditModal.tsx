@@ -10,6 +10,7 @@ import { Building2, Clock, IndianRupee, Moon, Power, Save, Sun, X } from 'lucide
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface AdminShiftsManagementEditModalProps {
   isOpen: boolean;
@@ -217,16 +218,16 @@ export function AdminShiftsManagementEditModal({
                 <Building2 size={13} className="text-primary" aria-hidden="true" />
                 <span>Applicable Branch</span>
               </label>
-              <select
+              <SearchableCombobox
                 id="edit-shift-branch"
+                options={BRANCHES.map((b): ComboboxOption => ({ value: b, label: b }))}
                 value={branchName}
-                onChange={(e) => setBranchName(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
-              >
-                {BRANCHES.map((b) => (
-                  <option key={b} value={b}>{b}</option>
-                ))}
-              </select>
+                onChange={setBranchName}
+                placeholder="Select branch..."
+                searchPlaceholder="Search branch..."
+                clearable={false}
+                countLabel="branches"
+              />
             </div>
 
             <div className="space-y-1.5">

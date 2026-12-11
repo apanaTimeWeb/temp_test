@@ -234,12 +234,19 @@ export function AdminEnquiriesAddPage() {
                 <label htmlFor="enq-handled-by" className="text-body font-medium text-text-primary">
                   {t('HANDLED_BY')} <span className="text-caption font-normal text-text-secondary">({t('OPTIONAL')})</span>
                 </label>
-                <select id="enq-handled-by" className="min-h-11 w-full min-w-0 rounded-md border border-border bg-input px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...register('handledBy')}>
-                  <option value="">{t('ASSIGN_STAFF')}</option>
-                  {staffList.map((s) => (
-                    <option key={s.id} value={s.name}>{s.name}</option>
-                  ))}
-                </select>
+                <SearchableCombobox
+                  id="enq-handled-by"
+                  options={[
+                    { value: '', label: t('ASSIGN_STAFF') },
+                    ...staffList.map((s): ComboboxOption => ({ value: s.name, label: s.name })),
+                  ]}
+                  value={watch('handledBy') || ''}
+                  onChange={(val) => setValue('handledBy', val, { shouldDirty: true, shouldValidate: true })}
+                  placeholder={t('ASSIGN_STAFF')}
+                  searchPlaceholder="Search staff..."
+                  clearable={true}
+                  countLabel="staff"
+                />
               </div>
 
               <div className="grid min-w-0 gap-1">

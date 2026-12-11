@@ -27,6 +27,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 /** Validates and adds a user-entered manager to local demo state only; no credential is generated or delivered. */
 export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate }: AdminStaffDirectoryCreateManagerFormProps) {
@@ -140,19 +141,25 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           </div>
           <div>
             <label htmlFor="admin-staff-users-branch" className="admin-label">{t('BRANCH_ASSIGNMENT')}</label>
-            <select
-              id="admin-staff-users-branch" aria-label={t('BRANCH_ASSIGNMENT')} className="admin-input" required
-              {...form.register('branchId')} aria-invalid={Boolean(errors.branchId)} aria-describedby={errors.branchId ? 'admin-staff-users-branch-error' : undefined}
-            >
-              <option value="">{t('SELECT_BRANCH')}</option>
-              {branches.length > 0
-                ? branches.map((branch) => (
-                    <option key={branch.id} value={branch.id}>{branch.name}</option>
-                  ))
-                : ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS.map((branch) => (
-                    <option key={branch.id} value={branch.id}>{branch.id === 'b1' ? t('BRANCH_DOWNTOWN') : t('BRANCH_WESTSIDE')}</option>
-                  ))}
-            </select>
+            <SearchableCombobox
+              id="admin-staff-users-branch"
+              aria-label={t('BRANCH_ASSIGNMENT')}
+              options={(branches.length > 0
+                ? branches.map((branch): ComboboxOption => ({ value: branch.id, label: branch.name }))
+                : ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS.map((branch): ComboboxOption => ({
+                    value: branch.id,
+                    label: branch.id === 'b1' ? t('BRANCH_DOWNTOWN') : t('BRANCH_WESTSIDE'),
+                  }))
+              )}
+              value={form.watch('branchId')}
+              onChange={(val) => form.setValue('branchId', val as AdminStaffDirectoryCreateManagerFormValues['branchId'], { shouldDirty: true, shouldValidate: true })}
+              placeholder={t('SELECT_BRANCH')}
+              searchPlaceholder="Search branch..."
+              clearable={false}
+              countLabel="branches"
+              aria-invalid={Boolean(errors.branchId)}
+              aria-describedby={errors.branchId ? 'admin-staff-users-branch-error' : undefined}
+            />
             {errors.branchId && <p id="admin-staff-users-branch-error" className="admin-error" role="alert">{errors.branchId.message}</p>}
           </div>
         </div>

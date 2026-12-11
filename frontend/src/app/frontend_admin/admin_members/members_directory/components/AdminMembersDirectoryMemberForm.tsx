@@ -11,6 +11,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback,useEffect,useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersDirectoryMemberFormProps) {
   const t = useTranslations('ADMIN_MEMBERS');
@@ -34,7 +35,7 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
     }
     : { name: '', email: '', phone: '', plan: '', branch: '', shift: '', seat: '', locker: '' };
 
-  const { register, handleSubmit, formState: { errors, isSubmitting, isDirty }, reset } = useForm<AdminMembersCreateFormValues>({
+  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting, isDirty }, reset } = useForm<AdminMembersCreateFormValues>({
     resolver: zodResolver(AdminMembersCreateSchema),
     defaultValues: defaults,
     mode: 'onBlur',
@@ -149,12 +150,19 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
         </div>
         <div className="grid gap-1 text-sm">
           <label htmlFor={`${prefix}-branch`}>Branch</label>
-          <select id={`${prefix}-branch`} className="admin-input" {...register('branch')}>
-            <option value="">Select Branch</option>
-            {branches.map((b) => (
-              <option key={b.id} value={b.name}>{b.name}</option>
-            ))}
-          </select>
+          <SearchableCombobox
+            id={`${prefix}-branch`}
+            options={[
+              { value: '', label: 'Select Branch' },
+              ...branches.map((b): ComboboxOption => ({ value: b.name, label: b.name })),
+            ]}
+            value={watch('branch') || ''}
+            onChange={(val) => setValue('branch', val, { shouldDirty: true, shouldValidate: true })}
+            placeholder="Select Branch"
+            searchPlaceholder="Search branch..."
+            clearable={true}
+            countLabel="branches"
+          />
         </div>
         <div className="grid gap-1 text-sm">
           <label htmlFor={`${prefix}-locker`}>Locker No. (Optional)</label>
