@@ -64,7 +64,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
             </div>
             <div className="p-3 rounded-xl border border-border bg-card">
               <p className="text-[11px] text-muted uppercase font-semibold">Petty Cash</p>
-              <p className="text-sm font-bold text-success mt-1 flex items-center gap-1"><Wallet size={14} />₹{branch.cashBalance.toLocaleString()}</p>
+              <p className="text-sm font-bold text-success mt-1 flex items-center gap-1"><Wallet size={14} />₹{Number(branch.cashBalance ?? 0).toLocaleString()}</p>
             </div>
           </div>
 

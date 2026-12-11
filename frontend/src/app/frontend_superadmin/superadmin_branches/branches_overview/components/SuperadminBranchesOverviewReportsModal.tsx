@@ -39,7 +39,7 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
                 <p className="text-[11px] text-secondary">Estimated current run rate</p>
               </div>
             </div>
-            <span className="text-sm font-bold text-warning">₹{estMonthlyRev.toLocaleString()}</span>
+            <span className="text-sm font-bold text-warning">₹{Number(estMonthlyRev ?? 0).toLocaleString()}</span>
           </div>
 
           {/* Seat Occupancy */}

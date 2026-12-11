@@ -62,7 +62,7 @@ export default function SuperadminBranchesOverviewKpiCards({ branches }: Superad
           <span className="text-xs font-semibold uppercase tracking-wider">Total Seats</span>
           <Armchair size={16} className="text-warning" />
         </div>
-        <p className="text-2xl font-black text-warning">{totalSeats.toLocaleString()}</p>
+        <p className="text-2xl font-black text-warning">{Number(totalSeats ?? 0).toLocaleString()}</p>
         <p className="text-[11px] text-muted mt-1">Across all branches</p>
       </div>
     </div>
