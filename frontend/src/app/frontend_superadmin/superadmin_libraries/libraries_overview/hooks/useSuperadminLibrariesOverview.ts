@@ -100,7 +100,7 @@ export function useSuperadminLibrariesOverview() {
     const revision = typeof (library as unknown as { revision?: unknown }).revision === 'number'
       ? (library as unknown as { revision: number }).revision
       : 0;
-    const nextStatus = library.status === 'Active' ? 'Maintenance' : 'Active';
+    const nextStatus = String(library.status ?? '').toUpperCase() === 'ACTIVE' ? 'Maintenance' : 'Active';
     if (!isFrontendDemoModeEnabled()) {
       await updateLibraryStatus(id, { status: nextStatus }, createIdempotencyKey(), revision);
       await refetch();

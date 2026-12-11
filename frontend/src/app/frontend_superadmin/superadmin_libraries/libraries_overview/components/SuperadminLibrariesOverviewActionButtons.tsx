@@ -30,7 +30,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
   onDuplicate,
   showToast,
 }: SuperadminLibrariesOverviewActionButtonsProps) {
-  const isActive = library.status === 'Active';
+  const isActive = String(library.status ?? '').toUpperCase() === 'ACTIVE';
   const isAdminOn = library.adminPanelEnabled ?? true;
 
   return (

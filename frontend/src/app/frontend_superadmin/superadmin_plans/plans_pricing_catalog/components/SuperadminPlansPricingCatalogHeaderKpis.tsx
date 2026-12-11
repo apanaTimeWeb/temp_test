@@ -27,11 +27,6 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
 
   return (
     <div className="space-y-6">
-      {/* Notice Banner */}
-      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-300" role="status">
-        {t('COPY.SUBSCRIBER_AND_PRICING_PLAN_RECORDS_ARE_SAMPLE_DATA_EDITING_A_PLAN_IS_A_LOCAL_PREVIEW_NO_SUBSCRIBER_PAYMENT_OR_PLAN_MUTATION_API_CONTRACT_IS_SUPPLIED')}
-      </div>
-
       {/* Hero Header Card */}
       <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 p-5 sm:p-6 shadow-md backdrop-blur-md">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
