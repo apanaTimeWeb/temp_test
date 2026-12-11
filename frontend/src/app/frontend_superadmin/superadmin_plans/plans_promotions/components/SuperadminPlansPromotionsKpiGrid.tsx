@@ -26,9 +26,9 @@ export default function SuperadminPlansPromotionsKpiGrid({
             <Tag className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">{activeCount}</div>
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{activeCount}</div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
             Live Discounts
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">Redeemable</span>
@@ -46,9 +46,9 @@ export default function SuperadminPlansPromotionsKpiGrid({
             <TrendingUp className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">{totalUses.toLocaleString()}</div>
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{totalUses.toLocaleString()}</div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-300 border border-indigo-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
             Times Used
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">All Campaigns</span>
@@ -66,9 +66,9 @@ export default function SuperadminPlansPromotionsKpiGrid({
             <Percent className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">{totalMaxUses.toLocaleString()}</div>
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{totalMaxUses.toLocaleString()}</div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300 border border-sky-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-300 border border-sky-500/20">
             Max Limit
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">Overall Quota</span>
@@ -86,9 +86,9 @@ export default function SuperadminPlansPromotionsKpiGrid({
             <Clock className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">{expiredCount}</div>
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{expiredCount}</div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-300 border border-rose-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:text-rose-300 border border-rose-500/20">
             Archived
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">Past Validity</span>

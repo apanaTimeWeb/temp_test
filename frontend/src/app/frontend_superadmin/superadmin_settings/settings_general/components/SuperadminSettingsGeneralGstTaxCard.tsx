@@ -79,8 +79,8 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-slate-100">GST, Legal Entity & Tax Configuration</h2>
-              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300 flex items-center gap-1">
+              <h2 className="text-base font-bold text-text-primary">GST, Legal Entity & Tax Configuration</h2>
+              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                 <ShieldCheck size={10} /> Active
               </span>
             </div>
@@ -109,7 +109,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
             type="text"
             value={config.legalName}
             onChange={(e) => setConfig({ ...config, legalName: e.target.value })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-400"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
             required
           />
         </div>
@@ -123,7 +123,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
             type="text"
             value={config.tradeName}
             onChange={(e) => setConfig({ ...config, tradeName: e.target.value })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-400"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
             required
           />
         </div>
@@ -137,7 +137,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
             type="text"
             value={config.billingAddress}
             onChange={(e) => setConfig({ ...config, billingAddress: e.target.value })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-400"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
             required
           />
         </div>
@@ -150,7 +150,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
               type="text"
               value={config.city}
               onChange={(e) => setConfig({ ...config, city: e.target.value })}
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-indigo-400"
             />
           </div>
           <div className="space-y-1.5">
@@ -180,7 +180,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
               type="text"
               value={config.pinCode}
               onChange={(e) => setConfig({ ...config, pinCode: e.target.value })}
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-indigo-400"
             />
           </div>
         </div>
@@ -207,7 +207,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
             type="text"
             value={config.sacCode}
             onChange={(e) => setConfig({ ...config, sacCode: e.target.value })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 font-mono text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-400"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 font-mono text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
             required
           />
         </div>
@@ -243,7 +243,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
             type="text"
             value={config.invoicePrefix}
             onChange={(e) => setConfig({ ...config, invoicePrefix: e.target.value })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 font-mono text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-400"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 font-mono text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
           />
         </div>
 
@@ -255,7 +255,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
           <select
             value={config.taxCalculationMode}
             onChange={(e) => setConfig({ ...config, taxCalculationMode: e.target.value as SuperadminGstTaxSettingsState['taxCalculationMode'] })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-400"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
           >
             <option value="exclusive">Exclusive (Tax added on top of base plan price)</option>
             <option value="inclusive">Inclusive (Base plan price already includes GST)</option>

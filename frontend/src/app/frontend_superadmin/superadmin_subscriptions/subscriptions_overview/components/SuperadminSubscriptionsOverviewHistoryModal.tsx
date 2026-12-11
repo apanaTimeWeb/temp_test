@@ -38,7 +38,7 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
           <div className="flex items-center gap-2">
             <History size={20} className="text-indigo-600 dark:text-indigo-400" />
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-100">Subscription History & Audit</h2>
+              <h2 className="text-base sm:text-lg font-bold text-text-primary">Subscription History & Audit</h2>
               <p className="text-xs text-indigo-700 dark:text-indigo-300 font-medium">{subscription.tenant}</p>
             </div>
           </div>
@@ -53,7 +53,7 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
               <span className="absolute -left-1.5 top-0.5 h-3 w-3 rounded-full bg-indigo-500 ring-4 ring-[#0c0f28]" />
               <div className="rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 p-3 space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-100">{entry.action}</span>
+                  <span className="font-bold text-text-primary">{entry.action}</span>
                   <span className="flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400">
                     <Calendar size={11} /> {entry.date}
                   </span>
@@ -74,7 +74,7 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-indigo-500/30 bg-indigo-500/15 px-4 py-1.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/25"
+            className="rounded-xl border border-indigo-500/30 bg-indigo-500/15 px-4 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25"
           >
             Close Audit
           </button>

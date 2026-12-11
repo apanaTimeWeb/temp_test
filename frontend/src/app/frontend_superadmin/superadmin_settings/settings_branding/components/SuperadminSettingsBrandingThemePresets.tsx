@@ -37,7 +37,7 @@ export const SuperadminSettingsBrandingThemePresets: FC<SuperadminSettingsBrandi
             onClick={() => onSelectPreset(preset.primary, preset.accent)}
             className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 motion-safe:transition-all cursor-pointer ${
               isActive
-                ? 'border-purple-400 bg-purple-500/20 text-purple-200 shadow-sm shadow-slate-200/60 dark:shadow-purple-950/40 font-bold'
+                ? 'border-purple-400 bg-purple-500/20 text-purple-700 dark:text-purple-200 shadow-sm shadow-slate-200/60 dark:shadow-purple-950/40 font-bold'
                 : 'border-indigo-500/20 bg-slate-50/60 dark:bg-slate-950/60 text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 hover:border-indigo-500/40'
             }`}
           >

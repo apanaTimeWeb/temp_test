@@ -152,7 +152,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={page === 0}
               onClick={() => setPage((current) => Math.max(0, current - 1))}
               data-testid="superadmin-dashboard-dashboard-semantic-table-table-previous-3"
@@ -161,7 +161,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
             </button>
             <button
               type="button"
-              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={page + 1 >= pageCount}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
               data-testid="superadmin-dashboard-dashboard-semantic-table-table-next-4"

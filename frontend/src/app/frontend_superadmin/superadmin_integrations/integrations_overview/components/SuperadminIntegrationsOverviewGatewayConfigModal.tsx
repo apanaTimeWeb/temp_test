@@ -65,11 +65,11 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
         {/* Modal Header */}
         <div className="flex items-start justify-between pb-4 border-b border-indigo-500/20">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/15 text-purple-300 border border-purple-500/30 shadow-inner">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 shadow-inner">
               <Key size={18} />
             </div>
             <div>
-              <h2 id="gateway-config-modal-title" className="text-base font-bold text-slate-100">
+              <h2 id="gateway-config-modal-title" className="text-base font-bold text-text-primary">
                 Configure {gateway.name}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">Manage API keys, environment, and operational parameters</p>
@@ -94,7 +94,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
               <select
                 value={environment}
                 onChange={(e) => setEnvironment(e.target.value as IntegrationEnvironment)}
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
               >
                 <option value="Production" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Production (Live)</option>
                 <option value="Sandbox" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Sandbox (Test Mode)</option>
@@ -106,7 +106,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
               <select
                 value={isEnabled ? 'enabled' : 'disabled'}
                 onChange={(e) => setIsEnabled(e.target.value === 'enabled')}
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
               >
                 <option value="enabled" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Active / Enabled</option>
                 <option value="disabled" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Inactive / Disabled</option>
@@ -131,7 +131,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-amber-300/90 flex items-center gap-1.5">
+            <p className="text-[11px] text-amber-700 dark:text-amber-300/90 flex items-center gap-1.5">
               <AlertCircle size={13} className="text-amber-600 dark:text-amber-400 shrink-0" />
               Secrets are encrypted with AES-GCM-256 before storage and never returned in plain-text.
             </p>
@@ -145,7 +145,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Callback URL, account limits, dedicated cluster details..."
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
             />
           </div>
 

@@ -79,7 +79,7 @@ export default function SuperadminRolePermissionEditorModal({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white">Action-Level Permissions Editor</h2>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                   {role.name}
                 </span>
               </div>
@@ -93,14 +93,14 @@ export default function SuperadminRolePermissionEditorModal({
             <button
               type="button"
               onClick={() => handleApplyPreset('all')}
-              className="px-2.5 py-1 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-300 hover:bg-purple-600/30 font-semibold"
+              className="px-2.5 py-1 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-600/30 font-semibold"
             >
               Select All
             </button>
             <button
               type="button"
               onClick={() => handleApplyPreset('view_only')}
-              className="px-2.5 py-1 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-300 hover:bg-sky-600/30 font-semibold"
+              className="px-2.5 py-1 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-600/30 font-semibold"
             >
               View Only
             </button>
@@ -160,7 +160,7 @@ export default function SuperadminRolePermissionEditorModal({
                           onClick={() => toggleCell(mod.key, act.key)}
                           className={`inline-flex items-center justify-center h-6 w-6 rounded-md motion-safe:transition-all cursor-pointer ${
                             isChecked
-                              ? 'bg-emerald-600/30 border border-emerald-500/60 text-emerald-300 hover:bg-emerald-600/40'
+                              ? 'bg-emerald-600/30 border border-emerald-500/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600/40'
                               : 'bg-white dark:bg-slate-900 border border-slate-300/60 dark:border-slate-700/60 text-transparent hover:border-slate-500'
                           }`}
                           title={`${mod.label} - ${act.label}: ${isChecked ? 'Allowed' : 'Denied'}`}

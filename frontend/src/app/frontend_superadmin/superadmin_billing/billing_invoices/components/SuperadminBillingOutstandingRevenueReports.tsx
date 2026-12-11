@@ -180,7 +180,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
             <tbody className="divide-y divide-indigo-500/10 text-slate-700 dark:text-slate-300">
               {paginatedRecords.map((r) => (
                 <tr key={r.id} className="hover:bg-indigo-500/10 transition-colors">
-                  <td className="p-3.5 font-bold text-slate-100">{r.tenant}</td>
+                  <td className="p-3.5 font-bold text-text-primary">{r.tenant}</td>
                   <td className="p-3.5 font-mono text-indigo-700 dark:text-indigo-300">{r.invoiceId}</td>
                   <td className="p-3.5">
                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
@@ -200,7 +200,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
                     <button
                       type="button"
                       onClick={() => handleSendReminder(r.tenant, r.phone)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 text-[11px] font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25 text-[11px] font-semibold cursor-pointer"
                       title="Dispatch WhatsApp Dunning Reminder"
                     >
                       <Send size={11} /> Remind
@@ -208,7 +208,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
                     <button
                       type="button"
                       onClick={() => handleApplyLateFee(r.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-500/30 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 text-[11px] font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 text-[11px] font-semibold cursor-pointer"
                       title="Apply Late Fee Penalty"
                     >
                       +₹500 Fee

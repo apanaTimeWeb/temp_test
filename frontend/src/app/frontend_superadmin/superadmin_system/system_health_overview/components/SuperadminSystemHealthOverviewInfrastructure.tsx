@@ -79,7 +79,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
                 <Server size={18} aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-slate-100">{t("COPY.COMPUTE_INFRASTRUCTURE")}</h2>
+                <h2 className="text-sm font-bold text-text-primary">{t("COPY.COMPUTE_INFRASTRUCTURE")}</h2>
                 <span className="text-[11px] text-slate-600 dark:text-slate-400">{t("COPY.SAMPLE_REGION_UNVERIFIED")}</span>
               </div>
             </div>
@@ -88,7 +88,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
               type="button"
               onClick={handleOptimizeCompute}
               disabled={optimizingCompute}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
             >
               <Sliders size={12} className={optimizingCompute ? 'motion-safe:animate-spin' : ''} />
               <span>{optimizingCompute ? 'Optimizing...' : 'Autoscale Pool'}</span>
@@ -102,7 +102,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
                   <div className="flex items-center gap-2">
                     <Cpu size={14} className="text-sky-600 dark:text-sky-400" aria-hidden="true" />
                     <div>
-                      <p className="text-xs font-semibold text-slate-100">{t(node.nameKey)}</p>
+                      <p className="text-xs font-semibold text-text-primary">{t(node.nameKey)}</p>
                       <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">ID: {node.id}</span>
                     </div>
                   </div>
@@ -146,7 +146,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
                 <Database size={18} aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-slate-100">{t("COPY.DATABASE_STORAGE")}</h2>
+                <h2 className="text-sm font-bold text-text-primary">{t("COPY.DATABASE_STORAGE")}</h2>
                 <span className="text-[11px] text-slate-600 dark:text-slate-400">{t("COPY.REPLICATION_STATUS_NOT_CONNECTED")}</span>
               </div>
             </div>
@@ -155,7 +155,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
               type="button"
               onClick={handleOptimizeDb}
               disabled={optimizingDb}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
             >
               <RefreshCw size={12} className={optimizingDb ? 'motion-safe:animate-spin' : ''} />
               <span>{optimizingDb ? 'Optimizing...' : 'Optimize Pool'}</span>
@@ -169,7 +169,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
                   <div className="flex items-center gap-2">
                     <HardDrive size={14} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
                     <div>
-                      <p className="text-xs font-semibold text-slate-100">{t(node.nameKey)}</p>
+                      <p className="text-xs font-semibold text-text-primary">{t(node.nameKey)}</p>
                       <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">ID: {node.id}</span>
                     </div>
                   </div>

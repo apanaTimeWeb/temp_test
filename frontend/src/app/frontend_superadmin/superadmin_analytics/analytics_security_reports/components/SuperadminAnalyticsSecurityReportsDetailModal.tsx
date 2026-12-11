@@ -33,11 +33,11 @@ function getEventIcon(type: SecurityEventType) {
 function getSeverityBadge(severity: SecuritySeverity) {
   switch (severity) {
     case 'CRITICAL':
-      return 'bg-rose-500/20 text-rose-300 border-rose-500/40 shadow-xs shadow-rose-500/20';
+      return 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/40 shadow-xs shadow-rose-500/20';
     case 'HIGH':
       return 'bg-orange-500/20 text-orange-300 border-orange-500/40 shadow-xs shadow-orange-500/20';
     case 'MEDIUM':
-      return 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-xs shadow-amber-500/20';
+      return 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40 shadow-xs shadow-amber-500/20';
     case 'LOW':
     default:
       return 'bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/40';
@@ -162,7 +162,7 @@ export function SuperadminAnalyticsSecurityReportsDetailModal({ record, onClose 
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+            className="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-900 dark:text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
           >
             Close Event Details
           </button>

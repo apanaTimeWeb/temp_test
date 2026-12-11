@@ -159,7 +159,7 @@ export function SuperadminUsageOverviewTable({
                         e.stopPropagation();
                         onSelectLibrary(lib.id);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-300 hover:bg-sky-500/25 hover:text-white motion-safe:transition-all shadow-xs cursor-pointer active:scale-95"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-500/25 hover:text-white motion-safe:transition-all shadow-xs cursor-pointer active:scale-95"
                     >
                       <Eye className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" /> View 12 Quotas
                     </button>

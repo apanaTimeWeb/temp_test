@@ -90,7 +90,7 @@ export function SuperadminSettingsGeneralExportModal({
               <FileJson size={22} aria-hidden="true" />
             </div>
             <div>
-              <h2 id="export-modal-title" className="text-base font-bold text-slate-100">
+              <h2 id="export-modal-title" className="text-base font-bold text-text-primary">
                 Export System Configuration
               </h2>
               <span className="text-xs text-slate-600 dark:text-slate-400">
@@ -118,7 +118,7 @@ export function SuperadminSettingsGeneralExportModal({
           <button
             type="button"
             onClick={handleCopy}
-            className="px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-xs font-semibold text-indigo-300 hover:text-white inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:text-white inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer"
             data-testid="settings-export-copy-btn"
           >
             {copied ? <Check size={14} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={14} />}

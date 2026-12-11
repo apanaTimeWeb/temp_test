@@ -237,7 +237,7 @@ export default function SuperadminSettingsBrandingPageClient() {
               </form>
 
               {validationMessage && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-300 flex items-start gap-2.5 shadow-sm" role="status">
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2.5 shadow-sm" role="status">
                   <CheckCircle2 size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <span>{validationMessage}</span>
                 </div>

@@ -176,7 +176,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
         tabIndex={-1}
       >
         <div className="flex items-center justify-between mb-5 pb-4 border-b border-border/80">
-          <h2 id="superadmin-user-modal-title" className="text-lg font-bold text-slate-100 flex items-center gap-2.5">
+          <h2 id="superadmin-user-modal-title" className="text-lg font-bold text-text-primary flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
               <Shield size={18} aria-hidden="true" />
             </div>
@@ -368,7 +368,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
           <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-border/80">
             <button
               type="button"
-              className="px-4 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer"
               onClick={() => requestCloseRef.current()}
               data-testid="superadmin-users-users-cancel-8"
             >

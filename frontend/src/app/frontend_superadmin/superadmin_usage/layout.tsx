@@ -52,7 +52,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
         inactiveIconTile:
           'bg-sky-500/15 text-sky-400 border border-sky-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-sky-500 group-hover:to-cyan-400 group-hover:text-slate-900 dark:group-hover:text-white',
         activeTitle: 'text-slate-900 dark:text-white font-extrabold',
-        activeBadge: 'bg-sky-500/25 text-sky-200 border-sky-400/40',
+        activeBadge: 'bg-sky-500/25 text-sky-700 dark:text-sky-200 border-sky-400/40',
         pulseDot: 'bg-cyan-400',
       },
     },
@@ -73,7 +73,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
         inactiveIconTile:
           'bg-amber-500/15 text-amber-400 border border-amber-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-amber-400 group-hover:to-orange-500 group-hover:text-slate-900 dark:group-hover:text-white',
         activeTitle: 'text-slate-900 dark:text-white font-extrabold',
-        activeBadge: 'bg-amber-500/25 text-amber-200 border-amber-400/40',
+        activeBadge: 'bg-amber-500/25 text-amber-700 dark:text-amber-200 border-amber-400/40',
         pulseDot: 'bg-amber-400',
       },
     },
@@ -91,7 +91,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
             <div>
               <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                 Usage & Limit Monitoring
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shadow-xs">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shadow-xs">
                   <ShieldCheck className="h-3 w-3" /> Zero Silent Extra Billing Guarantee
                 </span>
               </h1>

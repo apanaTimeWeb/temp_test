@@ -25,7 +25,7 @@ export default function SuperadminPlansPromotionsErrorFallback({ reset }: Supera
         <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-400">
           <AlertTriangle className="h-5 w-5" />
         </div>
-        <h2 className="text-lg font-bold text-slate-100">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
+        <h2 className="text-lg font-bold text-text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
       </div>
       <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
       <button

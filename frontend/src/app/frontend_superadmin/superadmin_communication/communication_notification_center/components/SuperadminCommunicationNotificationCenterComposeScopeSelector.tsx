@@ -30,7 +30,7 @@ export function SuperadminCommunicationNotificationCenterComposeScopeSelector({
           <label
             className={`p-3.5 rounded-xl border flex items-center gap-2.5 cursor-pointer motion-safe:transition-all ${
               selectedTargetScope === 'GLOBAL'
-                ? 'border-indigo-500 bg-indigo-500/15 text-white font-semibold shadow-inner shadow-indigo-500/20'
+                ? 'border-indigo-500 bg-indigo-500/15 text-indigo-900 dark:text-white font-semibold shadow-inner shadow-indigo-500/20'
                 : 'border-indigo-500/20 bg-slate-50/60 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-900/60 text-slate-600 dark:text-slate-400'
             }`}
           >
@@ -50,7 +50,7 @@ export function SuperadminCommunicationNotificationCenterComposeScopeSelector({
           <label
             className={`p-3.5 rounded-xl border flex items-center gap-2.5 cursor-pointer motion-safe:transition-all ${
               selectedTargetScope === 'ACCOUNT_SPECIFIC'
-                ? 'border-indigo-500 bg-indigo-500/15 text-white font-semibold shadow-inner shadow-indigo-500/20'
+                ? 'border-indigo-500 bg-indigo-500/15 text-indigo-900 dark:text-white font-semibold shadow-inner shadow-indigo-500/20'
                 : 'border-indigo-500/20 bg-slate-50/60 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-900/60 text-slate-600 dark:text-slate-400'
             }`}
           >

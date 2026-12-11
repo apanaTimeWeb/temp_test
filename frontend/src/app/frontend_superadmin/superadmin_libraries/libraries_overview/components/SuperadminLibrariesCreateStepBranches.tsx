@@ -77,7 +77,7 @@ export default function SuperadminLibrariesCreateStepBranches({
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">Section C: Branch Provisioning</h3>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
             Plan Quota: {branches.length} of {plan.maxBranches} Branches
           </span>
           {canAddMore && (
@@ -102,7 +102,7 @@ export default function SuperadminLibrariesCreateStepBranches({
             onClick={() => setActiveTab(idx)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 motion-safe:transition-all cursor-pointer shrink-0 ${
               activeTab === idx
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
+                ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
                 : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
             }`}
           >

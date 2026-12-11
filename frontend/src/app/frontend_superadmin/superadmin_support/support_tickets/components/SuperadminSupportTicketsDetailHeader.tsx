@@ -67,21 +67,21 @@ export default function SuperadminSupportTicketsDetailHeader({
       <div className="p-3.5 sm:p-4 border-b border-indigo-500/20 bg-gradient-to-r from-white dark:from-[#11173d] via-white dark:via-[#0d1330] to-slate-50 dark:to-[#0a0e27] shrink-0 space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-xs font-bold text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded-lg border border-indigo-500/30 shadow-xs">
+            <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded-lg border border-indigo-500/30 shadow-xs">
               {tkt.id}
             </span>
 
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border shadow-xs ${
                 status === 'Resolved'
-                  ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30'
+                  ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30'
                   : status === 'Escalated'
-                  ? 'text-red-300 bg-red-500/20 border-red-500/40 motion-safe:animate-pulse'
+                  ? 'text-red-700 dark:text-red-300 bg-red-500/20 border-red-500/40 motion-safe:animate-pulse'
                   : status === 'Reopened'
-                  ? 'text-purple-300 bg-purple-500/20 border-purple-500/40'
+                  ? 'text-purple-700 dark:text-purple-300 bg-purple-500/20 border-purple-500/40'
                   : status === 'Open'
-                  ? 'text-rose-300 bg-rose-500/15 border-rose-500/30'
-                  : 'text-amber-300 bg-amber-500/15 border-amber-500/30'
+                  ? 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border-rose-500/30'
+                  : 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30'
               }`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${status === 'Resolved' ? 'bg-emerald-400' : status === 'Escalated' ? 'bg-red-400' : status === 'Open' ? 'bg-rose-400' : 'bg-amber-400 motion-safe:animate-pulse'}`} />
@@ -108,14 +108,14 @@ export default function SuperadminSupportTicketsDetailHeader({
               <option value="Low">Low Priority</option>
             </select>
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 font-medium text-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-medium text-xs">
               <SuperadminSupportTicketsCategoryIcon category={tkt.category} />
               <span>{tkt.category}</span>
             </span>
 
             <span
               className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border shadow-xs ${
-                tkt.slaBreach ? 'text-rose-300 bg-rose-500/15 border-rose-500/30 motion-safe:animate-pulse' : 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25'
+                tkt.slaBreach ? 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border-rose-500/30 motion-safe:animate-pulse' : 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25'
               }`}
             >
               <Timer size={12} className={tkt.slaBreach ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'} />
@@ -128,7 +128,7 @@ export default function SuperadminSupportTicketsDetailHeader({
               <button
                 type="button"
                 onClick={onOpenEscalate}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-300 text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
                 title={t('COPY.ESCALATE_TICKET')}
               >
                 <Zap size={12} className="text-red-600 dark:text-red-400" />
@@ -140,7 +140,7 @@ export default function SuperadminSupportTicketsDetailHeader({
               <button
                 type="button"
                 onClick={onOpenReopen}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-purple-500/40 bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-purple-500/40 bg-purple-500/15 hover:bg-purple-500/25 text-purple-700 dark:text-purple-300 text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
                 title={t('COPY.REOPEN_TICKET')}
               >
                 <RotateCcw size={12} className="text-purple-600 dark:text-purple-400" />
@@ -150,7 +150,7 @@ export default function SuperadminSupportTicketsDetailHeader({
               <button
                 type="button"
                 onClick={onOpenResolve}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
                 title={t('COPY.RESOLVE_TICKET')}
               >
                 <CheckCircle2 size={12} className="text-emerald-600 dark:text-emerald-400" />
@@ -172,7 +172,7 @@ export default function SuperadminSupportTicketsDetailHeader({
 
         {/* Title & Tenant Metadata Row */}
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pt-0.5">
-          <h2 id="superadmin-support-ticket-detail-title" className="text-base sm:text-lg font-bold text-slate-100 tracking-tight leading-snug truncate" title={tkt.subject}>
+          <h2 id="superadmin-support-ticket-detail-title" className="text-base sm:text-lg font-bold text-text-primary tracking-tight leading-snug truncate" title={tkt.subject}>
             {tkt.subject}
           </h2>
           <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 shrink-0">
@@ -239,8 +239,8 @@ export default function SuperadminSupportTicketsDetailHeader({
               <span
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                   timeLimitedAccess.hasActiveAccess
-                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                    : 'bg-indigo-500/20 border-indigo-500/30 text-indigo-300'
+                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-indigo-500/20 border-indigo-500/30 text-indigo-700 dark:text-indigo-300'
                 }`}
                 title={timeLimitedAccess.hasActiveAccess ? `Elevated Access Active (${timeLimitedAccess.expiresAt})` : 'Zero-Trust Shield Enforced'}
               >
@@ -251,7 +251,7 @@ export default function SuperadminSupportTicketsDetailHeader({
                 <button
                   type="button"
                   onClick={onRevokeAccess}
-                  className="p-1 rounded-lg border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-300 text-[11px] font-bold cursor-pointer"
+                  className="p-1 rounded-lg border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 text-[11px] font-bold cursor-pointer"
                   title={t('COPY.REVOKE_ACCESS')}
                 >
                   <Lock size={11} />
@@ -260,7 +260,7 @@ export default function SuperadminSupportTicketsDetailHeader({
                 <button
                   type="button"
                   onClick={onOpenGrantAccess}
-                  className="p-1 rounded-lg border border-indigo-500/40 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 text-[11px] font-bold cursor-pointer"
+                  className="p-1 rounded-lg border border-indigo-500/40 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-200 text-[11px] font-bold cursor-pointer"
                   title={t('COPY.TIME_LIMITED_ACCESS')}
                 >
                   <Key size={11} className="text-indigo-600 dark:text-indigo-400" />

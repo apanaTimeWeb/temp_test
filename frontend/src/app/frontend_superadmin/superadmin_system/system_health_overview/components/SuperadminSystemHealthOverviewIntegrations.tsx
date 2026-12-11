@@ -86,7 +86,7 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
       <div className="rounded-2xl border border-rose-500/25 bg-gradient-to-br from-rose-50/40 dark:from-rose-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#070914] p-6 shadow-xl flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <Globe size={18} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
               <span>{t("COPY.API_INTEGRATIONS_WEBHOOKS")}</span>
             </h2>
@@ -141,7 +141,7 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
                       type="button"
                       onClick={() => handleTestIntegration(api.id, t(api.nameKey))}
                       disabled={isTesting}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0"
                     >
                       <RefreshCw size={11} className={isTesting ? 'motion-safe:animate-spin' : ''} />
                       <span>{isTesting ? 'Testing...' : t("COPY.TEST_CONNECTION")}</span>
@@ -163,7 +163,7 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
       <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-50/40 dark:from-amber-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#070914] p-6 shadow-xl flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <RefreshCw size={18} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
               <span>{t("COPY.BACKGROUND_TASKS_CRON")}</span>
             </h2>
@@ -188,8 +188,8 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
                       <span
                         className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border ${
                           isCompleted
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                            : 'bg-amber-500/10 border-amber-500/20 text-amber-300'
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-300'
                         }`}
                       >
                         {isCompleted ? 'Active & Ready' : t(job.statusKey)}
@@ -200,7 +200,7 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
                       type="button"
                       onClick={() => handleRunCron(job.id, t(job.nameKey))}
                       disabled={isRunning}
-                      className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
                     >
                       <Play size={10} className={isRunning ? 'motion-safe:animate-spin' : ''} />
                       <span>{isRunning ? 'Running...' : t("COPY.RUN_NOW")}</span>

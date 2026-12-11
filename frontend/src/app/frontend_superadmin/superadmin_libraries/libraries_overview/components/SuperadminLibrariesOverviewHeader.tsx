@@ -50,7 +50,7 @@ export default function SuperadminLibrariesOverviewHeader({
             <button
               type="button"
               onClick={onExportCsv}
-              className="p-2.5 rounded-xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
+              className="p-2.5 rounded-xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
               title="Export to CSV"
             >
               <Download size={15} />
@@ -58,7 +58,7 @@ export default function SuperadminLibrariesOverviewHeader({
             <button
               type="button"
               onClick={onExportExcel}
-              className="p-2.5 rounded-xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
+              className="p-2.5 rounded-xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
               title="Export to Excel (.xls)"
             >
               <FileSpreadsheet size={15} />
@@ -66,7 +66,7 @@ export default function SuperadminLibrariesOverviewHeader({
             <button
               type="button"
               onClick={onPrintRoster}
-              className="p-2.5 rounded-xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
+              className="p-2.5 rounded-xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
               title="Print Library Directory Roster"
             >
               <Printer size={15} />
@@ -80,7 +80,7 @@ export default function SuperadminLibrariesOverviewHeader({
             id="superadmin-create-library-btn"
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-slate-200/60 dark:shadow-emerald-950/60 motion-safe:transition-all hover:scale-[1.02] active:scale-95 cursor-pointer"
           >
-            <Building2 size={16} className="text-emerald-200" />
+            <Building2 size={16} className="text-emerald-700 dark:text-emerald-200" />
             <span>Create New Library Account</span>
             <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/20 text-slate-900 dark:text-white">
               SuperAdmin Only

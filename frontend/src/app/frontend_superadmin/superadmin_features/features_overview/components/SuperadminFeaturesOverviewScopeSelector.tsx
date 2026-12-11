@@ -80,12 +80,12 @@ export default function SuperadminFeaturesOverviewScopeSelector({
         {/* Status Pill & Bulk Controls */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {isGlobal ? (
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-semibold shadow-xs">
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-semibold shadow-xs">
               <Shield size={14} /> Level 1: Global Platform Switches & Base Plan Matrix
             </span>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold shadow-xs">
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold shadow-xs">
                 <Shield size={14} /> Scope: {selectedTenant?.name} [{selectedTenant?.planTier} Tier]
                 {selectedBranch ? ` • Branch: ${selectedBranch.name}` : ' • All Branches'}
               </span>
@@ -97,7 +97,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onEnableAll}
                     title="Enable all 16 modules for this library"
-                    className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                   >
                     <CheckCheck size={13} />
                     <span>Enable All</span>
@@ -107,7 +107,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onDisableAll}
                     title="Disable all 16 modules for this library"
-                    className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-700 dark:text-rose-300 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                   >
                     <Ban size={13} />
                     <span>Disable All</span>
@@ -117,7 +117,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onResetAll}
                     title="Reset all custom overrides back to plan defaults"
-                    className="px-3 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                   >
                     <RotateCcw size={13} />
                     <span>Reset Plan</span>

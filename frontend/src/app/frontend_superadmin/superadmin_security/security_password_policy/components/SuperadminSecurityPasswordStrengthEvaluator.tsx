@@ -50,7 +50,7 @@ export default function SuperadminSecurityPasswordStrengthEvaluator() {
   return (
     <div className="p-5 sm:p-6 border border-indigo-500/25 bg-gradient-to-b from-white dark:from-[#0e1338]/85 to-slate-50 dark:to-[#080b20]/95 rounded-2xl shadow-2xl backdrop-blur-md space-y-4">
       <div className="border-b border-indigo-500/20 pb-3">
-        <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+        <h3 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
           <Zap size={18} className="text-amber-600 dark:text-amber-400" />
           <span>Interactive Password Strength & Entropy Simulator</span>
         </h3>

@@ -48,13 +48,13 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
     switch (severity) {
       case 'critical':
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40">
             CRITICAL
           </span>
         );
       case 'high':
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">
             HIGH
           </span>
         );
@@ -66,7 +66,7 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
         );
       default:
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
             INFO
           </span>
         );
@@ -87,7 +87,7 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <span>Critical Operational Alerts</span>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40">
                 {alerts.length} Action Items
               </span>
             </h3>

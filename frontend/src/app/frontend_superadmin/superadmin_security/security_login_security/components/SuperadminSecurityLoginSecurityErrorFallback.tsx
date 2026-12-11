@@ -29,7 +29,7 @@ export default function SuperadminSecurityLoginSecurityErrorFallback({ reset }: 
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/40 bg-rose-500/20 text-rose-400">
           <AlertCircle size={28} aria-hidden="true" />
         </div>
-        <h2 className="text-lg sm:text-xl font-bold text-slate-100">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
+        <h2 className="text-lg sm:text-xl font-bold text-text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
         <p className="mt-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
         <div className="mt-6 flex justify-center">
           <button

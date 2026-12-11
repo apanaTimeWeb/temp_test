@@ -107,7 +107,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-5 right-5 z-50 rounded-xl border border-indigo-500/50 bg-indigo-50/90 dark:bg-indigo-950/90 text-indigo-200 px-4 py-3 shadow-xl flex items-center gap-2 backdrop-blur-md animate-fade-in"
+          className="fixed top-5 right-5 z-50 rounded-xl border border-indigo-500/50 bg-indigo-50/90 dark:bg-indigo-950/90 text-indigo-700 dark:text-indigo-200 px-4 py-3 shadow-xl flex items-center gap-2 backdrop-blur-md animate-fade-in"
         >
           <span className="w-2 h-2 rounded-full bg-indigo-400 animate-ping" />
           <span className="text-sm font-semibold">{toastMsg}</span>

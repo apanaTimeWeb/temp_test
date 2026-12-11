@@ -54,7 +54,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
         inactiveIconTile:
           'bg-blue-500/15 text-blue-400 border border-blue-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-blue-500 group-hover:to-cyan-400 group-hover:text-slate-900 dark:group-hover:text-white',
         activeTitle: 'text-slate-900 dark:text-white font-extrabold',
-        activeBadge: 'bg-blue-500/25 text-blue-200 border-blue-400/40',
+        activeBadge: 'bg-blue-500/25 text-blue-700 dark:text-blue-200 border-blue-400/40',
         pulseDot: 'bg-cyan-400',
         glowBorder: 'from-blue-500 via-cyan-400 to-indigo-500',
       },
@@ -76,7 +76,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
         inactiveIconTile:
           'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-emerald-400 group-hover:to-teal-500 group-hover:text-slate-900 dark:group-hover:text-white',
         activeTitle: 'text-slate-900 dark:text-white font-extrabold',
-        activeBadge: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40',
+        activeBadge: 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-200 border-emerald-400/40',
         pulseDot: 'bg-emerald-400',
         glowBorder: 'from-emerald-400 via-teal-400 to-amber-400',
       },
@@ -98,7 +98,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
         inactiveIconTile:
           'bg-purple-500/15 text-purple-400 border border-purple-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-purple-500 group-hover:to-pink-500 group-hover:text-slate-900 dark:group-hover:text-white',
         activeTitle: 'text-slate-900 dark:text-white font-extrabold',
-        activeBadge: 'bg-purple-500/25 text-purple-200 border-purple-400/40',
+        activeBadge: 'bg-purple-500/25 text-purple-700 dark:text-purple-200 border-purple-400/40',
         pulseDot: 'bg-fuchsia-400',
         glowBorder: 'from-purple-500 via-fuchsia-400 to-pink-500',
       },

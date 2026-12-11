@@ -19,19 +19,19 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
             <ShieldCheck size={20} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-100">3. Password & MFA Security Policies</h2>
+            <h2 className="text-base font-bold text-text-primary">3. Password & MFA Security Policies</h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">Global authentication rules, password complexity thresholds, and MFA enforcement.</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href="/superadmin/superadmin_security/security_password_policy"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open Security Module 09</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-purple-500/15 border border-purple-500/30 px-3 py-1 text-xs font-semibold text-purple-300">
+          <span className="rounded-full bg-purple-500/15 border border-purple-500/30 px-3 py-1 text-xs font-semibold text-purple-700 dark:text-purple-300">
             Zero Trust
           </span>
         </div>
@@ -104,11 +104,11 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
               {...register('securityPolicy.passwordExpiryDays', { valueAsNumber: true })}
               data-testid="superadmin-settings-password-expiry-select"
             >
-              <option value={0} className="bg-slate-50 dark:bg-slate-950 text-slate-100">Never Expire (Not Recommended)</option>
-              <option value={30} className="bg-slate-50 dark:bg-slate-950 text-slate-100">Every 30 Days (High Security)</option>
-              <option value={60} className="bg-slate-50 dark:bg-slate-950 text-slate-100">Every 60 Days</option>
-              <option value={90} className="bg-slate-50 dark:bg-slate-950 text-slate-100">Every 90 Days (Industry Standard)</option>
-              <option value={180} className="bg-slate-50 dark:bg-slate-950 text-slate-100">Every 180 Days (Half Year)</option>
+              <option value={0} className="bg-slate-50 dark:bg-slate-950 text-text-primary">Never Expire (Not Recommended)</option>
+              <option value={30} className="bg-slate-50 dark:bg-slate-950 text-text-primary">Every 30 Days (High Security)</option>
+              <option value={60} className="bg-slate-50 dark:bg-slate-950 text-text-primary">Every 60 Days</option>
+              <option value={90} className="bg-slate-50 dark:bg-slate-950 text-text-primary">Every 90 Days (Industry Standard)</option>
+              <option value={180} className="bg-slate-50 dark:bg-slate-950 text-text-primary">Every 180 Days (Half Year)</option>
             </select>
           </div>
         </div>
@@ -133,7 +133,7 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
               data-testid="superadmin-settings-mfa-enforcement-select"
             >
               {MFA_ENFORCEMENT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-slate-50 dark:bg-slate-950 text-slate-100">
+                <option key={opt.value} value={opt.value} className="bg-slate-50 dark:bg-slate-950 text-text-primary">
                   {opt.label}
                 </option>
               ))}
@@ -151,11 +151,11 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
                 {...register('securityPolicy.sessionTimeoutMinutes', { valueAsNumber: true })}
                 data-testid="superadmin-settings-session-timeout-select"
               >
-                <option value={15} className="bg-slate-50 dark:bg-slate-950 text-slate-100">15 Minutes</option>
-                <option value={30} className="bg-slate-50 dark:bg-slate-950 text-slate-100">30 Minutes (Recommended)</option>
-                <option value={60} className="bg-slate-50 dark:bg-slate-950 text-slate-100">60 Minutes (1 Hour)</option>
-                <option value={120} className="bg-slate-50 dark:bg-slate-950 text-slate-100">120 Minutes (2 Hours)</option>
-                <option value={240} className="bg-slate-50 dark:bg-slate-950 text-slate-100">240 Minutes (4 Hours)</option>
+                <option value={15} className="bg-slate-50 dark:bg-slate-950 text-text-primary">15 Minutes</option>
+                <option value={30} className="bg-slate-50 dark:bg-slate-950 text-text-primary">30 Minutes (Recommended)</option>
+                <option value={60} className="bg-slate-50 dark:bg-slate-950 text-text-primary">60 Minutes (1 Hour)</option>
+                <option value={120} className="bg-slate-50 dark:bg-slate-950 text-text-primary">120 Minutes (2 Hours)</option>
+                <option value={240} className="bg-slate-50 dark:bg-slate-950 text-text-primary">240 Minutes (4 Hours)</option>
               </select>
             </div>
 
@@ -169,9 +169,9 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
                 {...register('securityPolicy.maxFailedLogins', { valueAsNumber: true })}
                 data-testid="superadmin-settings-max-failed-logins-select"
               >
-                <option value={3} className="bg-slate-50 dark:bg-slate-950 text-slate-100">3 Attempts (Strict)</option>
-                <option value={5} className="bg-slate-50 dark:bg-slate-950 text-slate-100">5 Attempts (Standard)</option>
-                <option value={10} className="bg-slate-50 dark:bg-slate-950 text-slate-100">10 Attempts (Lenient)</option>
+                <option value={3} className="bg-slate-50 dark:bg-slate-950 text-text-primary">3 Attempts (Strict)</option>
+                <option value={5} className="bg-slate-50 dark:bg-slate-950 text-text-primary">5 Attempts (Standard)</option>
+                <option value={10} className="bg-slate-50 dark:bg-slate-950 text-text-primary">10 Attempts (Lenient)</option>
               </select>
             </div>
           </div>

@@ -106,28 +106,28 @@ export default function SuperadminSubscriptionsOverviewActionModal({
             <button
               type="button"
               onClick={() => { setStatus('Active'); setAutoRenewal(true); }}
-              className="inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-semibold cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 font-semibold cursor-pointer"
             >
               <PlayCircle size={12} /> Activate
             </button>
             <button
               type="button"
               onClick={() => { setStatus('Suspended'); setAutoRenewal(false); }}
-              className="inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 font-semibold cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 font-semibold cursor-pointer"
             >
               <PauseCircle size={12} /> Pause
             </button>
             <button
               type="button"
               onClick={() => { setStatus('Cancelled'); setAutoRenewal(false); }}
-              className="inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 font-semibold cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 font-semibold cursor-pointer"
             >
               <XCircle size={12} /> Cancel
             </button>
             <button
               type="button"
               onClick={() => { setCustomPrice(0); setDiscountPercent(100); }}
-              className="inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20 font-semibold cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 font-semibold cursor-pointer"
             >
               <Gift size={12} /> Free Tier
             </button>
@@ -200,7 +200,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
                     key={d}
                     type="button"
                     onClick={() => handleExtendDays(d)}
-                    className="px-2 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 font-mono text-[11px] cursor-pointer"
+                    className="px-2 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 font-mono text-[11px] cursor-pointer"
                   >
                     +{d}d
                   </button>
@@ -253,7 +253,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           </label>
 
           {/* Safety Rule Banner */}
-          <div className="p-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-[11px] flex items-start gap-1.5">
+          <div className="p-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] flex items-start gap-1.5">
             <ShieldAlert size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <span>
               <strong>Zero Data Loss Policy:</strong> If suspended or cancelled, data is never deleted. Tenant enters read-only mode with data export permanently active.

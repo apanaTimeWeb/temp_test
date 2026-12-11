@@ -113,7 +113,7 @@ export default function SuperadminLibrariesOverviewPanelViewContent({
             <Building size={13} className="text-indigo-600 dark:text-indigo-400" />
             <span>Managed Branches ({lib.branches})</span>
           </h3>
-          <span className="text-[10px] font-semibold text-indigo-300 bg-indigo-500/20 border border-indigo-500/35 px-2 py-0.5 rounded-full">
+          <span className="text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-500/20 border border-indigo-500/35 px-2 py-0.5 rounded-full">
             Multi-Branch Network
           </span>
         </div>

@@ -109,7 +109,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
         {/* Form Body */}
         <form onSubmit={handleSave} className="p-6 overflow-y-auto space-y-4 scrollbar-thin">
           {errorMessage && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
               <AlertTriangle size={15} className="shrink-0" />
               <span>{errorMessage}</span>
             </div>

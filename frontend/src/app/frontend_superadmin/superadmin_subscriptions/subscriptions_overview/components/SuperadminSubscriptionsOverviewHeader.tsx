@@ -22,14 +22,14 @@ export default function SuperadminSubscriptionsOverviewHeader({
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 {title}
               </h1>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                 SaaS Lifecycle Active
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
+              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
                 <ShieldCheck size={12} className="text-indigo-600 dark:text-indigo-400" />
                 {tenantsCount} Tenants
               </span>

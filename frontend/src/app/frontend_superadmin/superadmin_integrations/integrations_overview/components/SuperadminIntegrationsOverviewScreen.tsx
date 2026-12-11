@@ -9,7 +9,7 @@ import { SuperadminIntegrationsOverviewMain } from '@/app/frontend_superadmin/su
 export default function SuperadminIntegrationsOverviewScreen() {
   return (
     <div
-      className="w-full max-w-full min-w-0 space-y-6 text-slate-100 pb-12"
+      className="w-full max-w-full min-w-0 space-y-6 text-text-primary pb-12"
       data-feature-submodule="integrations_overview"
     >
       <SuperadminIntegrationsOverviewMain />

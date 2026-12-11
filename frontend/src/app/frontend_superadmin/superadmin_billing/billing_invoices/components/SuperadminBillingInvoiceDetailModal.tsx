@@ -96,7 +96,7 @@ export default function SuperadminBillingInvoiceDetailModal({
           <div className="flex items-center gap-2">
             <Building2 size={20} className="text-indigo-600 dark:text-indigo-400" />
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-100">Tax Invoice & Billing Record</h2>
+              <h2 className="text-base sm:text-lg font-bold text-text-primary">Tax Invoice & Billing Record</h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 font-mono">Invoice #{invoice.id}</p>
             </div>
           </div>
@@ -110,7 +110,7 @@ export default function SuperadminBillingInvoiceDetailModal({
         </div>
 
         {/* Cost Protection / Auto-Dispatch Notice */}
-        <div className="flex items-center gap-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 px-3.5 py-2 text-xs text-indigo-300">
+        <div className="flex items-center gap-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 px-3.5 py-2 text-xs text-indigo-700 dark:text-indigo-300">
           <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
           <span><strong>System Auto-Dispatch:</strong> 1x SaaS subscription tax invoice sent via server API upon billing cycle. Re-shares below use Free WhatsApp Web / Email Client (Zero API Cost).</span>
         </div>
@@ -120,7 +120,7 @@ export default function SuperadminBillingInvoiceDetailModal({
           <div className="flex flex-col sm:flex-row justify-between gap-3 border-b border-border/40 pb-3">
             <div>
               <span className="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold">Billed To (Tenant)</span>
-              <h3 className="text-sm sm:text-base font-bold text-slate-100">{invoice.tenant}</h3>
+              <h3 className="text-sm sm:text-base font-bold text-text-primary">{invoice.tenant}</h3>
               {invoice.legalName && <p className="text-xs text-slate-700 dark:text-slate-300 font-medium">{invoice.legalName}</p>}
               <p className="text-xs text-slate-600 dark:text-slate-400">{invoice.billingAddress || 'Central Premises'}</p>
               <p className="text-xs text-slate-600 dark:text-slate-400">{invoice.cityStatePin || 'India'}</p>
@@ -224,7 +224,7 @@ export default function SuperadminBillingInvoiceDetailModal({
                   <span className="font-mono text-slate-800 dark:text-slate-200">₹{totalTax.toLocaleString('en-IN')}</span>
                 </div>
               )}
-              <div className="flex justify-between pt-1 border-t border-border/80 text-sm font-bold text-slate-100">
+              <div className="flex justify-between pt-1 border-t border-border/80 text-sm font-bold text-text-primary">
                 <span>Total Amount:</span>
                 <span className="font-mono text-emerald-600 dark:text-emerald-400">₹{invoice.amount.toLocaleString('en-IN')}</span>
               </div>
@@ -238,7 +238,7 @@ export default function SuperadminBillingInvoiceDetailModal({
             <button
               type="button"
               onClick={handleDefaultEmail}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-purple-500/30 bg-purple-500/15 text-purple-300 hover:bg-purple-500/25 text-xs font-semibold cursor-pointer active:scale-95 motion-safe:transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-purple-500/30 bg-purple-500/15 text-purple-700 dark:text-purple-300 hover:bg-purple-500/25 text-xs font-semibold cursor-pointer active:scale-95 motion-safe:transition-all"
               title="Send invoice via default email client (Zero API Cost)"
             >
               <Mail size={13} />
@@ -247,7 +247,7 @@ export default function SuperadminBillingInvoiceDetailModal({
             <button
               type="button"
               onClick={handleDefaultWhatsApp}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-xs font-semibold cursor-pointer active:scale-95 motion-safe:transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 text-xs font-semibold cursor-pointer active:scale-95 motion-safe:transition-all"
               title="Share or resend invoice via WhatsApp Web (Zero API Cost)"
             >
               <MessageSquare size={13} />

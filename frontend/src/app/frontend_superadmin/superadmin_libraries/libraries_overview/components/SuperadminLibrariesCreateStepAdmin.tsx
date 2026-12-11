@@ -122,7 +122,7 @@ export default function SuperadminLibrariesCreateStepAdmin({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Role Permission</label>
-          <div className="flex items-center gap-2 p-2.5 rounded-xl border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs font-bold">
+          <div className="flex items-center gap-2 p-2.5 rounded-xl border border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300 text-xs font-bold">
             <ShieldCheck size={16} />
             <span>Library Admin (Full Workspace Authority)</span>
           </div>

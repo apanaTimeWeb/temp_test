@@ -40,11 +40,11 @@ function getEventIcon(type: SecurityEventType) {
 function getSeverityBadge(severity: SecuritySeverity) {
   switch (severity) {
     case 'CRITICAL':
-      return 'bg-rose-500/20 text-rose-300 border-rose-500/40 shadow-xs shadow-rose-500/20';
+      return 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/40 shadow-xs shadow-rose-500/20';
     case 'HIGH':
       return 'bg-orange-500/20 text-orange-300 border-orange-500/40 shadow-xs shadow-orange-500/20';
     case 'MEDIUM':
-      return 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-xs shadow-amber-500/20';
+      return 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40 shadow-xs shadow-amber-500/20';
     case 'LOW':
     default:
       return 'bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/40';
@@ -156,7 +156,7 @@ export function SuperadminAnalyticsSecurityReportsTable({
                     <button
                       type="button"
                       onClick={() => onSelectRecord(r)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 hover:text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 hover:text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                       title="Inspect security audit event"
                     >
                       <Eye size={13} />
@@ -186,7 +186,7 @@ export function SuperadminAnalyticsSecurityReportsTable({
           >
             <ChevronLeft size={14} />
           </button>
-          <span className="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/25 font-bold font-mono text-white text-xs">
+          <span className="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/25 font-bold font-mono text-indigo-900 dark:text-white text-xs">
             {currentPage}
           </span>
           <button

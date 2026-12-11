@@ -64,7 +64,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
             <ShieldAlert size={20} />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
               Tenant & Branch Isolation Monitor
               <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/30 font-semibold">
                 Zero Cross-Tenant Leakage Invariant
@@ -82,7 +82,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
 
       {/* Architecture summary banner */}
       <div className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-3.5 text-xs text-slate-700 dark:text-slate-300 space-y-1.5 leading-relaxed">
-        <p className="font-semibold text-slate-100 flex items-center gap-2">
+        <p className="font-semibold text-text-primary flex items-center gap-2">
           <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
           Backend Authorization Law (Beyond Frontend UI Filters):
         </p>
@@ -94,7 +94,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
       {/* Interactive Cross-Tenant Boundary Probe Simulator */}
       <div className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/90 p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
+          <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
             <Play size={13} className="text-purple-600 dark:text-purple-400" />
             Live Cross-Tenant Security Probe Simulator
           </span>
@@ -160,8 +160,8 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
           <div
             className={`rounded-xl border p-3 text-xs space-y-1.5 animate-in fade-in-0 motion-safe:duration-150 ${
               probeResult.blocked
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                : 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'
             }`}
           >
             <div className="flex items-center justify-between font-mono font-bold">

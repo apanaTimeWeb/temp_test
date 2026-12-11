@@ -44,7 +44,7 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
                 📚
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-slate-100 leading-tight truncate">{displayTitle}</p>
+                <p className="text-sm font-bold text-text-primary leading-tight truncate">{displayTitle}</p>
                 {tagline && <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-tight truncate mt-0.5">{tagline}</p>}
               </div>
             </div>
@@ -107,7 +107,7 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
               <div className="h-12 w-12 rounded-2xl flex items-center justify-center text-2xl font-bold sys-preview-icon mb-3 shadow-md">
                 📚
               </div>
-              <h4 className="text-sm font-extrabold text-slate-100 text-center">{displayTitle}</h4>
+              <h4 className="text-sm font-extrabold text-text-primary text-center">{displayTitle}</h4>
               <p className="text-[11px] text-slate-600 dark:text-slate-400 text-center mt-0.5 mb-4 line-clamp-1">{displayTagline}</p>
 
               {/* Login inputs: UNIFORMLY DARK, NEVER WHITE */}
@@ -174,7 +174,7 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
               </div>
 
               <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="text-sm font-extrabold text-slate-100 leading-tight truncate">{tCopy('COPY.SAMPLE_STUDENT')}</p>
+                <p className="text-sm font-extrabold text-text-primary leading-tight truncate">{tCopy('COPY.SAMPLE_STUDENT')}</p>
                 <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">{tCopy('COPY.SAMPLE_ID_SAMPLE_0042_SAMPLE_SHIFT')}</p>
                 <div className="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-indigo-500/25">
                   <span className="text-[10px] text-slate-600 dark:text-slate-400">{tCopy('COPY.SAMPLE_VALIDITY_DATE_JUNE_2026')}</span>

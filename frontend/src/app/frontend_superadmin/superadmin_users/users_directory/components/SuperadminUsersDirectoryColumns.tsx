@@ -46,7 +46,7 @@ export function useUsersDirectoryColumns({
                 {name.charAt(0)}
               </div>
               <div className="flex flex-col leading-tight min-w-0">
-                <span className="font-semibold text-slate-100 truncate">{name}</span>
+                <span className="font-semibold text-text-primary truncate">{name}</span>
                 <span className="text-xs text-slate-600 dark:text-slate-400 font-normal truncate">{p.data?.username ?? ''}</span>
               </div>
             </div>
@@ -71,7 +71,7 @@ export function useUsersDirectoryColumns({
                   {user?.email && (
                     <a
                       href={`mailto:${user.email}?subject=${encodeURIComponent('Smart Library SaaS Access Notice')}&body=${encodeURIComponent(`Dear ${user.name},\n\n`)}`}
-                      className="p-1 rounded-md border border-purple-500/30 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20 transition-colors"
+                      className="p-1 rounded-md border border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 transition-colors"
                       title={`Email ${user.name}`}
                       aria-label={`Email ${user.name}`}
                     >
@@ -82,7 +82,7 @@ export function useUsersDirectoryColumns({
                     <button
                       type="button"
                       onClick={() => handleQuickWhatsApp(user)}
-                      className="p-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                      className="p-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors cursor-pointer"
                       title={`WhatsApp chat with ${user.name}`}
                       aria-label={`WhatsApp chat with ${user.name}`}
                     >
@@ -104,10 +104,10 @@ export function useUsersDirectoryColumns({
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
               p.value === 'SuperAdmin'
-                ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30'
                 : p.value === 'Admin'
-                ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
-                : 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30'
+                : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30'
             }`}
           >
             {p.value === 'SuperAdmin' ? t('COPY.ROLE_SUPERADMIN_SYSTEM') : p.value === 'Admin' ? t('COPY.ROLE_ADMIN_TENANT_OWNER') : t('COPY.ROLE_MANAGER_STAFF')}
@@ -156,7 +156,7 @@ export function useUsersDirectoryColumns({
         cellRenderer: (p: ICellRendererParams<SuperadminUserData, string>) => (
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-              p.value === 'Active' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+              p.value === 'Active' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
             }`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${p.value === 'Active' ? 'bg-emerald-400 motion-safe:animate-pulse' : 'bg-rose-400'}`} />
@@ -184,7 +184,7 @@ export function useUsersDirectoryColumns({
               <button
                 type="button"
                 onClick={() => handleOpenEdit(p.data!)}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 text-xs font-semibold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs font-semibold cursor-pointer transition-colors"
                 title="Edit User Permissions"
                 data-testid={`superadmin-users-users-overview-edit-1-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >
@@ -194,7 +194,7 @@ export function useUsersDirectoryColumns({
               <button
                 type="button"
                 onClick={() => toggleStatus(p.data.id, p.data.status)}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 text-xs font-semibold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 text-xs font-semibold cursor-pointer transition-colors"
                 title={p.data.status === 'Active' ? 'Suspend Account' : 'Activate Account'}
                 data-testid={`superadmin-users-users-overview-action-suspend-2-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >
@@ -204,7 +204,7 @@ export function useUsersDirectoryColumns({
               <button
                 type="button"
                 onClick={() => handleResetPassword(p.data.name)}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 text-xs font-semibold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 text-xs font-semibold cursor-pointer transition-colors"
                 title="Send Password Reset"
                 data-testid={`superadmin-users-users-overview-reset-pwd-3-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >

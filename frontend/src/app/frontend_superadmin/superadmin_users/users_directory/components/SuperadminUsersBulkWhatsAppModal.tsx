@@ -135,7 +135,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
                   onClick={() => setTemplate(t.text)}
                   className={`rounded-xl border p-2.5 text-left motion-safe:transition-all cursor-pointer ${
                     template === t.text
-                      ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-semibold shadow-sm'
+                      ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold shadow-sm'
                       : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
@@ -186,7 +186,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
                 type="button"
                 onClick={handleOpenNextPending}
                 disabled={openedIds.size >= users.length}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <Send size={12} /> Open Next Pending
               </button>
@@ -197,7 +197,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
                 return (
                   <div key={u.id} className="flex items-center justify-between p-2 hover:bg-slate-100 dark:hover:bg-slate-800/40 rounded-lg transition-colors pt-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold shrink-0">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold shrink-0">
                         {u.name.charAt(0)}
                       </div>
                       <div className="min-w-0">
@@ -211,7 +211,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                         isOpened
                           ? 'border border-slate-300 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                          : 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                          : 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25'
                       }`}
                     >
                       {isOpened ? (

@@ -36,8 +36,8 @@ export default function SuperadminLibrariesOnboardingSetupStepper({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold text-slate-100">{tCopy("COPY.SETUP_WIZARD")}</h1>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+              <h1 className="text-base sm:text-lg font-bold text-text-primary">{tCopy("COPY.SETUP_WIZARD")}</h1>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                 {tCopy("COPY.STEP")} {step} {tCopy("COPY.OF")} {STEPS.length}
               </span>
             </div>
@@ -154,7 +154,7 @@ export default function SuperadminLibrariesOnboardingSetupStepper({
       </div>
 
       {/* Tip hint underneath horizontal stepper */}
-      <div className="mt-4 pt-3 border-t border-indigo-500/10 flex items-center gap-2 text-xs text-amber-200/90 bg-amber-500/10 border border-amber-500/20 px-3 py-2 rounded-xl">
+      <div className="mt-4 pt-3 border-t border-indigo-500/10 flex items-center gap-2 text-xs text-amber-700 dark:text-amber-200/90 bg-amber-500/10 border border-amber-500/20 px-3 py-2 rounded-xl">
         <Lightbulb size={15} className="text-amber-600 dark:text-amber-400 shrink-0" />
         <span>{tCopy("COPY.YOU_CAN_UPDATE_THESE_SETTINGS_ANYTIME_FROM_YOUR_DASHBOARD")}</span>
       </div>

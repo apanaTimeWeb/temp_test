@@ -217,7 +217,7 @@ export function SuperadminCommunicationNoticesModals({
               <Send size={20} />
               <p className="text-base font-bold text-slate-900 dark:text-white">{tCopy('COPY.BROADCAST_VIA_WHATSAPP')}</p>
             </div>
-            <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-2.5 text-[11px] text-sky-300">
+            <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-2.5 text-[11px] text-sky-700 dark:text-sky-300">
               <strong>Cost Protection Notice:</strong> Server API broadcast triggers third-party paid gateway SMS/WhatsApp. For routine announcements, use Free WhatsApp Web (Zero API Cost).
             </div>
             <div className="pt-1">
@@ -228,7 +228,7 @@ export function SuperadminCommunicationNoticesModals({
                   const popup = window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
                   if (popup) popup.opener = null;
                 }}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/15 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 motion-safe:transition-all cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/15 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 motion-safe:transition-all cursor-pointer"
               >
                 <span>Share via WhatsApp Web (Free)</span>
               </button>

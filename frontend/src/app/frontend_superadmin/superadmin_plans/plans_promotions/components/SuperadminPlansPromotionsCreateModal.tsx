@@ -45,7 +45,7 @@ export default function SuperadminPlansPromotionsCreateModal({
         tabIndex={-1}
       >
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
-          <h2 id="superadmin-billing-promo-dialog-title" className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+          <h2 id="superadmin-billing-promo-dialog-title" className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
             <Tag size={20} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             <span>{tCopy("COPY.CREATE_PROMO_CODE_PREVIEW")}</span>
           </h2>

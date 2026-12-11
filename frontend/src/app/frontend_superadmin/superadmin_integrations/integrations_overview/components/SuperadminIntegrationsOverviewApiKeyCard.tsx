@@ -48,12 +48,12 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-xl border border-indigo-500/20 bg-slate-50/70 dark:bg-slate-950/70 p-4 text-xs shadow-inner">
       <div className="space-y-1.5 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-semibold text-slate-100 text-xs">{apiKeyItem.name}</span>
+          <span className="font-semibold text-text-primary text-xs">{apiKeyItem.name}</span>
           <span
             className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold flex items-center gap-1 border ${
               apiKeyItem.status === 'active'
-                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
             }`}
           >
             {apiKeyItem.status === 'active' ? (
@@ -119,7 +119,7 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
         <button
           type="button"
           onClick={handleRevokeClick}
-          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 px-2.5 py-1 text-[11px] font-medium hover:bg-rose-500/20 cursor-pointer transition-colors shadow-xs"
+          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 px-2.5 py-1 text-[11px] font-medium hover:bg-rose-500/20 cursor-pointer transition-colors shadow-xs"
         >
           <Trash2 size={11} /> Revoke
         </button>

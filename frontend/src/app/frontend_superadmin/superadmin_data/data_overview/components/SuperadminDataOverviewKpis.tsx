@@ -35,7 +35,7 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
             <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
               DR Readiness Score
             </span>
-            <span className="p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 shadow-xs">
+            <span className="p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 shadow-xs">
               <ShieldCheck size={20} />
             </span>
           </div>
@@ -43,13 +43,13 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
             <span className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {displayValue(metrics.platformDrScore)}%
             </span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 font-bold">
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-200 font-bold">
               Tier-4 HA
             </span>
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-emerald-500/20 flex items-center justify-between text-[11px] text-emerald-200/80">
+        <div className="mt-4 pt-3 border-t border-emerald-500/20 flex items-center justify-between text-[11px] text-emerald-700 dark:text-emerald-200/80">
           <span className="flex items-center gap-1.5 font-medium">
             <span className="w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-pulse inline-block" />
             Cross-Region Synchronized
@@ -67,7 +67,7 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
             <span className="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">
               Active Snapshots
             </span>
-            <span className="p-2.5 rounded-xl bg-sky-500/20 border border-sky-500/30 text-sky-300 shadow-xs">
+            <span className="p-2.5 rounded-xl bg-sky-500/20 border border-sky-500/30 text-sky-700 dark:text-sky-300 shadow-xs">
               <Database size={20} />
             </span>
           </div>
@@ -75,13 +75,13 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
             <span className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {displayValue(metrics.totalSnapshotsCount)}
             </span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-500/40 text-sky-200 font-bold">
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-500/40 text-sky-700 dark:text-sky-200 font-bold">
               {metrics.activeSchedulesCount} Policies
             </span>
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-sky-500/20 flex items-center justify-between text-[11px] text-sky-200/80">
+        <div className="mt-4 pt-3 border-t border-sky-500/20 flex items-center justify-between text-[11px] text-sky-700 dark:text-sky-200/80">
           <span className="truncate max-w-[190px]">
             Last: {metrics.lastBackupTimestamp}
           </span>
@@ -98,7 +98,7 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
             <span className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
               Cloud Storage Used
             </span>
-            <span className="p-2.5 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-300 shadow-xs">
+            <span className="p-2.5 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-700 dark:text-amber-300 shadow-xs">
               <HardDrive size={20} />
             </span>
           </div>
@@ -106,7 +106,7 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
             <span className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {formatGigabytes(metrics.totalStorageUsedGb)}
             </span>
-            <span className="text-xs text-amber-300/80 font-medium">
+            <span className="text-xs text-amber-700 dark:text-amber-300/80 font-medium">
               / {formatGigabytes(metrics.storageQuotaGb)}
             </span>
           </div>
@@ -122,7 +122,7 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
               }`}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-amber-200/80">
+          <div className="flex items-center justify-between text-[11px] text-amber-700 dark:text-amber-200/80">
             <span>{storagePercentage}% Quota Consumed</span>
             <span className="text-amber-700 dark:text-amber-300 font-bold">AES-256</span>
           </div>
@@ -143,7 +143,7 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
             </span>
           </div>
           <div className="mt-4 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-200 shadow-xs">
               <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />
               {tenantBadge.label}
             </span>

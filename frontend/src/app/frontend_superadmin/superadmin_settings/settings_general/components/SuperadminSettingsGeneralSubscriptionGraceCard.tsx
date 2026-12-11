@@ -31,7 +31,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
             <CreditCard size={20} aria-hidden="true" />
           </div>
           <div>
-            <h2 id="heading-subscription-grace" className="text-base font-bold text-slate-100">
+            <h2 id="heading-subscription-grace" className="text-base font-bold text-text-primary">
               7. Subscription Lifecycle & Grace Period Rules
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -42,12 +42,12 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
         <div className="flex items-center gap-2">
           <Link
             href="/superadmin/superadmin_plans/plans_pricing_catalog"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open Plans Module 05</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-semibold text-amber-300">
+          <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
             Billing Automation
           </span>
         </div>
@@ -61,7 +61,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
               <Clock size={13} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
               Default Free Trial Duration
             </label>
-            <span className="text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-lg">
               {trialDays} Days
             </span>
           </div>
@@ -91,7 +91,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
               <Clock size={13} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
               Overdue Grace Period
             </label>
-            <span className="text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-lg">
               {graceDays} Days
             </span>
           </div>
@@ -121,7 +121,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
               <Bell size={13} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
               Renewal Reminder Lead
             </label>
-            <span className="text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-lg">
               {reminderDays} Days
             </span>
           </div>
@@ -152,7 +152,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
           <div className="flex items-start gap-3">
             <AlertOctagon className="text-rose-600 dark:text-rose-400 mt-0.5" size={18} aria-hidden="true" />
             <div>
-              <span className="text-xs font-bold text-slate-100 block">
+              <span className="text-xs font-bold text-text-primary block">
                 Automatic Tenant Suspension After Grace Expiration
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400">
@@ -174,7 +174,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
           <div className="flex items-start gap-3">
             <Clock className="text-indigo-600 dark:text-indigo-400 mt-0.5" size={18} aria-hidden="true" />
             <div>
-              <span className="text-xs font-bold text-slate-100 block">
+              <span className="text-xs font-bold text-text-primary block">
                 Restrict to Read-Only Mode During Grace Period
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400">
@@ -196,7 +196,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
           <div className="flex items-start gap-3">
             <CheckCircle2 className="text-emerald-600 dark:text-emerald-400 mt-0.5" size={18} aria-hidden="true" />
             <div>
-              <span className="text-xs font-bold text-slate-100 block">
+              <span className="text-xs font-bold text-text-primary block">
                 Prorate Subscription Upgrades & Add-ons
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400">

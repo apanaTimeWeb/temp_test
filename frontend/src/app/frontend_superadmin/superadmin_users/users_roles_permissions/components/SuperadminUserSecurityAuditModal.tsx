@@ -67,7 +67,7 @@ export default function SuperadminUserSecurityAuditModal({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">{user.name}</h2>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${user.isLocked ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}`}>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${user.isLocked ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40' : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'}`}>
                 {user.isLocked ? 'ACCOUNT LOCKED' : 'ACTIVE'}
               </span>
             </div>
@@ -145,7 +145,7 @@ export default function SuperadminUserSecurityAuditModal({
                       <Monitor size={14} className="text-indigo-600 dark:text-indigo-400" />
                       {session.device} • {session.ip}
                       {session.isCurrent && (
-                        <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/30">
+                        <span className="text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/30">
                           Current Device
                         </span>
                       )}
@@ -182,8 +182,8 @@ export default function SuperadminUserSecurityAuditModal({
                   <div className="text-right">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                       item.status === 'SUCCESS'
-                        ? 'bg-emerald-500/15 text-emerald-300'
-                        : 'bg-rose-500/15 text-rose-300'
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                     }`}>
                       {item.status}
                     </span>

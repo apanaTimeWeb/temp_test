@@ -125,7 +125,7 @@ export default function SuperadminSupportTicketsCreateModal({
               <Ticket size={20} />
             </div>
             <div>
-              <h2 id="create-ticket-title" className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+              <h2 id="create-ticket-title" className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
                 Log Support Ticket
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -207,7 +207,7 @@ export default function SuperadminSupportTicketsCreateModal({
                 placeholder="e.g. Biometric QR scanner not connecting after power outage"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className={`w-full rounded-xl border bg-slate-900/90 px-3.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none motion-safe:transition-all ${errors.subject ? 'border-rose-500 focus:border-rose-400' : 'border-indigo-500/30 focus:border-indigo-400'
+                className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-slate-500 focus:outline-none motion-safe:transition-all ${errors.subject ? 'border-rose-500 focus:border-rose-400' : 'border-indigo-500/30 focus:border-indigo-400'
                   }`}
               />
               {errors.subject && <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{errors.subject}</p>}
@@ -223,7 +223,7 @@ export default function SuperadminSupportTicketsCreateModal({
                 placeholder="Describe the issue, device model, affected students/seats, and error messages..."
                 value={desc}
                 onChange={(e) => setDesc(e.target.value)}
-                className={`w-full rounded-xl border bg-slate-900/90 px-3.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none motion-safe:transition-all resize-none min-h-[90px] ${
+                className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-slate-500 focus:outline-none motion-safe:transition-all resize-none min-h-[90px] ${
                   errors.desc ? 'border-rose-500 focus:border-rose-400' : 'border-indigo-500/30 focus:border-indigo-400'
                 }`}
               />

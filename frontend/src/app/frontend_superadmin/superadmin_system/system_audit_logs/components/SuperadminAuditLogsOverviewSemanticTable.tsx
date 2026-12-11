@@ -178,7 +178,7 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
                     <td
                       key={field}
                       data-label={column.headerName ?? field}
-                      className={`px-5 py-3.5 align-middle text-slate-200 ${cellClass ?? ''}`}
+                      className={`px-5 py-3.5 align-middle text-text-primary ${cellClass ?? ''}`}
                     >
                       {typeof content === 'boolean'
                         ? tCopy(content ? 'COPY.BOOLEAN_TRUE' : 'COPY.BOOLEAN_FALSE')

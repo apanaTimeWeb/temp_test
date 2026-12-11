@@ -185,7 +185,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
                 type="text"
                 value={emailSubject}
                 onChange={(e) => setEmailSubject(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 shadow-inner"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 shadow-inner"
               />
             </div>
             <div className="space-y-1.5">
@@ -194,7 +194,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
                 rows={5}
                 value={emailBody}
                 onChange={(e) => setEmailBody(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-text-primary focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
               />
             </div>
           </div>
@@ -212,7 +212,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
                 rows={4}
                 value={smsBody}
                 onChange={(e) => setSmsBody(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-text-primary focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
               />
             </div>
           </div>
@@ -222,7 +222,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
           <div className="space-y-3.5">
             <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
               <span>Meta Name: <strong className="text-slate-900 dark:text-white font-mono">{selectedTemplate.channelTemplates.whatsapp.metaTemplateName ?? 'lib_template_v1'}</strong></span>
-              <span className="text-emerald-300 font-bold bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-2xs">
+              <span className="text-emerald-700 dark:text-emerald-300 font-bold bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-2xs">
                 Meta Status: APPROVED
               </span>
             </div>
@@ -232,7 +232,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
                 rows={5}
                 value={whatsappBody}
                 onChange={(e) => setWhatsappBody(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-text-primary focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 font-mono leading-relaxed shadow-inner"
               />
             </div>
           </div>

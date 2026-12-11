@@ -31,7 +31,7 @@ export function SuperadminUsageQuotaRequestsKpiCards({
       border: 'border-amber-500/30',
       bg: 'bg-gradient-to-br from-amber-50/40 dark:from-amber-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060814]',
       badge: 'Action Required',
-      badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+      badgeClass: 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40',
       iconTile: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
     },
     {
@@ -43,7 +43,7 @@ export function SuperadminUsageQuotaRequestsKpiCards({
       border: 'border-indigo-500/30',
       bg: 'bg-gradient-to-br from-indigo-50/40 dark:from-indigo-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060814]',
       badge: 'High Priority',
-      badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+      badgeClass: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/40',
       iconTile: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-400',
     },
     {
@@ -55,7 +55,7 @@ export function SuperadminUsageQuotaRequestsKpiCards({
       border: 'border-emerald-500/30',
       bg: 'bg-gradient-to-br from-emerald-50/40 dark:from-emerald-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060814]',
       badge: 'Active Addons',
-      badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+      badgeClass: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40',
       iconTile: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
     },
     {
@@ -67,7 +67,7 @@ export function SuperadminUsageQuotaRequestsKpiCards({
       border: 'border-rose-500/30',
       bg: 'bg-gradient-to-br from-rose-50/40 dark:from-rose-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060814]',
       badge: 'Archived',
-      badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+      badgeClass: 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/40',
       iconTile: 'bg-rose-500/15 border-rose-500/30 text-rose-400',
     },
   ];

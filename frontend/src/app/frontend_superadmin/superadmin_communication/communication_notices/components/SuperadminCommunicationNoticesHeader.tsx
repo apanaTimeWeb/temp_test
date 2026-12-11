@@ -102,13 +102,13 @@ export function SuperadminCommunicationNoticesHeader({
             <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Total Notices
             </span>
-            <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-indigo-500/20 bg-indigo-500/20 border-indigo-500/40 text-indigo-300">
+            <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-indigo-500/20 bg-indigo-500/20 border-indigo-500/40 text-indigo-700 dark:text-indigo-300">
               <Bell size={18} strokeWidth={2.3} />
             </div>
           </div>
-          <p className="mt-3 text-3xl font-black tracking-tight text-indigo-200">{stats.total}</p>
+          <p className="mt-3 text-3xl font-black tracking-tight text-indigo-700 dark:text-indigo-200">{stats.total}</p>
           <div className="mt-2.5 flex items-center gap-1.5 text-xs">
-            <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-indigo-300 bg-indigo-500/15 border-indigo-500/30">
+            <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border-indigo-500/30">
               <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
               {matchedCount} matching filters
             </span>
@@ -128,7 +128,7 @@ export function SuperadminCommunicationNoticesHeader({
           </div>
           <p className="mt-3 text-3xl font-black tracking-tight text-emerald-700 dark:text-emerald-300">{stats.active}</p>
           <div className="mt-2.5 flex items-center gap-1.5 text-xs">
-            <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-emerald-300 bg-emerald-500/15 border-emerald-500/30">
+            <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
               Currently Live to Libraries
             </span>
@@ -148,7 +148,7 @@ export function SuperadminCommunicationNoticesHeader({
           </div>
           <p className="mt-3 text-3xl font-black tracking-tight text-amber-700 dark:text-amber-300">{stats.expired}</p>
           <div className="mt-2.5 flex items-center gap-1.5 text-xs">
-            <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-amber-300 bg-amber-500/15 border-amber-500/30">
+            <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
               Archived from Board
             </span>

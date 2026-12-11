@@ -69,7 +69,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
               <Lock size={18} />
             </div>
             <div>
-              <h3 id="recovery-codes-title" className="text-base font-bold text-slate-100">
+              <h3 id="recovery-codes-title" className="text-base font-bold text-text-primary">
                 Emergency Backup Recovery Codes
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">Single-use cryptographically sealed tokens</p>
@@ -85,7 +85,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
           </button>
         </div>
 
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 flex items-start gap-2.5 text-xs text-rose-300">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-300">
           <AlertTriangle size={15} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
           <p>
             Treat these recovery codes like physical keys. Store them in an offline password manager or physical vault.
@@ -107,7 +107,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
             <button
               type="button"
               onClick={handleCopyCodes}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-xs font-semibold text-indigo-300 active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-xs font-semibold text-indigo-700 dark:text-indigo-300 active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
             >
               {copiedCodes ? <Check size={13} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={13} />}
               <span>{copiedCodes ? 'Copied!' : 'Copy All'}</span>

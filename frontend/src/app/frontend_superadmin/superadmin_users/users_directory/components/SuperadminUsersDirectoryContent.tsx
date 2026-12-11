@@ -40,7 +40,7 @@ export default function SuperadminUsersDirectoryContent({ activeTab, users, user
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-slate-100">{t("COPY.ROLE_BASED_ACCESS_CONTROL_RBAC_MATRIX")}</h3>
+              <h3 className="text-base font-bold text-text-primary">{t("COPY.ROLE_BASED_ACCESS_CONTROL_RBAC_MATRIX")}</h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">{t("COPY.DEFINE_WHICH_ROLES_HAVE_ACCESS_TO_SPECIFIC_SAAS_MODULES")}</p>
             </div>
             <a

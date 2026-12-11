@@ -33,7 +33,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
             <Database size={20} aria-hidden="true" />
           </div>
           <div>
-            <h2 id="heading-data-retention" className="text-base font-bold text-slate-100">
+            <h2 id="heading-data-retention" className="text-base font-bold text-text-primary">
               6. Data Retention, Compliance & Automated Backups
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -44,12 +44,12 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
         <div className="flex items-center gap-2">
           <Link
             href="/superadmin/superadmin_data/data_archive_retention"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open Data Module 14</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-semibold text-emerald-300">
+          <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
             DPDP / GDPR Compliant
           </span>
         </div>
@@ -70,7 +70,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
               <Archive size={13} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
               Member Access Logs Retention
             </label>
-            <span className="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
               {memberLogsDays} Days
             </span>
           </div>
@@ -100,7 +100,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
               <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               SuperAdmin Audit Trail Retention
             </label>
-            <span className="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
               {auditLogsYears} Years
             </span>
           </div>
@@ -130,7 +130,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
               <Calendar size={13} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
               Member Biometric & Punch Logs
             </label>
-            <span className="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
               {punchLogsDays} Days
             </span>
           </div>
@@ -160,7 +160,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
               <Trash2 size={13} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
               Soft-Deleted Records Auto-Purge
             </label>
-            <span className="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
               {trashPurgeDays} Days
             </span>
           </div>
@@ -195,7 +195,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
             data-testid="settings-retention-backup-schedule-select"
           >
             {BACKUP_SCHEDULE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value} className="bg-slate-50 dark:bg-slate-950 text-slate-100">
+              <option key={opt.value} value={opt.value} className="bg-slate-50 dark:bg-slate-950 text-text-primary">
                 {opt.label}
               </option>
             ))}

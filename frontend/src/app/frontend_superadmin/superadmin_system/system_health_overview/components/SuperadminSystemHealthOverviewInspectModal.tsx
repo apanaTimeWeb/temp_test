@@ -34,12 +34,12 @@ export default function SuperadminSystemHealthOverviewInspectModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-100">{service.name}</h2>
+                <h2 className="text-base font-bold text-text-primary">{service.name}</h2>
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
                     service.status === 'Healthy'
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
                   }`}
                 >
                   {service.status === 'Healthy' ? <CheckCircle size={10} /> : <AlertTriangle size={10} />}
@@ -69,7 +69,7 @@ export default function SuperadminSystemHealthOverviewInspectModal({
 
           <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
             <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">CPU Load</span>
-            <span className={`text-lg font-bold font-mono ${service.cpu > 80 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-100'}`}>
+            <span className={`text-lg font-bold font-mono ${service.cpu > 80 ? 'text-amber-600 dark:text-amber-400' : 'text-text-primary'}`}>
               {service.cpu}%
             </span>
             <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">4 vCPU alloc</span>

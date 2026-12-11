@@ -28,11 +28,11 @@ export default function SuperadminSubscriptionsOverviewKpis({
             <TrendingUp className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">
           {formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale)}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
             Active Billing
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">Recurring SaaS</span>
@@ -50,9 +50,9 @@ export default function SuperadminSubscriptionsOverviewKpis({
             <CheckCircle className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">{activeCount}</div>
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{activeCount}</div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-300 border border-indigo-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
             {Math.round((activeCount / Math.max(1, subscribers.length)) * 100)}% Good Standing
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">Operational</span>
@@ -70,9 +70,9 @@ export default function SuperadminSubscriptionsOverviewKpis({
             <Clock className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">{graceCount}</div>
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{graceCount}</div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300 border border-amber-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300 border border-amber-500/20">
             7-Day Safety Buffer
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">No Data Loss</span>
@@ -90,9 +90,9 @@ export default function SuperadminSubscriptionsOverviewKpis({
             <AlertTriangle className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">{suspendedCount}</div>
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{suspendedCount}</div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-300 border border-rose-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:text-rose-300 border border-rose-500/20">
             <ShieldCheck size={11} className="text-emerald-600 dark:text-emerald-400 inline" /> Read-Only Retained
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">Export Allowed</span>

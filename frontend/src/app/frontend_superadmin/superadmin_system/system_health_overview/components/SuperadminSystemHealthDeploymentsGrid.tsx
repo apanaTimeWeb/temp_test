@@ -43,7 +43,7 @@ export default function SuperadminSystemHealthDeploymentsGrid({
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <Tag size={13} className={isLive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'} />
-                  <span className="font-mono text-xs font-bold text-slate-100">{dep.version}</span>
+                  <span className="font-mono text-xs font-bold text-text-primary">{dep.version}</span>
                   <span className="rounded-md border border-slate-300/60 dark:border-slate-700/60 bg-slate-100/80 dark:bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-700 dark:text-slate-300">
                     {dep.commitSha}
                   </span>
@@ -52,7 +52,7 @@ export default function SuperadminSystemHealthDeploymentsGrid({
                 <span
                   className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider border shrink-0 ${
                     isLive
-                      ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300 shadow-xs'
+                      ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shadow-xs'
                       : 'border-slate-300 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -72,7 +72,7 @@ export default function SuperadminSystemHealthDeploymentsGrid({
                     type="button"
                     onClick={() => onRollback(dep)}
                     disabled={isRolling}
-                    className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 px-2.5 py-1 text-[11px] font-semibold shadow-xs motion-safe:transition-all active:scale-95 cursor-pointer disabled:opacity-50 shrink-0"
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2.5 py-1 text-[11px] font-semibold shadow-xs motion-safe:transition-all active:scale-95 cursor-pointer disabled:opacity-50 shrink-0"
                     title="Rollback cluster to this release"
                   >
                     <RotateCcw size={11} className={isRolling ? 'motion-safe:animate-spin' : ''} />

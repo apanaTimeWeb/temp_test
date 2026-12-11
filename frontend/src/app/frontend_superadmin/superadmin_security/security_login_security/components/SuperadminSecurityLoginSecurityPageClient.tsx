@@ -89,7 +89,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {/* Notice Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200 backdrop-blur-md" role="status">
+      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-200 backdrop-blur-md" role="status">
         <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <p className="min-w-0 flex-1 leading-relaxed">
           {tCopy("COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS")}
@@ -104,7 +104,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/15 text-amber-400 shadow-inner">
                 <Lock size={24} aria-hidden="true" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 Login Security & Authentication Controls
               </h1>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-400">
@@ -118,11 +118,11 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300">
+            <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-700 dark:text-rose-300">
               <AlertCircle size={15} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
               <span>{tCopy("COPY.CRITICAL_ZONE_SUPERADMIN_ONLY")}</span>
             </div>
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-300">
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
               <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               <span>Max 5 Retries Enforced</span>
             </div>
@@ -184,7 +184,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           onClick={() => setActiveTab('Login Security')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold motion-safe:transition-all cursor-pointer ${
             activeTab === 'Login Security'
-              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
+              ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-transparent'
           }`}
         >
@@ -196,7 +196,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           onClick={() => setActiveTab('2FA & MFA')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold motion-safe:transition-all cursor-pointer ${
             activeTab === '2FA & MFA'
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
+              ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-transparent'
           }`}
         >
@@ -208,7 +208,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           onClick={() => setActiveTab('Password Policy')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold motion-safe:transition-all cursor-pointer ${
             activeTab === 'Password Policy'
-              ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shadow-sm'
+              ? 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/40 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-transparent'
           }`}
         >

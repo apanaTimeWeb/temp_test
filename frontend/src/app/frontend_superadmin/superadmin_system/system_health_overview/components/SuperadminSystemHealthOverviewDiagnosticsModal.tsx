@@ -115,7 +115,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
               <Activity size={20} className={isRunning ? 'motion-safe:animate-spin' : ''} />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
                 Deep System Diagnostics & Heartbeat Scan
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">Autonomous verification across all microservices, cache layers & gateways</p>
@@ -228,7 +228,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
               type="button"
               onClick={runDiagnostics}
               disabled={isRunning}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-semibold disabled:opacity-50 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold disabled:opacity-50 motion-safe:transition-all cursor-pointer"
             >
               <RefreshCw size={13} className={isRunning ? 'motion-safe:animate-spin' : ''} />
               <span>Re-run Diagnostics</span>

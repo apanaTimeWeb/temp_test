@@ -71,7 +71,7 @@ export default function SuperadminLibrariesCreateStepProvisioning({
         <div className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/40 max-w-lg mx-auto text-left space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Generated Tenant ID:</span>
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
               {provisioningResult.tenantId}
             </span>
           </div>
@@ -95,7 +95,7 @@ export default function SuperadminLibrariesCreateStepProvisioning({
                 type="text"
                 readOnly
                 value={provisioningResult.invitationUrl}
-                className="w-full rounded-xl border border-emerald-500/30 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono text-emerald-200 select-all"
+                className="w-full rounded-xl border border-emerald-500/30 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono text-emerald-700 dark:text-emerald-200 select-all"
               />
               <button
                 type="button"

@@ -59,7 +59,7 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
             <ShieldCheck size={20} />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
               ISO 27001 Compliance & Data Security Controls
               <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-semibold">
                 Score: 96 / 100
@@ -70,7 +70,7 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
             </p>
           </div>
         </div>
-        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
           93 / 93 Controls Audited
         </span>
       </div>

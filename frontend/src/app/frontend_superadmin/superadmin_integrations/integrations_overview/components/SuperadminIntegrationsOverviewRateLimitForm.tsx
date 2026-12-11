@@ -61,7 +61,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
     <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/95 via-white dark:via-[#090d24]/95 to-slate-50 dark:to-[#050714]/95 p-5 space-y-4 shadow-xl backdrop-blur-md">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-indigo-500/20">
         <div>
-          <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+          <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
             <Gauge size={16} className="text-purple-600 dark:text-purple-400" />
             API Usage Quotas, Rate Limits & IP Allowlisting
           </h2>
@@ -69,7 +69,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
             Enforces perimeter rate limits, token bucket burst capacities, and CIDR subnet firewalls
           </p>
         </div>
-        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-purple-500/30 bg-purple-500/15 text-purple-300 font-semibold flex items-center gap-1 shrink-0">
+        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-purple-500/30 bg-purple-500/15 text-purple-700 dark:text-purple-300 font-semibold flex items-center gap-1 shrink-0">
           <Shield size={11} /> WAF Protected
         </span>
       </div>

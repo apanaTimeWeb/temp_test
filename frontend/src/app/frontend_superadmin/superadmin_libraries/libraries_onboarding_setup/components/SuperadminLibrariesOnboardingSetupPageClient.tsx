@@ -152,7 +152,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
             <span className="sa-wizard-step-label inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 mb-2">
               {tCopy("COPY.STEP")} {step} {tCopy("COPY.OF")} {STEPS.length}
             </span>
-            <h2 className="sa-wizard-step-title text-xl sm:text-2xl font-bold text-slate-100">
+            <h2 className="sa-wizard-step-title text-xl sm:text-2xl font-bold text-text-primary">
               {tCopy(STEPS[step - 1].titleKey)}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
@@ -176,7 +176,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
                   <Building2 size={22} />
                 </div>
                 <div>
-                  <h3 className="sa-wizard-summary-title text-xl font-bold text-slate-100">{branch.name}</h3>
+                  <h3 className="sa-wizard-summary-title text-xl font-bold text-text-primary">{branch.name}</h3>
                   <p className="sa-wizard-summary-address text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                     {branch.address}, {branch.city}
                   </p>
@@ -190,26 +190,26 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
                   <p className="text-slate-900 dark:text-white font-bold">{branch.name} Owner Account</p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  <span className="px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                     Admin Panel: Enabled
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                  <span className="px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                     Manager Desk: 8 Modules Active
                   </span>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2.5 pt-2 border-t border-border/60">
-                <span className="sa-wizard-summary-badge sa-wizard-summary-badge--shifts inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+                <span className="sa-wizard-summary-badge sa-wizard-summary-badge--shifts inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
                   <Clock size={13} className="text-emerald-600 dark:text-emerald-400" /> {shifts.shifts.length} {tCopy("COPY.SHIFTS_ADDED")}
                 </span>
-                <span className="sa-wizard-summary-badge sa-wizard-summary-badge--seats inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 border border-sky-500/30 text-sky-300">
+                <span className="sa-wizard-summary-badge sa-wizard-summary-badge--seats inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 border border-sky-500/30 text-sky-700 dark:text-sky-300">
                   <Armchair size={13} className="text-sky-600 dark:text-sky-400" /> {seats.count} {tCopy("COPY.SEATS_CREATED")}
                 </span>
-                <span className="sa-wizard-summary-badge sa-wizard-summary-badge--plans inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/15 border border-purple-500/30 text-purple-300">
+                <span className="sa-wizard-summary-badge sa-wizard-summary-badge--plans inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300">
                   <CreditCard size={13} className="text-purple-600 dark:text-purple-400" /> {plans.plans.length} {tCopy("COPY.PLANS_READY")}
                 </span>
                 {branch.gst && (
-                  <span className="sa-wizard-summary-badge sa-wizard-summary-badge--gst inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-300">
+                  <span className="sa-wizard-summary-badge sa-wizard-summary-badge--gst inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300">
                     <CheckCircle size={13} className="text-amber-600 dark:text-amber-400" /> {tCopy("COPY.GST_ENABLED")}
                   </span>
                 )}
@@ -238,7 +238,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
               </div>
             </div>
 
-            {launchNotice && <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs sm:text-sm text-amber-200" role="alert">{launchNotice}</p>}
+            {launchNotice && <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs sm:text-sm text-amber-700 dark:text-amber-200" role="alert">{launchNotice}</p>}
             <button
               id="launch-dashboard-btn"
               type="button"
@@ -247,7 +247,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
               className="sa-wizard-launch-btn w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/30 motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               data-testid="superadmin-setup-wizard-setup-wizard-overview-launch-dashboard-btn-3"
             >
-              <Rocket size={20} className="text-indigo-200" /> {isLaunching ? 'Launching...' : 'Launch Library Setup'}
+              <Rocket size={20} className="text-indigo-700 dark:text-indigo-200" /> {isLaunching ? 'Launching...' : 'Launch Library Setup'}
             </button>
           </div>
         )}
@@ -260,7 +260,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
               id="wizard-back-btn"
               onClick={prevStep}
               disabled={step === 1}
-              className="sa-btn-ghost sa-btn-ghost--sm inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 text-xs sm:text-sm font-semibold motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              className="sa-btn-ghost sa-btn-ghost--sm inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 text-xs sm:text-sm font-semibold motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
               data-testid="superadmin-setup-wizard-setup-wizard-overview-wizard-back-btn-4"
             >
               <ChevronLeft size={16} /> {tCopy("COPY.BACK")}

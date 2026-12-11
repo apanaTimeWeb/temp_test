@@ -124,7 +124,7 @@ export function SuperadminDataOverviewRpoRtoGauges({
           >
             {isSimulatingDrill ? (
               <>
-                <RotateCcw size={13} className="motion-safe:animate-spin text-emerald-100" />
+                <RotateCcw size={13} className="motion-safe:animate-spin text-emerald-700 dark:text-emerald-100" />
                 <span>Drill Running...</span>
               </>
             ) : (

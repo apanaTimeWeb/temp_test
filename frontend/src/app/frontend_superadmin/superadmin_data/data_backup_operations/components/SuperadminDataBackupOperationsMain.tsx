@@ -42,12 +42,12 @@ export function SuperadminDataBackupOperationsMain() {
 
   if (isError) {
     return (
-      <div className="p-6 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 space-y-3" data-testid="data_backup-error">
+      <div className="p-6 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 space-y-3" data-testid="data_backup-error">
         <div className="flex items-center gap-2 font-bold text-sm">
           <AlertCircle size={18} />
           Failed to load backup schedules
         </div>
-        <p className="text-xs text-rose-300/80">{errorMessage || 'An error occurred contacting the backup scheduler daemon.'}</p>
+        <p className="text-xs text-rose-700 dark:text-rose-300/80">{errorMessage || 'An error occurred contacting the backup scheduler daemon.'}</p>
         <button
           type="button"
           onClick={refetch}
@@ -84,7 +84,7 @@ export function SuperadminDataBackupOperationsMain() {
         <div className="flex items-center gap-2.5">
           <Link
             href={SUPERADMIN_NAVIGATION_ROUTES.data_restore_operations}
-            className="group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-emerald-500/30 bg-emerald-50/20 dark:bg-emerald-950/20 hover:bg-emerald-900/30 text-emerald-200 motion-safe:transition-all motion-safe:duration-300 shadow-sm hover:shadow-emerald-500/20 active:scale-[0.97] cursor-pointer"
+            className="group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-emerald-500/30 bg-emerald-50/20 dark:bg-emerald-950/20 hover:bg-emerald-900/30 text-emerald-700 dark:text-emerald-200 motion-safe:transition-all motion-safe:duration-300 shadow-sm hover:shadow-emerald-500/20 active:scale-[0.97] cursor-pointer"
             data-testid="data_backup-view-history-btn"
           >
             <span className="p-1 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 group-hover:scale-110 transition-transform">

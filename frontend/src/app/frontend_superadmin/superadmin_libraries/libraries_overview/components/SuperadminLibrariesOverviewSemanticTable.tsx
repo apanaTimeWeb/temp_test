@@ -205,7 +205,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
             {/* First Page */}
             <button
               type="button"
-              className="p-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              className="p-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
               disabled={activePage === 0}
               onClick={() => { setPage(0); onPageChange?.(0); }}
               title="First page"
@@ -216,7 +216,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
             {/* Previous Page */}
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={activePage === 0}
               onClick={() => { const nextPage = Math.max(0, activePage - 1); setPage(nextPage); onPageChange?.(nextPage); }}
               data-testid="superadmin-libraries-libraries-semantic-table-table-previous-3"
@@ -244,7 +244,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
             {/* Next Page */}
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={activePage + 1 >= pageCount}
               onClick={() => { const nextPage = Math.min(pageCount - 1, activePage + 1); setPage(nextPage); onPageChange?.(nextPage); }}
               data-testid="superadmin-libraries-libraries-semantic-table-table-next-4"
@@ -256,7 +256,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
             {/* Last Page */}
             <button
               type="button"
-              className="p-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              className="p-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
               disabled={activePage + 1 >= pageCount}
               onClick={() => { const last = Math.max(0, pageCount - 1); setPage(last); onPageChange?.(last); }}
               title="Last page"

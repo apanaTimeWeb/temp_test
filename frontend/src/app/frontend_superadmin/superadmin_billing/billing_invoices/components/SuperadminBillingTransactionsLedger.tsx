@@ -106,7 +106,7 @@ export default function SuperadminBillingTransactionsLedger() {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-300 hover:text-white hover:bg-indigo-600/30 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             <Download size={14} /> Export Ledger CSV
           </button>
@@ -182,7 +182,7 @@ export default function SuperadminBillingTransactionsLedger() {
                     {t.id}
                     <div className="text-[10px] text-slate-500 font-sans">{t.date}</div>
                   </td>
-                  <td className="p-3.5 font-semibold text-slate-100">{t.tenant}</td>
+                  <td className="p-3.5 font-semibold text-text-primary">{t.tenant}</td>
                   <td className="p-3.5 font-mono text-slate-600 dark:text-slate-400">{t.invoiceId}</td>
                   <td className="p-3.5">
                     <span className="font-medium text-slate-800 dark:text-slate-200">{t.method}</span>
@@ -209,7 +209,7 @@ export default function SuperadminBillingTransactionsLedger() {
                       <button
                         type="button"
                         onClick={() => handleRetry(t.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-rose-500/30 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 text-[11px] font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25 text-[11px] font-semibold cursor-pointer"
                         title="Retry Gateway Sync"
                       >
                         <RefreshCw size={11} /> Retry

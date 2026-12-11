@@ -88,8 +88,8 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
             <div className="flex items-start gap-2.5 text-rose-700 dark:text-rose-300 text-xs">
               <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
               <div>
-                <strong className="text-rose-200">Transmission Failure Reason:</strong>
-                <p className="mt-1 font-mono text-xs text-rose-300/90 leading-relaxed">
+                <strong className="text-rose-700 dark:text-rose-200">Transmission Failure Reason:</strong>
+                <p className="mt-1 font-mono text-xs text-rose-700 dark:text-rose-300/90 leading-relaxed">
                   {selectedNotification.failureReason ?? 'Gateway rejected message'}
                 </p>
               </div>

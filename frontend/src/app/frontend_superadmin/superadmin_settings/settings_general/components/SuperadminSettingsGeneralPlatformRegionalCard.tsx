@@ -22,11 +22,11 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             <Globe size={20} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-100">1. Platform Identity & Regional Defaults</h2>
+            <h2 className="text-base font-bold text-text-primary">1. Platform Identity & Regional Defaults</h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">Platform branding name, logo, default timezone, language, and currency.</p>
           </div>
         </div>
-        <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-3 py-1 text-xs font-semibold text-indigo-300">
+        <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
           Core Engine
         </span>
       </div>
@@ -95,7 +95,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             data-testid="superadmin-settings-timezone-select"
           >
             {AVAILABLE_TIMEZONES.map((tz) => (
-              <option key={tz.value} value={tz.value} className="bg-slate-50 dark:bg-slate-950 text-slate-100">
+              <option key={tz.value} value={tz.value} className="bg-slate-50 dark:bg-slate-950 text-text-primary">
                 {tz.label}
               </option>
             ))}
@@ -115,7 +115,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             data-testid="superadmin-settings-language-select"
           >
             {AVAILABLE_LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.code} className="bg-slate-50 dark:bg-slate-950 text-slate-100">
+              <option key={lang.code} value={lang.code} className="bg-slate-50 dark:bg-slate-950 text-text-primary">
                 {lang.flag} {lang.name}
               </option>
             ))}
@@ -135,7 +135,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             data-testid="superadmin-settings-currency-select"
           >
             {AVAILABLE_CURRENCIES.map((curr) => (
-              <option key={curr.code} value={curr.code} className="bg-slate-50 dark:bg-slate-950 text-slate-100">
+              <option key={curr.code} value={curr.code} className="bg-slate-50 dark:bg-slate-950 text-text-primary">
                 {curr.code} — {curr.name}
               </option>
             ))}

@@ -24,7 +24,7 @@ export default function SuperadminSubscriptionsOverviewErrorFallback({ reset }: 
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/15 text-rose-400 shadow-inner">
         <AlertTriangle className="h-7 w-7" />
       </div>
-      <h2 className="text-lg sm:text-xl font-bold text-slate-100">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
+      <h2 className="text-lg sm:text-xl font-bold text-text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
       <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
       <button
         type="button"

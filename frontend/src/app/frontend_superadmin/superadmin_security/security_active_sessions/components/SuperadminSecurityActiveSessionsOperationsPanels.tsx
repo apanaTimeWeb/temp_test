@@ -22,7 +22,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 motion-safe:animate-fade-in motion-reduce:animate-none space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-indigo-500/20 pb-5">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-100 mb-1 flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-text-primary mb-1 flex items-center gap-2">
                 <Globe size={18} className="text-indigo-600 dark:text-indigo-400" />
                 <span>{tCopy("COPY.GLOBAL_ACTIVE_SESSIONS")}</span>
               </h2>
@@ -32,7 +32,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
               type="button"
               disabled={sessions.length === 0}
               onClick={() => sessions.forEach((s) => handleForceLogout(s.id))}
-              className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-300 shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-700 dark:text-rose-300 shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               data-testid="superadmin-security-security-operations-panels-unavailable-no-session-management-api-contract-is-supplied-7"
             >
               <Ban size={15} className="text-rose-600 dark:text-rose-400" />
@@ -51,15 +51,15 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
                     <Smartphone size={22} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-slate-100 truncate flex items-center gap-2">
-                      <span className="text-slate-100 group-hover:text-indigo-200 transition-colors">{s.user}</span>
+                    <h4 className="text-sm font-bold text-text-primary truncate flex items-center gap-2">
+                      <span className="text-text-primary group-hover:text-indigo-200 transition-colors">{s.user}</span>
                       <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{tCopy("COPY.VIA")}</span>
                       <span className="font-mono text-xs text-indigo-700 dark:text-indigo-300 bg-white dark:bg-[#07091a]/90 px-2 py-0.5 rounded border border-indigo-500/30 shadow-inner">{s.ip}</span>
                     </h4>
                     <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-600 dark:text-slate-400">
                       <span className="text-slate-700 dark:text-slate-300 bg-slate-100/60 dark:bg-slate-800/60 px-2 py-0.5 rounded border border-slate-300/60 dark:border-slate-700/60">{tCopy(`COPY.${s.device}`)}</span>
                       <span>•</span>
-                      <span className="inline-flex items-center gap-1 text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20">
+                      <span className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20">
                         <Globe size={11} className="text-sky-600 dark:text-sky-400" />
                         {tCopy(`COPY.${s.location}`)}
                       </span>
@@ -68,14 +68,14 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0 self-end md:self-center">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 shadow-xs">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 shadow-xs">
                     <Clock size={12} className="text-emerald-600 dark:text-emerald-400" />
                     <span>{tCopy(`COPY.${s.time}`)}</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => handleForceLogout(s.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 px-3.5 py-1.5 text-xs font-semibold text-rose-300 cursor-pointer motion-safe:transition-all"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 px-3.5 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer motion-safe:transition-all"
                     data-testid={`superadmin-security-security-operations-panels-unavailable-no-verified-session-management-api-contract-is-supplied-8-${String(s.id)}`}
                   >
                     <ShieldAlert size={13} className="text-rose-600 dark:text-rose-400" />

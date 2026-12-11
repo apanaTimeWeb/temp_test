@@ -67,7 +67,7 @@ export function SuperadminCommunicationNotificationCenterTabs() {
       label: 'Delivery Audit Logs',
       icon: History,
       badge: failedCount > 0 ? `${failedCount} Failed` : undefined,
-      badgeClass: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
+      badgeClass: 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40',
     },
     { id: 'usage', label: 'Usage Analytics', icon: BarChart3 },
     { id: 'wallet', label: 'Prepaid WhatsApp Wallet', icon: Wallet, badge: 'Escrow' },
@@ -100,7 +100,7 @@ export function SuperadminCommunicationNotificationCenterTabs() {
               {tab.badge && (
                 <span
                   className={`text-2xs px-2 py-0.5 rounded-full font-bold ${
-                    tab.badgeClass ?? 'bg-indigo-500/25 text-indigo-200 border border-indigo-500/40'
+                    tab.badgeClass ?? 'bg-indigo-500/25 text-indigo-700 dark:text-indigo-200 border border-indigo-500/40'
                   }`}
                 >
                   {tab.badge}

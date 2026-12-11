@@ -33,8 +33,8 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
     glow: 'bg-emerald-500/10 group-hover:bg-emerald-500/25',
     iconBox: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
     valueColor: 'text-emerald-600 dark:text-emerald-400',
-    unitColor: 'text-emerald-300/80',
-    badge: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25',
+    unitColor: 'text-emerald-700 dark:text-emerald-300/80',
+    badge: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25',
     pulseDot: 'bg-emerald-400',
     sparkline: 'from-emerald-500/40 to-emerald-400',
     sparklineHover: 'group-hover:from-emerald-500/70 group-hover:to-teal-300',
@@ -47,8 +47,8 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
     glow: 'bg-amber-500/10 group-hover:bg-amber-500/25',
     iconBox: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
     valueColor: 'text-amber-600 dark:text-amber-400',
-    unitColor: 'text-amber-300/80',
-    badge: 'text-amber-300 bg-amber-500/10 border-amber-500/25',
+    unitColor: 'text-amber-700 dark:text-amber-300/80',
+    badge: 'text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/25',
     pulseDot: 'bg-amber-400',
     sparkline: 'from-amber-500/40 to-amber-400',
     sparklineHover: 'group-hover:from-amber-500/70 group-hover:to-yellow-300',
@@ -61,8 +61,8 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
     glow: 'bg-rose-500/10 group-hover:bg-rose-500/25',
     iconBox: 'bg-rose-500/15 border-rose-500/30 text-rose-400',
     valueColor: 'text-rose-600 dark:text-rose-400',
-    unitColor: 'text-rose-300/80',
-    badge: 'text-rose-300 bg-rose-500/10 border-rose-500/25',
+    unitColor: 'text-rose-700 dark:text-rose-300/80',
+    badge: 'text-rose-700 dark:text-rose-300 bg-rose-500/10 border-rose-500/25',
     pulseDot: 'bg-rose-400',
     sparkline: 'from-rose-500/40 to-rose-400',
     sparklineHover: 'group-hover:from-rose-500/70 group-hover:to-rose-300',
@@ -75,8 +75,8 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
     glow: 'bg-cyan-500/10 group-hover:bg-cyan-500/25',
     iconBox: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400',
     valueColor: 'text-cyan-600 dark:text-cyan-400',
-    unitColor: 'text-cyan-300/80',
-    badge: 'text-cyan-300 bg-cyan-500/10 border-cyan-500/25',
+    unitColor: 'text-cyan-700 dark:text-cyan-300/80',
+    badge: 'text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 border-cyan-500/25',
     pulseDot: 'bg-cyan-400',
     sparkline: 'from-cyan-500/40 to-cyan-400',
     sparklineHover: 'group-hover:from-cyan-500/70 group-hover:to-sky-300',
@@ -179,19 +179,19 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
                   <span className="text-emerald-600 dark:text-emerald-400 flex items-center font-medium">
                     <ArrowUpRight size={12} className="mr-0.5" /> +4.2% peak
                   </span>
-                  <span className="text-emerald-200/70">Max: 2,410</span>
+                  <span className="text-emerald-700 dark:text-emerald-200/70">Max: 2,410</span>
                 </>
               )}
               {kpi.id === 'latency' && (
                 <>
                   <span className="text-amber-600 dark:text-amber-400 font-medium">P50: 16ms</span>
-                  <span className="text-amber-200/70">P99: 78ms</span>
+                  <span className="text-amber-700 dark:text-amber-200/70">P99: 78ms</span>
                 </>
               )}
               {kpi.id === 'errors' && (
                 <>
                   <span className="text-rose-600 dark:text-rose-400 font-medium">0 critical</span>
-                  <span className="text-rose-200/70">99.9% budget</span>
+                  <span className="text-rose-700 dark:text-rose-200/70">99.9% budget</span>
                 </>
               )}
               {kpi.id === 'websockets' && (
@@ -199,7 +199,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
                   <span className="text-cyan-600 dark:text-cyan-400 font-medium flex items-center gap-1">
                     <Zap size={11} /> 14.8 MB/s I/O
                   </span>
-                  <span className="text-cyan-200/70">0 drops</span>
+                  <span className="text-cyan-700 dark:text-cyan-200/70">0 drops</span>
                 </>
               )}
             </div>

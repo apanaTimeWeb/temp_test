@@ -64,7 +64,7 @@ export const SuperadminIntegrationsOverviewApiKeysPanel: React.FC<
       <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/95 via-white dark:via-[#090d24]/95 to-slate-50 dark:to-[#050714]/95 p-5 space-y-4 shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-500/20">
           <div>
-            <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <Key size={16} className="text-purple-600 dark:text-purple-400" />
               Machine & Platform API Keys
             </h2>

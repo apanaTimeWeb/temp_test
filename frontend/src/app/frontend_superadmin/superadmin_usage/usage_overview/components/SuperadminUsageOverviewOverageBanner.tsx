@@ -38,7 +38,7 @@ export function SuperadminUsageOverviewOverageBanner({
             <div className="space-y-1">
               <div className="text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-2">
                 Quota Limit Reached & Creation Blocked
-                <span className="px-2 py-0.5 rounded-full text-[10px] bg-red-500/20 text-red-300 font-semibold border border-red-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] bg-red-500/20 text-red-700 dark:text-red-300 font-semibold border border-red-500/30">
                   Hard Stop Active
                 </span>
               </div>

@@ -202,7 +202,7 @@ export default function SuperadminPlansPromotionsPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
       {/* Notice Banner */}
-      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-300" role="status">
+      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-700 dark:text-amber-300" role="status">
         {tCopy("COPY.INVOICE_AND_PROMOTION_ENTRIES_ARE_LOCAL_DEMONSTRATION_DATA_PROMO_CHANGES_ARE_PREVIEWS_AND_ARE_NOT_LIVE_BILLING_CHANGES")}
       </div>
 
@@ -215,14 +215,14 @@ export default function SuperadminPlansPromotionsPageClient() {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {tCopy("COPY.BILLING_REVENUE")}
                 </h1>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
                   <span className="h-2 w-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                   Promotions Engine Active
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
+                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
                   {promos.length} Active Campaigns
                 </span>
               </div>
@@ -257,7 +257,7 @@ export default function SuperadminPlansPromotionsPageClient() {
         <section className="rounded-2xl border border-emerald-500/30 bg-white dark:bg-[#0c0f28]/95 p-5 shadow-xl backdrop-blur-md" aria-labelledby="superadmin-promo-local-preview-title" data-testid="superadmin-plans-promotions-local-preview">
           <div className="flex items-start justify-between gap-4 pb-3 border-b border-emerald-500/20">
             <div>
-              <h2 id="superadmin-promo-local-preview-title" className="text-base font-bold text-slate-100 flex items-center gap-2">
+              <h2 id="superadmin-promo-local-preview-title" className="text-base font-bold text-text-primary flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <span>{promoPreview.code}</span>
               </h2>
@@ -275,7 +275,7 @@ export default function SuperadminPlansPromotionsPageClient() {
           <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 p-3">
               <dt className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">{tCopy('COPY.COUPON_CODE')}</dt>
-              <dd className="mt-1 font-mono font-bold text-base text-slate-100">{promoPreview.code}</dd>
+              <dd className="mt-1 font-mono font-bold text-base text-text-primary">{promoPreview.code}</dd>
             </div>
             <div className="rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 p-3">
               <dt className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">{tCopy('COPY.DISCOUNT')}</dt>
@@ -300,7 +300,7 @@ export default function SuperadminPlansPromotionsPageClient() {
             <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
               <Tag size={16} />
             </div>
-            <span className="font-semibold text-slate-100">{tCopy("COPY.SAMPLE_PROMO_CODES")}</span>
+            <span className="font-semibold text-text-primary">{tCopy("COPY.SAMPLE_PROMO_CODES")}</span>
           </div>
           <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
             {promos.length} Campaigns

@@ -140,7 +140,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
                     </p>
                   </div>
 
-                  <span className="px-2.5 py-1 rounded-full text-2xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shrink-0">
+                  <span className="px-2.5 py-1 rounded-full text-2xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shrink-0">
                     <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Active
                   </span>
                 </div>

@@ -83,10 +83,10 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
           </div>
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <h2 id="releases-controls-heading" className="text-base sm:text-lg font-extrabold text-slate-100 tracking-tight">
+              <h2 id="releases-controls-heading" className="text-base sm:text-lg font-extrabold text-text-primary tracking-tight">
                 Application Version, Deployments & Feature Controls
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-sky-300 shadow-xs">
+              <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-sky-700 dark:text-sky-300 shadow-xs">
                 v2.4.1-prod (8f7b32c)
               </span>
             </div>
@@ -128,7 +128,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
             </div>
           </div>
 
-          <span className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-mono font-semibold text-emerald-300 shadow-xs">
+          <span className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 shadow-xs">
             <span className="text-emerald-600 dark:text-emerald-400 font-bold">⏻</span>
             Tactical Kill Switch Controls ({activeKillswitchCount}/6 Nominal)
           </span>
@@ -156,7 +156,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                           {category}
                         </span>
                         {isEmergencyKey && (
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-rose-300 bg-rose-500/20 px-1.5 py-0.5 rounded border border-rose-500/40">
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 bg-rose-500/20 px-1.5 py-0.5 rounded border border-rose-500/40">
                             High-Impact
                           </span>
                         )}
@@ -164,7 +164,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                       <h4 className="text-sm font-bold text-slate-100 group-hover:text-slate-900 dark:group-hover:text-white transition-colors truncate">
                         {label}
                       </h4>
-                      <p className="text-xs text-slate-300/80 leading-relaxed mt-1">
+                      <p className="text-xs text-text-secondary leading-relaxed mt-1">
                         {desc}
                       </p>
                     </div>
