@@ -15,6 +15,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PhoneCall, Save, X } from 'lucide-react';
@@ -41,7 +42,31 @@ export function AdminEnquiriesAddPage() {
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
   const firstFieldRef = useRef<HTMLInputElement | null>(null);
   const isDemoMode = isFrontendDemoModeEnabled();
-  const staffList = isDemoMode ? ADMIN_MEMBERS_ENQUIRIES_DEMO_STAFF : [];
+  const [liveStaff, setLiveStaff] = useState<Array<{ id: string; name: string }>>([]);
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/admin/staff_users', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const items = rows
+          .map((raw) => {
+            const r = raw as Record<string, unknown>;
+            const name = String(r.name ?? r.fullName ?? '').trim();
+            return name ? { id: String(r.id ?? name), name } : null;
+          })
+          .filter((item): item is { id: string; name: string } => item !== null);
+        setLiveStaff(items);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [isDemoMode]);
+  const staffList = isDemoMode ? ADMIN_MEMBERS_ENQUIRIES_DEMO_STAFF : liveStaff;
 
   const branchOptions: ComboboxOption[] = useMemo(
     () => branches.map((b) => ({ value: b.name, label: b.name, subLabel: b.city ? `${b.code} · ${b.city}` : b.code })),

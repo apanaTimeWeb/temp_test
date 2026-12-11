@@ -76,12 +76,12 @@ export class AdminDashboardReportsRepository {
         (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text
            FROM public.admin_payments
           WHERE library_id = $1::uuid AND deleted_at IS NULL
-            AND status IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED')
+            AND status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED')
             AND payment_date >= ${startExpr}${branchFilter}) AS total_revenue_minor,
         (SELECT COALESCE(SUM(amount_minor), 0)::text
            FROM public.admin_expenses
           WHERE library_id = $1::uuid AND deleted_at IS NULL
-            AND status <> 'REJECTED'
+            AND status::text <> 'REJECTED'
             AND expense_date >= ${startExpr}${branchFilter}) AS total_expense_minor`,
       params,
     )) as TotalsRow[];
@@ -94,7 +94,7 @@ export class AdminDashboardReportsRepository {
       `SELECT sh.name AS shift_name,
               COALESCE(SUM(sh.capacity), 0)::int AS capacity,
               (SELECT COUNT(*)::int FROM public.admin_members m
-                WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'
+                WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'
                   AND m.shift_id = sh.id${branchId ? ` AND m.branch_id = $2::uuid` : ''}) AS active_members
          FROM public.admin_shifts sh
         WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL AND sh.active = true${branchId ? ` AND sh.branch_id = $2::uuid` : ''}
@@ -113,10 +113,10 @@ export class AdminDashboardReportsRepository {
     const branchRows = (await manager.query(
       `SELECT b.id AS branch_id,
               b.name AS branch_name,
-              (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.library_id = $1::uuid AND m.branch_id = b.id AND m.deleted_at IS NULL AND m.status = 'ACTIVE') AS active_members,
-              (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL AND s.status IN ('OCCUPIED', 'EXPIRING')) AS occupied_seats,
+              (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.library_id = $1::uuid AND m.branch_id = b.id AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE') AS active_members,
+              (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL AND s.status::text IN ('OCCUPIED', 'EXPIRING')) AS occupied_seats,
               (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL) AS total_seats,
-              (SELECT COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)), 0)::text FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.branch_id = b.id AND p.deleted_at IS NULL AND p.status IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED') AND p.payment_date >= ${startExpr}) AS revenue_minor
+              (SELECT COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)), 0)::text FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.branch_id = b.id AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED') AND p.payment_date >= ${startExpr}) AS revenue_minor
          FROM public.branches b
         WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL${branchFilterP}
         ORDER BY b.name ASC`,
@@ -137,14 +137,14 @@ export class AdminDashboardReportsRepository {
          SELECT to_char(date_trunc('month', payment_date), 'YYYY-MM') AS month_key,
                 COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0) AS amt
            FROM public.admin_payments
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED') AND payment_date >= ${startExpr}${branchFilter}
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED') AND payment_date >= ${startExpr}${branchFilter}
           GROUP BY 1
        ),
        exp AS (
          SELECT to_char(date_trunc('month', expense_date), 'YYYY-MM') AS month_key,
                 COALESCE(SUM(amount_minor), 0) AS amt
            FROM public.admin_expenses
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status <> 'REJECTED' AND expense_date >= ${startExpr}${branchFilter}
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text <> 'REJECTED' AND expense_date >= ${startExpr}${branchFilter}
           GROUP BY 1
        ),
        mem AS (
