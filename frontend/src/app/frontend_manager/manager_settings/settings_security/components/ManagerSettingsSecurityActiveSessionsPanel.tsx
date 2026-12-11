@@ -108,7 +108,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
                   className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                     session.isCurrent
                       ? 'bg-emerald-500/15 border border-emerald-500/30'
-                      : 'bg-white/5 border border-white/10'
+                      : 'bg-slate-50 dark:bg-white/5 border border-border'
                   }`}
                 >
                   {getDeviceIcon(session)}
@@ -125,7 +125,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
                         Current Device
                       </span>
                     ) : (
-                      <span className="rounded-full bg-white/5 px-2 py-0.2 text-[10px] text-slate-600 dark:text-slate-400">
+                      <span className="rounded-full bg-slate-100 dark:bg-white/5 px-2 py-0.2 text-[10px] text-slate-600 dark:text-slate-400">
                         Remote Session
                       </span>
                     )}

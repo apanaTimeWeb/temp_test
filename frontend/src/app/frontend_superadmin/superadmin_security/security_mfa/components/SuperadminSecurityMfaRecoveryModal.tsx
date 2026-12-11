@@ -93,7 +93,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 p-3.5 rounded-xl bg-black/50 border border-border/80 font-mono text-xs text-emerald-400">
+        <div className="grid grid-cols-2 gap-2 p-3.5 rounded-xl bg-slate-100 dark:bg-black/50 border border-border/80 font-mono text-xs text-emerald-700 dark:text-emerald-400">
           {recoveryCodes.map((code, idx) => (
             <div key={code} className="flex items-center justify-between p-1.5 rounded bg-card/60 border border-border/60">
               <span className="text-slate-500 text-[11px]">{idx + 1}.</span>

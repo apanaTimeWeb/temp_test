@@ -98,7 +98,7 @@ export function SuperadminUsageQuotaRequestsApproveModal({
           </div>
           <div className="border-t border-indigo-500/15 pt-2 text-slate-700 dark:text-slate-300">
             <span className="font-bold text-slate-600 dark:text-slate-400">Justification:</span>
-            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 italic bg-black/40 p-2.5 rounded-xl border border-indigo-500/10">
+            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 italic bg-slate-100 dark:bg-black/40 p-2.5 rounded-xl border border-indigo-500/10">
               &quot;{request.businessJustification}&quot;
             </p>
           </div>

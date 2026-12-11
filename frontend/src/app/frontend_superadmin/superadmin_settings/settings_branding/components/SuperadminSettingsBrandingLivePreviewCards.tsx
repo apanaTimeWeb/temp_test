@@ -62,7 +62,7 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
                     <div className={`h-2 w-2 rounded-full ${i === 0 ? 'sys-preview-dot-active' : 'sys-preview-dot-inactive'}`} />
                     <span>{item}</span>
                   </div>
-                  {i === 0 && <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-900 dark:text-white font-mono">Live</span>}
+                  {i === 0 && <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-white/10 text-slate-900 dark:text-white font-mono">Live</span>}
                 </div>
               ))}
             </div>

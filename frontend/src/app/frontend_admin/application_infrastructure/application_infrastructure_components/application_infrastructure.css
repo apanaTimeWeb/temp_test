@@ -1221,3 +1221,16 @@
 .admin-main-offset.admin-main-offset-collapsed{margin-left:var(--layout-sidebar-width-collapsed)}
 @media (max-width:1279px){.admin-main-offset.admin-main-offset-expanded,.admin-main-offset.admin-main-offset-collapsed{margin-left:var(--layout-sidebar-width-collapsed)}}
 @media (max-width:767px){.admin-main-offset.admin-main-offset-expanded,.admin-main-offset.admin-main-offset-collapsed{margin-left:0}}
+
+/* Light Mode overrides for Admin profile & notifications dropdowns */
+html.light .admin-theme .admin-profile-dropdown,
+:root.light .admin-theme .admin-profile-dropdown,
+html:not(.dark) .admin-theme .admin-profile-dropdown,
+html.light .admin-theme .admin-notifications-dropdown,
+:root.light .admin-theme .admin-notifications-dropdown,
+html:not(.dark) .admin-theme .admin-notifications-dropdown {
+  background: var(--color-bg-card, #ffffff);
+  color: var(--color-text-primary, #0f172a);
+  border-color: var(--color-border, #e2e8f0);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+}

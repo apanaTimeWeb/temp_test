@@ -93,7 +93,7 @@ export default function SuperadminSupportTicketsDetailHeader({
               aria-label={t('COPY.PRIORITY')}
               value={priority}
               onChange={(e) => setPriority(e.target.value as SuperadminSupportTicketPriority)}
-              className={`text-xs font-bold px-2 py-0.5 rounded-full border shadow-xs bg-slate-900 cursor-pointer outline-none ${
+              className={`text-xs font-bold px-2 py-0.5 rounded-full border shadow-xs bg-white dark:bg-slate-900 cursor-pointer outline-none ${
                 priority === 'Urgent'
                   ? 'text-red-700 dark:text-red-300 border-red-500/40'
                   : priority === 'High'

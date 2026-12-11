@@ -48,7 +48,7 @@ export default function SuperadminPlansPricingCatalogTierCards({
         return (
           <div
             key={p.id}
-            className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br via-slate-900/90 to-slate-900/90 p-5 sm:p-6 shadow-xl backdrop-blur-md motion-safe:transition-all hover:scale-[1.01] ${
+            className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br via-white dark:via-slate-900/90 to-slate-50 dark:to-slate-900/90 p-5 sm:p-6 shadow-xl backdrop-blur-md motion-safe:transition-all hover:scale-[1.01] ${
               isPop
                 ? 'border-indigo-400 shadow-indigo-500/15 ring-1 ring-indigo-400/40 from-indigo-50/40 dark:from-indigo-950/40'
                 : 'border-indigo-500/20 from-slate-50 dark:from-slate-950/40'
