@@ -2,6 +2,7 @@
 
 import { Calendar, Download, History, RotateCcw, Search, ShieldAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface ManagerSeatsHistoryToolbarProps {
   filteredCount: number;
@@ -177,20 +178,25 @@ export function ManagerSeatsHistoryToolbar({
             <option value="90days">📅 Past 3 Months</option>
           </select>
 
-          <select
-            aria-label={tManagerUi('filter_by_seat')}
-            data-testid="manager-seats-history-seat-filter"
-            className="bg-surface text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
-            value={seatFilter}
-            onChange={(e) => setSeatFilter(e.target.value)}
-          >
-            <option value="all">🪑 {tManagerUi('all_seats')}</option>
-            {seatOptions.map((seatNo) => (
-              <option key={seatNo} value={seatNo}>
-                {seatNo}
-              </option>
-            ))}
-          </select>
+          <div className="min-w-[140px] shrink-0">
+            <SearchableCombobox
+              aria-label={tManagerUi('filter_by_seat')}
+              data-testid="manager-seats-history-seat-filter"
+              options={[
+                { value: 'all', label: `🪑 ${tManagerUi('all_seats')}` },
+                ...seatOptions.map((seatNo): ComboboxOption => ({
+                  value: seatNo,
+                  label: seatNo,
+                })),
+              ]}
+              value={seatFilter}
+              onChange={setSeatFilter}
+              placeholder={tManagerUi('all_seats')}
+              searchPlaceholder="Search seat..."
+              clearable={false}
+              countLabel="seats"
+            />
+          </div>
 
           <select
             aria-label="Filter by Shift"

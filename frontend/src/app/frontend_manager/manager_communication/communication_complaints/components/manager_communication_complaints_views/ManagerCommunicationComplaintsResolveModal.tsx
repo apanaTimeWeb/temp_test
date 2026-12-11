@@ -178,7 +178,7 @@ export function ManagerCommunicationComplaintsResolveModal({
             </label>
           </div>
 
-          <div className="mc-whatsapp-preview-box rounded-xl border border-emerald-500/30 p-3 text-[11px] text-slate-100 space-y-1 shadow-inner font-sans">
+          <div className="mc-whatsapp-preview-box rounded-xl border border-emerald-500/30 p-3 text-[11px] text-text-primary space-y-1 shadow-inner font-sans">
             <div className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mb-1">
               <CheckCircle2 size={12} />
               <span>Resolution WhatsApp Message</span>

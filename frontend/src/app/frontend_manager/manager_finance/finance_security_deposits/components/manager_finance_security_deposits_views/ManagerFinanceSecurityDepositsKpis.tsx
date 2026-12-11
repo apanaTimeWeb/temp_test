@@ -29,7 +29,7 @@ export function ManagerFinanceSecurityDepositsKpis({
       valCls: 'text-cyan-700 dark:text-cyan-300',
       chip: isScopedHorizon ? timeHorizonLabel : 'In Escrow',
       sub: 'Secured caution funds in vault',
-      subCls: 'text-cyan-200/70',
+      subCls: 'text-cyan-700 dark:text-cyan-200/70',
       Icon: ShieldCheck,
     },
     {

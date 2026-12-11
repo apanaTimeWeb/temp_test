@@ -155,7 +155,7 @@ export function ManagerAttendanceQrKioskOverlay({
               </div>
               <div>
                 <h4 className="text-lg font-black text-slate-900 dark:text-white">⛔ ENTRY RESTRICTED: Early Shift Scan</h4>
-                <p className="text-xs text-rose-200 mt-1">
+                <p className="text-xs text-rose-700 dark:text-rose-200 mt-1">
                   Student <strong>{earlyEntryWarning.studentName}</strong> ({earlyEntryWarning.smartId}) is enrolled in{' '}
                   <strong>{earlyEntryWarning.shiftName} Shift</strong> ({earlyEntryWarning.shiftWindow}). Scan recorded at{' '}
                   <strong>{earlyEntryWarning.currentTimeStr}</strong>.

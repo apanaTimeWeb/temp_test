@@ -14,7 +14,7 @@ export const NOTIFICATION_CHANNELS = [
     activeBox: 'border-emerald-500 font-bold',
     activeIcon: 'text-emerald-600 dark:text-emerald-400',
     badge: 'Popular',
-    badgeColor: 'bg-emerald-500/30 text-emerald-200 border-emerald-500/40',
+    badgeColor: 'bg-emerald-500/30 text-emerald-700 dark:text-emerald-200 border-emerald-500/40',
   },
   {
     id: 'SMS',
@@ -25,7 +25,7 @@ export const NOTIFICATION_CHANNELS = [
     activeBox: 'border-amber-500 font-bold',
     activeIcon: 'text-amber-600 dark:text-amber-400',
     badge: 'Direct',
-    badgeColor: 'bg-amber-500/30 text-amber-200 border-amber-500/40',
+    badgeColor: 'bg-amber-500/30 text-amber-700 dark:text-amber-200 border-amber-500/40',
   },
   {
     id: 'Email',
@@ -36,7 +36,7 @@ export const NOTIFICATION_CHANNELS = [
     activeBox: 'border-sky-500 font-bold',
     activeIcon: 'text-sky-600 dark:text-sky-400',
     badge: 'Official',
-    badgeColor: 'bg-sky-500/30 text-sky-200 border-sky-500/40',
+    badgeColor: 'bg-sky-500/30 text-sky-700 dark:text-sky-200 border-sky-500/40',
   },
 ] as const;
 

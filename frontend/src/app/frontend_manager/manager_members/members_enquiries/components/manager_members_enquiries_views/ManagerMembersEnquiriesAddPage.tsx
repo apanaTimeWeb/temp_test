@@ -21,6 +21,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { PhoneCall,Save,X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 
 
@@ -39,7 +40,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   const router = useRouter();
   const dialogRef = useRef<HTMLElement>(null);
   const { confirm, dialog: unsavedConfirmDialog } = useManagerMembersEnquiriesConfirm();
-  const { register, handleSubmit, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
+  const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
     resolver: zodResolver(managerCrmAddEnquirySchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
@@ -145,10 +146,19 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             </div>
             <div className="crm-field">
               <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
-              <select id="enq-handled-by" className="mgr-select w-full" {...register('handledBy')}>
-                <option value="">{tManagerUi('assign_a_staff_member')}</option>
-                {MANAGER_CRM_DEMO_STAFF_OPTIONS.map((staff) => <option key={staff.id} value={staff.name}>{staff.name}</option>)}
-              </select>
+              <SearchableCombobox
+                id="enq-handled-by"
+                options={[
+                  { value: '', label: tManagerUi('assign_a_staff_member') },
+                  ...MANAGER_CRM_DEMO_STAFF_OPTIONS.map((staff): ComboboxOption => ({ value: staff.name, label: staff.name })),
+                ]}
+                value={watch('handledBy') || ''}
+                onChange={(val) => setValue('handledBy', val, { shouldDirty: true, shouldValidate: true })}
+                placeholder={tManagerUi('assign_a_staff_member')}
+                searchPlaceholder="Search staff..."
+                clearable={true}
+                countLabel="staff"
+              />
             </div>
             <div className="crm-field">
               <label htmlFor="enq-notes" className="crm-label font-semibold block mb-1">{tManagerUi('notes')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>

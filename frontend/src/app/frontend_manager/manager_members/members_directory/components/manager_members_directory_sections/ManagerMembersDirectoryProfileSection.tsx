@@ -230,7 +230,7 @@ export function ManagerMembersDirectoryProfileSection({
                   <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0 mt-0.5"><PauseCircle size={22} /></div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-cyan-200 text-sm">Membership Currently Paused / Frozen</span>
+                      <span className="font-bold text-cyan-700 dark:text-cyan-200 text-sm">Membership Currently Paused / Frozen</span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40">{member.leaveDetails?.days || 15} Days Leave</span>
                     </div>
                     <p className="text-slate-700 dark:text-slate-300 mt-1">
@@ -238,7 +238,7 @@ export function ManagerMembersDirectoryProfileSection({
                       <span className="font-semibold text-slate-900 dark:text-white">{member.leaveDetails?.startDate || 'Today'} to {member.leaveDetails?.endDate || '15 days'}</span>
                       <span className="mx-2 text-slate-500">•</span>
                       <span className="text-slate-600 dark:text-slate-400">Reason: </span>
-                      <span className="font-semibold text-cyan-200">{member.leaveDetails?.reason || 'Home visit / Exams'}</span>
+                      <span className="font-semibold text-cyan-700 dark:text-cyan-200">{member.leaveDetails?.reason || 'Home visit / Exams'}</span>
                     </p>
                     {member.leaveDetails?.notes && <p className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5 italic">Remarks: &quot;{member.leaveDetails.notes}&quot;</p>}
                   </div>

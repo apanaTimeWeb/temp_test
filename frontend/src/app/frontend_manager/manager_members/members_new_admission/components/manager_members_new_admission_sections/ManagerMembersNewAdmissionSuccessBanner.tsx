@@ -139,7 +139,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
         {/* Partial Payment / Auto Payment Promise Notification */}
         {student.isPartialPayment && Number(student.balanceDue) > 0 && (
-          <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-200">
+          <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-700 dark:text-amber-200">
             <div className="flex items-center gap-2">
               <AlertCircle size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
               <span>

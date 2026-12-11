@@ -244,7 +244,7 @@ export function ManagerMembersEnquiriesTable({
                 <td className="p-3.5">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500/30 to-purple-500/30 border border-indigo-500/35 flex items-center justify-center text-xs font-bold text-indigo-700 dark:text-indigo-300 shrink-0">{enq.avatar}</div>
-                    <span className="font-semibold text-slate-100">{enq.name}</span>
+                    <span className="font-semibold text-text-primary">{enq.name}</span>
                   </div>
                 </td>
                 <td className="p-3.5 font-mono text-sm text-slate-700 dark:text-slate-300">{maskManagerEnquiriesPhone(enq.phone)}</td>

@@ -213,7 +213,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
           <div className="flex items-start gap-2">
             <AlertTriangle size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-amber-200">Non-standard variable token detected</p>
+              <p className="font-semibold text-amber-700 dark:text-amber-200">Non-standard variable token detected</p>
               <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">
                 {diagnostics.aliasTokens.map((a) => `"${a.token}" → "${a.suggested}"`).join(', ')}. Messages may fail on standard dispatch if not normalized.
               </p>
@@ -223,7 +223,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
             <button
               type="button"
               onClick={handleFixAliases}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-semibold cursor-pointer shrink-0 motion-safe:transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-200 border border-amber-500/40 text-xs font-semibold cursor-pointer shrink-0 motion-safe:transition-colors"
             >
               <CheckCheck size={13} />
               <span>Auto-Fix All Aliases</span>
@@ -236,7 +236,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
         <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2">
           <AlertCircle size={15} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-rose-200">Unrecognized variables detected: {diagnostics.unknownTokens.join(', ')}</p>
+            <p className="font-semibold text-rose-700 dark:text-rose-200">Unrecognized variables detected: {diagnostics.unknownTokens.join(', ')}</p>
             <p className="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5">
               These will appear literally in brackets to the student. Please replace them with valid tokens from the chips above (e.g. &#123;name&#125;, &#123;amount&#125;).
             </p>
@@ -256,7 +256,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xs sm:text-sm font-semibold text-slate-100">Library OS Official</span>
+                <span className="text-xs sm:text-sm font-semibold text-text-primary">Library OS Official</span>
                 <span className="w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-bold" title="Verified Business">
                   ✓
                 </span>

@@ -3,6 +3,7 @@
 import { ArrowLeftRight,CheckCircle2,User,X } from 'lucide-react';
 import { useMemo,useState } from 'react';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface ManagerSeatsMatrixSwapModalProps {
   isOpen: boolean;
@@ -235,20 +236,24 @@ export function ManagerSeatsMatrixSwapModal({
           </div>
 
           <div className="relative">
-            <select
+            <SearchableCombobox
               id="target-seat-select"
               data-testid="manager-swap-target-seat-select"
+              options={[
+                { value: '', label: '-- Choose destination seat to swap with --' },
+                ...filteredCandidates.map((seat): ComboboxOption => ({
+                  value: seat.id,
+                  label: `Seat ${seat.id} — ${seat.status === 'free' ? '🟢 Available (Free)' : `🔴 Occupied (${seat.student || 'Unknown'})`}`,
+                  subLabel: seat.wing || 'Reading Hall',
+                })),
+              ]}
               value={selectedTargetId}
-              onChange={(e) => setSelectedTargetId(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-primary text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
-            >
-              <option value="">-- Choose destination seat to swap with --</option>
-              {filteredCandidates.map((seat) => (
-                <option key={seat.id} value={seat.id}>
-                  Seat {seat.id} — {seat.status === 'free' ? '🟢 Available (Free)' : `🔴 Occupied (${seat.student || 'Unknown'})`} — {seat.wing || 'Reading Hall'}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedTargetId}
+              placeholder="-- Choose destination seat to swap with --"
+              searchPlaceholder="Search seat or student..."
+              clearable={true}
+              countLabel="seats"
+            />
           </div>
         </div>
 

@@ -84,7 +84,7 @@ export function ManagerLockersManagementStudentModal({
             <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Student Seat Plan Ended without Key Return</p>
-              <p className="text-[11px] text-amber-200/90 mt-0.5">
+              <p className="text-[11px] text-amber-700 dark:text-amber-200/90 mt-0.5">
                 Seat plan expired on <strong>{locker.expiryDate}</strong>. Physical key <strong>{keyTag}</strong> has not been handed over.
               </p>
             </div>

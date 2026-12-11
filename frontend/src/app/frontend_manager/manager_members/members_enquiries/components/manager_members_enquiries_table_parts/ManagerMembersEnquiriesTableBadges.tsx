@@ -158,7 +158,7 @@ export function ManagerMembersEnquiriesStatusBadge({
           <XCircle size={11} className="text-rose-600 dark:text-rose-400" />
           {label}
           {lostReason && (
-            <span className="text-[10px] font-normal text-rose-300/80 ml-1">
+            <span className="text-[10px] font-normal text-rose-700 dark:text-rose-300/80 ml-1">
               ({lostReason.split('/')[0].trim()})
             </span>
           )}

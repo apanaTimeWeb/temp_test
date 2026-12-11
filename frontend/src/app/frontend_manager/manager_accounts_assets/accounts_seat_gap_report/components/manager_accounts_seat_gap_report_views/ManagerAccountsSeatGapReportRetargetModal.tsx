@@ -144,7 +144,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             <span className="text-amber-700 dark:text-amber-300 font-medium">Vacant duration: <strong className="text-slate-900 dark:text-white">{seat.gapDays} days</strong></span>
             <span className="text-border">•</span>
             <span className="text-rose-700 dark:text-rose-300 font-medium">
-              Revenue Lost: <strong className="text-rose-200">{formatSeatGapMinorInr(seat.revenueLoss)}</strong>
+              Revenue Lost: <strong className="text-rose-700 dark:text-rose-200">{formatSeatGapMinorInr(seat.revenueLoss)}</strong>
             </span>
           </div>
           <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold bg-amber-500/20 px-2 py-0.5 rounded-md">
@@ -169,10 +169,10 @@ export function ManagerAccountsSeatGapReportRetargetModal({
                 <span>{copied ? 'Copied' : 'Copy Text'}</span>
               </button>
             </div>
-            <div className="p-3.5 rounded-xl sgr-wa-preview-box border text-slate-100 font-sans shadow-sm">
+            <div className="p-3.5 rounded-xl sgr-wa-preview-box border text-text-primary font-sans shadow-sm">
               <div className="max-w-md ml-auto sgr-wa-bubble p-3 rounded-xl rounded-tr-xs space-y-1 text-xs">
                 <p className="whitespace-pre-wrap leading-relaxed select-text font-normal">{generatedMessage}</p>
-                <div className="text-right text-[10px] text-emerald-200 opacity-75 pt-0.5">Today, 10:45 AM • Double Tick</div>
+                <div className="text-right text-[10px] text-emerald-700 dark:text-emerald-200 opacity-75 pt-0.5">Today, 10:45 AM • Double Tick</div>
               </div>
             </div>
           </div>

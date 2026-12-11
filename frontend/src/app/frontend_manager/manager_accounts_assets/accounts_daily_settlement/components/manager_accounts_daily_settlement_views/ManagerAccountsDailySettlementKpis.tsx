@@ -51,7 +51,7 @@ export function ManagerAccountsDailySettlementKpis({
                 [{dateScopeLabel}]
               </span>
             </div>
-            <p className="mt-1 text-xs text-emerald-200/70">Physical cash drawer total ({dateScopeLabel})</p>
+            <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-200/70">Physical cash drawer total ({dateScopeLabel})</p>
           </div>
         </div>
       </div>
@@ -79,7 +79,7 @@ export function ManagerAccountsDailySettlementKpis({
                 [{dateScopeLabel}]
               </span>
             </div>
-            <p className="mt-1 text-xs text-cyan-200/70">Direct bank / QR settlements ({dateScopeLabel})</p>
+            <p className="mt-1 text-xs text-cyan-700 dark:text-cyan-200/70">Direct bank / QR settlements ({dateScopeLabel})</p>
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { Calendar,Check,Clock,Copy,Filter,Search,ShieldAlert,User,X } from 'luci
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface ManagerSeatsHistoryAuditModalProps {
   isOpen: boolean;
@@ -142,19 +143,20 @@ export function ManagerSeatsHistoryAuditModal({
             <label htmlFor="audit-seat-select" className="text-[11px] font-bold text-secondary uppercase tracking-wider">
               Investigate Seat
             </label>
-            <select
+            <SearchableCombobox
               id="audit-seat-select"
               data-testid="manager-audit-seat-select"
+              options={seatOptions.map((s): ComboboxOption => ({
+                value: s,
+                label: `Seat ${s}`,
+              }))}
               value={selectedSeat}
-              onChange={(e) => setSelectedSeat(e.target.value)}
-              className="w-full h-9 px-2.5 rounded-lg border border-border bg-card text-primary text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
-            >
-              {seatOptions.map((s) => (
-                <option key={s} value={s}>
-                  Seat {s}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedSeat}
+              placeholder="Select seat..."
+              searchPlaceholder="Search seat..."
+              clearable={false}
+              countLabel="seats"
+            />
           </div>
 
           {/* Time Horizon */}

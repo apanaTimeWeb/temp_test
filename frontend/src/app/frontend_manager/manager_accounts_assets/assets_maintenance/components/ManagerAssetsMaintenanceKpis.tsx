@@ -54,7 +54,7 @@ export function ManagerAssetsMaintenanceKpis({
           <div className="relative z-10">
             <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">{labels.pending}</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 font-sans">{pendingCount}</p>
-            <span className="text-[11px] text-amber-200 opacity-75 font-medium">Awaiting service start</span>
+            <span className="text-[11px] text-amber-700 dark:text-amber-200 opacity-75 font-medium">Awaiting service start</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs relative z-10">
             <Clock size={22} />
@@ -68,7 +68,7 @@ export function ManagerAssetsMaintenanceKpis({
           <div className="relative z-10">
             <p className="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-wider">{labels.inProgress}</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400 mt-1 font-sans">{inProgressCount}</p>
-            <span className="text-[11px] text-sky-200 opacity-75 font-medium">Under active technician repair</span>
+            <span className="text-[11px] text-sky-700 dark:text-sky-200 opacity-75 font-medium">Under active technician repair</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/40 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs relative z-10">
             <Wrench size={22} />
@@ -82,7 +82,7 @@ export function ManagerAssetsMaintenanceKpis({
           <div className="relative z-10">
             <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">{labels.completed} ({completedCount})</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 font-mono">{totalCostFormatted}</p>
-            <span className="text-[11px] text-emerald-200 opacity-75 font-medium">Total settled repair cost</span>
+            <span className="text-[11px] text-emerald-700 dark:text-emerald-200 opacity-75 font-medium">Total settled repair cost</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs relative z-10">
             <CheckCircle2 size={22} />

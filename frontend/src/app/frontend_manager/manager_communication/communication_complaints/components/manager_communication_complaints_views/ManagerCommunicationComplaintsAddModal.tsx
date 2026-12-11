@@ -179,7 +179,7 @@ export default function ManagerCommunicationComplaintsAddModal({
                 <Armchair size={13} className="text-amber-600 dark:text-amber-400" />
                 <span>Seat / Hall / Cabin Location Tag *</span>
               </label>
-              <span className="text-[10px] text-amber-200">e.g. Seat S-14 (Hall A)</span>
+              <span className="text-[10px] text-amber-700 dark:text-amber-200">e.g. Seat S-14 (Hall A)</span>
             </div>
             <input
               maxLength={100}
@@ -199,7 +199,7 @@ export default function ManagerCommunicationComplaintsAddModal({
                   onClick={() => setSeatTag(tag)}
                   className={`text-[10px] px-2 py-0.5 rounded-md border font-mono motion-safe:transition-colors cursor-pointer ${
                     seatTag === tag
-                      ? 'bg-amber-500/25 text-amber-200 border-amber-500/50 font-bold'
+                      ? 'bg-amber-500/25 text-amber-700 dark:text-amber-200 border-amber-500/50 font-bold'
                       : 'bg-card text-secondary border-border hover:border-amber-500/30 hover:text-primary'
                   }`}
                 >
@@ -217,7 +217,7 @@ export default function ManagerCommunicationComplaintsAddModal({
                 onClick={() => setPriority('Normal')}
                 className={`p-2.5 rounded-xl border text-left cursor-pointer motion-safe:transition-all flex items-center gap-2 ${
                   priority === 'Normal'
-                    ? 'font-bold bg-emerald-500/20 border-emerald-500 text-emerald-200 shadow-sm'
+                    ? 'font-bold bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-200 shadow-sm'
                     : 'bg-card border-border text-secondary hover:border-border-focus hover:text-primary'
                 }`}
                 aria-pressed={priority === 'Normal'}
@@ -231,7 +231,7 @@ export default function ManagerCommunicationComplaintsAddModal({
                 onClick={() => setPriority('Urgent')}
                 className={`p-2.5 rounded-xl border text-left cursor-pointer motion-safe:transition-all flex items-center gap-2 ${
                   priority === 'Urgent'
-                    ? 'font-bold bg-rose-500/20 border-rose-500 text-rose-200 shadow-sm'
+                    ? 'font-bold bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-200 shadow-sm'
                     : 'bg-card border-border text-secondary hover:border-border-focus hover:text-primary'
                 }`}
                 aria-pressed={priority === 'Urgent'}
