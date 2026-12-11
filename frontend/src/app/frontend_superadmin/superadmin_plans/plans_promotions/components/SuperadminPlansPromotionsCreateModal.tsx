@@ -37,7 +37,7 @@ export default function SuperadminPlansPromotionsCreateModal({
     >
       <div
         ref={promoDialogRef}
-        className="w-full max-w-md rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0c0f28] p-6 sm:p-7 shadow-2xl space-y-4"
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0c0f28] p-6 sm:p-7 shadow-2xl space-y-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="superadmin-billing-promo-dialog-title"
@@ -52,7 +52,7 @@ export default function SuperadminPlansPromotionsCreateModal({
           <button
             type="button"
             onClick={requestClosePromo}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-200 text-sm font-bold p-1 cursor-pointer"
+            className="text-slate-600 dark:text-slate-400 hover:text-text-primary text-sm font-bold p-1 cursor-pointer"
             aria-label={tCopy("COPY.CLOSE_PROMO_CODE_DIALOG")}
             data-testid="superadmin-billing-billing-overview-close-promo-code-dialog-5"
           >

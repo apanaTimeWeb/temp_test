@@ -103,11 +103,11 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="compose-modal-title"
-        className="bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] border border-indigo-500/30 text-slate-100 shadow-2xl rounded-3xl w-full max-w-2xl p-6 sm:p-7 relative max-h-[90vh] overflow-y-auto animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] border border-indigo-500/30 text-text-primary shadow-2xl rounded-3xl w-full max-w-2xl relative flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         data-testid="notif-compose-dialog"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-indigo-500/20">
+        <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-indigo-500/20 shrink-0">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 shadow-inner">
               <Send className="w-5 h-5" />
@@ -133,11 +133,14 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-5">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
           <SuperadminCommunicationNotificationCenterComposeScopeSelector
             selectedTargetScope={selectedTargetScope}
             accounts={accounts}
             register={register}
+            targetAccountId={watch('targetAccountId') ?? ''}
+            onTargetAccountChange={(accountId) => setValue('targetAccountId', accountId, { shouldDirty: true, shouldValidate: true })}
           />
 
           <SuperadminCommunicationNotificationCenterComposeChannelSelector
@@ -202,8 +205,10 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="pt-4 border-t border-indigo-500/20 flex items-center justify-end gap-3">
+          </div>
+
+          {/* Action Buttons (Pinned Footer) */}
+          <div className="px-6 py-4 border-t border-indigo-500/20 flex items-center justify-end gap-3 shrink-0 bg-white/95 dark:bg-[#090d24]/95">
             <button
               type="button"
               onClick={() => setIsComposeOpen(false)}

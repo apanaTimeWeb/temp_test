@@ -56,7 +56,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
       aria-modal="true"
       aria-labelledby="api-key-modal-title"
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-text-primary animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
           <h3 id="api-key-modal-title" className="text-sm font-bold text-text-primary">
             Generate New Platform API Key
@@ -64,7 +64,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer transition-colors p-1"
+            className="text-slate-600 dark:text-slate-400 hover:text-text-primary cursor-pointer transition-colors p-1"
             title="Close modal"
           >
             <X size={16} />

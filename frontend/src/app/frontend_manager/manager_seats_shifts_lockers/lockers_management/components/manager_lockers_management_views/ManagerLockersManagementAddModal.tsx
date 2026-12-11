@@ -40,7 +40,7 @@ export function ManagerLockersManagementAddModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 motion-safe:animate-in fade-in-50 zoom-in-95"
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 motion-safe:animate-in fade-in-50 zoom-in-95"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

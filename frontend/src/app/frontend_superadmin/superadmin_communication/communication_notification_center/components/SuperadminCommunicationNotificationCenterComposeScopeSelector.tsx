@@ -9,17 +9,22 @@ import type {
   NotificationTargetAccount,
   NotificationTargetScope,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface ComposeScopeSelectorProps {
   selectedTargetScope: NotificationTargetScope;
   accounts?: NotificationTargetAccount[];
   register: UseFormRegister<DispatchNotificationSchema>;
+  targetAccountId?: string;
+  onTargetAccountChange?: (accountId: string) => void;
 }
 
 export function SuperadminCommunicationNotificationCenterComposeScopeSelector({
   selectedTargetScope,
   accounts,
   register,
+  targetAccountId = '',
+  onTargetAccountChange,
 }: ComposeScopeSelectorProps) {
   return (
     <div className="space-y-3">
@@ -73,17 +78,22 @@ export function SuperadminCommunicationNotificationCenterComposeScopeSelector({
       {selectedTargetScope === 'ACCOUNT_SPECIFIC' && (
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-800 dark:text-slate-200">Select Target Library Account</label>
-          <select
-            {...register('targetAccountId')}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
-          >
-            <option value="" className="bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400">Choose a library account…</option>
-            {accounts?.map((acc) => (
-              <option key={acc.id} value={acc.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
-                {acc.name} ({acc.code}) — {acc.planName}
-              </option>
-            ))}
-          </select>
+          <SearchableCombobox
+            options={[
+              { value: '', label: 'Choose a library account…' },
+              ...(accounts ?? []).map((acc): ComboboxOption => ({
+                value: acc.id,
+                label: acc.name,
+                subLabel: `${acc.code} — ${acc.planName}`,
+              })),
+            ]}
+            value={targetAccountId}
+            onChange={(val) => onTargetAccountChange?.(val)}
+            placeholder="Choose a library account…"
+            searchPlaceholder="Search library by name, code, or plan..."
+            clearable={true}
+            countLabel="libraries"
+          />
         </div>
       )}
     </div>

@@ -61,7 +61,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
       aria-modal="true"
       aria-labelledby="gateway-config-modal-title"
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-text-primary animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
         {/* Modal Header */}
         <div className="flex items-start justify-between pb-4 border-b border-indigo-500/20">
           <div className="flex items-center gap-3">

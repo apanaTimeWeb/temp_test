@@ -98,7 +98,7 @@ export function ManagerCommunicationComplaintsResolveModal({
       aria-labelledby="resolve-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm motion-safe:animate-fade-in"
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4">
         {/* Header */}
         <div className="flex items-start justify-between pb-3 border-b border-border">
           <div className="space-y-1">

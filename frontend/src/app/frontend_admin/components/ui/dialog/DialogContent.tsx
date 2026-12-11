@@ -118,7 +118,7 @@ export function DialogContent({ className = '', children, ...surfaceProps }: Dia
         aria-labelledby={hasTitle ? titleId : undefined}
         aria-describedby={hasDescription ? descriptionId : undefined}
         tabIndex={-1}
-        className={`relative z-10 admin-dialog-viewport overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog ${className}`}
+        className={`relative z-10 admin-dialog-viewport max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog ${className}`}
         {...surfaceProps}
       >
         {children}
