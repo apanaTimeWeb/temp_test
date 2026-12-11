@@ -12,7 +12,7 @@ const adminLockersRoute = (view: string): string => {
 
 export const ADMIN_LOCKERS_ROUTE_LOCKERS = adminLockersRoute('lockers');
 export const ADMIN_LOCKERS_ROUTE_MATRIX = adminLockersRoute('matrix');
-export const ADMIN_LOCKERS_API_LOCKERS = '/seats_shifts_lockers/lockers' as const;
+export const ADMIN_LOCKERS_API_LOCKERS = '/api/v1/admin/seats_shifts_lockers/lockers' as const;
 export const ADMIN_LOCKERS_URLS = {
   ROOT: ADMIN_LOCKERS_ROOT,
   ROUTE_LOCKERS: ADMIN_LOCKERS_ROUTE_LOCKERS,

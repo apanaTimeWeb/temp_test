@@ -9,9 +9,8 @@ export const ADMIN_ACCOUNTS_SEAT_GAP_REPORT_ROUTES = {
 } as const;
 
 export const ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API = {
-  /** Source-observed domain API base only; feature operations and response DTOs remain CONTRACT_MISSING. */
   BASE_PATH: '/api/v1/admin/accounting',
-  CONTRACT_MISSING: null as string | null,
+  SEAT_GAP: '/api/v1/admin/accounting/reports/seat-gap',
 } as const;
 
 /** Preserves the existing canonical route export without creating a re-export facade. */
