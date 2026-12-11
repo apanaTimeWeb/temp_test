@@ -28,6 +28,16 @@ import SuperadminLibrariesOnboardingSetupStepper from '@/app/frontend_superadmin
 import { useTranslations, useLocale } from 'next-intl';
 import { useSuperadminLibrariesOnboardingSetupUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/hooks/useSuperadminLibrariesOnboardingSetupUnsavedChangesGuard';
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function resolveInitialLibraryId(): string {
+  if (typeof window !== 'undefined') {
+    const param = new URLSearchParams(window.location.search).get('libraryId')?.trim();
+    if (param && UUID_PATTERN.test(param)) return param;
+  }
+  return createIdempotencyKey();
+}
+
 const STEP_ICONS = [Building2, Clock, Armchair, CreditCard, Rocket] as const;
 
 // ──── Main Wizard ─────────────────────────────────────────────────────────────
@@ -40,7 +50,9 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SETUP_WIZARD');
   const locale = useLocale();
   const [step,          setStep]          = useState(1);
+  const [libraryId]                       = useState<string>(resolveInitialLibraryId);
   const [launchNotice, setLaunchNotice] = useState('');
+  const [isLaunching, setIsLaunching] = useState(false);
   const [showSkipModal, setShowSkipModal] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const { allowNavigationOnce } = useSuperadminLibrariesOnboardingSetupUnsavedChangesGuard(hasUnsavedChanges, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
@@ -57,7 +69,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
 
   useEffect(() => {
     let active = true;
-    void fetchOnboardingState('00000000-0000-4000-8000-000000000000').then((res) => {
+    void fetchOnboardingState(libraryId).then((res) => {
       const payloadObj = extractSuperadminObject(res);
       if (active && payloadObj) {
         const remote = payloadObj as Partial<{ branch: BranchDetailsData; shifts: ShiftsData; seats: SeatsData; plans: PlansData }>;
@@ -68,19 +80,43 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
       }
     }).catch(() => undefined);
     return () => { active = false; };
-  }, []);
+  }, [libraryId]);
 
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
   const nextStep = () => {
-    void saveOnboardingStep({ libraryId: '00000000-0000-4000-8000-000000000000', step, branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) }, shifts: shifts.shifts, seats, plans: plans.plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+    void saveOnboardingStep({ libraryId, step, branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) }, shifts: shifts.shifts, seats, plans: plans.plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
     setStep(s => Math.min(STEPS.length, s + 1));
   };
   const prevStep = () => setStep(s => Math.max(1, s - 1));
 
-  const handleLaunch = () => {
-    void saveOnboardingStep({ libraryId: '00000000-0000-4000-8000-000000000000', step: STEPS.length, branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) }, shifts: shifts.shifts, seats, plans: plans.plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
-    setLaunchNotice(tCopy('COPY.SETUP_LAUNCH_UNAVAILABLE'));
+  const handleLaunch = async () => {
+    if (isLaunching) return;
+    setIsLaunching(true);
+    setLaunchNotice('');
+    try {
+      const res = await saveOnboardingStep(
+        {
+          libraryId,
+          step: STEPS.length,
+          branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) },
+          shifts: shifts.shifts,
+          seats,
+          plans: plans.plans,
+        },
+        createIdempotencyKey(),
+      );
+      toast.success(res.message || 'Library setup launched successfully', { id: 'superadmin-onboarding-launch' });
+      setHasUnsavedChanges(false);
+      allowNavigationOnce();
+      window.location.href = __SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES.MODULE_URLS.DASHBOARD;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Operation failed';
+      setLaunchNotice(msg);
+      toast.error(msg, { id: 'superadmin-onboarding-launch-error' });
+    } finally {
+      setIsLaunching(false);
+    }
   };
 
   const handleSkipToDashboard = () => {
@@ -206,16 +242,13 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
             <button
               id="launch-dashboard-btn"
               type="button"
-              onClick={handleLaunch}
-              disabled
-              title={tCopy("COPY.SETUP_LAUNCH_UNAVAILABLE")}
+              onClick={() => void handleLaunch()}
+              disabled={isLaunching}
               className="sa-wizard-launch-btn w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/30 motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              aria-describedby="setup-launch-note"
               data-testid="superadmin-setup-wizard-setup-wizard-overview-launch-dashboard-btn-3"
             >
-              <Rocket size={20} className="text-indigo-200" /> {tCopy("COPY.SHOW_LAUNCH_AVAILABILITY")}
+              <Rocket size={20} className="text-indigo-200" /> {isLaunching ? 'Launching...' : 'Launch Library Setup'}
             </button>
-            <p id="setup-launch-note" className="text-xs text-amber-700 dark:text-amber-300 text-center">{tCopy("COPY.SETUP_LAUNCH_IS_UNAVAILABLE_WITHOUT_THE_HOST_SETUP_WRITE_CONTRACT_THIS_PREVIEW_WILL_NOT_CHANGE_PLATFORM_DATA")}</p>
           </div>
         )}
 
