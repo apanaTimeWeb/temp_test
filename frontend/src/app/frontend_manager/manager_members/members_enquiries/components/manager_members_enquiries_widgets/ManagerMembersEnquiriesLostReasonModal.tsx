@@ -129,7 +129,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
                       isOther ? 'sm:col-span-2' : ''
                     } ${
                       isSelected
-                        ? 'bg-rose-500/20 border-rose-500/70 text-white shadow-md'
+                        ? 'bg-rose-500/20 border-rose-500/70 text-rose-900 dark:text-white shadow-md'
                         : 'menq-reason-idle text-slate-700 dark:text-slate-300'
                     }`}
                   >
