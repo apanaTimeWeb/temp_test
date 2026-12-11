@@ -211,15 +211,10 @@ export default function SuperadminSettingsGeneralPageClient() {
             {showSection('subscription_grace') && <SuperadminSettingsGeneralSubscriptionGraceCard />}
           </div>
 
-          {/* Hidden contract-bound elements for legacy integrations and test assertions */}
+          {/* Hidden contract-bound elements for unrendered apiConfig fields only (do not duplicate visible registered inputs) */}
           <div className="hidden" aria-hidden="true">
             <input type="hidden" {...methods.register('apiConfig.emailProvider')} />
             <input type="hidden" {...methods.register('apiConfig.smsProvider')} />
-            <input type="hidden" {...methods.register('generalConfig.currency')} />
-            <input type="hidden" {...methods.register('generalConfig.platformName')} />
-            <input type="hidden" {...methods.register('generalConfig.supportEmail')} />
-            <input type="hidden" {...methods.register('generalConfig.timezone')} />
-            <input type="hidden" {...methods.register('maintenance.message')} />
           </div>
         </form>
       </FormProvider>

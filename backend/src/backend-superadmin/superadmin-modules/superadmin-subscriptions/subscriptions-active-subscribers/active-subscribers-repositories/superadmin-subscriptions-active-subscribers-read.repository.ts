@@ -68,7 +68,7 @@ export class SuperadminSubscriptionsActiveSubscribersReadRepository
         const dbRows = await this.dataSource.query(
           `SELECT s.id::text AS id,
                   COALESCE(l.name, 'Library Account') AS tenant,
-                  COALESCE(l.admin_email, '') AS email,
+                  '' AS email,
                   COALESCE(p.name, 'Starter') AS plan,
                   s.billing_cycle AS billing_cycle,
                   s.status AS status,

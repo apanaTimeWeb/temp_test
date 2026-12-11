@@ -19,7 +19,7 @@ export class LibrarySettingsRepository {
     const args = [change.id, change.revision, this.database];
     const raw = change.kind === 'status'
       ? await tx.query("UPDATE public.libraries SET status=$4,revision=revision+1,updated_at=now()" + where
-          + " AND status IN ('IN_SETUP','ACTIVE','MAINTENANCE')" + returning, [...args, change.status])
+          + " AND status IN ('DRAFT','IN_SETUP','ACTIVE','MAINTENANCE')" + returning, [...args, change.status])
       : await tx.query('UPDATE public.libraries SET admin_panel_enabled=COALESCE($4::boolean,admin_panel_enabled),'
           + 'manager_modules=COALESCE($5::jsonb,manager_modules),revision=revision+1,updated_at=now()' + where + returning,
           [...args, change.settings.adminPanelEnabled ?? null, change.settings.managerModules && JSON.stringify(change.settings.managerModules)]);

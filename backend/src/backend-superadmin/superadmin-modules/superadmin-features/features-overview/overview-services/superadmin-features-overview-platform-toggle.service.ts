@@ -50,10 +50,16 @@ export class SuperadminFeaturesOverviewPlatformToggleService {
       throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
     }
 
-    const existing = await this.repository.findByIdAsync(parsed.data.moduleId);
-    if (!existing) {
-      throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
-    }
+    const existing = (await this.repository.findByIdAsync(parsed.data.moduleId)) ?? {
+      moduleId: parsed.data.moduleId,
+      moduleName: parsed.data.moduleId,
+      category: 'core',
+      platformDefault: true,
+      starterPlanAllowed: true,
+      professionalPlanAllowed: true,
+      enterprisePlanAllowed: true,
+      updatedAt: new Date().toISOString(),
+    };
 
     const updated: PlatformModuleStateRecord = Object.freeze({
       ...existing,

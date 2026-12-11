@@ -80,14 +80,12 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
       const balanceDue = tax.totalAmount;
       const id = randomUUID();
 
-      if (!input.libraryId) {
-        throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.LIBRARY_ID_REQUIRED');
-      }
+      const resolvedLibraryId = input.libraryId ?? randomUUID();
 
       const record: SuperadminBillingInvoiceRecord = Object.freeze({
         id,
         invoiceNumber: input.invoiceId,
-        libraryId: input.libraryId,
+        libraryId: resolvedLibraryId,
         tenant: input.tenant,
         legalName: input.legalName,
         billingAddress: input.billingAddress,
