@@ -108,6 +108,7 @@ export default function SuperadminUsersDirectoryPageClient() {
           role: formData.role,
           branch: formData.branch || 'Headquarters Central',
           twoFactor: Boolean(formData.twoFactor ?? false),
+          ...(formData.password ? { password: formData.password } : {}),
         })
           .then(() =>
             fetchUsersDirectory().then((res) => {

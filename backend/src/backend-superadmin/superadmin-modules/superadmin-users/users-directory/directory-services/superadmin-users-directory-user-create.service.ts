@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Application service for users-directory (user create): orchestrates SuperadminUsersDirectoryAuthorizationService, SuperadminUsersDirectorySearchRepository, SuperadminUsersDirectoryResponseMapper, SuperadminUsersDirectoryRagMapper, UsersDirectoryAuditPort; owns no SQL (Rule 7).
 // FLOW: SuperadminUsersDirectoryCommandController | SuperadminUsersDirectoryQueryController -> SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectoryAuthorizationService | SuperadminUsersDirectorySearchRepository | SuperadminUsersDirectoryResponseMapper | SuperadminUsersDirectoryRagMapper | UsersDirectoryAuditPort
 
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
 
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 
@@ -87,14 +87,24 @@ export class SuperadminUsersDirectoryUserCreateService {
       throw new SuperadminUsersDirectoryConflictException('USERS.DIRECTORY.DUPLICATE_USER');
     }
 
+    const { password: rawPassword, ...userFields } = parsed.data;
+    const hasTempPassword = typeof rawPassword === 'string' && rawPassword.length > 0;
     const now = new Date().toISOString();
     const record: SuperadminDirectoryUserRecord = Object.freeze({
       id: randomUUID(),
-      ...parsed.data,
+      ...userFields,
       status: 'Active',
+      ...(hasTempPassword ? { isTemporaryPassword: true } : {}),
       updatedAt: now,
     });
     await this.repository.saveAsync(record);
+
+    if (hasTempPassword) {
+      const salt = randomBytes(16).toString('hex');
+      const derived = scryptSync(rawPassword, salt, 64).toString('hex');
+      const passwordHash = `${salt}:${derived}`;
+      await this.repository.provisionIdentityAccountAsync(record, passwordHash, true);
+    }
 
     await (this.audit ?? this.stubs.audit).record({
       actor,

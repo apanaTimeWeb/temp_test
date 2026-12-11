@@ -10,6 +10,7 @@ export const ADMIN_SETTINGS_PROFILE_ROUTES = {
 export const ADMIN_SETTINGS_PROFILE_API = {
   GET: '/api/v1/admin/settings/profile',
   UPDATE: '/api/v1/admin/settings/profile',
+  CHANGE_PASSWORD: '/api/v1/admin/settings/profile/password',
 } as const;
 
 /** Backward-compatible route constant for existing consumers. */

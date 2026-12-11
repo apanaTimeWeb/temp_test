@@ -14,6 +14,7 @@ export interface SuperadminDirectoryUserRecord {
   readonly branch: string;
   readonly twoFactor: boolean;
   readonly status: SuperadminUserStatus;
+  readonly isTemporaryPassword?: boolean;
   readonly lastLoginAt?: string;
   readonly updatedAt: string;
 }

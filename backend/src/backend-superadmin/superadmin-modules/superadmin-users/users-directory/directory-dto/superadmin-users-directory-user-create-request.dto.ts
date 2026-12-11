@@ -21,6 +21,13 @@ export const SuperadminUsersDirectoryUserCreateSchema = z
     role: z.enum(SUPERADMIN_USERS_ROLE_VALUES),
     branch: z.string().trim().min(1).max(120),
     twoFactor: z.boolean(),
+    password: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .max(128)
+      .regex(/[A-Z]/, 'Password must include at least one uppercase letter')
+      .regex(/[0-9]/, 'Password must include at least one number')
+      .optional(),
   })
   .strict();
 
@@ -39,4 +46,6 @@ export class SuperadminUsersDirectoryUserCreateRequestDto {
   declare branch: string;
   @ApiProperty()
   declare twoFactor: boolean;
+  @ApiPropertyOptional()
+  password?: string;
 }

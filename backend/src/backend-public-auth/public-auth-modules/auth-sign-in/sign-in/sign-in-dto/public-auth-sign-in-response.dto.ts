@@ -32,4 +32,7 @@ export class PublicAuthSignInResponseDto {
 
   @ApiPropertyOptional({ nullable: true, description: 'Echoed Idempotency-Key header when supplied.' })
   declare idempotencyKey: string | null;
+
+  @ApiPropertyOptional({ description: 'True when user signed in with a Superadmin-issued temporary password and must reset it.' })
+  mustChangePassword?: boolean;
 }

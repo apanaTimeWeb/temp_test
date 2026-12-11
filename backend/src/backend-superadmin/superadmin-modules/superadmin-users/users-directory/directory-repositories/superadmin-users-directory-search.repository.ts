@@ -2,6 +2,8 @@
 // FLOW: SuperadminUsersDirectoryBulkWhatsappDispatchService | SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectorySearchRepository -> PostgreSQL (superadmin_users_directory_records)
 // ARCHITECTURE-EXCEPTION: Rule 75 [atomic repository with JSDoc within 1.5x ceiling (<= 300 lines)] [2026-12-10]
 
+import { randomUUID } from 'node:crypto';
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
@@ -230,5 +232,106 @@ export class SuperadminUsersDirectorySearchRepository {
     });
     await this.saveAsync(updated);
     return updated;
+  }
+
+  /**
+   * @description Provisions or updates the corresponding `public.users` and `public.role_user_assignments`
+   * rows so a Superadmin-created Admin/Manager/SuperAdmin can sign in with their temporary password.
+   */
+  async provisionIdentityAccountAsync(
+    record: SuperadminDirectoryUserRecord,
+    passwordHash: string,
+    isTemporaryPassword: boolean,
+  ): Promise<void> {
+    if (!this.dataSource?.isInitialized) return;
+    await this.dataSource.query(
+      `ALTER TABLE public.users ADD COLUMN IF NOT EXISTS is_temporary_password BOOLEAN NOT NULL DEFAULT false`,
+    );
+
+    const normalizedEmail = record.email.trim().toLowerCase();
+    const statusUpper = record.status === 'Active' ? 'ACTIVE' : record.status.toUpperCase();
+    const userRows = (await this.dataSource.query(
+      `INSERT INTO public.users (id, display_name, email, username, phone, status, revision, password_hash, is_temporary_password)
+       VALUES ($1::uuid, $2, $3, $4, $5, $6, 0, $7, $8)
+       ON CONFLICT (email) DO UPDATE
+       SET display_name = EXCLUDED.display_name,
+           username = EXCLUDED.username,
+           phone = COALESCE(EXCLUDED.phone, public.users.phone),
+           status = EXCLUDED.status,
+           password_hash = EXCLUDED.password_hash,
+           is_temporary_password = EXCLUDED.is_temporary_password,
+           revision = public.users.revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       RETURNING id::text AS id`,
+      [
+        record.id,
+        record.name,
+        normalizedEmail,
+        record.username,
+        record.phone ?? null,
+        statusUpper,
+        passwordHash,
+        isTemporaryPassword,
+      ],
+    )) as Array<{ id: string }>;
+
+    const userId = userRows[0]?.id ?? record.id;
+    const targetRoleName = record.role.toLowerCase();
+
+    let roleRows = (await this.dataSource.query(
+      `SELECT id::text AS id FROM public.roles WHERE lower(name) = lower($1) AND deleted_at IS NULL LIMIT 1`,
+      [targetRoleName],
+    )) as Array<{ id: string }>;
+
+    if (roleRows.length === 0) {
+      const insertedRole = (await this.dataSource.query(
+        `INSERT INTO public.roles (id, name, description, revision)
+         VALUES ($1::uuid, $2, $3, 0)
+         ON CONFLICT DO NOTHING
+         RETURNING id::text AS id`,
+        [randomUUID(), targetRoleName, `System ${targetRoleName} role`],
+      )) as Array<{ id: string }>;
+      roleRows = insertedRole.length > 0
+        ? insertedRole
+        : ((await this.dataSource.query(
+            `SELECT id::text AS id FROM public.roles WHERE lower(name) = lower($1) AND deleted_at IS NULL LIMIT 1`,
+            [targetRoleName],
+          )) as Array<{ id: string }>);
+    }
+
+    const roleId = roleRows[0]?.id;
+    if (!roleId) return;
+
+    const libRows = (await this.dataSource.query(
+      `SELECT id::text AS id
+       FROM public.libraries
+       WHERE deleted_at IS NULL AND status <> 'SUSPENDED'
+       ORDER BY (lower(name) = lower($1)) DESC, created_at ASC
+       LIMIT 1`,
+      [record.branch],
+    )) as Array<{ id: string }>;
+    const libraryId = libRows[0]?.id ?? null;
+
+    const existingAssign = (await this.dataSource.query(
+      `SELECT id::text AS id FROM public.role_user_assignments
+       WHERE user_id = $1::uuid AND role_id = $2::uuid AND deleted_at IS NULL
+       LIMIT 1`,
+      [userId, roleId],
+    )) as Array<{ id: string }>;
+
+    if (existingAssign.length === 0) {
+      await this.dataSource.query(
+        `INSERT INTO public.role_user_assignments (id, user_id, role_id, library_id)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid)`,
+        [randomUUID(), userId, roleId, libraryId],
+      );
+    } else if (libraryId) {
+      await this.dataSource.query(
+        `UPDATE public.role_user_assignments
+         SET library_id = COALESCE(library_id, $1::uuid), updated_at = CURRENT_TIMESTAMP
+         WHERE id = $2::uuid`,
+        [libraryId, existingAssign[0].id],
+      );
+    }
   }
 }

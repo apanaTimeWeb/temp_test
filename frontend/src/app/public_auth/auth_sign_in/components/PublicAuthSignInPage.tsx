@@ -21,6 +21,7 @@ import {
   getPublicAuthApiErrorMessage,
 } from '@/app/public_auth/auth_sign_in/api/PublicAuthSignInApi';
 import {
+  PUBLIC_AUTH_FORCE_PASSWORD_RESET_REDIRECTS,
   PUBLIC_AUTH_INTERNAL_URLS,
   PUBLIC_AUTH_ROLE_REDIRECTS,
 } from '@/app/public_auth/auth_sign_in/config/public_auth_sign_in_url_config';
@@ -135,16 +136,26 @@ export default function PublicAuthSignInPage() {
       });
       clearKey();
 
+      let mustChangePassword = false;
       if (typeof window !== 'undefined' && loginEnvelope?.data) {
-        const sessionData = loginEnvelope.data as { accessToken?: string };
+        const sessionData = loginEnvelope.data as { accessToken?: string; mustChangePassword?: boolean };
         if (typeof sessionData.accessToken === 'string' && sessionData.accessToken.length > 0) {
           window.localStorage.setItem('auth_token', sessionData.accessToken);
         }
         window.localStorage.setItem('user', JSON.stringify(loginEnvelope.data));
+        mustChangePassword = Boolean(sessionData.mustChangePassword);
+        if (mustChangePassword) {
+          window.localStorage.setItem('must_change_password', 'true');
+        } else {
+          window.localStorage.removeItem('must_change_password');
+        }
       }
 
       setLoginSuccess(true);
-      const target = PUBLIC_AUTH_ROLE_REDIRECTS[data.role] ?? '/admin';
+      const target =
+        mustChangePassword && PUBLIC_AUTH_FORCE_PASSWORD_RESET_REDIRECTS[data.role]
+          ? PUBLIC_AUTH_FORCE_PASSWORD_RESET_REDIRECTS[data.role]!
+          : (PUBLIC_AUTH_ROLE_REDIRECTS[data.role] ?? PUBLIC_AUTH_ROLE_REDIRECTS.admin);
       router.replace(target);
 
       if (redirectTimeoutRef.current !== null) {

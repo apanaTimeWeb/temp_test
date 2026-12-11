@@ -12,6 +12,7 @@ export interface PublicAuthSignInUserDomain {
   readonly displayName: string;
   readonly passwordHash: string | null;
   readonly status: string;
+  readonly isTemporaryPassword?: boolean;
 }
 
 /**
@@ -26,4 +27,5 @@ export interface PublicAuthSignInSessionDomain {
   readonly role: PublicAuthRole;
   readonly expiresAt: string;
   readonly idempotencyKey: string | null;
+  readonly mustChangePassword?: boolean;
 }

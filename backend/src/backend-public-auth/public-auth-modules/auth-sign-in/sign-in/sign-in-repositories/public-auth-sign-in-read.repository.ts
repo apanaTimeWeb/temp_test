@@ -25,9 +25,14 @@ export class PublicAuthSignInReadRepository {
    */
   async findUserByEmail(manager: EntityManager, normalizedEmail: string): Promise<PublicAuthSignInUserDomain | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, email, display_name, password_hash, status
-       FROM public.users
-       WHERE lower(btrim(email)) = $1 AND deleted_at IS NULL
+      `SELECT u.id::text AS id,
+              u.email,
+              u.display_name,
+              u.password_hash,
+              u.status,
+              COALESCE((to_jsonb(u)->>'is_temporary_password')::boolean, false) AS is_temporary_password
+       FROM public.users u
+       WHERE lower(btrim(u.email)) = $1 AND u.deleted_at IS NULL
        LIMIT 1`,
       [normalizedEmail],
     )) as PublicAuthSignInUserDbRow[];

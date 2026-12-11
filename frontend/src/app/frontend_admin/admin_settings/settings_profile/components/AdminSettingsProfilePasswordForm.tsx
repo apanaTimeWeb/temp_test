@@ -2,17 +2,24 @@
 // RESPONSIBILITY: AdminProfilePasswordForm component owned by admin_profile; responsibility folder: admin_profile_forms.
 
 import { AdminProfilePasswordSchema,getAdminProfileValidationMessageKey,type AdminProfilePasswordFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
+import { updateAdminSettingsProfilePassword } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
 import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
+import { createIdempotencyKey } from '@/lib/api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2,Eye,EyeOff,KeyRound,Lock,ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect,useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-/** Validates the local password-change draft without invoking or implying an authentication mutation. */
+/** Submits password change to the authenticated Admin Portal password endpoint. */
 export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSettingsProfileFormProps) {
   const t = useTranslations('ADMIN_PROFILE');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const forcePasswordReset = searchParams.get('forcePasswordReset') === '1';
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -23,8 +30,25 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
   });
   useEffect(() => { onDirtyChange(isDirty); }, [isDirty, onDirtyChange]);
 
-  const handleValidateDraft = handleSubmit(() => {
-    toast.info(t('PASSWORD_DRAFT_VALIDATED_BLOCKED'), { id: 'admin_settings-settings_profile-components-AdminSettingsProfilePasswordForm-toast-21-1' });
+  const handlePasswordSubmit = handleSubmit(async (values) => {
+    try {
+      await updateAdminSettingsProfilePassword(values, createIdempotencyKey());
+      if (typeof window !== 'undefined') {
+        window.localStorage.removeItem('must_change_password');
+      }
+      reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      onDirtyChange(false);
+      toast.success('Password updated successfully!', {
+        id: 'admin_settings-settings_profile-components-AdminSettingsProfilePasswordForm-toast-21-1',
+      });
+      if (forcePasswordReset) {
+        router.replace(ADMIN_ROUTES.DASHBOARD_OVERVIEW);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update password', {
+        id: 'admin_settings-settings_profile-components-AdminSettingsProfilePasswordForm-toast-21-1',
+      });
+    }
   });
 
   return (
@@ -53,7 +77,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
         </span>
       </div>
 
-      <form onSubmit={handleValidateDraft} noValidate className="mt-6 space-y-6">
+      <form onSubmit={handlePasswordSubmit} noValidate className="mt-6 space-y-6">
         {/* ROW 1: Current Password */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">
@@ -225,7 +249,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
               disabled={isSubmitting}
             >
               <CheckCircle2 size={16} strokeWidth={2.2} />
-              <span>{t('VALIDATE_DEMO_DRAFT')}</span>
+              <span>{isSubmitting ? 'Updating Password...' : 'Update Password'}</span>
             </button>
           </div>
         </div>

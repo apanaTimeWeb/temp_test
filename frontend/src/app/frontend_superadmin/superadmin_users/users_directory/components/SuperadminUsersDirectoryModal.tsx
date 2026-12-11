@@ -3,10 +3,10 @@
 /** Data-Flow: owning feature event -> local dialog/confirmation state -> typed callback to the owning component; API writes remain contract-gated. */
 
 import { useSuperadminUsersDirectoryValidationMessage } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryValidationMessage';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Shield, ShieldCheck, X } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, RefreshCw, Shield, ShieldCheck, X } from 'lucide-react';
 import type { SuperadminUsersModalProps } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 import { SUPERADMIN_USERS_DEFAULT_FORM_VALUES, SUPERADMIN_USERS_ROLE_OPTIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryConstants';
 import { SUPERADMIN_USERS_FORM_SCHEMA, type SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
@@ -22,14 +22,17 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
+  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
+    setError,
     formState: { errors, isSubmitting , isDirty},
   } = useForm<SuperadminUsersFormValues>({
     resolver: zodResolver(SUPERADMIN_USERS_FORM_SCHEMA),
-    defaultValues: SUPERADMIN_USERS_DEFAULT_FORM_VALUES,
+    defaultValues: { ...SUPERADMIN_USERS_DEFAULT_FORM_VALUES, password: '' },
     mode: 'onBlur',
   });
   const { confirmLeave } = useSuperadminUsersDirectoryUnsavedChangesGuard(isDirty, t('COPY.UNSAVED_CHANGES_WARNING'));
@@ -70,7 +73,8 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
       role: editUser.role,
       branch: editUser.branch,
       twoFactor: editUser.twoFactor,
-    } : { ...SUPERADMIN_USERS_DEFAULT_FORM_VALUES });
+      password: '',
+    } : { ...SUPERADMIN_USERS_DEFAULT_FORM_VALUES, password: '' });
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const focusFrame = window.requestAnimationFrame(() => firstInputRef.current?.focus());
 
@@ -111,7 +115,13 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
   if (!showModal) return null;
 
   const { ref: nameFormRef, ...nameRegister } = register('name');
-  const onSubmit = handleSubmit((values) => handleSave(values));
+  const onSubmit = handleSubmit((values) => {
+    if (!editUser && (!values.password || values.password.trim().length < 8)) {
+      setError('password', { type: 'manual', message: 'Temporary password is required (min 8 chars, 1 uppercase, 1 number)' });
+      return;
+    }
+    handleSave(values);
+  });
 
   return (
     <div
@@ -226,6 +236,57 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                 {errors.branch?.message && <p id="superadmin-user-branch-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.branch.message)}</p>}
               </div>
             </div>
+            {!editUser && (
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="superadmin-user-temp-password" className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <KeyRound size={13} className="text-indigo-500" aria-hidden="true" />
+                    <span>Temporary Password *</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+                      const generated = `Lib@${suffix}9`;
+                      setValue('password', generated, { shouldValidate: true, shouldDirty: true });
+                      setShowPassword(true);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer"
+                  >
+                    <RefreshCw size={11} aria-hidden="true" />
+                    <span>Generate</span>
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    id="superadmin-user-temp-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="Min 8 chars, 1 uppercase, 1 number"
+                    className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 pr-10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
+                    aria-invalid={Boolean(errors.password)}
+                    {...register('password')}
+                    data-testid="superadmin-users-users-superadmin-user-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-200 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  Admin will use this temporary password to sign in and will be prompted to reset it in their Admin Portal.
+                </p>
+                {errors.password?.message && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">
+                    {errors.password.message}
+                  </p>
+                )}
+              </div>
+            )}
             <div className="mt-4 p-4 border border-indigo-500/20 rounded-xl bg-white/50 dark:bg-slate-900/50 flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">

@@ -12,6 +12,7 @@ export interface PublicAuthSignInUserDbRow {
   readonly display_name: string;
   readonly password_hash: string | null;
   readonly status: string;
+  readonly is_temporary_password?: boolean;
 }
 
 /**
@@ -29,6 +30,7 @@ export class PublicAuthSignInMapper {
       displayName: row.display_name,
       passwordHash: row.password_hash,
       status: row.status,
+      isTemporaryPassword: Boolean(row.is_temporary_password),
     };
   }
 
@@ -45,6 +47,7 @@ export class PublicAuthSignInMapper {
       role: domain.role,
       expiresAt: domain.expiresAt,
       idempotencyKey: domain.idempotencyKey,
+      mustChangePassword: Boolean(domain.mustChangePassword),
     };
   }
 }

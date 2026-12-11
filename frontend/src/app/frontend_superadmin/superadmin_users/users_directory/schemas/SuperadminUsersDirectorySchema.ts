@@ -13,6 +13,13 @@ export const SUPERADMIN_USERS_FORM_SCHEMA = z.object({
   role: z.enum(['SuperAdmin', 'Admin', 'Manager'], { required_error: "SUPERADMIN_USERS.VALIDATION.SELECT_A_VALID_OPTION", invalid_type_error: "SUPERADMIN_USERS.VALIDATION.SELECT_A_VALID_OPTION" }),
   branch: z.string({ required_error: "SUPERADMIN_USERS.VALIDATION.ENTER_A_VALID_TEXT_VALUE", invalid_type_error: "SUPERADMIN_USERS.VALIDATION.ENTER_A_VALID_TEXT_VALUE" }).trim().min(1, "SUPERADMIN_USERS.VALIDATION.ENTER_AN_ASSIGNED_TENANT_OR_BRANCH").max(120, "SUPERADMIN_USERS.VALIDATION.TENANT_OR_BRANCH_MUST_BE_120_CHARACTERS_OR_FEWER"),
   twoFactor: z.boolean({ required_error: "SUPERADMIN_USERS.VALIDATION.CHOOSE_A_VALID_BOOLEAN_VALUE", invalid_type_error: "SUPERADMIN_USERS.VALIDATION.CHOOSE_A_VALID_BOOLEAN_VALUE" }),
+  password: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || (v.length >= 8 && /[A-Z]/.test(v) && /[0-9]/.test(v)), {
+      message: 'Password must be at least 8 chars with 1 uppercase letter and 1 number',
+    })
+    .optional(),
 }, { required_error: "SUPERADMIN_USERS.VALIDATION.PROVIDE_VALID_FORM_DATA", invalid_type_error: "SUPERADMIN_USERS.VALIDATION.PROVIDE_VALID_FORM_DATA" });
 
 /**
