@@ -194,7 +194,14 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   }
 
   if (payload && typeof payload === 'object') {
-    Object.assign(response, payload);
+    for (const [key, val] of Object.entries(payload)) {
+      if (key in response) continue;
+      try {
+        (response as unknown as Record<string, unknown>)[key] = val;
+      } catch {
+        // Ignore read-only Response properties
+      }
+    }
   }
   return (payload !== null ? payload : response) as T;
 }
