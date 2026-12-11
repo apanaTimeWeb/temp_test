@@ -39,7 +39,7 @@ export abstract class AdminMembersDirectoryRepositoryBase {
        FROM public.admin_members
        WHERE library_id = $1::uuid
          AND ($2::uuid IS NULL OR branch_id = $2::uuid)
-         AND ($3::text IS NULL OR status = $3)
+         AND ($3::text IS NULL OR status::text = $3)
          AND deleted_at IS NULL
        ORDER BY created_at DESC LIMIT 500`,
       [libraryId, branchId ?? null, status ?? null],

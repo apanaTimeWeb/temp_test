@@ -18,7 +18,6 @@ export default function AdminDashboardReportsAnalyticsPanel() {
   const { range, setRange, branch, setBranch, data, branchOptions, filteredBranches } = useAdminDashboardReportsAnalyticsViewState(isDemoMode);
 
   const downloadCsv = () => {
-    if (!isDemoMode) return;
     let objectUrl: string | null = null;
     let anchor: HTMLAnchorElement | null = null;
     try {

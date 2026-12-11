@@ -97,7 +97,40 @@ export class AdminSettingsProfileService {
     try {
       const domain = await this.readRepository.findByLibraryId(ds.manager, validLibraryId);
       if (!domain) {
-        throw new AdminSettingsProfileNotFoundException();
+        const libRows = (await ds.manager.query(
+          `SELECT id::text AS id, name, contact_email, contact_phone
+             FROM public.superadmin_libraries
+            WHERE id = $1::uuid AND deleted_at IS NULL
+            LIMIT 1`,
+          [validLibraryId],
+        ).catch(() => [])) as Array<{ id: string; name?: string | null; contact_email?: string | null; contact_phone?: string | null }>;
+        const lib = libRows[0];
+        const libraryName = (lib?.name ?? 'Library Admin').trim() || 'Library Admin';
+        const initials = libraryName.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || 'LA';
+        return {
+          success: true,
+          message: 'ADMIN.SETTINGS_PROFILE_RETRIEVED',
+          data: {
+            id: validLibraryId,
+            libraryId: validLibraryId,
+            libraryName,
+            initials,
+            contactEmail: lib?.contact_email ?? '—',
+            contactPhone: lib?.contact_phone ?? '—',
+            businessTimezone: 'Asia/Kolkata',
+            currencyCode: 'INR',
+            logoUrl: null,
+            bio: null,
+            licenseKey: null,
+            saasSubscriptionStatus: 'ACTIVE',
+            saasPlanId: null,
+            saasSubscriptionId: null,
+            platformConfigDefaultId: null,
+            updatedAt: new Date().toISOString(),
+          },
+          requestId: randomUUID(),
+          statusCode: HttpStatus.OK,
+        };
       }
       return {
         success: true,

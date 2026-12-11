@@ -74,6 +74,12 @@ export async function apiFetch<TResponse = unknown>(path: string, options: ApiFe
   if (options.body && typeof FormData !== 'undefined' && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
+  if (typeof window !== 'undefined' && !headers.has('Authorization')) {
+    const token = window.localStorage?.getItem('auth_token') || window.localStorage?.getItem('token');
+    if (token && token.trim().length > 0) {
+      headers.set('Authorization', `Bearer ${token.trim()}`);
+    }
+  }
   headers.set('Accept-Language', resolveRequestLocale(options.locale));
   if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
   const branchScope = resolveRequestBranchScope();

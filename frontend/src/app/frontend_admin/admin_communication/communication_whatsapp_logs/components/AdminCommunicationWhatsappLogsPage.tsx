@@ -212,7 +212,7 @@ export function AdminCommunicationWhatsappLogsPage() {
             </span>
           </h1>
           <p className="mt-0.5 text-xs text-text-secondary">
-            {isDemoMode ? t('WHATSAPP_LOGS_DEMO_SUBTITLE') : t('WHATSAPP_LOGS_LIVE_SUBTITLE')}
+            {isDemoMode ? t('WHATSAPP_LOGS_DEMO_SUBTITLE') : 'Live WhatsApp dispatch and delivery history across your library branches.'}
           </p>
         </div>
 
