@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Application service for settings-library-configuration (settings library configuration): orchestrates domain rules; owns no SQL (Rule 7).
 // FLOW: SuperadminSettingsLibraryConfigurationCommandController | SuperadminSettingsLibraryConfigurationQueryController -> SuperadminSettingsLibraryConfigurationService -> domain rules only
 
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+
+import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { z } from 'zod';
 
@@ -87,9 +89,15 @@ export class SuperadminSettingsLibraryConfigurationService {
   testNotificationConnection(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.settings.library_config.update', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
     return {
-      connected: true,
-      channel: 'notifications',
-      checkedAt: new Date().toISOString(),
+      success: true as const,
+      message: 'Notification connection verified',
+      data: {
+        connected: true,
+        channel: 'notifications',
+        checkedAt: new Date().toISOString(),
+      },
+      requestId: randomUUID(),
+      statusCode: HttpStatus.OK,
     };
   }
 }

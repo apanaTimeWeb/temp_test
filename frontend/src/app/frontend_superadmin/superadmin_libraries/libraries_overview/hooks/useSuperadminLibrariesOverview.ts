@@ -8,6 +8,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchLibrariesDirectory,
+  createLibraryDirectoryEntry,
   updateLibraryDirectoryEntry,
   updateLibraryStatus,
   updateLibrarySettings,
@@ -46,6 +47,21 @@ export function useSuperadminLibrariesOverview() {
 
   useEffect(() => {
     void refetch();
+  }, [refetch]);
+
+  const createLibrary = useCallback(async (input: { code: string; name: string; city: string }) => {
+    const cleanCode = input.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32) || 'LIB001';
+    const payload = {
+      code: cleanCode,
+      name: input.name.trim().slice(0, 120),
+      city: input.city.trim().slice(0, 120) || 'New Delhi',
+    };
+    const res = await createLibraryDirectoryEntry(payload, createIdempotencyKey());
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to create library');
+    }
+    await refetch();
+    return res;
   }, [refetch]);
 
   const updateLibrary = useCallback(async (id: string, updates: Partial<SuperadminLibrariesLibrary>) => {
@@ -93,5 +109,5 @@ export function useSuperadminLibrariesOverview() {
     setLibraries((current) => current.map((candidate) => candidate.id === id ? { ...candidate, status: nextStatus } : candidate));
   }, [libraries, refetch]);
 
-  return { libraries, loading, error, updateLibrary, toggleStatus, refetch };
+  return { libraries, loading, error, createLibrary, updateLibrary, toggleStatus, refetch };
 }

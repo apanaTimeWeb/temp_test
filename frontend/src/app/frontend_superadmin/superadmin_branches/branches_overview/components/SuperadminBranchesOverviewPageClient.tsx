@@ -87,9 +87,9 @@ export default function SuperadminBranchesOverviewPageClient() {
     printSuperadminBranchesRoster(filteredBranches);
   };
 
-  const handleDuplicate = (b: SuperadminBranchRecord) => {
+  const handleDuplicate = async (b: SuperadminBranchRecord) => {
     const newCode = `BR-CLONE-${Math.floor(100 + Math.random() * 900)}`;
-    const result = createBranch({
+    const result = await createBranch({
       ...b,
       code: newCode,
       name: `${b.name} (Copy)`,
@@ -200,8 +200,8 @@ export default function SuperadminBranchesOverviewPageClient() {
         onClose={() => setIsCreateOpen(false)}
         availableLibraries={availableLibraries}
         existingCodes={existingCodes}
-        onSubmit={(data) => {
-          const res = createBranch(data);
+        onSubmit={async (data) => {
+          const res = await createBranch(data);
           if (res.success) {
             setIsCreateOpen(false);
             showToast(`New branch "${data.name}" (${data.code}) successfully created!`);

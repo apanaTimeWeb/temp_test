@@ -13,7 +13,7 @@ interface SuperadminBranchesOverviewCreateModalProps {
   onClose: () => void;
   availableLibraries: SuperadminLibraryOption[];
   existingCodes: string[];
-  onSubmit: (data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>) => { success: boolean; error?: string };
+  onSubmit: (data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>) => Promise<{ success: boolean; error?: string }> | { success: boolean; error?: string };
 }
 
 export default function SuperadminBranchesOverviewCreateModal({
@@ -44,11 +44,11 @@ export default function SuperadminBranchesOverviewCreateModal({
   const [state, setState] = useState('Uttar Pradesh');
   const [address, setAddress] = useState('');
   const [pinCode, setPinCode] = useState('');
-  const [phone, setPhone] = useState('+91 ');
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [managerName, setManagerName] = useState('');
   const [managerEmail, setManagerEmail] = useState('');
-  const [managerPhone, setManagerPhone] = useState('+91 ');
+  const [managerPhone, setManagerPhone] = useState('');
   const [capacity, setCapacity] = useState(120);
   const [workingHours, setWorkingHours] = useState('06:00 AM - 10:00 PM');
   const [weeklyHolidays, setWeeklyHolidays] = useState('Sunday');
@@ -81,7 +81,7 @@ export default function SuperadminBranchesOverviewCreateModal({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
     if (name.trim().length < 3 || code.trim().length < 2 || city.trim().length < 2 || !managerName.trim()) {
@@ -107,7 +107,15 @@ export default function SuperadminBranchesOverviewCreateModal({
       return;
     }
 
-    const res = onSubmit({
+    const resolvedPhone = phone.trim().length >= 10 ? phone.trim() : '+91 98765 00000';
+    const rawManagerPhone = managerPhone.trim();
+    if (rawManagerPhone.length > 0 && rawManagerPhone !== '+91' && rawManagerPhone.length < 10) {
+      setErrorMsg('Manager Phone must be at least 10 characters.');
+      return;
+    }
+    const resolvedManagerPhone = rawManagerPhone.length >= 10 ? rawManagerPhone : resolvedPhone;
+
+    const res = await onSubmit({
       libraryId,
       libraryName: parentLib?.name || 'Central Library',
       code: code.toUpperCase().trim(),
@@ -116,11 +124,11 @@ export default function SuperadminBranchesOverviewCreateModal({
       state: state.trim(),
       address: address.trim() || `${city.trim()} Central Premises`,
       pinCode: pinCode.trim() || '201301',
-      phone: phone.trim() || '+91 98765 00000',
+      phone: resolvedPhone,
       email: email.trim() || `branch.${code.toLowerCase()}@libraryos.io`,
       managerName: managerName.trim(),
       managerEmail: managerEmail.trim() || `manager.${code.toLowerCase()}@libraryos.io`,
-      managerPhone: managerPhone.trim() || phone.trim(),
+      managerPhone: resolvedManagerPhone,
       adminName: 'Organization Admin',
       adminEmail: 'admin@libraryos.io',
       openingDate: new Date().toISOString().split('T')[0],

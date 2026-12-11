@@ -65,7 +65,7 @@ export function useSuperadminBranchesOverview() {
     setAuditLogs((prev) => [newLog, ...prev]);
   }, []);
 
-  const createBranch = useCallback((data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>): { success: boolean; error?: string } => {
+  const createBranch = useCallback(async (data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>): Promise<{ success: boolean; error?: string }> => {
     const parentLib = availableLibraries.find((l) => l.id === data.libraryId);
     if (parentLib && parentLib.currentBranchCount >= parentLib.maxBranchesAllowed) {
       return {
@@ -105,22 +105,22 @@ export function useSuperadminBranchesOverview() {
       status: 'active' as const,
       allowedModules: allowedModuleList.length > 0 ? allowedModuleList : ['catalog', 'circulation', 'seats', 'fees'],
     };
-    void createSuperadminBranchApi(
+    const res = await createSuperadminBranchApi(
       backendPayload as unknown as Omit<SuperadminBranchRecord, 'id' | 'createdAt'>,
       createIdempotencyKey(),
-    )
-      .then((res) => {
-        const createdId = res.success && res.data && typeof res.data === 'object' && 'id' in res.data ? String(res.data.id) : undefined;
-        if (createdId) {
-          setBranches((prev) => prev.map((b) => (b.id === newBranch.id ? { ...b, id: createdId } : b)));
-        }
-      })
-      .catch((err) => {
-        setBranches((prev) => prev.filter((b) => b.id !== newBranch.id));
-        toast.error(err instanceof Error ? err.message : 'Failed to create branch on server');
-      });
+    );
+    if (!res.success) {
+      setBranches((prev) => prev.filter((b) => b.id !== newBranch.id));
+      const errMsg = res.error || 'Failed to create branch on server';
+      toast.error(errMsg);
+      return { success: false, error: errMsg };
+    }
+    const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String(res.data.id) : undefined;
+    if (createdId) {
+      setBranches((prev) => prev.map((b) => (b.id === newBranch.id ? { ...b, id: createdId } : b)));
+    }
     recordAudit({
-      branchId: newBranch.id, branchCode: newBranch.code, branchName: newBranch.name,
+      branchId: createdId || newBranch.id, branchCode: newBranch.code, branchName: newBranch.name,
       action: 'CREATE', performedBy: 'SuperAdmin',
       details: `Created under tenant "${data.libraryName}" with capacity ${data.capacity}`,
     });

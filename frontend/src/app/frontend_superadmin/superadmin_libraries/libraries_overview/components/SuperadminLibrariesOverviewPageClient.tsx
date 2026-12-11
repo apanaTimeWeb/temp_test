@@ -41,7 +41,7 @@ function getSuperadminInteractiveTestIdSuffix(value: unknown): string {
 export default function SuperadminLibrariesOverviewPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_LIBRARIES');
-  const { libraries, loading, error, updateLibrary, toggleStatus } = useSuperadminLibrariesOverview();
+  const { libraries, loading, error, createLibrary, updateLibrary, toggleStatus } = useSuperadminLibrariesOverview();
   
   const [selected, setSelected] = useState<SuperadminLibrariesLibrary | null>(null);
   const [panelMode, setPanelMode] = useState<SuperadminLibrariesPanelMode>('view');
@@ -91,9 +91,18 @@ export default function SuperadminLibrariesOverviewPageClient() {
   }, [libraries, showToast, updateLibrary]);
 
   const handleLibraryCreated = useCallback((newLib: SuperadminLibrariesLibrary, res: LibraryProvisioningResult) => {
-    libraries.unshift(newLib);
-    showToast(`Library "${newLib.name}" provisioned with Tenant ID "${res.tenantId}" and ${res.branchesCreatedCount} branch(es)!`);
-  }, [libraries, showToast]);
+    void createLibrary({
+      code: res.libraryCode || newLib.id,
+      name: newLib.name,
+      city: newLib.location || 'New Delhi',
+    })
+      .then(() => {
+        showToast(`Library "${newLib.name}" provisioned with Tenant ID "${res.tenantId}" and ${res.branchesCreatedCount} branch(es)!`);
+      })
+      .catch((err: unknown) => {
+        showToast(err instanceof Error ? err.message : 'Failed to create library', true);
+      });
+  }, [createLibrary, showToast]);
 
   const handleSave = useCallback(async (updated: SuperadminLibrariesLibrary) => {
     try {
