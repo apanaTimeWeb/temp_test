@@ -25,6 +25,10 @@ export async function fetchUsersDirectory(query?: { search?: string }): Promise<
   return apiFetch<unknown>(`${SUPERADMIN_USERS_DIRECTORY_API.LIST}${qs ? `?${qs}` : ''}`);
 }
 
+export async function fetchUsersDirectoryLibraries(): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_USERS_DIRECTORY_API.LIBRARIES_LIST);
+}
+
 export async function createDirectoryUser(
   payload: Record<string, unknown>,
   idempotencyKey?: string,

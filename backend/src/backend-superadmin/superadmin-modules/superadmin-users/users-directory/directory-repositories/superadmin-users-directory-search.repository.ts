@@ -4,7 +4,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
@@ -302,14 +302,25 @@ export class SuperadminUsersDirectorySearchRepository {
     const roleId = roleRows[0]?.id;
     if (!roleId) return;
 
-    const libRows = (await this.dataSource.query(
-      `SELECT id::text AS id
-       FROM public.libraries
-       WHERE deleted_at IS NULL AND status <> 'SUSPENDED'
-       ORDER BY (lower(name) = lower($1)) DESC, created_at ASC
-       LIMIT 1`,
-      [record.branch],
-    )) as Array<{ id: string }>;
+    const libRows = record.libraryId
+      ? ((await this.dataSource.query(
+          `SELECT id::text AS id
+           FROM public.libraries
+           WHERE id = $1::uuid AND deleted_at IS NULL AND status <> 'SUSPENDED'
+           LIMIT 1`,
+          [record.libraryId],
+        )) as Array<{ id: string }>)
+      : ((await this.dataSource.query(
+          `SELECT id::text AS id
+           FROM public.libraries
+           WHERE deleted_at IS NULL AND status <> 'SUSPENDED'
+           ORDER BY (lower(name) = lower($1)) DESC, created_at ASC
+           LIMIT 1`,
+          [record.branch],
+        )) as Array<{ id: string }>);
+    if (record.libraryId && libRows.length === 0) {
+      throw new BadRequestException('Selected library was not found or is suspended');
+    }
     const libraryId = libRows[0]?.id ?? null;
 
     const existingAssign = (await this.dataSource.query(

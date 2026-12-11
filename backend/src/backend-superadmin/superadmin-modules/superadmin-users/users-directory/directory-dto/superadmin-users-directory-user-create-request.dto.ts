@@ -18,7 +18,8 @@ export const SuperadminUsersDirectoryUserCreateSchema = z
       .regex(/^[A-Za-z0-9._-]+$/),
     email: z.string().trim().email().max(254),
     phone: z.string().trim().max(30).optional(),
-    role: z.enum(SUPERADMIN_USERS_ROLE_VALUES),
+    role: z.enum(['Admin'], { message: 'Superadmin can only create Admin (Library Owner) accounts' }),
+    libraryId: z.string().uuid().optional(),
     branch: z.string().trim().min(1).max(120),
     twoFactor: z.boolean(),
     password: z
@@ -40,8 +41,10 @@ export class SuperadminUsersDirectoryUserCreateRequestDto {
   declare email: string;
   @ApiPropertyOptional()
   phone?: string;
-  @ApiProperty()
-  declare role: (typeof SUPERADMIN_USERS_ROLE_VALUES)[number];
+  @ApiProperty({ enum: ['Admin'] })
+  declare role: 'Admin';
+  @ApiPropertyOptional({ format: 'uuid' })
+  libraryId?: string;
   @ApiProperty()
   declare branch: string;
   @ApiProperty()

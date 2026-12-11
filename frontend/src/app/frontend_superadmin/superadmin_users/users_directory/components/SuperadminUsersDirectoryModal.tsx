@@ -7,8 +7,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, KeyRound, RefreshCw, Shield, ShieldCheck, X } from 'lucide-react';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { fetchUsersDirectoryLibraries } from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api';
 import type { SuperadminUsersModalProps } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
-import { SUPERADMIN_USERS_DEFAULT_FORM_VALUES, SUPERADMIN_USERS_ROLE_OPTIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryConstants';
+import { SUPERADMIN_USERS_CREATE_ROLE_OPTIONS, SUPERADMIN_USERS_DEFAULT_FORM_VALUES, SUPERADMIN_USERS_ROLE_OPTIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryConstants';
 import { SUPERADMIN_USERS_FORM_SCHEMA, type SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
 import { useTranslations } from 'next-intl';
 import { useSuperadminUsersDirectoryUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryUnsavedChangesGuard';
@@ -23,10 +25,13 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
   onCloseRef.current = onClose;
 
   const [showPassword, setShowPassword] = useState(false);
+  const [libraries, setLibraries] = useState<Array<{ id: string; name: string; code?: string }>>([]);
+  const [librariesLoading, setLibrariesLoading] = useState(false);
   const {
     register,
     handleSubmit,
     reset,
+    watch,
     setValue,
     setError,
     formState: { errors, isSubmitting , isDirty},
@@ -35,6 +40,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
     defaultValues: { ...SUPERADMIN_USERS_DEFAULT_FORM_VALUES, password: '' },
     mode: 'onBlur',
   });
+  const selectedLibraryId = watch('libraryId') ?? '';
   const { confirmLeave } = useSuperadminUsersDirectoryUnsavedChangesGuard(isDirty, t('COPY.UNSAVED_CHANGES_WARNING'));
   const confirmLeaveRef = useRef(confirmLeave);
   confirmLeaveRef.current = confirmLeave;
@@ -63,6 +69,29 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
     }
   };
 
+  useEffect(() => {
+    if (!showModal || editUser) return;
+    let active = true;
+    setLibrariesLoading(true);
+    void fetchUsersDirectoryLibraries()
+      .then((res) => {
+        if (!active) return;
+        const items = (extractSuperadminArray(res) ?? []) as Array<{ id?: string; name?: string; code?: string }>;
+        setLibraries(
+          items
+            .filter((item): item is { id: string; name: string; code?: string } => Boolean(item?.id && item?.name))
+            .map((item) => ({ id: item.id, name: item.name, code: item.code })),
+        );
+      })
+      .catch(() => {
+        if (active) setLibraries([]);
+      })
+      .finally(() => {
+        if (active) setLibrariesLoading(false);
+      });
+    return () => { active = false; };
+  }, [editUser, showModal]);
+
   // Effect contract: manage keyboard focus, Escape/Tab behavior, and focus restoration for the active dialog or drawer; dependency set [editUser, reset, showModal] is the deliberate re-run boundary.
   useEffect(() => {
     if (!showModal) return;
@@ -71,6 +100,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
       username: editUser.username,
       email: editUser.email,
       role: editUser.role,
+      libraryId: '',
       branch: editUser.branch,
       twoFactor: editUser.twoFactor,
       password: '',
@@ -116,9 +146,15 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
 
   const { ref: nameFormRef, ...nameRegister } = register('name');
   const onSubmit = handleSubmit((values) => {
-    if (!editUser && (!values.password || values.password.trim().length < 8)) {
-      setError('password', { type: 'manual', message: 'Temporary password is required (min 8 chars, 1 uppercase, 1 number)' });
-      return;
+    if (!editUser) {
+      if (!values.libraryId || !values.branch.trim()) {
+        setError('branch', { type: 'manual', message: 'Please select a library to assign this Admin' });
+        return;
+      }
+      if (!values.password || values.password.trim().length < 8) {
+        setError('password', { type: 'manual', message: 'Temporary password is required (min 8 chars, 1 uppercase, 1 number)' });
+        return;
+      }
     }
     handleSave(values);
   });
@@ -219,20 +255,48 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                   {...register('role')}
                   data-testid="superadmin-users-users-superadmin-user-role-5"
                 >
-                  {SUPERADMIN_USERS_ROLE_OPTIONS.map((option) => <option key={option.value} value={option.value} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">{t(option.labelKey)}</option>)}
+                  {(editUser ? SUPERADMIN_USERS_ROLE_OPTIONS : SUPERADMIN_USERS_CREATE_ROLE_OPTIONS).map((option) => <option key={option.value} value={option.value} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">{t(option.labelKey)}</option>)}
                 </select>
                 {errors.role?.message && <p id="superadmin-user-role-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.role.message)}</p>}
               </div>
               <div>
-                <label htmlFor="superadmin-user-branch" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t("COPY.ASSIGNED_TENANT_BRANCH")}</label>
-                <input maxLength={30}
-                  id="superadmin-user-branch"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                  aria-invalid={Boolean(errors.branch)}
-                  aria-describedby={errors.branch ? 'superadmin-user-branch-error' : undefined}
-                  {...register('branch')}
-                  data-testid="superadmin-users-users-superadmin-user-branch-6"
-                />
+                <label htmlFor="superadmin-user-branch" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  {editUser ? t("COPY.ASSIGNED_TENANT_BRANCH") : 'Assign Library *'}
+                </label>
+                {editUser ? (
+                  <input maxLength={30}
+                    id="superadmin-user-branch"
+                    className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    aria-invalid={Boolean(errors.branch)}
+                    aria-describedby={errors.branch ? 'superadmin-user-branch-error' : undefined}
+                    {...register('branch')}
+                    data-testid="superadmin-users-users-superadmin-user-branch-6"
+                  />
+                ) : (
+                  <select
+                    id="superadmin-user-branch"
+                    value={selectedLibraryId}
+                    disabled={librariesLoading}
+                    onChange={(e) => {
+                      const lib = libraries.find((item) => item.id === e.target.value);
+                      setValue('libraryId', lib?.id ?? '', { shouldValidate: true, shouldDirty: true });
+                      setValue('branch', lib?.name ?? '', { shouldValidate: true, shouldDirty: true });
+                    }}
+                    className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    aria-invalid={Boolean(errors.branch)}
+                    aria-describedby={errors.branch ? 'superadmin-user-branch-error' : undefined}
+                    data-testid="superadmin-users-users-superadmin-user-branch-6"
+                  >
+                    <option value="" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                      {librariesLoading ? 'Loading libraries...' : 'Select a library...'}
+                    </option>
+                    {libraries.map((lib) => (
+                      <option key={lib.id} value={lib.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        {lib.code ? `${lib.name} (${lib.code})` : lib.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 {errors.branch?.message && <p id="superadmin-user-branch-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.branch.message)}</p>}
               </div>
             </div>
