@@ -186,7 +186,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={requestCancel}>{t('CANCEL')}</button>
-          <button type="submit" className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60" disabled={!isDemoMode || form.formState.isSubmitting}>{form.formState.isSubmitting ? t('SAVING') : t('SAVE_EXPENSE')}</button>
+          <button type="submit" className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? t('SAVING') : t('SAVE_EXPENSE')}</button>
         </div>
       </form>
       <Dialog open={showDiscardDialog} onOpenChange={(open) => { setShowDiscardDialog(open); if (!open) setPendingHref(null); }}>

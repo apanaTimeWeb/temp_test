@@ -196,7 +196,7 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit, isDemoM
 
           <div className="flex justify-end gap-3 border-t border-border pt-4">
             <button type="button" className="admin-btn-ghost min-h-11" onClick={requestClose}>{t('CANCEL')}</button>
-            <button type="submit" className="admin-btn-danger min-h-11 disabled:cursor-not-allowed disabled:opacity-50" disabled={isSubmitting || !isDemoMode}>
+            <button type="submit" className="admin-btn-danger min-h-11 disabled:cursor-not-allowed disabled:opacity-50" disabled={isSubmitting}>
               <Save size={18} strokeWidth={2} aria-hidden="true" /> Enforce Blacklist & Expel
             </button>
           </div>

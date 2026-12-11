@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 interface AdminShellLogoutModalProps {
   open: boolean;
   userName: string;
+  userEmail?: string;
   title: string;
   description: string;
   cancelLabel: string;
@@ -19,6 +20,7 @@ interface AdminShellLogoutModalProps {
 export function AdminShellLogoutModal({
   open,
   userName,
+  userEmail,
   title,
   description,
   cancelLabel,
@@ -66,7 +68,7 @@ export function AdminShellLogoutModal({
           </div>
           <div className="min-w-0 flex-1 text-left">
             <p className="truncate text-xs font-semibold text-text-primary">{userName} (Administrator)</p>
-            <p className="truncate text-caption text-text-secondary">john@libraryos.com</p>
+            {userEmail ? <p className="truncate text-caption text-text-secondary">{userEmail}</p> : null}
           </div>
           <span className="rounded border border-warning bg-warning-bg px-1.5 py-0.5 text-micro font-bold text-warning-text">
             ADMIN

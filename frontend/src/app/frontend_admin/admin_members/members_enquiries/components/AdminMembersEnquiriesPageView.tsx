@@ -256,11 +256,7 @@ export default function AdminEnquiriesPageView() {
         )}
 
         {view === 'table' && (
-          isDemoMode ? (
-            <AdminEnquiriesTable enquiries={timeFiltered} onSelectEnquiry={setSelectedEnquiryModal} />
-          ) : (
-            <p role="status" className="mt-12 rounded-lg border border-warning bg-warning-bg p-4 text-warning-text">{t('TABLE_UNAVAILABLE')}</p>
-          )
+          <AdminEnquiriesTable enquiries={timeFiltered} onSelectEnquiry={setSelectedEnquiryModal} />
         )}
       </div>
 

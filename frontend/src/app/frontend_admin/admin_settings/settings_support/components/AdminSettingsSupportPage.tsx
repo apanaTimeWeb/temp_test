@@ -103,16 +103,11 @@ export default function AdminSupportPage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <p
-        role="status"
-        className={
-          isDemoMode
-            ? 'sr-only'
-            : 'rounded-xl border border-warning bg-warning-bg p-3 text-xs text-warning-text'
-        }
-      >
-        {t(isDemoMode ? 'DEMO_PREVIEW_NOTICE' : 'LIVE_UNAVAILABLE_NOTICE')}
-      </p>
+      {isDemoMode && (
+        <p role="status" className="sr-only">
+          {t('DEMO_PREVIEW_NOTICE')}
+        </p>
+      )}
 
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1.5">
@@ -176,8 +171,7 @@ export default function AdminSupportPage() {
       </nav>
 
       <div className="min-w-0" aria-live="polite">
-        {activeTab === 'tickets' &&
-          (isDemoMode ? <AdminSupportTicketsPanel /> : renderUnavailableState('tickets'))}
+        {activeTab === 'tickets' && <AdminSupportTicketsPanel />}
         {activeTab === 'announcements' &&
           (isDemoMode ? announcementsPanel : renderUnavailableState('announcements'))}
       </div>
