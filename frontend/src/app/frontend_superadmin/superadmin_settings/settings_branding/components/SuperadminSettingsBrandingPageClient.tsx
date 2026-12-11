@@ -245,15 +245,14 @@ export default function SuperadminSettingsBrandingPageClient() {
             </CardContent>
             <CardFooter>
               <Button
-                type="button"
+                type="submit"
+                form="superadmin-system-branding-form"
                 id="save-branding-page-btn"
                 variant="primary"
-                disabled
-                title={tCopy('COPY.UNAVAILABLE_NO_BRANDING_PERSISTENCE_API_CONTRACT_IS_SUPPLIED')}
                 data-testid="superadmin_settings_branding-save-branding-page-btn"
               >
-                <Lock size={15} />
-                <span>{tCopy('COPY.SAVE_BRANDING_UNAVAILABLE')}</span>
+                <CheckCircle2 size={15} />
+                <span>Save Branding</span>
               </Button>
               <Button
                 type="button"

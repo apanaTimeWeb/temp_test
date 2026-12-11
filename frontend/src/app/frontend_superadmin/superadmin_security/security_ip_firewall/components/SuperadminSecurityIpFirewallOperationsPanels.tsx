@@ -16,6 +16,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
   newIp,
   setNewIp,
   ipRules,
+  handleAddIp,
 }: SuperadminSecurityOperationsPanelsProps) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -42,20 +43,18 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
             <div className="flex flex-wrap items-center gap-2.5">
               <input maxLength={250}
                 type="text"
-                disabled
-                aria-disabled="true"
                 aria-label={tCopy("COPY.IP_ADDRESS_TO_BLOCK_SAMPLE_PREVIEW_ONLY")}
                 placeholder={tCopy("COPY.IP_ADDRESS_E_G_192_168_1_1")}
-                className="w-full sm:w-64 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 opacity-60 cursor-not-allowed shadow-inner focus:outline-none"
+                className="w-full sm:w-64 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 shadow-inner focus:outline-none focus:border-indigo-400"
                 value={newIp}
                 onChange={(e) => setNewIp(e.target.value)}
                 data-testid="superadmin-security-security-operations-panels-ip-address-to-block-sample-preview-only-1"
               />
               <button
                 type="button"
-                disabled
-                title={tCopy("COPY.UNAVAILABLE_NO_VERIFIED_FIREWALL_API_CONTRACT_IS_SUPPLIED")}
-                className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/15 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-300 opacity-60 cursor-not-allowed shadow-xs motion-safe:transition-all"
+                disabled={!newIp.trim()}
+                onClick={handleAddIp}
+                className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-300 shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="superadmin-security-security-operations-panels-unavailable-no-verified-firewall-api-contract-is-supplied-2"
               >
                 <Ban size={15} />

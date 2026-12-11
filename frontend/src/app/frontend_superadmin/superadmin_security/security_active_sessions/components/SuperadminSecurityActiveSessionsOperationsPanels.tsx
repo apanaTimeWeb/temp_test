@@ -12,6 +12,7 @@ import type { SuperadminSecurityOperationsPanelsProps } from '@/app/frontend_sup
 export default function SuperadminSecurityActiveSessionsOperationsPanels({
   activeTab,
   sessions,
+  handleForceLogout,
 }: SuperadminSecurityOperationsPanelsProps) {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
 
@@ -29,13 +30,13 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
             </div>
             <button
               type="button"
-              disabled
-              className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/15 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-300 opacity-60 cursor-not-allowed shadow-xs motion-safe:transition-all"
-              title={tCopy("COPY.UNAVAILABLE_NO_SESSION_MANAGEMENT_API_CONTRACT_IS_SUPPLIED")}
+              disabled={sessions.length === 0}
+              onClick={() => sessions.forEach((s) => handleForceLogout(s.id))}
+              className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-300 shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               data-testid="superadmin-security-security-operations-panels-unavailable-no-session-management-api-contract-is-supplied-7"
             >
               <Ban size={15} className="text-rose-600 dark:text-rose-400" />
-              <span>{tCopy("COPY.TERMINATE_ALL_SESSIONS_UNAVAILABLE")}</span>
+              <span>Terminate All Sessions</span>
             </button>
           </div>
 
@@ -73,13 +74,12 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
                   </span>
                   <button
                     type="button"
-                    disabled
-                    title={tCopy("COPY.UNAVAILABLE_NO_VERIFIED_SESSION_MANAGEMENT_API_CONTRACT_IS_SUPPLIED")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-300 opacity-60 cursor-not-allowed motion-safe:transition-all"
+                    onClick={() => handleForceLogout(s.id)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 px-3.5 py-1.5 text-xs font-semibold text-rose-300 cursor-pointer motion-safe:transition-all"
                     data-testid={`superadmin-security-security-operations-panels-unavailable-no-verified-session-management-api-contract-is-supplied-8-${String(s.id)}`}
                   >
                     <ShieldAlert size={13} className="text-rose-600 dark:text-rose-400" />
-                    <span>{tCopy("COPY.FORCE_LOGOUT_UNAVAILABLE")}</span>
+                    <span>Force Logout</span>
                   </button>
                 </div>
               </div>

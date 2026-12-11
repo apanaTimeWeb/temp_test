@@ -179,8 +179,8 @@ export function SuperadminCommunicationNoticesModals({
               <AlertTriangle size={20} />
               <p className="text-base font-bold text-slate-900 dark:text-white">{tCopy('COPY.DELETE_NOTICE')}</p>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" id="notice-delete-unavailable">
-              {tCopy('COPY.NOTICE_DELETE_UNAVAILABLE_NO_CHANGE')}
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Are you sure you want to delete &quot;{deleteItem.title}&quot;? This action cannot be undone.
             </p>
             <div className="flex justify-end gap-3 pt-3 border-t border-rose-500/20">
               <button
@@ -194,8 +194,7 @@ export function SuperadminCommunicationNoticesModals({
               <button
                 type="button"
                 onClick={onConfirmDelete}
-                disabled
-                className="px-4 py-2 rounded-xl bg-rose-600/50 text-white text-xs font-bold opacity-50 cursor-not-allowed"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-md shadow-rose-500/25 motion-safe:transition-all cursor-pointer"
                 data-testid="superadmin-communication-communication-notices-delete-12"
               >
                 {tCopy('COPY.DELETE')}
@@ -221,9 +220,6 @@ export function SuperadminCommunicationNoticesModals({
             <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-2.5 text-[11px] text-sky-300">
               <strong>Cost Protection Notice:</strong> Server API broadcast triggers third-party paid gateway SMS/WhatsApp. For routine announcements, use Free WhatsApp Web (Zero API Cost).
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" id="notice-broadcast-unavailable">
-              {tCopy('COPY.NOTICE_BROADCAST_UNAVAILABLE_NO_CHANGE')}
-            </p>
             <div className="pt-1">
               <button
                 type="button"
@@ -249,8 +245,7 @@ export function SuperadminCommunicationNoticesModals({
               <button
                 type="button"
                 onClick={onConfirmBroadcast}
-                disabled
-                className="px-4 py-2 rounded-xl bg-sky-600/50 text-white text-xs font-bold opacity-50 cursor-not-allowed"
+                className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-md shadow-sky-500/25 motion-safe:transition-all cursor-pointer"
                 data-testid="superadmin-communication-communication-notices-broadcast-14"
               >
                 {tCopy('COPY.BROADCAST')}

@@ -204,7 +204,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
           activeTab={activeTab}
           newIp={newIp}
           setNewIp={setNewIp}
-          ipRules={SUPERADMIN_SECURITY_IP_RULES}
+          ipRules={securityRows}
           sessions={SUPERADMIN_SECURITY_SESSIONS}
           failedLogins={SUPERADMIN_SECURITY_FAILED_LOGINS}
           handleAddIp={handleAddIp}
