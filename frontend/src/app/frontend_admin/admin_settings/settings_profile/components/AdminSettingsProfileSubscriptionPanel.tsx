@@ -3,6 +3,9 @@
 // RESPONSIBILITY: AdminSettingsProfileSubscriptionPanel component owned by admin_settings/settings_profile.
 
 import { ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
+import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   Armchair,
   Building2,
@@ -16,10 +19,59 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 export function AdminSettingsProfileSubscriptionPanel() {
-  const { quotas } = ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION;
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const { branches } = useAdminBranch();
+  const [sub, setSub] = useState(() =>
+    isDemoMode
+      ? ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION
+      : {
+          planName: 'Active Tenant Plan',
+          provider: 'Smart Library Cloud Platform',
+          priceFormatted: '—',
+          expiryDate: '—',
+          daysRemaining: 0,
+          licenseKey: '—',
+          slaUptime: '99.9% Uptime SLA',
+          billingCycle: 'Active',
+          quotas: {
+            branches: { used: branches.length, total: Math.max(branches.length, 1) },
+            seats: { used: 0, total: 0 },
+            messages: { used: 0, total: 0 },
+            staff: { used: 0, total: 0 },
+          },
+        },
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<Record<string, unknown>>('/api/v1/admin/settings/profile', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
+        const d = res.data;
+        const statusStr = String(d.saasSubscriptionStatus ?? 'ACTIVE');
+        setSub((prev) => ({
+          ...prev,
+          planName: d.saasPlanId ? `Plan (${String(d.saasPlanId).slice(0, 8)})` : 'Library Subscription',
+          licenseKey: String(d.licenseKey ?? '—'),
+          billingCycle: statusStr,
+          quotas: {
+            ...prev.quotas,
+            branches: { used: branches.length, total: Math.max(branches.length, 1) },
+          },
+        }));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [branches.length, isDemoMode]);
+
+  const { quotas } = sub;
 
   return (
     <div className="space-y-6" data-testid="admin-superadmin-plan-section">
@@ -45,10 +97,10 @@ export function AdminSettingsProfileSubscriptionPanel() {
                 </span>
               </div>
               <h2 id="superadmin-saas-plan-title" className="text-xl sm:text-2xl font-extrabold text-text-primary">
-                {ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION.planName}
+                {sub.planName}
               </h2>
               <p className="text-xs sm:text-sm text-text-secondary">
-                Issued by <strong className="text-primary font-semibold">{ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION.provider}</strong>
+                Issued by <strong className="text-primary font-semibold">{sub.provider}</strong>
               </p>
             </div>
           </div>
@@ -56,10 +108,10 @@ export function AdminSettingsProfileSubscriptionPanel() {
           <div className="flex flex-col sm:items-end gap-1 shrink-0 rounded-xl bg-surface-highlight border border-border p-3.5">
             <span className="text-xs text-text-secondary font-medium">Subscription Fee</span>
             <span className="text-lg sm:text-xl font-extrabold text-text-primary font-mono">
-              {ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION.priceFormatted}
+              {sub.priceFormatted}
             </span>
             <span className="text-micro font-medium text-warning-text flex items-center gap-1">
-              <Clock size={12} aria-hidden="true" /> Valid till {ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION.expiryDate} ({ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION.daysRemaining} days left)
+              <Clock size={12} aria-hidden="true" /> Valid till {sub.expiryDate} ({sub.daysRemaining} days left)
             </span>
           </div>
         </div>
@@ -71,7 +123,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
             </div>
             <div className="min-w-0">
               <p className="text-micro text-text-secondary uppercase font-semibold">License Key</p>
-              <p className="text-xs font-mono font-bold text-text-primary truncate">{ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION.licenseKey}</p>
+              <p className="text-xs font-mono font-bold text-text-primary truncate">{sub.licenseKey}</p>
             </div>
           </div>
 
@@ -81,7 +133,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
             </div>
             <div className="min-w-0">
               <p className="text-micro text-text-secondary uppercase font-semibold">SLA Guarantee</p>
-              <p className="text-xs font-semibold text-text-primary truncate">{ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION.slaUptime}</p>
+              <p className="text-xs font-semibold text-text-primary truncate">{sub.slaUptime}</p>
             </div>
           </div>
 
@@ -91,7 +143,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
             </div>
             <div className="min-w-0">
               <p className="text-micro text-text-secondary uppercase font-semibold">Billing Mode</p>
-              <p className="text-xs font-semibold text-text-primary truncate">{ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION.billingCycle} • Active</p>
+              <p className="text-xs font-semibold text-text-primary truncate">{sub.billingCycle} • Active</p>
             </div>
           </div>
         </div>

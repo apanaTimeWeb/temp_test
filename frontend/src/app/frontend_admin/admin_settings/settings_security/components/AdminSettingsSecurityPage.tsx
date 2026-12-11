@@ -25,7 +25,7 @@ export default function AdminSecurityPage() {
   const t = useTranslations('ADMIN_SECURITY');
   const isDemoMode = isFrontendDemoModeEnabled();
   const [activeTab, setActiveTab] = useAdminSecurityTabState();
-  const [activeSessions, setActiveSessions] = useState(() => [...ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES]);
+  const [activeSessions, setActiveSessions] = useState(() => (isDemoMode ? [...ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES] : []));
 
   useEffect(() => {
     let active = true;
@@ -40,7 +40,7 @@ export default function AdminSecurityPage() {
     return () => { active = false; };
   }, []);
   const [eventFilter, setEventFilter] = useAdminApplicationInfrastructureUrlQueryState<AdminSecurityEventFilter>('eventFilter', 'all', { validValues: ['all', 'password', 'account', '2fa', 'session'] });
-  const visibleSecurityEvents = filterAdminSecurityEvents(ADMIN_SECURITY_EVENT_FIXTURES, eventFilter);
+  const visibleSecurityEvents = filterAdminSecurityEvents(isDemoMode ? ADMIN_SECURITY_EVENT_FIXTURES : [], eventFilter);
 
   const handleForceLogoutSession = (sessionId: string, nameKey: string, ip: string) => {
     setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId));
@@ -114,6 +114,8 @@ export default function AdminSecurityPage() {
 /** Shows sample account states; lock/unlock is blocked until an approved account-management contract exists. */
 export function AdminSecurityBlockedUsersPanel() {
   const t = useTranslations('ADMIN_SECURITY');
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const blockedUsers = isDemoMode ? ADMIN_SECURITY_BLOCKED_ACCOUNT_FIXTURES : [];
 
   return (
     <section className="admin-card p-6" aria-labelledby="admin-security-blocked-users-title">
@@ -122,7 +124,7 @@ export function AdminSecurityBlockedUsersPanel() {
       </h2>
       <p className="mt-1 text-sm text-text-secondary">{t('DEMO_DATA_NOTICE')}</p>
       <div className="mt-4 space-y-3">
-        {ADMIN_SECURITY_BLOCKED_ACCOUNT_FIXTURES.map((user) => {
+        {blockedUsers.map((user) => {
           const locked = user.status === 'locked';
           const StatusIcon = locked ? UserRoundX : UserRoundCheck;
 

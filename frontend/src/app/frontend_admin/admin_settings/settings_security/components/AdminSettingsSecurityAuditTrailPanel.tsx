@@ -2,6 +2,7 @@
 'use client';
 import { ADMIN_SECURITY_ANTI_FRAUD_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.demo_data';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
 AlertTriangle,
 ArrowDown,
@@ -17,6 +18,8 @@ import { useEffect,useMemo,useState } from 'react';
 
 export function AdminSettingsSecurityAuditTrailPanel() {
   const t = useTranslations('ADMIN_SECURITY');
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const auditSource = isDemoMode ? ADMIN_SECURITY_ANTI_FRAUD_FIXTURES : [];
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [entityFilter, setEntityFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -34,7 +37,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
   };
 
   const filteredLogs = useMemo(() => {
-    const list = ADMIN_SECURITY_ANTI_FRAUD_FIXTURES.filter((item) => {
+    const list = auditSource.filter((item) => {
       if (severityFilter !== 'ALL' && item.severity !== severityFilter) return false;
       if (entityFilter !== 'ALL' && item.entityType !== entityFilter) return false;
       if (searchQuery.trim()) {
@@ -90,10 +93,10 @@ export function AdminSettingsSecurityAuditTrailPanel() {
     );
   };
 
-  const highRiskCount = ADMIN_SECURITY_ANTI_FRAUD_FIXTURES.filter(
+  const highRiskCount = auditSource.filter(
     (i) => i.severity === 'HIGH_RISK'
   ).length;
-  const mediumCount = ADMIN_SECURITY_ANTI_FRAUD_FIXTURES.filter(
+  const mediumCount = auditSource.filter(
     (i) => i.severity === 'MEDIUM_WARNING'
   ).length;
 
@@ -117,7 +120,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
         <div className="rounded-lg border border-border bg-card p-3 shadow-xs">
           <p className="text-xs text-muted-foreground">{t('AUDIT_TOTAL_ACTIONS')}</p>
           <p className="mt-1 text-xl font-bold text-foreground">
-            {ADMIN_SECURITY_ANTI_FRAUD_FIXTURES.length}
+            {auditSource.length}
           </p>
         </div>
         <div className="rounded-lg border border-destructive-bg bg-destructive-bg p-3 shadow-xs">
