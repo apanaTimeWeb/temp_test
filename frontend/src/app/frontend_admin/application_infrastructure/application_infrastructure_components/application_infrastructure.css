@@ -4,7 +4,6 @@
 .admin-main-offset-collapsed{margin-left:var(--layout-sidebar-width-collapsed);width:calc(100% - var(--layout-sidebar-width-collapsed));max-width:calc(100% - var(--layout-sidebar-width-collapsed))}
 .admin-main-offset-expanded{margin-left:var(--layout-sidebar-width);width:calc(100% - var(--layout-sidebar-width));max-width:calc(100% - var(--layout-sidebar-width))}
 .admin-shell-content{min-height:100vh;width:100%;max-width:100%;overflow-x:hidden;box-sizing:border-box;padding:var(--layout-header-height) var(--layout-content-padding) var(--layout-content-padding)}
-@media (max-width:1279px){.admin-main-offset-expanded{margin-left:var(--layout-sidebar-width-collapsed);width:calc(100% - var(--layout-sidebar-width-collapsed));max-width:calc(100% - var(--layout-sidebar-width-collapsed))}}
 @media (max-width:767px){.admin-main-offset,.admin-main-offset-expanded,.admin-main-offset-collapsed{margin-left:0;width:100%;max-width:100%}.admin-shell-content{padding:var(--layout-header-height) 16px 16px}}
 
 /* Legacy inline-style migration bridge: static presentation is now stylesheet-owned. */
@@ -47,12 +46,6 @@
 .admin-header.admin-header-expanded,
 .admin-header-expanded {
   left: var(--layout-sidebar-width);
-}
-@media (max-width: 1279px) {
-  .admin-header,
-  .admin-header-expanded {
-    left: var(--layout-sidebar-width-collapsed);
-  }
 }
 @media (max-width: 767px) {
   .admin-header,
@@ -646,7 +639,6 @@
 .admin-sidebar-sublink-active{background:linear-gradient(135deg,rgba(99,102,241,0.22),rgba(139,92,246,0.18))!important;color:var(--text-primary)!important;border-left:3px solid var(--primary);padding-left:7px;box-shadow:0 4px 16px rgba(99,102,241,0.15);font-weight:600}
 .admin-sidebar-sublink-icon{flex-shrink:0}
 .admin-sidebar-sublink-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:1279px){.admin-sidebar-expanded{width:var(--layout-sidebar-width-collapsed)}.admin-main-offset{margin-left:var(--layout-sidebar-width-collapsed)}}
 @media (max-width:767px){.admin-sidebar{transform:translateX(-100%);width:min(86vw,var(--layout-sidebar-width))}.admin-sidebar-mobile-open{transform:translateX(0)}.admin-main-offset{margin-left:0}.admin-shell-content{padding:16px}}
 .admin-data-grid [data-column-width]{width:auto}.admin-data-grid [data-column-min-width]{min-width:7rem}.admin-data-grid [data-row-height]{min-height:var(--table-row-height)}
 
@@ -1219,7 +1211,6 @@
 /* RBG9 controlled shell offset: keep main content aligned with the actual sidebar state. */
 .admin-main-offset.admin-main-offset-expanded{margin-left:var(--layout-sidebar-width)}
 .admin-main-offset.admin-main-offset-collapsed{margin-left:var(--layout-sidebar-width-collapsed)}
-@media (max-width:1279px){.admin-main-offset.admin-main-offset-expanded,.admin-main-offset.admin-main-offset-collapsed{margin-left:var(--layout-sidebar-width-collapsed)}}
 @media (max-width:767px){.admin-main-offset.admin-main-offset-expanded,.admin-main-offset.admin-main-offset-collapsed{margin-left:0}}
 
 /* Light Mode overrides for Admin profile & notifications dropdowns */

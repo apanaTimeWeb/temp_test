@@ -22,11 +22,6 @@ export function AdminShellRoute({ children }: { children: ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const closeMobileNavigation = useCallback(() => setMobileNavigationOpen(false), []);
   useEffect(() => { setMobileNavigationOpen(false); }, [pathname]);
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth >= 768 && window.innerWidth < 1024) {
-      setSidebarCollapsed(true);
-    }
-  }, []);
   const isAdminRoute =
     pathname === ADMIN_ROUTES.PREFIX ||
     pathname.startsWith(`${ADMIN_ROUTES.PREFIX}/`) ||
