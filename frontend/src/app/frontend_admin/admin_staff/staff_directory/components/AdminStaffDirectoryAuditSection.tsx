@@ -4,6 +4,7 @@
 import { ADMIN_STAFF_DIRECTORY_ACTIVITY_DEMO_DATA } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.demo_data';
 import type { AdminStaffDirectoryAuditSectionProps } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo,useState } from 'react';
@@ -13,18 +14,20 @@ import { AdminStaffDirectoryAuditSessionsView } from '@/app/frontend_admin/admin
 /** Renders explicitly synthetic audit/activity panels only in demo mode; no API-backed audit endpoint is inferred. */
 export default function AdminStaffDirectoryAuditSection({ tab }: AdminStaffDirectoryAuditSectionProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
+  const isDemoMode = isFrontendDemoModeEnabled();
 
   const [activitySearchQuery, setActivitySearchQuery] = useState('');
   const [activityPage, setActivityPage] = useState(0);
   const [activityPageSize, setActivityPageSize] = useState(10);
 
   const filteredActivity = useMemo(() => {
-    if (!activitySearchQuery.trim()) return ADMIN_STAFF_DIRECTORY_ACTIVITY_DEMO_DATA;
+    const source = isDemoMode ? ADMIN_STAFF_DIRECTORY_ACTIVITY_DEMO_DATA : [];
+    if (!activitySearchQuery.trim()) return source;
     const q = activitySearchQuery.toLowerCase().trim();
-    return ADMIN_STAFF_DIRECTORY_ACTIVITY_DEMO_DATA.filter(
+    return source.filter(
       (a) => a.managerName.toLowerCase().includes(q) || a.actionKey.toLowerCase().includes(q)
     );
-  }, [activitySearchQuery]);
+  }, [activitySearchQuery, isDemoMode]);
 
   const paginatedActivity = useMemo(
     () => filteredActivity.slice(activityPage * activityPageSize, (activityPage + 1) * activityPageSize),

@@ -75,7 +75,7 @@ export function AdminFinanceReferralsPage() {
       referrerId,
       studentName: target?.name ?? 'Student',
       smartId: target?.smartId ?? 'SL-000',
-      branch: target?.branch ?? selectedBranch?.name ?? 'Downtown Central',
+      branch: target?.branch ?? selectedBranch?.name ?? 'Main Branch',
       amountMinor,
       mode,
       subChannel: voucherMeta?.subChannel,

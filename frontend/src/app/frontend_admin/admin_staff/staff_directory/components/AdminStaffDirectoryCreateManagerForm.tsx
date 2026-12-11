@@ -20,6 +20,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Camera, Check, Copy, MessageSquare, Printer, ShieldCheck, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -32,6 +33,7 @@ import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobo
 /** Validates and adds a user-entered manager to local demo state only; no credential is generated or delivered. */
 export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate }: AdminStaffDirectoryCreateManagerFormProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const router = useRouter();
   const { branches } = useAdminBranch();
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
@@ -146,10 +148,12 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
               aria-label={t('BRANCH_ASSIGNMENT')}
               options={(branches.length > 0
                 ? branches.map((branch): ComboboxOption => ({ value: branch.id, label: branch.name }))
-                : ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS.map((branch): ComboboxOption => ({
-                    value: branch.id,
-                    label: branch.id === 'b1' ? t('BRANCH_DOWNTOWN') : t('BRANCH_WESTSIDE'),
-                  }))
+                : isDemoMode
+                  ? ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS.map((branch): ComboboxOption => ({
+                      value: branch.id,
+                      label: branch.id === 'b1' ? t('BRANCH_DOWNTOWN') : t('BRANCH_WESTSIDE'),
+                    }))
+                  : []
               )}
               value={form.watch('branchId')}
               onChange={(val) => form.setValue('branchId', val as AdminStaffDirectoryCreateManagerFormValues['branchId'], { shouldDirty: true, shouldValidate: true })}

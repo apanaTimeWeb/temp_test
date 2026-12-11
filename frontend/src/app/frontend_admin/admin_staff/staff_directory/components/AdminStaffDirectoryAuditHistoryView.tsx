@@ -3,6 +3,7 @@
 
 import { ADMIN_STAFF_DIRECTORY_LOGIN_HISTORY_DEMO_DATA } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.demo_data';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowDown,ArrowUp,ArrowUpDown,Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo,useState } from 'react';
@@ -11,6 +12,7 @@ type HistorySortField = 'managerName' | 'timeKey' | 'statusKey' | 'location';
 
 export function AdminStaffDirectoryAuditHistoryView() {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const [historySortField, setHistorySortField] = useState<HistorySortField | null>(null);
   const [historySortDirection, setHistorySortDirection] = useState<'asc' | 'desc'>('asc');
   const [historySearchQuery, setHistorySearchQuery] = useState('');
@@ -24,12 +26,13 @@ export function AdminStaffDirectoryAuditHistoryView() {
   };
 
   const filteredHistory = useMemo(() => {
-    if (!historySearchQuery.trim()) return ADMIN_STAFF_DIRECTORY_LOGIN_HISTORY_DEMO_DATA;
+    const source = isDemoMode ? ADMIN_STAFF_DIRECTORY_LOGIN_HISTORY_DEMO_DATA : [];
+    if (!historySearchQuery.trim()) return source;
     const q = historySearchQuery.toLowerCase().trim();
-    return ADMIN_STAFF_DIRECTORY_LOGIN_HISTORY_DEMO_DATA.filter(
+    return source.filter(
       (h) => h.managerName.toLowerCase().includes(q) || h.location.toLowerCase().includes(q)
     );
-  }, [historySearchQuery]);
+  }, [historySearchQuery, isDemoMode]);
 
   const sortedHistory = useMemo(() => {
     if (!historySortField) return filteredHistory;

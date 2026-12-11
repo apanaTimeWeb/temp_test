@@ -11,6 +11,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
@@ -25,6 +26,8 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
   const router = useRouter();
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSE_ADD');
   const isDemoMode = isFrontendDemoModeEnabled();
+  const { branches, selectedBranch } = useAdminBranch();
+  const defaultBranchName = selectedBranch?.name ?? branches[0]?.name ?? '';
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const schema = useMemo(() => createAdminAccountingExpenseFormSchema((key: AdminAccountingExpenseValidationKey) => t(key)), [t]);
@@ -38,7 +41,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
       paidBy: '',
       mode: 'cash',
       notes: '',
-      branchName: 'Downtown Central',
+      branchName: defaultBranchName,
       vendorName: '',
     },
     mode: 'onBlur',
@@ -71,7 +74,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
       mode: values.mode,
       notes: values.notes,
       status: requiresAdminApproval ? 'PENDING_APPROVAL' : 'APPROVED',
-      branchName: values.branchName || 'Downtown Central',
+      branchName: values.branchName || defaultBranchName || 'Main Branch',
       requestedBy: values.paidBy,
       vendorName: values.vendorName || undefined,
       voucherNo: `EXP-${(values.branchName || 'DEL').slice(0, 3).toUpperCase()}-26-${Math.floor(100 + Math.random() * 900)}`,
@@ -105,11 +108,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
           <div className="mt-1">
             <SearchableCombobox
               id="expense-branch"
-              options={[
-                { value: 'Downtown Central', label: 'Downtown Central' },
-                { value: 'Westside Branch', label: 'Westside Branch' },
-                { value: 'North Hub', label: 'North Hub' },
-              ]}
+              options={branches.map((branch) => ({ value: branch.name, label: branch.name }))}
               value={form.watch('branchName')}
               onChange={(val) => form.setValue('branchName', val, { shouldDirty: true, shouldValidate: true })}
               placeholder="Select branch..."

@@ -1,6 +1,7 @@
 'use client';
 
 import { ADMIN_PROFILE_DEMO_LOGIN_HISTORY } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowDown, ArrowUp, ArrowUpDown, Clock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -9,6 +10,7 @@ type HistorySortField = 'dateKey' | 'ip' | 'deviceKey' | 'status';
 
 export function AdminSettingsProfileHistoryPanel() {
   const t = useTranslations('ADMIN_PROFILE');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const [sortField, setSortField] = useState<HistorySortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
@@ -21,15 +23,20 @@ export function AdminSettingsProfileHistoryPanel() {
     }
   };
 
+  const historyRows = useMemo(
+    () => (isDemoMode ? ADMIN_PROFILE_DEMO_LOGIN_HISTORY : []),
+    [isDemoMode],
+  );
+
   const sortedHistory = useMemo(() => {
-    if (!sortField) return ADMIN_PROFILE_DEMO_LOGIN_HISTORY;
-    return [...ADMIN_PROFILE_DEMO_LOGIN_HISTORY].sort((a, b) => {
+    if (!sortField) return historyRows;
+    return [...historyRows].sort((a, b) => {
       const aVal = String(a[sortField] || '');
       const bVal = String(b[sortField] || '');
       const cmp = aVal.localeCompare(bVal, undefined, { numeric: true, sensitivity: 'base' });
       return sortDirection === 'asc' ? cmp : -cmp;
     });
-  }, [sortField, sortDirection]);
+  }, [historyRows, sortField, sortDirection]);
 
   const renderSortableHeader = (field: HistorySortField, label: string) => {
     const isActive = sortField === field;
@@ -79,7 +86,7 @@ export function AdminSettingsProfileHistoryPanel() {
       </div>
 
       <div className="mt-5 grid gap-3 md:hidden" aria-label={t('HISTORY_TITLE')}>
-        {ADMIN_PROFILE_DEMO_LOGIN_HISTORY.map((entry) => (
+        {sortedHistory.map((entry) => (
           <article key={`mobile-${entry.id}`} className="rounded-xl border border-border bg-surface-highlight p-4 text-sm shadow-card space-y-3">
             <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
               <span className="font-semibold text-text-primary">{t(entry.dateKey)}</span>

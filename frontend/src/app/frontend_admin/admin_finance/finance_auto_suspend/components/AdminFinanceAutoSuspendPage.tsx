@@ -51,23 +51,63 @@ export function AdminFinanceAutoSuspendPage() {
     const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
     void apiFetch<unknown>(`/api/v1/admin/finance/auto-suspend/rules${qs}`, { method: 'GET' })
       .then((res) => {
-        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
-        const r = res.data as Record<string, unknown>;
+        if (!active || !res.success || !res.data) return;
+        const firstRule = Array.isArray(res.data)
+          ? (res.data[0] as Record<string, unknown> | undefined)
+          : (res.data as Record<string, unknown>);
+        if (!firstRule || typeof firstRule !== 'object') return;
         setConfig((prev) => ({
           ...prev,
           daysBeforeSuspend:
-            typeof r.graceDays === 'number'
-              ? r.graceDays
-              : typeof r.daysBeforeSuspend === 'number'
-                ? r.daysBeforeSuspend
+            typeof firstRule.graceDays === 'number'
+              ? firstRule.graceDays
+              : typeof firstRule.daysBeforeSuspend === 'number'
+                ? firstRule.daysBeforeSuspend
                 : prev.daysBeforeSuspend,
         }));
       })
       .catch(() => undefined);
+
+    void apiFetch<unknown>(`/api/v1/admin/members${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const suspendedRows: AdminFinanceAutoSuspendSuspendedStudent[] = rows
+          .filter((raw) => String((raw as Record<string, unknown>).status ?? '').toUpperCase() === 'SUSPENDED')
+          .map((raw, idx) => {
+            const r = raw as Record<string, unknown>;
+            const seatStr = r.seatNumber ? String(r.seatNumber) : '—';
+            const shiftStr = String(r.shiftName ?? r.shift ?? 'Morning');
+            return {
+              id: typeof r.id === 'number' ? r.id : idx + 1,
+              studentId: typeof r.id === 'number' ? r.id : idx + 1,
+              studentName: String(r.fullName ?? r.name ?? 'Member'),
+              smartId: String(r.smartId ?? r.memberCode ?? r.id ?? '—'),
+              phone: String(r.phone ?? ''),
+              seat: seatStr,
+              shift: (shiftStr === 'Morning' || shiftStr === 'Afternoon' || shiftStr === 'Evening' || shiftStr === 'Night' || shiftStr === 'Full Day'
+                ? shiftStr
+                : 'Morning'),
+              branch: String(r.branchName ?? selectedBranch?.name ?? 'Main Branch'),
+              duesAmount: Number(r.duesAmount ?? r.dueAmount ?? 0),
+              daysOverdue: Number(r.daysOverdue ?? r.overdueDays ?? 0),
+              suspendedSince: String(r.updatedAt ?? r.createdAt ?? '').slice(0, 10) || '—',
+              planName: String(r.planName ?? 'Standard'),
+            };
+          });
+        setSuspended(suspendedRows);
+        setConfig((prev) => ({ ...prev, currentlySuspended: suspendedRows.length }));
+      })
+      .catch(() => undefined);
+
     return () => {
       active = false;
     };
-  }, [isDemoMode, selectedBranchId]);
+  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
   const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);

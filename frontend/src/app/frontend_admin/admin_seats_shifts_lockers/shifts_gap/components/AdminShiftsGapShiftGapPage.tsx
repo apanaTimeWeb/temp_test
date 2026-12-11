@@ -123,7 +123,7 @@ export function AdminShiftsShiftGapPage() {
               onChange={(e) => setShiftFilter(e.target.value)}
             >
               <option value="All" className="bg-card text-text-primary">All Shifts Overview</option>
-              {ADMIN_SHIFTS_DEMO_SHIFT_GAPS.map((shift) => (
+              {sourceGaps.map((shift) => (
                 <option key={shift.id} value={shift.name} className="bg-card text-text-primary">
                   {shift.name} Shift
                 </option>

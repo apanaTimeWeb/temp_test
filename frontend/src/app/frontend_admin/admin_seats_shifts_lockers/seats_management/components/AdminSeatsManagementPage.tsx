@@ -76,7 +76,7 @@ export function AdminSeatsManagementPage() {
     };
   }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
 
-  const [demoSeats, setDemoSeats] = useState<Seat[]>(ADMIN_SEATS_DEMO_SEATS);
+  const [demoSeats, setDemoSeats] = useState<Seat[]>(() => (isDemoMode ? ADMIN_SEATS_DEMO_SEATS : []));
   const seats = isDemoMode ? demoSeats : liveSeats;
 
   const handleToggleMaintenance = useCallback((seat: Seat) => {

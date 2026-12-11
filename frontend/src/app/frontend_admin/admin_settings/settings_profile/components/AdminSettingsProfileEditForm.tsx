@@ -16,19 +16,45 @@ import { toast } from 'sonner';
 /** Owns edit-profile draft validation; it never claims to persist without an approved profile API. */
 export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsProfileFormProps) {
   const t = useTranslations('ADMIN_PROFILE');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<AdminProfileEditFormValues>({
     resolver: zodResolver(AdminProfileEditSchema),
     mode: 'onBlur',
-    defaultValues: {
-      fullName: t(ADMIN_PROFILE_DEMO_ACCOUNT.nameKey),
-      phone: ADMIN_PROFILE_DEMO_ACCOUNT.phone,
-      email: ADMIN_PROFILE_DEMO_ACCOUNT.email,
-      bio: t(ADMIN_PROFILE_DEMO_ACCOUNT.bio),
-    },
+    defaultValues: isDemoMode
+      ? {
+          fullName: t(ADMIN_PROFILE_DEMO_ACCOUNT.nameKey),
+          phone: ADMIN_PROFILE_DEMO_ACCOUNT.phone,
+          email: ADMIN_PROFILE_DEMO_ACCOUNT.email,
+          bio: t(ADMIN_PROFILE_DEMO_ACCOUNT.bio),
+        }
+      : {
+          fullName: '',
+          phone: '',
+          email: '',
+          bio: '',
+        },
   });
   useEffect(() => { onDirtyChange(isDirty); }, [isDirty, onDirtyChange]);
 
-  const isDemoMode = isFrontendDemoModeEnabled();
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<Record<string, unknown>>('/api/v1/admin/settings/profile', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
+        const d = res.data;
+        reset({
+          fullName: String(d.libraryName ?? ''),
+          phone: String(d.contactPhone ?? ''),
+          email: String(d.contactEmail ?? ''),
+          bio: typeof d.bio === 'string' ? d.bio : '',
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, reset]);
   const handleValidateDraft = handleSubmit((values) => {
     if (!isDemoMode) {
       void apiFetch<unknown>('/api/v1/admin/settings/profile', {
