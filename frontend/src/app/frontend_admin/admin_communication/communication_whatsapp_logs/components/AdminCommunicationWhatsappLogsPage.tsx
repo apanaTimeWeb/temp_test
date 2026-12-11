@@ -18,8 +18,11 @@ import {
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/AdminCommunicationWhatsappLogsFilterUtils';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import {
+  fetchAdminWhatsappLogs,
+  retryAdminWhatsappLog,
+} from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.api';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { CheckCircle2, Download, FileSpreadsheet, MessageSquare, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -51,8 +54,7 @@ export function AdminCommunicationWhatsappLogsPage() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = selectedBranch?.id ? `?branchId=${encodeURIComponent(selectedBranch.id)}` : '';
-    void apiFetch<unknown>(`/api/v1/admin/communication/whatsapp/logs${qs}`, { method: 'GET' })
+    void fetchAdminWhatsappLogs(selectedBranch?.id)
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -132,11 +134,7 @@ export function AdminCommunicationWhatsappLogsPage() {
 
   const handleRetry = useCallback((id: string) => {
     if (!isDemoMode) {
-      void apiFetch<unknown>(`/api/v1/admin/communication/whatsapp/logs/${encodeURIComponent(id)}/status`, {
-        method: 'PATCH',
-        idempotencyKey: createIdempotencyKey(),
-        body: JSON.stringify({ status: 'SENT' }),
-      })
+      void retryAdminWhatsappLog(id)
         .then((res) => {
           if (!res.success) {
             showToast(res.message || 'Failed to retry WhatsApp delivery.');

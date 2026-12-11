@@ -11,7 +11,7 @@ import {
   buildRetargetWhatsAppMessage,
   formatSeatGapMinorInr,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerSeatGapEnquiries } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Check, Clock, Copy, Megaphone, Send, Target, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -43,7 +43,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
   useEffect(() => {
     if (!isOpen || isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/members/enquiries', { method: 'GET' })
+    void fetchManagerSeatGapEnquiries()
       .then((res) => {
         if (!active || !res.success || !res.data) return;
         const rows = Array.isArray(res.data)

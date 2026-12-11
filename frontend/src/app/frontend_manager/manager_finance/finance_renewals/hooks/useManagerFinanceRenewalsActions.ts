@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { renewManagerStudentSubscription } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import type { RenewalRecord } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsBulkWhatsAppModal';
 
@@ -60,14 +60,10 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
       const planId = String((target as { planId?: string } | undefined)?.planId || id);
       const amountPaidMinor = Math.max(100, Math.round(Number(target?.due || 1200) * 100));
       try {
-        await apiFetch(`/api/v1/manager/finance/renewals/${encodeURIComponent(String(id))}/renew`, {
-          method: 'POST',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            planId,
-            amountPaidMinor,
-            paymentMode: 'CASH',
-          }),
+        await renewManagerStudentSubscription(String(id), {
+          planId,
+          amountPaidMinor,
+          paymentMode: 'CASH',
         });
       } catch (err) {
         setFeedbackMsg(err instanceof Error ? err.message : `Failed to renew subscription for ${studentName}.`);

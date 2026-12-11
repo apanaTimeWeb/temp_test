@@ -15,8 +15,8 @@ import {
 import { matchesAdminSeatsFilter } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/utils/AdminSeatsManagementFilterUtils';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { fetchAdminSeats, updateAdminSeatStatus } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/api/admin_seats_management.api';
 import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Armchair, ChevronDown, Download, FileSpreadsheet, Printer, Search, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -42,8 +42,7 @@ export function AdminSeatsManagementPage() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
-    void apiFetch<unknown>(`/api/v1/admin/seats${qs}`, { method: 'GET' })
+    void fetchAdminSeats(selectedBranchId)
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -84,11 +83,7 @@ export function AdminSeatsManagementPage() {
     const nextBackendStatus = nextUiStatus === 'Maintenance' ? 'MAINTENANCE' : 'FREE';
     const today = new Date().toISOString().slice(0, 10);
     if (!isDemoMode) {
-      void apiFetch<unknown>(`/api/v1/admin/seats/${encodeURIComponent(seat.id)}`, {
-        method: 'PATCH',
-        idempotencyKey: createIdempotencyKey(),
-        body: JSON.stringify({ status: nextBackendStatus, lastMaintenanceDate: today }),
-      })
+      void updateAdminSeatStatus(seat.id, { status: nextBackendStatus, lastMaintenanceDate: today })
         .then((res) => {
           if (!res.success) {
             toast.error(res.message || 'Failed to update seat status');

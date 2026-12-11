@@ -3,8 +3,11 @@
 
 import { ADMIN_PROFILE_DEMO_ACCOUNT } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
 import { AdminProfileEditSchema,getAdminProfileValidationMessageKey,type AdminProfileEditFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
+import {
+  fetchAdminProfile,
+  updateAdminProfile,
+} from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
 import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2,FileText,Mail,Phone,User,UserCog } from 'lucide-react';
@@ -39,7 +42,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<Record<string, unknown>>('/api/v1/admin/settings/profile', { method: 'GET' })
+    void fetchAdminProfile()
       .then((res) => {
         if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
         const d = res.data;
@@ -57,14 +60,10 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
   }, [isDemoMode, reset]);
   const handleValidateDraft = handleSubmit((values) => {
     if (!isDemoMode) {
-      void apiFetch<unknown>('/api/v1/admin/settings/profile', {
-        method: 'PATCH',
-        idempotencyKey: createIdempotencyKey(),
-        body: JSON.stringify({
-          libraryName: values.fullName.trim(),
-          contactEmail: values.email.trim(),
-          contactPhone: values.phone.trim(),
-        }),
+      void updateAdminProfile({
+        libraryName: values.fullName.trim(),
+        contactEmail: values.email.trim(),
+        contactPhone: values.phone.trim(),
       })
         .then((res) => {
           if (!res.success) {

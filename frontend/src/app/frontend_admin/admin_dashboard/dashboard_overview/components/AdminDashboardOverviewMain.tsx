@@ -29,9 +29,8 @@ X
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect,useMemo,useRef,useState } from 'react';
-import { apiFetch } from '@/lib/api';
+import { fetchAdminDashboardOverview } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { ADMIN_DASHBOARD_OVERVIEW_API } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/config/admin_dashboard_overview.url_config';
 import { toast } from 'sonner';
 
 /**
@@ -66,14 +65,9 @@ export default function AdminDashboardOverviewMain() {
   } | null>(null);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const overviewUrl =
-    selectedBranchId && selectedBranchId !== 'all'
-      ? `${ADMIN_DASHBOARD_OVERVIEW_API.GET}?branchId=${encodeURIComponent(selectedBranchId)}`
-      : ADMIN_DASHBOARD_OVERVIEW_API.GET;
-
   useEffect(() => {
     let active = true;
-    void apiFetch<typeof remoteOverview>(overviewUrl, { method: 'GET' }).then((res) => {
+    void fetchAdminDashboardOverview<NonNullable<typeof remoteOverview>>(selectedBranchId).then((res) => {
       if (active && res.success && res.data && typeof res.data === 'object') {
         setRemoteOverview(res.data);
       }
@@ -84,7 +78,7 @@ export default function AdminDashboardOverviewMain() {
         clearTimeout(syncTimerRef.current);
       }
     };
-  }, [overviewUrl]);
+  }, [selectedBranchId]);
 
   const rawMetrics = useMemo(() => {
     const emptyBase = {
@@ -138,7 +132,7 @@ export default function AdminDashboardOverviewMain() {
       clearTimeout(syncTimerRef.current);
     }
     setIsSyncing(true);
-    void apiFetch<typeof remoteOverview>(overviewUrl, { method: 'GET' })
+    void fetchAdminDashboardOverview<NonNullable<typeof remoteOverview>>(selectedBranchId)
       .then((res) => {
         if (res.success && res.data && typeof res.data === 'object') {
           setRemoteOverview(res.data);

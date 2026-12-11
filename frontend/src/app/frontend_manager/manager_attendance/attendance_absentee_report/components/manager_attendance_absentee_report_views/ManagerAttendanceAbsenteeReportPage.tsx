@@ -12,7 +12,10 @@ import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/fronte
 import { useManagerAbsenteeReportDemoData } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/useManagerAttendanceAbsenteeReportDemoData';
 import type { ManagerAttendanceAbsenteeReportMainProps } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportMainTypes';
 import { exportManagerAbsenteeReportCsv } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  notifyManagerAbsenteeParent,
+  sendManagerAbsenteeAlerts,
+} from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -65,11 +68,7 @@ export default function ManagerAttendanceAbsenteeReportPage({
     if (popup) popup.opener = null;
     if (!isDemoMode) {
       try {
-        await apiFetch(`/api/v1/manager/attendance/absentee-report/${encodeURIComponent(String(item.id))}/notify-parent`, {
-          method: 'POST',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({}),
-        });
+        await notifyManagerAbsenteeParent(String(item.id));
       } catch (err) {
         toast.error(err instanceof Error ? err.message : `Failed to record parent alert for ${item.name}`);
         return;
@@ -304,11 +303,7 @@ export default function ManagerAttendanceAbsenteeReportPage({
           setIsBulkWhatsAppOpen(false);
           if (!isDemoMode) {
             try {
-              await apiFetch('/api/v1/manager/attendance/absentee-report/send-alerts', {
-                method: 'POST',
-                headers: { 'Idempotency-Key': createIdempotencyKey() },
-                body: JSON.stringify({}),
-              });
+              await sendManagerAbsenteeAlerts();
             } catch (err) {
               toast.error(err instanceof Error ? err.message : 'Failed to queue bulk absentee alerts');
               return;

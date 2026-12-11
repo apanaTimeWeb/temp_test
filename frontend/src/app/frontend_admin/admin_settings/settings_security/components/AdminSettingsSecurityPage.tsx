@@ -2,8 +2,8 @@
 import AdminSettingsSecurityAuditTrailPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityAuditTrailPanel';
 import AdminSecurityDeviceSessionsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityDeviceSessionsPanel';
 import AdminSecurityFailedLoginsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityFailedLoginsPanel';
-import { ADMIN_SECURITY_EVENT_FILTERS,ADMIN_SECURITY_NAV_ITEMS, ADMIN_SETTINGS_SECURITY_API } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.url_config';
-import { apiFetch } from '@/lib/api';
+import { fetchAdminSecurityPolicy } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api';
+import { ADMIN_SECURITY_EVENT_FILTERS,ADMIN_SECURITY_NAV_ITEMS } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.url_config';
 import useAdminSecurityTabState from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityTabState';
 import { ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES,ADMIN_SECURITY_BLOCKED_ACCOUNT_FIXTURES,ADMIN_SECURITY_EVENT_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.demo_data';
 import type { AdminSecurityEventFilter } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
@@ -29,7 +29,7 @@ export default function AdminSecurityPage() {
 
   useEffect(() => {
     let active = true;
-    void apiFetch<unknown>(ADMIN_SETTINGS_SECURITY_API.GET, { method: 'GET' }).then((res) => {
+    void fetchAdminSecurityPolicy().then((res) => {
       if (active && res.success && res.data && typeof res.data === 'object') {
         const remote = res.data as { activeSessions?: typeof ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES };
         if (Array.isArray(remote.activeSessions) && remote.activeSessions.length > 0) {

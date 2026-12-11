@@ -16,7 +16,7 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
 import { MAINTENANCE_CURRENCY_SYMBOL } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerAssetsRegister } from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Building2, Calendar, IndianRupee, Wrench, X } from 'lucide-react';
@@ -86,7 +86,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
   useEffect(() => {
     if (!isOpen || isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/assets/register', { method: 'GET' })
+    void fetchManagerAssetsRegister()
       .then((res) => {
         if (!active || !res.success || !res.data) return;
         const rows = Array.isArray(res.data)

@@ -10,8 +10,10 @@ import type {
   StaffPayrollFilterState,
   StaffPayrollKpiSummary,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/types/AdminStaffPayrollTypes';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { ADMIN_STAFF_PAYROLL_API } from '@/app/frontend_admin/admin_staff/staff_payroll/config/admin_staff_payroll.url_config';
+import {
+  disburseAdminStaffPayroll,
+  fetchAdminStaffPayroll,
+} from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
@@ -43,7 +45,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<Array<StaffSalaryRecord & Record<string, unknown>>>(ADMIN_STAFF_PAYROLL_API.LIST, { method: 'GET' }).then((res) => {
+    void fetchAdminStaffPayroll().then((res) => {
       if (active && res.success && Array.isArray(res.data)) {
         const toInt = (val: unknown): number => {
           const n = typeof val === 'number' ? val : typeof val === 'string' ? Number(val) : 0;
@@ -139,13 +141,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
           : r
       )
     );
-    const idempotencyKey = createIdempotencyKey();
-    void apiFetch(ADMIN_STAFF_PAYROLL_API.DISBURSE, {
-      method: 'POST',
-      idempotencyKey,
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-      body: JSON.stringify(input),
-    }).catch((err) => {
+    void disburseAdminStaffPayroll(input).catch((err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to disburse salary');
     });
     const target = records.find((r) => r.id === input.payrollId);
@@ -164,19 +160,13 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
     const bulkRef = `BULK-NEFT-${Date.now().toString().slice(-8)}`;
     if (!isDemoMode) {
       void Promise.allSettled(
-        pendingList.map((r) => {
-          const idempotencyKey = createIdempotencyKey();
-          return apiFetch(ADMIN_STAFF_PAYROLL_API.DISBURSE, {
-            method: 'POST',
-            idempotencyKey,
-            headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-            body: JSON.stringify({
-              payrollId: r.id,
-              paymentMethod: 'BANK_TRANSFER',
-              transactionRef: bulkRef,
-            }),
-          });
-        }),
+        pendingList.map((r) =>
+          disburseAdminStaffPayroll({
+            payrollId: r.id,
+            paymentMethod: 'BANK_TRANSFER',
+            transactionRef: bulkRef,
+          }),
+        ),
       ).then((results) => {
         const succeeded = results.filter((res) => res.status === 'fulfilled').length;
         if (succeeded > 0) {

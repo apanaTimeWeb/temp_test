@@ -4,7 +4,7 @@ import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { MANAGER_COMPLAINTS_DEMO_MEMBERS } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.demo_data';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerComplaintMembers } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Armchair, MessageSquarePlus, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -57,7 +57,7 @@ export default function ManagerCommunicationComplaintsAddModal({
   useEffect(() => {
     if (!isOpen || isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/members/directory', { method: 'GET' })
+    void fetchManagerComplaintMembers()
       .then((res) => {
         if (!active || !res.success || !res.data) return;
         const rows = Array.isArray(res.data)

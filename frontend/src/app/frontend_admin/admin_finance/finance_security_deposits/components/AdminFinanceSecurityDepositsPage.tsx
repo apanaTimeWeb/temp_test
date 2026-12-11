@@ -18,8 +18,11 @@ import {
   filterDepositsByTimeHorizon,
   getTimeHorizonLabel,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsExports';
+import {
+  fetchAdminSecurityDeposits,
+  settleAdminSecurityDeposit,
+} from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Download, Printer, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -39,8 +42,7 @@ export function AdminFinanceSecurityDepositsPage() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
-    void apiFetch<unknown>(`/api/v1/admin/finance/security-deposits${qs}`, { method: 'GET' })
+    void fetchAdminSecurityDeposits(selectedBranchId)
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -143,15 +145,11 @@ export function AdminFinanceSecurityDepositsPage() {
         toast.error('Unable to resolve security deposit ID.', { id: 'security-deposit-refund-error' });
         return;
       }
-      void apiFetch<unknown>(`/api/v1/admin/finance/security-deposits/${encodeURIComponent(backendId)}/settle`, {
-        method: 'PATCH',
-        idempotencyKey: createIdempotencyKey(),
-        body: JSON.stringify({
-          status: 'REFUNDED',
-          deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
-          ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
-          refundedDate: today,
-        }),
+      void settleAdminSecurityDeposit(backendId, {
+        status: 'REFUNDED',
+        deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
+        ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
+        refundedDate: today,
       })
         .then((res) => {
           if (!res.success) {
@@ -184,14 +182,10 @@ export function AdminFinanceSecurityDepositsPage() {
     if (!isDemoMode && newDeductionTotal >= target.depositAmount) {
       const backendId = depositUuidMap[target.id];
       if (backendId) {
-        void apiFetch<unknown>(`/api/v1/admin/finance/security-deposits/${encodeURIComponent(backendId)}/settle`, {
-          method: 'PATCH',
-          idempotencyKey: createIdempotencyKey(),
-          body: JSON.stringify({
-            status: 'FORFEITED',
-            deductionAmountMinor: Math.max(0, Math.round(newDeductionTotal * 100)),
-            deductionReason: reasonText,
-          }),
+        void settleAdminSecurityDeposit(backendId, {
+          status: 'FORFEITED',
+          deductionAmountMinor: Math.max(0, Math.round(newDeductionTotal * 100)),
+          deductionReason: reasonText,
         })
           .then((res) => {
             if (res.success) {

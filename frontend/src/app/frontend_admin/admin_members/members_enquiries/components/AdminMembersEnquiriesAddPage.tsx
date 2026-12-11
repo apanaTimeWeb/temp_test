@@ -1,7 +1,7 @@
 'use client';
 // Responsibility: AdminEnquiriesAddPage component owned by admin_enquiries; responsibility folder: admin_enquiries_components_views.
 
-import { createAdminEnquiry } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
+import { createAdminEnquiry, fetchAdminEnquiryStaffOptions } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
 import { ADMIN_MEMBERS_ENQUIRIES_DEMO_STAFF } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.demo_data';
 import { ADMIN_ENQUIRIES_ENQUIRY_SOURCE_OPTIONS, ADMIN_ENQUIRIES_URLS } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import { addEnquiry } from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesPage';
@@ -15,7 +15,6 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PhoneCall, Save, X } from 'lucide-react';
@@ -46,22 +45,9 @@ export function AdminEnquiriesAddPage() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/admin/staff_users', { method: 'GET' })
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const items = rows
-          .map((raw) => {
-            const r = raw as Record<string, unknown>;
-            const name = String(r.name ?? r.fullName ?? '').trim();
-            return name ? { id: String(r.id ?? name), name } : null;
-          })
-          .filter((item): item is { id: string; name: string } => item !== null);
-        setLiveStaff(items);
+    void fetchAdminEnquiryStaffOptions()
+      .then((items) => {
+        if (active) setLiveStaff(items);
       })
       .catch(() => undefined);
     return () => { active = false; };

@@ -9,7 +9,11 @@ import {
 import { ManagerNavigationSidebarLogoutModal } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationSidebarLogoutModal';
 import type { ManagerNavigationHeaderProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  clearAllManagerNotifications,
+  fetchManagerNotifications,
+  markManagerNotificationRead,
+} from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Building2, ChevronDown, LogOut, Menu, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -75,7 +79,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/communication/notifications', { method: 'GET' })
+    void fetchManagerNotifications()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -111,10 +115,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
   const handleMarkAllAsRead = async () => {
     if (!isDemoMode) {
       try {
-        await apiFetch('/api/v1/manager/communication/notifications/clear-all', {
-          method: 'POST',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-        });
+        await clearAllManagerNotifications();
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to mark notifications as read');
         return;
@@ -127,10 +128,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
   const handleMarkAsRead = async (id: string) => {
     if (!isDemoMode) {
       try {
-        await apiFetch(`/api/v1/manager/communication/notifications/${encodeURIComponent(id)}/read`, {
-          method: 'PATCH',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-        });
+        await markManagerNotificationRead(id);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to mark notification as read');
         return;

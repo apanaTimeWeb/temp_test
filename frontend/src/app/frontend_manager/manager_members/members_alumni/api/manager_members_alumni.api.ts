@@ -4,7 +4,7 @@ ManagerMembersAlumniListResponseSchema,
 ManagerStudentDetailResponseSchema,
 } from '@/app/frontend_manager/manager_members/members_alumni/schemas/ManagerMembersAlumniSchema';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
-import { apiFetch,type ApiResponse } from '@/lib/api';
+import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
 import { normalizeArrayEnvelope } from '@/lib/apiSchema';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
@@ -34,4 +34,16 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
 export async function createManagerStudent(_payload: unknown): Promise<never> {
   // No request or response schema is asserted: the authoritative admission API contract was not supplied.
   throw new Error('BLOCKED BY SUPPLIED SCOPE: student admission API contract is unavailable.');
+}
+
+export async function fetchManagerAlumniRecords() {
+  return apiFetch<unknown>('/api/v1/manager/members/alumni', { method: 'GET' });
+}
+
+export async function createManagerAlumniRecord(body: Record<string, unknown>) {
+  return apiFetch<Record<string, unknown>>('/api/v1/manager/members/alumni', {
+    method: 'POST',
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify(body),
+  });
 }

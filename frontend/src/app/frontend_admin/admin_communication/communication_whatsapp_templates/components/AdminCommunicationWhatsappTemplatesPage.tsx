@@ -8,8 +8,11 @@ import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES } from '@/app/frontend_
 import useAdminCommunicationWhatsappTemplateState from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/hooks/useAdminCommunicationWhatsappTemplatesWhatsappTemplateState';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
 import { isAdminCommunicationPhoneNumberValid } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/AdminCommunicationWhatsappTemplatesWhatsappPhoneUtils';
+import {
+  createAdminWhatsappTemplate,
+  updateAdminWhatsappTemplate,
+} from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.api';
 import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBrandConfig';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { CheckCircle2, MessageSquare, Plus, Search, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -113,15 +116,11 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     }
     if (!isDemoMode) {
       if (editingTemplate) {
-        void apiFetch<Record<string, unknown>>(`/api/v1/admin/communication/whatsapp/templates/${encodeURIComponent(editingTemplate.id)}`, {
-          method: 'PATCH',
-          idempotencyKey: createIdempotencyKey(),
-          body: JSON.stringify({
-            title: formTitle.trim(),
-            category: formCategory.trim() || 'General',
-            triggerEvent: formTrigger.trim() || undefined,
-            body: formBody.trim(),
-          }),
+        void updateAdminWhatsappTemplate(editingTemplate.id, {
+          title: formTitle.trim(),
+          category: formCategory.trim() || 'General',
+          triggerEvent: formTrigger.trim() || undefined,
+          body: formBody.trim(),
         })
           .then((res) => {
             if (!res.success) {
@@ -141,18 +140,14 @@ export function AdminCommunicationWhatsappTemplatesPage() {
           .catch(() => showToast('Failed to update template'));
       } else {
         const templateKey = formTitle.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || `tmpl_${Date.now()}`;
-        void apiFetch<Record<string, unknown>>('/api/v1/admin/communication/whatsapp/templates', {
-          method: 'POST',
-          idempotencyKey: createIdempotencyKey(),
-          body: JSON.stringify({
-            templateKey,
-            title: formTitle.trim(),
-            category: formCategory.trim() || 'General',
-            icon: '💬',
-            triggerEvent: formTrigger.trim() || undefined,
-            body: formBody.trim(),
-            dispatchMode: 'MANUAL_FREE_WEB',
-          }),
+        void createAdminWhatsappTemplate({
+          templateKey,
+          title: formTitle.trim(),
+          category: formCategory.trim() || 'General',
+          icon: '💬',
+          triggerEvent: formTrigger.trim() || undefined,
+          body: formBody.trim(),
+          dispatchMode: 'MANUAL_FREE_WEB',
         })
           .then((res) => {
             if (!res.success) {

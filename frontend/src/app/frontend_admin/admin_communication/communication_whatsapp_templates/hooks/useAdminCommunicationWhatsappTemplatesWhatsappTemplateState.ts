@@ -2,8 +2,8 @@
 // DATA FLOW: communication_whatsapp_templates route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
 
 import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_DEMO_DATA } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/config/admin_communication_whatsapp_templates.demo_data';
+import { fetchAdminWhatsappTemplates } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.api';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
-import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect, useRef, useState } from 'react';
 
@@ -20,7 +20,7 @@ export default function useAdminCommunicationWhatsappTemplateState() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/admin/communication/whatsapp/templates', { method: 'GET' })
+    void fetchAdminWhatsappTemplates()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)

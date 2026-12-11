@@ -3,7 +3,13 @@
  * endpoint/response contract for this domain mapping. Do not treat another domain's
  * payment/refund response as this feature's data.
  */
+import { apiFetch } from '@/lib/api';
+
 export const MANAGER_TRUST_SCORES_API_CONTRACT_STATUS = 'CONTRACT_NOT_FOUND_IN_WEB_ZIP' as const;
+
+export async function fetchManagerTrustScores() {
+  return apiFetch<unknown>('/api/v1/manager/finance/trust-scores', { method: 'GET' });
+}
 
 export async function fetchManagerTrustScoresPayments(): Promise<never[]> {
   throw Object.assign(new Error('CONTRACT_NOT_FOUND_IN_WEB_ZIP: authoritative endpoint/response contract is not supplied.'), { code: 'CONTRACT_NOT_FOUND_IN_WEB_ZIP' as const, status: 501 as const });

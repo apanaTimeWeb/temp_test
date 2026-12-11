@@ -11,7 +11,7 @@ import {
   type ManagerCommunicationNotificationCenterNotificationHistoryRow,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/ManagerCommunicationNotificationCenterDemoRepository';
 import { AlertCircle, CheckCheck, Clock, Download, Eye, Mail, MessageSquare, Printer, RotateCcw, Smartphone } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerNotifications } from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -30,7 +30,7 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/communication/notifications', { method: 'GET' })
+    void fetchManagerNotifications()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)

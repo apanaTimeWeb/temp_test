@@ -3,7 +3,7 @@
 import { AdminDashboardBranchLeaderboardRow } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboardRow';
 import { getAdminDashboardTimeMultiplier } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
 import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
-import { apiFetch } from '@/lib/api';
+import { fetchAdminDashboardBranchSummary } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowDown, ArrowUp, ArrowUpDown, Trophy } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -110,16 +110,7 @@ export function AdminDashboardBranchLeaderboard({
     if (isDemoMode) return;
     let active = true;
     const apiRange = timeRange === 'this_month' ? 'thisMonth' : 'thisMonth';
-    void apiFetch<{
-      branchSummary?: Array<{
-        branchId?: string;
-        branchName?: string;
-        activeMembers?: number;
-        occupiedSeats?: number;
-        totalSeats?: number;
-        revenueMinor?: string;
-      }>;
-    }>(`/api/v1/admin/reports?range=${apiRange}`, { method: 'GET' })
+    void fetchAdminDashboardBranchSummary(apiRange)
       .then((res) => {
         if (!active || !res.success || !res.data || !Array.isArray(res.data.branchSummary)) return;
         const mapped: BranchBenchmarkItem[] = res.data.branchSummary.map((row) => {

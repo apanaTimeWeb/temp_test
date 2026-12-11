@@ -19,7 +19,10 @@ import type { ManagerFinanceCollectFeeContractStatus, ManagerFinanceCollectFeeRo
 import type { ManagerFinanceCollectFeeMode } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
 import { computeCollectionReconciliation, INITIAL_COMPOSITE_ITEMS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeReconciliation';
 import { calculateBillingCycleInfo, formatCollectFeeInr, getAvailableBillingMonths, paiseToRupees } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  lookupManagerCollectFeeStudents,
+  submitManagerCollectFee,
+} from '@/app/frontend_manager/manager_finance/finance_collect_fee/api/manager_finance_collect_fee.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, IndianRupee, Search } from 'lucide-react';
@@ -56,8 +59,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = debouncedSearch.trim() ? `?q=${encodeURIComponent(debouncedSearch.trim())}` : '';
-    apiFetch<{ data?: Array<Record<string, unknown>> } | Array<Record<string, unknown>>>(`/api/v1/manager/finance/collect-fee/lookup${qs}`)
+    lookupManagerCollectFeeStudents(debouncedSearch)
       .then((res) => {
         if (!active) return;
         const raw = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
@@ -176,18 +178,14 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
     setIsSubmitting(true);
     if (!isFrontendDemoModeEnabled()) {
       try {
-        await apiFetch('/api/v1/manager/finance/collect-fee', {
-          method: 'POST',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            memberId: String(selectedStudent.id),
-            amountMinor: toMinorUnits(total),
-            lateFeeMinor: lateFee ? toMinorUnits(Number(lateFee)) : undefined,
-            mode: mode === 'bank' ? 'BANK_TRANSFER' : mode.toUpperCase(),
-            txnId: txnId.trim() || undefined,
-            receivedBy: collectedBy || undefined,
-            remark: remark?.trim() || undefined,
-          }),
+        await submitManagerCollectFee({
+          memberId: String(selectedStudent.id),
+          amountMinor: toMinorUnits(total),
+          lateFeeMinor: lateFee ? toMinorUnits(Number(lateFee)) : undefined,
+          mode: mode === 'bank' ? 'BANK_TRANSFER' : mode.toUpperCase(),
+          txnId: txnId.trim() || undefined,
+          receivedBy: collectedBy || undefined,
+          remark: remark?.trim() || undefined,
         });
         toast.success(`${tManagerUi('collect_fee')}: ${formatCollectFeeInr(total)} (${purposeName}) for ${studentName} recorded successfully!`, { id: 'manager-finance-collect-fee-success' });
         const activeLineItems = compositeEnabled ? compositeItems.filter((i) => i.enabled).map((i) => ({ id: i.id, label: i.label, amount: i.amount })) : [{ id: 'primary', label: activeCollectionOption.label, amount: total }];

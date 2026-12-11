@@ -16,7 +16,7 @@ import type { FilterType, ManagerFinanceRenewalsRouteQueryProps } from '@/app/fr
 import { formatRenewalMinorInr } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsActionHelpers';
 import { exportManagerRenewalsCsv } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsCsv';
 import { CheckCircle } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerRenewals } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -38,7 +38,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/finance/renewals', { method: 'GET' })
+    void fetchManagerRenewals()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)

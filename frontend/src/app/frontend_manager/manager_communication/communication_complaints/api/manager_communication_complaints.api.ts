@@ -2,9 +2,28 @@ import { MANAGER_COMPLAINTS_DEMO_API_FIXTURES } from '@/app/frontend_manager/man
 import { MANAGER_COMMUNICATION_COMPLAINTS_URL } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.url_config';
 import { managerComplaintsComplaintResponseListSchema } from '@/app/frontend_manager/manager_communication/communication_complaints/schemas/ManagerCommunicationComplaintsSchema';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { normalizeArrayEnvelope } from '@/lib/apiSchema';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+
+export async function updateManagerComplaintStatus(
+  complaintId: string,
+  body: { status: string; resolvedNote?: string },
+  withIdempotency = false,
+) {
+  return apiFetch<unknown>(`${MANAGER_COMMUNICATION_COMPLAINTS_URL}/${encodeURIComponent(complaintId)}/status`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(withIdempotency ? { 'Idempotency-Key': createIdempotencyKey() } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function fetchManagerComplaintMembers() {
+  return apiFetch<unknown>('/api/v1/manager/members/directory', { method: 'GET' });
+}
 
 function toValidatedCalendarDate(value: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;

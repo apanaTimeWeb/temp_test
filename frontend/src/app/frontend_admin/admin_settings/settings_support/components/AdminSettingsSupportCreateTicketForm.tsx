@@ -14,8 +14,8 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { createAdminSupportTicket } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft,CheckCircle2,Paperclip,Send,Ticket } from 'lucide-react';
@@ -52,16 +52,12 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
         toast.error('No active branch selected for support ticket.', { id: 'admin_settings-settings_support-components-AdminSettingsSupportCreateTicketForm-toast-31-1' });
         return;
       }
-      void apiFetch<Record<string, unknown>>('/api/v1/admin/support', {
-        method: 'POST',
-        idempotencyKey: createIdempotencyKey(),
-        body: JSON.stringify({
-          branchId: targetBranchId,
-          category: values.category,
-          priority: values.priority.toUpperCase(),
-          subject: values.subject.trim(),
-          description: values.description.trim(),
-        }),
+      void createAdminSupportTicket({
+        branchId: targetBranchId,
+        category: values.category,
+        priority: values.priority.toUpperCase(),
+        subject: values.subject.trim(),
+        description: values.description.trim(),
       })
         .then((res) => {
           if (!res.success) {

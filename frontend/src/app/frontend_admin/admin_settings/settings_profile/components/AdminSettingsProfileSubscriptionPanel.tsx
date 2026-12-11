@@ -3,8 +3,8 @@
 // RESPONSIBILITY: AdminSettingsProfileSubscriptionPanel component owned by admin_settings/settings_profile.
 
 import { ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
+import { fetchAdminProfile } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   Armchair,
@@ -49,7 +49,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<Record<string, unknown>>('/api/v1/admin/settings/profile', { method: 'GET' })
+    void fetchAdminProfile()
       .then((res) => {
         if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
         const d = res.data;

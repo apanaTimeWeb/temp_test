@@ -2,7 +2,27 @@ import { MANAGER_SEATS_MATRIX_API } from '@/app/frontend_manager/manager_seats_s
 import type { LockerData,ManagerSeatsMatrixAllocationRow,ManagerSeatsMatrixSeatHistoryRow,SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { normalizeManagerLockerMatrixStatus,normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixMatrixStatus';
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixStatusNormalization';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+
+export async function releaseManagerMatrixSeat(seatId: string) {
+  return apiFetch<unknown>(`/api/v1/manager/seats/matrix/${encodeURIComponent(seatId)}/release`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createIdempotencyKey() },
+  });
+}
+
+export async function allocateManagerMatrixSeat(body: {
+  branchId: string;
+  seatId: string;
+  memberId: string;
+  shiftId: string;
+}) {
+  return apiFetch<unknown>('/api/v1/manager/seats/matrix/allocate', {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    body: JSON.stringify(body),
+  });
+}
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { z } from 'zod';
 

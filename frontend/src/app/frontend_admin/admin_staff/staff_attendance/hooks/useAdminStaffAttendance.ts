@@ -17,8 +17,13 @@ import type {
   StaffAttendanceKpiSummary,
   StaffAttendanceViewTab,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/types/AdminStaffAttendanceTypes';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { ADMIN_STAFF_ATTENDANCE_API } from '@/app/frontend_admin/admin_staff/staff_attendance/config/admin_staff_attendance.url_config';
+import {
+  decideAdminStaffLeave,
+  fetchAdminStaffAttendance,
+  fetchAdminStaffLeaves,
+  fetchAdminStaffRoster,
+  regularizeAdminStaffAttendance,
+} from '@/app/frontend_admin/admin_staff/staff_attendance/api/admin_staff_attendance.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
@@ -58,7 +63,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<Array<StaffAttendanceRecord & Record<string, unknown>>>(ADMIN_STAFF_ATTENDANCE_API.LIST, { method: 'GET' }).then((res) => {
+    void fetchAdminStaffAttendance().then((res) => {
       if (active && res.success && Array.isArray(res.data)) {
         const normalized: StaffAttendanceRecord[] = res.data.map((raw) => {
           const r = raw as unknown as Record<string, unknown>;
@@ -90,8 +95,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
       }
     }).catch(() => undefined);
 
-    const qs = effectiveBranchId && effectiveBranchId !== 'all' ? `?branchId=${encodeURIComponent(effectiveBranchId)}` : '';
-    void apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_ATTENDANCE_API.ROSTER}${qs}`, { method: 'GET' })
+    void fetchAdminStaffRoster(effectiveBranchId)
       .then((res) => {
         if (!active || !res.success || !Array.isArray(res.data)) return;
         setRosterSlots(
@@ -110,7 +114,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
       })
       .catch(() => undefined);
 
-    void apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_ATTENDANCE_API.LIST}/leaves${qs}`, { method: 'GET' })
+    void fetchAdminStaffLeaves(effectiveBranchId)
       .then((res) => {
         if (!active || !res.success || !Array.isArray(res.data)) return;
         setLeaveRequests(
@@ -189,19 +193,13 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
         r.id === input.recordId ? { ...r, status: input.newStatus, clockIn: input.clockIn, clockOut: input.clockOut ?? r.clockOut, notes: input.reason } : r
       )
     );
-    const idempotencyKey = createIdempotencyKey();
-    void apiFetch(ADMIN_STAFF_ATTENDANCE_API.REGULARIZE, {
-      method: 'POST',
-      idempotencyKey,
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-      body: JSON.stringify({
-        branchId: target?.branchId ?? '',
-        staffId: target?.staffId ?? '',
-        attendanceDate: target?.date ?? new Date().toISOString().slice(0, 10),
-        status: input.newStatus,
-        regularizationNote: (input.reason || 'Attendance regularized by Admin').slice(0, 255),
-        ...(target?.totalHours !== null && target?.totalHours !== undefined ? { totalHours: String(target.totalHours) } : {}),
-      }),
+    void regularizeAdminStaffAttendance({
+      branchId: target?.branchId ?? '',
+      staffId: target?.staffId ?? '',
+      attendanceDate: target?.date ?? new Date().toISOString().slice(0, 10),
+      status: input.newStatus,
+      regularizationNote: (input.reason || 'Attendance regularized by Admin').slice(0, 255),
+      ...(target?.totalHours !== null && target?.totalHours !== undefined ? { totalHours: String(target.totalHours) } : {}),
     }).catch((err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to regularize attendance');
     });
@@ -213,13 +211,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
     setLeaveRequests((prev) =>
       prev.map((l) => (l.id === leaveId ? { ...l, status: action === 'APPROVE' ? 'APPROVED' : 'REJECTED' } : l))
     );
-    const idempotencyKey = createIdempotencyKey();
-    void apiFetch(`${ADMIN_STAFF_ATTENDANCE_API.LIST}/leaves/${encodeURIComponent(leaveId)}/decision`, {
-      method: 'PATCH',
-      idempotencyKey,
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-      body: JSON.stringify({ status: action === 'APPROVE' ? 'APPROVED' : 'REJECTED' }),
-    }).catch((err) => {
+    void decideAdminStaffLeave(leaveId, action === 'APPROVE' ? 'APPROVED' : 'REJECTED').catch((err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to update leave decision');
     });
     const target = leaveRequests.find((l) => l.id === leaveId);

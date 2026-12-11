@@ -24,7 +24,10 @@ import {
   exportAutoSuspendCsv,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
 import { Ban, ShieldAlert } from 'lucide-react';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  fetchManagerAutoSuspendList,
+  reinstateManagerAutoSuspendStudent,
+} from '@/app/frontend_manager/manager_finance/finance_auto_suspend/api/manager_finance_auto_suspend.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -45,7 +48,7 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/finance/auto-suspend', { method: 'GET' })
+    void fetchManagerAutoSuspendList()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -78,11 +81,7 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   const handleRestoreStudent = async (student: SuspendedStudent) => {
     if (!isDemoMode) {
       try {
-        const res = await apiFetch<unknown>(`/api/v1/manager/finance/auto-suspend/${encodeURIComponent(String(student.id))}/reinstate`, {
-          method: 'POST',
-          idempotencyKey: createIdempotencyKey(),
-          body: JSON.stringify({}),
-        });
+        const res = await reinstateManagerAutoSuspendStudent(String(student.id));
         if (!res.success) {
           toast.error(res.message || 'Failed to reinstate student');
           return;

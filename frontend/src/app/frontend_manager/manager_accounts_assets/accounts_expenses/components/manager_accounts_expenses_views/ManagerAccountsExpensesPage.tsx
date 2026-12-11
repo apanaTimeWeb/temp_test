@@ -24,7 +24,11 @@ import {
   isExpenseInTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
 import { Plus, Printer, RefreshCw } from 'lucide-react';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  createManagerExpense,
+  deleteManagerExpense,
+  fetchManagerExpenses,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -51,7 +55,7 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/accounts/expenses', { method: 'GET' })
+    void fetchManagerExpenses()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -135,11 +139,7 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
   const handleAddExpense = async (newExpense: Expense, amt: number) => {
     if (!isDemoMode) {
       try {
-        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/accounts/expenses', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify(newExpense),
-        });
+        const res = await createManagerExpense(newExpense);
         if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
           setExpenses((prev) => [{ ...newExpense, id: Number((res.data as Record<string, unknown>).id) || newExpense.id }, ...prev]);
         } else {
@@ -162,9 +162,7 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
       const target = expenses.find((e) => e.id === idToDelete);
       if (!isDemoMode) {
         try {
-          await apiFetch<unknown>(`/api/v1/manager/accounts/expenses/${encodeURIComponent(String(idToDelete))}`, {
-            method: 'DELETE',
-          });
+          await deleteManagerExpense(String(idToDelete));
         } catch (err) {
           toast.error(err instanceof Error ? err.message : 'Failed to delete expense');
           return;

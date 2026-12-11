@@ -9,8 +9,8 @@ import {
   ADMIN_PROFILE_DEMO_SESSIONS,
 } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
 import type { AdminSettingsProfileReadOnlyPanelsProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
+import { fetchAdminProfile } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   Building2,
@@ -59,7 +59,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<Record<string, unknown>>('/api/v1/admin/settings/profile', { method: 'GET' })
+    void fetchAdminProfile()
       .then((res) => {
         if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
         const d = res.data;

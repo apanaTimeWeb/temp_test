@@ -22,7 +22,10 @@ import {
   openPromiseWhatsAppReminder,
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { Download, Plus, Printer, Search, X } from 'lucide-react';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  fetchManagerPaymentPromises,
+  markManagerPaymentPromisePaid,
+} from '@/app/frontend_manager/manager_finance/finance_payment_promises/api/manager_finance_payment_promises.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -43,7 +46,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/finance/payment-promises', { method: 'GET' })
+    void fetchManagerPaymentPromises()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -142,11 +145,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
     if (!ok) return;
     if (!isDemoMode) {
       try {
-        const res = await apiFetch<unknown>(`/api/v1/manager/finance/payment-promises/${encodeURIComponent(String(promise.id))}/mark-paid`, {
-          method: 'POST',
-          idempotencyKey: createIdempotencyKey(),
-          body: JSON.stringify({}),
-        });
+        const res = await markManagerPaymentPromisePaid(String(promise.id));
         if (!res.success) {
           showNotice(res.message || 'Failed to mark promise paid.');
           return;

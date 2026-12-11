@@ -6,8 +6,8 @@ import { ADMIN_SHIFTS_DEMO_SHIFT_GAPS } from '@/app/frontend_admin/admin_seats_s
 import type { AdminShiftsShiftGapFixture } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/types/AdminShiftsGapTypes';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/utils/formatAdminShiftsGapCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { fetchAdminShiftsGap } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/api/admin_shifts_gap.api';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
-import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { AlertCircle, CheckCircle2, Clock, Filter, TrendingUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -38,8 +38,7 @@ export function AdminShiftsShiftGapPage() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
-    void apiFetch<unknown>(`/api/v1/admin/shifts/gap${qs}`, { method: 'GET' })
+    void fetchAdminShiftsGap(selectedBranchId)
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data) ? res.data : [];

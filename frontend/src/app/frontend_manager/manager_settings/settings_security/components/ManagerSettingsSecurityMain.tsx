@@ -1,6 +1,9 @@
 'use client';
 
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  fetchManagerSecuritySettings,
+  updateManagerSecuritySettings,
+} from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ShieldCheck } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -52,7 +55,7 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<Record<string, unknown>>('/api/v1/manager/settings/security', { method: 'GET' })
+    void fetchManagerSecuritySettings()
       .then((res) => {
         if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
         const d = res.data as Record<string, unknown>;
@@ -75,11 +78,7 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
   const handleUpdateTwoFactor = async (next: ManagerTwoFactorConfig) => {
     if (!isDemoMode && next.enabled !== twoFactor.enabled) {
       try {
-        await apiFetch('/api/v1/manager/settings/security', {
-          method: 'PATCH',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({ mfaRequired: next.enabled }),
-        });
+        await updateManagerSecuritySettings({ mfaRequired: next.enabled });
         toast.success('Security policy updated.');
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update security policy');

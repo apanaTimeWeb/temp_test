@@ -4,7 +4,7 @@ import { MANAGER_REFERRAL_DEMO_CANDIDATES } from '@/app/frontend_manager/manager
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { formatReferralInr } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusRenewalAdjustment';
 import { SearchableCombobox,type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerMembersDirectory } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { AlertCircle,CheckCircle2,Gift,IndianRupee } from 'lucide-react';
 import { useEffect,useMemo,useState } from 'react';
@@ -43,7 +43,7 @@ export function ManagerMembersReferralBonusAddModal({
   useEffect(() => {
     if (!isOpen || isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/members/directory', { method: 'GET' })
+    void fetchManagerMembersDirectory()
       .then((res) => {
         if (!active || !res.success || !res.data) return;
         const rows = Array.isArray(res.data)

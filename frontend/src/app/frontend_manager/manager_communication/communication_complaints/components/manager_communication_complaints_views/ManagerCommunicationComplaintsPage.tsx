@@ -27,7 +27,7 @@ import {
   formatComplaintCalendarDate,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsExport';
 import { CheckCircle, CheckCircle2, Clock, MessageSquare, MessageSquarePlus, Printer, X } from 'lucide-react';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { updateManagerComplaintStatus } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -68,11 +68,7 @@ export default function ManagerCommunicationComplaintsPage({
   const handleConfirmResolve = useCallback(
     (complaintId: string, resolvedNote: string) => {
       if (!isFrontendDemoModeEnabled()) {
-        void apiFetch<unknown>(`/api/v1/manager/communication/complaints/${encodeURIComponent(complaintId)}/status`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({ status: 'RESOLVED', resolvedNote }),
-        }).catch((err) => {
+        void updateManagerComplaintStatus(complaintId, { status: 'RESOLVED', resolvedNote }, true).catch((err) => {
           toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');
         });
       }
@@ -90,10 +86,8 @@ export default function ManagerCommunicationComplaintsPage({
 
   const handleStatusChange = useCallback((cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
     if (!isFrontendDemoModeEnabled()) {
-      void apiFetch<unknown>(`/api/v1/manager/communication/complaints/${encodeURIComponent(cid)}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: String(newStatus).toUpperCase().replace(/\s+/g, '_') }),
+      void updateManagerComplaintStatus(cid, {
+        status: String(newStatus).toUpperCase().replace(/\s+/g, '_'),
       }).catch((err) => {
         toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');
       });

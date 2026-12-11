@@ -14,7 +14,7 @@ import { useManagerMembersNewAdmissionConfirm } from '@/app/frontend_manager/man
 import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionUnsavedChangesGuard';
 import { consumeEnquiryConversionPrefill, formatAdmissionInr, persistCompletedAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import type { DynamicPlanOption } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { submitManagerNewAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { calculateAdmissionFee, getLibraryPricingConfig, type LibraryPricingConfig } from '@/lib/pricing/libraryPricingEngine';
 import { useRouter } from 'next/navigation';
@@ -189,29 +189,25 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
 
     if (!isFrontendDemoModeEnabled()) {
       try {
-        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/members/new-admission', {
-          method: 'POST',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            branchId: '00000000-0000-4000-8000-000000000020',
-            fullName: values.fullName,
-            phone: values.phone,
-            email: values.email || undefined,
-            gender: values.gender || undefined,
-            dob: values.dob || undefined,
-            address: values.address || undefined,
-            parentPhone: values.parentPhone || undefined,
-            shiftId: values.shift,
-            seatId: values.seat,
-            lockerId: values.locker || undefined,
-            planId: values.plan,
-            amountPaidMinor: Math.max(100, Math.round(amountPaidNum * 100)),
-            dueFeeMinor: balanceDue > 0 ? Math.round(balanceDue * 100) : 0,
-            paymentMode: values.paymentMode,
-            paymentType: isPartial ? 'partial' : 'full',
-            promiseDueDate: isPartial ? expectedDueDate : undefined,
-            enquiryId: conversionOrigin?.enquiryId || undefined,
-          }),
+        const res = await submitManagerNewAdmission({
+          branchId: '00000000-0000-4000-8000-000000000020',
+          fullName: values.fullName,
+          phone: values.phone,
+          email: values.email || undefined,
+          gender: values.gender || undefined,
+          dob: values.dob || undefined,
+          address: values.address || undefined,
+          parentPhone: values.parentPhone || undefined,
+          shiftId: values.shift,
+          seatId: values.seat,
+          lockerId: values.locker || undefined,
+          planId: values.plan,
+          amountPaidMinor: Math.max(100, Math.round(amountPaidNum * 100)),
+          dueFeeMinor: balanceDue > 0 ? Math.round(balanceDue * 100) : 0,
+          paymentMode: values.paymentMode,
+          paymentType: isPartial ? 'partial' : 'full',
+          promiseDueDate: isPartial ? expectedDueDate : undefined,
+          enquiryId: conversionOrigin?.enquiryId || undefined,
         });
         const returnedSmartId =
           res.data && typeof res.data === 'object' && 'smartId' in res.data

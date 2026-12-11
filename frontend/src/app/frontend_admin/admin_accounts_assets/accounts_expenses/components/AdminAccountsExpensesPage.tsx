@@ -25,8 +25,13 @@ import {
   filterAdminExpenses,
   getExpenseTimeRangeLabel,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/utils/adminAccountsExpensesExports';
+import {
+  createAdminExpense,
+  fetchAdminExpenses,
+  updateAdminExpenseApproval,
+} from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/api/admin_accounts_expenses.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Calendar } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -49,14 +54,15 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
-    void apiFetch<unknown>(`/api/v1/admin/accounting/expenses${qs}`, { method: 'GET' })
+    void fetchAdminExpenses(selectedBranchId)
       .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
+        if (!active || !res || typeof res !== 'object') return;
+        const rEnv = res as { success?: boolean; data?: unknown };
+        if (!rEnv.success) return;
+        const rows = Array.isArray(rEnv.data)
+          ? rEnv.data
+          : rEnv.data && typeof rEnv.data === 'object' && Array.isArray((rEnv.data as { items?: unknown }).items)
+            ? ((rEnv.data as { items: unknown[] }).items)
             : [];
         const idMap: Record<number, string> = {};
         const mapped: AdminAccountingExpense[] = rows.map((raw, idx) => {
@@ -125,20 +131,16 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
         card: 'CARD',
         bank: 'BANK',
       };
-      const res = await apiFetch<Record<string, unknown>>('/api/v1/admin/accounting/expenses', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-        body: JSON.stringify({
-          ...(branchId ? { branchId } : {}),
-          expenseDate: newExpense.date,
-          categoryName: newExpense.category,
-          description: newExpense.description,
-          amountMinor: Math.max(1, Math.round(newExpense.amount)),
-          paidBy: newExpense.paidBy,
-          mode: modeMap[newExpense.mode] ?? 'CASH',
-          notes: newExpense.notes || undefined,
-          isPettyCashRequest: Boolean(newExpense.isPettyCashRequest),
-        }),
+      const res = await createAdminExpense({
+        ...(branchId ? { branchId } : {}),
+        expenseDate: newExpense.date,
+        categoryName: newExpense.category,
+        description: newExpense.description,
+        amountMinor: Math.max(1, Math.round(newExpense.amount)),
+        paidBy: newExpense.paidBy,
+        mode: modeMap[newExpense.mode] ?? 'CASH',
+        notes: newExpense.notes || undefined,
+        isPettyCashRequest: Boolean(newExpense.isPettyCashRequest),
       });
       if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
         const createdId = String((res.data as Record<string, unknown>).id);
@@ -162,12 +164,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
     const backendId = backendIdsByRowId[expenseId] ?? String(expenseId);
     if (!isDemoMode) {
       try {
-        await apiFetch<unknown>(`/api/v1/admin/accounting/expenses/${encodeURIComponent(backendId)}/approval`, {
-          method: 'PATCH',
-          idempotencyKey: createIdempotencyKey(),
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'APPROVED' }),
-        });
+        await updateAdminExpenseApproval(backendId, { status: 'APPROVED' });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to approve expense');
         return;
@@ -184,12 +181,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
     const backendId = backendIdsByRowId[expenseId] ?? String(expenseId);
     if (!isDemoMode) {
       try {
-        await apiFetch<unknown>(`/api/v1/admin/accounting/expenses/${encodeURIComponent(backendId)}/approval`, {
-          method: 'PATCH',
-          idempotencyKey: createIdempotencyKey(),
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'REJECTED', rejectionReason: reason }),
-        });
+        await updateAdminExpenseApproval(backendId, { status: 'REJECTED', rejectionReason: reason });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to reject expense');
         return;

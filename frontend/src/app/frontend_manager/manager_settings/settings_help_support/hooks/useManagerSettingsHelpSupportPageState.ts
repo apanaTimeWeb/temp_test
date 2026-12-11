@@ -1,6 +1,9 @@
 import { MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS,MANAGER_HELP_SUPPORT_SAMPLE_DOCUMENTATION_ARTICLES,MANAGER_HELP_SUPPORT_SAMPLE_TICKETS } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/ManagerSettingsHelpSupportDemoRepository';
 import type { ManagerSettingsHelpSupportDocumentationCategory,ManagerSettingsHelpSupportTabName,ManagerSettingsHelpSupportTicketTab } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
-import { apiFetch } from '@/lib/api';
+import {
+  fetchManagerHelpSupportAnnouncements,
+  fetchManagerHelpSupportTickets,
+} from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect,useState } from 'react';
 
@@ -23,8 +26,8 @@ export function useManagerHelpSupportPageState() {
     if (isDemoMode) return;
     let active = true;
     void Promise.all([
-      apiFetch<unknown>('/api/v1/manager/settings/help-support/tickets', { method: 'GET' }).catch(() => null),
-      apiFetch<unknown>('/api/v1/manager/settings/help-support/announcements', { method: 'GET' }).catch(() => null),
+      fetchManagerHelpSupportTickets().catch(() => null),
+      fetchManagerHelpSupportAnnouncements().catch(() => null),
     ]).then(([tRes, aRes]) => {
       if (!active) return;
       if (tRes && tRes.success) {

@@ -9,7 +9,11 @@ import ManagerMembersReferralBonusTimeHorizonBar, { type ManagerReferralTimeHori
 import { getInitialDemoReferrals } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.demo_data';
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  approveManagerReferralBonus,
+  createManagerReferralBonus,
+  fetchManagerReferralBonuses,
+} from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -42,7 +46,7 @@ export function ManagerMembersReferralBonusReferralsClient() {
   useEffect(() => {
     if (!isDemoMode) {
       let active = true;
-      void apiFetch<unknown>('/api/v1/manager/members/referral-bonus', { method: 'GET' })
+      void fetchManagerReferralBonuses()
         .then((res) => {
           if (!active || !res.success) return;
           const rows = Array.isArray(res.data)
@@ -168,11 +172,7 @@ export function ManagerMembersReferralBonusReferralsClient() {
   const handleApprove = async (id: string) => {
     if (!isDemoMode) {
       try {
-        await apiFetch<unknown>(`/api/v1/manager/members/referral-bonus/${encodeURIComponent(id)}/approve`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({}),
-        });
+        await approveManagerReferralBonus(id);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to approve referral');
         return;
@@ -218,14 +218,10 @@ export function ManagerMembersReferralBonusReferralsClient() {
   const handleAddReferral = async (newRow: ReferralRow) => {
     if (!isDemoMode) {
       try {
-        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/members/referral-bonus', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            referrerMemberId: (newRow as unknown as { referrerMemberId?: string }).referrerMemberId ?? newRow.referrer,
-            referredMemberName: newRow.referred,
-            bonusMinor: Math.max(1, Math.round((Number(newRow.bonus) || 100) * 100)),
-          }),
+        const res = await createManagerReferralBonus({
+          referrerMemberId: (newRow as unknown as { referrerMemberId?: string }).referrerMemberId ?? newRow.referrer,
+          referredMemberName: newRow.referred,
+          bonusMinor: Math.max(1, Math.round((Number(newRow.bonus) || 100) * 100)),
         });
         if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
           updateRecords((prev) => [{ ...newRow, id: String((res.data as Record<string, unknown>).id) }, ...prev]);

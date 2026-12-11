@@ -1,6 +1,9 @@
 import { getManagerMembersDirectoryDemoSnapshot } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.demo_data';
 import type { ManagerMembersDirectoryRecord,ManagerMembersDirectoryTab } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
-import { apiFetch } from '@/lib/api';
+import {
+  fetchManagerMembersDirectory,
+  updateManagerMemberProfile,
+} from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect,useMemo,useState } from 'react';
 import { toast } from 'sonner';
@@ -53,7 +56,7 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/members/directory', { method: 'GET' })
+    void fetchManagerMembersDirectory()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -104,14 +107,10 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
     setMembers((prev) => prev.map((m) => (m.id === updatedMember.id ? updatedMember : m)));
     if (isDemoMode || !updatedMember.id) return;
     try {
-      await apiFetch<unknown>(`/api/v1/manager/members/directory/${encodeURIComponent(updatedMember.id)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: updatedMember.name,
-          phone: updatedMember.phone,
-          email: updatedMember.email,
-        }),
+      await updateManagerMemberProfile(updatedMember.id, {
+        name: updatedMember.name,
+        phone: updatedMember.phone,
+        email: updatedMember.email,
       });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update member profile');

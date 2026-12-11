@@ -1,24 +1,29 @@
-// RESPONSIBILITY: Typed API boundary for admin_settings/settings_profile password and profile mutations.
-// FLOW: AdminSettingsProfilePasswordForm -> admin_settings_profile.api.ts -> apiFetch -> backend AdminSettingsProfileCommandController
-import { apiFetch, type ApiResponse } from '@/lib/api';
 import { ADMIN_SETTINGS_PROFILE_API } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
-import type { AdminProfilePasswordFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 
-export interface AdminProfilePasswordUpdateResult {
-  readonly updated: boolean;
-  readonly mustChangePassword: boolean;
+export async function fetchAdminProfile() {
+  return apiFetch<Record<string, unknown>>(ADMIN_SETTINGS_PROFILE_API.GET, { method: 'GET' });
 }
 
-/**
- * Updates the authenticated admin user's password and clears any temporary-password flag.
- */
-export async function updateAdminSettingsProfilePassword(
-  payload: AdminProfilePasswordFormValues,
-  idempotencyKey: string,
-): Promise<ApiResponse<AdminProfilePasswordUpdateResult>> {
-  return apiFetch<ApiResponse<AdminProfilePasswordUpdateResult>>(ADMIN_SETTINGS_PROFILE_API.CHANGE_PASSWORD, {
+export async function updateAdminProfile(body: {
+  libraryName: string;
+  contactEmail: string;
+  contactPhone: string;
+}) {
+  return apiFetch<unknown>(ADMIN_SETTINGS_PROFILE_API.UPDATE, {
     method: 'PATCH',
-    idempotencyKey,
-    body: JSON.stringify(payload),
-  }) as unknown as Promise<ApiResponse<AdminProfilePasswordUpdateResult>>;
+    idempotencyKey: createIdempotencyKey(),
+    body: JSON.stringify(body),
+  });
+}
+
+export async function updateAdminSettingsProfilePassword(
+  body: { currentPassword: string; newPassword: string; confirmPassword: string },
+  idempotencyKey?: string,
+) {
+  return apiFetch<unknown>(ADMIN_SETTINGS_PROFILE_API.CHANGE_PASSWORD, {
+    method: 'PATCH',
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    body: JSON.stringify(body),
+  });
 }

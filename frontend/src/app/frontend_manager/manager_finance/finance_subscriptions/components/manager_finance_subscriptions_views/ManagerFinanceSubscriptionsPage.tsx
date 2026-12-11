@@ -12,7 +12,7 @@ import { useManagerSubscriptionsUrlFilters } from '@/app/frontend_manager/manage
 import type { ManagerFinanceSubscriptionsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { exportSubscriptionsCsv } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
 import { CheckCircle, Search, X } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerSubscriptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -40,7 +40,7 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/finance/subscriptions', { method: 'GET' })
+    void fetchManagerSubscriptions()
       .then((res) => {
         if (!active || !res.success) return;
         const list = Array.isArray(res.data)

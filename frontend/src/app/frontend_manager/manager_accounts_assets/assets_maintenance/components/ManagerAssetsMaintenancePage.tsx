@@ -22,7 +22,11 @@ import {
   formatMaintenanceMinorInr,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { Download, Plus, Printer } from 'lucide-react';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  createManagerAssetsMaintenanceOrder,
+  fetchManagerAssetsMaintenance,
+  updateManagerAssetsMaintenanceStatus,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/api/manager_assets_maintenance.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -46,7 +50,7 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/assets/maintenance', { method: 'GET' })
+    void fetchManagerAssetsMaintenance()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -81,16 +85,12 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
     let createdLog = newLog;
     if (!isDemoMode) {
       try {
-        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/assets/maintenance', {
-          method: 'POST',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            assetId: String((newLog as { assetId?: string }).assetId || newLog.id),
-            issue: newLog.issue,
-            scheduledDate: newLog.scheduledDate || undefined,
-            vendorName: newLog.vendor || undefined,
-            costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))),
-          }),
+        const res = await createManagerAssetsMaintenanceOrder({
+          assetId: String((newLog as { assetId?: string }).assetId || newLog.id),
+          issue: newLog.issue,
+          scheduledDate: newLog.scheduledDate || undefined,
+          vendorName: newLog.vendor || undefined,
+          costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))),
         });
         if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
           createdLog = { ...newLog, id: ((res.data as Record<string, unknown>).id as number) || newLog.id };
@@ -126,11 +126,7 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
     if (!isDemoMode) {
       const backendStatus = nextStatus === 'completed' ? 'COMPLETED' : nextStatus === 'in-progress' ? 'IN_PROGRESS' : 'PENDING';
       try {
-        await apiFetch(`/api/v1/manager/assets/maintenance/${encodeURIComponent(String(logItem.id))}/status`, {
-          method: 'PATCH',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({ status: backendStatus }),
-        });
+        await updateManagerAssetsMaintenanceStatus(String(logItem.id), backendStatus);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update maintenance status');
         return;

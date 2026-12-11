@@ -1,7 +1,7 @@
 'use client';
 
 import { Download, Printer, RotateCw, ShieldCheck } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerWhatsappLogs } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/api/manager_communication_whatsapp_logs.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -29,7 +29,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/communication/whatsapp-logs', { method: 'GET' })
+    void fetchManagerWhatsappLogs()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -126,7 +126,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
   const handlePrint = () => window.print();
   const handleRefresh = () => {
     if (!isDemoMode) {
-      void apiFetch<unknown>('/api/v1/manager/communication/whatsapp-logs', { method: 'GET' })
+      void fetchManagerWhatsappLogs()
         .then((res) => {
           if (!res.success) return;
           const rows = Array.isArray(res.data)

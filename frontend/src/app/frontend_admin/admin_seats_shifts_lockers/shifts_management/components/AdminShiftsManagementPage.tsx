@@ -9,8 +9,13 @@ import { AdminShiftsManagementKpiGrid } from '@/app/frontend_admin/admin_seats_s
 import { ADMIN_SHIFTS_DEMO_SHIFTS } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/config/admin_shifts_management.demo_data';
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/types/AdminShiftsManagementTypes';
 import { serializeAdminShiftsCsv } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/utils/AdminShiftsManagementCsvUtils';
+import {
+  createAdminShift,
+  deleteAdminShift,
+  fetchAdminShifts,
+  updateAdminShift,
+} from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/api/admin_shifts_management.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Clock, Download, Plus, Printer, Search, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -27,8 +32,7 @@ export function AdminShiftsManagementPage() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
-    void apiFetch<unknown>(`/api/v1/admin/shifts${qs}`, { method: 'GET' })
+    void fetchAdminShifts(selectedBranchId)
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -71,12 +75,7 @@ export function AdminShiftsManagementPage() {
     const nextActive = !target.active;
     if (!isDemoMode) {
       try {
-        await apiFetch<unknown>(`/api/v1/admin/shifts/${encodeURIComponent(shiftId)}`, {
-          method: 'PATCH',
-          idempotencyKey: createIdempotencyKey(),
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: nextActive ? 'ACTIVE' : 'INACTIVE' }),
-        });
+        await updateAdminShift(shiftId, { status: nextActive ? 'ACTIVE' : 'INACTIVE' });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update shift status');
         return;
@@ -94,10 +93,7 @@ export function AdminShiftsManagementPage() {
     const target = shifts.find((s) => s.id === shiftId);
     if (!isDemoMode) {
       try {
-        await apiFetch<unknown>(`/api/v1/admin/shifts/${encodeURIComponent(shiftId)}`, {
-          method: 'DELETE',
-          idempotencyKey: createIdempotencyKey(),
-        });
+        await deleteAdminShift(shiftId);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to delete shift');
         return;
@@ -110,18 +106,13 @@ export function AdminShiftsManagementPage() {
   const handleSaveShift = async (updatedShift: AdminShiftsShift) => {
     if (!isDemoMode) {
       try {
-        await apiFetch<unknown>(`/api/v1/admin/shifts/${encodeURIComponent(updatedShift.id)}`, {
-          method: 'PATCH',
-          idempotencyKey: createIdempotencyKey(),
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: updatedShift.name,
-            startTime: updatedShift.startTime,
-            endTime: updatedShift.endTime,
-            capacity: updatedShift.capacity,
-            status: updatedShift.active ? 'ACTIVE' : 'INACTIVE',
-            ...(updatedShift.monthlyPrice !== undefined ? { monthlyFeeMinor: Math.max(0, Math.round(updatedShift.monthlyPrice * 100)) } : {}),
-          }),
+        await updateAdminShift(updatedShift.id, {
+          name: updatedShift.name,
+          startTime: updatedShift.startTime,
+          endTime: updatedShift.endTime,
+          capacity: updatedShift.capacity,
+          status: updatedShift.active ? 'ACTIVE' : 'INACTIVE',
+          ...(updatedShift.monthlyPrice !== undefined ? { monthlyFeeMinor: Math.max(0, Math.round(updatedShift.monthlyPrice * 100)) } : {}),
         });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to save shift changes');
@@ -136,17 +127,13 @@ export function AdminShiftsManagementPage() {
     if (!isDemoMode) {
       const branchId = selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : selectedBranch?.id;
       try {
-        const res = await apiFetch<Record<string, unknown>>('/api/v1/admin/shifts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            ...(branchId && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(branchId) ? { branchId } : {}),
-            name: newShift.name,
-            startTime: newShift.startTime,
-            endTime: newShift.endTime,
-            capacity: newShift.capacity,
-            monthlyFeeMinor: Math.max(0, Math.round((newShift.monthlyPrice ?? 0) * 100)),
-          }),
+        const res = await createAdminShift({
+          ...(branchId && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(branchId) ? { branchId } : {}),
+          name: newShift.name,
+          startTime: newShift.startTime,
+          endTime: newShift.endTime,
+          capacity: newShift.capacity,
+          monthlyFeeMinor: Math.max(0, Math.round((newShift.monthlyPrice ?? 0) * 100)),
         });
         if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
           setShifts((prev) => [...prev, { ...newShift, id: String((res.data as Record<string, unknown>).id) }]);

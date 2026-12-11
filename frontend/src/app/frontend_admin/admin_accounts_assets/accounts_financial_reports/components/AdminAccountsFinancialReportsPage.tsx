@@ -17,8 +17,8 @@ import {
   exportFinancialReportExcel,
   printFinancialReport,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/utils/AdminAccountsFinancialReportsExporter';
+import { fetchAdminFinancialReports } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/api/admin_accounts_financial_reports.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { BarChart3, Calendar, Download, FileSpreadsheet, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -38,16 +38,12 @@ export function AdminAccountsFinancialReportsPage() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = new URLSearchParams();
-    if (selectedBranchId && selectedBranchId !== 'all') qs.set('branchId', selectedBranchId);
-    if (period === 'custom' && customStartDate && customEndDate) {
-      qs.set('startDate', customStartDate);
-      qs.set('endDate', customEndDate);
-    }
-    const url = qs.toString()
-      ? `/api/v1/admin/accounting/reports/financial?${qs.toString()}`
-      : '/api/v1/admin/accounting/reports/financial';
-    void apiFetch<Record<string, unknown>>(url, { method: 'GET' })
+    void fetchAdminFinancialReports({
+      branchId: selectedBranchId,
+      ...(period === 'custom' && customStartDate && customEndDate
+        ? { startDate: customStartDate, endDate: customEndDate }
+        : {}),
+    })
       .then((res) => {
         if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
         const d = res.data;

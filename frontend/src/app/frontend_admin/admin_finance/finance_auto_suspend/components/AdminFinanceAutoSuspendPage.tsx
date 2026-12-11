@@ -2,6 +2,9 @@
 
 import {
   executeAdminAutoSuspend,
+  fetchAdminAutoSuspendRulesEnvelope,
+  fetchAdminSuspendedMembers,
+  restoreAdminSuspendedMember,
   upsertAdminAutoSuspendRules,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.api';
 import { AdminFinanceAutoSuspendKioskModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKioskModal';
@@ -22,7 +25,6 @@ import {
   filterAndSortSuspendedStudents,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendExport';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Ban, Download, Printer, QrCode, RotateCcw, Search, ShieldAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -49,8 +51,7 @@ export function AdminFinanceAutoSuspendPage() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
-    void apiFetch<unknown>(`/api/v1/admin/finance/auto-suspend/rules${qs}`, { method: 'GET' })
+    void fetchAdminAutoSuspendRulesEnvelope(selectedBranchId)
       .then((res) => {
         if (!active || !res.success || !res.data) return;
         const firstRule = Array.isArray(res.data)
@@ -69,7 +70,7 @@ export function AdminFinanceAutoSuspendPage() {
       })
       .catch(() => undefined);
 
-    void apiFetch<unknown>(`/api/v1/admin/members${qs}`, { method: 'GET' })
+    void fetchAdminSuspendedMembers(selectedBranchId)
       .then((res) => {
         if (!active || !res.success || !res.data) return;
         const rows = Array.isArray(res.data)
@@ -133,11 +134,7 @@ export function AdminFinanceAutoSuspendPage() {
         toast.error('Unable to resolve member ID for restore.', { id: 'admin-auto-suspend-restore-error' });
         return;
       }
-      void apiFetch<unknown>(`/api/v1/admin/members/${encodeURIComponent(memberUuid)}`, {
-        method: 'PATCH',
-        idempotencyKey: createIdempotencyKey(),
-        body: JSON.stringify({ status: 'ACTIVE' }),
-      })
+      void restoreAdminSuspendedMember(memberUuid)
         .then((res) => {
           if (!res.success) {
             toast.error(res.message || 'Failed to restore student access.', { id: 'admin-auto-suspend-restore-error' });

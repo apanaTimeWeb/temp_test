@@ -4,7 +4,7 @@ ALL_BRANCHES_ID,
 DEFAULT_ADMIN_BRANCHES,
 type AdminBranchItem,
 } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBranchConstants';
-import { apiFetch } from '@/lib/api';
+import { fetchAdminSettingsBranchesEnvelope } from '@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api';
 import { readBrowserStorageItem,writeBrowserStorageItem } from '@/lib/browserStorage';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { createContext,useContext,useEffect,useMemo,useState,type ReactNode } from 'react';
@@ -73,7 +73,7 @@ export function AdminBranchProvider({
   useEffect(() => {
     if (isDemoMode || initialBranches) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/admin/settings/branches', { method: 'GET' })
+    void fetchAdminSettingsBranchesEnvelope()
       .then((res) => {
         if (!active || !res.success || !res.data) return;
         const rows = Array.isArray(res.data)
