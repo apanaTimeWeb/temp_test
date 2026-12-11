@@ -15,7 +15,7 @@ export const buildSqlQuery1 = (branchFilter: string | number, startExpr: string 
         (SELECT COUNT(*)::int FROM public.admin_members
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND join_date >= ${startExpr}${branchFilter}) AS new_admissions,
         (SELECT COUNT(*)::int FROM public.admin_enquiries
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries`;
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries`;
 
 export const buildSqlQuery2 = (branchFilterAliasSh: string | number): string => `SELECT
         sh.name AS shift_name,
@@ -36,7 +36,7 @@ export const buildSqlQuery3 = (branchFilter: string | number, startExpr: string 
         (SELECT COUNT(*)::int FROM public.admin_members
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND join_date = d::date${branchFilter}) AS joined,
         (SELECT COUNT(*)::int FROM public.admin_members
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('EXPIRED', 'SUSPENDED')
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('EXPIRED', 'SUSPENDED')
             AND expiry_date = d::date${branchFilter}) AS exited
        FROM generate_series(${startExpr}, CURRENT_DATE, INTERVAL '1 day') d
       ORDER BY d::date DESC
