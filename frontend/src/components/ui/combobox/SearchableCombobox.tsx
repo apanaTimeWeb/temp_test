@@ -22,7 +22,14 @@ export interface SearchableComboboxProps {
   className?: string;
   id?: string;
   'aria-label'?: string;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
+  'data-testid'?: string;
   countLabel?: string;
+  /** Controlled search value for server-side search. When provided, internal search state is ignored. */
+  search?: string;
+  /** Callback fired when search input changes. Use for server-side search with debouncing. */
+  onSearchChange?: (search: string) => void;
 }
 
 export function SearchableCombobox({
@@ -36,17 +43,26 @@ export function SearchableCombobox({
   className = '',
   id,
   'aria-label': ariaLabel,
-  countLabel = 'students',
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
+  'data-testid': dataTestId,
+  countLabel = 'options',
+  search: controlledSearch,
+  onSearchChange,
 }: SearchableComboboxProps) {
   const generatedId = useId();
   const comboboxId = id || generatedId;
   const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
+  const [internalSearch, setInternalSearch] = useState('');
   const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listboxRef = useRef<HTMLUListElement>(null);
+
+  const isControlled = controlledSearch !== undefined;
+  const search = isControlled ? controlledSearch : internalSearch;
+  const setSearch = isControlled ? (val: string) => onSearchChange?.(val) : setInternalSearch;
 
   const selectedOption = options.find((opt) => opt.value === value);
 
@@ -147,23 +163,26 @@ export function SearchableCombobox({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={ariaLabel || placeholder}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedBy}
+        data-testid={dataTestId}
         className={`w-full min-h-10 px-3 py-2 rounded-xl border border-border bg-card text-left flex items-center justify-between gap-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
           disabled
             ? 'opacity-50 cursor-not-allowed bg-muted text-disabled'
-            : 'hover:border-border-strong cursor-pointer text-primary'
+            : 'hover:border-border-strong cursor-pointer text-text-primary'
         }`}
       >
         <span className="truncate flex-1">
           {selectedOption ? (
             <span className="flex items-center gap-2">
-              <span className="font-medium text-primary">{selectedOption.label}</span>
+              <span className="font-medium text-text-primary">{selectedOption.label}</span>
               {selectedOption.subLabel && (
                 <span className="text-secondary text-[11px] truncate">
                   ({selectedOption.subLabel})
                 </span>
               )}
               {selectedOption.badge && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary-subtle text-primary shrink-0">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary-subtle text-primary-text shrink-0">
                   {selectedOption.badge}
                 </span>
               )}
@@ -218,7 +237,7 @@ export function SearchableCombobox({
                   setHighlightedIndex(0);
                 }}
                 placeholder={searchPlaceholder}
-                className="w-full bg-input border border-border rounded-lg pl-8 pr-7 py-1.5 text-xs text-primary placeholder:text-secondary focus:outline-none focus:border-primary transition-colors"
+                className="w-full bg-input border border-border rounded-lg pl-8 pr-7 py-1.5 text-xs text-text-primary placeholder:text-secondary focus:outline-none focus:border-primary transition-colors"
               />
               {search && (
                 <button
@@ -268,10 +287,10 @@ export function SearchableCombobox({
                       opt.disabled
                         ? 'opacity-40 cursor-not-allowed text-disabled'
                         : isSelected
-                        ? 'bg-primary-subtle text-primary font-medium'
+                        ? 'bg-primary-subtle text-primary-text font-medium'
                         : isHighlighted
-                        ? 'bg-surface-hover text-primary'
-                        : 'text-primary hover:bg-surface-hover'
+                        ? 'bg-surface-hover text-text-primary'
+                        : 'text-text-primary hover:bg-surface-hover'
                     }`}
                   >
                     <div className="flex flex-col min-w-0 pr-1">
@@ -290,7 +309,7 @@ export function SearchableCombobox({
                         </span>
                       )}
                       {isSelected && (
-                        <Check size={14} className="text-primary font-bold" />
+                        <Check size={14} className="text-primary-text font-bold" />
                       )}
                     </div>
                   </li>

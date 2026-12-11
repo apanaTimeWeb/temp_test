@@ -5,6 +5,7 @@ import React from 'react';
 import { Search, X, RotateCcw } from 'lucide-react';
 import type { SuperadminAnalyticsBillingReportsFilters } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
 import { BILLING_REPORTS_DATE_RANGES } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface Props {
   filters: SuperadminAnalyticsBillingReportsFilters;
@@ -95,34 +96,38 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         </label>
 
         {/* 2. Library */}
-        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
           <span>Library</span>
-          <select
+          <SearchableCombobox
+            options={[
+              { value: 'ALL', label: 'All Libraries' },
+              ...libraries.map((lib): ComboboxOption => ({ value: lib.id, label: lib.name })),
+            ]}
             value={filters.libraryId}
-            onChange={(e) => onFilterChange('libraryId', e.target.value)}
-            className="py-1.5 px-2 rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 cursor-pointer"
-          >
-            <option value="ALL" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">All Libraries</option>
-            {libraries.map((lib) => (
-              <option key={lib.id} value={lib.id} className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">{lib.name}</option>
-            ))}
-          </select>
-        </label>
+            onChange={(val) => onFilterChange('libraryId', val)}
+            placeholder="All Libraries"
+            searchPlaceholder="Search library..."
+            clearable={false}
+            countLabel="libraries"
+          />
+        </div>
 
         {/* 3. Branch */}
-        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
           <span>Branch</span>
-          <select
+          <SearchableCombobox
+            options={[
+              { value: 'ALL', label: 'All Branches' },
+              ...branches.map((b): ComboboxOption => ({ value: b.id, label: b.name })),
+            ]}
             value={filters.branchId}
-            onChange={(e) => onFilterChange('branchId', e.target.value)}
-            className="py-1.5 px-2 rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 cursor-pointer"
-          >
-            <option value="ALL" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">All Branches</option>
-            {branches.map((b) => (
-              <option key={b.id} value={b.id} className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">{b.name}</option>
-            ))}
-          </select>
-        </label>
+            onChange={(val) => onFilterChange('branchId', val)}
+            placeholder="All Branches"
+            searchPlaceholder="Search branch..."
+            clearable={false}
+            countLabel="branches"
+          />
+        </div>
 
         {/* 4. Plan */}
         <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
@@ -155,19 +160,21 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         </label>
 
         {/* 6. Admin */}
-        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
           <span>Admin</span>
-          <select
+          <SearchableCombobox
+            options={[
+              { value: 'ALL', label: 'All Admins' },
+              ...admins.map((adm): ComboboxOption => ({ value: adm.id, label: adm.name })),
+            ]}
             value={filters.adminId}
-            onChange={(e) => onFilterChange('adminId', e.target.value)}
-            className="py-1.5 px-2 rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 cursor-pointer"
-          >
-            <option value="ALL" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">All Admins</option>
-            {admins.map((adm) => (
-              <option key={adm.id} value={adm.id} className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">{adm.name}</option>
-            ))}
-          </select>
-        </label>
+            onChange={(val) => onFilterChange('adminId', val)}
+            placeholder="All Admins"
+            searchPlaceholder="Search admin..."
+            clearable={false}
+            countLabel="admins"
+          />
+        </div>
 
         {/* 7. Payment Status */}
         <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">

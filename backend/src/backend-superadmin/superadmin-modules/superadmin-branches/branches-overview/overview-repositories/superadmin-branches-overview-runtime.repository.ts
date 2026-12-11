@@ -103,18 +103,42 @@ export class SuperadminBranchesOverviewRuntimeRepository
    * @returns Promise resolving to the operation result.
    */
   async listBranches(filter: unknown) {
-    const f = (filter && typeof filter === 'object' ? filter : {}) as { page?: number; limit?: number; status?: string };
+    const f = (filter && typeof filter === 'object' ? filter : {}) as {
+      page?: number;
+      limit?: number;
+      status?: string;
+      libraryId?: string;
+      search?: string;
+    };
     const page = Math.max(1, Number(f.page ?? 1));
     const limit = Math.max(1, Math.min(100, Number(f.limit ?? 20)));
     const offset = (page - 1) * limit;
+    const conditions: string[] = ['deleted_at IS NULL'];
+    const params: unknown[] = [];
+    if (f.libraryId) {
+      params.push(f.libraryId);
+      conditions.push(`library_id = $${params.length}::uuid`);
+    }
+    if (f.status) {
+      params.push(f.status);
+      conditions.push(`status = $${params.length}`);
+    }
+    if (f.search && f.search.trim().length > 0) {
+      params.push(`%${f.search.trim()}%`);
+      const idx = params.length;
+      conditions.push(`(name ILIKE $${idx} OR code ILIKE $${idx} OR city ILIKE $${idx} OR COALESCE(state, '') ILIKE $${idx})`);
+    }
+    const whereClause = conditions.join(' AND ');
+    const listParams = [...params, limit, offset];
     const rows = (await this.dataSource.query(
       `SELECT id::text, library_id::text, code, name, city, state, address, capacity, shifts_count, email, phone, status, allowed_modules, revision
-       FROM public.branches WHERE deleted_at IS NULL
-       ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
-      [limit, offset],
+       FROM public.branches WHERE ${whereClause}
+       ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      listParams,
     )) as Record<string, unknown>[];
     const countRows = (await this.dataSource.query(
-      `SELECT COUNT(*)::int AS total FROM public.branches WHERE deleted_at IS NULL`,
+      `SELECT COUNT(*)::int AS total FROM public.branches WHERE ${whereClause}`,
+      params,
     )) as { total: number }[];
     const total = countRows[0]?.total ?? rows.length;
     const totalPages = Math.max(1, Math.ceil(total / limit));

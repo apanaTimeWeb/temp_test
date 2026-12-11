@@ -1,12 +1,13 @@
 'use client';
 // RESPONSIBILITY: Render complete branch creation dialog with unique code validation and tenant scoping (< 300 lines).
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X, GitBranch, AlertCircle, Building2 } from 'lucide-react';
 import type { SuperadminBranchRecord, SuperadminLibraryOption } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import SuperadminBranchesOverviewQuotaBlockBanner from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewQuotaBlockBanner';
 import SuperadminBranchesOverviewCreateModalFields from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewCreateModalFields';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface SuperadminBranchesOverviewCreateModalProps {
   isOpen: boolean;
@@ -32,6 +33,15 @@ export default function SuperadminBranchesOverviewCreateModal({
   useModalScrollLock(Boolean(isOpen && mounted));
 
   const [libraryId, setLibraryId] = useState(availableLibraries[0]?.id || '');
+  const [librarySearch, setLibrarySearch] = useState('');
+
+  // Transform availableLibraries to ComboboxOption for SearchableCombobox
+  const libraryOptions = useMemo<ComboboxOption[]>(() =>
+    availableLibraries.map((lib) => ({
+      value: lib.id,
+      label: lib.name,
+      subLabel: `Quota: ${lib.currentBranchCount} of ${lib.maxBranchesAllowed} branches`,
+    })), [availableLibraries]);
 
   useEffect(() => {
     if (availableLibraries.length > 0 && !availableLibraries.some((l) => l.id === libraryId)) {
@@ -208,17 +218,15 @@ export default function SuperadminBranchesOverviewCreateModal({
               <Building2 size={13} className="text-primary" />
               <span>Parent Library Account (Strict Tenant Scope) *</span>
             </label>
-            <select
+            <SearchableCombobox
+              options={libraryOptions}
               value={libraryId}
-              onChange={(e) => handleLibraryChange(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2.5 text-xs text-foreground focus:border-primary outline-none cursor-pointer"
-            >
-              {availableLibraries.map((lib) => (
-                <option key={lib.id} value={lib.id}>
-                  {lib.name} (Quota: {lib.currentBranchCount} of {lib.maxBranchesAllowed} Branches used)
-                </option>
-              ))}
-            </select>
+              onChange={handleLibraryChange}
+              placeholder="Select parent library..."
+              searchPlaceholder="Search by name..."
+              aria-invalid={false}
+              data-testid="superadmin-branch-create-library-select"
+            />
           </div>
 
           {/* Quota Limit Blocking Banner */}

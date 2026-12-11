@@ -10,6 +10,7 @@ import React from 'react';
 import { Building, Download, ShieldCheck, Database } from 'lucide-react';
 import type { TenantOption } from '@/app/frontend_superadmin/superadmin_data/data_export_management/types/superadmin_data_export_management.types';
 import { formatNumberWithCommas } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/superadmin_data_export_management_formatters';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface TenantExportCardProps {
   tenants: TenantOption[];
@@ -54,17 +55,19 @@ export function SuperadminDataExportManagementTenantExportCard({
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
               Select Library Tenant
             </label>
-            <select
+            <SearchableCombobox
+              options={tenants.map((t): ComboboxOption => ({
+                value: t.id,
+                label: t.name,
+                subLabel: `${t.code} — ${t.totalBranches} Branches`,
+              }))}
               value={selectedTenantId}
-              onChange={(e) => setSelectedTenantId(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-            >
-              {tenants.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.code}) — {t.totalBranches} Branches
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedTenantId}
+              placeholder="Select Library Tenant..."
+              searchPlaceholder="Search library or code..."
+              clearable={false}
+              countLabel="libraries"
+            />
           </div>
 
           {currentTenant && (

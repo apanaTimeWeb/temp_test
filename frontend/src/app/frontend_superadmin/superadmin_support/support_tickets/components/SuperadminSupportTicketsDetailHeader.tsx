@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import {
   Building2,
   Check,
@@ -198,19 +199,22 @@ export default function SuperadminSupportTicketsDetailHeader({
               <User size={12} className="text-indigo-600 dark:text-indigo-400" />
               <span>{t('COPY.ASSIGNEE')}:</span>
             </span>
-            <select
-              aria-label={t('COPY.TICKET_ASSIGNEE_LOCAL_PREVIEW_ONLY')}
-              className="flex-1 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0f2c] px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 outline-none hover:border-indigo-400 focus:border-indigo-400 transition-colors cursor-pointer shadow-xs"
-              value={assignee}
-              onChange={(e) => setAssignee(e.target.value)}
-              data-testid="superadmin-support-tickets-support-tickets-detail-ticket-assignee-local-preview-only-2"
-            >
-              {SUPERADMIN_SUPPORT_TICKETS_ASSIGNEE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            <div className="flex-1 min-w-0">
+              <SearchableCombobox
+                aria-label={t('COPY.TICKET_ASSIGNEE_LOCAL_PREVIEW_ONLY')}
+                options={SUPERADMIN_SUPPORT_TICKETS_ASSIGNEE_OPTIONS.map((option): ComboboxOption => ({
+                  value: option,
+                  label: option,
+                }))}
+                value={assignee}
+                onChange={setAssignee}
+                placeholder="Select assignee..."
+                searchPlaceholder="Search assignee..."
+                clearable={false}
+                countLabel="assignees"
+                data-testid="superadmin-support-tickets-support-tickets-detail-ticket-assignee-local-preview-only-2"
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-2">

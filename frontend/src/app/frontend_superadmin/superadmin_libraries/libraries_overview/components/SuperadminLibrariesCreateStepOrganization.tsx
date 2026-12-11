@@ -1,8 +1,10 @@
 'use client';
 /** Responsibility: Step A of Library Creation Wizard; captures organization identity, unique code, contact details, and location. */
+import { useMemo } from 'react';
 import { Building2, CheckCircle2, Globe, MapPin, Phone, Mail, Clock, ShieldCheck } from 'lucide-react';
 import type { LibraryOrganizationDetails } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
 import { SUPERADMIN_LIBRARIES_INDIAN_STATES_AND_UTS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/constants/SuperadminLibrariesOverviewConstants';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface StepOrganizationProps {
   data: LibraryOrganizationDetails;
@@ -21,6 +23,12 @@ export default function SuperadminLibrariesCreateStepOrganization({
     const candidate = `${cityPrefix}-${randomNum}`;
     onChange({ ...data, libraryCode: candidate });
   };
+
+  const stateOptions = useMemo<ComboboxOption[]>(() =>
+    SUPERADMIN_LIBRARIES_INDIAN_STATES_AND_UTS.map((s) => ({
+      value: s,
+      label: s,
+    })), []);
 
   const isDuplicateCode = Boolean(
     data.libraryCode && existingCodes.includes(data.libraryCode.trim().toUpperCase())
@@ -178,17 +186,16 @@ export default function SuperadminLibrariesCreateStepOrganization({
         </div>
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">State / UT</label>
-          <select
-            required
+          <SearchableCombobox
+            options={stateOptions}
             value={data.state}
-            onChange={(e) => onChange({ ...data, state: e.target.value })}
-            className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none"
-          >
-            <option value="" disabled>Select State / UT</option>
-            {SUPERADMIN_LIBRARIES_INDIAN_STATES_AND_UTS.map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
+            onChange={(val) => onChange({ ...data, state: val })}
+            placeholder="Select State / UT"
+            searchPlaceholder="Search state..."
+            clearable={false}
+            countLabel="states"
+            data-testid="superadmin-library-create-state-select"
+          />
         </div>
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">PIN Code</label>

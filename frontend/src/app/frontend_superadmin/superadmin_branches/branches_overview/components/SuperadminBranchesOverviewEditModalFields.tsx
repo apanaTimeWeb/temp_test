@@ -2,6 +2,8 @@
 // RESPONSIBILITY: Render form fields for editing branch location, contact, manager, and software module entitlements.
 import { MapPin, Armchair, Clock, Calendar, ShieldCheck } from 'lucide-react';
 import { SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/constants/SuperadminBranchesOverviewData';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { useMemo } from 'react';
 
 interface SuperadminBranchesOverviewEditModalFieldsProps {
   city: string;
@@ -60,6 +62,13 @@ export default function SuperadminBranchesOverviewEditModalFields({
   modules,
   onToggleModule,
 }: SuperadminBranchesOverviewEditModalFieldsProps) {
+  // Transform Indian states to ComboboxOption for SearchableCombobox (37 states/UTs > 20, Rule 20 requires SearchableCombobox)
+  const stateOptions = useMemo<ComboboxOption[]>(() =>
+    SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS.map((s) => ({
+      value: s,
+      label: s,
+    })), []);
+
   return (
     <>
       {/* Location & Contact */}
@@ -81,19 +90,15 @@ export default function SuperadminBranchesOverviewEditModalFields({
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-secondary mb-1">State / UT</label>
-            <select
+            <SearchableCombobox
+              options={stateOptions}
               value={state}
-              onChange={(e) => setState(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
-            >
-              <option value="">Select State / UT</option>
-              {state && !SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS.includes(state as typeof SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS[number]) && (
-                <option value={state}>{state} (Legacy)</option>
-              )}
-              {SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
+              onChange={setState}
+              placeholder="Select State / UT"
+              searchPlaceholder="Search state..."
+              aria-invalid={false}
+              data-testid="superadmin-branch-edit-state-select"
+            />
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-secondary mb-1">PIN Code</label>

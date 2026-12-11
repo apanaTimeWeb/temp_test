@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { X, ShieldPlus, AlertCircle } from 'lucide-react';
 import type { RoleDefinition, RoleCategory, RoleAccessScope } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface SuperadminRoleCreateModalProps {
   isOpen: boolean;
@@ -129,18 +130,22 @@ export default function SuperadminRoleCreateModal({
 
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Clone Base Permissions From</label>
-            <select
+            <SearchableCombobox
+              options={[
+                { value: '', label: '-- Start from Blank (No Permissions) --' },
+                ...existingRoles.map((r): ComboboxOption => ({
+                  value: r.id,
+                  label: r.name,
+                  subLabel: r.roleCategory,
+                })),
+              ]}
               value={templateId}
-              onChange={(e) => setTemplateId(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-slate-900 dark:text-white focus:border-indigo-400 outline-none"
-            >
-              <option value="">-- Start from Blank (No Permissions) --</option>
-              {existingRoles.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name} ({r.roleCategory})
-                </option>
-              ))}
-            </select>
+              onChange={setTemplateId}
+              placeholder="Start from Blank or select role..."
+              searchPlaceholder="Search role..."
+              clearable={false}
+              countLabel="roles"
+            />
           </div>
 
           <div>

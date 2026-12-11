@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { PlusCircle, X, Check } from 'lucide-react';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface SuperadminSubscriptionsOverviewNewModalProps {
   isOpen: boolean;
@@ -112,22 +113,26 @@ export default function SuperadminSubscriptionsOverviewNewModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Select SaaS Plan</label>
-              <select
+              <SearchableCombobox
+                options={[
+                  { value: 'Free Tier', label: 'Free Community Tier (₹0/mo)' },
+                  { value: 'Starter', label: 'Starter (1 Branch · ₹999/mo)' },
+                  { value: 'Professional', label: 'Professional (3 Branches · ₹2,999/mo)' },
+                  { value: 'Enterprise', label: 'Enterprise (10 Branches · ₹4,999/mo)' },
+                ]}
                 value={selectedPlan}
-                onChange={(e) => {
-                  setSelectedPlan(e.target.value);
-                  if (e.target.value === 'Free Tier') { setCustomPrice(0); setBranchesCount(1); }
-                  if (e.target.value === 'Starter') { setCustomPrice(999); setBranchesCount(1); }
-                  if (e.target.value === 'Professional') { setCustomPrice(2999); setBranchesCount(3); }
-                  if (e.target.value === 'Enterprise') { setCustomPrice(4999); setBranchesCount(10); }
+                onChange={(val) => {
+                  setSelectedPlan(val);
+                  if (val === 'Free Tier') { setCustomPrice(0); setBranchesCount(1); }
+                  if (val === 'Starter') { setCustomPrice(999); setBranchesCount(1); }
+                  if (val === 'Professional') { setCustomPrice(2999); setBranchesCount(3); }
+                  if (val === 'Enterprise') { setCustomPrice(4999); setBranchesCount(10); }
                 }}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-slate-900 dark:text-slate-100"
-              >
-                <option value="Free Tier">Free Community Tier (₹0/mo)</option>
-                <option value="Starter">Starter (1 Branch · ₹999/mo)</option>
-                <option value="Professional">Professional (3 Branches · ₹2,999/mo)</option>
-                <option value="Enterprise">Enterprise (10 Branches · ₹4,999/mo)</option>
-              </select>
+                placeholder="Select SaaS Plan..."
+                searchPlaceholder="Search plan..."
+                clearable={false}
+                countLabel="plans"
+              />
             </div>
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Allowed Branches</label>

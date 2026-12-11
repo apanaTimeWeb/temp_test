@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Renders the Platform Identity, Regional Defaults, and Localization configuration card.
 // DATA FLOW: RHF context -> SuperadminSettingsGeneralPlatformRegionalCard -> user input -> form state
+import { useMemo } from 'react';
 import type { FC } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Globe, DollarSign, Clock, Languages, Upload } from 'lucide-react';
@@ -10,9 +11,20 @@ import {
   AVAILABLE_LANGUAGES,
   AVAILABLE_CURRENCIES,
 } from '@/app/frontend_superadmin/superadmin_settings/settings_general/constants/SuperadminSettingsGeneralConstants';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
-  const { register, formState: { errors } } = useFormContext<SuperadminSettingsFormValues>();
+  const { register, watch, setValue, formState: { errors } } = useFormContext<SuperadminSettingsFormValues>();
+  const timezoneValue = watch('generalConfig.timezone');
+  const languageValue = watch('generalConfig.defaultLanguage');
+  const currencyValue = watch('generalConfig.currency');
+
+  const timezoneOptions = useMemo<ComboboxOption[]>(() =>
+    AVAILABLE_TIMEZONES.map((tz) => ({ value: tz.value, label: tz.label })), []);
+  const languageOptions = useMemo<ComboboxOption[]>(() =>
+    AVAILABLE_LANGUAGES.map((lang) => ({ value: lang.code, label: `${lang.flag} ${lang.name}` })), []);
+  const currencyOptions = useMemo<ComboboxOption[]>(() =>
+    AVAILABLE_CURRENCIES.map((curr) => ({ value: curr.code, label: `${curr.code} — ${curr.name}` })), []);
 
   return (
     <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/95 via-white dark:via-[#090d24]/95 to-slate-50 dark:to-[#050714]/95 backdrop-blur-md shadow-xl shadow-black/40 p-6 space-y-6 hover:border-indigo-500/35 motion-safe:transition-all">
@@ -88,18 +100,17 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             <Clock size={13} className="text-indigo-600 dark:text-indigo-400" />
             Default Timezone <span className="text-rose-600 dark:text-rose-400">*</span>
           </label>
-          <select
+          <SearchableCombobox
             id="settings-default-timezone"
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            {...register('generalConfig.timezone')}
+            options={timezoneOptions}
+            value={timezoneValue}
+            onChange={(val) => setValue('generalConfig.timezone', val as SuperadminSettingsFormValues['generalConfig']['timezone'], { shouldDirty: true, shouldValidate: true })}
+            placeholder="Select timezone..."
+            searchPlaceholder="Search timezone..."
+            clearable={false}
+            countLabel="timezones"
             data-testid="superadmin-settings-timezone-select"
-          >
-            {AVAILABLE_TIMEZONES.map((tz) => (
-              <option key={tz.value} value={tz.value} className="bg-slate-50 dark:bg-slate-950 text-text-primary">
-                {tz.label}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         {/* Default Language */}
@@ -108,18 +119,17 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             <Languages size={13} className="text-indigo-600 dark:text-indigo-400" />
             Default Language <span className="text-rose-600 dark:text-rose-400">*</span>
           </label>
-          <select
+          <SearchableCombobox
             id="settings-default-language"
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            {...register('generalConfig.defaultLanguage')}
+            options={languageOptions}
+            value={languageValue}
+            onChange={(val) => setValue('generalConfig.defaultLanguage', val as SuperadminSettingsFormValues['generalConfig']['defaultLanguage'], { shouldDirty: true, shouldValidate: true })}
+            placeholder="Select language..."
+            searchPlaceholder="Search language..."
+            clearable={false}
+            countLabel="languages"
             data-testid="superadmin-settings-language-select"
-          >
-            {AVAILABLE_LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.code} className="bg-slate-50 dark:bg-slate-950 text-text-primary">
-                {lang.flag} {lang.name}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         {/* Default Currency */}
@@ -128,18 +138,17 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             <DollarSign size={13} className="text-amber-600 dark:text-amber-400" />
             Default Currency <span className="text-rose-600 dark:text-rose-400">*</span>
           </label>
-          <select
+          <SearchableCombobox
             id="settings-default-currency"
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            {...register('generalConfig.currency')}
+            options={currencyOptions}
+            value={currencyValue}
+            onChange={(val) => setValue('generalConfig.currency', val as SuperadminSettingsFormValues['generalConfig']['currency'], { shouldDirty: true, shouldValidate: true })}
+            placeholder="Select currency..."
+            searchPlaceholder="Search currency..."
+            clearable={false}
+            countLabel="currencies"
             data-testid="superadmin-settings-currency-select"
-          >
-            {AVAILABLE_CURRENCIES.map((curr) => (
-              <option key={curr.code} value={curr.code} className="bg-slate-50 dark:bg-slate-950 text-text-primary">
-                {curr.code} — {curr.name}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         {/* Platform Logo & Favicon Assets */}

@@ -3,7 +3,7 @@
 /** Data-Flow: owning feature event -> local dialog/confirmation state -> typed callback to the owning component; API writes remain contract-gated. */
 
 import { useSuperadminUsersDirectoryValidationMessage } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryValidationMessage';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, KeyRound, RefreshCw, Shield, ShieldCheck, X } from 'lucide-react';
@@ -14,6 +14,7 @@ import { SUPERADMIN_USERS_CREATE_ROLE_OPTIONS, SUPERADMIN_USERS_DEFAULT_FORM_VAL
 import { SUPERADMIN_USERS_FORM_SCHEMA, type SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
 import { useTranslations } from 'next-intl';
 import { useSuperadminUsersDirectoryUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryUnsavedChangesGuard';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 /** Accessible, schema-validated editor for the preview-only users experience. */
 export default function SuperadminUsersDirectoryModal({ showModal, editUser, onClose, handleSave }: SuperadminUsersModalProps) {
@@ -25,8 +26,43 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
   onCloseRef.current = onClose;
 
   const [showPassword, setShowPassword] = useState(false);
-  const [libraries, setLibraries] = useState<Array<{ id: string; name: string; code?: string }>>([]);
+  const [libraries, setLibraries] = useState<Array<{ id: string; name: string; code?: string; city?: string }>>([]);
   const [librariesLoading, setLibrariesLoading] = useState(false);
+  const [librarySearch, setLibrarySearch] = useState('');
+  const [librarySearchDebounced, setLibrarySearchDebounced] = useState('');
+
+  // Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLibrarySearchDebounced(librarySearch);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [librarySearch]);
+
+  // Fetch libraries with debounced search
+  useEffect(() => {
+    if (!showModal || editUser) return;
+    let active = true;
+    setLibrariesLoading(true);
+    void fetchUsersDirectoryLibraries(librarySearchDebounced)
+      .then((res) => {
+        if (!active) return;
+        const items = (extractSuperadminArray(res) ?? []) as Array<{ id?: string; name?: string; code?: string; city?: string }>;
+        setLibraries(
+          items
+            .filter((item): item is { id: string; name: string; code?: string; city?: string } => Boolean(item?.id && item?.name))
+            .map((item) => ({ id: item.id, name: item.name, code: item.code, city: item.city })),
+        );
+      })
+      .catch(() => {
+        if (active) setLibraries([]);
+      })
+      .finally(() => {
+        if (active) setLibrariesLoading(false);
+      });
+    return () => { active = false; };
+  }, [editUser, showModal, librarySearchDebounced]);
+
   const {
     register,
     handleSubmit,
@@ -54,6 +90,8 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
     // Keep clean-form dismissal synchronous and avoid opening a confirmation dialog.
     if (!isDirtyRef.current) {
       onCloseRef.current();
+      setLibrarySearch('');
+      setLibrarySearchDebounced('');
       return;
     }
 
@@ -61,7 +99,11 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
     // confirmation dialog is open, so concurrent events cannot close the draft.
     closeRequestPendingRef.current = true;
     try {
-      if (await confirmLeaveRef.current()) onCloseRef.current();
+      if (await confirmLeaveRef.current()) {
+        onCloseRef.current();
+        setLibrarySearch('');
+        setLibrarySearchDebounced('');
+      }
     } catch {
       // Fail closed: an unavailable confirmation must never discard a dirty draft.
     } finally {
@@ -69,28 +111,13 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
     }
   };
 
-  useEffect(() => {
-    if (!showModal || editUser) return;
-    let active = true;
-    setLibrariesLoading(true);
-    void fetchUsersDirectoryLibraries()
-      .then((res) => {
-        if (!active) return;
-        const items = (extractSuperadminArray(res) ?? []) as Array<{ id?: string; name?: string; code?: string }>;
-        setLibraries(
-          items
-            .filter((item): item is { id: string; name: string; code?: string } => Boolean(item?.id && item?.name))
-            .map((item) => ({ id: item.id, name: item.name, code: item.code })),
-        );
-      })
-      .catch(() => {
-        if (active) setLibraries([]);
-      })
-      .finally(() => {
-        if (active) setLibrariesLoading(false);
-      });
-    return () => { active = false; };
-  }, [editUser, showModal]);
+  // Transform libraries to ComboboxOption for SearchableCombobox
+  const libraryOptions = useMemo<ComboboxOption[]>(() =>
+    libraries.map((lib) => ({
+      value: lib.id,
+      label: lib.name,
+      subLabel: lib.code ? `${lib.code} · ${lib.city}` : lib.city,
+    })), [libraries]);
 
   // Effect contract: manage keyboard focus, Escape/Tab behavior, and focus restoration for the active dialog or drawer; dependency set [editUser, reset, showModal] is the deliberate re-run boundary.
   useEffect(() => {
@@ -273,29 +300,23 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                     data-testid="superadmin-users-users-superadmin-user-branch-6"
                   />
                 ) : (
-                  <select
-                    id="superadmin-user-branch"
+                  <SearchableCombobox
+                    options={libraryOptions}
                     value={selectedLibraryId}
-                    disabled={librariesLoading}
-                    onChange={(e) => {
-                      const lib = libraries.find((item) => item.id === e.target.value);
+                    onChange={(value) => {
+                      const lib = libraries.find((item) => item.id === value);
                       setValue('libraryId', lib?.id ?? '', { shouldValidate: true, shouldDirty: true });
                       setValue('branch', lib?.name ?? '', { shouldValidate: true, shouldDirty: true });
                     }}
-                    className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    placeholder={librariesLoading ? 'Loading libraries...' : 'Select a library...'}
+                    searchPlaceholder="Search by name, city, code..."
+                    disabled={librariesLoading}
                     aria-invalid={Boolean(errors.branch)}
                     aria-describedby={errors.branch ? 'superadmin-user-branch-error' : undefined}
                     data-testid="superadmin-users-users-superadmin-user-branch-6"
-                  >
-                    <option value="" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
-                      {librariesLoading ? 'Loading libraries...' : 'Select a library...'}
-                    </option>
-                    {libraries.map((lib) => (
-                      <option key={lib.id} value={lib.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
-                        {lib.code ? `${lib.name} (${lib.code})` : lib.name}
-                      </option>
-                    ))}
-                  </select>
+                    search={librarySearch}
+                    onSearchChange={setLibrarySearch}
+                  />
                 )}
                 {errors.branch?.message && <p id="superadmin-user-branch-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.branch.message)}</p>}
               </div>

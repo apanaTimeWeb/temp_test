@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { PlusCircle, X, Check, Building2 } from 'lucide-react';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
@@ -12,6 +12,7 @@ import {
 import SuperadminBillingCreateInvoiceAddressSection from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreateInvoiceAddressSection';
 import SuperadminBillingCreateInvoiceTaxSection from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreateInvoiceTaxSection';
 import SuperadminBillingCreateInvoicePaymentControls from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreateInvoicePaymentControls';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export { CANONICAL_LIBRARY_TENANTS, type LibraryTenantOption };
 
@@ -195,19 +196,23 @@ export default function SuperadminBillingCreateInvoiceModal({
                   <Building2 size={12} className="text-primary" />
                   <span>Tenant / Library *</span>
                 </label>
-                <select
+                <SearchableCombobox
+                  options={[
+                    ...CANONICAL_LIBRARY_TENANTS.map((lib): ComboboxOption => ({
+                      value: lib.name,
+                      label: lib.name,
+                      subLabel: lib.cityStatePin.split(',')[0],
+                    })),
+                    { value: '__custom__', label: '➕ Other / Custom Library...' },
+                  ]}
                   value={selectedLibraryOption}
-                  onChange={(e) => handleLibraryChange(e.target.value)}
+                  onChange={handleLibraryChange}
+                  placeholder="Select Tenant / Library..."
+                  searchPlaceholder="Search library or city..."
+                  clearable={false}
+                  countLabel="libraries"
                   data-testid="superadmin-billing-create-invoice-tenant-select"
-                  className="w-full rounded-xl border border-border bg-input px-3 py-2 text-primary focus:border-primary focus:outline-none cursor-pointer"
-                >
-                  {CANONICAL_LIBRARY_TENANTS.map((lib) => (
-                    <option key={lib.name} value={lib.name}>
-                      {lib.name} ({lib.cityStatePin.split(',')[0]})
-                    </option>
-                  ))}
-                  <option value="__custom__">➕ Other / Custom Library...</option>
-                </select>
+                />
               </div>
             </div>
 

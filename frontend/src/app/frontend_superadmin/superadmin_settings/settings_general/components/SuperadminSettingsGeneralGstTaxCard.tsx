@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   Building2, Hash, ShieldCheck, Save, Percent, FileText, CheckCircle2, RefreshCw
 } from 'lucide-react';
 import { INDIAN_GST_STATES_AND_UTS } from '@/app/frontend_superadmin/superadmin_settings/settings_general/constants/SuperadminSettingsGeneralConstants';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface SuperadminGstTaxSettingsState {
   legalName: string;
@@ -155,24 +156,27 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">State & Code</label>
-            <select
+            <SearchableCombobox
+              options={INDIAN_GST_STATES_AND_UTS.map((s): ComboboxOption => ({
+                value: s.name,
+                label: `${s.name} (${s.code})`,
+                subLabel: `Code ${s.code}`,
+              }))}
               value={config.state}
-              onChange={(e) => {
-                const matched = INDIAN_GST_STATES_AND_UTS.find((s) => s.name === e.target.value);
+              onChange={(val) => {
+                const matched = INDIAN_GST_STATES_AND_UTS.find((s) => s.name === val);
                 setConfig({
                   ...config,
-                  state: e.target.value,
+                  state: val,
                   stateCode: matched?.code ?? config.stateCode,
                 });
               }}
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-400"
-            >
-              {INDIAN_GST_STATES_AND_UTS.map((s) => (
-                <option key={s.name} value={s.name}>
-                  {s.name} ({s.code})
-                </option>
-              ))}
-            </select>
+              placeholder="Select State & Code"
+              searchPlaceholder="Search state or code..."
+              clearable={false}
+              countLabel="states"
+              data-testid="superadmin-settings-gst-state-select"
+            />
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">PIN Code</label>
