@@ -83,7 +83,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
 
               return (
                 <th
-                  key={field}
+                  key={`${field}-${index}`}
                   scope="col"
                   aria-sort={canSort ? ariaSort : undefined}
                   className={`border-b border-border px-4 py-3.5 font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 ${getColumnWidthClass(column.width, column.minWidth, field)}`}
@@ -130,7 +130,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
                   const content = column.cellRenderer ? (column.cellRenderer as unknown as (params: SemanticCellParams<T>) => ReactNode)({ data: row, value, colDef: { field } }) : column.valueFormatter ? column.valueFormatter({ data: row, value, colDef: { field } }) : value;
                   const cellClass = typeof column.cellClass === 'function' ? column.cellClass() : column.cellClass;
                   return (
-                    <td key={field} data-label={column.headerName ?? field} className={`px-4 py-3.5 align-middle ${cellClass ?? ''}`}>
+                    <td key={`${field}-${index}`} data-label={column.headerName ?? field} className={`px-4 py-3.5 align-middle ${cellClass ?? ''}`}>
                       {typeof content === 'boolean' ? tCopy(content ? 'COPY.BOOLEAN_TRUE' : 'COPY.BOOLEAN_FALSE') : displayValue(content as ReactNode)}
                     </td>
                   );
