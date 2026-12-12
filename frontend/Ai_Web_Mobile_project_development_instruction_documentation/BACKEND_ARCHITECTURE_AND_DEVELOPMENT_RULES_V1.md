@@ -224,12 +224,19 @@ Every AI agent MUST consult this index before beginning any audit or implementat
 | 0H | Canonical Naming Single Source of Truth | Naming | All files and folders | Naming matches Rule 0H table |
 | 0I | Strict Maximum Nesting Depth Law | Structure | Sub-module nesting depth | Depth = 1 (`{submodule}/`), zero sub-submodules |
 | 2 | Descriptive AI-Contextual Filenames | Naming | All backend files | Files begin with role+module prefix |
+| 27 | API Testing Strategy (Three-Tier: Jest Unit + API E2E + Selenium UI) | Testing | Unit and API suites, plus Selenium for web-backed features | Evidence from each applicable layer, including mapped browser assertions |
 | 82A | Complete UI Data Contract | API Contract | UI-backed endpoints | Response DTO, serializer, frontend contract test |
+| 112 | Complete Isolation for E2E and Selenium Testing | Testing | API E2E and Selenium suites | Mirrored tree, local fixtures, test discovery and import boundaries |
+| 112A | Selenium UI Coverage | Browser behavior | Each web UI in scope | Source-derived inventory, expected outcomes and scenario applicability |
+| 112B | Selenium Execution and Runtime Verification | Execution | Each Selenium verification run | Ordered run record, environment, results and retests |
+| 112C | Selenium Coverage Ledger and Evidence | Traceability | Each web UI in scope | Inventory-to-result reconciliation and sanitized run artifacts |
+| 112D | Selenium Cross-Domain Business Workflows | Integration | Contract-defined web journeys | Owning sub-module, journey steps and integrated outcome evidence |
+| 113 | Conditional Runtime Verification & Capability-Truth Delivery Rule | Verification | All deliveries, with the Selenium execution requirement in 112B | Distinct source, execution and verification evidence |
 | 116 | OpenAPI Documentation and MCP-Ready API Design | API Documentation | REST endpoints | Controller annotations / spec output |
 | 117 | Universal RAG-Ready Projections | Query/API | All GET query endpoints | `?format=rag` returns token-optimized text |
 
 > ⛔ **AI MANDATORY NOTE — THIS IS NOT OPTIONAL:**
-> **Every rule from `0A` through `124` (including all lettered rules `0A.1`–`0I`, `39A`–`39B`, `82A`) is mandatory** — whether or not it appears in this quick-navigation table. Unlisted rules are NOT lower priority; they carry equal normative authority.
+> **Every rule from `0A` through `124` (including all lettered rules `0A.1`–`0I`, `39A`–`39B`, `82A`, `112A`–`112D`) is mandatory** — whether or not it appears in this quick-navigation table. Unlisted rules are NOT lower priority; they carry equal normative authority.
 >
 > ## Canonical Rule Reference Policy
 > Audit and repair workflows MUST reference rules by their official canonical names and section titles rather than fragile numerical spans alone. Audits evaluate against all currently numbered and lettered rules in `BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md`, including the Structure Gate, Multi-Tenancy Contract, Mobile-First Rules (Rules 120–124), and Minimum Evidence Standard.
@@ -612,6 +619,7 @@ To eliminate all ambiguity between Rule 0F, Rule 0A.2, and Rule 2 (file naming),
 **The key rule in one sentence:** Sub-folders inside a sub-module use the SUBMODULE capability as prefix; files inside those folders use the ROLE+SUBMODULE+DESCRIPTION formula. Never mix them up.
 
 - **Sub-Module NestJS Registration File Exemption:** Sub-module registration files (`{submodule}.module.ts`, e.g., `members-directory.module.ts`, `attendance-dashboard.module.ts`) and sub-module documentation trio files (`{submodule}-backend-feature.md`, `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`) are explicitly exempt from the `[role]-` prefix rule because they represent the autonomous capability itself and are uniquely identified by their sub-module directory name. All executable service, controller, repository, and DTO files inside `{submodule}-{artifact}/` MUST carry the full `[role]-[submodule]-[description].[type].ts` prefix.
+- Under the separate `backend-selenium/` root, apply Rule 112 to Python test and helper names and Rule 112C to coverage and evidence filenames. The mirrored directories identify their owning role and sub-module.
 
 ```text
 backend-admin/
@@ -1021,6 +1029,8 @@ Rename all controllers, services, and models to be extremely descriptive based o
 When you tag a file for AI context (e.g., `@[Filename]`), the AI should instantly know exactly what module it belongs to and what it does, even without seeing the folder path. Duplicate filename collisions are eliminated.
 - ❌ **BAD:** `auth.py`, `utils.js`, `helpers.ts`, `SearchBar.tsx`
 - ✅ **GOOD:** `admin-auth-sessions-jwt-token-generator.service.ts`, `admin-billing-webhooks-stripe-payment.controller.ts`, `admin_attendance_checkins_validator.py`
+
+**External Python test suites.** Rule 112 governs test filenames under `backend-e2e/` and `backend-selenium/`. Importable Python helpers use snake_case. Selenium helpers follow the owner naming and runner isolation provisions in Rule 112. Rule 112C defines the Selenium inventory, ledger and report filenames.
 * **The Rule (CRITICAL):** Every implementation file name inside a sub-module MUST begin with the full `[role]-[submodule]-` prefix (e.g., `admin-billing-invoices-search.controller.ts`). *(Exceptions: (1) Global configuration, constants, types, utilities, and root tooling files like `api-response.types.ts`, `database.config.ts`, or `event-registry.constants.ts` in `src/core/` or `src/infrastructure/`, plus shared role-core framework plumbing inside `backend-{role}/{role}-core/` such as `[role]-core-*.guard.ts` and `[role]-core-*.ts`. (2) Sub-module registration files (`{submodule}.module.ts`, e.g., `members-directory.module.ts`) and documentation trio files (`{submodule}-backend-feature.md`, `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`) are exempt from `[role]-` per Rule 0H.)*
 * **Component/Class Internal Naming:** The exported class name MUST exactly match the filename logic (converted to PascalCase). For example, `superadmin-auth.module.ts` exports `class SuperadminAuthModule`; `manager-auth-sessions-command.controller.ts` exports `class ManagerAuthSessionsCommandController`. This prevents AI hallucination.
 * **Business Folders Prefixing (CRITICAL):** NEVER use generic names for ANY structural business folders (e.g., `modules/`, `common/`, `config/`, `database/`, `utils/`, `i18n/`, `middleware/`, etc.) anywhere in the project. ALL business folders MUST be explicitly prefixed with their parent domain/role name.
@@ -1820,6 +1830,10 @@ portability_score: "10/10"
 - [ ] 9. **Standard 8-State Mock Scenario Catalog**: Harness implements the 8 canonical scenarios (`ACTIVE`, `EMPTY`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `SERVER_500`, `TIMEOUT`).
 - [ ] 10. **AI Portability Guarantee**: Submodule folder can be independently zipped, provided to an external autonomous AI agent, compiled cleanly (`tsc --noEmit`), tested, audited, and repaired in 100% total isolation.
 
+For a web-backed release, record the matching Selenium inventory and the Gate 14 assessment. The 10/10 ZIP checklist establishes source portability. Production certification also requires the integrated runtime evidence in Rules 112B–112D.
+
+For an autonomous handoff, supply the owner's Selenium context in a companion ZIP, an approved combined archive preserving both root paths, or a verified host artifact reference. Record the choice and contents in `AI_REPAIR_SCOPE.md`. Include the matching test source, local helpers, fixtures, role's `_test-forbidden.md`, runner configuration, source inventory, ledger and test contract. Include the available sanitized run evidence or list the deferred cases and prerequisites. Identify the backend/frontend revisions, suite revision and artifact digest or immutable host ID. Verify the recipient can resolve the reference or open the archive and locate the listed files. These artifacts provide review context within the existing writable scope.
+
 ### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
@@ -2048,6 +2062,7 @@ Before marking any migration PASS, ALL of the following MUST be verified with ev
   1. **Jest `.spec.ts` (Unit Tests):** Co-located with source files (see Rule 11). Tests individual service methods, DTOs, and utilities in isolation with mocked dependencies. This is the AI's primary safety net when modifying a micro-file.
   2. **Python `pytest` (Black-Box E2E / API Tests):** Lives in a top-level `backend-e2e/` directory, completely decoupled from the Node.js runtime. **CRITICAL: While `backend-e2e/` is separated from `src/`, its internal directory structure MUST mirror the 4-tier hierarchy `backend-{role}/{role}-modules/{role}-{domain}/{submodule}/` (files MUST end with `-e2e.py`, e.g., `backend-e2e/backend-superadmin-e2e/superadmin-modules/superadmin-dashboard/dashboard-overview/test-superadmin-dashboard-overview-e2e.py`, matching Rule 112). Never dump test files into a flat `backend-e2e/` root folder.**
   3. **Python Selenium (UI Behavior Tests):** Lives in a top-level `backend-selenium/` directory mirroring the same 4-tier path. Files MUST end with `-selenium.py` (e.g., `test-superadmin-dashboard-overview-selenium.py`).
+     Selenium owns user-visible behavior on every in-scope web route, including the outcome of each functional action and persistence across real business journeys. Derive coverage from frontend source (112A), execute it in the prescribed order (112B), reconcile it against evidence (112C), and verify integrated journeys through the browser (112D). Python API E2E independently verifies endpoint contracts, authorization and tenant isolation.
 * **Strict Boundary:** Jest is NEVER used for API/E2E testing. Pytest is NEVER used for unit testing internal service logic. These three tiers must never overlap.
 
 ## Summary Checklist for Developers Providing Context to AI:
@@ -2245,6 +2260,7 @@ Before marking any migration PASS, ALL of the following MUST be verified with ev
   - Frontend Role Container (`frontend_{role}`) ➔ Backend Role Container (`backend-{role}/`)
   - Frontend Tier 3 Domain Container (`{role}_{domain}`) ➔ Backend Tier 3 Feature Domain Module (`{role}-modules/{role}-{domain}/`)
   - Frontend Tier 4 Autonomous Submodule (`{submodule}`) ➔ Backend Tier 4 Autonomous Sub-Module (`{submodule}/`)
+  - For Selenium coverage of shared screens and frontend-only behavior without a corresponding backend sub-module, use the test owner mapping in Rule 112A. A test ownership mapping never creates a backend business module.
 * **Zero Flat Submodule Dumping Law:** Granular sub-modules (e.g., `crm-enquiries`, `crm-leads`, `accounting-assets`, `accounting-invoices`) MUST NEVER be dumped flatly directly under `{role}-modules/`. They MUST be nested inside their owning Tier 3 Feature Domain Module (e.g., `backend-superadmin/superadmin-modules/superadmin-accounting/accounting-assets/`). Flat dumping of sub-modules into the role module root is a **P0 Architecture Violation**.
 * **Strict Anti-Action Nano-Module Ban:** Creating a backend module or sub-module for a single CRUD action or form (e.g., `crm-enquiry-add/`, `member-create/`, `asset-maintenance-add/`) is a **CRITICAL P0 ARCHITECTURE VIOLATION**. Actions are NOT modules; they are endpoints, controller methods, service methods, and DTOs within the parent entity's autonomous sub-module (`crm-enquiries/`).
 * **Canonical ERP Domain Taxonomy & Anti-Junk-Drawer Law:** Backend domain modules MUST align to standard cohesive business bounded contexts (CRM, Accounting, Attendance, Inventory, HR, Members, Billing, Subscriptions, Platform, Gyms, Reports).
@@ -3635,7 +3651,7 @@ When adding a new enum value, a database migration MUST be generated to update t
    - For background job queues: is a Dead Letter Queue configured for all retry-exhausted jobs? (Rule 61)
    - If the change touches `auth/`, `billing/`, `webhooks/`, or `tenant-provisioning/`, has a human reviewed it? (Rule 93)
 6. Run automated CI gates: SAST, SCA, secrets scan, `tsc --noEmit` (NestJS) or `mypy --strict` (Django). (Rule 90)
-7. Generate co-located Jest `.spec.ts` unit tests, standalone `[submodule].harness.ts` + 8-state mock catalog, and `pytest` / Selenium tests (host runtime execution optional/handled by CI) to confirm contract compliance.
+7. Generate co-located Jest `.spec.ts` unit tests, standalone `[submodule].harness.ts` + 8-state mock catalog, and `pytest` API E2E tests (host runtime execution optional/handled by CI). For Selenium, execute available runtime checks under Rules 112B and 113 and reconcile the results under Rule 112C.
 8. For security-critical modules, ensure `CODEOWNERS` human approval is obtained. (Rule 93)
 9. Review the AI's isolated changes one final time.
 
@@ -4071,12 +4087,17 @@ The "Extreme Isolation" and "WET over DRY" principles apply just as strictly to 
    - **Root Level:** `src/backend-superadmin/` ➔ `backend-e2e/backend-superadmin-e2e/` (API) or `backend-selenium/backend-superadmin-selenium/` (UI)
    - **Sub-Module Level:** `src/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/` ➔ `backend-e2e/backend-superadmin-e2e/superadmin-modules/superadmin-dashboard/dashboard-overview/` (API) or `backend-selenium/backend-superadmin-selenium/superadmin-modules/superadmin-dashboard/dashboard-overview/` (UI)
    - This exact 1-to-1 path mirroring ensures that developers and AI agents always know exactly where the E2E or Selenium test for a specific module lives.
+   - Rule 112A assigns the four-tier Selenium suite for web behavior without a dedicated backend counterpart.
    - ❌ **BAD:** `e2e/admin/` or `selenium/members/`
    - ✅ **GOOD:** `backend-e2e/backend-admin-e2e/` and `backend-selenium/backend-superadmin-selenium/`
 
 2. **Strict File Naming Convention (Suffix Enforced):** Every E2E and Selenium test file MUST encode the role and sub-module name cleanly and mirror the Tier-4 sub-module hierarchy (`{role}-modules/{role}-{domain}/{submodule}/`). Test files MUST end with `-e2e.py` or `-selenium.py` (configured via `pytest.ini` `python_files = test-*.py test_*.py`), while any co-located helper module imported in Python MUST use `snake_case` (e.g., `manager_auth_helper.py` — never hyphens in Python importable modules).
    - **E2E (API) Format:** `test-[role]-[submodule]-e2e.py` (e.g., `test-superadmin-dashboard-overview-e2e.py`)
    - **Selenium (UI) Format:** `test-[role]-[submodule]-selenium.py` (e.g., `test-superadmin-dashboard-overview-selenium.py`)
+   - Keep the canonical Selenium file as a runnable suite. A large sub-module MAY add sibling files named `test-[role]-[submodule]-[page-or-scenario]-selenium.py`, such as `test-admin-members-directory-search-selenium.py` or `test-admin-members-directory-permissions-selenium.py`. Give each case one implementation and verify pytest collects the canonical and split files directly.
+   - Configure the Selenium runner itself to collect `test-*.py` (for example in `backend-selenium/pytest.ini`). A configuration under the sibling `backend-e2e/` root applies only when explicitly selected. Compare the collected node IDs with the planned cases before interpreting the run.
+   - For Selenium, run both collection and execution in a fresh pytest process per owning sub-module, targeting only that directory. Set `addopts = --import-mode=prepend` in the Selenium configuration so a test in a mirrored, non-package directory can import its co-located helper. Keep sibling directories out of `PYTHONPATH` and test-managed `sys.path`. To run a role or the application, dispatch these processes and aggregate their per-owner results under Rule 112C. This keeps each owner's Python module cache local even when legacy helper names coincide.
+   - Name new Selenium helper modules `{role}_{submodule}_{responsibility}.py` using underscores throughout, for example `admin_members_directory_auth_helper.py`. Existing local helpers may keep their names when discovery and an import provenance check confirm that the helper's resolved `__file__` is inside the running suite's directory.
    - ❌ **BAD:** `test_dashboard.py` or `api_test.py`
    - ✅ **GOOD:** `test-admin-members-directory-e2e.py` (lives inside `backend-e2e/backend-admin-e2e/admin-modules/admin-members/members-directory/`)
 
@@ -4094,15 +4115,163 @@ The "Extreme Isolation" and "WET over DRY" principles apply just as strictly to 
 7. **True Test Database (No Database Mocking):** E2E tests MUST be executed against a completely isolated, dedicated `test` database instance. E2E tests must trigger real network requests, hit real controllers, and execute real SQL/ORM queries. Mocking or stubbing the database in E2E tests is strictly forbidden. 
 
 8. **Anti-False-Passing (No "Always-Pass" Dummy Code):** AI agents MUST NOT generate trivial, superficial tests (e.g., `assert True` or just checking if a route returns 200 without inspecting the payload or database side effects) simply to appease test coverage or impress the user. A test is ONLY valid if it asserts the true business logic, validates exact payload shapes, and verifies database state changes. If the test would still pass after the actual business logic is deliberately broken, the test is invalid and will be rejected.
+   - Apply this requirement at the boundary each suite observes. API E2E checks payloads and persistence. Selenium checks the user-visible effect and, for persisted changes, reads the result back through the UI under Rule 112A.
 
-9. **Selenium Strict Locators (The data-testid Contract):** Every Selenium or UI interaction MUST strictly rely on `data-testid` attributes as the primary and only locator for interactive elements. The frontend is architecturally required (Rule 22) to provide a strictly formatted `data-testid` for all interactive elements and states. The UI changes frequently, and tests shouldn't crash because a single CSS class name changed. Do not write fallback locators that use brittle XPaths or CSS classes, as this encourages AI agents to ignore missing `data-testid` contracts.
+9. **Selenium strict locators.** Python Selenium MUST locate interactive elements and targetable UI states exclusively by stable `data-testid`. The ID format is `[role]_[submodule]-[component]-[action/state]`, documented in Extended Rule 22 of [WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md](./WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md#extended-rule-22--ai-testable-ui-accessible-selectors-first-data-testid-for-ambiguous-cases). That frontend rule prioritizes accessible selectors for its own tools. Rule 112 supplies the stricter locator requirement for this Python suite. Record a missing or ambiguous ID against the affected ledger case and identify the frontend owner. Use the approved repair scope to resolve it. Selector fallbacks are forbidden.
    - ❌ **BAD:** Hardcoding a brittle locator: `driver.find_element(By.CSS_SELECTOR, ".submit-btn-active")`
    - ✅ **GOOD:** Strictly using the immutable contract: `driver.find_element(By.CSS_SELECTOR, "[data-testid='admin_members_directory-addform-submit']")`
 
 **Why:** E2E and Selenium tests frequently become a tangled, brittle web of shared fixtures and helpers. If an AI agent modifies a shared authentication helper to fix a broken Manager test, it risks silently breaking the entire Admin E2E suite. Complete isolation ensures that test fixes remain highly localized and AI context is minimized. Tests must be real and resilient, not just "green" checkboxes.
 
-## Rule 113 — No AI Runtime Verification Requirement & Capability-Truth Delivery Rule
-* **The Rule:** AI agents are NOT required to execute code, run servers, or perform runtime verification to validate their changes, as they often lack the necessary local environment variables, database connections, or API keys.
+## Rule 112A — Selenium UI Coverage
+
+Before writing Selenium tests, inventory the supplied web frontend through these eleven levels.
+
+**Application → role → domain module → autonomous sub-module → page/route → section/tab → component → functional element → action → scenario/state → business workflow.**
+
+These are coverage dimensions. Keep the four-tier paths in Rule 112. A single test may verify several related actions when each has an identifiable assertion in the ledger. Decorative icons and static markup need separate coverage only when they convey a required outcome or expose an action.
+
+1. **Discover pages from source.** For each role, trace route registrations, dynamic route patterns, links, conditional rendering and role/feature gates to the implementing components. Include list, detail, create, edit, history and archive pages wherever they exist. Use representative seeded records for dynamic routes. For every page, verify its route, identity, correct record values, navigation destinations and applicable actions and states.
+2. **Trace the page interior.** Enumerate each tab, section, card, table, form and dialog, including content that appears after an interaction. For example, opening Member Details proves the page is reachable. The Payments tab requires its own assertion against the expected member's payments. Track both even if one test covers them.
+3. **Assert action outcomes.** For each supported action record the precondition, input, expected observable result and assertion. For a create flow, open the form, submit a uniquely identifiable record, observe confirmation, find that exact record, then reload and verify its saved values. For rejected or cancelled mutations, confirm the intended data stayed intact. Apply Rule 101's anti-false-passing test to each assertion.
+
+**Ownership of shared and frontend-only UI.** For each behavior record the defining frontend route/layout/component and the role, domain, sub-module and path of one accountable Selenium suite. Use the matching feature owner where one exists. For shared authentication or navigation, use the source-mapped auth or shell owner. If the shared component has no four-tier owner of its own, assign it to a consuming feature whose route or documented journey exercises it, citing the source or contract for that choice. Create the mirrored Selenium folder for that verified owner if its suite is missing. Reference the same inventory ID from other consumers and track role-specific outcomes as distinct cases. For a client-only control such as a local theme selector, identify its frontend owner and record the backend dependency as `none`. Classify backend-backed actions on the same screen individually under Rule 112B.
+
+If several consumers qualify, use the documented ownership assignment. If ownership cannot be established, retain the entry in the master inventory with `NOT_VERIFIED`, the candidate routes and the owner decision needed. It remains an open coverage gap. Creating a backend business module solely to house a browser test is forbidden.
+
+| Functional control | Required browser observation where applicable |
+|---|---|
+| Button, link, menu | Activated command produces its specified effect or opens the correct destination and record |
+| Dropdown, radio, checkbox, toggle | Available choices, selection and deselection where supported, and effect on displayed or saved state |
+| Text input, date picker | Accepted values, date or value limits and visible errors for rejected input |
+| Search, filter | Matching records appear and seeded non-matches are excluded |
+| Sorting, pagination | Expected record order and identities across page boundaries, with no missing or repeated rows for the fixture |
+| Dialog or form | Open, close, cancel and submit paths, including the resulting data state |
+| File upload, export | Valid file accepted and invalid file rejected per contract. For exports, inspect the downloaded file's format and expected records |
+
+**Forms.** Cover every functional field against its frontend and API contract. Exercise empty required fields, optional values, valid and invalid formats (including email and mobile where present), exact length/range boundaries and values beyond them. Verify field-specific errors, duplicate records, backend rejection, successful persistence, double-submit producing one intended change, and cancellation producing none.
+
+**State coverage.** Assess each state against the behavior that can exhibit it. Record a source-backed reason for each `NOT_APPLICABLE` decision. One rationale may cover multiple explicitly identified cases. Missing infrastructure, fixtures or locators leave a required case outstanding.
+
+| State | Expected browser evidence |
+|---|---|
+| `ACTIVE`, `EMPTY` | Known data renders correctly, or the empty state appears for a known empty dataset |
+| `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND` | Login required, signed-in user denied, or missing resource indicated according to the route contract |
+| `VALIDATION_ERROR`, `SERVER_500`, `TIMEOUT` | Correct field error, recoverable server-error UI, or bounded timeout behavior |
+| `LOADING`, `SUCCESS`, `DISABLED` | Pending indicator resolves, completion matches the actual result, or the unavailable action cannot change state |
+| `DUPLICATE`, `NETWORK_FAILURE`, `RETRY` | Duplicate handled per contract, connection failure surfaced, and recovery completes with the expected number of side effects |
+| `SESSION_EXPIRED` | The expired session loses access and follows the specified authentication recovery flow |
+
+The first eight states above match the backend harness catalog. The additional states describe web behavior. Derive any further product-specific states from source.
+
+**Role and tenant boundaries.** For Superadmin, Admin, Manager, Trainer and Member, derive allowed and denied behavior from the route and permission contracts. Use isolated test identities and known records to verify authorized actions, hidden/disabled controls, direct navigation to restricted routes, session expiry and protected pages after logout. Verify cross-gym denial and branch restrictions wherever the role is scoped, including absence of the other tenant's data. Retain independent Python API E2E coverage for server-side enforcement under Rule 27.
+
+**Responsive web.** Derive required browser and viewport combinations from the supported browser matrix and actual frontend breakpoints. Record which cases exercise each combination. Example viewport sizes in CSS pixels are desktop 1440 × 900, tablet 768 × 1024 and mobile web 390 × 844. Exercise responsive navigation, scrolling, menus, tables, dialogs and form submission where layout changes affect access or behavior. Native React Native Android/iOS testing requires its separately approved mobile automation strategy.
+
+## Rule 112B — Selenium Execution and Runtime Verification
+
+Schedule and report runs in role → domain → autonomous sub-module → page order. Each test MUST be independently runnable from a fresh browser session and its own deterministic data.
+
+**Choose the required mode per expected outcome before execution.** Record the contract supporting that choice in the ledger. If a test combines several outcomes, classify each case separately.
+
+| What the assertion claims | Required mode | Evidence that can close the case |
+|---|---|---|
+| Local UI behavior such as opening or closing a modal, rendering a spinner or client-side field validation | `UI_BEHAVIOR` | Browser assertion against the documented local behavior. Fixtures or a mock response may drive the UI. |
+| Handling a deliberately induced timeout, network failure or server error | `CONTROLLED_FAULT` | Record the injection point, induced condition and observed error or recovery UI. This evidence covers the UI response to that fault. |
+| Server-backed create, update, delete, payment, persisted read or other authoritative business result, including server-side filter/sort, validation rejection and duplicate prevention | `REAL_INTEGRATED` | Drive the actual frontend and backend against the isolated test database. Verify the expected record, rejection or unchanged persisted state using attributable run evidence. |
+| Authentication, session, role/tenant/branch enforcement, or a contract-defined business journey | `REAL_INTEGRATED` | Use real test identities and verify the expected allow/deny or final business outcome through the browser. API E2E independently verifies server enforcement. |
+
+A simulated backend rejection can demonstrate error presentation. The separate case claiming that the backend rejects the input requires a real rejection. Apply the same distinction to an injected retry followed by a claimed payment or save. Keep the integrated case outstanding until its own evidence exists. Missing runtime never lowers the required mode.
+
+Follow these steps within the supplied scope.
+
+1. Discover the frontend routes, components, controls and conditional states under Rule 112A. Identify any unavailable source.
+2. Build the complete in-scope coverage inventory under Rule 112C before implementing tests.
+3. Verify each expected outcome against frontend source and its API, permission or workflow contract. Identify missing IDs and contract gaps.
+4. Implement executable Python Selenium tests and map their assertions to the inventory. Verify discovered pytest node IDs, including parameterized variants.
+5. Check the browser/driver, frontend build, credentials and environment for each planned mode. For integrated runs confirm the real backend endpoint (NestJS for this application, Django only for a verified Django host under the Framework Applicability Gate) and the run-specific PostgreSQL test tenant/database under Rule 43. Seed identifiable test records and restrict reset/cleanup to that isolated data. Development and production databases are forbidden.
+6. Execute the page cases across the required states, roles and browser/viewport combinations. Record mock-backed runs as UI behavior evidence. For integrated cases, confirm frontend mocks are disabled for the business operation and retain sanitized evidence tying the browser action to the actual backend and isolated test data, such as a request ID and a fresh read of the seeded or newly persisted record.
+7. Capture the first failing assertion and classify its cause as frontend, backend, contract, Selenium test or environment. Record affected case IDs and continue independent cases where feasible.
+8. Repair the demonstrated cause within the authorized writable scope. Record the owner action for any out-of-scope repair.
+9. Rerun repaired cases and affected regressions against the repair revision. Preserve original failures and link the retest evidence.
+10. Execute applicable end-to-end journeys under Rule 112D. Apply the same defect, repair and regression steps to workflow failures.
+11. Reconcile every inventory case with the ledger, collected tests and run results under Rule 112C. List outstanding cases and source gaps explicitly.
+12. Deliver the run artifacts, scoped results, unresolved defects and host-runtime requirements. Apply Rule 113 and Gate 14 to the readiness claim.
+
+Use explicit, bounded waits for observable conditions such as the expected record appearing or a pending state resolving. Fixed `time.sleep()` delays are forbidden as synchronization. Inject test credentials from the test environment. Use run-isolated data that can be reset safely even after partial failure or parallel execution. Always close the browser and clean up owned data in teardown, including on assertion or setup failures. Surface exceptions. Bound and document automatic retries, retain every attempt and investigate inconsistent outcomes before closing the case. A retry alone cannot clear an unexplained failure.
+
+## Rule 112C — Selenium Coverage Ledger and Evidence
+
+The **master coverage tracker** is the union of the inventories and ledgers owned by the in-scope sub-modules. Aggregate these records for reporting without creating shared test fixtures or importing sibling suites. Record the source revision and scope of each inventory. Refresh it when routes, controls, state handling or contracts change and reconcile additions, changes and removals against source before closing a run.
+
+Start the master inventory from the frontend route tree and its owning components, independently of which Selenium folders already exist. Match every discovered route and functional control to an owner and inventory entry, then match every applicable action/state to a case. List unmatched source entries even when an entire sub-module has no tests or ledger. Flag duplicate case IDs and stale mappings during aggregation. A total derived from an incomplete inventory must be labelled partial.
+
+| Record | Required fields |
+|---|---|
+| Frontend inventory | Stable reference for every page, section/tab, component, functional element, action, scenario and workflow. Include role/domain/sub-module, frontend source path and symbol, route pattern, and target `data-testid` where applicable. Record missing IDs explicitly. |
+| Required case | Unique case ID linking inventory references, precondition/fixture, action and expected outcome, API/backend dependency or client-only rationale, required mode and decision-table rationale under Rule 112B, browser/viewport and role/tenant variant. Record applicability and evidence for exclusions. |
+| Test mapping | Stable test ID, local test file, pytest node ID (including parameters) and assertion or named step for each case. Multiple cases may map to one test. A workflow links its participating inventory references. |
+| Execution | Case ID, run ID, revision/builds tested, actual mode and environment, result, observed assertion evidence, attempt, defect/retest link or reason outstanding. Initialize required cases as `NOT_RUN`. |
+
+Keep local contracts, fixtures, page objects and case records with their owner, as in this illustrative Members Directory layout.
+
+```text
+backend-selenium/backend-admin-selenium/
+├── _test-forbidden.md
+└── admin-modules/admin-members/members-directory/
+    ├── test-admin-members-directory-selenium.py
+    ├── test-admin-members-directory-search-selenium.py
+    ├── admin_members_directory_auth_helper.py
+    ├── admin_members_directory_page.py
+    ├── members_directory_fixtures.json
+    ├── frontend-coverage-inventory.json
+    ├── selenium-coverage-ledger.json
+    └── selenium-test-contract.md
+```
+
+For each run, deliver the following report bundle under a run-specific output path. Include a module-level result and evidence links for each participating sub-module so its owner can review it independently. Aggregate reports are outputs and MUST NOT become test dependencies.
+
+```text
+selenium-test-report/<run-id>/
+├── frontend-coverage-inventory.json
+├── selenium-coverage-ledger.json
+├── execution-summary.json
+├── junit-results.xml
+├── failure-screenshots/
+├── sanitized-browser-logs/
+└── TEST_VERIFICATION_REPORT.md
+```
+
+The summary and verification report MUST identify scope, builds, command, environment, browsers/viewports, start/end time, counts, defects, deferred checks and evidence locations. Link passing assertions to the actual runner result. Link failures to the assertion/error, screenshot and relevant browser logs by module, case and run ID. If capture was impossible (e.g., driver startup failed), record the reason and sanitized runner diagnostic. Use synthetic test identities and redact credentials, tokens, personal and tenant data from screenshots, logs and reports before retention or sharing. For deferred execution deliver the available source records and blocker. Generate runtime artifacts only from actual execution.
+
+**Reconciliation and counting.** Count one required case per applicable action/outcome and required execution variant. Freeze this denominator from the inventory before execution. Document source-backed changes to it. Exclude only justified `NOT_APPLICABLE` items. A missing mapping, collection error, skip, blocked environment or unreached step stays outstanding. Case results (`PASS`, `FAIL`, `NOT_RUN`) are execution data. Rule-level findings use the canonical compliance vocabulary. Credit a pass only for a reached, successful assertion in its required mode on the relevant build. Attribute a failure to the case that failed. Retries and overlapping workflows never increase the number of distinct verified cases.
+
+When one pytest node covers multiple cases, record each case ID as its assertion completes. For example, if opening a form succeeds, submission fails and the reload check is never reached, record `PASS`, `FAIL` and `NOT_RUN` respectively. A workflow case passes only after its final assertion. Retain the failure in the effective result until an evidenced retest resolves it. A retry that passes while the cause remains unexplained leaves the case failed for release accounting.
+
+| Metric | Definition over distinct required cases for the reported scope/build |
+|---|---|
+| Required | All applicable inventory cases, including outstanding cases |
+| Executed | Cases with an observed pass or failure (`passed + failed`) |
+| Outstanding | `required − executed` |
+| Execution coverage | `executed / required` |
+| Executed pass rate | `passed / executed` |
+| Verified coverage | `passed / required` |
+
+For a zero denominator report the metric as undefined with its reason. For example, of 500 required cases, 400 might execute with 360 passes and 40 failures. That leaves 100 outstanding, with 80% execution coverage, a 90% executed pass rate and 72% verified coverage. Report inventory scope gaps alongside these figures. Unknown pages prevent a whole-application coverage claim.
+
+## Rule 112D — Selenium Cross-Domain Business Workflows
+
+Derive journeys and their expected final state from actual product contracts. Assign each journey one owning role and sub-module, normally where the user initiates it. Keep the runnable workflow, setup, helpers and fixtures there. Record the workflow ID, participating routes/modules, actors, test data, step assertions and final persistence check in its ledger. Reference other inventory IDs as data. Browser navigation across domains is permitted. Imports of sibling tests, page objects, helpers, fixtures or internal business logic remain forbidden.
+
+For example, **if the product supports this onboarding flow**, sign in as Admin, open Members Directory, register a uniquely identified member, assign a plan, record payment and activate membership. Verify the correct member, plan, payment and status, then log out, sign in again and verify the persisted information. Each transition must exercise the public UI. Test setup may provision prerequisites before the journey. Verify the full workflow through the real frontend, active backend and isolated PostgreSQL test database under Rule 112B.
+
+<a id="rule-113--no-ai-runtime-verification-requirement--capability-truth-delivery-rule"></a>
+
+## Rule 113 — Conditional Runtime Verification & Capability-Truth Delivery Rule
+
+Earlier versions used the title **No AI Runtime Verification Requirement & Capability-Truth Delivery Rule**, retained as an alias.
+
+* **The Rule:** Outside the Selenium execution requirement in Rule 112B, AI agents are NOT required to execute code, run servers, or perform runtime verification to validate their changes, as they often lack the necessary local environment variables, database connections, or API keys.
 * **The Expectation:** Instead of failing or complaining about missing environments, the AI MUST rely on its deep knowledge of the framework, TypeScript, and these architectural guidelines to write syntactically and logically correct code. The AI should aim to write code that is "correct by construction" so that when the human developer runs it locally, it works with zero or minimal issues. Do not attempt to spin up local servers or run `npm run start` if the environment is incomplete.
 
 ### Capability-Truth Delivery Resolution Rule
@@ -4111,8 +4280,16 @@ AI agents MUST declare delivery truth based strictly on actual tool execution ev
 
 1. Test Execution Truth:
    - The AI MUST NEVER fabricate, simulate, or hallucinate test execution results, coverage metrics, or CI pipeline success.
-   - If Jest or pytest was not executed via a terminal command tool in the current session, the AI MUST report status as `DEFERRED_TO_HOST_RUNTIME` (and `COMPLIANT` for static source verification — never invent unlisted status names).
+   - If Jest or pytest was not executed via a terminal command tool in the current session, report the unexecuted runtime check as `DEFERRED_TO_HOST_RUNTIME` when static source verification is complete. For Selenium, assess each case under the milestones below. Missing source, mappings or assertions retain the applicable source finding. A collection-only command proves discovery.
    - Claiming tests passed without terminal execution evidence is a P0 Compliance Failure.
+
+   For Selenium, record three milestones separately:
+
+   | Milestone | Evidence and permitted claim |
+   |---|---|
+   | Source readiness | Reconciled frontend inventory, executable test source and assertion mappings can establish static `COMPLIANT` within the supplied scope. If frontend source is unavailable, identify the missing routes/files and use the applicable source-scope status. Keep that inventory gap open. |
+   | Runtime execution | Execute all cases whose required runtime is available. Record the command, actual results and affected IDs. For source-ready cases awaiting a missing runtime use `DEFERRED_TO_HOST_RUNTIME` with the prerequisite and host command. If only the backend integration is unavailable, run available UI checks and keep integrated verification outstanding. |
+   | Runtime verification complete | Every applicable case has passed in its required mode and matrix, workflows have passed against the real stack, and reconciliation shows no missing source coverage, open failures or unexecuted required cases. A failing case follows the authorized repair and retest process in Rule 112B. Production readiness requires this evidence wherever Selenium applies. |
 
 2. Artifact Delivery Truth:
    Every backend repair or delivery MUST declare exactly one delivery status:
@@ -4293,12 +4470,22 @@ A rule CANNOT be marked `COMPLIANT` without the minimum evidence required for it
 | **Multi-tenancy rule** | gymId/branchId from JWT (never body), tenant filter in every query, cross-tenant negative tests |
 | **Naming rule** | Actual file paths and class names verified against naming table |
 | **Seed rule** | Seed file exists, idempotency confirmed, wrapped in transaction |
+| **Selenium source coverage (112, 112A–112D)** | Source-backed route/control inventory, isolated suite paths, case-to-assertion mappings, required modes/matrix, justified exclusions and outstanding gaps |
+| **Selenium runtime verification (112B–112D, 113)** | Actual invocation and JUnit results linked to case IDs, sanitized failure evidence and retests, reconciliation metrics, and integrated workflow results for the tested builds. Report deferred cases with the missing prerequisite and host command. |
 
 ---
 
 ## RULE APPLICABILITY CRITERIA TEMPLATE
 
-For genuinely feature-conditional rules (WebSockets `Rule 104`, caching `Rule 106`, webhooks `Rule 45`, UI automation `Rule 112`, optional offline sync `Rule 121`, or non-naturally-idempotent mutations `Rule 103`), define applicability criteria (`NOT_APPLICABLE` with justification when inactive). *(Tenant isolation `Rule 0G`, RAG query projection `Rule 117`, and canonical envelopes `Rule 28` apply unconditionally wherever their endpoints exist.)* Standard template:
+Assess the testing rules independently for each supplied feature.
+
+| Rule | Applicability |
+|---|---|
+| 112 | Assess isolation for each required Python API E2E or Selenium suite. An API-only module retains its API E2E obligations, including when its required tests are missing. |
+| 112A–112C | Apply to in-scope web UI, including shared and client-only behavior. Identify unavailable source or runtime under Rule 113. |
+| 112D | Apply wherever a contract defines a web business journey. Record the contract evidence when no such journey applies. |
+
+For genuinely feature-conditional rules (WebSockets `Rule 104`, caching `Rule 106`, webhooks `Rule 45`, optional offline sync `Rule 121`, or non-naturally-idempotent mutations `Rule 103`), define applicability criteria (`NOT_APPLICABLE` with justification when inactive). *(Tenant isolation `Rule 0G`, RAG query projection `Rule 117`, and canonical envelopes `Rule 28` apply unconditionally wherever their endpoints exist.)* Standard template:
 
 ```text
 ### Applicability
@@ -4321,7 +4508,13 @@ An AI MUST NOT skip a conditional rule without recording `NOT_APPLICABLE` with j
 ---
 
 ## ARCHITECTURE DOCUMENT VERSIONING AND CHANGE CONTROL
-- **Document Version:** `1.1.0` | **Last Updated:** `2026-12-05` | **Scope:** Universal Normative Backend Standard (`IMMEDIATE_ALL_MODULES` for core invariants `0A–0I, 28, 38, 39A–39B, 100, 103, 117, 119`).
+- **Document Version:** `1.2.2` | **Last Updated:** `2026-12-12` | **Scope:** Universal Normative Backend Standard (`IMMEDIATE_ALL_MODULES` for core invariants `0A–0I, 28, 38, 39A–39B, 100, 103, 117, 119`).
+
+| Version / date | Affected rules and sections | Enforcement scope | Migration and compatibility |
+|---|---|---|---|
+| 1.2.2 / 2026-12-12 | Rules 2, 19, 38, 112, 112A–112C and 113, rule index, applicability, Gate 14 and autonomous handoff. | `NEW_MODULES_AND_NEXT_AUDIT` for the Selenium amendment. | Retain suite paths and case IDs. At adoption, map shared UI owners, classify each required outcome, verify isolated imports and attach or reference the matching suite. Reuse earlier evidence only when it demonstrates the required mode and build. Existing Rule 113 references retain their alias. |
+| 1.2.1 / 2026-12-12 | Selenium clarifications in 0H, 19 (ZIP checklist), 112, 112B–112D and 113, with matching index, Gate 14 and host handoff references. | `NEW_MODULES_AND_NEXT_AUDIT` as in 1.2.0. | Retain existing tests and IDs. At the scheduled audit, check runner discovery against frontend scope, verify per-case evidence and record the integrated host command. Existing 1.2.0 evidence remains usable where it demonstrates those checks. |
+| 1.2.0 / 2026-12-12 | Selenium provisions of 27, 112 and 113. Added 112A–112D. Updated the rule index, developer checklist, minimum evidence, applicability and release Gate 14. | `NEW_MODULES_AND_NEXT_AUDIT` for the Selenium changes. New web-backed modules apply them immediately. Existing suites adopt them at their next audit. | Retain canonical test names, four-tier paths and local helpers. At audit, inventory the actual frontend, map existing assertions, fill uncovered cases and execute the required matrix and integrated workflows. Prior passes alone cannot certify the expanded coverage. |
 
 Every rule addition, removal, or semantic change to this document MUST include:
 
@@ -4386,7 +4579,15 @@ In a modular monolith, individual role modules (e.g., `backend-superadmin/`, `ba
 | **Gate 11** | **Production Safety Guards Gate** | Safety | `Idempotency-Key` (UUIDv4; accepts `Idempotency-Key` or `X-Idempotency-Key`) on non-naturally idempotent mutations; pessimistic locks on concurrent financial/inventory mutations; zero hardcoded secrets. | Race Condition / Loss |
 | **Gate 12** | **Documentation Trio Freshness Gate** | Docs | Contains `{submodule}-backend-feature.md` (all 22 canonical sections complete), `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`, and `AI_REPAIR_SCOPE.md`. | Context Hallucination |
 | **Gate 13** | **Local RAG Projection Self-Containment Gate** | AI Tools | Read endpoints support `?format=rag` using sub-module local mapper (`{submodule}-mappers/[role]-[submodule]-rag.mapper.ts`) with zero global helper dependencies. | LLM Tooling Failure |
-| **Gate 14** | **Automated CI Portability Gate** | Portability | Standalone sub-module compiles cleanly with `contracts/core-contracts.stub.ts` against host `tsconfig` `@/` mapping (or optional local test `tsconfig`) with zero sibling imports; runtime test execution reported cleanly per Rule 113 (`DEFERRED_TO_HOST_RUNTIME` if host runner unavailable). | Autonomous ZIP Violation |
+| **Gate 14** | **Automated CI Portability Gate** | Portability and applicable web release verification | Standalone sub-module compiles cleanly with `contracts/core-contracts.stub.ts` against host `tsconfig` `@/` mapping (or optional local test `tsconfig`) with zero sibling imports. Report runtime execution under Rule 113. For a web-backed sub-module, apply the assessment below for the declared release purpose. | Source portability failure or unverified web release |
+
+**Gate 14 for a web-backed sub-module.** Record the assessment purpose alongside the 14-gate result:
+
+| Assessment | Selenium evidence required at Gate 14 |
+|---|---|
+| Backend source readiness / autonomous source ZIP | Assess portability of the supplied backend tree. Declare the scope of this result and report the Rule 19 Selenium handoff separately. |
+| Browser automation source readiness | Verify the Rule 19 companion, combined archive or host reference, then reconcile its inventory with the executable owner-local cases. Missing suite context leaves this assessment open. Report runtime deferrals under Rule 113. |
+| Integrated runtime readiness / production release | Require both source assessments and Rule 112C evidence that every applicable case passed in its required Rule 112B mode, including Rule 112D integrated journeys. Any unaccounted source, failed case, skip, deferral or unresolved flaky result keeps production Gate 14 open. A source-only 14/14 cannot authorize production release. |
 
 ---
 
@@ -4413,4 +4614,8 @@ Whenever an autonomous sub-module is zipped or handed to an external AI agent fo
 - Execute local test suite: `npm test`
 - Execute local compilation check: `npm run type-check` (or `tsc --noEmit`)
 - Verify with 8-State Mock Catalog in `{submodule}-tests/fixtures/[role]-[submodule]-mock-scenarios.ts`
+- For a web-backed sub-module, identify the Rule 19 handoff format, resolvable artifact path or reference, verified digest or immutable ID, build revisions and the relative locations of suite source, fixtures, inventory, ledger, runner configuration and available evidence. Record backend source readiness and browser automation source readiness separately.
+- From the project or extracted archive root, use the supplied runner configuration and one owner per process. Substitute concrete paths and record the required mode and environment. Give each owner/variant a distinct results path before aggregating the run.
+  - Verify discovery against the ledger with `python -m pytest -c "{selenium-config-path}" --collect-only -q "{selenium-suite-path}"`.
+  - Execute with `python -m pytest -c "{selenium-config-path}" "{selenium-suite-path}" --junitxml="{owner-variant-report-path}/junit-results.xml"`. Attach the corresponding case ledger and verification report. If execution is deferred, record the missing prerequisite and outstanding cases.
 ```
