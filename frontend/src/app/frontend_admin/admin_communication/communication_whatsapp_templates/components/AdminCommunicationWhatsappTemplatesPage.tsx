@@ -51,12 +51,16 @@ export function AdminCommunicationWhatsappTemplatesPage() {
   };
 
   const getTemplateLabel = useCallback((tmpl: AdminCommunicationWhatsappTemplate) => {
+    const raw = tmpl as unknown as { title?: string; templateKey?: string };
     if (tmpl.customTitle?.trim()) return tmpl.customTitle.trim();
+    if (raw.title?.trim()) return raw.title.trim();
+    const key = tmpl.labelKey ?? raw.templateKey ?? '';
+    if (!key) return 'Untitled Template';
     try {
-      const translated = t(tmpl.labelKey);
-      return translated && !translated.startsWith('ADMIN_COMMUNICATION') ? translated : tmpl.labelKey;
+      const translated = t(key);
+      return translated && !translated.startsWith('ADMIN_COMMUNICATION') ? translated : key;
     } catch {
-      return tmpl.labelKey;
+      return key;
     }
   }, [t]);
 
@@ -209,12 +213,12 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     const q = searchQuery.trim().toLowerCase();
     return templates.filter((tmpl) => {
       const matchesCategory = selectedCategory === 'ALL' || tmpl.category === selectedCategory;
-      const label = getTemplateLabel(tmpl).toLowerCase();
+      const label = (getTemplateLabel(tmpl) || '').toLowerCase();
       const matchesSearch =
         q === '' ||
-        tmpl.id.toLowerCase().includes(q) ||
+        String(tmpl.id ?? '').toLowerCase().includes(q) ||
         label.includes(q) ||
-        tmpl.body.toLowerCase().includes(q) ||
+        String(tmpl.body ?? '').toLowerCase().includes(q) ||
         Boolean(tmpl.triggerEvent && tmpl.triggerEvent.toLowerCase().includes(q));
       return matchesCategory && matchesSearch;
     });

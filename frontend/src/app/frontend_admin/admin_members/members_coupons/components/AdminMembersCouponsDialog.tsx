@@ -143,7 +143,7 @@ export function AdminCouponsDialog({
           <div className="border-b border-border pb-3">
             <DialogTitle className="text-lg font-bold text-text-primary flex items-center gap-2">
               <Building2 size={18} className="text-primary" aria-hidden="true" />
-              {intent === 'create' ? t('CREATE_DIALOG_TITLE') : 'Validate Coupon Draft'}
+              {intent === 'create' ? t('CREATE_DIALOG_TITLE') : 'Edit Coupon'}
             </DialogTitle>
             <DialogDescription className="text-xs text-text-secondary mt-1">{t('CREATE_DIALOG_DESCRIPTION')}</DialogDescription>
           </div>

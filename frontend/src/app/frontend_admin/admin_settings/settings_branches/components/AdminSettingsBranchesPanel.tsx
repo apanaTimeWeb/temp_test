@@ -31,7 +31,19 @@ export default function AdminSettingsBranchesPanel() {
         : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
           ? ((res.data as { items: unknown[] }).items)
           : [];
-      setBranches(rows as AdminSettingsBranchRecord[]);
+      const normalized: AdminSettingsBranchRecord[] = (rows as Record<string, unknown>[]).map((r) => ({
+        id: String(r.id ?? ''),
+        name: String(r.name ?? 'Branch'),
+        code: String(r.code ?? ''),
+        manager: String(r.manager ?? r.managerName ?? ''),
+        phone: String(r.phone ?? ''),
+        email: String(r.email ?? ''),
+        address: String(r.address ?? ''),
+        timing: String(r.timing ?? r.timingLabel ?? ''),
+        totalCapacity: Number(r.totalCapacity ?? 0),
+        status: String(r.status ?? 'ACTIVE').toUpperCase() === 'INACTIVE' ? 'Inactive' : 'Active',
+      }));
+      setBranches(normalized);
     }).catch(() => undefined);
     return () => { active = false; };
   }, [isDemoMode]);

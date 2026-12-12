@@ -26,7 +26,7 @@ import { toast } from 'sonner';
 export function AdminShiftsManagementPage() {
   const t = useTranslations('ADMIN_SHIFTS');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const { branches, selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const [shifts, setShifts] = useState<AdminShiftsShift[]>(() => (isDemoMode ? [...ADMIN_SHIFTS_DEMO_SHIFTS] : []));
 
   useEffect(() => {
@@ -125,7 +125,7 @@ export function AdminShiftsManagementPage() {
 
   const handleAddShift = async (newShift: AdminShiftsShift) => {
     if (!isDemoMode) {
-      const branchId = selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : selectedBranch?.id;
+      const branchId = (selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : selectedBranch?.id) ?? branches[0]?.id;
       try {
         const res = await createAdminShift({
           ...(branchId && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(branchId) ? { branchId } : {}),
@@ -137,6 +137,7 @@ export function AdminShiftsManagementPage() {
         });
         if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
           setShifts((prev) => [...prev, { ...newShift, id: String((res.data as Record<string, unknown>).id) }]);
+          toast.success(`Shift "${newShift.name}" created`, { id: 'admin-shifts-create' });
           return;
         }
       } catch (err) {

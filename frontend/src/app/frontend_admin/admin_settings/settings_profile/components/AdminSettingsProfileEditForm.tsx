@@ -46,10 +46,14 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
       .then((res) => {
         if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
         const d = res.data;
+        const clean = (v: unknown) => {
+          const s = typeof v === 'string' ? v.trim() : '';
+          return s === '—' || s === '-' ? '' : s;
+        };
         reset({
-          fullName: String(d.libraryName ?? ''),
-          phone: String(d.contactPhone ?? ''),
-          email: String(d.contactEmail ?? ''),
+          fullName: clean(d.libraryName),
+          phone: clean(d.contactPhone),
+          email: clean(d.contactEmail),
           bio: typeof d.bio === 'string' ? d.bio : '',
         });
       })
@@ -267,7 +271,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
               disabled={isSubmitting}
             >
               <CheckCircle2 size={16} strokeWidth={2.2} />
-              <span>{t('VALIDATE_DEMO_DRAFT')}</span>
+              <span>{isDemoMode ? t('VALIDATE_DEMO_DRAFT') : 'Save Profile'}</span>
             </button>
           </div>
         </div>

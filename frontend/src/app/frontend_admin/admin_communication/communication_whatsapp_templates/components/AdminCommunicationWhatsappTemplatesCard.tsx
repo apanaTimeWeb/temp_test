@@ -26,12 +26,16 @@ export function AdminCommunicationWhatsappTemplatesCard({
   const t = useTranslations('ADMIN_COMMUNICATION');
 
   const getTemplateLabel = () => {
+    const raw = template as unknown as { title?: string; templateKey?: string };
     if (template.customTitle?.trim()) return template.customTitle.trim();
+    if (raw.title?.trim()) return raw.title.trim();
+    const key = template.labelKey ?? raw.templateKey ?? '';
+    if (!key) return 'Untitled Template';
     try {
-      const translated = t(template.labelKey);
-      return translated && !translated.startsWith('ADMIN_COMMUNICATION') ? translated : template.labelKey;
+      const translated = t(key);
+      return translated && !translated.startsWith('ADMIN_COMMUNICATION') ? translated : key;
     } catch {
-      return template.labelKey;
+      return key;
     }
   };
 

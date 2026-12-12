@@ -5,6 +5,13 @@ export interface AdminSettingsBranchDomain {
   readonly id: string;
   readonly libraryId: string;
   readonly branchId: string;
+  readonly name?: string;
+  readonly code?: string;
+  readonly city?: string | null;
+  readonly address?: string | null;
+  readonly phone?: string | null;
+  readonly manager?: string;
+  readonly timing?: string;
   readonly managerName: string | null;
   readonly timingLabel: string | null;
   readonly totalCapacity: number;

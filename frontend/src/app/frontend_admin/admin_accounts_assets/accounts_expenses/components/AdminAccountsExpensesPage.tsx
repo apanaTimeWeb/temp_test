@@ -45,7 +45,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
   const router = useRouter();
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const { branches, selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const [expenses, setExpenses] = useState<AdminAccountingExpense[]>(() =>
     isDemoMode ? [...ADMIN_ACCOUNTING_EXPENSE_FIXTURES] : []
   );
@@ -122,7 +122,8 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
   const handleAddExpense = async (newExpense: AdminAccountingExpense) => {
     setExpenses((current) => [...current, newExpense]);
     if (isDemoMode) return;
-    const branchId = selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : selectedBranch?.id;
+    const matchedBranch = branches.find((b) => b.name === newExpense.branchName);
+    const branchId = matchedBranch?.id ?? (selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : selectedBranch?.id) ?? branches[0]?.id;
     const idempotencyKey = createIdempotencyKey();
     try {
       const modeMap: Record<string, 'CASH' | 'UPI' | 'CARD' | 'BANK'> = {
@@ -207,7 +208,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
 
   return (
     <div className="space-y-6 pb-10">
-      {!isDemoMode && <p role="status" className="sr-only">{t('LIVE_UNAVAILABLE')}</p>}
+
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <AdminAccountsExpensesHeaderSection

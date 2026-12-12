@@ -73,8 +73,10 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
 
   return (
     <div className="admin-card p-8">
-      <h2 className="admin-shared-section-title">{t('FORM_TITLE')}</h2>
-      <p className="px-5 pb-3 text-sm text-warning-text" role="status">{canCreate ? t('FORM_DESCRIPTION') : t('CREATE_BLOCKED_TOAST')}</p>
+      <h2 className="admin-shared-section-title">{isDemoMode ? t('FORM_TITLE') : 'Add New Manager'}</h2>
+      {(isDemoMode || !canCreate) && (
+        <p className="px-5 pb-3 text-sm text-warning-text" role="status">{canCreate ? t('FORM_DESCRIPTION') : t('CREATE_BLOCKED_TOAST')}</p>
+      )}
       <form
         data-testid="admin_staff_directory-AdminStaffDirectoryCreateManagerForm-form-001"
         onSubmit={form.handleSubmit((values) => {
@@ -176,7 +178,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         </div>
 
         <div className="mt-4 flex justify-end">
-          <button type="submit" className="admin-btn-primary" disabled={form.formState.isSubmitting}><UserPlus size={18} strokeWidth={2} aria-hidden="true" /> {t('CREATE_MANAGER_DEMO')}</button>
+          <button type="submit" className="admin-btn-primary" disabled={form.formState.isSubmitting}><UserPlus size={18} strokeWidth={2} aria-hidden="true" /> Add Manager</button>
         </div>
       </form>
 

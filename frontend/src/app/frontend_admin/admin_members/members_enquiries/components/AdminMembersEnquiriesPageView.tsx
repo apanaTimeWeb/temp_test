@@ -124,7 +124,7 @@ export default function AdminEnquiriesPageView() {
 
   return (
     <div className="w-full space-y-6 text-text-primary pb-10">
-      <div role="status" className="sr-only"><span>{t('CRM_DEMO_BANNER')}</span></div>
+      {isDemoMode && <div role="status" className="sr-only"><span>{t('CRM_DEMO_BANNER')}</span></div>}
       <div className="min-w-0 space-y-6 text-text-primary">
         <AdminMembersEnquiriesHeaderKpis
           timeFiltered={timeFiltered}

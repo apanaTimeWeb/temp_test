@@ -155,9 +155,11 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
         </button>
       </div>
 
-      <p role="status" className={`rounded-xl border p-3 text-xs ${isDemoMode ? 'border-border-focus bg-primary-subtle text-primary' : 'border-warning bg-warning-bg text-warning-text'}`}>
-        {isDemoMode ? t('DEMO_TICKET_NOTICE') : t('SUBMIT_BLOCKED')}
-      </p>
+      {isDemoMode && (
+        <p role="status" className="rounded-xl border border-border-focus bg-primary-subtle p-3 text-xs text-primary">
+          {t('DEMO_TICKET_NOTICE')}
+        </p>
+      )}
 
       <form data-testid="admin_support-AdminSettingsSupportMain-control-006" onSubmit={handleCreateTicket} noValidate className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -283,7 +285,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             disabled={isSubmitting}
           >
             <Send size={14} strokeWidth={2} aria-hidden="true" />
-            <span>{t('CREATE_TICKET_DEMO')}</span>
+            <span>{isDemoMode ? t('CREATE_TICKET_DEMO') : 'Submit Ticket'}</span>
           </button>
         </div>
       </form>

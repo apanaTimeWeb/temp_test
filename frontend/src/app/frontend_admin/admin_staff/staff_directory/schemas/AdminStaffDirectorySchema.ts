@@ -33,7 +33,7 @@ export function createAdminStaffDirectoryCreateManagerSchema(messages: AdminStaf
     email: z.string().trim().email(messages.emailInvalid),
     phone: z.string().trim().max(20, messages.phoneTooLong).refine((value) => { const digits = value.replace(/\D/g, ''); return digits.length >= 8 && digits.length <= 15; }, messages.phoneInvalid),
     passwordSetup: z.literal('auto'),
-    branchId: z.enum(['b1', 'b2'], { errorMap: () => ({ message: messages.branchRequired }) }),
+    branchId: z.string().trim().min(1, messages.branchRequired),
     initialStatus: z.enum(ADMIN_STAFF_DIRECTORY_INITIAL_STATUS_OPTIONS),
   });
 }

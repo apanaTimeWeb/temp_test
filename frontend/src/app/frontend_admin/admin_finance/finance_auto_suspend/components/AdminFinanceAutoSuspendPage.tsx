@@ -61,11 +61,13 @@ export function AdminFinanceAutoSuspendPage() {
         setConfig((prev) => ({
           ...prev,
           daysBeforeSuspend:
-            typeof firstRule.graceDays === 'number'
-              ? firstRule.graceDays
-              : typeof firstRule.daysBeforeSuspend === 'number'
-                ? firstRule.daysBeforeSuspend
-                : prev.daysBeforeSuspend,
+            typeof firstRule.overdueGraceDays === 'number'
+              ? firstRule.overdueGraceDays
+              : typeof firstRule.graceDays === 'number'
+                ? firstRule.graceDays
+                : typeof firstRule.daysBeforeSuspend === 'number'
+                  ? firstRule.daysBeforeSuspend
+                  : prev.daysBeforeSuspend,
         }));
       })
       .catch(() => undefined);
@@ -263,8 +265,8 @@ export function AdminFinanceAutoSuspendPage() {
                   const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
                   void upsertAdminAutoSuspendRules({
                     ...(targetBranchId ? { branchId: targetBranchId } : {}),
-                    graceDays: nextDays,
-                    autoSuspendEnabled: true,
+                    overdueGraceDays: nextDays,
+                    enabled: true,
                   })
                     .then(() => {
                       setConfig((prev) => ({ ...prev, daysBeforeSuspend: nextDays }));

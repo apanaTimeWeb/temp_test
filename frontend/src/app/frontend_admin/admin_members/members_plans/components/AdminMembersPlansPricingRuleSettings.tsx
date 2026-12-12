@@ -91,8 +91,6 @@ export function AdminMembersPlansPricingRuleSettings() {
           ) : (
             <button
               type="button"
-              disabled={!isDemoMode}
-              title={!isDemoMode ? t('PERSISTENCE_BLOCKED') : undefined}
               onClick={() => setIsEditing(true)}
               className="rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity shadow-card"
             >

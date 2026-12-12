@@ -253,9 +253,11 @@ export default function AdminCouponsOverviewSection({
         </div>
       </div>
 
-      <div id="admin-coupons-mutation-note" role="status" className="sr-only">
-        <span>{isDemoMode ? t('DEMO_MODE_NOTICE') : t('MUTATIONS_UNAVAILABLE')}</span>
-      </div>
+      {isDemoMode && (
+        <div id="admin-coupons-mutation-note" role="status" className="sr-only">
+          <span>{t('DEMO_MODE_NOTICE')}</span>
+        </div>
+      )}
 
       <section aria-label={t('KPI_SECTION_LABEL')} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {metrics.map((metric) => (

@@ -26,9 +26,9 @@ export async function restoreAdminSuspendedMember(memberId: string) {
 
 export async function upsertAdminAutoSuspendRules(body: {
   branchId?: string;
-  graceDays?: number;
-  autoSuspendEnabled?: boolean;
-  notifyWhatsApp?: boolean;
+  overdueGraceDays?: number;
+  enabled?: boolean;
+  sendWhatsappWarning?: boolean;
 }) {
   return appApiFetch<unknown>('/api/v1/admin/finance/auto-suspend/rules', {
     method: 'PUT',

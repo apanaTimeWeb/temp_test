@@ -1,5 +1,16 @@
 import { z } from 'zod';
-export const AdminBlacklistApiRecordSchema = z.object({ id: z.union([z.string(), z.number()]), name: z.string().optional(), fullName: z.string().optional(), phone: z.string().optional(), reason: z.string().optional(), blacklistedBy: z.string().optional(), blacklistedOn: z.string().optional(), date: z.string().optional(), previousSeat: z.string().optional() }).passthrough();
+export const AdminBlacklistApiRecordSchema = z.object({
+  id: z.union([z.string(), z.number()]),
+  name: z.string().nullish(),
+  fullName: z.string().nullish(),
+  studentName: z.string().nullish(),
+  phone: z.string().nullish(),
+  reason: z.string().nullish(),
+  blacklistedBy: z.string().nullish(),
+  blacklistedOn: z.string().nullish(),
+  date: z.string().nullish(),
+  previousSeat: z.string().nullish(),
+}).passthrough();
 export const AdminBlacklistApiResponseSchema = z.array(AdminBlacklistApiRecordSchema);
 export type AdminBlacklistValidationKey = 'VALIDATION_NAME_REQUIRED' | 'VALIDATION_PHONE_REQUIRED' | 'VALIDATION_PHONE_FORMAT' | 'VALIDATION_REASON_REQUIRED';
 export type AdminBlacklistTranslate = (key: AdminBlacklistValidationKey) => string;

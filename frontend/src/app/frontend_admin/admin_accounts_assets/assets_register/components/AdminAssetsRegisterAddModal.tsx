@@ -13,7 +13,7 @@ import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { PlusCircle,ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AdminAssetsRegisterAddFormFields } from '@/app/frontend_admin/admin_accounts_assets/assets_register/components/AdminAssetsRegisterAddFormFields';
 
 interface Props {
@@ -36,7 +36,13 @@ export function AdminAssetsRegisterAddModal({
   const [assetCode, setAssetCode] = useState('');
   const [name, setName] = useState('');
   const [category, setCategory] = useState<AdminAssetCategory>('AC_HVAC');
-  const [branchId, setBranchId] = useState(branches[0]?.id ?? 'br-karol-bagh');
+  const [branchId, setBranchId] = useState(branches[0]?.id ?? '');
+
+  useEffect(() => {
+    if ((!branchId || branchId === 'br-karol-bagh') && branches[0]?.id) {
+      setBranchId(branches[0].id);
+    }
+  }, [branchId, branches]);
   const [locationWithinBranch, setLocationWithinBranch] = useState('');
   const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
   const [purchaseCostRupees, setPurchaseCostRupees] = useState('');
@@ -70,7 +76,7 @@ export function AdminAssetsRegisterAddModal({
       purchaseCost: Math.round(costRupees * 100),
       vendorName: vendorName.trim(),
       vendorContact: vendorContact.trim(),
-      warrantyExpiryDate,
+      warrantyExpiryDate: warrantyExpiryDate || '',
       amcStatus,
       serialNumber: serialNumber.trim() ? serialNumber.trim() : undefined,
       notes: notes.trim() ? notes.trim() : undefined,

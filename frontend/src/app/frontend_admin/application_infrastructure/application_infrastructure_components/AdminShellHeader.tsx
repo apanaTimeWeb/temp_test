@@ -103,9 +103,19 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
     try {
       const storedResult = readBrowserStorageItem('user');
       if (storedResult.available && storedResult.value) {
-        const parsed = JSON.parse(storedResult.value) as { name?: unknown; email?: unknown };
-        if (typeof parsed?.name === 'string' && parsed.name.trim()) {
-          setUserName(parsed.name.trim());
+        const parsed = JSON.parse(storedResult.value) as {
+          displayName?: unknown;
+          name?: unknown;
+          email?: unknown;
+        };
+        const resolvedName =
+          typeof parsed?.displayName === 'string' && parsed.displayName.trim()
+            ? parsed.displayName.trim()
+            : typeof parsed?.name === 'string' && parsed.name.trim()
+              ? parsed.name.trim()
+              : '';
+        if (resolvedName) {
+          setUserName(resolvedName);
         }
         if (typeof parsed?.email === 'string' && parsed.email.trim()) {
           setUserEmail(parsed.email.trim());
@@ -247,7 +257,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
           userName={userName}
           userEmail={userEmail}
           greeting={greeting}
-          profileTooltip={t('DEMO_PROFILE_TOOLTIP')}
+          profileTooltip={userEmail ? `${userName} (${userEmail})` : userName}
           administratorLabel={t('ADMINISTRATOR')}
           myProfileLabel={t('MY_PROFILE') ?? 'My Profile'}
           logOutLabel={t('LOG_OUT')}
