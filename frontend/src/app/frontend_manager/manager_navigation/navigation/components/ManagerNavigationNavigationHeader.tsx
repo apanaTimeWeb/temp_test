@@ -14,6 +14,7 @@ import {
   fetchManagerNotifications,
   markManagerNotificationRead,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.api';
+import { readBrowserStorageItem } from '@/lib/browserStorage';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Building2, ChevronDown, LogOut, Menu, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -73,8 +74,43 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
     isDemoMode ? DEFAULT_MANAGER_NOTIFICATIONS : []
   );
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [userName, setUserName] = useState<string>('Branch Manager');
+  const [userEmail, setUserEmail] = useState<string>('');
+  const [branchLabel, setBranchLabel] = useState<string>('Main Branch');
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const notificationsMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const storedResult = readBrowserStorageItem('user');
+      if (storedResult.available && storedResult.value) {
+        const parsed = JSON.parse(storedResult.value) as {
+          displayName?: unknown;
+          name?: unknown;
+          email?: unknown;
+          branchName?: unknown;
+          libraryName?: unknown;
+        };
+        const resolvedName =
+          typeof parsed?.displayName === 'string' && parsed.displayName.trim()
+            ? parsed.displayName.trim()
+            : typeof parsed?.name === 'string' && parsed.name.trim()
+              ? parsed.name.trim()
+              : '';
+        if (resolvedName) setUserName(resolvedName);
+        if (typeof parsed?.email === 'string' && parsed.email.trim()) setUserEmail(parsed.email.trim());
+        const resolvedBranch =
+          typeof parsed?.branchName === 'string' && parsed.branchName.trim()
+            ? parsed.branchName.trim()
+            : typeof parsed?.libraryName === 'string' && parsed.libraryName.trim()
+              ? parsed.libraryName.trim()
+              : '';
+        if (resolvedBranch) setBranchLabel(resolvedBranch);
+      }
+    } catch {
+      // safe fallback
+    }
+  }, []);
 
   useEffect(() => {
     if (isDemoMode) return;
@@ -184,7 +220,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
           <div className="mgr-header-branch-pill">
             <Building2 size={16} className="mgr-header-branch-icon" aria-hidden="true" />
             <span className="mgr-header-branch-name">{tManagerUi('central_library') || 'Central Library'}</span>
-            <span className="mgr-header-branch-badge">Main Branch</span>
+            <span className="mgr-header-branch-badge">{branchLabel}</span>
           </div>
         </div>
       </div>
@@ -232,7 +268,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
             </div>
             <div className="mgr-avatar-details">
               <span>{greeting}</span>
-              <strong>Ram</strong>
+              <strong>{userName}</strong>
             </div>
             <ChevronDown
               size={13}
@@ -252,8 +288,8 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
                   <User size={20} strokeWidth={2.2} />
                 </div>
                 <div className="mgr-profile-dropdown-meta">
-                  <p className="mgr-profile-dropdown-name">Ram</p>
-                  <p className="mgr-profile-dropdown-email">manager@library.com</p>
+                  <p className="mgr-profile-dropdown-name">{userName}</p>
+                  <p className="mgr-profile-dropdown-email">{userEmail || '—'}</p>
                 </div>
               </div>
 
@@ -298,6 +334,8 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
     <ManagerNavigationSidebarLogoutModal
       isOpen={showLogoutModal}
       onClose={() => setShowLogoutModal(false)}
+      userName={userName}
+      userEmail={userEmail}
     />
   </>
 );
