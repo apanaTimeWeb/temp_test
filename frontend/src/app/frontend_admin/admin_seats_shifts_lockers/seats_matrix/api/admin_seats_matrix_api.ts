@@ -34,23 +34,34 @@ export async function fetchAdminSeatMatrixSeatMatrix() {
   return parseApiResponseData(normalizeSeatMatrixEnvelope(payload), AdminSeatMatrixSeatListSchema);
 }
 
-export async function updateAdminSeatMatrixStatus(seatId: string, status: string) {
-  return apiFetch<unknown>(`${ADMIN_SEAT_MATRIX_URLS.SEAT_MATRIX}/${encodeURIComponent(seatId)}/status`, {
+export async function updateAdminSeatMatrixStatus(seatId: string, status: string, idempotencyKey?: string) {
+  const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_SEAT_MATRIX_URLS.SEAT_STATUS(seatId), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({ status }),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to update seat status');
+  }
+  return res;
 }
 
-export async function createAdminMatrixSeat(body: {
-  branchId: string;
-  seatCode: string;
-  zoneLabel?: string;
-}) {
-  return apiFetch<unknown>('/api/v1/admin/seats', {
+export async function createAdminMatrixSeat(
+  body: {
+    branchId: string;
+    seatCode: string;
+    zoneLabel?: string;
+  },
+  idempotencyKey?: string
+) {
+  const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_SEAT_MATRIX_URLS.SEATS, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to create seat');
+  }
+  return res;
 }
 

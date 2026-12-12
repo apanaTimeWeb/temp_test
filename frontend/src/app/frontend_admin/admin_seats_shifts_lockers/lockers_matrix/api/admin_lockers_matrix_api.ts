@@ -35,10 +35,15 @@ export async function updateAdminLockerMatrix(
     allottedDate?: string;
     expiryDate?: string;
   },
+  idempotencyKey?: string
 ) {
-  return apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.LOCKERS}/${encodeURIComponent(lockerId)}`, {
+  const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_LOCKERS_URLS.LOCKER_BY_ID(lockerId), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(patch),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to update locker status');
+  }
+  return res;
 }

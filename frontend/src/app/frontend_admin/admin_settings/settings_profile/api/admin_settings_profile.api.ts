@@ -5,14 +5,17 @@ export async function fetchAdminProfile() {
   return apiFetch<Record<string, unknown>>(ADMIN_SETTINGS_PROFILE_API.GET, { method: 'GET' });
 }
 
-export async function updateAdminProfile(body: {
-  libraryName: string;
-  contactEmail: string;
-  contactPhone: string;
-}) {
+export async function updateAdminProfile(
+  body: {
+    libraryName: string;
+    contactEmail: string;
+    contactPhone: string;
+  },
+  idempotencyKey?: string
+) {
   return apiFetch<unknown>(ADMIN_SETTINGS_PROFILE_API.UPDATE, {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

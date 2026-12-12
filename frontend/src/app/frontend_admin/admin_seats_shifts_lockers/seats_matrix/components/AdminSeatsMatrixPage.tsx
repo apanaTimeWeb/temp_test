@@ -1,8 +1,6 @@
 'use client';
 // RESPONSIBILITY: AdminSeatMatrixSeatMatrixPage component owned by admin_seat_matrix; responsibility folder: admin_seat_matrix_components_views.
 
-import { createAdminMatrixSeat, updateAdminSeatMatrixStatus } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/api/admin_seats_matrix_api';
-import { ADMIN_SEAT_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/api/admin_seats_matrix.query_keys';
 import AdminSeatsMatrixBulkGenerateModal from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/components/AdminSeatsMatrixBulkGenerateModal';
 import {
   AdminSeatsMatrixFloorPlanView,
@@ -15,21 +13,20 @@ import {
   type SeatAllocationInput,
 } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/components/AdminSeatsMatrixSeatDetailModal';
 import { ADMIN_SEAT_MATRIX_SHIFTS } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/config/admin_seats_matrix.url_config';
-import { generateFallbackSeatMatrix, useAdminSeatMatrixSeatMatrix } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/hooks/useAdminSeatsMatrixSeatMatrix';
+import { useAdminSeatsMatrixMutations } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/hooks/useAdminSeatsMatrixMutations';
+import { useAdminSeatMatrixSeatMatrix } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/hooks/useAdminSeatsMatrixSeatMatrix';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/types/AdminSeatsMatrixTypes';
+import { printSeatMatrixRosterHtml } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/utils/adminSeatsMatrixPrintHtml';
 import {
   exportSeatMatrixCsvFile,
   exportSeatMatrixExcelFile,
-  printSeatMatrixRosterHtml,
-} from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/utils/adminSeatsMatrixExports';
+} from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/utils/adminSeatsMatrixSpreadsheet';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { Clock, Filter, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 
 const STATUS_FILTER_OPTIONS = ['all', 'free', 'occupied', 'expiring', 'maintenance'] as const;
 type SeatStatusFilter = (typeof STATUS_FILTER_OPTIONS)[number];
@@ -41,8 +38,7 @@ function parseStatusFilter(value: string): SeatStatusFilter {
 export function AdminSeatMatrixSeatMatrixPage() {
   useTranslations('ADMIN_SEAT_MATRIX');
   const isDemo = isFrontendDemoModeEnabled();
-  const queryClient = useQueryClient();
-  const queryKey = useMemo(() => ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ resource: 'seat-matrix', demo: isDemo }), [isDemo]);
+  const { allocateSeat, vacateSeat, toggleMaintenance, quickShiftChange, bulkGenerateSeats } = useAdminSeatsMatrixMutations(isDemo);
 
   const { selectedBranch, isAllBranches, branches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
@@ -108,125 +104,29 @@ export function AdminSeatMatrixSeatMatrixPage() {
     return { total, free, occupied, expiringOrMaint, occupancyRate };
   }, [branchFilteredSeats]);
 
-  const updateSeatInCache = (updatedSeat: AdminSeatMatrixSeatMatrixViewModel) => {
-    queryClient.setQueryData<AdminSeatMatrixSeatMatrixViewModel[]>(queryKey, (current) => {
-      const list = current && current.length > 0 ? current : (isDemo ? generateFallbackSeatMatrix() : []);
-      return list.map((s) => (s.id === updatedSeat.id ? updatedSeat : s));
-    });
-  };
-
   const handleAllocateSeat = (input: SeatAllocationInput) => {
     if (!selectedSeat) return;
-    const studentName = input.student.trim();
-    if (!studentName) {
-      toast.error('Student name is required.', { id: 'admin-seat-matrix-allocate-invalid' });
-      return;
-    }
-    updateSeatInCache({
-      ...selectedSeat,
-      status: 'occupied',
-      student: studentName,
-      smartId: input.smartId.trim() || `SL-${selectedSeat.id}`,
-      phone: input.phone.trim() || '9876543210',
-      shift: input.shift,
-      plan: input.plan,
-      locker: input.locker.trim() || undefined,
-      validFrom: format(new Date(), 'yyyy-MM-dd'),
-      expiry: input.expiry,
-    });
-    if (selectedSeat.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedSeat.uuid)) {
-      void updateAdminSeatMatrixStatus(selectedSeat.uuid, 'OCCUPIED').catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to update seat status');
-      });
-    }
-    toast.success(`Seat S-${selectedSeat.id} successfully allocated to ${studentName}`, { id: 'admin-seat-matrix-allocate' });
-    setSelectedSeat(null);
+    allocateSeat(selectedSeat, input, () => setSelectedSeat(null));
   };
 
   const handleVacateSeat = () => {
     if (!selectedSeat) return;
-    updateSeatInCache({
-      ...selectedSeat,
-      status: 'free',
-      student: undefined,
-      smartId: undefined,
-      phone: undefined,
-      shift: undefined,
-      plan: undefined,
-      locker: undefined,
-      validFrom: undefined,
-      expiry: undefined,
-    });
-    if (selectedSeat.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedSeat.uuid)) {
-      void updateAdminSeatMatrixStatus(selectedSeat.uuid, 'FREE').catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to update seat status');
-      });
-    }
-    toast.success(`Seat S-${selectedSeat.id} vacated and marked available`, { id: 'admin-seat-matrix-vacate' });
-    setSelectedSeat(null);
+    vacateSeat(selectedSeat, () => setSelectedSeat(null));
   };
 
   const handleToggleMaintenance = (targetStatus: 'maintenance' | 'free') => {
     if (!selectedSeat) return;
-    updateSeatInCache({
-      ...selectedSeat,
-      status: targetStatus,
-      student: targetStatus === 'free' ? undefined : selectedSeat.student,
-    });
-    if (selectedSeat.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedSeat.uuid)) {
-      void updateAdminSeatMatrixStatus(
-        selectedSeat.uuid,
-        targetStatus === 'maintenance' ? 'MAINTENANCE' : 'FREE',
-      ).catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to update seat status');
-      });
-    }
-    if (targetStatus === 'maintenance') {
-      toast.info(`Seat S-${selectedSeat.id} marked as under maintenance`, { id: 'admin-seat-matrix-maint' });
-    } else {
-      toast.success(`Seat S-${selectedSeat.id} maintenance resolved. Marked available`, { id: 'admin-seat-matrix-maint' });
-    }
-    setSelectedSeat(null);
+    toggleMaintenance(selectedSeat, targetStatus, () => setSelectedSeat(null));
   };
 
   const handleQuickShiftChange = (nextShift: string) => {
     if (!selectedSeat) return;
-    const updatedSeat: AdminSeatMatrixSeatMatrixViewModel = { ...selectedSeat, shift: nextShift };
-    updateSeatInCache(updatedSeat);
-    toast.success(`Shift for Seat S-${selectedSeat.id} updated to ${nextShift}`, { id: 'admin-seat-matrix-shift-update' });
-    setSelectedSeat(updatedSeat);
+    quickShiftChange(selectedSeat, nextShift, setSelectedSeat);
   };
 
   const handleBulkGenerateSeats = (newSeats: AdminSeatMatrixSeatMatrixViewModel[]) => {
-    if (!isDemo) {
-      const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
-      if (!targetBranchId) {
-        toast.error('Select a branch before generating seats.', { id: 'admin-seat-matrix-bulk-error' });
-        return;
-      }
-      void Promise.allSettled(
-        newSeats.map((s) =>
-          createAdminMatrixSeat({
-            branchId: targetBranchId,
-            seatCode: String(s.id),
-          }),
-        ),
-      ).then((results) => {
-        const okCount = results.filter((r) => r.status === 'fulfilled').length;
-        if (okCount > 0) {
-          void queryClient.invalidateQueries({ queryKey });
-          toast.success(`Created ${okCount} seat(s) in branch.`, { id: 'admin-seat-matrix-bulk-success' });
-        } else {
-          toast.error('Failed to create generated seats.', { id: 'admin-seat-matrix-bulk-error' });
-        }
-      });
-      return;
-    }
-    queryClient.setQueryData<AdminSeatMatrixSeatMatrixViewModel[]>(queryKey, (current) => {
-      const list = current && current.length > 0 ? current : generateFallbackSeatMatrix();
-      const existingIds = new Set(list.map((s) => s.id));
-      return [...list, ...newSeats.filter((s) => !existingIds.has(s.id))];
-    });
+    const targetBranchId = selectedBranch?.id ?? (branches && branches.length > 0 ? branches[0]?.id : undefined);
+    bulkGenerateSeats(newSeats, targetBranchId);
   };
 
   return (

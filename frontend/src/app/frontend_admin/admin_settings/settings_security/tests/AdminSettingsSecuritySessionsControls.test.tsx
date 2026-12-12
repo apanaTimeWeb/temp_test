@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
 }));
+vi.mock('@/lib/runtimeFeatures', () => ({ isFrontendDemoModeEnabled: () => true }));
 
 vi.mock('sonner', () => ({
   toast: {

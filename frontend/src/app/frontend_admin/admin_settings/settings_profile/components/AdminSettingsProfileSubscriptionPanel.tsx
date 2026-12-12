@@ -3,7 +3,7 @@
 // RESPONSIBILITY: AdminSettingsProfileSubscriptionPanel component owned by admin_settings/settings_profile.
 
 import { ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
-import { fetchAdminProfile } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
+import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
@@ -46,30 +46,22 @@ export function AdminSettingsProfileSubscriptionPanel() {
         },
   );
 
+  const profile = useAdminSettingsProfileRecord(!isDemoMode);
+
   useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminProfile()
-      .then((res) => {
-        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
-        const d = res.data;
-        const statusStr = String(d.saasSubscriptionStatus ?? 'ACTIVE');
-        setSub((prev) => ({
-          ...prev,
-          planName: d.saasPlanId ? `Plan (${String(d.saasPlanId).slice(0, 8)})` : 'Library Subscription',
-          licenseKey: String(d.licenseKey ?? '—'),
-          billingCycle: statusStr,
-          quotas: {
-            ...prev.quotas,
-            branches: { used: branches.length, total: Math.max(branches.length, 1) },
-          },
-        }));
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [branches.length, isDemoMode]);
+    if (isDemoMode || !profile) return;
+    const statusStr = String(profile.saasSubscriptionStatus ?? 'ACTIVE');
+    setSub((prev) => ({
+      ...prev,
+      planName: profile.saasPlanId ? `Plan (${String(profile.saasPlanId).slice(0, 8)})` : 'Library Subscription',
+      licenseKey: String(profile.licenseKey ?? '—'),
+      billingCycle: statusStr,
+      quotas: {
+        ...prev.quotas,
+        branches: { used: branches.length, total: Math.max(branches.length, 1) },
+      },
+    }));
+  }, [branches.length, isDemoMode, profile]);
 
   const { quotas } = sub;
 

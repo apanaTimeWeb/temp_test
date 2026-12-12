@@ -11,6 +11,7 @@ const { toastMock } = vi.hoisted(() => {
   return { toastMock };
 });
 vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
+vi.mock('@/lib/runtimeFeatures', () => ({ isFrontendDemoModeEnabled: () => true }));
 
 describe('AdminSettingsProfileReadOnlyPanels SuperAdmin SaaS Plan & Branch Entitlement', () => {
   it('renders SuperAdmin SaaS license details and quota progress bars under subscription view', () => {

@@ -1,23 +1,21 @@
 'use client';
 // RESPONSIBILITY: AdminLockersLockerMatrixPage component owned by admin_lockers; responsibility folder: admin_lockers_components_views.
 
-import { updateAdminLockerMatrix } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/api/admin_lockers_matrix_api';
-import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
 import { AdminLockersMatrixDetailModal } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/components/AdminLockersMatrixDetailModal';
 import { AdminLockersMatrixDisplayViews } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/components/AdminLockersMatrixDisplayViews';
 import AdminLockersLockerMatrixStats from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/components/AdminLockersMatrixLockerMatrixStats';
 import { AdminLockersMatrixSettingsModal, type LockerPricingPolicy } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/components/AdminLockersMatrixSettingsModal';
 import { useAdminLockersLockerMatrix } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/hooks/useAdminLockersMatrixLockerMatrix';
+import { useAdminLockersMatrixMutations } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/hooks/useAdminLockersMatrixMutations';
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
-import { exportLockersMatrixCsv, exportLockersMatrixExcel, printLockersMatrixRoster } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/utils/adminLockersMatrixExports';
+import { printLockersMatrixRoster } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/utils/adminLockersMatrixPrintHtml';
+import { exportLockersMatrixCsv, exportLockersMatrixExcel } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/utils/adminLockersMatrixSpreadsheet';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useQueryClient } from '@tanstack/react-query';
 import { Download, FileSpreadsheet, KeyRound, LayoutGrid, List, Printer, Search, Settings, ShieldAlert } from 'lucide-react';
 import { formatAdminLockersMatrixCurrency } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/utils/formatAdminLockersMatrixCurrency';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 
 const LEGEND_ITEMS: Array<{ label: string; dot: string }> = [
   { dot: 'bg-success-text', label: 'statusFree' },
@@ -29,8 +27,7 @@ export function AdminLockersLockerMatrixPage() {
   const t = useTranslations('ADMIN_LOCKERS');
   const locale = useLocale();
   const isDemo = isFrontendDemoModeEnabled();
-  const queryClient = useQueryClient();
-  const queryKey = useMemo(() => ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list({ resource: 'locker-matrix', demo: isDemo }), [isDemo]);
+  const { allocateLocker, vacateLocker, setMaintenanceStatus } = useAdminLockersMatrixMutations(isDemo);
 
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
@@ -88,75 +85,17 @@ export function AdminLockersLockerMatrixPage() {
 
   const handleAllocate = (allocData: { student: string; smartId?: string; phone?: string; shift?: string; expiry?: string; fee?: number }) => {
     if (!selectedLocker) return;
-    const targetId = selectedLocker.id;
-    queryClient.setQueryData<AdminLockersLockerMatrixViewModel[]>(queryKey, (prev) =>
-      prev?.map((l) =>
-        l.id === targetId
-          ? {
-              ...l,
-              status: 'occupied',
-              student: allocData.student,
-              smartId: allocData.smartId || `SL-${targetId}`,
-              phone: allocData.phone,
-              shift: allocData.shift || 'Full Day Dedicated',
-              expiry: allocData.expiry || '2026-06-30',
-              allottedByManager: 'Admin Operations',
-              allottedDate: new Date().toISOString().slice(0, 10),
-            }
-          : l,
-      ),
-    );
-    if (!isDemo && selectedLocker.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedLocker.uuid)) {
-      void updateAdminLockerMatrix(selectedLocker.uuid, {
-        status: 'OCCUPIED',
-        allottedByManager: 'Admin Operations',
-        allottedDate: new Date().toISOString().slice(0, 10),
-        expiryDate: allocData.expiry || '2026-06-30',
-      }).catch(() => undefined);
-    }
-    toast.success(`Locker #${targetId} successfully allocated to ${allocData.student}. Key tag issued.`, { id: 'admin-lockers-allocate' });
-    setSelectedLocker(null);
+    allocateLocker(selectedLocker, allocData, () => setSelectedLocker(null));
   };
 
   const handleVacate = () => {
     if (!selectedLocker) return;
-    const targetId = selectedLocker.id;
-    queryClient.setQueryData<AdminLockersLockerMatrixViewModel[]>(queryKey, (prev) =>
-      prev?.map((l) =>
-        l.id === targetId
-          ? { ...l, status: 'free', student: undefined, smartId: undefined, phone: undefined, shift: undefined, expiry: undefined, allottedByManager: undefined, allottedDate: undefined }
-          : l,
-      ),
-    );
-    if (!isDemo && selectedLocker.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedLocker.uuid)) {
-      void updateAdminLockerMatrix(selectedLocker.uuid, { status: 'FREE' }).catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to vacate locker');
-      });
-    }
-    toast.success(`Locker #${targetId} vacated and returned to free pool.`, { id: 'admin-lockers-vacate' });
-    setSelectedLocker(null);
+    vacateLocker(selectedLocker, () => setSelectedLocker(null));
   };
 
   const handleSetMaintenance = (isMaintenance: boolean) => {
     if (!selectedLocker) return;
-    const targetId = selectedLocker.id;
-    queryClient.setQueryData<AdminLockersLockerMatrixViewModel[]>(queryKey, (prev) =>
-      prev?.map((l) => (l.id === targetId ? { ...l, status: isMaintenance ? 'maintenance' : 'free', student: isMaintenance ? undefined : l.student } : l)),
-    );
-    if (!isDemo && selectedLocker.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedLocker.uuid)) {
-      void updateAdminLockerMatrix(selectedLocker.uuid, {
-        status: isMaintenance ? 'MAINTENANCE' : 'FREE',
-      }).catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to update locker maintenance status');
-      });
-    }
-    toast.success(
-      isMaintenance
-        ? `Locker #${targetId} marked under maintenance.`
-        : `Locker #${targetId} repaired and marked available for student allocation.`,
-      { id: 'admin-lockers-maintenance' },
-    );
-    setSelectedLocker(null);
+    setMaintenanceStatus(selectedLocker, isMaintenance, () => setSelectedLocker(null));
   };
 
   return (

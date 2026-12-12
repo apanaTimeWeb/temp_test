@@ -2,17 +2,15 @@
 import AdminSettingsSecurityAuditTrailPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityAuditTrailPanel';
 import AdminSecurityDeviceSessionsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityDeviceSessionsPanel';
 import AdminSecurityFailedLoginsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityFailedLoginsPanel';
-import { fetchAdminSecurityPolicy } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api';
 import { ADMIN_SECURITY_EVENT_FILTERS,ADMIN_SECURITY_NAV_ITEMS } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.url_config';
-import useAdminSecurityTabState from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityTabState';
-import { ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES,ADMIN_SECURITY_BLOCKED_ACCOUNT_FIXTURES,ADMIN_SECURITY_EVENT_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.demo_data';
+import useAdminSecurityTabState, { useAdminSecurityPolicySessions } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityTabState';
+import { ADMIN_SECURITY_BLOCKED_ACCOUNT_FIXTURES,ADMIN_SECURITY_EVENT_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.demo_data';
 import type { AdminSecurityEventFilter } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
 import { filterAdminSecurityEvents } from '@/app/frontend_admin/admin_settings/settings_security/utils/AdminSettingsSecurityEventUtils';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Lock,LogOut,MonitorSmartphone,Unlock,UserRoundCheck,UserRoundX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 // Responsibility: AdminSecurityPage presentation component owned by admin_security; responsibility folder: admin_security_components_views.
@@ -25,20 +23,7 @@ export default function AdminSecurityPage() {
   const t = useTranslations('ADMIN_SECURITY');
   const isDemoMode = isFrontendDemoModeEnabled();
   const [activeTab, setActiveTab] = useAdminSecurityTabState();
-  const [activeSessions, setActiveSessions] = useState(() => (isDemoMode ? [...ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES] : []));
-
-  useEffect(() => {
-    let active = true;
-    void fetchAdminSecurityPolicy().then((res) => {
-      if (active && res.success && res.data && typeof res.data === 'object') {
-        const remote = res.data as { activeSessions?: typeof ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES };
-        if (Array.isArray(remote.activeSessions) && remote.activeSessions.length > 0) {
-          setActiveSessions(remote.activeSessions);
-        }
-      }
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, []);
+  const [activeSessions, setActiveSessions] = useAdminSecurityPolicySessions(isDemoMode);
   const [eventFilter, setEventFilter] = useAdminApplicationInfrastructureUrlQueryState<AdminSecurityEventFilter>('eventFilter', 'all', { validValues: ['all', 'password', 'account', '2fa', 'session'] });
   const visibleSecurityEvents = filterAdminSecurityEvents(isDemoMode ? ADMIN_SECURITY_EVENT_FIXTURES : [], eventFilter);
 

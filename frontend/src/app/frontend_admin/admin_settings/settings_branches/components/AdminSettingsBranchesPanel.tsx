@@ -3,50 +3,16 @@
 import { AdminSettingsBranchesEditModal, type AdminBranchEditFormValues } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesEditModal';
 import { AdminSettingsBranchesMobileList } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesMobileList';
 import { AdminSettingsBranchesTable } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesTable';
-import { ADMIN_SETTINGS_BRANCHES_DEMO_DATA } from '@/app/frontend_admin/admin_settings/settings_branches/config/admin_settings_branches.demo_data';
+import { useAdminSettingsBranchesData } from '@/app/frontend_admin/admin_settings/settings_branches/hooks/useAdminSettingsBranchesData';
 import type { AdminBranchSortField, AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
-import {
-  fetchAdminSettingsBranchesEnvelope,
-  upsertAdminSettingsBranchEnvelope,
-} from '@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Building2, Search } from 'lucide-react';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { useMemo, useState } from 'react';
 
 export default function AdminSettingsBranchesPanel() {
   const isDemoMode = isFrontendDemoModeEnabled();
-  const [branches, setBranches] = useState<AdminSettingsBranchRecord[]>(() =>
-    isDemoMode ? ADMIN_SETTINGS_BRANCHES_DEMO_DATA : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminSettingsBranchesEnvelope().then((res) => {
-      if (!active || !res.success) return;
-      const rows = Array.isArray(res.data)
-        ? res.data
-        : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-          ? ((res.data as { items: unknown[] }).items)
-          : [];
-      const normalized: AdminSettingsBranchRecord[] = (rows as Record<string, unknown>[]).map((r) => ({
-        id: String(r.id ?? ''),
-        name: String(r.name ?? 'Branch'),
-        code: String(r.code ?? ''),
-        manager: String(r.manager ?? r.managerName ?? ''),
-        phone: String(r.phone ?? ''),
-        email: String(r.email ?? ''),
-        address: String(r.address ?? ''),
-        timing: String(r.timing ?? r.timingLabel ?? ''),
-        totalCapacity: Number(r.totalCapacity ?? 0),
-        status: String(r.status ?? 'ACTIVE').toUpperCase() === 'INACTIVE' ? 'Inactive' : 'Active',
-      }));
-      setBranches(normalized);
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, [isDemoMode]);
+  const { branches, saveBranchEdit, toggleBranchStatus } = useAdminSettingsBranchesData(isDemoMode);
   const [search, setSearch] = useState('');
   const [sortField, setSortField] = useState<AdminBranchSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -94,57 +60,10 @@ export default function AdminSettingsBranchesPanel() {
     [safePage, pageSize, sortedRows],
   );
 
-  const handleSaveEdit = async (branchId: string, values: AdminBranchEditFormValues) => {
-    const localUpdates = {
-      name: values.name,
-      code: values.code,
-      manager: values.manager.trim(),
-      phone: values.phone.trim(),
-      email: values.email.trim(),
-      address: values.address,
-      timing: values.timing.trim(),
-      totalCapacity: Number(values.totalCapacity) || 0,
-      status: values.status,
-    };
-    const dtoPayload = {
-      managerName: values.manager.trim(),
-      timingLabel: values.timing.trim(),
-      totalCapacity: Math.max(0, Math.round(Number(values.totalCapacity) || 0)),
-      status: values.status === 'Active' ? 'ACTIVE' : 'INACTIVE',
-    };
-    if (!isDemoMode) {
-      try {
-        await upsertAdminSettingsBranchEnvelope(branchId, dtoPayload);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update branch settings');
-        return;
-      }
-    }
-    setBranches((prev) => prev.map((b) => (b.id === branchId ? { ...b, ...localUpdates } : b)));
-    toast.success(`Branch "${values.name}" details updated successfully`, { id: `admin-branch-save-${branchId}` });
-    setEditingBranch(null);
-  };
+  const handleSaveEdit = (branchId: string, values: AdminBranchEditFormValues) =>
+    saveBranchEdit(branchId, values, () => setEditingBranch(null));
 
-  const handleToggleBranchStatus = async (branchId: string) => {
-    const target = branches.find((b) => b.id === branchId);
-    if (!target) return;
-    const newStatus: 'Active' | 'Inactive' = target.status === 'Active' ? 'Inactive' : 'Active';
-    if (!isDemoMode) {
-      try {
-        await upsertAdminSettingsBranchEnvelope(branchId, { status: newStatus === 'Active' ? 'ACTIVE' : 'INACTIVE' });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update branch status');
-        return;
-      }
-    }
-    setBranches((prev) => prev.map((b) => (b.id === branchId ? { ...b, status: newStatus } : b)));
-    toast.success(
-      newStatus === 'Inactive'
-        ? `Branch "${target.name}" deactivated successfully. New seat allocations paused.`
-        : `Branch "${target.name}" activated successfully.`,
-      { id: `admin-branch-toggle-${branchId}` },
-    );
-  };
+  const handleToggleBranchStatus = (branchId: string) => toggleBranchStatus(branchId);
 
   const totalActive = useMemo(() => branches.filter((b) => b.status === 'Active').length, [branches]);
   const totalInactive = useMemo(() => branches.filter((b) => b.status === 'Inactive').length, [branches]);

@@ -2,22 +2,14 @@
 
 import { AdminShiftsGapKpiGrid } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/components/AdminShiftsGapKpiGrid';
 import AdminShiftsGapOverstayAuditTable from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/components/AdminShiftsGapOverstayAuditTable';
-import { ADMIN_SHIFTS_DEMO_SHIFT_GAPS } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/config/admin_shifts_gap.demo_data';
-import type { AdminShiftsShiftGapFixture } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/types/AdminShiftsGapTypes';
+import { useAdminShiftsGapData } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/hooks/useAdminShiftsGapData';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/utils/formatAdminShiftsGapCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { fetchAdminShiftsGap } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/api/admin_shifts_gap.api';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { AlertCircle, CheckCircle2, Clock, Filter, TrendingUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
-
-function parseHour(timeStr: string, fallback: number): number {
-  const m = /^(\d{1,2})/.exec(String(timeStr ?? '').trim());
-  const h = m ? Number(m[1]) : fallback;
-  return Number.isFinite(h) ? h : fallback;
-}
+import { useMemo } from 'react';
 
 function fmtH(h: number) {
   const suffix = h >= 12 ? 'PM' : 'AM';
@@ -30,45 +22,10 @@ export function AdminShiftsShiftGapPage() {
   const locale = useLocale();
   const isDemoMode = isFrontendDemoModeEnabled();
   const { selectedBranchId } = useAdminBranch();
-  const [liveShiftGaps, setLiveShiftGaps] = useState<AdminShiftsShiftGapFixture[]>([]);
+  const sourceGaps = useAdminShiftsGapData(isDemoMode, selectedBranchId);
   const [shiftFilter, setShiftFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('shiftFilter', 'All', {
     validValues: ['All', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'],
   });
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminShiftsGap(selectedBranchId)
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data) ? res.data : [];
-        const mapped: AdminShiftsShiftGapFixture[] = rows.map((raw) => {
-          const r = raw as Record<string, unknown>;
-          const startH = parseHour(String(r.startTime ?? '6'), 6);
-          const endH = parseHour(String(r.endTime ?? '12'), 12);
-          const capacity = Number(r.capacity ?? 0);
-          const occupied = Number(r.occupiedSeats ?? 0);
-          const vacant = Math.max(0, Number(r.vacantSeats ?? capacity - occupied));
-          return {
-            id: String(r.shiftId ?? ''),
-            name: String(r.shiftName ?? 'Shift'),
-            occupied,
-            capacity,
-            booked: occupied > 0 ? [{ startH, endH, label: `${occupied} occupied` }] : [],
-            gaps: vacant > 0 ? [{ startH, endH, seats: vacant, revLoss: vacant * 600 }] : [],
-          };
-        });
-        setLiveShiftGaps(mapped);
-      })
-      .catch(() => {
-        if (active) setLiveShiftGaps([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, selectedBranchId]);
-
-  const sourceGaps = isDemoMode ? ADMIN_SHIFTS_DEMO_SHIFT_GAPS : liveShiftGaps;
   const visible = useMemo(() => {
     if (shiftFilter === 'All') return sourceGaps;
     return sourceGaps.filter((shift) => shift.name === shiftFilter);

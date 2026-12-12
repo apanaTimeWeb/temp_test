@@ -1,11 +1,10 @@
 'use client';
 // RESPONSIBILITY: AdminProfilePasswordForm component owned by admin_profile; responsibility folder: admin_profile_forms.
 
+import { useAdminSettingsProfileMutations } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import { AdminProfilePasswordSchema,getAdminProfileValidationMessageKey,type AdminProfilePasswordFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
-import { updateAdminSettingsProfilePassword } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
 import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
-import { createIdempotencyKey } from '@/lib/api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2,Eye,EyeOff,KeyRound,Lock,ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -30,12 +29,10 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
   });
   useEffect(() => { onDirtyChange(isDirty); }, [isDirty, onDirtyChange]);
 
+  const { changePassword } = useAdminSettingsProfileMutations();
   const handlePasswordSubmit = handleSubmit(async (values) => {
     try {
-      await updateAdminSettingsProfilePassword(values, createIdempotencyKey());
-      if (typeof window !== 'undefined') {
-        window.localStorage.removeItem('must_change_password');
-      }
+      await changePassword(values);
       reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
       onDirtyChange(false);
       toast.success('Password updated successfully!', {

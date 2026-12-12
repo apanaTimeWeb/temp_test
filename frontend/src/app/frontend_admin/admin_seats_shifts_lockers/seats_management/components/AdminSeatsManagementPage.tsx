@@ -1,27 +1,25 @@
 'use client';
 // Responsibility: AdminSeatsManagementPage component owned by admin_seats; responsibility folder: admin_seats_components_views.
 import { AdminSeatsManagementKpiGrid } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/components/AdminSeatsManagementKpiGrid';
-import { ADMIN_SEATS_DEMO_SEATS } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/config/admin_seats_management.demo_data';
 import {
   ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS,
   ADMIN_SEATS_SEAT_STATUS_BADGE_CLASS,
 } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/constants/AdminSeatsManagementConstants';
+import { useAdminSeatsManagementData } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/hooks/useAdminSeatsManagementData';
 import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/types/AdminSeatsManagementComponentTypes';
+import { printMasterSeatsRoster } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/utils/adminSeatsManagementPrintHtml';
 import {
   exportMasterSeatsCsv,
   exportMasterSeatsExcel,
-  printMasterSeatsRoster,
-} from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/utils/adminSeatsManagementExports';
+} from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/utils/adminSeatsManagementSpreadsheet';
 import { matchesAdminSeatsFilter } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/utils/AdminSeatsManagementFilterUtils';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
-import { fetchAdminSeats, updateAdminSeatStatus } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/api/admin_seats_management.api';
 import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Armchair, ChevronDown, Download, FileSpreadsheet, Printer, Search, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { useEffect, useMemo, useState } from 'react';
 
 function renderSeatNoCell({ data }: { data: Seat }) {
   return <span className="font-mono text-sm font-semibold text-primary">{data.seatNo}</span>;
@@ -36,70 +34,13 @@ export function AdminSeatsManagementPage() {
 
   const t = useTranslations('ADMIN_SEATS');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveSeats, setLiveSeats] = useState<Seat[]>([]);
   const { branches, selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminSeats(selectedBranchId)
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const mapped: Seat[] = rows.map((raw) => {
-          const r = raw as Record<string, unknown>;
-          const st = String(r.status ?? '').trim().toUpperCase();
-          const seatStatus: SeatStatus =
-            st === 'BROKEN' ? 'Broken' : st === 'MAINTENANCE' || r.isActive === false ? 'Maintenance' : 'Working';
-          return {
-            id: String(r.id ?? ''),
-            seatNo: String(r.seatCode ?? r.seatNumber ?? r.seatNo ?? '—'),
-            branch: String(r.branchName ?? branches.find((b) => b.id === r.branchId)?.name ?? selectedBranch?.name ?? '—'),
-            status: seatStatus,
-            assignedTo: String(r.student ?? r.assignedTo ?? '—'),
-            shift: String(r.shift ?? '—'),
-            lastMaintenance: String(r.lastMaintenance ?? r.updatedAt ?? '').slice(0, 10) || '—',
-          };
-        });
-        setLiveSeats(mapped);
-      })
-      .catch(() => {
-        if (active) setLiveSeats([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
-
-  const [demoSeats, setDemoSeats] = useState<Seat[]>(() => (isDemoMode ? ADMIN_SEATS_DEMO_SEATS : []));
-  const seats = isDemoMode ? demoSeats : liveSeats;
-
-  const handleToggleMaintenance = useCallback((seat: Seat) => {
-    const nextUiStatus: SeatStatus = seat.status === 'Working' ? 'Maintenance' : 'Working';
-    const nextBackendStatus = nextUiStatus === 'Maintenance' ? 'MAINTENANCE' : 'FREE';
-    const today = new Date().toISOString().slice(0, 10);
-    if (!isDemoMode) {
-      void updateAdminSeatStatus(seat.id, { status: nextBackendStatus, lastMaintenanceDate: today })
-        .then((res) => {
-          if (!res.success) {
-            toast.error(res.message || 'Failed to update seat status');
-            return;
-          }
-          setLiveSeats((prev) => prev.map((s) => (s.id === seat.id ? { ...s, status: nextUiStatus, lastMaintenance: today } : s)));
-          toast.success(`Seat ${seat.seatNo} marked ${nextUiStatus}`);
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to update seat status');
-        });
-      return;
-    }
-    setDemoSeats((prev) => prev.map((s) => (s.id === seat.id ? { ...s, status: nextUiStatus, lastMaintenance: today } : s)));
-    toast.success(`Seat ${seat.seatNo} marked ${nextUiStatus}`);
-  }, [isDemoMode]);
+  const { seats, handleToggleMaintenance } = useAdminSeatsManagementData(
+    isDemoMode,
+    selectedBranchId,
+    selectedBranch?.name,
+    branches ?? []
+  );
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [searchInput, setSearchInput] = useState(search);
   useEffect(() => setSearchInput(search), [search]);

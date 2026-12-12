@@ -8,8 +8,8 @@ import {
   ADMIN_PROFILE_DEMO_ACCOUNT,
   ADMIN_PROFILE_DEMO_SESSIONS,
 } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
+import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import type { AdminSettingsProfileReadOnlyPanelsProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
-import { fetchAdminProfile } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
@@ -56,30 +56,22 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
         },
   );
 
+  const profile = useAdminSettingsProfileRecord(!isDemoMode);
+
   useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminProfile()
-      .then((res) => {
-        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
-        const d = res.data;
-        const libName = String(d.libraryName ?? 'Library Admin').trim();
-        const initials = typeof d.initials === 'string' && d.initials.trim()
-          ? d.initials.trim().slice(0, 2).toUpperCase()
-          : libName.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || 'AD';
-        setLiveProfile({
-          initials,
-          name: libName,
-          email: String(d.contactEmail ?? '—'),
-          phone: String(d.contactPhone ?? '—'),
-          bio: typeof d.bio === 'string' ? d.bio : '',
-        });
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+    if (isDemoMode || !profile) return;
+    const libName = String(profile.libraryName ?? 'Library Admin').trim();
+    const initials = typeof profile.initials === 'string' && profile.initials.trim()
+      ? profile.initials.trim().slice(0, 2).toUpperCase()
+      : libName.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || 'AD';
+    setLiveProfile({
+      initials,
+      name: libName,
+      email: String(profile.contactEmail ?? '—'),
+      phone: String(profile.contactPhone ?? '—'),
+      bio: typeof profile.bio === 'string' ? profile.bio : '',
+    });
+  }, [isDemoMode, profile]);
 
   if (view === 'profile') {
     return (

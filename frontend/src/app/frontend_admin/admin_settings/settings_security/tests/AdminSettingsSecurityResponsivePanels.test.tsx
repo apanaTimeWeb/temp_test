@@ -3,6 +3,7 @@ import AdminSecurityFailedLoginsPanel from '@/app/frontend_admin/admin_settings/
 import { render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('@/lib/runtimeFeatures', () => ({ isFrontendDemoModeEnabled: () => true }));
 describe('security responsive panels', () => {
   it('renders failed-login records in responsive cards and desktop table', () => {
     const { rerender } = render(<AdminSecurityFailedLoginsPanel />);

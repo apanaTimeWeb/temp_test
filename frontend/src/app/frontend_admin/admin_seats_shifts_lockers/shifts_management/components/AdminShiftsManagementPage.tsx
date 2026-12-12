@@ -6,156 +6,36 @@ import { AdminShiftsManagementCard } from '@/app/frontend_admin/admin_seats_shif
 import { AdminShiftsManagementEditModal } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/components/AdminShiftsManagementEditModal';
 import { AdminShiftsManagementImportModal } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/components/AdminShiftsManagementImportModal';
 import { AdminShiftsManagementKpiGrid } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/components/AdminShiftsManagementKpiGrid';
-import { ADMIN_SHIFTS_DEMO_SHIFTS } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/config/admin_shifts_management.demo_data';
+import { useAdminShiftsManagementData } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/hooks/useAdminShiftsManagementData';
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/types/AdminShiftsManagementTypes';
 import { serializeAdminShiftsCsv } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/utils/AdminShiftsManagementCsvUtils';
-import {
-  createAdminShift,
-  deleteAdminShift,
-  fetchAdminShifts,
-  updateAdminShift,
-} from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/api/admin_shifts_management.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Clock, Download, Plus, Printer, Search, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { useMemo, useState } from 'react';
 
 /** Admin Shift overview and shift configuration. */
 export function AdminShiftsManagementPage() {
   const t = useTranslations('ADMIN_SHIFTS');
   const isDemoMode = isFrontendDemoModeEnabled();
   const { branches, selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
-  const [shifts, setShifts] = useState<AdminShiftsShift[]>(() => (isDemoMode ? [...ADMIN_SHIFTS_DEMO_SHIFTS] : []));
+  const fallbackBranchId = selectedBranch?.id ?? (branches && branches.length > 0 ? branches[0]?.id : undefined);
+  const {
+    shifts,
+    setShifts,
+    handleToggleShiftActive,
+    handleDeleteShift,
+    handleSaveShift,
+    handleAddShift: submitAddShift,
+  } = useAdminShiftsManagementData(isDemoMode, selectedBranchId, selectedBranch?.name, branches ?? []);
+  const handleAddShift = (newShift: AdminShiftsShift) => submitAddShift(newShift, fallbackBranchId);
 
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminShifts(selectedBranchId)
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const mapped: AdminShiftsShift[] = rows.map((raw) => {
-          const r = raw as Record<string, unknown>;
-          const resolvedRupees =
-            r.monthlyFeeMinor !== undefined
-              ? Math.round(Number(r.monthlyFeeMinor) / 100)
-              : r.feeMinor !== undefined
-                ? Math.round(Number(r.feeMinor) / 100)
-                : typeof r.feeRupees === 'number'
-                  ? r.feeRupees
-                  : undefined;
-          return {
-            id: String(r.id ?? ''),
-            name: String(r.name ?? 'Shift'),
-            startTime: String(r.startTime ?? '06:00'),
-            endTime: String(r.endTime ?? '12:00'),
-            capacity: Number(r.capacity ?? 0),
-            occupancy: Number(r.occupancy ?? 0),
-            active: r.active !== false && String(r.status ?? 'ACTIVE').toUpperCase() !== 'INACTIVE',
-            branchName: String(r.branchName ?? branches.find((b) => b.id === r.branchId)?.name ?? selectedBranch?.name ?? ''),
-            feeRupees: resolvedRupees,
-            ...(resolvedRupees !== undefined ? { monthlyPrice: resolvedRupees } : {}),
-          };
-        });
-        setShifts(mapped);
-      })
-      .catch(() => {
-        if (active) setShifts([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<AdminShiftsShift | null>(null);
-
-  const handleToggleShiftActive = async (shiftId: string) => {
-    const target = shifts.find((s) => s.id === shiftId);
-    if (!target) return;
-    const nextActive = !target.active;
-    if (!isDemoMode) {
-      try {
-        await updateAdminShift(shiftId, { status: nextActive ? 'ACTIVE' : 'INACTIVE' });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update shift status');
-        return;
-      }
-    }
-    setShifts((prev) => prev.map((s) => (s.id === shiftId ? { ...s, active: nextActive } : s)));
-    if (target.active) {
-      toast.info(`Shift "${target.name}" deactivated`, { id: 'admin-shifts-toggle' });
-    } else {
-      toast.success(`Shift "${target.name}" activated`, { id: 'admin-shifts-toggle' });
-    }
-  };
-
-  const handleDeleteShift = async (shiftId: string) => {
-    const target = shifts.find((s) => s.id === shiftId);
-    if (!isDemoMode) {
-      try {
-        await deleteAdminShift(shiftId);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to delete shift');
-        return;
-      }
-    }
-    setShifts((prev) => prev.filter((s) => s.id !== shiftId));
-    toast.success(`Shift "${target?.name || shiftId}" deleted`, { id: 'admin-shifts-delete' });
-  };
-
-  const handleSaveShift = async (updatedShift: AdminShiftsShift) => {
-    if (!isDemoMode) {
-      try {
-        await updateAdminShift(updatedShift.id, {
-          name: updatedShift.name,
-          startTime: updatedShift.startTime,
-          endTime: updatedShift.endTime,
-          capacity: updatedShift.capacity,
-          status: updatedShift.active ? 'ACTIVE' : 'INACTIVE',
-          ...(updatedShift.monthlyPrice !== undefined ? { monthlyFeeMinor: Math.max(0, Math.round(updatedShift.monthlyPrice * 100)) } : {}),
-        });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to save shift changes');
-        return;
-      }
-    }
-    setShifts((prev) => prev.map((s) => (s.id === updatedShift.id ? updatedShift : s)));
-    toast.success(`Shift "${updatedShift.name}" updated`, { id: 'admin-shifts-save' });
-  };
-
-  const handleAddShift = async (newShift: AdminShiftsShift) => {
-    if (!isDemoMode) {
-      const branchId = (selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : selectedBranch?.id) ?? branches[0]?.id;
-      try {
-        const res = await createAdminShift({
-          ...(branchId && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(branchId) ? { branchId } : {}),
-          name: newShift.name,
-          startTime: newShift.startTime,
-          endTime: newShift.endTime,
-          capacity: newShift.capacity,
-          monthlyFeeMinor: Math.max(0, Math.round((newShift.monthlyPrice ?? 0) * 100)),
-        });
-        if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
-          setShifts((prev) => [...prev, { ...newShift, id: String((res.data as Record<string, unknown>).id) }]);
-          toast.success(`Shift "${newShift.name}" created`, { id: 'admin-shifts-create' });
-          return;
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to create shift');
-        return;
-      }
-    }
-    setShifts((prev) => [...prev, newShift]);
-  };
 
   const visibleShifts = useMemo(() => {
     return shifts.filter((shift) => {
