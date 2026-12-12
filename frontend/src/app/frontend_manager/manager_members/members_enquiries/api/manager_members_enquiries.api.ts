@@ -37,7 +37,22 @@ export async function fetchManagerMembersEnquiries(): Promise<ManagerMembersEnqu
         }
         return getManagerEnquiriesDemoEnquiries();
       }
-      return managerCrmEnquiryResponseSchema.parse(response.data).map((item) => normalizeManagerEnquiriesEnquiry(item));
+      const rawItems = Array.isArray(response.data) ? response.data : [];
+      const statusNorm: Record<string, string> = {
+        NEW: 'New',
+        VISITED: 'Visited',
+        INTERESTED: 'Interested',
+        CONVERTED: 'Converted',
+        LOST: 'Lost',
+      };
+      const preNormalized = rawItems.map((row) => {
+        if (!row || typeof row !== 'object') return row;
+        const r = row as Record<string, unknown>;
+        const st = typeof r.status === 'string' ? (statusNorm[r.status.trim().toUpperCase()] ?? r.status) : 'New';
+        const hb = typeof r.handledBy === 'string' ? { name: r.handledBy } : r.handledBy;
+        return { ...r, status: st, handledBy: hb };
+      });
+      return managerCrmEnquiryResponseSchema.parse(preNormalized).map((item) => normalizeManagerEnquiriesEnquiry(item));
     }
     return getManagerEnquiriesDemoEnquiries();
   } catch (err: unknown) {

@@ -2,9 +2,11 @@
 
 import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { MANAGER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
+import { readBrowserStorageItem } from '@/lib/browserStorage';
 import { CalendarRange,Clock,IndianRupee,Plus,QrCode,RotateCw,TrendingUp,UserPlus,Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 export type DashboardTimeRange = 'today' | 'this_week' | 'this_month' | 'custom';
 
@@ -38,6 +40,24 @@ export function ManagerDashboardOverviewHeaderBar({
   totalCapacity = 60,
 }: ManagerDashboardOverviewHeaderBarProps) {
   const tManagerUi = useTranslations('manager.manager_dashboard.ui');
+  const [managerName, setManagerName] = useState('Manager');
+  useEffect(() => {
+    try {
+      const stored = readBrowserStorageItem('user');
+      if (stored.available && stored.value) {
+        const parsed = JSON.parse(stored.value) as { displayName?: unknown; name?: unknown };
+        const resolved =
+          typeof parsed?.displayName === 'string' && parsed.displayName.trim()
+            ? parsed.displayName.trim()
+            : typeof parsed?.name === 'string' && parsed.name.trim()
+              ? parsed.name.trim()
+              : '';
+        if (resolved) setManagerName(resolved);
+      }
+    } catch {
+      // safe fallback
+    }
+  }, []);
   const occupancyPct = Math.round((liveHeadcount / totalCapacity) * 100);
 
   return (
@@ -62,7 +82,7 @@ export function ManagerDashboardOverviewHeaderBar({
             Daily Operations Overview
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Welcome back, Ram — real-time monitoring of study hall occupancy, student check-ins, and fee collections.
+            Welcome back, {managerName} — real-time monitoring of study hall occupancy, student check-ins, and fee collections.
           </p>
         </div>
 

@@ -48,7 +48,34 @@ export async function fetchManagerCommunicationComplaints(): Promise<ManagerComm
     data = MANAGER_COMPLAINTS_DEMO_API_FIXTURES;
   }
 
-  const raw = managerComplaintsComplaintResponseListSchema.parse(data);
+  const rawItems = Array.isArray(data) ? data : [];
+  const statusMap: Record<string, 'open' | 'in_progress' | 'resolved'> = {
+    OPEN: 'open',
+    IN_PROGRESS: 'in_progress',
+    'IN-PROGRESS': 'in_progress',
+    RESOLVED: 'resolved',
+  };
+  const preNormalized = rawItems.map((entry) => {
+    if (!entry || typeof entry !== 'object') return entry;
+    const r = entry as Record<string, unknown>;
+    const rawStatus = typeof r.status === 'string' ? r.status.trim().toUpperCase() : 'OPEN';
+    const rawPriority = typeof r.priority === 'string' ? r.priority.trim().toUpperCase() : 'NORMAL';
+    const rawCreated = r.createdAt ? new Date(String(r.createdAt)) : null;
+    const createdAt =
+      rawCreated && !Number.isNaN(rawCreated.getTime())
+        ? rawCreated.toISOString()
+        : new Date().toISOString();
+    return {
+      ...r,
+      createdAt,
+      student: (r.student ?? r.studentName ?? null) as string | null,
+      phone: (r.phone ?? r.studentPhone ?? null) as string | null,
+      seatTag: (r.seatTag ?? r.seatNumber ?? null) as string | null,
+      status: statusMap[rawStatus] ?? 'open',
+      priority: rawPriority === 'URGENT' || rawPriority === 'HIGH' ? 'Urgent' : 'Normal',
+    };
+  });
+  const raw = managerComplaintsComplaintResponseListSchema.parse(preNormalized);
   return raw.map((item) => ({
     id: item.id,
     title: item.subject,

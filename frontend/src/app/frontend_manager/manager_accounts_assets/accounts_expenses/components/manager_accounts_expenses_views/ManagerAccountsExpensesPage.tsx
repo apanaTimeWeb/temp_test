@@ -29,6 +29,7 @@ import {
   deleteManagerExpense,
   fetchManagerExpenses,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.api';
+import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -51,10 +52,17 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
 
   const initialExpenses: Expense[] = useMemo(() => (isDemoMode ? buildInitialDemoExpenses(MOCK as Expense[]) : []), [isDemoMode]);
   const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
+  const [liveBranchId, setLiveBranchId] = useState<string>('');
 
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
+    void apiFetch<Record<string, unknown>>('/api/v1/manager/settings/branch-info')
+      .then((res) => {
+        const bObj = (res?.data && typeof res.data === 'object' ? res.data : res) as { branchId?: string };
+        if (active && bObj?.branchId) setLiveBranchId(bObj.branchId);
+      })
+      .catch(() => undefined);
     void fetchManagerExpenses()
       .then((res) => {
         if (!active || !res.success) return;
@@ -63,7 +71,18 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
           : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
             ? ((res.data as { items: unknown[] }).items)
             : [];
-        setExpenses(rows as Expense[]);
+        const normalized: Expense[] = (rows as Array<Record<string, unknown>>).map((r, idx) => ({
+          id: typeof r.id === 'number' ? r.id : idx + 1,
+          date: String(r.expenseDate ?? r.date ?? '').slice(0, 10),
+          category: String(r.categoryName ?? r.category ?? 'Other'),
+          description: String(r.description ?? ''),
+          amount: Number(r.amountMinor ?? r.amount ?? 0),
+          paidBy: String(r.paidBy ?? 'Manager'),
+          mode: String(r.mode ?? 'CASH').toLowerCase() as Expense['mode'],
+          notes: String(r.notes ?? ''),
+          source: r.source === 'bank_direct' ? 'bank_direct' : 'petty_cash',
+        }));
+        setExpenses(normalized);
       })
       .catch(() => {
         if (active) setExpenses([]);
@@ -139,7 +158,16 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
   const handleAddExpense = async (newExpense: Expense, amt: number) => {
     if (!isDemoMode) {
       try {
-        const res = await createManagerExpense(newExpense);
+        const branchId = liveBranchId || (typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '');
+        const res = await createManagerExpense({
+          ...(branchId ? { branchId } : {}),
+          expenseDate: newExpense.date,
+          categoryName: newExpense.category,
+          description: newExpense.description,
+          amountMinor: Math.max(1, Math.round(newExpense.amount)),
+          mode: String(newExpense.mode ?? 'CASH').toUpperCase(),
+          paidBy: newExpense.paidBy,
+        });
         if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
           setExpenses((prev) => [{ ...newExpense, id: Number((res.data as Record<string, unknown>).id) || newExpense.id }, ...prev]);
         } else {

@@ -82,7 +82,7 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
     const availableSeats = (await manager.query(
       `SELECT id, seat_code AS "seatCode", zone_label AS "zoneLabel", shift_id AS "shiftId"
          FROM public.admin_seats
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'AVAILABLE'
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'FREE'
         ORDER BY seat_code ASC`,
       [libraryId, branchId],
     )) as Array<{ id: string; seatCode: string; zoneLabel: string | null; shiftId: string | null }>;
@@ -90,7 +90,7 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
     const availableLockers = (await manager.query(
       `SELECT id, locker_code AS "lockerCode", key_number AS "keyNumber"
          FROM public.admin_lockers
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'AVAILABLE'
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'FREE'
         ORDER BY locker_code ASC`,
       [libraryId, branchId],
     )) as Array<{ id: string; lockerCode: string; keyNumber: string | null }>;

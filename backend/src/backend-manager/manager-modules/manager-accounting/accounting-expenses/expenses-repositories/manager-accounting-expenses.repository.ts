@@ -69,7 +69,7 @@ export class ManagerAccountingExpensesRepository {
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4::date, $5::uuid, $6,
         $7, $8::bigint, 'INR', $9, $10, $11,
-        $12, $13, $14, $15, 'PENDING', $16
+        $12, $13, $14, $15, 'PENDING_APPROVAL', $16
       )`,
       [
         id,

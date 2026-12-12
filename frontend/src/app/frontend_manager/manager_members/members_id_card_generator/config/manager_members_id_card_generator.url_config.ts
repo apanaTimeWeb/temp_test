@@ -15,7 +15,7 @@ export const MANAGER_MEMBERS_ID_CARD_GENERATOR_ROUTES = {
   COLLECT_FEE_FOR_STUDENT: (smartId: string) => `/frontend_manager/manager_finance/finance_collect_fee?${new URLSearchParams({ id: smartId }).toString()}`,
 } as const;
 export const MANAGER_MEMBERS_ID_CARD_GENERATOR_API = {
-  LIST: '/students',
-  DETAIL: (id: string) => `/students/${encodeURIComponent(id)}`,
+  LIST: '/api/v1/manager/members/directory',
+  DETAIL: (id: string) => `/api/v1/manager/members/directory/${encodeURIComponent(id)}`,
 } as const;
 

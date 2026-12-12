@@ -95,7 +95,7 @@ export async function fetchManagerSeatsMatrix(): Promise<SeatData[]> {
     if (student) {
       studentGender = (item.gender === 'Female' || item.studentGender === 'Female' || /priya|neha|ritu|pooja|shweta|anita|kavita|sunita|sneha|aditi/i.test(student)) ? 'Female' : 'Male';
     }
-    const seatId = requiredString(item, 'seatNumber').replace(/^S-/, '');
+    const seatId = requiredString(item, 'seatNumber', 'seatCode', 'id').replace(/^S-/, '');
     const rawWing = optionalString(item, 'wing');
     let resolvedWing = rawWing;
     if (!resolvedWing) {
@@ -107,7 +107,7 @@ export async function fetchManagerSeatsMatrix(): Promise<SeatData[]> {
       }
     }
     return {
-      uuid: optionalString(item, 'id'),
+      uuid: optionalString(item, 'uuid', 'id'),
       id: seatId,
       status: normalizeManagerSeatMatrixStatus(item.status, item),
       student,
@@ -122,7 +122,7 @@ export async function fetchManagerSeatsMatrix(): Promise<SeatData[]> {
 export async function fetchManagerSeatMatrixLockerMatrix(): Promise<LockerData[]> {
   const raw = await fetchValidatedRecords(MANAGER_SEATS_MATRIX_API.LOCKERS);
   return raw.map((item) => {
-    return { uuid: optionalString(item, 'id'), id: requiredString(item, 'lockerNumber').replace(/^L-/, ''), status: normalizeManagerLockerMatrixStatus(item.status, item), student: optionalString(item, 'studentName'), smartId: optionalString(item, 'smartId'), location: optionalString(item, 'location') };
+    return { uuid: optionalString(item, 'uuid', 'id'), id: requiredString(item, 'lockerNumber', 'lockerCode', 'id').replace(/^L-/, ''), status: normalizeManagerLockerMatrixStatus(item.status, item), student: optionalString(item, 'studentName'), smartId: optionalString(item, 'smartId'), location: optionalString(item, 'location') };
   });
 }
 export async function fetchManagerSeatMatrixAllocations(): Promise<ManagerSeatsMatrixAllocationRow[]> {

@@ -29,7 +29,38 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
         }
         return MANAGER_ID_CARD_DEMO_STUDENTS;
       }
-      return ManagerMembersIdCardGeneratorListResponseSchema.parse(response.data);
+      const rawList = Array.isArray(response.data)
+        ? response.data
+        : Array.isArray((response.data as { items?: unknown[] } | null)?.items)
+          ? (response.data as { items: unknown[] }).items
+          : [];
+      const normalized = rawList.map((item) => {
+        const r = (item ?? {}) as Record<string, unknown>;
+        const rawStatus = String(r.status ?? 'Active').toLowerCase();
+        const status =
+          rawStatus === 'expired'
+            ? 'Expired'
+            : rawStatus === 'suspended'
+              ? 'Suspended'
+              : rawStatus === 'blocked'
+                ? 'Blocked'
+                : 'Active';
+        return {
+          ...r,
+          id: String(r.id ?? ''),
+          smartId: String(r.smartId ?? r.memberCode ?? r.id ?? ''),
+          name: String(r.name ?? ''),
+          phone: String(r.phone ?? ''),
+          shift: String(r.shift ?? r.shiftName ?? 'Unassigned'),
+          seat: String(r.seat ?? r.seatCode ?? 'Unassigned'),
+          status,
+          plan: String(r.plan ?? r.planName ?? r.type ?? 'Standard'),
+          dueMinor: typeof r.dueMinor === 'number' ? Math.trunc(r.dueMinor) : 0,
+          currency: String(r.currency ?? 'INR'),
+          joined: String(r.joined ?? r.joinDate ?? ''),
+        };
+      });
+      return ManagerMembersIdCardGeneratorListResponseSchema.parse(normalized);
     }
     return MANAGER_ID_CARD_DEMO_STUDENTS;
   } catch (err: unknown) {

@@ -51,7 +51,18 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   useManagerMembersEnquiriesUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi });
   const onValidateDraft = handleSubmit(async (values) => {
     try {
-      const branchId = typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '';
+      let branchId = typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '';
+      if (!branchId) {
+        const info = await fetch('/api/v1/manager/settings/branch-info', {
+          headers: {
+            Accept: 'application/json',
+            ...(typeof window !== 'undefined' && localStorage.getItem('auth_token')
+              ? { Authorization: `Bearer ${localStorage.getItem('auth_token')}` }
+              : {}),
+          },
+        }).then((r) => r.json()).catch(() => null);
+        branchId = String(info?.data?.branchId ?? info?.branchId ?? '');
+      }
       if (!branchId) {
         setDraftFeedback('Select an active branch before creating an enquiry.');
         return;
@@ -172,7 +183,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
             <button type="button" className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
             <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer">
-              <Save size={14} />{tManagerUi('save_enquiry')}
+              <Save size={14} />Save Enquiry
             </button>
           </div>
         </form>
