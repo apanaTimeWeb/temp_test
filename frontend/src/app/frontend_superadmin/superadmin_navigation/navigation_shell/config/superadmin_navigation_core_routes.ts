@@ -31,6 +31,8 @@ export const SUPERADMIN_NAVIGATION_CORE_ROUTES = {
   // 06 Billing & Payments
   superadmin_billing: '/superadmin/superadmin_billing/billing_invoices',
   billing_invoices: '/superadmin/superadmin_billing/billing_invoices',
+  billing_transactions: '/superadmin/superadmin_billing/billing_transactions',
+  billing_revenue_reports: '/superadmin/superadmin_billing/billing_revenue_reports',
 
   // 07 Feature & Module Control
   superadmin_features: '/superadmin/superadmin_features/features_overview',

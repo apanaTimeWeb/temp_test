@@ -19,10 +19,7 @@ interface SuperadminPaymentFailureRulesModalProps {
   onClose: () => void;
 }
 
-export default function SuperadminPaymentFailureRulesModal({
-  isOpen,
-  onClose,
-}: SuperadminPaymentFailureRulesModalProps) {
+export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: SuperadminPaymentFailureRulesModalProps) {
   const [mounted, setMounted] = useState(false);
   const [graceDays, setGraceDays] = useState(7);
   const [maxRetries, setMaxRetries] = useState(3);

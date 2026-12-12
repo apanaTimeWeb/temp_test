@@ -1,49 +1,31 @@
 'use client';
 
 import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
-import React, { useState, useMemo, useEffect } from 'react';
-import { toast } from 'sonner';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { fetchBillingTransactionsLedger } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
+import { useSuperadminBillingTransactionsData } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/hooks/useSuperadminBillingTransactionsData';
+import { SUPERADMIN_BILLING_TRANSACTIONS_ROUTES } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/config/superadmin_billing_transactions.url_config';
 import {
-  CreditCard, Search, RotateCcw, Download, Printer, CheckCircle2,
-  AlertTriangle, RefreshCw, ArrowUpRight, ShieldCheck, Zap
+  AlertTriangle,
+  ArrowUpRight,
+  BarChart3,
+  CheckCircle2,
+  CreditCard,
+  Download,
+  Receipt,
+  RefreshCw,
+  RotateCcw,
+  Search,
 } from 'lucide-react';
-import type { SuperadminPaymentTransaction } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
-import { SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/mocks/fixtures/SuperadminBillingExpandedFixtures';
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 export default function SuperadminBillingTransactionsLedger() {
-  const [transactions, setTransactions] = useState<SuperadminPaymentTransaction[]>(() =>
-    isFrontendDemoModeEnabled() ? SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS : [],
-  );
-
-  useEffect(() => {
-    let active = true;
-    void fetchBillingTransactionsLedger()
-      .then((res) => {
-        if (!res.success && !isFrontendDemoModeEnabled()) {
-          throw new Error(res.message || 'Failed to load transactions ledger');
-        }
-        const payload = (res as { data?: { items?: unknown[] } })?.data;
-        const items = Array.isArray(payload?.items) ? payload.items : extractSuperadminArray(res);
-        if (active && items) {
-          setTransactions(items as SuperadminPaymentTransaction[]);
-        }
-      })
-      .catch((err) => {
-        if (!isFrontendDemoModeEnabled()) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load transactions ledger', { id: 'superadmin:billing_invoices:txn-load-error' });
-        }
-      });
-    return () => { active = false; };
-  }, []);
+  const { transactions } = useSuperadminBillingTransactionsData();
   const [searchQuery, setSearchQuery] = useState('');
   const [methodFilter, setMethodFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const [selectedTxn, setSelectedTxn] = useState<SuperadminPaymentTransaction | null>(null);
 
   const filtered = useMemo(() => {
     return transactions.filter((t) => {
@@ -54,27 +36,22 @@ export default function SuperadminBillingTransactionsLedger() {
     });
   }, [transactions, searchQuery, methodFilter, statusFilter]);
 
-  const paginatedTransactions = useMemo(() => {
-    return filtered.slice(page * pageSize, (page + 1) * pageSize);
-  }, [filtered, page, pageSize]);
+  const paginatedTransactions = useMemo(
+    () => filtered.slice(page * pageSize, (page + 1) * pageSize),
+    [filtered, page, pageSize],
+  );
 
   const handleRetry = (txnId: string) => {
-    toast.promise(
-      new Promise((resolve) => setTimeout(resolve, 1200)),
-      {
-        id: `superadmin:billing_invoices:txn-retry:${txnId}`,
-        loading: `Re-dispatching gateway webhook query for ${txnId}...`,
-        success: `Payment gateway re-queried: ${txnId} status updated.`,
-        error: 'Failed to reconnect with payment gateway.',
-      }
-    );
+    toast.promise(new Promise((resolve) => setTimeout(resolve, 1200)), {
+      id: `superadmin:billing_transactions:txn-retry:${txnId}`,
+      loading: `Re-dispatching gateway webhook query for ${txnId}...`,
+      success: `Payment gateway re-queried: ${txnId} status updated.`,
+      error: 'Failed to reconnect with payment gateway.',
+    });
   };
 
   const handleExportCsv = () => {
-    const esc = (v: unknown) => {
-      const s = String(v ?? '');
-      return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
-    };
+    const esc = (v: unknown) => `"${(/^[=+\-@\t\r]/.test(String(v ?? '')) ? `'${String(v ?? '')}` : String(v ?? '')).replace(/"/g, '""')}"`;
     const lines = [
       ['Transaction ID', 'Invoice ID', 'Tenant', 'Date', 'Gross (INR)', 'Fee', 'Net (INR)', 'Method', 'Gateway', 'UTR', 'Status'].map(esc).join(','),
       ...filtered.map((t) => [t.id, t.invoiceId, t.tenant, t.date, t.amount, t.fee, t.netAmount, t.method, t.gateway, t.utr, t.status].map(esc).join(',')),
@@ -86,17 +63,28 @@ export default function SuperadminBillingTransactionsLedger() {
     a.download = 'superadmin_payment_transactions_ledger.csv';
     a.click();
     URL.revokeObjectURL(url);
-    toast.success('Transactions ledger exported to CSV', { id: 'superadmin:billing_invoices:txn-export' });
+    toast.success('Transactions ledger exported to CSV', { id: 'superadmin:billing_transactions:txn-export' });
   };
 
   return (
     <div className="space-y-6">
-      {/* Header bar */}
+      <div className="flex items-center gap-2 border-b border-indigo-500/20 pb-3 overflow-x-auto text-xs font-semibold">
+        <Link href={SUPERADMIN_BILLING_TRANSACTIONS_ROUTES.invoices} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-indigo-950/20 whitespace-nowrap">
+          <Receipt size={14} /> <span>Tax Invoices & Billing</span>
+        </Link>
+        <Link href={SUPERADMIN_BILLING_TRANSACTIONS_ROUTES.root} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 text-white shadow-md whitespace-nowrap">
+          <CreditCard size={14} /> <span>Transactions & Ledger</span>
+        </Link>
+        <Link href={SUPERADMIN_BILLING_TRANSACTIONS_ROUTES.revenueReports} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-indigo-950/20 whitespace-nowrap">
+          <BarChart3 size={14} /> <span>Outstanding & Revenue</span>
+        </Link>
+      </div>
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-indigo-500/25 bg-gradient-to-r from-indigo-50/60 dark:from-indigo-950/60 to-slate-50 dark:to-[#0c0f2b] backdrop-blur-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <CreditCard className="text-indigo-600 dark:text-indigo-400" size={20} />
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Real-Time Transactions & Payment History</h2>
+            <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Real-Time Transactions & Payment History</h1>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" /> Live Webhook Stream
             </span>
@@ -105,62 +93,35 @@ export default function SuperadminBillingTransactionsLedger() {
             Audit-logged ledger of subscription collections, UPI intent receipts, card transactions, and gateway settlement payouts.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 text-xs font-semibold motion-safe:transition-all cursor-pointer"
-          >
-            <Download size={14} /> Export Ledger CSV
-          </button>
-        </div>
+        <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 text-xs font-semibold motion-safe:transition-all cursor-pointer">
+          <Download size={14} /> Export Ledger CSV
+        </button>
       </div>
 
-      {/* Filter bar */}
       <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border border-indigo-500/20 bg-white dark:bg-[#080b22]/90">
         <div className="relative flex-1 min-w-[220px]">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input maxLength={30}
-            type="search"
-            placeholder="Search by Transaction ID, Invoice ID, Tenant, UTR..."
-            value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-indigo-500/20 bg-white dark:bg-[#060818] text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
-          />
+          <input maxLength={30} type="search" placeholder="Search by Transaction ID, Invoice ID, Tenant, UTR..." value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-indigo-500/20 bg-white dark:bg-[#060818] text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400" />
         </div>
-        <select
-          value={methodFilter}
-          onChange={(e) => { setMethodFilter(e.target.value); setPage(0); }}
-          className="px-3 py-1.5 rounded-lg border border-indigo-500/20 bg-white dark:bg-[#060818] text-xs text-slate-700 dark:text-slate-300 focus:outline-none"
-        >
+        <select aria-label="Filter by payment method" value={methodFilter} onChange={(e) => { setMethodFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-indigo-500/20 bg-white dark:bg-[#060818] text-xs text-slate-700 dark:text-slate-300 focus:outline-none">
           <option value="all">All Methods</option>
           <option value="upi">UPI</option>
           <option value="card">Cards</option>
           <option value="netbanking">Net Banking</option>
         </select>
-        <select
-          value={statusFilter}
-          onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
-          className="px-3 py-1.5 rounded-lg border border-indigo-500/20 bg-white dark:bg-[#060818] text-xs text-slate-700 dark:text-slate-300 focus:outline-none"
-        >
+        <select aria-label="Filter by transaction status" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-indigo-500/20 bg-white dark:bg-[#060818] text-xs text-slate-700 dark:text-slate-300 focus:outline-none">
           <option value="all">All Statuses</option>
           <option value="success">Success</option>
           <option value="failed">Failed</option>
           <option value="refunded">Refunded</option>
         </select>
         {(searchQuery || methodFilter !== 'all' || statusFilter !== 'all') && (
-          <button
-            type="button"
-            onClick={() => { setSearchQuery(''); setMethodFilter('all'); setStatusFilter('all'); setPage(0); }}
-            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            title="Reset filters"
-          >
+          <button type="button" onClick={() => { setSearchQuery(''); setMethodFilter('all'); setStatusFilter('all'); setPage(0); }} className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" title="Reset filters">
             <RotateCcw size={14} />
           </button>
         )}
       </div>
 
-      {/* Table */}
       <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#090d29]/95 overflow-hidden shadow-xl">
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
@@ -196,34 +157,18 @@ export default function SuperadminBillingTransactionsLedger() {
                   <td className="p-3.5 text-right font-mono text-slate-600 dark:text-slate-400">₹{t.fee.toLocaleString('en-IN')}</td>
                   <td className="p-3.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">₹{t.netAmount.toLocaleString('en-IN')}</td>
                   <td className="p-3.5 text-center">
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
-                      t.status === 'Success'
-                        ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
-                        : t.status === 'Failed'
-                        ? 'border-rose-500/30 bg-rose-500/15 text-rose-400'
-                        : 'border-amber-500/30 bg-amber-500/15 text-amber-400'
-                    }`}>
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${t.status === 'Success' ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400' : t.status === 'Failed' ? 'border-rose-500/30 bg-rose-500/15 text-rose-400' : 'border-amber-500/30 bg-amber-500/15 text-amber-400'}`}>
                       {t.status === 'Success' ? <CheckCircle2 size={10} /> : <AlertTriangle size={10} />}
                       <span>{t.status}</span>
                     </span>
                   </td>
                   <td className="p-3.5 text-right">
                     {t.status === 'Failed' ? (
-                      <button
-                        type="button"
-                        onClick={() => handleRetry(t.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25 text-[11px] font-semibold cursor-pointer"
-                        title="Retry Gateway Sync"
-                      >
+                      <button type="button" onClick={() => handleRetry(t.id)} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25 text-[11px] font-semibold cursor-pointer" title="Retry Gateway Sync">
                         <RefreshCw size={11} /> Retry
                       </button>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => toast.info(`Transaction ${t.id} settled via ${t.gateway}. Reference: ${t.utr}`, { id: `superadmin:billing_invoices:txn-info:${t.id}` })}
-                        className="p-1 rounded-lg hover:bg-indigo-500/20 text-indigo-400"
-                        title="View Audit Details"
-                      >
+                      <button type="button" onClick={() => toast.info(`Transaction ${t.id} settled via ${t.gateway}. Reference: ${t.utr}`, { id: `superadmin:billing_transactions:txn-info:${t.id}` })} className="p-1 rounded-lg hover:bg-indigo-500/20 text-indigo-400" title="View Audit Details">
                         <ArrowUpRight size={14} />
                       </button>
                     )}
@@ -240,14 +185,7 @@ export default function SuperadminBillingTransactionsLedger() {
             </tbody>
           </table>
         </div>
-        <SuperadminTablePagination
-          page={page}
-          pageSize={pageSize}
-          totalItems={filtered.length}
-          onPageChange={setPage}
-          onPageSizeChange={setPageSize}
-          itemLabel="transactions"
-        />
+        <SuperadminTablePagination page={page} pageSize={pageSize} totalItems={filtered.length} onPageChange={setPage} onPageSizeChange={setPageSize} itemLabel="transactions" />
       </div>
     </div>
   );

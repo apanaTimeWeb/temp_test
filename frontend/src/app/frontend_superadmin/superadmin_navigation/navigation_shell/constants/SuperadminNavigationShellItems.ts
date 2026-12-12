@@ -117,9 +117,9 @@ const SUPERADMIN_PRIMARY_MODULES: SuperadminNavigationItem[] = [
     colorText: '#fbbf24',
     description: 'Invoices, payment collection, GST settings, refunds, outstanding bills',
     subItems: [
-      { id: 'bill_invoices', label: 'Tax Invoices & Billing', href: `${SUPERADMIN_NAVIGATION_ROUTES.billing_invoices}?tab=invoices` },
-      { id: 'bill_transactions', label: 'Transactions & Ledger', href: `${SUPERADMIN_NAVIGATION_ROUTES.billing_invoices}?tab=transactions` },
-      { id: 'bill_reports', label: 'Outstanding & Revenue', href: `${SUPERADMIN_NAVIGATION_ROUTES.billing_invoices}?tab=reports` },
+      { id: 'bill_invoices', label: 'Tax Invoices & Billing', href: SUPERADMIN_NAVIGATION_ROUTES.billing_invoices },
+      { id: 'bill_transactions', label: 'Transactions & Ledger', href: SUPERADMIN_NAVIGATION_ROUTES.billing_transactions },
+      { id: 'bill_reports', label: 'Outstanding & Revenue', href: SUPERADMIN_NAVIGATION_ROUTES.billing_revenue_reports },
     ],
   },
   {

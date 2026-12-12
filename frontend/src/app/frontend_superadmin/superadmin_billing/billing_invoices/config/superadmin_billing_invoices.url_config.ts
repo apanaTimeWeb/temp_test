@@ -5,6 +5,8 @@ const SUPERADMIN_BILLING_INVOICES_URLS = {
   DASHBOARD_OVERVIEW: '/superadmin/superadmin_dashboard/dashboard_overview',
   MEMBER_INVOICES: '/superadmin/superadmin_billing/billing_member_invoices',
   MEMBER_RECEIPTS: '/superadmin/superadmin_billing/billing_member_receipts',
+  TRANSACTIONS: '/superadmin/superadmin_billing/billing_transactions',
+  REVENUE_REPORTS: '/superadmin/superadmin_billing/billing_revenue_reports',
 } as const;
 
 const CANONICAL_OWNER_ROUTE = '/superadmin/superadmin_billing/billing_invoices';
@@ -27,8 +29,6 @@ export const SUPERADMIN_BILLING_INVOICES_API = {
   create: '/api/v1/superadmin/billing/invoices',
   update: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${invoiceId}`,
   creditNotes: '/api/v1/superadmin/billing/invoices/credit-notes',
-  transactionsLedger: '/api/v1/superadmin/billing/transactions-ledger',
-  outstandingReports: '/api/v1/superadmin/billing/outstanding-revenue-reports',
 } as const;
 
 export const SUPERADMIN_NAVIGATION_ROUTES = {

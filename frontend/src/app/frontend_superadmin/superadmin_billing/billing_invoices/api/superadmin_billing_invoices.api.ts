@@ -74,11 +74,3 @@ export async function updatePaymentFailurePolicy(
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
 }
-
-export async function fetchBillingTransactionsLedger(): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.transactionsLedger, { method: 'GET' });
-}
-
-export async function fetchBillingOutstandingReports(): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.outstandingReports, { method: 'GET' });
-}

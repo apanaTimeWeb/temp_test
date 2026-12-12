@@ -11,6 +11,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
 import { SUPERADMIN_BILLING_INVOICES_ROUTES } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config';
 import { toast } from 'sonner';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
@@ -31,8 +32,6 @@ import SuperadminBillingCreateInvoiceModal from '@/app/frontend_superadmin/super
 import SuperadminBillingInvoiceDetailModal from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoiceDetailModal';
 import SuperadminPaymentFailureRulesModal from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminPaymentFailureRulesModal';
 import SuperadminBillingCreditNoteModal from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreditNoteModal';
-import SuperadminBillingTransactionsLedger from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingTransactionsLedger';
-import SuperadminBillingOutstandingRevenueReports from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingOutstandingRevenueReports';
 import { useSuperadminBillingInvoicesColumns } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesTableColumns';
 
 type BillingTab = 'invoices' | 'transactions' | 'reports';
@@ -203,28 +202,26 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
           </div>
         </div>
 
-        {/* Tab Navigation */}
+        {/* Sibling Submodule Navigation */}
         <div className="flex items-center gap-2 mt-6 pt-4 border-t border-indigo-500/20 overflow-x-auto pb-1 text-xs font-semibold">
-          {[
-            { id: 'invoices', label: 'Tax Invoices & Billing', icon: Receipt },
-            { id: 'transactions', label: 'Transactions & Ledger', icon: CreditCard },
-            { id: 'reports', label: 'Outstanding & Revenue', icon: BarChart3 },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleTabChange(tab.id as BillingTab)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl motion-safe:transition-all cursor-pointer whitespace-nowrap ${
-                  active ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-indigo-950/40'
-                }`}
-              >
-                <Icon size={14} /> <span>{tab.label}</span>
-              </button>
-            );
-          })}
+          <Link
+            href={SUPERADMIN_BILLING_INVOICES_ROUTES.SUPERADMIN_BILLING_INVOICES_URLS.PAGE}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 text-white shadow-md whitespace-nowrap"
+          >
+            <Receipt size={14} /> <span>Tax Invoices & Billing</span>
+          </Link>
+          <Link
+            href={SUPERADMIN_BILLING_INVOICES_ROUTES.SUPERADMIN_BILLING_INVOICES_URLS.TRANSACTIONS}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-indigo-950/40 whitespace-nowrap"
+          >
+            <CreditCard size={14} /> <span>Transactions & Ledger</span>
+          </Link>
+          <Link
+            href={SUPERADMIN_BILLING_INVOICES_ROUTES.SUPERADMIN_BILLING_INVOICES_URLS.REVENUE_REPORTS}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-indigo-950/40 whitespace-nowrap"
+          >
+            <BarChart3 size={14} /> <span>Outstanding & Revenue</span>
+          </Link>
         </div>
       </div>
 
@@ -265,9 +262,6 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
           <SuperadminBillingInvoicesSemanticTable rowData={filteredInvoices} columnDefs={colDefs} pagination paginationPageSize={10} />
         </div>
       )}
-
-      {activeTab === 'transactions' && <SuperadminBillingTransactionsLedger />}
-      {activeTab === 'reports' && <SuperadminBillingOutstandingRevenueReports />}
 
       <SuperadminBillingCreateInvoiceModal isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} onCreate={handleCreateInvoice} nextInvoiceSequence={invoices.length + 1} />
       <SuperadminBillingInvoiceDetailModal invoice={selectedInvoice} isOpen={isDetailOpen} onClose={() => setIsDetailOpen(false)} />
