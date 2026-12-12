@@ -249,7 +249,7 @@ Every AI agent executing this prompt MUST strictly obey these invariants at all 
    - **Sibling Sub-Modules Isolation (Strict WET Law):** Sibling sub-modules (e.g. `attendance_dashboard/` vs `attendance_history/`) MUST have 0% cross-imports, zero relationship, and zero shared parent folders (`attendance/common/` = FORBIDDEN). Any shared UI, formatters, or logic MUST be duplicated locally (Strict WET).
    - **Submodule Documentation Trio & Run Harness:** Every single sub-module MUST have its own isolated documentation trio (`[role]_[submodule]_features.md` with Section 20 Standalone Run/Mock Harness, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`; or Backend `{submodule}-backend-feature.md`, `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`).
    - **Meaningful Domain-Prefixed Submodule Naming (`{domain}_{capability}`) & The Clarity-Over-Brevity Law:** 5-Second Comprehension Invariant; **ZERO PENALTY for long descriptive names** (e.g. `seat_allocation_and_booking/`, `shift_timings_and_slot_management/`); ban on cryptic shorthands (`seat_alloc/`, `crm_enq/`); ban on lazy names (`tab1/`, `main/`, `default/`, `home/`, `view/`, `details/`). Names MUST be fully expanded so anyone inspecting the directory tree immediately knows 100% of internal capability and purpose.
-   - **The Sub-Module ZIP Guarantee:** Verify that any single sub-module can be independently extracted, zipped, and audited with 0% dependency on sibling sub-modules or the host app.
+   - **The Sub-Module ZIP Guarantee:** Verify that each sub-module can be extracted, zipped and audited independently of sibling implementations. Approved host contracts are permitted. Verify the module's use of each contract locally and assess host integration only to the extent supported by evidence under Section 7.
 10. **AUDIT COMPLETENESS & ANTI-LAZY COMPLETION AUDIT (ZERO EXCUSES FOR INCOMPLETE CODE):**
     When auditing repaired code or deliverables:
     - If a Repair AI leaves a native `window.alert()`, `Alert.alert()`, unhandled modal, un-wired form, or missing Zod validation claiming `CONTRACT_MISSING`, the Auditor MUST flag that as an **IMMEDIATE P0 AUDIT FRAUD & INCOMPLETE REPAIR FAILURE**. `CONTRACT_MISSING` applies ONLY to external unprovided backend endpoints or 3rd-party webhook secrets, NEVER to UI states, modals, or forms!
@@ -2151,7 +2151,7 @@ If the supplied repository size exceeds the platform's technical inspection capa
 Any prior status (PASS, FAIL, PARTIAL, NOT_VERIFIED, etc.) may be revised by later evidence. The tracker MUST record: OLD_STATUS, NEW_STATUS, REASON, and EVIDENCE.
 
 ## 12. IMPLEMENTATION ↔ RUNTIME CONFLICT RULE
-If static evidence and runtime evidence conflict (e.g. code looks compliant, but runtime fails, or vice versa): the rule status MUST be set to `EVIDENCE_CONFLICT` until reconciled.
+Use the `EVIDENCE_CONFLICT` report bucket only when attributable static and runtime evidence support incompatible conclusions about the same claim on the same build under matching conditions. Record both sources until reconciled. A failed runtime assertion establishes a failure for the behavior it tested. A separate source-structure check may still pass, and an unexecuted behavior remains unverified.
 
 ## 13. GENERATED ROOT CAUSE RULE
 Defects found in generated files (e.g. ORM-generated clients/migrations, OpenAPI SDKs, Auto-generated DTOs) MUST be traced back to the authored source responsible for generation. Generated files MUST NOT become primary repair targets unless the generation source is unavailable.
@@ -6472,10 +6472,10 @@ You must output a standard markdown header: `### VERIFICATION LEDGER (BATCH [N])
 
 Inside each batch ledger, you MUST:
 1. List the files you ACTUALLY inspected in this batch (exact paths from actual tool calls).
-2. For each applicable rule from the supplied architecture docs, write:
+2. For each atomic rule assessed in this batch, write:
    - The rule ID and source
    - The exact file + code snippet (or "NOT FOUND IN INSPECTED FILES")
-   - Your PASS / FAIL / PARTIAL / NOT_VERIFIED conclusion
+   - Its applicability, exact governing status and corresponding Section 78 report bucket, with evidence confidence, execution and readiness recorded separately under the canonical taxonomy.
    - Your Devil's Advocate check: "Wait, could I be wrong about this because...?"
 3. List any Late-Discovered rules found during this batch.
 4. List any retroactive revisions to prior verdicts.
@@ -6490,7 +6490,7 @@ Output the markdown header: `### FINAL VERIFICATION LEDGER`
 
 Inside the final ledger, you MUST:
 1. Confirm that all batch trackers have been read and accumulated.
-2. List the total rules found, total PASS/FAIL/PARTIAL counts.
+2. Count each distinct atomic rule once in its current Section 78 report bucket. Reconcile the sum across all buckets with the total rules discovered in report Section 14, retaining each rule's governing status.
 3. Identify any rules that appear in MULTIPLE batches (and confirm the status is consistent).
 4. Confirm the running issue count from the tracker matches the issues in the final report.
 5. Final Devil's Advocate check: "Is there any verdict I gave that I am not 100% confident about? Should it be NOT_VERIFIED instead?"
