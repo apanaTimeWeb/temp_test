@@ -9,10 +9,17 @@
 ---
 
 ## Pre-Flight Checklist (Before Phase 0)
-- [ ] Backend (`start:plans-host`) and Frontend (`npm run dev`) running (`http://localhost:3000` reachable, `NEXT_PUBLIC_FRONTEND_DEMO_MODE=false`).
+- [ ] Backend (`npm run build:plans-host` + `npm run start:plans-host`) and Frontend (`npm run dev`) running (`http://localhost:3000` reachable, `NEXT_PUBLIC_FRONTEND_DEMO_MODE=false`).
 - [ ] `MASTER_DB` has `superadmin` user + roles/permissions seeded.
-- [ ] PostgreSQL `admin_*` tables synced in `library_os_master`.
+- [ ] PostgreSQL `admin_*` tables synced in `library_os_master` (including `id DEFAULT gen_random_uuid()` and `revision integer NOT NULL DEFAULT 0`).
 - [ ] Browser `localStorage` cleared before starting fresh cross-portal login tests.
+
+## Strict Pass/Fail Gates (Enforced on Every Step)
+1. **Network Gate:** Zero unexpected `4xx`/`5xx` responses (`400 VALIDATION.DTO.FAILED`, `401`, `403`, `404`, `500 SYSTEM.REQUEST.FAILED`).
+2. **Console Gate:** Zero uncaught JS exceptions, `TypeError`s, or `IntlError: MISSING_MESSAGE`.
+3. **Reload Persistence Gate:** Every `POST` / `PUT` / `PATCH` / `DELETE` mutation must be verified after a **full page reload** (`F5`) — never pass based on optimistic UI state alone.
+4. **Currency & Identity Gate:** Monetary amounts must match minor-unit conversion (e.g. `₹2,500` → `₹2,500.00`, never `₹25.00`); header/profile must show the real authenticated user (never `"John"` or `"Demo profile"`).
+5. **Live Copy Gate:** No stale `"demo only"`, `"validation is local only"`, or `"contract is not supplied"` banners/buttons when `NEXT_PUBLIC_FRONTEND_DEMO_MODE=false`.
 
 ---
 
@@ -56,9 +63,9 @@
 | 1.1 | **Settings Profile — Overview & Subscription** | `http://localhost:3000/admin/admin_settings/settings_profile` | `GET /api/v1/admin/settings/profile` | Verify `200 OK` (no `404`). Inspect **Profile Overview** and **Platform Subscription** tab (reflects Phase 0.7 plan/status). | [ ] |
 | 1.1.1 | **Settings Profile — Edit Profile Form** | `settings_profile?view=edit` (`AdminSettingsProfileEditForm.tsx`) | `PATCH /api/v1/admin/settings/profile` | Update Library Name, Contact Email, and Contact Phone; save (`200 OK`), refresh page, and verify persistence. Test `AdminSettingsProfileUnsavedChangesDialog` by editing a field and switching tabs without saving. | [ ] |
 | 1.1.2 | **Settings Profile — Change Password Form** | `settings_profile?view=password` (`AdminSettingsProfilePasswordForm.tsx`) | `PATCH /api/v1/admin/settings/profile/password` | Verify validation rules (mismatch, same password) and password visibility toggles. | [ ] |
-| 1.2 | **Settings Branches** | `http://localhost:3000/admin/admin_settings/settings_branches` | `GET /api/v1/admin/settings/branches` | Verify both Phase 0.4 branches appear with accurate city/state/capacity. | [ ] |
-| 1.2.1 | **Branch Edit Modal** | `settings_branches` → **Edit** (`AdminSettingsBranchesEditModal.tsx`) | `PATCH /api/v1/admin/settings/branches/:id` | Edit branch operating hours, contact details, or status; save and reload to confirm persistence. | [ ] |
-| 1.3 | **Settings Security** | `http://localhost:3000/admin/admin_settings/settings_security` | `GET` / `PATCH /api/v1/admin/settings/security/policy` | Toggle MFA / session security policy, save, and reload to verify persistence. | [ ] |
+| 1.2 | **Settings Branches** | `http://localhost:3000/admin/admin_settings/settings_branches` | `GET /api/v1/admin/settings/branches` | Verify both Phase 0.4 branches appear with `Active: 2` count and accurate city/state/capacity. | [ ] |
+| 1.2.1 | **Branch Edit Modal** | `settings_branches` → **Edit** (`AdminSettingsBranchesEditModal.tsx`) | `PUT /api/v1/admin/settings/branches/:branchId` | Verify `Active` radio is pre-selected; edit manager name, operating hours, capacity, or status (even with empty street address); save (`200 OK`) and reload to confirm persistence. | [ ] |
+| 1.3 | **Settings Security** | `http://localhost:3000/admin/admin_settings/settings_security` | `GET /api/v1/admin/settings/security/policy` | Verify `200 OK` (read-only policy view in Admin). | [ ] |
 | 1.4 | **Settings Support — Tickets & Cross-Portal Check** | `http://localhost:3000/admin/admin_settings/settings_support` | `GET` / `POST /api/v1/admin/support` | Verify tickets panel renders directly (no unavailable banner). Submit a ticket via `AdminSettingsSupportCreateTicketForm` (`201`). **Cross-portal check:** verify ticket appears in Superadmin `/superadmin/superadmin_support/support_tickets`. | [ ] |
 
 ---
@@ -77,8 +84,8 @@
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
 | 2.1 | **Shifts Management** | `http://localhost:3000/admin/admin_seats_shifts_lockers/shifts_management` | `GET /api/v1/admin/shifts` | Verify Superadmin-seeded shifts (Phase 0.5) appear. | [ ] |
-| 2.1.1 | **Shift Add, Edit & Import Modals** | `AdminShiftsManagementAddModal.tsx`, `AdminShiftsManagementEditModal.tsx`, `AdminShiftsManagementImportModal.tsx` | `POST` / `PATCH` / `DELETE /api/v1/admin/shifts` | Create shifts (`Morning`, `Afternoon`, `Evening`, `Night`, `Full Day`), edit one shift's timings/capacity, test Import modal, and reload to confirm persistence. | [ ] |
-| 2.2 | **Seats Management** | `http://localhost:3000/admin/admin_seats_shifts_lockers/seats_management` | `GET` / `POST` / `PATCH` / `DELETE /api/v1/admin/seats` | Verify Superadmin-seeded seats appear. Add individual seats, toggle operational/maintenance status, and verify persistence. | [ ] |
+| 2.1.1 | **Shift Add, Edit & Import Modals** | `AdminShiftsManagementAddModal.tsx`, `AdminShiftsManagementEditModal.tsx`, `AdminShiftsManagementImportModal.tsx` | `POST` / `PATCH` / `DELETE /api/v1/admin/shifts` | Create shifts (`Morning`, `Evening`) even when `All Branches` is selected in global header (`201`), verify real `monthlyFeeMinor` price displays (`700 / mo`, `800 / mo`), edit a shift, and reload to confirm persistence. | [ ] |
+| 2.2 | **Seats Management** | `http://localhost:3000/admin/admin_seats_shifts_lockers/seats_management` | `GET` / `PATCH /api/v1/admin/seats` | Verify Phase 2.3 seats appear with real `seatCode` (`1`–`5`, not `—`). Toggle operational/maintenance status and reload to verify persistence. | [ ] |
 | 2.3 | **Seats Matrix & Bulk Generate** | `http://localhost:3000/admin/admin_seats_shifts_lockers/seats_matrix` | `GET /api/v1/admin/seats_shifts_lockers/seat-matrix` | Verify `200 OK` (no `401`). Switch shift tabs (`All`, `Morning`, `Evening`, etc.) and verify seat availability updates. | [ ] |
 | 2.3.1 | **Seats Matrix — Bulk Generate & Detail Modals** | `AdminSeatsMatrixBulkGenerateModal.tsx`, `AdminSeatsMatrixSeatDetailModal.tsx` | `POST` / `PATCH /api/v1/admin/seats_shifts_lockers/seat-matrix` | Use **Bulk Generate** to create a seat block (e.g. `A-01` to `A-10`), then open **Seat Detail Modal** to inspect/allocate/release a seat. | [ ] |
 | 2.4 | **Shifts Gap Analysis** | `http://localhost:3000/admin/admin_seats_shifts_lockers/shifts_gap` | `GET /api/v1/admin/shifts/gap` | Verify `200 OK`. Inspect shift overlap, vacant capacity, and gap breakdown across branches. | [ ] |
@@ -108,7 +115,7 @@
 | 4.1.1 | **Member Enroll & Edit Form** | `AdminMembersDirectoryMemberForm.tsx` | `POST` / `PATCH /api/v1/admin/members` | Enroll 2 members linking Phase 0.4 Branch + Phase 3.1 Plan + Phase 2.1 Shift + Phase 2.3 Seat + Phase 2.5 Locker. Edit a member and verify persistence on reload. | [ ] |
 | 4.1.2 | **Member Detail, Bulk Import & Bulk WhatsApp Modals** | `AdminMembersDirectoryDetailModals.tsx`, `AdminMembersDirectoryBulkImportModal.tsx`, `AdminMembersDirectoryBulkWhatsAppModal.tsx` | `POST /api/v1/admin/members` | Open member detail view & action modals, test **Bulk Import Modal**, **Bulk WhatsApp Modal**, and CSV export. | [ ] |
 | 4.2 | **Members Blacklist** | `http://localhost:3000/admin/admin_members/members_blacklist` | `GET /api/v1/admin/members/blacklist` | Verify `200 OK` (no `401`). | [ ] |
-| 4.2.1 | **Blacklist Form Dialog & Action Modals** | `AdminMembersBlacklistFormDialog.tsx`, `AdminMembersBlacklistActionModals.tsx` | `POST` / `DELETE /api/v1/admin/members/blacklist` | Blacklist a test member with reason & optional FIR ref (submit button enabled), verify count updates and seat releases, then reinstate/remove via action modal. | [ ] |
+| 4.2.1 | **Blacklist Form Dialog & Action Modals** | `AdminMembersBlacklistFormDialog.tsx`, `AdminMembersBlacklistActionModals.tsx` | `POST /api/v1/admin/members/blacklist`<br>`PATCH .../revoke` | Blacklist a test member (`revokedSeat`/`revokedLocker`/`blockedBiometric`/`confiscatedDeposit`), reload page (verify no Zod parse error when `memberId`/`branchId` are `null`), then revoke/pardon via confirmation modal (`200 OK`) and reload to confirm `Pardoned`. | [ ] |
 
 ---
 
@@ -124,7 +131,7 @@
 | 5.3.1 | **Deposit Deduction & Refund Modals** | `AdminFinanceSecurityDepositsDeductionModal.tsx`, `AdminFinanceSecurityDepositsRefundModal.tsx` | `POST` / `PATCH /api/v1/admin/finance/security-deposits` | Record a penalty deduction via **Deduction Modal**, then process net refund via **Refund Modal**. | [ ] |
 | 5.4 | **Finance Referrals** | `http://localhost:3000/admin/admin_finance/finance_referrals` | `GET /api/v1/admin/finance/referrals` | View referral bonus claims. | [ ] |
 | 5.4.1 | **Referral Redeem & Payout Voucher Modals** | `AdminFinanceReferralsRedeemModal.tsx`, `AdminFinanceReferralPayoutVoucherModal.tsx` | `PATCH /api/v1/admin/finance/referrals` | Approve/redeem a referral bonus via **Redeem Modal** and open **Payout Voucher Modal**. | [ ] |
-| 5.5 | **Auto-Suspend Rules** | `http://localhost:3000/admin/admin_finance/finance_auto_suspend` | `GET /api/v1/admin/members`<br>`GET` / `PUT /api/v1/admin/finance/auto-suspend/rules` | Verify `200 OK` (no `500`). Update grace days/threshold, save rules, and verify overdue/suspended list. | [ ] |
+| 5.5 | **Auto-Suspend Rules** | `http://localhost:3000/admin/admin_finance/finance_auto_suspend` | `GET /api/v1/admin/members`<br>`GET` / `PUT /api/v1/admin/finance/auto-suspend/rules` | Verify `200 OK` (no `500`). Click `Toggle Grace (3d/7d)` (`overdueGraceDays` + `enabled`), reload page, and confirm updated grace days persist. | [ ] |
 | 5.5.1 | **Auto-Suspend Kiosk & WhatsApp Modals** | `AdminFinanceAutoSuspendKioskModal.tsx`, `AdminFinanceAutoSuspendWhatsAppModal.tsx` | `POST /api/v1/admin/finance/auto-suspend/...` | Test **Kiosk Modal** (payment clearance + reinstate) and **WhatsApp Reminder Modal**. | [ ] |
 
 ---
@@ -136,11 +143,11 @@
 | 6.1 | **Daily Settlement** | `http://localhost:3000/admin/admin_accounts_assets/accounts_daily_settlement` | `GET /api/v1/admin/accounts/daily-settlements`<br>`GET .../kpis` | Verify shift settlement rows and KPIs load (`200 OK`). | [ ] |
 | 6.1.1 | **Settlement Approval & Discrepancy Modals** | `AdminAccountsDailySettlementApprovalModal.tsx`, `AdminAccountsDailySettlementDiscrepancyModal.tsx` | `POST .../approve`, `POST .../flag-discrepancy` | Approve a pending settlement via **Approval Modal** and flag a discrepancy via **Discrepancy Modal**. | [ ] |
 | 6.2 | **Accounts Expenses** | `http://localhost:3000/admin/admin_accounts_assets/accounts_expenses` | `GET /api/v1/admin/accounting/expenses` | Verify expenses list, `AdminAccountsExpensesFilterSection`, date range tabs, and CSV/Excel export. | [ ] |
-| 6.2.1 | **Expense Add, Approval, Rejection, Voucher & Delete Modals** | `AdminAccountsExpensesAddPage.tsx`, `AdminAccountsExpensesApprovalModal.tsx`, `AdminAccountsExpensesRejectionModal.tsx`, `AdminAccountsExpenseVoucherModal.tsx`, `AdminAccountingDeleteConfirmationDialog.tsx` | `POST /api/v1/admin/accounting/expenses`<br>`POST .../approve`, `POST .../reject` | Create a standard expense (`<= ₹2,000`) and a high-value expense (`> ₹2,000` → `PENDING_APPROVAL`). Test **Approval Modal**, **Rejection Modal**, **Voucher Modal**, and **Delete Confirmation Dialog**. | [ ] |
+| 6.2.1 | **Expense Add, Approval, Rejection, Voucher & Delete Modals** | `AdminAccountsExpensesAddPage.tsx`, `AdminAccountsExpensesApprovalModal.tsx`, `AdminAccountsExpensesRejectionModal.tsx`, `AdminAccountsExpenseVoucherModal.tsx`, `AdminAccountingDeleteConfirmationDialog.tsx` | `POST /api/v1/admin/accounting/expenses`<br>`POST .../approve`, `POST .../reject` | Create an expense (e.g. `₹2,500` `Electricity Bill` for `Main Campus` even with `All Branches` active in header), reload and verify **`₹2,500.00`** (not `₹25.00`) persists across KPIs and table. | [ ] |
 | 6.3 | **Financial Reports (P&L)** | `http://localhost:3000/admin/admin_accounts_assets/accounts_financial_reports` | `GET /api/v1/admin/accounting/reports/financial` | Verify `200 OK` (no `500`). Confirm Total Income, Expenses, Refunds, Net Profit, monthly chart, and category breakdown reflect Phases 5–6 data. | [ ] |
 | 6.4 | **Seat Gap Report** | `http://localhost:3000/admin/admin_accounts_assets/accounts_seat_gap_report` | `GET /api/v1/admin/accounting/reports/seat-gap` | Verify `200 OK`. Test `AdminAccountsSeatGapReportSeatGapFilterSection` (branch, shift, status) and inspect revenue leakage metrics. | [ ] |
 | 6.5 | **Assets Register** | `http://localhost:3000/admin/admin_accounts_assets/assets_register` | `GET /api/v1/admin/assets` | Verify assets list, category/status filters, and KPIs (`GET /api/v1/admin/assets/kpis`). | [ ] |
-| 6.5.1 | **Assets Add, Detail & AMC Modals** | `AdminAssetsRegisterAddModal.tsx`, `AdminAssetsRegisterDetailModal.tsx`, `AdminAssetsRegisterAmcModal.tsx` | `POST` / `PATCH` / `DELETE /api/v1/admin/assets`, `POST .../amc` | Add an asset (AC/Router/CCTV), open **Detail Modal**, log AMC details in **AMC Modal**, toggle status (`Operational` ↔ `Maintenance`), and delete a test asset. | [ ] |
+| 6.5.1 | **Assets Add, Detail & AMC Modals** | `AdminAssetsRegisterAddModal.tsx`, `AdminAssetsRegisterDetailModal.tsx`, `AdminAssetsRegisterAmcModal.tsx` | `POST` / `PATCH` / `DELETE /api/v1/admin/assets`, `POST .../amc` | Verify `Branch *` `SearchableCombobox` lists real branches (not `0 branches`), add an asset (`₹15,000`, `201`), reload to confirm persistence (`TOTAL CAPITAL EXPENDITURE: ₹15,000`), and inspect **Detail** / **AMC** modals. | [ ] |
 | 6.6 | **Accounts Ledger** | `http://localhost:3000/admin/admin_accounts_assets/accounts_ledger` | `GET /api/v1/admin/accounts/ledger` | Verify `200 OK` (no `401`/`500`). View ledger entries: date, type (receipt/payment/journal), account head, debit/credit, narration, branch. Test filters (date range, account head, branch, entry type) and CSV export. | [ ] |
 | 6.6.1 | **Ledger Entry Create/Edit Modal** | `accounts_ledger` → **Add / Edit** | `POST` / `PATCH /api/v1/admin/accounts/ledger` | Create journal entry: date, account head (`SearchableCombobox`), debit/credit amount, narration, branch (`SearchableCombobox`), reference. | [ ] |
 | 6.7 | **Assets Inventory** | `http://localhost:3000/admin/admin_accounts_assets/assets_inventory` | `GET /api/v1/admin/assets/inventory` | Verify `200 OK` (no `401`/`500`). View inventory: item name, category (`SearchableCombobox`), unit, stock quantity, reorder level, branch (`SearchableCombobox`), supplier, last purchased. Test stock alerts, filters, and CSV export. | [ ] |
@@ -169,10 +176,20 @@
 | 8.1 | **Communication Notices** | `http://localhost:3000/admin/admin_communication/communication_notices` (`AdminCommunicationNoticeModal.tsx`, `AdminCommunicationNoticesConfirmDialogs.tsx`) | `GET` / `POST` / `PATCH` / `DELETE /api/v1/admin/communication/notices` | Verify `200 OK` (no `401`). Create a notice, edit it, test broadcast / WhatsApp Web share, and delete a test notice. | [ ] |
 | 8.2 | **Communication Complaints** | `http://localhost:3000/admin/admin_communication/communication_complaints` (`AdminCommunicationComplaintsComplaintAddModal.tsx`, `AdminCommunicationComplaintDetailModal.tsx`) | `GET` / `POST` / `PATCH /api/v1/admin/communication/complaints` | Verify `200 OK` (no `401`). Submit a complaint via **Add Modal** (button enabled), open **Detail Modal**, transition status (`Open` → `In-Progress` → `Resolved`) with resolution note. | [ ] |
 | 8.3 | **Notification Center** | `http://localhost:3000/admin/admin_communication/communication_notification_center` | `GET /api/v1/admin/communication/notifications` | Verify notifications load (including Superadmin-dispatched notifications), mark read, mark-all-read, and filter by category. | [ ] |
-| 8.4 | **WhatsApp Templates** | `http://localhost:3000/admin/admin_communication/communication_whatsapp_templates` (`AdminCommunicationWhatsappTemplatesEditModal.tsx`, `AdminCommunicationWhatsappTemplatesTestModal.tsx`) | `GET /api/v1/admin/communication/whatsapp/templates` | Edit a template via **Edit Modal**, verify variable preview (`{{name}}`, `{{amount}}`), and test **Test Send Modal**. | [ ] |
+| 8.4 | **WhatsApp Templates** | `http://localhost:3000/admin/admin_communication/communication_whatsapp_templates` (`AdminCommunicationWhatsappTemplatesEditModal.tsx`, `AdminCommunicationWhatsappTemplatesTestModal.tsx`) | `GET` / `POST` / `PATCH /api/v1/admin/communication/whatsapp/templates` | Create/edit a template (`201`), reload page and verify template title renders cleanly (zero `TypeError: toLowerCase` or `IntlError`), verify variable preview (`{name}`, `{amount}`), and test **Test Send Modal**. | [ ] |
 | 8.5 | **WhatsApp Logs** | `http://localhost:3000/admin/admin_communication/communication_whatsapp_logs` (`AdminCommunicationWhatsappLogsFilterBar.tsx`, `AdminCommunicationWhatsappLogsViewModal.tsx`) | `GET /api/v1/admin/communication/whatsapp/logs` | Filter logs via **Filter Bar**, inspect a log via **View Modal**, and export CSV. | [ ] |
 | 8.6 | **Dashboard Reports** | `http://localhost:3000/admin/admin_dashboard/dashboard_reports` | `GET /api/v1/admin/reports` | Switch date range tabs (`This month`, `Last 3 months`, `This year`), change branch filter, click **Export CSV** and **Print / Save PDF** (all enabled). | [ ] |
 | 8.7 | **Final Dashboard Overview Check** | `http://localhost:3000/admin/admin_dashboard/dashboard_overview` | `GET /api/v1/admin/dashboard/overview` | Confirm all KPIs (Active Members, Occupied Seats, Monthly Revenue, Pending Dues, Branch Leaderboard, Charts) match the real test data created in Phases 1–8. | [ ] |
+
+---
+
+## Admin Supervisory vs Manager Operational Scope
+Several Admin modules are intentionally supervisory/audit views where operational creation happens in the **Manager Portal** (`/manager`):
+- `members_directory` (`4.1`): Supervisory directory + Bulk Import/WhatsApp (individual student admission is in `/manager/manager_members/members_new_admission`).
+- `lockers_matrix` (`2.5`): Grid/Table + Settings modal (locker creation/allotment is in `/manager`).
+- `finance_payments`, `finance_refunds`, `finance_security_deposits`, `finance_referrals` (`5.1`–`5.4`): Ledger, refund review, and escrow views (counter fee collection is in `/manager/manager_finance/finance_collect_fee`).
+- `accounts_daily_settlement` (`6.1`): Audit/approval view (shift cash closing is submitted from `/manager`).
+- `settings_security` (`1.3`): Read-only security policy view.
 
 ---
 
