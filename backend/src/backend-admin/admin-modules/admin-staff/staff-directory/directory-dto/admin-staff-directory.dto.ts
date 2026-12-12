@@ -89,6 +89,12 @@ export class AdminStaffDirectoryCreateDto {
   @Matches(/^[A-Z]{3}$/)
   currency?: string;
 
+  @ApiPropertyOptional({ example: 'TempMgr@2026', description: 'Optional temporary login password for Branch Manager portal access' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  password?: string;
+
   @ApiPropertyOptional({ type: AdminStaffBankDetailsDto })
   @IsOptional()
   @IsObject()

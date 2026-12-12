@@ -46,6 +46,7 @@ export async function createAdminStaffMember(payload: {
   username: string;
   email: string;
   phone: string;
+  password?: string;
   status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
 }): Promise<AdminStaffDirectoryManager> {
   const rawPayload = await apiFetch<{ success?: boolean; data?: unknown; message?: string }>(ADMIN_STAFF_DIRECTORY_API.LIST, {
