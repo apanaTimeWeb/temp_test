@@ -11,3 +11,15 @@ export async function updateManagerSecuritySettings(body: { mfaRequired: boolean
     body: JSON.stringify(body),
   });
 }
+
+export async function changeManagerPassword(body: {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}) {
+  return apiFetch<{ updated: boolean; mustChangePassword: boolean }>('/api/v1/manager/settings/security/password', {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    body: JSON.stringify(body),
+  });
+}

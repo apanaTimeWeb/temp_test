@@ -2,7 +2,7 @@
 
 > **Purpose:** Complete, zero-optional, dependency-ordered testing guide for **100% of Manager** (all **8 Domain Containers**, **36 Leaf UI Pages**, **all Modals/Dialogs/Filters/Exports**, **Admin → Manager Provisioning Handoff**, **Manager → Admin Cross-Portal Sync**, and **Backend APIs**) — usable by both **Human QA** and **Autonomous AI Agents**.
 > **Base URLs:**
-> - Frontend: `http://localhost:3000/frontend_manager/...` (or `/manager/...` alias if configured)
+> - Frontend: `http://localhost:3000/manager/...` (rewritten to `/frontend_manager/...` via `next.config.mjs`)
 > - Backend API: `/api/v1/manager/...` (Auth: `/api/auth/login`)
 > - Admin Prerequisite API: `/api/v1/admin/...`
 
@@ -31,8 +31,8 @@
 | 0.1 | **Superadmin & Admin Baseline** | `/superadmin/...` & `/admin/...` | `/api/v1/superadmin/...`, `/api/v1/admin/...` | Ensure Phase 0–3 of `ADMIN_E2E_TESTING_FLOW.md` are completed: active Library + Subscription + Branch (`Main Campus`) + Shifts (`Morning`, `Evening`) + Seats (`1`–`5`) + Membership Plan (`Full Day AC`) + Coupon (`E2E20`). | [ ] |
 | 0.2 | **Admin Creates Notices, Templates & Assets** | `/admin/admin_communication/communication_notices`, `communication_whatsapp_templates`, `/admin/admin_accounts_assets/assets_register` | `POST /api/v1/admin/communication/notices`, `.../whatsapp/templates`, `/api/v1/admin/assets` | Create at least 1 Admin Notice, 1 WhatsApp Template, and 1 Branch Asset (`Main Campus`) so Manager can view/use them downstream. | [ ] |
 | 0.3 | **Admin Provisions Branch Manager** | `http://localhost:3000/admin/admin_staff/staff_directory?view=add` | `POST /api/v1/admin/staff_users` | Create a Branch Manager (e.g. `E2E Manager`, username `e2e_mgr_01`, email `e2e.mgr01@library.com`, phone `9876543211`, branch `Main Campus`). Capture the generated temporary password from the appointment modal (`201 Created`; provisions both `admin_staff` and `public.users` with `role='manager'` + `is_temporary_password=true`). | [ ] |
-| 0.4 | **Manager First Login & Password Reset** | `http://localhost:3000/auth/login` | `POST /api/auth/login` | Sign out of Admin. Sign in as `e2e.mgr01@library.com` with role `manager` and the temp password. Complete forced password reset if prompted, then re-login with the new password. | [ ] |
-| 0.5 | **Manager Dashboard Baseline** | `http://localhost:3000/frontend_manager/manager_dashboard/dashboard_overview` | `GET /api/v1/manager/dashboard/overview` | Verify `200 OK` (zero `401`/`403`/`500` and zero console errors). Header displays real Manager name, email, and branch (NOT `"Ram"` / `"manager@library.com"`). | [ ] |
+| 0.4 | **Manager First Login & Forced Password Reset** | `http://localhost:3000/auth/login` → `/manager/manager_settings/settings_security?tab=password&forcePasswordReset=1` | `POST /api/auth/login` → `PATCH /api/v1/manager/settings/security/password` | Sign out of Admin. Sign in as `e2e.mgr01@library.com` with role `manager` and the temp password (`mustChangePassword: true`). Verify automatic redirect to forced password reset. Submit current + new + confirm password (`200 OK`) and verify redirect to `/manager`, then sign out and re-login with the **new** password (`mustChangePassword: false`). | [ ] |
+| 0.5 | **Manager Dashboard Baseline** | `http://localhost:3000/manager/manager_dashboard/dashboard_overview` | `GET /api/v1/manager/dashboard/overview` | Verify `200 OK` (zero `401`/`403`/`500` and zero console errors). Header displays real Manager name, email, and branch (NOT `"Ram"` / `"manager@library.com"` / `"Main Branch"`). | [ ] |
 
 ---
 
