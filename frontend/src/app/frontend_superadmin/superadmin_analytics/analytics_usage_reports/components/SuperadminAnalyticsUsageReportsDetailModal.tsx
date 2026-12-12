@@ -163,7 +163,7 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+            className="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-900 dark:text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
           >
             Close Details
           </button>

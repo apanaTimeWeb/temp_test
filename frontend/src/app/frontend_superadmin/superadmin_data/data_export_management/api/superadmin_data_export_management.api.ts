@@ -24,17 +24,24 @@ import {
 
 const IS_MOCK_ENV = isFrontendDemoModeEnabled();
 
+function assertNotExplicitFailure(res: unknown): void {
+  if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
+    throw new Error(String((res as { message?: unknown }).message || 'Request failed'));
+  }
+}
+
 export async function fetchExportOverview(): Promise<ExportManagementOverview> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_EXPORT_OVERVIEW);
   const res = await apiFetch<unknown>(EXPORT_MANAGEMENT_URLS.OVERVIEW);
-  if (!res.success) throw new Error(res.message);
+  assertNotExplicitFailure(res);
   const items = extractSuperadminArray(res);
   if (items) {
     return {
       ...MOCK_EXPORT_OVERVIEW,
     };
   }
-  return res.data as ExportManagementOverview;
+  const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
+  return (payload ?? MOCK_EXPORT_OVERVIEW) as ExportManagementOverview;
 }
 
 export async function fetchExportJobs(filters?: {
@@ -63,19 +70,21 @@ export async function fetchExportJobs(filters?: {
   const endpoint = `${EXPORT_MANAGEMENT_URLS.JOBS_LIST}${qs ? `?${qs}` : ''}`;
 
   const res = await apiFetch<unknown>(endpoint);
-  if (!res.success) throw new Error(res.message);
+  assertNotExplicitFailure(res);
   const items = extractSuperadminArray(res);
   if (items) return items as ExportJobRecord[];
-  return Array.isArray(res.data) ? (res.data as ExportJobRecord[]) : [];
+  const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
+  return Array.isArray(payload) ? (payload as ExportJobRecord[]) : [];
 }
 
 export async function fetchExportTenants(): Promise<TenantOption[]> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_EXPORT_TENANTS);
   const res = await apiFetch<unknown>(EXPORT_MANAGEMENT_URLS.TENANTS_LIST);
-  if (!res.success) throw new Error(res.message);
+  assertNotExplicitFailure(res);
   const items = extractSuperadminArray(res);
   if (items) return items as TenantOption[];
-  return Array.isArray(res.data) ? (res.data as TenantOption[]) : [];
+  const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
+  return Array.isArray(payload) ? (payload as TenantOption[]) : [];
 }
 
 export async function fetchExportBranches(tenantId?: string): Promise<BranchOption[]> {
@@ -91,10 +100,11 @@ export async function fetchExportBranches(tenantId?: string): Promise<BranchOpti
   const endpoint = `${EXPORT_MANAGEMENT_URLS.BRANCHES_LIST}${qs ? `?${qs}` : ''}`;
 
   const res = await apiFetch<unknown>(endpoint);
-  if (!res.success) throw new Error(res.message);
+  assertNotExplicitFailure(res);
   const items = extractSuperadminArray(res);
   if (items) return items as BranchOption[];
-  return Array.isArray(res.data) ? (res.data as BranchOption[]) : [];
+  const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
+  return Array.isArray(payload) ? (payload as BranchOption[]) : [];
 }
 
 export async function triggerDataExport(payload: CreateExportPayload): Promise<ExportJobRecord> {

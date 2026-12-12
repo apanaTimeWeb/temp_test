@@ -28,9 +28,11 @@ export async function createSupportTicket(
 export async function transitionSupportTicket(
   ticketId: string,
   payload: Record<string, unknown>,
+  idempotencyKey?: string,
 ): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_SUPPORT_TICKETS_API.TRANSITION(ticketId), {
     method: 'PATCH',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
     body: JSON.stringify(payload),
   });
 }

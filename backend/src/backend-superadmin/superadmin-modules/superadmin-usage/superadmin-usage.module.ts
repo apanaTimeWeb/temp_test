@@ -7,7 +7,7 @@ import { UsageOverviewModule } from '@/backend-superadmin/superadmin-modules/sup
 import { UsageQuotaRequestsModule } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/usage-quota-requests.module.js';
 
 @Module({
-  imports: [UsageOverviewModule, UsageQuotaRequestsModule],
-  exports: [UsageOverviewModule, UsageQuotaRequestsModule],
+  imports: [UsageQuotaRequestsModule, UsageOverviewModule],
+  exports: [UsageQuotaRequestsModule, UsageOverviewModule],
 })
 export class SuperadminUsageModule {}

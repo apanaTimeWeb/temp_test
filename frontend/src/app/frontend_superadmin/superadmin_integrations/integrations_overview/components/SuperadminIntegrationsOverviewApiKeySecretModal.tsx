@@ -43,7 +43,7 @@ export const SuperadminIntegrationsOverviewApiKeySecretModal: React.FC<
               <Key size={18} />
             </span>
             <div>
-              <h3 id="api-secret-modal-title" className="text-sm font-bold text-slate-100">
+              <h3 id="api-secret-modal-title" className="text-sm font-bold text-text-primary">
                 API Key Generated Successfully
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">Save your secret key immediately</p>

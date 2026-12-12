@@ -46,11 +46,11 @@ export default function SuperadminSupportTicketsHeroControls({
       <div className="rounded-2xl border border-rose-500/25 bg-gradient-to-br from-rose-50/60 dark:from-rose-950/60 via-white dark:via-[#0a0d22] to-slate-50 dark:to-[#060810] p-5 sm:p-6 shadow-lg">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
               <Ticket size={13} className="text-rose-600 dark:text-rose-400" />
               <span>SaaS Platform & Software Helpdesk</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-100">{t('COPY.SAAS_SUPPORT_HELPDESK')}</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-text-primary">{t('COPY.SAAS_SUPPORT_HELPDESK')}</h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               Dedicated technical helpline for Library Owners, Admins & Managers — Software bugs, UPI payment issues, Biometric QR sync, and platform billing.
             </p>
@@ -69,7 +69,7 @@ export default function SuperadminSupportTicketsHeroControls({
             <button
               type="button"
               onClick={exportSampleTicketsExcel}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 active:scale-[0.97]"
               title="Download support tickets Excel table (.xls)"
             >
               <FileSpreadsheet size={14} className="text-emerald-600 dark:text-emerald-400" />
@@ -78,7 +78,7 @@ export default function SuperadminSupportTicketsHeroControls({
             <button
               type="button"
               onClick={printTicketsRoster}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 active:scale-[0.97]"
               title="Print support tickets roster"
             >
               <Printer size={14} className="text-indigo-600 dark:text-indigo-400" />

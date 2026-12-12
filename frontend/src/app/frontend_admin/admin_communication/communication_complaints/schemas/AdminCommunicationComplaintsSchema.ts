@@ -35,9 +35,20 @@ export function isAdminCommunicationValidDate(value: string): boolean {
 
 export const AdminCommunicationComplaintApiSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
+  branchId: z.string().optional(),
+  branchName: z.string().nullable().optional(),
+  anonymous: z.boolean().optional(),
   subject: z.string(),
   description: z.string(),
   status: z.string().trim().min(1).max(40),
+  priority: z.string().optional(),
+  category: z.string().nullable().optional(),
+  isEscalatedToHq: z.boolean().optional(),
+  seatNumber: z.string().nullable().optional(),
+  studentPhone: z.string().nullable().optional(),
+  resolvedBy: z.string().nullable().optional(),
+  resolvedDate: z.string().nullable().optional(),
+  resolvedNote: z.string().nullable().optional(),
   createdAt: z.string().trim().min(1).max(64).refine((value) => isAdminCommunicationValidDate(value), 'Expected a valid creation date'),
 });
 

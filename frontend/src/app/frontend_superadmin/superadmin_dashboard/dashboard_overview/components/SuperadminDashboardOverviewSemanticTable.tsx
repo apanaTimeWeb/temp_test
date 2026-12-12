@@ -83,7 +83,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
 
               return (
                 <th
-                  key={field}
+                  key={`${field}-${index}`}
                   scope="col"
                   aria-sort={canSort ? ariaSort : undefined}
                   className={`border-b border-border px-4 py-3.5 font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 ${getColumnWidthClass(column.width, column.minWidth, field)}`}
@@ -130,7 +130,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
                   const content = column.cellRenderer ? (column.cellRenderer as unknown as (params: SemanticCellParams<T>) => ReactNode)({ data: row, value, colDef: { field } }) : column.valueFormatter ? column.valueFormatter({ data: row, value, colDef: { field } }) : value;
                   const cellClass = typeof column.cellClass === 'function' ? column.cellClass() : column.cellClass;
                   return (
-                    <td key={field} data-label={column.headerName ?? field} className={`px-4 py-3.5 align-middle ${cellClass ?? ''}`}>
+                    <td key={`${field}-${index}`} data-label={column.headerName ?? field} className={`px-4 py-3.5 align-middle ${cellClass ?? ''}`}>
                       {typeof content === 'boolean' ? tCopy(content ? 'COPY.BOOLEAN_TRUE' : 'COPY.BOOLEAN_FALSE') : displayValue(content as ReactNode)}
                     </td>
                   );
@@ -152,7 +152,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={page === 0}
               onClick={() => setPage((current) => Math.max(0, current - 1))}
               data-testid="superadmin-dashboard-dashboard-semantic-table-table-previous-3"
@@ -161,7 +161,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
             </button>
             <button
               type="button"
-              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={page + 1 >= pageCount}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
               data-testid="superadmin-dashboard-dashboard-semantic-table-table-next-4"

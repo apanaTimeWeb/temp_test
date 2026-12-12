@@ -30,7 +30,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       icon: Smartphone,
       iconColor: 'text-indigo-600 dark:text-indigo-400',
       badge: 'Most Secure',
-      badgeColor: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+      badgeColor: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
     },
     {
       value: 'Hardware Security Key (FIDO2/WebAuthn)',
@@ -39,7 +39,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       icon: Key,
       iconColor: 'text-cyan-600 dark:text-cyan-400',
       badge: 'Phishing-Proof',
-      badgeColor: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
+      badgeColor: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300',
     },
     {
       value: 'Email OTP',
@@ -48,7 +48,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       icon: Mail,
       iconColor: 'text-sky-600 dark:text-sky-400',
       badge: 'Fallback',
-      badgeColor: 'border-sky-500/30 bg-sky-500/10 text-sky-300',
+      badgeColor: 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300',
     },
     {
       value: 'SMS OTP',
@@ -57,7 +57,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       icon: MessageSquare,
       iconColor: 'text-amber-600 dark:text-amber-400',
       badge: 'Convenient',
-      badgeColor: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
+      badgeColor: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300',
     },
   ] as const;
 
@@ -74,8 +74,8 @@ export default function SuperadminSecurityMfaPolicyPanels({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-100">SuperAdmin Mandatory MFA Enforcement</h2>
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                <h2 className="text-base font-bold text-text-primary">SuperAdmin Mandatory MFA Enforcement</h2>
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                   Zero Trust Mandate
                 </span>
               </div>
@@ -102,7 +102,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3.5 mt-3.5 border-t border-emerald-500/20 text-xs">
             <div className="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-50/20 dark:bg-emerald-950/20">
               <div>
-                <p className="font-bold text-slate-100">Enforce SuperAdmin Only</p>
+                <p className="font-bold text-text-primary">Enforce SuperAdmin Only</p>
                 <p className="text-[10px] text-slate-600 dark:text-slate-400">Mandatory for CSO & Root</p>
               </div>
               <input
@@ -115,7 +115,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
 
             <div className="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-50/20 dark:bg-emerald-950/20">
               <div>
-                <p className="font-bold text-slate-100">Require Library Admins</p>
+                <p className="font-bold text-text-primary">Require Library Admins</p>
                 <p className="text-[10px] text-slate-600 dark:text-slate-400">7-day onboarding grace</p>
               </div>
               <input
@@ -128,7 +128,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
 
             <div className="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-50/20 dark:bg-emerald-950/20">
               <div>
-                <p className="font-bold text-slate-100">Step-Up Authentication</p>
+                <p className="font-bold text-text-primary">Step-Up Authentication</p>
                 <p className="text-[10px] text-slate-600 dark:text-slate-400">Prompts on critical actions</p>
               </div>
               <input
@@ -146,7 +146,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       {twoFA.enabled && (
         <div className="p-4 sm:p-5 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-md space-y-3">
           <div className="border-b border-indigo-500/20 pb-2.5">
-            <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <Smartphone size={16} className="text-indigo-600 dark:text-indigo-400" />
               <span>Primary Approved Authenticator Methods</span>
             </h3>
@@ -175,7 +175,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
                         <Icon size={16} />
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-slate-100">{title}</p>
+                        <p className="text-xs font-bold text-text-primary">{title}</p>
                         <span className={`text-[10px] px-1.5 py-0.5 rounded-full border font-semibold ${badgeColor}`}>
                           {badge}
                         </span>
@@ -206,7 +206,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
               <Lock size={16} />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-100">
+              <h3 className="text-sm font-bold text-text-primary">
                 Emergency Break-Glass Recovery Codes
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
@@ -222,7 +222,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
                 onGenerateRecoveryCodes?.();
                 setShowRecoveryModal(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 active:scale-95 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 active:scale-95 motion-safe:transition-all cursor-pointer"
               data-testid="superadmin-mfa-generate-codes-button"
             >
               <RefreshCw size={12} />

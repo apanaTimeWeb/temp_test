@@ -89,7 +89,7 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
       aria-labelledby="upgrade-plan-title"
       data-testid="manager-finance-upgrade-modal"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-primary-subtle text-primary">

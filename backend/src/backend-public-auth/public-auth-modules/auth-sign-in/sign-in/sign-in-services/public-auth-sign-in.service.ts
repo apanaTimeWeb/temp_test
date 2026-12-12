@@ -287,6 +287,7 @@ export class PublicAuthSignInService {
           role: dto.role,
           expiresAt,
           idempotencyKey: trimmedKey,
+          mustChangePassword: Boolean(user.isTemporaryPassword),
         });
 
         const apiSuccess: ApiSuccess<PublicAuthSignInResponseDto> = {

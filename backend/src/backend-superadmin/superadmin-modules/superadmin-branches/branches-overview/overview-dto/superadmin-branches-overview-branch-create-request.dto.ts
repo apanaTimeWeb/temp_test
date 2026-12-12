@@ -15,6 +15,7 @@ export const BranchCreateRequestSchema = z
     code: z.string().trim().min(2).max(12).regex(/^[A-Z0-9_-]+$/),
     libraryId: z.string().uuid(),
     city: z.string().trim().min(2).max(80),
+    state: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.INDIAN_STATES_AND_UTS).optional(),
     address: z.string().trim().min(5).max(300),
     capacity: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_CAPACITY_SEATS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_CAPACITY_SEATS),
     shifts: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_SHIFTS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_SHIFTS),
@@ -38,6 +39,8 @@ export class SuperadminBranchesOverviewBranchCreateRequestDto {
   declare libraryId: string;
   @ApiProperty()
   declare city: string;
+  @ApiPropertyOptional()
+  declare state?: string;
   @ApiProperty()
   declare address: string;
   @ApiProperty()

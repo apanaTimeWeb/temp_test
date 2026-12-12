@@ -61,7 +61,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
             className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-md shadow-slate-200/60 dark:shadow-emerald-950/40 motion-safe:transition-all hover:scale-[1.01] cursor-pointer"
             onClick={onSendDemoPass}
           >
-            <Ticket size={15} className="text-emerald-200" aria-hidden="true" />
+            <Ticket size={15} className="text-emerald-700 dark:text-emerald-200" aria-hidden="true" />
             1-Click WhatsApp Demo Pass (Free Trial)
           </button>
         )}

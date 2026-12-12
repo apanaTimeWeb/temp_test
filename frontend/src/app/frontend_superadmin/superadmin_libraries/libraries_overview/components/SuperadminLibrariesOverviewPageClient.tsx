@@ -23,9 +23,9 @@ import { downloadSuperadminLibrariesCsv, downloadSuperadminLibrariesExcel, print
 import { useTranslations, useLocale } from 'next-intl';
 
 const PLAN_STYLES: Record<string, string> = {
-  Enterprise: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
-  Pro:        'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-  Starter:    'bg-sky-500/15 text-sky-300 border-sky-500/30',
+  Enterprise: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
+  Pro:        'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
+  Starter:    'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
   Basic:      'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
 };
 
@@ -41,7 +41,7 @@ function getSuperadminInteractiveTestIdSuffix(value: unknown): string {
 export default function SuperadminLibrariesOverviewPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_LIBRARIES');
-  const { libraries, loading, error, updateLibrary, toggleStatus } = useSuperadminLibrariesOverview();
+  const { libraries, loading, error, createLibrary, updateLibrary, toggleStatus } = useSuperadminLibrariesOverview();
   
   const [selected, setSelected] = useState<SuperadminLibrariesLibrary | null>(null);
   const [panelMode, setPanelMode] = useState<SuperadminLibrariesPanelMode>('view');
@@ -91,9 +91,18 @@ export default function SuperadminLibrariesOverviewPageClient() {
   }, [libraries, showToast, updateLibrary]);
 
   const handleLibraryCreated = useCallback((newLib: SuperadminLibrariesLibrary, res: LibraryProvisioningResult) => {
-    libraries.unshift(newLib);
-    showToast(`Library "${newLib.name}" provisioned with Tenant ID "${res.tenantId}" and ${res.branchesCreatedCount} branch(es)!`);
-  }, [libraries, showToast]);
+    void createLibrary({
+      code: res.libraryCode || newLib.id,
+      name: newLib.name,
+      city: newLib.location || 'New Delhi',
+    })
+      .then(() => {
+        showToast(`Library "${newLib.name}" provisioned with Tenant ID "${res.tenantId}" and ${res.branchesCreatedCount} branch(es)!`);
+      })
+      .catch((err: unknown) => {
+        showToast(err instanceof Error ? err.message : 'Failed to create library', true);
+      });
+  }, [createLibrary, showToast]);
 
   const handleSave = useCallback(async (updated: SuperadminLibrariesLibrary) => {
     try {
@@ -161,7 +170,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
         const initials = p.data?.name?.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase() || 'LB';
         return (
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shrink-0">
+            <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/40 shrink-0">
               {initials}
             </div>
             <div className="min-w-0">
@@ -171,7 +180,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
                 <span className="text-[11px] text-slate-600 dark:text-slate-400 truncate">{p.data?.owner}</span>
               </div>
               <div className="flex items-center gap-1.5 mt-1">
-                <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold border uppercase tracking-wider ${p.data?.adminPanelEnabled ?? true ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}`}>
+                <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold border uppercase tracking-wider ${p.data?.adminPanelEnabled ?? true ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'}`}>
                   {p.data?.adminPanelEnabled ?? true ? 'Admin: ON' : 'Admin: OFF'}
                 </span>
                 <button type="button" onClick={(e) => { e.stopPropagation(); if (p.data) setBranchModalLib(p.data); }} className="text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-300 hover:underline font-medium cursor-pointer">
@@ -218,7 +227,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
       flex: 1,
       minWidth: 110,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => {
-        const isActive = p.data?.status === 'Active';
+        const isActive = String(p.data?.status ?? '').toUpperCase() === 'ACTIVE';
         return (
           <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${isActive ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30'}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400 motion-safe:animate-pulse' : 'bg-amber-400'}`} />
@@ -259,7 +268,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
 
   return (
     <div className="w-full max-w-full min-w-0 pb-10">
-      {error && <div className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200">{error}</div>}
+      {error && <div className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">{error}</div>}
       <SuperadminLibrariesOverviewHeader onCreateNew={() => setIsCreateModalOpen(true)} onExportCsv={() => downloadSuperadminLibrariesCsv(filteredLibraries, 'libraries.csv')} onExportExcel={() => downloadSuperadminLibrariesExcel(filteredLibraries, 'libraries.xls')} onPrintRoster={() => printSuperadminLibrariesRoster(filteredLibraries, 'Registered Facilities')} />
       <SuperadminLibrariesCreateAccountModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onLibraryCreated={handleLibraryCreated} existingCodes={libraries.map((l) => l.id)} />
       <SuperadminLibrariesOverviewStatsCards totalCount={libraries.length} activeCount={activeCount} totalStudents={totalStudents} totalRevenue={totalRevenue} locale={locale} />

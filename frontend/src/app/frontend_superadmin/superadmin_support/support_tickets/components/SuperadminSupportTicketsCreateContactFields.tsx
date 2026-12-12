@@ -41,7 +41,7 @@ export default function SuperadminSupportTicketsCreateContactFields({
           placeholder="e.g. Apex Central Library"
           value={tenant}
           onChange={(e) => setTenant(e.target.value)}
-          className={`w-full rounded-xl border bg-slate-900/90 px-3.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none motion-safe:transition-all ${
+          className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-slate-500 focus:outline-none motion-safe:transition-all ${
             errors.tenant ? 'border-rose-500 focus:border-rose-400' : 'border-indigo-500/30 focus:border-indigo-400'
           }`}
         />

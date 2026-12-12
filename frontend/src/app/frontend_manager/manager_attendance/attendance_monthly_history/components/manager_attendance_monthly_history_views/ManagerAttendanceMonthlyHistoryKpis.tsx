@@ -41,7 +41,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
             Avg Monthly Rate
           </span>
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">{avgAttendance}%</div>
-          <p className="text-[11px] text-emerald-200/70 mt-0.5">Average turnstile score</p>
+          <p className="text-[11px] text-emerald-700 dark:text-emerald-200/70 mt-0.5">Average turnstile score</p>
         </div>
       </div>
 
@@ -56,7 +56,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400 font-mono">
             {highAttendanceCount}
           </div>
-          <p className="text-[11px] text-sky-200/70 mt-0.5">Gold tier consistency</p>
+          <p className="text-[11px] text-sky-700 dark:text-sky-200/70 mt-0.5">Gold tier consistency</p>
         </div>
       </div>
 
@@ -71,7 +71,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400 font-mono">
             {lowAttendanceCount}
           </div>
-          <p className="text-[11px] text-rose-200/70 mt-0.5">Requires manager review</p>
+          <p className="text-[11px] text-rose-700 dark:text-rose-200/70 mt-0.5">Requires manager review</p>
         </div>
       </div>
 
@@ -84,7 +84,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
             Study Hours Logged
           </span>
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">{totalHoursLogged}h</div>
-          <p className="text-[11px] text-amber-200/70 mt-0.5">Total hours in hall</p>
+          <p className="text-[11px] text-amber-700 dark:text-amber-200/70 mt-0.5">Total hours in hall</p>
         </div>
       </div>
     </div>

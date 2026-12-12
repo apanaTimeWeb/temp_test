@@ -78,10 +78,10 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded border border-indigo-500/30">{log.id}</span>
+                <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded border border-indigo-500/30">{log.id}</span>
                 <span className="text-[10px] uppercase font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/25">Tamper-Proof</span>
               </div>
-              <h2 className="text-sm font-bold text-slate-100 truncate mt-0.5">Audit Record Inspection</h2>
+              <h2 className="text-sm font-bold text-text-primary truncate mt-0.5">Audit Record Inspection</h2>
             </div>
           </div>
           <button
@@ -183,12 +183,12 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
           </div>
 
           {/* Cryptographic Compliance & WORM Notice */}
-          <div className="rounded-xl border border-emerald-500/25 bg-emerald-50/20 dark:bg-emerald-950/20 p-3 space-y-1 text-emerald-200">
+          <div className="rounded-xl border border-emerald-500/25 bg-emerald-50/20 dark:bg-emerald-950/20 p-3 space-y-1 text-emerald-700 dark:text-emerald-200">
             <div className="flex items-center gap-1.5 font-semibold">
               <CheckCircle2 size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Immutable Audit Trail & Anti-Tamper Guarantee</span>
             </div>
-            <p className="text-[11px] text-emerald-300/80 leading-relaxed">
+            <p className="text-[11px] text-emerald-700 dark:text-emerald-300/80 leading-relaxed">
               WORM (Write Once, Read Many) compliance active. Sensitive logs cannot be deleted, modified, or truncated by normal users or tenant admins. Cryptographically signed with HMAC SHA-256 in compliance with ISO 27001 requirements.
             </p>
           </div>
@@ -200,7 +200,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
             <button
               type="button"
               onClick={handleCopyId}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-xs font-semibold text-indigo-300 motion-safe:transition-all cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-xs font-semibold text-indigo-700 dark:text-indigo-300 motion-safe:transition-all cursor-pointer active:scale-95"
             >
               <Copy size={12} />
               <span>Copy ID</span>

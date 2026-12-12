@@ -3,6 +3,7 @@
 
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { Check } from 'lucide-react';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export type EditTab = 'personal' | 'seat_locker' | 'guardian_goal' | 'plan_status';
 
@@ -140,17 +141,41 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label htmlFor="edit-member-seat" className="block text-xs font-semibold text-secondary mb-1">Assigned Seat</label>
-            <select id="edit-member-seat" className={`${INPUT_CLS} font-bold uppercase`} value={formData.seat || ''} onChange={(e) => onChange('seat', e.target.value)}>
-              <option value="">-- Unassigned / Floating Seat --</option>
-              {allSeats.map((seat) => <option key={seat} value={seat}>{seat} (Desk #{seat.replace('S-', '')})</option>)}
-            </select>
+            <SearchableCombobox
+              id="edit-member-seat"
+              options={[
+                { value: '', label: '-- Unassigned / Floating Seat --' },
+                ...allSeats.map((seat): ComboboxOption => ({
+                  value: seat,
+                  label: `${seat} (Desk #${seat.replace('S-', '')})`,
+                })),
+              ]}
+              value={formData.seat || ''}
+              onChange={(val) => onChange('seat', val)}
+              placeholder="-- Unassigned / Floating Seat --"
+              searchPlaceholder="Search seat..."
+              clearable={true}
+              countLabel="seats"
+            />
           </div>
           <div>
             <label htmlFor="edit-member-locker" className="block text-xs font-semibold text-secondary mb-1">Assigned Locker</label>
-            <select id="edit-member-locker" className={`${INPUT_CLS} font-bold uppercase`} value={formData.locker || ''} onChange={(e) => onChange('locker', e.target.value)}>
-              <option value="">-- No Locker (Unallocated) --</option>
-              {allLockers.map((locker) => <option key={locker} value={locker}>{locker} (Locker #{locker.replace('L-', '')})</option>)}
-            </select>
+            <SearchableCombobox
+              id="edit-member-locker"
+              options={[
+                { value: '', label: '-- No Locker (Unallocated) --' },
+                ...allLockers.map((locker): ComboboxOption => ({
+                  value: locker,
+                  label: `${locker} (Locker #${locker.replace('L-', '')})`,
+                })),
+              ]}
+              value={formData.locker || ''}
+              onChange={(val) => onChange('locker', val)}
+              placeholder="-- No Locker (Unallocated) --"
+              searchPlaceholder="Search locker..."
+              clearable={true}
+              countLabel="lockers"
+            />
           </div>
         </div>
 

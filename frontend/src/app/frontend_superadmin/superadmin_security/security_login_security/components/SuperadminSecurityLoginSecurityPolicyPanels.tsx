@@ -46,7 +46,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
       {/* 1. Header & Posture */}
       <div className="border-b border-border/80 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-100 mb-1 flex items-center gap-2">
+          <h2 className="text-base sm:text-lg font-bold text-text-primary mb-1 flex items-center gap-2">
             <ShieldAlert size={20} className="text-amber-600 dark:text-amber-400" />
             <span>Login Security, Rate Limiting & Account Protection</span>
           </h2>
@@ -54,7 +54,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
             Defend administrative and staff portals against credential stuffing, brute-force attacks, and session hijacking.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300 shrink-0">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300 shrink-0">
           <Zap size={13} /> Active Brute-Force Shields
         </span>
       </div>
@@ -172,7 +172,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               <div className="flex items-center gap-2">
                 <LogOut size={16} className="text-rose-600 dark:text-rose-400" />
                 <div>
-                  <h4 className="text-xs font-bold text-slate-100">Force Logout on Password Reset</h4>
+                  <h4 className="text-xs font-bold text-text-primary">Force Logout on Password Reset</h4>
                   <p className="text-[11px] text-slate-600 dark:text-slate-400">Instantly revokes all active refresh tokens</p>
                 </div>
               </div>
@@ -185,7 +185,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               <div className="flex items-center gap-2">
                 <ShieldCheck size={16} className="text-indigo-600 dark:text-indigo-400" />
                 <div>
-                  <h4 className="text-xs font-bold text-slate-100">Single Concurrent SuperAdmin Session</h4>
+                  <h4 className="text-xs font-bold text-text-primary">Single Concurrent SuperAdmin Session</h4>
                   <p className="text-[11px] text-slate-600 dark:text-slate-400">Terminates older login on new device</p>
                 </div>
               </div>
@@ -203,7 +203,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
         <div className="p-4 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-xl space-y-2">
           <div className="flex items-center gap-2">
             <Mail size={16} className="text-indigo-600 dark:text-indigo-400" />
-            <h4 className="text-xs sm:text-sm font-bold text-slate-100">Admin Invitation Link Expiry</h4>
+            <h4 className="text-xs sm:text-sm font-bold text-text-primary">Admin Invitation Link Expiry</h4>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400">Invitation links sent to new Library Admins or staff automatically expire to prevent email snooping.</p>
           <div className="flex items-center gap-2 pt-1">
@@ -225,7 +225,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Globe2 size={16} className="text-cyan-600 dark:text-cyan-400" />
-              <h4 className="text-xs sm:text-sm font-bold text-slate-100">Suspicious Login & Travel Detection</h4>
+              <h4 className="text-xs sm:text-sm font-bold text-text-primary">Suspicious Login & Travel Detection</h4>
             </div>
             <label className="sa-toggle cursor-pointer">
               <input type="checkbox" checked={suspiciousTravelAlert} onChange={(e) => setSuspiciousTravelAlert(e.target.checked)} />

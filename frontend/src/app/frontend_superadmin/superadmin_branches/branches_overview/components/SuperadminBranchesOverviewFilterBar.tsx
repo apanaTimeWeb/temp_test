@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Provide search, multi-tenant library filter, and status filter for branches.
 import { Search, X, RotateCcw } from 'lucide-react';
 import type { SuperadminLibraryOption, BranchOperatingStatus } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface SuperadminBranchesOverviewFilterBarProps {
   search: string;
@@ -54,19 +55,25 @@ export default function SuperadminBranchesOverviewFilterBar({
       </div>
 
       {/* Library Account Multi-Tenant Filter */}
-      <select
-        aria-label="Filter by Library Account"
-        value={selectedLibraryId}
-        onChange={(e) => setSelectedLibraryId(e.target.value)}
-        className="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground hover:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
-      >
-        <option value="all">All Library Accounts</option>
-        {availableLibraries.map((lib) => (
-          <option key={lib.id} value={lib.id}>
-            {lib.name} ({lib.currentBranchCount} branches)
-          </option>
-        ))}
-      </select>
+      <div className="min-w-[210px]">
+        <SearchableCombobox
+          aria-label="Filter by Library Account"
+          options={[
+            { value: 'all', label: 'All Library Accounts' },
+            ...availableLibraries.map((lib): ComboboxOption => ({
+              value: lib.id,
+              label: lib.name,
+              subLabel: `${lib.currentBranchCount} branches`,
+            })),
+          ]}
+          value={selectedLibraryId}
+          onChange={setSelectedLibraryId}
+          placeholder="All Library Accounts"
+          searchPlaceholder="Search library..."
+          clearable={false}
+          countLabel="libraries"
+        />
+      </div>
 
       {/* Operating Status Filter */}
       <select

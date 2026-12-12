@@ -10,7 +10,10 @@ import { MANAGER_ENGAGEMENT_SAMPLE_ATTENDANCE } from '@/app/frontend_manager/man
 import type { AttStatus, ManagerAttendanceDailyTimeField, Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import type { ManagerAttendanceDailyMainProps } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyMainTypes';
 import { exportManagerAttendanceDailyCsv } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  bulkMarkManagerDailyAttendance,
+  fetchManagerDailyAttendance,
+} from '@/app/frontend_manager/manager_attendance/attendance_daily/api/manager_attendance_daily.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -43,7 +46,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>(`/api/v1/manager/attendance/daily?date=${encodeURIComponent(date)}`, { method: 'GET' })
+    void fetchManagerDailyAttendance(date)
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -190,11 +193,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
           toast.info('Please mark at least one student before saving.', { id: 'attendance-daily-save-empty' });
           return;
         }
-        await apiFetch<unknown>('/api/v1/manager/attendance/daily/bulk-mark', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({ records }),
-        });
+        await bulkMarkManagerDailyAttendance(records);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to save daily attendance');
         return;

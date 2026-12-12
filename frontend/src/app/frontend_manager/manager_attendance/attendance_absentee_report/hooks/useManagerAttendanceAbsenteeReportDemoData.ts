@@ -2,7 +2,7 @@ import {
   MANAGER_ENGAGEMENT_SAMPLE_ABSENTEES,
   type ManagerAttendanceAbsenteeReportSampleAbsentee,
 } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/ManagerAttendanceAbsenteeReportDemoRepository';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerAbsenteeReport } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -14,7 +14,7 @@ export function useManagerAbsenteeReportDemoData() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/attendance/absentee-report', { method: 'GET' })
+    void fetchManagerAbsenteeReport()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)

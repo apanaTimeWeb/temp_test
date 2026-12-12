@@ -1,7 +1,7 @@
 'use client';
 // Responsibility: AdminEnquiriesAddPage component owned by admin_enquiries; responsibility folder: admin_enquiries_components_views.
 
-import { createAdminEnquiry } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
+import { createAdminEnquiry, fetchAdminEnquiryStaffOptions } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
 import { ADMIN_MEMBERS_ENQUIRIES_DEMO_STAFF } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.demo_data';
 import { ADMIN_ENQUIRIES_ENQUIRY_SOURCE_OPTIONS, ADMIN_ENQUIRIES_URLS } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import { addEnquiry } from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesPage';
@@ -41,7 +41,18 @@ export function AdminEnquiriesAddPage() {
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
   const firstFieldRef = useRef<HTMLInputElement | null>(null);
   const isDemoMode = isFrontendDemoModeEnabled();
-  const staffList = isDemoMode ? ADMIN_MEMBERS_ENQUIRIES_DEMO_STAFF : [];
+  const [liveStaff, setLiveStaff] = useState<Array<{ id: string; name: string }>>([]);
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void fetchAdminEnquiryStaffOptions()
+      .then((items) => {
+        if (active) setLiveStaff(items);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [isDemoMode]);
+  const staffList = isDemoMode ? ADMIN_MEMBERS_ENQUIRIES_DEMO_STAFF : liveStaff;
 
   const branchOptions: ComboboxOption[] = useMemo(
     () => branches.map((b) => ({ value: b.name, label: b.name, subLabel: b.city ? `${b.code} · ${b.city}` : b.code })),
@@ -234,12 +245,19 @@ export function AdminEnquiriesAddPage() {
                 <label htmlFor="enq-handled-by" className="text-body font-medium text-text-primary">
                   {t('HANDLED_BY')} <span className="text-caption font-normal text-text-secondary">({t('OPTIONAL')})</span>
                 </label>
-                <select id="enq-handled-by" className="min-h-11 w-full min-w-0 rounded-md border border-border bg-input px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...register('handledBy')}>
-                  <option value="">{t('ASSIGN_STAFF')}</option>
-                  {staffList.map((s) => (
-                    <option key={s.id} value={s.name}>{s.name}</option>
-                  ))}
-                </select>
+                <SearchableCombobox
+                  id="enq-handled-by"
+                  options={[
+                    { value: '', label: t('ASSIGN_STAFF') },
+                    ...staffList.map((s): ComboboxOption => ({ value: s.name, label: s.name })),
+                  ]}
+                  value={watch('handledBy') || ''}
+                  onChange={(val) => setValue('handledBy', val, { shouldDirty: true, shouldValidate: true })}
+                  placeholder={t('ASSIGN_STAFF')}
+                  searchPlaceholder="Search staff..."
+                  clearable={true}
+                  countLabel="staff"
+                />
               </div>
 
               <div className="grid min-w-0 gap-1">

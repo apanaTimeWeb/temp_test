@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin profile settings mutations (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsProfileCommandController -> AdminSettingsProfileService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Patch, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Patch, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
@@ -37,5 +37,17 @@ export class AdminSettingsProfileCommandController {
     @Body() body: AdminSettingsProfileUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
     return this.service.updateProfile(libraryId, body);
+  }
+
+  @Patch('password')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
+  @ApiOperation({ summary: 'Change authenticated admin password (clears temporary password flag)' })
+  changePassword(
+    @Req() req: { user?: { actorId?: string; sub?: string } },
+    @Body() body: unknown,
+  ): Promise<ApiSuccess<{ updated: boolean; mustChangePassword: boolean }>> {
+    const userId = req.user?.actorId ?? req.user?.sub;
+    return this.service.changePassword(userId, body);
   }
 }

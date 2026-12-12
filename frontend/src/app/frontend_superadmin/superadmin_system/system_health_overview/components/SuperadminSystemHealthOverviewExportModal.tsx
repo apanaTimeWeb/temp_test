@@ -82,7 +82,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
               <Download size={20} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-100">Export System Health Snapshot</h2>
+              <h2 className="text-base font-bold text-text-primary">Export System Health Snapshot</h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">Download telemetry metrics, cluster status, and audit reports</p>
             </div>
           </div>

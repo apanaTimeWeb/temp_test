@@ -27,11 +27,6 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
 
   return (
     <div className="space-y-6">
-      {/* Notice Banner */}
-      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-300" role="status">
-        {t('COPY.SUBSCRIBER_AND_PRICING_PLAN_RECORDS_ARE_SAMPLE_DATA_EDITING_A_PLAN_IS_A_LOCAL_PREVIEW_NO_SUBSCRIBER_PAYMENT_OR_PLAN_MUTATION_API_CONTRACT_IS_SUPPLIED')}
-      </div>
-
       {/* Hero Header Card */}
       <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 p-5 sm:p-6 shadow-md backdrop-blur-md">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -41,14 +36,14 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {t('COPY.SAAS_SUBSCRIPTIONS')}
                 </h1>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
                   <span className="h-2 w-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                   SaaS Control Active
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
+                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
                   {plans.length} Tier Configurations
                 </span>
               </div>
@@ -79,9 +74,9 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
               <Layers className="h-4 w-4" />
             </div>
           </div>
-          <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">{plans.length}</div>
+          <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{plans.length}</div>
           <div className="mt-3 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300 border border-sky-500/20">
+            <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-300 border border-sky-500/20">
               Active Tiers
             </span>
             <span className="text-[11px] text-slate-600 dark:text-slate-400">Configured Plans</span>
@@ -96,9 +91,9 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
-          <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">{popularPlan?.name ?? 'Standard'}</div>
+          <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{popularPlan?.name ?? 'Standard'}</div>
           <div className="mt-3 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
               {t('COPY.MOST_POPULAR')}
             </span>
             <span className="text-[11px] text-slate-600 dark:text-slate-400">Recommended</span>
@@ -113,11 +108,11 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
               <IndianRupee className="h-4 w-4" />
             </div>
           </div>
-          <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">
+          <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">
             {formatSuperadminSubscriptionsMajorPreviewCurrency(minPrice, 'INR', locale)}
           </div>
           <div className="mt-3 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-300 border border-indigo-500/20">
+            <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
               Per Month
             </span>
             <span className="text-[11px] text-slate-600 dark:text-slate-400">Starter Tier</span>
@@ -132,9 +127,9 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
               <Users className="h-4 w-4" />
             </div>
           </div>
-          <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">{maxMembers.toLocaleString()}</div>
+          <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{maxMembers.toLocaleString()}</div>
           <div className="mt-3 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 rounded-md bg-purple-500/10 px-2 py-0.5 text-[11px] font-medium text-purple-300 border border-purple-500/20">
+            <span className="inline-flex items-center gap-1 rounded-md bg-purple-500/10 px-2 py-0.5 text-[11px] font-medium text-purple-700 dark:text-purple-300 border border-purple-500/20">
               Enterprise Scale
             </span>
             <span className="text-[11px] text-slate-600 dark:text-slate-400">Platform Limit</span>
@@ -149,7 +144,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             <Calendar className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
               <span>{t('COPY.BILLING_CYCLE')}</span>
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -182,7 +177,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             data-testid="superadmin-subscriptions-cycle-half-yearly"
           >
             <span>{t('COPY.CYCLE_HALF_YEARLY')}</span>
-            <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
               Save 10%
             </span>
           </button>
@@ -197,7 +192,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             data-testid="superadmin-subscriptions-cycle-annual"
           >
             <span>{t('COPY.CYCLE_ANNUALLY')}</span>
-            <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
               Save ~17%
             </span>
           </button>

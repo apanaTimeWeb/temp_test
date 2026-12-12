@@ -137,7 +137,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                 hasMemberDues ? 'bg-danger-bg text-danger' : 'bg-success-bg text-success'
               }`}>
-                ₹{branch.memberDues.toLocaleString()}
+                ₹{Number(branch.memberDues ?? 0).toLocaleString()}
               </span>
             </div>
 
@@ -151,7 +151,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
                 </div>
               </div>
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary border border-border">
-                ₹{branch.cashBalance.toLocaleString()}
+                ₹{Number(branch.cashBalance ?? 0).toLocaleString()}
               </span>
             </div>
           </div>

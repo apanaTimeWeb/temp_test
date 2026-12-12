@@ -1,6 +1,7 @@
 'use client';
 
 import { Clock, DownloadCloud, FileSpreadsheet, Filter, IndianRupee, Printer, RotateCcw, Search, X } from 'lucide-react';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface AdminMembersDirectoryMemberTableToolbarProps {
   searchQuery: string;
@@ -81,21 +82,37 @@ export function AdminMembersDirectoryMemberTableToolbar({
 
       <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-border">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex items-center">
-            <Filter size={13} className="absolute left-2.5 text-purple pointer-events-none" aria-hidden="true" />
-            <select value={planFilter} onChange={(e) => onPlanFilterChange(e.target.value)} aria-label="Filter by plan" className="rounded-xl border border-border bg-input pl-7 pr-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none motion-safe:transition-colors">
-              <option value="all">All Plans</option>
-              {availablePlans.map((plan) => <option key={plan} value={plan}>{plan}</option>)}
-            </select>
+          <div className="min-w-[160px]">
+            <SearchableCombobox
+              aria-label="Filter by plan"
+              options={[
+                { value: 'all', label: 'All Plans' },
+                ...availablePlans.map((plan): ComboboxOption => ({ value: plan, label: plan })),
+              ]}
+              value={planFilter}
+              onChange={onPlanFilterChange}
+              placeholder="All Plans"
+              searchPlaceholder="Search plan..."
+              clearable={false}
+              countLabel="plans"
+            />
           </div>
 
           {availableShifts.length > 0 && (
-            <div className="relative flex items-center">
-              <Clock size={13} className="absolute left-2.5 text-info-text pointer-events-none" aria-hidden="true" />
-              <select value={shiftFilter} onChange={(e) => onShiftFilterChange(e.target.value)} aria-label="Filter by shift" className="rounded-xl border border-border bg-input pl-7 pr-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none motion-safe:transition-colors">
-                <option value="all">All Shifts</option>
-                {availableShifts.map((shift) => <option key={shift} value={shift}>{shift}</option>)}
-              </select>
+            <div className="min-w-[160px]">
+              <SearchableCombobox
+                aria-label="Filter by shift"
+                options={[
+                  { value: 'all', label: 'All Shifts' },
+                  ...availableShifts.map((shift): ComboboxOption => ({ value: shift, label: shift })),
+                ]}
+                value={shiftFilter}
+                onChange={onShiftFilterChange}
+                placeholder="All Shifts"
+                searchPlaceholder="Search shift..."
+                clearable={false}
+                countLabel="shifts"
+              />
             </div>
           )}
 

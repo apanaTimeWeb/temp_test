@@ -35,6 +35,7 @@ function mapRow(r: Record<string, unknown> | undefined): BranchOverviewDomainRec
     code: String(row.code ?? ''),
     name: String(row.name ?? ''),
     city: String(row.city ?? ''),
+    state: row.state ? String(row.state) : undefined,
     address: String(row.address ?? ''),
     capacity: Number(row.capacity ?? 0),
     shiftsCount: Number(row.shifts_count ?? 1),
@@ -75,6 +76,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
         code text NOT NULL,
         name text NOT NULL,
         city text NOT NULL,
+        state text,
         address text,
         phone text,
         email text,
@@ -93,6 +95,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
         deleted_at timestamptz
       )
     `);
+    await this.dataSource.query(`ALTER TABLE public.branches ADD COLUMN IF NOT EXISTS state text`);
   }
 
   /**
@@ -100,18 +103,42 @@ export class SuperadminBranchesOverviewRuntimeRepository
    * @returns Promise resolving to the operation result.
    */
   async listBranches(filter: unknown) {
-    const f = (filter && typeof filter === 'object' ? filter : {}) as { page?: number; limit?: number; status?: string };
+    const f = (filter && typeof filter === 'object' ? filter : {}) as {
+      page?: number;
+      limit?: number;
+      status?: string;
+      libraryId?: string;
+      search?: string;
+    };
     const page = Math.max(1, Number(f.page ?? 1));
     const limit = Math.max(1, Math.min(100, Number(f.limit ?? 20)));
     const offset = (page - 1) * limit;
+    const conditions: string[] = ['deleted_at IS NULL'];
+    const params: unknown[] = [];
+    if (f.libraryId) {
+      params.push(f.libraryId);
+      conditions.push(`library_id = $${params.length}::uuid`);
+    }
+    if (f.status) {
+      params.push(f.status);
+      conditions.push(`status = $${params.length}`);
+    }
+    if (f.search && f.search.trim().length > 0) {
+      params.push(`%${f.search.trim()}%`);
+      const idx = params.length;
+      conditions.push(`(name ILIKE $${idx} OR code ILIKE $${idx} OR city ILIKE $${idx} OR COALESCE(state, '') ILIKE $${idx})`);
+    }
+    const whereClause = conditions.join(' AND ');
+    const listParams = [...params, limit, offset];
     const rows = (await this.dataSource.query(
-      `SELECT id::text, library_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision
-       FROM public.branches WHERE deleted_at IS NULL
-       ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
-      [limit, offset],
+      `SELECT id::text, library_id::text, code, name, city, state, address, capacity, shifts_count, email, phone, status, allowed_modules, revision
+       FROM public.branches WHERE ${whereClause}
+       ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      listParams,
     )) as Record<string, unknown>[];
     const countRows = (await this.dataSource.query(
-      `SELECT COUNT(*)::int AS total FROM public.branches WHERE deleted_at IS NULL`,
+      `SELECT COUNT(*)::int AS total FROM public.branches WHERE ${whereClause}`,
+      params,
     )) as { total: number }[];
     const total = countRows[0]?.total ?? rows.length;
     const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -131,6 +158,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
       code: string;
       libraryId: string;
       city: string;
+      state?: string;
       address: string;
       capacity: number;
       shifts: number;
@@ -148,15 +176,16 @@ export class SuperadminBranchesOverviewRuntimeRepository
     for (const m of p.allowedModules ?? []) modulesObj[m] = true;
     const rows = (await this.dataSource.query(
       `INSERT INTO public.branches
-        (id, library_id, code, name, city, address, phone, email, opening_date, working_hours, weekly_holidays, capacity, shifts_count, allowed_modules, status, revision)
-       VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9::date, $10, $11, $12, $13, $14::jsonb, $15, 0)
-       RETURNING id::text, library_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
+        (id, library_id, code, name, city, state, address, phone, email, opening_date, working_hours, weekly_holidays, capacity, shifts_count, allowed_modules, status, revision)
+       VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10::date, $11, $12, $13, $14, $15::jsonb, $16, 0)
+       RETURNING id::text, library_id::text, code, name, city, state, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
       [
         id,
         p.libraryId,
         p.code,
         p.name,
         p.city,
+        p.state ?? null,
         p.address,
         p.managerPhone,
         p.managerEmail,
@@ -218,6 +247,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
     payload: {
       name?: string;
       city?: string;
+      state?: string;
       address?: string;
       capacity?: number;
       workingHours?: string;
@@ -231,19 +261,21 @@ export class SuperadminBranchesOverviewRuntimeRepository
         `UPDATE public.branches
          SET name = COALESCE($2, name),
              city = COALESCE($3, city),
-             address = COALESCE($4, address),
-             capacity = COALESCE($5, capacity),
-             working_hours = COALESCE($6, working_hours),
-             weekly_holidays = COALESCE($7, weekly_holidays),
-             allowed_modules = COALESCE($8::jsonb, allowed_modules),
+             state = COALESCE($4, state),
+             address = COALESCE($5, address),
+             capacity = COALESCE($6, capacity),
+             working_hours = COALESCE($7, working_hours),
+             weekly_holidays = COALESCE($8, weekly_holidays),
+             allowed_modules = COALESCE($9::jsonb, allowed_modules),
              revision = revision + 1,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $1::uuid AND deleted_at IS NULL
-         RETURNING id::text, library_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
+         RETURNING id::text, library_id::text, code, name, city, state, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
         [
           branchId,
           payload.name ?? null,
           payload.city ?? null,
+          payload.state ?? null,
           payload.address ?? null,
           payload.capacity ?? null,
           payload.workingHours ?? null,

@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckCircle2, Coins, Handshake, Megaphone, Receipt, RotateCcw, Save, Send, UserX, ShieldCheck } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerWhatsappTemplates } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/api/manager_communication_whatsapp_templates.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
@@ -50,7 +50,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/communication/whatsapp-templates', { method: 'GET' })
+    void fetchManagerWhatsappTemplates()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)

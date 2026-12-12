@@ -19,6 +19,7 @@ import { createMasterDataSource } from '@/core/database/typeorm-master-data-sour
 import { CoreHostReadinessService } from '@/core/host/services/core-host-readiness.service.js';
 import { CorePlatformIngressMiddleware, type IngressRequest, type IngressResponse } from '@/core/http/middleware/core-platform-ingress.middleware.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
+import { createCoreWinstonLogger } from '@/core/observability/logger/core-winston-logger.js';
 import { CoreIoredisCommandAdapter, type IoredisCommandClient } from '@/core/redis/adapters/core-ioredis-command.adapter.js';
 import { CoreNoopRedisCommandAdapter } from '@/core/redis/adapters/core-noop-command.adapter.js';
 import type { RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
@@ -27,6 +28,8 @@ import { CoreResourceChangeOutboxWorker } from '@/core/event-infrastructure/serv
 import { SuperadminPlansModule } from '@/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.js';
 import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.js';
 export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
+    const winstonLogger = createCoreWinstonLogger();
+    Logger.overrideLogger(winstonLogger);
     const c = readPlansHostConfig(process.env), logger = new Logger('PlansHost'), source = createMasterDataSource(c.database, c.master);
     const useRedis = process.env.REDIS_ENABLED !== 'false' && Boolean(c.redis?.url);
     const redis = useRedis
@@ -65,7 +68,8 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
             const runtime = await bindLibraryRuntime(source, identity, command, c.libraries, code => logger.warn(code));
             libraries = LibrariesOverviewModule.register(identity, requests, runtime);
         }
-        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries), { bodyParser: false, abortOnError: false, logger: ['error', 'warn', 'log'] });
+        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries), { bodyParser: false, abortOnError: false, logger: winstonLogger });
+        app.useLogger(winstonLogger);
         const httpLogger = new Logger('HTTP');
         app.use((req: { method?: string; originalUrl?: string; url?: string }, res: { statusCode?: number; on?(ev: string, cb: () => void): void }, next: () => void) => {
             const startedAt = Date.now();

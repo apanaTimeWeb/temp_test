@@ -41,11 +41,11 @@ export default function SuperadminSupportTicketsGrantAccessModal({
       <div className="bg-white dark:bg-[#0a0e28] border border-indigo-500/40 rounded-2xl p-5 sm:p-6 max-w-lg w-full space-y-4 shadow-2xl text-slate-900 dark:text-white my-auto animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-indigo-500/20 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-300">
+            <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">
               <Key size={18} />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-100">Authorize Time-Limited Support Access</h3>
+              <h3 className="text-sm font-bold text-text-primary">Authorize Time-Limited Support Access</h3>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">Zero-Trust elevated delegation for member record troubleshooting</p>
             </div>
           </div>

@@ -4,8 +4,8 @@ import AdminProfileEditForm from '@/app/frontend_admin/admin_settings/settings_p
 import AdminProfilePasswordForm from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfilePasswordForm';
 import AdminSettingsProfileReadOnlyPanels from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileReadOnlyPanels';
 import AdminSettingsProfileUnsavedChangesDialog from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileUnsavedChangesDialog';
-import { ADMIN_PROFILE_NAVIGATION_ITEMS, ADMIN_SETTINGS_PROFILE_API } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
-import { apiFetch } from '@/lib/api';
+import { fetchAdminProfile } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
+import { ADMIN_PROFILE_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
 import useAdminSettingsProfileUnsavedChangesGuard from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileUnsavedChangesGuard';
 import type { AdminProfileNavigationItem, AdminProfileTab } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
@@ -24,7 +24,7 @@ export default function AdminSettingsProfileMain() {
 
   useEffect(() => {
     let active = true;
-    void apiFetch<unknown>(ADMIN_SETTINGS_PROFILE_API.GET, { method: 'GET' }).then((res) => {
+    void fetchAdminProfile().then((res) => {
       if (active && res.success && res.data) {
         setRemoteProfile(res.data);
       }
@@ -35,10 +35,13 @@ export default function AdminSettingsProfileMain() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const requestedTab = searchParams.get('view');
+  const forcePasswordReset = searchParams.get('forcePasswordReset') === '1';
   const [localActiveTab, setLocalActiveTab] = useState<AdminProfileTab | null>(null);
   const activeTab: AdminProfileTab = localActiveTab ?? (ADMIN_PROFILE_NAVIGATION_ITEMS.some((item) => item.id === requestedTab)
     ? requestedTab as AdminProfileTab
-    : 'profile');
+    : forcePasswordReset
+      ? 'password'
+      : 'profile');
   useEffect(() => {
     if (requestedTab === 'branches') {
       router.replace(ADMIN_ROUTES.SETTINGS_BRANCHES);
@@ -152,6 +155,11 @@ export default function AdminSettingsProfileMain() {
               {activeTab === 'edit' && <AdminProfileEditForm onDirtyChange={setProfileDraftDirty} />}
               {activeTab === 'password' && (
                 <div className="space-y-6">
+                  {forcePasswordReset && (
+                    <div role="alert" className="rounded-xl border border-warning bg-warning-subtle px-4 py-3 text-xs sm:text-sm font-medium text-warning-text">
+                      You signed in with a temporary password created by Superadmin. Please set a new password below to continue to your Admin Portal.
+                    </div>
+                  )}
                   <AdminProfilePasswordForm onDirtyChange={setProfileDraftDirty} />
                   <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" aria-labelledby="admin-profile-password-policy-title">
                     <div className="flex items-center gap-3 border-b border-border pb-5">

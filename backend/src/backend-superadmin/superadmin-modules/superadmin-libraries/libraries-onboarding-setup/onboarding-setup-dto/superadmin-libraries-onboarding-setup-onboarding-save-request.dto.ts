@@ -8,7 +8,7 @@ import { z } from 'zod';
 export const OnboardingSaveRequestSchema = z
   .object({
     libraryId: z.string().uuid(),
-    step: z.number().int().min(1).max(4),
+    step: z.number().int().min(1).max(5),
     branchDetails: z
       .object({
         name: z.string().trim().min(2).max(120),

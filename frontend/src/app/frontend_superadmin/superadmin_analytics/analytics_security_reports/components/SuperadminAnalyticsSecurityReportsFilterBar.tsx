@@ -11,6 +11,7 @@ import {
   SECURITY_STATUS_OPTIONS,
   SECURITY_PAYMENT_STATUS_OPTIONS,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/constants/SuperadminAnalyticsSecurityReportsConstants';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface Props {
   filters: SuperadminAnalyticsSecurityReportsFilters;
@@ -76,7 +77,7 @@ export function SuperadminAnalyticsSecurityReportsFilterBar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:text-white hover:bg-indigo-500/20 motion-safe:transition-all cursor-pointer active:scale-95 shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-500/20 motion-safe:transition-all cursor-pointer active:scale-95 shadow-xs"
             title="Reset all filters"
           >
             <RotateCcw size={13} />
@@ -104,31 +105,35 @@ export function SuperadminAnalyticsSecurityReportsFilterBar({
         {/* 2. Library */}
         <div className="space-y-1">
           <label className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Library</label>
-          <select
+          <SearchableCombobox
+            options={[
+              { value: 'ALL', label: 'All Libraries' },
+              ...libraries.map((l): ComboboxOption => ({ value: l.id, label: l.name })),
+            ]}
             value={filters.libraryId}
-            onChange={(e) => onFilterChange('libraryId', e.target.value)}
-            className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400/30 cursor-pointer"
-          >
-            <option value="ALL" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">All Libraries</option>
-            {libraries.map((l) => (
-              <option key={l.id} value={l.id} className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">{l.name}</option>
-            ))}
-          </select>
+            onChange={(val) => onFilterChange('libraryId', val)}
+            placeholder="All Libraries"
+            searchPlaceholder="Search library..."
+            clearable={false}
+            countLabel="libraries"
+          />
         </div>
 
         {/* 3. Branch */}
         <div className="space-y-1">
           <label className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Branch</label>
-          <select
+          <SearchableCombobox
+            options={[
+              { value: 'ALL', label: 'All Branches' },
+              ...branches.map((b): ComboboxOption => ({ value: b.id, label: b.name })),
+            ]}
             value={filters.branchId}
-            onChange={(e) => onFilterChange('branchId', e.target.value)}
-            className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400/30 cursor-pointer"
-          >
-            <option value="ALL" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">All Branches</option>
-            {branches.map((b) => (
-              <option key={b.id} value={b.id} className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">{b.name}</option>
-            ))}
-          </select>
+            onChange={(val) => onFilterChange('branchId', val)}
+            placeholder="All Branches"
+            searchPlaceholder="Search branch..."
+            clearable={false}
+            countLabel="branches"
+          />
         </div>
 
         {/* 4. Plan */}
@@ -164,16 +169,18 @@ export function SuperadminAnalyticsSecurityReportsFilterBar({
         {/* 6. Admin */}
         <div className="space-y-1">
           <label className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Admin</label>
-          <select
+          <SearchableCombobox
+            options={[
+              { value: 'ALL', label: 'All Admins' },
+              ...admins.map((a): ComboboxOption => ({ value: a.id, label: a.name })),
+            ]}
             value={filters.adminId}
-            onChange={(e) => onFilterChange('adminId', e.target.value)}
-            className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400/30 cursor-pointer"
-          >
-            <option value="ALL" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">All Admins</option>
-            {admins.map((a) => (
-              <option key={a.id} value={a.id} className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">{a.name}</option>
-            ))}
-          </select>
+            onChange={(val) => onFilterChange('adminId', val)}
+            placeholder="All Admins"
+            searchPlaceholder="Search admin..."
+            clearable={false}
+            countLabel="admins"
+          />
         </div>
 
         {/* 7. Payment Status */}

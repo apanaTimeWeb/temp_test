@@ -147,7 +147,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/35">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/35">
                   Facility Details
                 </span>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
@@ -175,7 +175,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
               <button
                 type="button"
                 aria-label={t('COPY.EDIT_LIBRARY_DETAILS_IN_PREVIEW')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/35 bg-indigo-500/20 text-xs font-semibold text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/35 bg-indigo-500/20 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
                 onClick={() => setEditing(true)}
                 title="Edit details"
                 data-testid="superadmin-libraries-libraries-edit-library-details-in-preview-1"
@@ -270,8 +270,8 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
               type="button"
               className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl motion-safe:transition-all border cursor-pointer ${
                 lib.status === 'Active'
-                  ? 'text-rose-300 bg-rose-500/15 border-rose-500/35 hover:bg-rose-500/25 shadow-sm shadow-slate-200/60 dark:shadow-rose-950/40'
-                  : 'text-emerald-300 bg-emerald-500/15 border-emerald-500/35 hover:bg-emerald-500/25 shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/40'
+                  ? 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border-rose-500/35 hover:bg-rose-500/25 shadow-sm shadow-slate-200/60 dark:shadow-rose-950/40'
+                  : 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/35 hover:bg-emerald-500/25 shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/40'
               }`}
               onClick={toggleStatus}
               data-testid="superadmin-libraries-libraries-toggle-status-in-preview-currently-12"

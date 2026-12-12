@@ -23,7 +23,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight font-sans">
             {branchData.totalSeatingCapacity || '120 Seats'}
           </p>
-          <p className="text-xs text-amber-200 mt-1">AC Study Desks</p>
+          <p className="text-xs text-amber-700 dark:text-amber-200 mt-1">AC Study Desks</p>
         </div>
       </div>
 
@@ -43,7 +43,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight font-sans">
             {branchData.totalFloors || '2 Floors'}
           </p>
-          <p className="text-xs text-purple-200 mt-1">Ground + 1st Floor</p>
+          <p className="text-xs text-purple-700 dark:text-purple-200 mt-1">Ground + 1st Floor</p>
         </div>
       </div>
 
@@ -63,7 +63,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight font-sans">
             {branchData.totalShifts || '3 Shifts'}
           </p>
-          <p className="text-xs text-sky-200 mt-1">Morning · Eve · Night</p>
+          <p className="text-xs text-sky-700 dark:text-sky-200 mt-1">Morning · Eve · Night</p>
         </div>
       </div>
 
@@ -83,7 +83,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight font-sans">
             All 7 Days Open
           </p>
-          <p className="text-xs text-emerald-200 mt-1 truncate" title={branchData.workingHours}>
+          <p className="text-xs text-emerald-700 dark:text-emerald-200 mt-1 truncate" title={branchData.workingHours}>
             {branchData.workingHours || '08:00 AM – 10:00 PM'}
           </p>
         </div>

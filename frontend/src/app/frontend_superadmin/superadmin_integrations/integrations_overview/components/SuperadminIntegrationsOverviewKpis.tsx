@@ -14,7 +14,7 @@ export function SuperadminIntegrationsOverviewKpis({ summary }: SuperadminIntegr
       <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/90 via-white dark:via-[#090d24]/90 to-slate-50 dark:to-[#050714]/90 p-4 space-y-1 shadow-lg backdrop-blur-md relative overflow-hidden">
         <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-indigo-500/10 blur-xl" />
         <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block">Total Providers</span>
-        <div className="text-xl font-bold text-slate-100">{summary?.totalGateways ?? 11}</div>
+        <div className="text-xl font-bold text-text-primary">{summary?.totalGateways ?? 11}</div>
       </div>
 
       <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/90 via-white dark:via-[#090d24]/90 to-slate-50 dark:to-[#050714]/90 p-4 space-y-1 shadow-lg backdrop-blur-md relative overflow-hidden">

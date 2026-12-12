@@ -96,7 +96,7 @@ export class ManagerDashboardOverviewRepository {
     const countsRows = (await manager.query(
       `SELECT
         (SELECT COUNT(*)::int FROM public.admin_members
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}) AS total_members,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'${branchFilter}) AS total_members,
         (SELECT COUNT(*)::int FROM public.manager_member_attendances
           WHERE library_id = $1::uuid AND deleted_at IS NULL
             AND attendance_date = CURRENT_DATE
@@ -107,15 +107,15 @@ export class ManagerDashboardOverviewRepository {
         (SELECT COUNT(*)::int FROM public.admin_seats
           WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_seats,
         (SELECT COUNT(*)::int FROM public.admin_seats
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('OCCUPIED', 'ALLOCATED')${branchFilter}) AS occupied_seats,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('OCCUPIED', 'ALLOCATED', 'EXPIRING')${branchFilter}) AS occupied_seats,
         (SELECT COUNT(*)::int FROM public.admin_members
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE' AND fee_status = 'DUE'${branchFilter}) AS fees_due_count,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE' AND fee_status::text = 'DUE'${branchFilter}) AS fees_due_count,
         (SELECT COUNT(*)::int FROM public.admin_members
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'
             AND expiry_date IS NOT NULL
             AND expiry_date BETWEEN CURRENT_DATE AND (CURRENT_DATE + INTERVAL '7 days')::date${branchFilter}) AS renewals_due_count,
         (SELECT COUNT(*)::int FROM public.admin_enquiries
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries_count`,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries_count`,
       params,
     )) as OverviewCountsRow[];
 

@@ -50,7 +50,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <HardDrive size={20} aria-hidden="true" />
           </div>
           <div>
-            <h2 id="heading-upload-restrictions" className="text-base font-bold text-slate-100">
+            <h2 id="heading-upload-restrictions" className="text-base font-bold text-text-primary">
               4. File Upload Restrictions & Quotas
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -58,7 +58,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-cyan-500/15 border border-cyan-500/30 px-3 py-1 text-xs font-semibold text-cyan-300">
+        <span className="rounded-full bg-cyan-500/15 border border-cyan-500/30 px-3 py-1 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
           Security Policy
         </span>
       </div>
@@ -83,7 +83,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
                   aria-pressed={isSelected}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border motion-safe:transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300 shadow-sm'
+                      ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-700 dark:text-cyan-300 shadow-sm'
                       : 'bg-slate-50/60 dark:bg-slate-950/60 border-indigo-500/20 text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900'
                   }`}
                   data-testid={`settings-upload-ext-${ext.replace('.', '')}`}
@@ -107,7 +107,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <label htmlFor="settings-max-file-size" className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Max Single File Size (MB)
             </label>
-            <span className="text-xs font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-0.5 rounded-lg">
               {maxFileSize} MB
             </span>
           </div>
@@ -139,7 +139,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <label htmlFor="settings-branch-storage-quota" className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Branch Total Storage Quota (GB)
             </label>
-            <span className="text-xs font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-0.5 rounded-lg">
               {storageQuota} GB
             </span>
           </div>
@@ -171,7 +171,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <div className="flex items-start gap-3">
               <ShieldCheck className="text-cyan-600 dark:text-cyan-400 mt-0.5" size={18} aria-hidden="true" />
               <div>
-                <span className="text-xs font-bold text-slate-100 block">
+                <span className="text-xs font-bold text-text-primary block">
                   Automated ClamAV Virus & Malware Scan
                 </span>
                 <span className="text-xs text-slate-600 dark:text-slate-400">
@@ -192,7 +192,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <div className="flex items-start gap-3">
               <HardDrive className="text-cyan-600 dark:text-cyan-400 mt-0.5" size={18} aria-hidden="true" />
               <div>
-                <span className="text-xs font-bold text-slate-100 block">
+                <span className="text-xs font-bold text-text-primary block">
                   Automatic Client WebP Compression
                 </span>
                 <span className="text-xs text-slate-600 dark:text-slate-400">

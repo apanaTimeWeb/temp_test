@@ -11,9 +11,11 @@ export interface SuperadminDirectoryUserRecord {
   readonly email: string;
   readonly phone?: string;
   readonly role: SuperadminDirectoryRole;
+  readonly libraryId?: string;
   readonly branch: string;
   readonly twoFactor: boolean;
   readonly status: SuperadminUserStatus;
+  readonly isTemporaryPassword?: boolean;
   readonly lastLoginAt?: string;
   readonly updatedAt: string;
 }

@@ -19,14 +19,14 @@ export function useAuditLogsColumns({ t, onSelectLog }: UseAuditLogsColumnsParam
         field: 'time',
         flex: 1.2,
         minWidth: 150,
-        cellClass: () => 'font-mono text-xs text-indigo-300/90',
+        cellClass: () => 'font-mono text-xs text-indigo-700 dark:text-indigo-300/90',
       },
       {
         headerName: t('COPY.TABLE_COLUMN_PERFORMED_BY'),
         field: 'user',
         flex: 1,
         minWidth: 130,
-        cellClass: () => 'font-semibold text-slate-100 text-xs',
+        cellClass: () => 'font-semibold text-text-primary text-xs',
       },
       {
         headerName: t('COPY.TABLE_COLUMN_TARGET_ENTITY'),
@@ -56,7 +56,7 @@ export function useAuditLogsColumns({ t, onSelectLog }: UseAuditLogsColumnsParam
         field: 'ip',
         flex: 0.9,
         minWidth: 120,
-        cellClass: () => 'font-mono text-xs text-indigo-300/80',
+        cellClass: () => 'font-mono text-xs text-indigo-700 dark:text-indigo-300/80',
       },
       {
         headerName: 'Details',
@@ -68,7 +68,7 @@ export function useAuditLogsColumns({ t, onSelectLog }: UseAuditLogsColumnsParam
           <button
             type="button"
             onClick={() => p.data && onSelectLog(p.data)}
-            className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/25 cursor-pointer motion-safe:transition-all"
+            className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25 cursor-pointer motion-safe:transition-all"
             title="View audit event details"
           >
             <Eye size={12} className="text-indigo-600 dark:text-indigo-400" />

@@ -25,6 +25,15 @@ export async function fetchUsersDirectory(query?: { search?: string }): Promise<
   return apiFetch<unknown>(`${SUPERADMIN_USERS_DIRECTORY_API.LIST}${qs ? `?${qs}` : ''}`);
 }
 
+export async function fetchUsersDirectoryLibraries(search?: string): Promise<ApiResponse<unknown>> {
+  const params = new URLSearchParams();
+  if (search) params.set('search', search);
+  params.set('limit', '100');
+  params.set('page', '1');
+  const qs = params.toString();
+  return apiFetch<unknown>(`${SUPERADMIN_USERS_DIRECTORY_API.LIBRARIES_LIST}${qs ? `?${qs}` : ''}`);
+}
+
 export async function createDirectoryUser(
   payload: Record<string, unknown>,
   idempotencyKey?: string,
@@ -50,9 +59,11 @@ export async function dispatchDirectoryUserWhatsapp(
 export async function updateDirectoryUser(
   id: string,
   payload: Record<string, unknown>,
+  idempotencyKey?: string,
 ): Promise<ApiResponse<SuperadminDirectoryUserDto>> {
   return apiFetch<SuperadminDirectoryUserDto>(SUPERADMIN_USERS_DIRECTORY_API.UPDATE(id), {
     method: 'PATCH',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
     body: JSON.stringify(payload),
   });
 }
@@ -60,9 +71,11 @@ export async function updateDirectoryUser(
 export async function updateDirectoryUserStatus(
   id: string,
   status: 'Active' | 'Suspended',
+  idempotencyKey?: string,
 ): Promise<ApiResponse<SuperadminDirectoryUserDto>> {
   return apiFetch<SuperadminDirectoryUserDto>(SUPERADMIN_USERS_DIRECTORY_API.UPDATE_STATUS(id), {
     method: 'PATCH',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
     body: JSON.stringify({ status }),
   });
 }

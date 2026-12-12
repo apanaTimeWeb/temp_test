@@ -84,12 +84,14 @@ export default function useAdminStaffDirectory() {
         (m) => m.username.toLowerCase() === values.username.trim().toLowerCase() || m.email.toLowerCase() === values.email.trim().toLowerCase(),
       );
       if (duplicate) return 'duplicate';
+      const tempPassword = `Mgr@${values.username.trim().slice(0, 4).toUpperCase()}2026`;
       void createAdminStaffMember({
         branchId: targetBranchId,
         name: values.fullName.trim(),
         username: values.username.trim(),
         email: values.email.trim(),
         phone: values.phone.trim(),
+        password: tempPassword,
         status: values.initialStatus === 'Suspended' ? 'SUSPENDED' : 'ACTIVE',
       })
         .then(() => {

@@ -66,29 +66,45 @@ export class ManagerAttendanceDailyRepository {
   ): Promise<ManagerAttendanceDailyRecordDomain[]> {
     const targetDate = query.date ? query.date.slice(0, 10) : new Date().toISOString().slice(0, 10);
     const params: unknown[] = [libraryId, targetDate];
-    let where = `a.library_id = $1::uuid AND a.attendance_date = $2::date AND a.deleted_at IS NULL`;
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'`;
 
     if (query.branchId) {
       params.push(query.branchId);
-      where += ` AND a.branch_id = $${params.length}::uuid`;
+      where += ` AND m.branch_id = $${params.length}::uuid`;
     }
     if (query.shiftId) {
       params.push(query.shiftId);
-      where += ` AND a.shift_id = $${params.length}::uuid`;
+      where += ` AND COALESCE(a.shift_id, m.shift_id) = $${params.length}::uuid`;
     }
     if (query.status) {
       params.push(query.status);
-      where += ` AND a.status = $${params.length}`;
+      where += ` AND COALESCE(a.status::text, 'NOT_MARKED') = $${params.length}`;
     }
 
     const rows = (await manager.query(
       `SELECT
-        a.id, a.branch_id, a.member_id, m.member_code, m.name AS student_name,
-        sh.name AS shift_name, s.seat_code,
-        a.attendance_date::text, a.status, a.in_time, a.out_time,
-        a.check_in_method, a.is_overstay, a.overstay_minutes, a.excused, a.leave_reason
-       FROM public.manager_member_attendances a
-       JOIN public.admin_members m ON m.id = a.member_id AND m.deleted_at IS NULL
+        COALESCE(a.id, m.id) AS id,
+        m.branch_id,
+        m.id AS member_id,
+        m.member_code,
+        m.name AS student_name,
+        sh.name AS shift_name,
+        s.seat_code,
+        COALESCE(a.attendance_date::text, $2::text) AS attendance_date,
+        COALESCE(a.status::text, 'NOT_MARKED') AS status,
+        a.in_time,
+        a.out_time,
+        a.check_in_method,
+        COALESCE(a.is_overstay, false) AS is_overstay,
+        COALESCE(a.overstay_minutes, 0) AS overstay_minutes,
+        COALESCE(a.excused, false) AS excused,
+        a.leave_reason
+       FROM public.admin_members m
+       LEFT JOIN public.manager_member_attendances a
+         ON a.library_id = m.library_id
+        AND a.member_id = m.id
+        AND a.attendance_date = $2::date
+        AND a.deleted_at IS NULL
        LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(a.shift_id, m.shift_id) AND sh.deleted_at IS NULL
        LEFT JOIN public.admin_seats s ON s.id = COALESCE(a.seat_id, m.seat_id) AND s.deleted_at IS NULL
       WHERE ${where}

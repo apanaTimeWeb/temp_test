@@ -98,7 +98,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
                 <th
                   key={field}
                   scope="col"
-                  className={`border-b border-border px-3 py-2.5 font-semibold text-xs uppercase tracking-wider text-slate-300 ${isRight ? 'text-right' : isCenter ? 'text-center' : 'text-left'} ${getColumnWidthClass(column.width, column.minWidth, field)}`}
+                  className={`border-b border-border px-3 py-2.5 font-semibold text-xs uppercase tracking-wider text-text-secondary ${isRight ? 'text-right' : isCenter ? 'text-center' : 'text-left'} ${getColumnWidthClass(column.width, column.minWidth, field)}`}
                 >
                   {canSort ? (
                     <button
@@ -180,7 +180,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
                     : value;
                   const cellClass = typeof column.cellClass === 'function' ? column.cellClass() : column.cellClass;
                   return (
-                    <td key={field} data-label={column.headerName ?? field} className={`px-3 py-2.5 align-middle text-slate-200 ${alignTdClass} ${cellClass ?? ''}`}>
+                    <td key={field} data-label={column.headerName ?? field} className={`px-3 py-2.5 align-middle text-text-primary ${alignTdClass} ${cellClass ?? ''}`}>
                       {displayValue(content as ReactNode)}
                     </td>
                   );
@@ -206,7 +206,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer active:scale-[0.97]"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer active:scale-[0.97]"
               disabled={activePage === 0}
               onClick={() => {
                 const nextPage = Math.max(0, activePage - 1);
@@ -240,7 +240,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
 
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer active:scale-[0.97]"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer active:scale-[0.97]"
               disabled={activePage + 1 >= pageCount}
               onClick={() => {
                 const nextPage = Math.min(pageCount - 1, activePage + 1);

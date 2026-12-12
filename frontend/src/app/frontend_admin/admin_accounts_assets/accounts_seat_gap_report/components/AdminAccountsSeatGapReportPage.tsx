@@ -14,8 +14,8 @@ import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accou
 import { buildAdminAccountsSeatGapReportCsv,downloadAdminAccountingCsv } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportExportUtils';
 import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportFormatCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { fetchAdminSeatGapReport } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/api/admin_accounts_seat_gap_report.api';
 import type { DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { TrendingUp } from 'lucide-react';
 import { useLocale,useTranslations } from 'next-intl';
@@ -96,8 +96,7 @@ export function AdminAccountsSeatGapReportPage() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
-    void apiFetch<Record<string, unknown>>(`/api/v1/admin/accounting/reports/seat-gap${qs}`, { method: 'GET' })
+    void fetchAdminSeatGapReport(selectedBranchId)
       .then((res) => {
         if (!active || !res.success || !res.data) return;
         const rows = Array.isArray(res.data.rows) ? (res.data.rows as Array<Record<string, unknown>>) : [];

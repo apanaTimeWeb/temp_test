@@ -104,7 +104,7 @@ export function ManagerMembersDirectoryFreezeModal({
         <div className="px-6 py-3 md-surface-sub border-b border-indigo-500/20 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
             <span className="text-slate-600 dark:text-slate-400">Student: </span>
-            <span className="font-bold text-slate-100">{member.name}</span>
+            <span className="font-bold text-text-primary">{member.name}</span>
             <span className="font-mono text-slate-600 dark:text-slate-400 ml-2">({member.id})</span>
           </div>
           <div className="flex items-center gap-2">
@@ -147,7 +147,7 @@ export function ManagerMembersDirectoryFreezeModal({
                   >
                     <input type="radio" name="leaveReason" value={r.label} checked={isSelected} onChange={() => setSelectedReason(r.label)} className="mt-0.5 text-amber-500 focus:ring-amber-400 h-3.5 w-3.5 cursor-pointer" />
                     <div className="flex-1 min-w-0">
-                      <span className="font-bold text-slate-100 block">{r.label}</span>
+                      <span className="font-bold text-text-primary block">{r.label}</span>
                       <span className="text-[11px] text-slate-600 dark:text-slate-400 leading-tight block mt-0.5">{r.desc}</span>
                     </div>
                     {isSelected && <Check size={14} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />}

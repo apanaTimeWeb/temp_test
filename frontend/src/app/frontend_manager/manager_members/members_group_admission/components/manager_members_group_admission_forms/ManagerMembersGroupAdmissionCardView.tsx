@@ -3,6 +3,7 @@ import { ManagerMembersGroupAdmissionCardExtraFields } from '@/app/frontend_mana
 import type { GroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
 import { ALL_SEAT_OPTIONS, isAdjacentSeat } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
 import { Armchair, Clock, CreditCard, GraduationCap, Phone, Trash2, User } from 'lucide-react';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface ManagerMembersGroupAdmissionCardViewProps {
   manualRows: GroupStudentEntry[];
@@ -169,21 +170,18 @@ export function ManagerMembersGroupAdmissionCardView({
                   </span>
                 )}
               </div>
-              <div className="mgr-input-icon-wrap">
-                <Armchair size={15} className="mgr-input-icon text-primary" />
-                <select
-                  className="mgr-select mgr-input-with-icon text-xs font-mono font-medium"
-                  value={row.seatPreference || `S-${String(index + 1).padStart(2, '0')}`}
-                  onChange={(e) => updateStudent(index, 'seatPreference', e.target.value)}
-                >
-                  <option value="Any Seat">Any Available Seat</option>
-                  {ALL_SEAT_OPTIONS.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <SearchableCombobox
+                options={[
+                  { value: 'Any Seat', label: 'Any Available Seat' },
+                  ...ALL_SEAT_OPTIONS.map((st): ComboboxOption => ({ value: st, label: st })),
+                ]}
+                value={row.seatPreference || `S-${String(index + 1).padStart(2, '0')}`}
+                onChange={(val) => updateStudent(index, 'seatPreference', val)}
+                placeholder="Select seat..."
+                searchPlaceholder="Search seat..."
+                clearable={false}
+                countLabel="seats"
+              />
             </div>
 
             <ManagerMembersGroupAdmissionCardExtraFields

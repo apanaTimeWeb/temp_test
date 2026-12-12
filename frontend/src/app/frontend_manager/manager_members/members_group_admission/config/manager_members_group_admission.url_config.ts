@@ -14,5 +14,7 @@ export const MANAGER_MEMBERS_GROUP_ADMISSION_ROUTES = {
 export const MANAGER_MEMBERS_GROUP_ADMISSION_API = {
   LIST: '/students',
   DETAIL: (id: string) => `/students/${encodeURIComponent(id)}`,
+  GROUPS: '/api/v1/manager/members/group-admission',
+  OPTIONS: '/api/v1/manager/members/new-admission/options',
 } as const;
 

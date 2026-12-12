@@ -4,8 +4,10 @@ import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { MANAGER_COMPLAINTS_DEMO_MEMBERS } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.demo_data';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { fetchManagerComplaintMembers } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Armchair, MessageSquarePlus, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export interface ManagerCommunicationComplaintsAddModalProps {
@@ -43,27 +45,63 @@ export default function ManagerCommunicationComplaintsAddModal({
   const [isSubmitting] = useState(false);
   const [studentName, setStudentName] = useState('');
   const [seatNumber, setSeatNumber] = useState('');
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveMembers, setLiveMembers] = useState<Array<{ id: string; name: string; seat?: string; shift?: string; status: string; phone?: string }>>([]);
   const [seatTag, setSeatTag] = useState('');
-  const [studentPhone, setStudentPhone] = useState('9876543210');
+  const [studentPhone, setStudentPhone] = useState(isDemoMode ? '9876543210' : '');
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'Normal' | 'Urgent'>('Normal');
 
+  useEffect(() => {
+    if (!isOpen || isDemoMode) return;
+    let active = true;
+    void fetchManagerComplaintMembers()
+      .then((res) => {
+        if (!active || !res.success || !res.data) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveMembers(
+          rows.map((raw) => {
+            const r = raw as Record<string, unknown>;
+            return {
+              id: String(r.memberCode ?? r.id ?? ''),
+              name: String(r.name ?? 'Member'),
+              seat: typeof r.seatCode === 'string' ? r.seatCode : typeof r.seat === 'string' ? r.seat : undefined,
+              shift: typeof r.shiftName === 'string' ? r.shiftName : typeof r.shift === 'string' ? r.shift : undefined,
+              status: String(r.status ?? 'Active'),
+              phone: typeof r.phone === 'string' ? r.phone : undefined,
+            };
+          }),
+        );
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [isOpen, isDemoMode]);
+
+  const membersSource = useMemo(
+    () => (isDemoMode ? MANAGER_COMPLAINTS_DEMO_MEMBERS : liveMembers),
+    [isDemoMode, liveMembers],
+  );
+
   const studentOptions: ComboboxOption[] = useMemo(
     () =>
-      MANAGER_COMPLAINTS_DEMO_MEMBERS.map((s) => ({
+      membersSource.map((s) => ({
         value: s.id,
         label: `${s.name} (${s.id})`,
         subLabel: `Seat: ${s.seat || 'General'} · Shift: ${s.shift || 'Morning'}`,
         badge: s.status,
       })),
-    []
+    [membersSource]
   );
 
   const handleSelectStudent = (studentId: string) => {
     setSelectedStudentId(studentId);
-    const found = MANAGER_COMPLAINTS_DEMO_MEMBERS.find((s) => s.id === studentId);
+    const found = membersSource.find((s) => s.id === studentId);
     if (found) {
       setStudentName(`${found.name} (${found.id})`);
       setSeatNumber(found.seat || 'S-14');
@@ -179,7 +217,7 @@ export default function ManagerCommunicationComplaintsAddModal({
                 <Armchair size={13} className="text-amber-600 dark:text-amber-400" />
                 <span>Seat / Hall / Cabin Location Tag *</span>
               </label>
-              <span className="text-[10px] text-amber-200">e.g. Seat S-14 (Hall A)</span>
+              <span className="text-[10px] text-amber-700 dark:text-amber-200">e.g. Seat S-14 (Hall A)</span>
             </div>
             <input
               maxLength={100}
@@ -199,7 +237,7 @@ export default function ManagerCommunicationComplaintsAddModal({
                   onClick={() => setSeatTag(tag)}
                   className={`text-[10px] px-2 py-0.5 rounded-md border font-mono motion-safe:transition-colors cursor-pointer ${
                     seatTag === tag
-                      ? 'bg-amber-500/25 text-amber-200 border-amber-500/50 font-bold'
+                      ? 'bg-amber-500/25 text-amber-700 dark:text-amber-200 border-amber-500/50 font-bold'
                       : 'bg-card text-secondary border-border hover:border-amber-500/30 hover:text-primary'
                   }`}
                 >
@@ -217,7 +255,7 @@ export default function ManagerCommunicationComplaintsAddModal({
                 onClick={() => setPriority('Normal')}
                 className={`p-2.5 rounded-xl border text-left cursor-pointer motion-safe:transition-all flex items-center gap-2 ${
                   priority === 'Normal'
-                    ? 'font-bold bg-emerald-500/20 border-emerald-500 text-emerald-200 shadow-sm'
+                    ? 'font-bold bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-200 shadow-sm'
                     : 'bg-card border-border text-secondary hover:border-border-focus hover:text-primary'
                 }`}
                 aria-pressed={priority === 'Normal'}
@@ -231,7 +269,7 @@ export default function ManagerCommunicationComplaintsAddModal({
                 onClick={() => setPriority('Urgent')}
                 className={`p-2.5 rounded-xl border text-left cursor-pointer motion-safe:transition-all flex items-center gap-2 ${
                   priority === 'Urgent'
-                    ? 'font-bold bg-rose-500/20 border-rose-500 text-rose-200 shadow-sm'
+                    ? 'font-bold bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-200 shadow-sm'
                     : 'bg-card border-border text-secondary hover:border-border-focus hover:text-primary'
                 }`}
                 aria-pressed={priority === 'Urgent'}

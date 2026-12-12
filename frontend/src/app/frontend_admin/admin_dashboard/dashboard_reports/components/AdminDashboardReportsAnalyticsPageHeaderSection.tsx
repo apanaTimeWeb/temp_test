@@ -50,8 +50,7 @@ export default function AdminDashboardReportsAnalyticsPageHeaderSection(props: A
             <button
               type="button"
               data-testid="admin_dashboard_reports-AdminDashboardReportsAnalytics-control-007"
-              disabled={!props.isDemoMode}
-              title={props.isDemoMode ? t('CSV_DEMO_TITLE') : t('CSV_LIVE_UNAVAILABLE_TITLE')}
+              title={t('CSV_DEMO_TITLE')}
               onClick={props.onExportCsv}
               className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-input border border-border hover:border-border-focus text-text-primary text-xs font-bold hover:bg-surface-hover shadow-card motion-safe:transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex-1 sm:flex-initial"
             >
@@ -97,7 +96,6 @@ export default function AdminDashboardReportsAnalyticsPageHeaderSection(props: A
                   key={option.key}
                   aria-selected={props.range === option.key}
                   tabIndex={props.range === option.key ? 0 : -1}
-                  disabled={!props.isDemoMode}
                   onClick={() => props.onRangeChange(option.key)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
                     props.range === option.key
@@ -117,7 +115,6 @@ export default function AdminDashboardReportsAnalyticsPageHeaderSection(props: A
             <select
               data-testid="admin_dashboard_reports-AdminDashboardReportsAnalytics-control-003"
               aria-label={t('BRANCH_FILTER')}
-              disabled={!props.isDemoMode}
               value={props.branch}
               onChange={(event) => props.onBranchChange(event.target.value)}
               className="sr-only"

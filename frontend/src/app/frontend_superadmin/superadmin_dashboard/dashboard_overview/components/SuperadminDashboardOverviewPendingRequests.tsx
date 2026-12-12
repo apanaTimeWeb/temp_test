@@ -30,7 +30,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <span>Pending Branch Creation Requests</span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40">
                     {branchRequests.length} Pending
                   </span>
                 </h3>
@@ -59,7 +59,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
                     <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-cyan-300 transition-colors">
                       {req.branchName}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
                       {req.seats} Seats
                     </span>
                   </div>
@@ -111,7 +111,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <span>Pending Upgrade Requests</span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/40">
                     {upgradeRequests.length} Requests
                   </span>
                 </h3>
@@ -140,7 +140,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
                     <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-purple-300 transition-colors">
                       {req.libraryName}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                       {req.priceDelta}
                     </span>
                   </div>

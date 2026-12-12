@@ -18,7 +18,10 @@ import {
   writeStoredJsonList,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  createManagerAlumniRecord,
+  fetchManagerAlumniRecords,
+} from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -39,7 +42,7 @@ export function ManagerMembersAlumniClient() {
   useEffect(() => {
     if (!isDemoMode) {
       let active = true;
-      void apiFetch<unknown>('/api/v1/manager/members/alumni', { method: 'GET' })
+      void fetchManagerAlumniRecords()
         .then((res) => {
           if (!active || !res.success) return;
           const rows = Array.isArray(res.data)
@@ -164,18 +167,14 @@ export function ManagerMembersAlumniClient() {
   const handleAddAlumni = async (newRecord: MembersAlumniRow) => {
     if (!isDemoMode) {
       try {
-        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/members/alumni', {
-          method: 'POST',
-          idempotencyKey: createIdempotencyKey(),
-          body: JSON.stringify({
-            memberId: (newRecord as unknown as { memberId?: string }).memberId ?? newRecord.id,
-            leftDate: newRecord.leftDate,
-            duration: newRecord.duration,
-            exam: newRecord.exam,
-            currentStatus: newRecord.currentStatus,
-            ...(newRecord.designation ? { designation: newRecord.designation } : {}),
-            ...(newRecord.testimonial ? { testimonial: newRecord.testimonial } : {}),
-          }),
+        const res = await createManagerAlumniRecord({
+          memberId: (newRecord as unknown as { memberId?: string }).memberId ?? newRecord.id,
+          leftDate: newRecord.leftDate,
+          duration: newRecord.duration,
+          exam: newRecord.exam,
+          currentStatus: newRecord.currentStatus,
+          ...(newRecord.designation ? { designation: newRecord.designation } : {}),
+          ...(newRecord.testimonial ? { testimonial: newRecord.testimonial } : {}),
         });
         if (res.success && res.data && typeof res.data === 'object') {
           setRecords((prev) => [{ ...newRecord, id: String((res.data as Record<string, unknown>).id ?? newRecord.id) }, ...prev]);

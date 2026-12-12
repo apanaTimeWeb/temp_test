@@ -15,6 +15,11 @@ export const SUPERADMIN_USERS_ROLE_OPTIONS = [
   { value: 'Manager', labelKey: 'COPY.ROLE_MANAGER_STAFF' },
 ] as const satisfies ReadonlyArray<{ value: SuperadminUsersRole; labelKey: string }>;
 
+/** Superadmin only provisions Tenant Owner (Admin) accounts; Managers are created inside the Admin Portal. */
+export const SUPERADMIN_USERS_CREATE_ROLE_OPTIONS = [
+  { value: 'Admin', labelKey: 'COPY.ROLE_ADMIN_TENANT_OWNER' },
+] as const satisfies ReadonlyArray<{ value: SuperadminUsersRole; labelKey: string }>;
+
 export const SUPERADMIN_USERS_STATUS_VALUES = ['Active', 'Suspended'] as const;
 /**
  * Defines the public SuperadminUsersStatus contract for users directory. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
@@ -25,8 +30,9 @@ export const SUPERADMIN_USERS_DEFAULT_FORM_VALUES = {
   name: '',
   username: '',
   email: '',
-  role: 'Manager',
-  branch: 'Global',
+  role: 'Admin',
+  libraryId: '',
+  branch: '',
   twoFactor: false,
 } as const;
 

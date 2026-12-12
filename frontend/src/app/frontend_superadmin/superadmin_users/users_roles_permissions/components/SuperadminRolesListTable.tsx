@@ -35,11 +35,11 @@ export default function SuperadminRolesListTable({
   const getCategoryBadge = (category: RoleDefinition['roleCategory']) => {
     switch (category) {
       case 'internal_platform':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">Platform Internal</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">Platform Internal</span>;
       case 'tenant_library':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">Tenant / Library</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/30">Tenant / Library</span>;
       case 'custom_staff':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Custom Staff</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Custom Staff</span>;
     }
   };
 
@@ -127,7 +127,7 @@ export default function SuperadminRolesListTable({
                             <Lock size={10} /> System
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                             <Shield size={10} /> Custom
                           </span>
                         )}
@@ -168,7 +168,7 @@ export default function SuperadminRolesListTable({
                         <button
                           type="button"
                           onClick={() => onEditPermissions(role)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all font-semibold cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all font-semibold cursor-pointer shrink-0"
                           title="Open Action-Level Permission Matrix"
                         >
                           <Edit3 size={12} />
@@ -179,7 +179,7 @@ export default function SuperadminRolesListTable({
                         <button
                           type="button"
                           onClick={() => onDuplicateRole(role)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-purple-500/30 bg-purple-500/15 text-purple-300 hover:text-white hover:bg-purple-600/30 motion-safe:transition-all font-semibold cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-purple-500/30 bg-purple-500/15 text-purple-700 dark:text-purple-300 hover:text-white hover:bg-purple-600/30 motion-safe:transition-all font-semibold cursor-pointer shrink-0"
                           title="Duplicate this role"
                         >
                           <Copy size={12} />
@@ -191,7 +191,7 @@ export default function SuperadminRolesListTable({
                           <button
                             type="button"
                             onClick={() => onDeleteRole(role.id)}
-                            className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-rose-500/30 bg-rose-500/15 text-rose-300 hover:text-white hover:bg-rose-600/30 motion-safe:transition-all cursor-pointer shrink-0"
+                            className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:text-white hover:bg-rose-600/30 motion-safe:transition-all cursor-pointer shrink-0"
                             title="Delete custom role"
                           >
                             <Trash2 size={12} />

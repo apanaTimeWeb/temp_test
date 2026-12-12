@@ -1,10 +1,11 @@
 // RESPONSIBILITY: Service orchestrating manager security overview and policy updates.
 // FLOW: ManagerSettingsSecurityCommandController | ManagerSettingsSecurityQueryController -> ManagerSettingsSecurityService -> DataSource | ManagerSettingsSecurityRepository
 
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Optional, UnauthorizedException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+import { z } from 'zod';
 
 import {
   ManagerSettingsSecurityDatabaseUnavailableException,
@@ -19,6 +20,37 @@ import type { ManagerSettingsSecurityOverviewDomain } from '@/backend-manager/ma
 import type { UpdateManagerSecurityPolicyDto } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-dto/manager-settings-security.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const ManagerChangePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required').max(128),
+    newPassword: z
+      .string()
+      .min(8, 'New password must be at least 8 characters')
+      .max(128)
+      .regex(/[A-Z]/, 'New password must include an uppercase letter')
+      .regex(/[0-9]/, 'New password must include a number'),
+    confirmPassword: z.string().min(1, 'Confirm password is required').max(128),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: 'New password and confirmation do not match',
+    path: ['confirmPassword'],
+  })
+  .refine((d) => d.newPassword !== d.currentPassword, {
+    message: 'New password must be different from current password',
+    path: ['newPassword'],
+  });
+
+function verifyScryptPassword(raw: string, stored: string): boolean {
+  const parts = stored.split(':');
+  if (parts.length !== 2) return false;
+  const [salt, hexHash] = parts;
+  if (!salt || !hexHash) return false;
+  const expected = Buffer.from(hexHash, 'hex');
+  const actual = scryptSync(raw, salt, 64);
+  if (expected.length !== actual.length) return false;
+  return timingSafeEqual(expected, actual);
+}
 
 /**
  * manager-settings-security.service implementation.
@@ -86,6 +118,67 @@ export class ManagerSettingsSecurityService {
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async changePassword(
+    userId: string | undefined,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<{ updated: boolean; mustChangePassword: boolean }>> {
+    const trimmedUserId = userId?.trim();
+    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
+      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
+    }
+
+    const parsed = ManagerChangePasswordSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new ManagerSettingsSecurityValidationException(parsed.error.issues[0]?.message ?? 'Invalid password payload');
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const rows = (await manager.query(
+          `SELECT id::text AS id, password_hash
+           FROM public.users
+           WHERE id = $1::uuid AND deleted_at IS NULL
+           FOR UPDATE`,
+          [trimmedUserId],
+        )) as Array<{ id: string; password_hash: string | null }>;
+
+        const user = rows[0];
+        if (!user || !user.password_hash || !verifyScryptPassword(parsed.data.currentPassword, user.password_hash)) {
+          throw new ManagerSettingsSecurityValidationException('Current password is incorrect');
+        }
+
+        const salt = randomBytes(16).toString('hex');
+        const derived = scryptSync(parsed.data.newPassword, salt, 64).toString('hex');
+        const newHash = `${salt}:${derived}`;
+
+        await manager.query(
+          `ALTER TABLE public.users ADD COLUMN IF NOT EXISTS is_temporary_password BOOLEAN NOT NULL DEFAULT false`,
+        );
+        await manager.query(
+          `UPDATE public.users
+           SET password_hash = $1,
+               is_temporary_password = false,
+               revision = revision + 1,
+               updated_at = CURRENT_TIMESTAMP
+           WHERE id = $2::uuid`,
+          [newHash, trimmedUserId],
+        );
+
+        return {
+          success: true,
+          message: 'MANAGER.PASSWORD_UPDATED',
+          data: { updated: true, mustChangePassword: false },
+          requestId: randomUUID(),
+          statusCode: HttpStatus.OK,
+        };
+      });
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new ManagerSettingsSecurityTransactionFailedException();

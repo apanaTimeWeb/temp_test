@@ -40,12 +40,12 @@ export function SuperadminDataOverviewMain() {
 
   if (isError) {
     return (
-      <div className="p-6 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 space-y-3" data-testid="data_overview-error">
+      <div className="p-6 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 space-y-3" data-testid="data_overview-error">
         <div className="flex items-center gap-2 font-bold text-sm">
           <AlertCircle size={18} />
           Failed to load Disaster Recovery metrics
         </div>
-        <p className="text-xs text-rose-300/80">{errorMessage || 'An unexpected error occurred while communicating with DR orchestrator.'}</p>
+        <p className="text-xs text-rose-700 dark:text-rose-300/80">{errorMessage || 'An unexpected error occurred while communicating with DR orchestrator.'}</p>
         <button
           type="button"
           onClick={refetch}

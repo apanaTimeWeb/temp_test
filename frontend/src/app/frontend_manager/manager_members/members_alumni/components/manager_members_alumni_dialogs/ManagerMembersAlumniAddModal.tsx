@@ -10,6 +10,8 @@ import {
   settleAndRefundDepositInLedger,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { fetchManagerMembersDirectory } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Check, CheckCircle2, GraduationCap } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -49,9 +51,40 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveStudents, setLiveStudents] = useState<AlumniDemoStudentOption[]>([]);
+
+  useEffect(() => {
+    if (!isOpen || isDemoMode) return;
+    let active = true;
+    void fetchManagerMembersDirectory()
+      .then((res) => {
+        if (!active || !res.success || !res.data) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveStudents(
+          rows.map((raw) => {
+            const r = raw as Record<string, unknown>;
+            return {
+              id: String(r.memberCode ?? r.id ?? ''),
+              name: String(r.name ?? 'Member'),
+              phone: String(r.phone ?? ''),
+              department: typeof r.department === 'string' ? r.department : undefined,
+              status: String(r.status ?? 'Active'),
+            };
+          }),
+        );
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [isOpen, isDemoMode]);
+
   const availableStudents = useMemo<AlumniDemoStudentOption[]>(
-    () => readStoredJsonList<AlumniDemoStudentOption>('manager_member_records') ?? MANAGER_MEMBERS_ALUMNI_DEMO_STUDENTS,
-    [],
+    () => (isDemoMode ? (readStoredJsonList<AlumniDemoStudentOption>('manager_member_records') ?? MANAGER_MEMBERS_ALUMNI_DEMO_STUDENTS) : liveStudents),
+    [isDemoMode, liveStudents],
   );
 
   const studentOptions: ComboboxOption[] = useMemo(

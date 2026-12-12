@@ -6,8 +6,7 @@ export const ADMIN_SEATS_MATRIX_ROUTES = {
 } as const;
 
 export const ADMIN_SEATS_MATRIX_API = {
-  // No verified API endpoint was supplied; do not infer one.
-  CONTRACT_MISSING: null as string | null,
+  LIST: '/api/v1/admin/seats_shifts_lockers/seat-matrix',
 } as const;
 
 /** Backward-compatible route constant for existing consumers. */
@@ -15,7 +14,7 @@ export const ADMIN_SEATS_MATRIX_CANONICAL_ROUTE = '/admin/admin_seats_shifts_loc
 
 
 export const ADMIN_SEAT_MATRIX_ROOT = HOST_ADMIN_SEAT_MATRIX_ROOT;
-export const ADMIN_SEAT_MATRIX_API_SEAT_MATRIX = '/seats_shifts_lockers/seat-matrix' as const;
+export const ADMIN_SEAT_MATRIX_API_SEAT_MATRIX = '/api/v1/admin/seats_shifts_lockers/seat-matrix' as const;
 export const ADMIN_SEAT_MATRIX_URLS = { ROOT: ADMIN_SEAT_MATRIX_ROOT, SEAT_MATRIX: ADMIN_SEAT_MATRIX_API_SEAT_MATRIX } as const;
 
 export const ADMIN_SEAT_MATRIX_STATUS = {

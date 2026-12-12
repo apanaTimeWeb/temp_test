@@ -41,7 +41,7 @@ export function AdminCommunicationComplaintsPage() {
   const t = useTranslations('ADMIN_COMMUNICATION');
   const locale = useLocale();
   const dateFnsLocale = locale === 'hi' ? hi : enUS;
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { branches, selectedBranch, isAllBranches } = useAdminBranch();
 
   const formatComplaintDate = (value: string) => {
     if (!value || value === '—') return '—';
@@ -56,16 +56,18 @@ export function AdminCommunicationComplaintsPage() {
   const apiComplaints = useMemo<Complaint[]>(() => (complaintsQuery.data ?? []).map((c) => ({
     id: String(c.id),
     title: c.subject,
-    student: '—',
+    student: c.anonymous ? t('COMPLAINT_ANONYMOUS') : (c.studentPhone ?? '—'),
     description: c.description,
     status: getAdminCommunicationComplaintStatus(c.status),
     date: c.createdAt.slice(0, 10),
-    resolvedBy: '—',
-    resolvedDate: '—',
-    resolvedNote: '',
-    branchName: 'Downtown Central',
-    isEscalatedToHq: c.status === 'Open',
-  })), [complaintsQuery.data]);
+    resolvedBy: c.resolvedBy ?? '—',
+    resolvedDate: c.resolvedDate ?? '—',
+    resolvedNote: c.resolvedNote ?? '',
+    branchName: c.branchName ?? undefined,
+    seatNumber: c.seatNumber ?? undefined,
+    studentPhone: c.studentPhone ?? undefined,
+    isEscalatedToHq: Boolean(c.isEscalatedToHq),
+  })), [complaintsQuery.data, t]);
 
   const [demoComplaints, setDemoComplaints] = useState<Complaint[]>(() =>
     isDemoMode ? [...ADMIN_COMMUNICATION_DEMO_COMPLAINTS] : []
@@ -129,9 +131,14 @@ export function AdminCommunicationComplaintsPage() {
 
   const handleAdd = async (values: AdminCommunicationComplaintFormValues) => {
     if (!isDemoMode) {
+      const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
+      if (!targetBranchId) {
+        showToast(t('COMPLAINT_SUBMISSION_BLOCKED'));
+        return;
+      }
       try {
         await createAdminCommunicationComplaint({
-          branchId: selectedBranch?.id ?? '00000000-0000-4000-8000-000000000001',
+          branchId: targetBranchId,
           subject: values.title.trim(),
           description: values.description.trim(),
           anonymous: values.anonymous,

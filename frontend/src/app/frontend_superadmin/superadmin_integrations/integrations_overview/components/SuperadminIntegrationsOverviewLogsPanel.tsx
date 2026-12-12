@@ -69,7 +69,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
           <select
             value={filterProvider}
             onChange={(e) => { setFilterProvider(e.target.value); setPage(0); }}
-            className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-1.5 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+            className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
           >
             <option value="all" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">All Providers</option>
             {providersList.map((p) => (
@@ -87,7 +87,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
             placeholder="Search endpoint, request ID..."
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 pl-9 pr-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 pl-9 pr-3 py-1.5 text-xs text-text-primary placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
           />
         </div>
       </div>
@@ -127,7 +127,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                       <td className="px-4 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
                         {formatRelativeTimestamp(log.timestamp)}
                       </td>
-                      <td className="px-4 py-3 font-medium text-slate-100 whitespace-nowrap">
+                      <td className="px-4 py-3 font-medium text-text-primary whitespace-nowrap">
                         {log.provider}
                       </td>
                       <td className="px-4 py-3">
@@ -188,7 +188,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
           <div className="relative w-full max-w-2xl rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 animate-in zoom-in-95 motion-safe:duration-150">
             <div className="flex items-start justify-between pb-3 border-b border-indigo-500/20">
               <div>
-                <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+                <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
                   <Activity size={16} className="text-purple-600 dark:text-purple-400" />
                   Integration Log Payload Inspector
                 </h3>
@@ -208,7 +208,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-xl border border-indigo-500/20 bg-slate-50/70 dark:bg-slate-950/70 p-3 font-mono text-[11px] shadow-inner">
                 <div>
                   <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Provider:</span>
-                  <span className="font-semibold text-slate-100">{selectedLog.provider}</span>
+                  <span className="font-semibold text-text-primary">{selectedLog.provider}</span>
                 </div>
                 <div>
                   <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Method:</span>
@@ -216,11 +216,11 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                 </div>
                 <div>
                   <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Status:</span>
-                  <span className="font-semibold text-slate-100">{selectedLog.statusCode}</span>
+                  <span className="font-semibold text-text-primary">{selectedLog.statusCode}</span>
                 </div>
                 <div>
                   <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Latency:</span>
-                  <span className="font-semibold text-slate-100">{selectedLog.latencyMs} ms</span>
+                  <span className="font-semibold text-text-primary">{selectedLog.latencyMs} ms</span>
                 </div>
               </div>
 
@@ -236,7 +236,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                     <Copy size={11} /> {copiedSection === 'req' ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <pre className="w-full rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-[11px] text-purple-200 overflow-x-auto shadow-inner">
+                <pre className="w-full rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-[11px] text-purple-700 dark:text-purple-200 overflow-x-auto shadow-inner">
                   {selectedLog.requestPayload}
                 </pre>
               </div>
@@ -253,7 +253,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                     <Copy size={11} /> {copiedSection === 'res' ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <pre className="w-full rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-[11px] text-purple-200 overflow-x-auto shadow-inner">
+                <pre className="w-full rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-[11px] text-purple-700 dark:text-purple-200 overflow-x-auto shadow-inner">
                   {selectedLog.responsePayload}
                 </pre>
               </div>

@@ -182,10 +182,10 @@ export default function SuperadminPlansPricingCatalogPageClient() {
       const key = createIdempotencyKey();
       if (editPlan) {
         await updateMutation.mutateAsync({ id: editPlan.id, payload, key, rev: editPlan.revision ?? 0 });
-        showToast(t('COPY.PLAN_UPDATED_LOCALLY_PREVIEW_ONLY', { name: payload.name }));
+        showToast(`Plan "${payload.name}" updated successfully`);
       } else {
         await createMutation.mutateAsync({ payload, key });
-        showToast(t('COPY.PLAN_ADDED_LOCALLY_PREVIEW_ONLY', { name: payload.name }));
+        showToast(`Plan "${payload.name}" created successfully`);
       }
       setShowModal(false);
       setEditPlan(null);

@@ -9,8 +9,8 @@ export const ADMIN_COMMUNICATION_COMPLAINTS_ROUTES = {
 } as const;
 
 export const ADMIN_COMMUNICATION_COMPLAINTS_API = {
-  /** API-relative path is preserved from existing apiFetch call sites; backend behavior/authorization remain unverified. */
-  COMPLAINTS: '/communication/complaints',
+  /** Verified backend endpoint for admin complaints. */
+  COMPLAINTS: '/api/v1/admin/communication/complaints',
 } as const;
 
 /** Preserves the existing canonical route export without creating a re-export facade. */

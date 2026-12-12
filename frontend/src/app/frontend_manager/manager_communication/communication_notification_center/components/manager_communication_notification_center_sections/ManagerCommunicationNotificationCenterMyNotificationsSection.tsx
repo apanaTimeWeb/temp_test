@@ -5,7 +5,11 @@ import {
   ManagerCommunicationNotificationCenterAlertCard,
   type SystemNotificationItem,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterAlertCard';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  clearAllManagerNotifications,
+  fetchManagerNotifications,
+  markManagerNotificationRead,
+} from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { AlertTriangle, Bell, CheckCheck, CheckCircle2, Filter, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -68,7 +72,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/communication/notifications', { method: 'GET' })
+    void fetchManagerNotifications()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -110,10 +114,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
     e?.stopPropagation();
     if (!isDemoMode) {
       try {
-        await apiFetch(`/api/v1/manager/communication/notifications/${encodeURIComponent(id)}/read`, {
-          method: 'PATCH',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-        });
+        await markManagerNotificationRead(id);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update notification status');
         return;
@@ -134,10 +135,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   const handleMarkAllRead = async () => {
     if (!isDemoMode) {
       try {
-        await apiFetch('/api/v1/manager/communication/notifications/clear-all', {
-          method: 'POST',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-        });
+        await clearAllManagerNotifications();
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to mark all notifications as read');
         return;

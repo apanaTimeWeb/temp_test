@@ -49,6 +49,27 @@ export class AdminSettingsBranchResponseDto {
   @ApiProperty({ format: 'uuid' })
   declare branchId: string;
 
+  @ApiPropertyOptional()
+  declare name?: string;
+
+  @ApiPropertyOptional()
+  declare code?: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare city?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare address?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare phone?: string | null;
+
+  @ApiPropertyOptional()
+  declare manager?: string;
+
+  @ApiPropertyOptional()
+  declare timing?: string;
+
   @ApiPropertyOptional({ nullable: true })
   declare managerName: string | null;
 

@@ -100,14 +100,16 @@ export async function fetchAdminAssetsKpis(): Promise<AdminAssetsRegisterKpiSumm
 /** Adds a new asset to central register */
 export async function createAdminAsset(payload: CreateAssetPayload): Promise<AdminAssetRecord> {
   const idempotencyKey = createIdempotencyKey();
-  const { branchName: _branchName, purchaseCostPaise, ...rest } = payload as CreateAssetPayload & {
+  const { branchName: _branchName, purchaseCost, purchaseCostPaise, warrantyExpiryDate, ...rest } = payload as CreateAssetPayload & {
     branchName?: string;
+    purchaseCost?: number;
     purchaseCostPaise?: number;
     purchaseCostMinor?: string;
   };
   const dtoBody = {
     ...rest,
-    purchaseCostMinor: String(rest.purchaseCostMinor ?? purchaseCostPaise ?? 0),
+    ...(warrantyExpiryDate ? { warrantyExpiryDate } : {}),
+    purchaseCostMinor: String(rest.purchaseCostMinor ?? purchaseCost ?? purchaseCostPaise ?? 0),
   };
   const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.create, {
     method: 'POST',

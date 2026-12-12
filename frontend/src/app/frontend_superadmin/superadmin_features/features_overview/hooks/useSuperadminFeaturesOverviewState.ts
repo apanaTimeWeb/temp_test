@@ -24,15 +24,35 @@ import { useSuperadminFeaturesOverrides } from '@/app/frontend_superadmin/supera
 
 export function useSuperadminFeaturesOverviewState() {
   const [platformStates, setPlatformStates] = useState<PlatformModuleState[]>(() =>
-    isFrontendDemoModeEnabled() ? INITIAL_PLATFORM_MODULE_STATES : [],
+    isFrontendDemoModeEnabled()
+      ? INITIAL_PLATFORM_MODULE_STATES
+      : ALL_16_LIBRARY_MODULES.map((mod) => ({
+          moduleId: mod.id,
+          platformDefault: true,
+          starterPlanAllowed: true,
+          professionalPlanAllowed: true,
+          enterprisePlanAllowed: true,
+        })),
   );
 
   useEffect(() => {
     let active = true;
     void fetchPlatformModuleStates().then((res) => {
       const items = extractSuperadminArray(res);
-      if (active && items) {
-        setPlatformStates(items as any);
+      if (active && items && items.length > 0) {
+        const byId = new Map((items as PlatformModuleState[]).map((item) => [item.moduleId, item]));
+        setPlatformStates(
+          ALL_16_LIBRARY_MODULES.map(
+            (mod) =>
+              byId.get(mod.id) ?? {
+                moduleId: mod.id,
+                platformDefault: true,
+                starterPlanAllowed: true,
+                professionalPlanAllowed: true,
+                enterprisePlanAllowed: true,
+              },
+          ),
+        );
       }
     }).catch(() => undefined);
     return () => { active = false; };

@@ -88,7 +88,7 @@ export default function SuperadminSecurityOverviewPageClient() {
       iconBoxBg: 'bg-rose-500/15 border border-rose-500/30 text-rose-400',
       barColor: 'bg-gradient-to-r from-rose-500 to-amber-500',
       badge: 'Critical Threshold',
-      badgeClass: 'bg-rose-500/10 text-rose-300 border-rose-500/25',
+      badgeClass: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25',
     },
     {
       id: 'active-sessions',
@@ -101,7 +101,7 @@ export default function SuperadminSecurityOverviewPageClient() {
       iconBoxBg: 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400',
       barColor: 'bg-gradient-to-r from-emerald-500 to-teal-400',
       badge: 'Live Monitored',
-      badgeClass: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
+      badgeClass: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
     },
     {
       id: 'compliance-score',
@@ -114,7 +114,7 @@ export default function SuperadminSecurityOverviewPageClient() {
       iconBoxBg: 'bg-sky-500/15 border border-sky-500/30 text-sky-400',
       barColor: 'bg-gradient-to-r from-sky-500 to-indigo-400',
       badge: 'ISO 27001 Active',
-      badgeClass: 'bg-sky-500/10 text-sky-300 border-sky-500/25',
+      badgeClass: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25',
     },
     {
       id: 'firewall-rules',
@@ -127,7 +127,7 @@ export default function SuperadminSecurityOverviewPageClient() {
       iconBoxBg: 'bg-purple-500/15 border border-purple-500/30 text-purple-400',
       barColor: 'bg-gradient-to-r from-purple-500 to-pink-500',
       badge: 'Enforcing',
-      badgeClass: 'bg-purple-500/10 text-purple-300 border-purple-500/25',
+      badgeClass: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25',
     },
   ];
 
@@ -177,7 +177,7 @@ export default function SuperadminSecurityOverviewPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {/* Notice Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm text-amber-200/90 backdrop-blur-md" role="status">
+      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-200/90 backdrop-blur-md" role="status">
         <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <p className="min-w-0 flex-1 leading-relaxed">
           {t('COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS')}
@@ -192,7 +192,7 @@ export default function SuperadminSecurityOverviewPageClient() {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-400 shadow-inner">
                 <ShieldAlert size={24} aria-hidden="true" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 {t('COPY.SECURITY_CENTER')}
               </h1>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">

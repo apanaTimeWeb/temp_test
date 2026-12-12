@@ -100,7 +100,7 @@ export default function SuperadminLibrariesManagerModulesModal({
                 <h2 id="manager-modules-modal-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                   Manager Panel Module Permissions
                 </h2>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                   {enabledCount} / {SUPERADMIN_MANAGER_MODULES_CATALOG.length} Active
                 </span>
               </div>
@@ -171,7 +171,7 @@ export default function SuperadminLibrariesManagerModulesModal({
                         <div
                           className={`p-2 rounded-lg border shrink-0 transition-colors ${
                             isEnabled
-                              ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300'
+                              ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-700 dark:text-indigo-300'
                               : 'bg-slate-100/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700 text-slate-500'
                           }`}
                         >

@@ -77,7 +77,7 @@ export const SuperadminIntegrationsOverviewGatewayGrid: React.FC<
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search providers, gateways..."
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 pl-9 pr-8 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 pl-9 pr-8 py-1.5 text-xs text-text-primary placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
           />
           {searchQuery && (
             <button

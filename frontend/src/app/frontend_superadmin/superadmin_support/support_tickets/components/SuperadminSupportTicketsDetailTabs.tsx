@@ -46,11 +46,11 @@ export default function SuperadminSupportTicketsDetailTabs({
           <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-50/20 dark:bg-amber-950/20 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Lock size={15} className="text-amber-600 dark:text-amber-400" />
-              <span className="text-xs font-bold text-amber-200">
+              <span className="text-xs font-bold text-amber-700 dark:text-amber-200">
                 Confidential Internal Staff Notes (Hidden from Library Admin)
               </span>
             </div>
-            <span className="text-[11px] text-amber-300/80 font-mono">Restricted Access</span>
+            <span className="text-[11px] text-amber-700 dark:text-amber-300/80 font-mono">Restricted Access</span>
           </div>
 
           <div className="space-y-3">
@@ -112,7 +112,7 @@ export default function SuperadminSupportTicketsDetailTabs({
                     <FileText size={16} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-100 truncate">{att.name}</p>
+                    <p className="text-xs font-bold text-text-primary truncate">{att.name}</p>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400">
                       {att.size} • Uploaded {att.uploadedAt}
                     </p>
@@ -122,7 +122,7 @@ export default function SuperadminSupportTicketsDetailTabs({
                 <button
                   type="button"
                   onClick={() => toast.success(`Simulated download of ${att.name}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shrink-0"
                 >
                   <Download size={12} />
                   <span>{t('COPY.DOWNLOAD_FILE')}</span>
@@ -199,7 +199,7 @@ export default function SuperadminSupportTicketsDetailTabs({
                   <FileCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
                   <span>{t('COPY.RESOLUTION_DETAILS')}</span>
                 </h3>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300">
                   Resolved {resolution.resolvedAt}
                 </span>
               </div>

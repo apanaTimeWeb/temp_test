@@ -34,7 +34,7 @@ export default function SuperadminUserSecurityAccountsTable({
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Live session counts, account locks, MFA enrollment, and password controls.</p>
         </div>
-        <span className="text-xs text-indigo-300 font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 shrink-0">
+        <span className="text-xs text-indigo-700 dark:text-indigo-300 font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 shrink-0">
           {users.length} Authorized Accounts
         </span>
       </div>
@@ -92,8 +92,8 @@ export default function SuperadminUserSecurityAccountsTable({
                 <td className="py-3 px-4 whitespace-nowrap">
                   <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                     user.isLocked
-                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40'
+                      : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
                   }`}>
                     {user.isLocked ? <Lock size={10} /> : <Unlock size={10} />}
                     {user.isLocked ? 'LOCKED' : 'ACTIVE'}
@@ -132,7 +132,7 @@ export default function SuperadminUserSecurityAccountsTable({
                     <button
                       type="button"
                       onClick={() => onOpenSecurityModal(user)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-300 hover:text-white hover:bg-indigo-600/30 font-semibold cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 font-semibold cursor-pointer shrink-0"
                       title="Manage Sessions, MFA & Temp Elevation"
                     >
                       <KeyRound size={12} />
@@ -145,8 +145,8 @@ export default function SuperadminUserSecurityAccountsTable({
                       onClick={() => onToggleLock(user.id)}
                       className={`inline-flex items-center justify-center h-7 w-7 rounded-lg border motion-safe:transition-all cursor-pointer shrink-0 ${
                         user.isLocked
-                          ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-600/30'
-                          : 'border-rose-500/30 bg-rose-500/15 text-rose-300 hover:bg-rose-600/30'
+                          ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600/30'
+                          : 'border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-600/30'
                       }`}
                       title={user.isLocked ? 'Unlock Account' : 'Lock Account'}
                     >
@@ -157,7 +157,7 @@ export default function SuperadminUserSecurityAccountsTable({
                     <button
                       type="button"
                       onClick={() => onTriggerPasswordReset(user.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-purple-500/30 bg-purple-500/15 text-purple-300 hover:text-white hover:bg-purple-600/30 font-semibold cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-purple-500/30 bg-purple-500/15 text-purple-700 dark:text-purple-300 hover:text-white hover:bg-purple-600/30 font-semibold cursor-pointer shrink-0"
                       title="Dispatch Password Reset Link"
                     >
                       <span>Reset PWD</span>

@@ -32,10 +32,11 @@ export class AdminSettingsSupportWriteRepository {
     },
   ): Promise<AdminSettingsSupportTicketDomain> {
     const ticketCode = `SUP-${randomInt(10000, 99999)}`;
+    const normalizedPriority = input.priority.toUpperCase() === 'CRITICAL' ? 'URGENT' : input.priority.toUpperCase();
     const rows = (await manager.query(
       `INSERT INTO public.admin_support_tickets
-        (id, library_id, branch_id, ticket_code, category, subject, description, priority, status, replies_count, revision)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 'OPEN', 0, 0)
+        (id, library_id, branch_id, ticket_code, category, subject, description, priority, status, replies_count)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 'OPEN', 0)
        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                  ticket_code, category, subject, description, priority, status, replies_count,
                  superadmin_ticket_id::text AS superadmin_ticket_id, created_at`,
@@ -47,7 +48,7 @@ export class AdminSettingsSupportWriteRepository {
         input.category,
         input.subject,
         input.description,
-        input.priority,
+        normalizedPriority,
       ],
     )) as AdminSupportTicketDbRow[];
 

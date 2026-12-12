@@ -4,8 +4,8 @@
 
 import { useEffect, useState } from 'react';
 import AdminSupportTicketsPanel from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportTicketsPanel';
-import { ADMIN_SUPPORT_NAVIGATION_ITEMS, ADMIN_SUPPORT_URLS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
-import { apiFetch } from '@/lib/api';
+import { fetchAdminSupportTickets } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
+import { ADMIN_SUPPORT_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
 import useAdminSupportTabState from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportTabState';
 import { ADMIN_SUPPORT_ANNOUNCEMENT_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.demo_data';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
@@ -20,7 +20,7 @@ export default function AdminSupportPage() {
 
   useEffect(() => {
     let active = true;
-    void apiFetch<unknown>(ADMIN_SUPPORT_URLS.LIST, { method: 'GET' }).then((res) => {
+    void fetchAdminSupportTickets().then((res) => {
       if (active && res.success && res.data) {
         setRemoteSupport(res.data);
       }
@@ -103,16 +103,11 @@ export default function AdminSupportPage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <p
-        role="status"
-        className={
-          isDemoMode
-            ? 'sr-only'
-            : 'rounded-xl border border-warning bg-warning-bg p-3 text-xs text-warning-text'
-        }
-      >
-        {t(isDemoMode ? 'DEMO_PREVIEW_NOTICE' : 'LIVE_UNAVAILABLE_NOTICE')}
-      </p>
+      {isDemoMode && (
+        <p role="status" className="sr-only">
+          {t('DEMO_PREVIEW_NOTICE')}
+        </p>
+      )}
 
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1.5">
@@ -176,8 +171,7 @@ export default function AdminSupportPage() {
       </nav>
 
       <div className="min-w-0" aria-live="polite">
-        {activeTab === 'tickets' &&
-          (isDemoMode ? <AdminSupportTicketsPanel /> : renderUnavailableState('tickets'))}
+        {activeTab === 'tickets' && <AdminSupportTicketsPanel />}
         {activeTab === 'announcements' &&
           (isDemoMode ? announcementsPanel : renderUnavailableState('announcements'))}
       </div>

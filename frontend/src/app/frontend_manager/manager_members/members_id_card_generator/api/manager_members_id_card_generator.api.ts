@@ -24,12 +24,43 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
     const response = await apiFetch<unknown>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.LIST);
     if (response && typeof response === 'object' && 'success' in response) {
       if (!response.success) {
-        if (response.errorCode === 'UPSTREAM_UNAVAILABLE' || response.message === 'upstream unavailable') {
+        if (!isFrontendDemoModeEnabled() || response.errorCode === 'UPSTREAM_UNAVAILABLE' || response.message === 'upstream unavailable') {
           unwrapManagerApiResponse(response, 'Unable to load student records.');
         }
         return MANAGER_ID_CARD_DEMO_STUDENTS;
       }
-      return ManagerMembersIdCardGeneratorListResponseSchema.parse(response.data);
+      const rawList = Array.isArray(response.data)
+        ? response.data
+        : Array.isArray((response.data as { items?: unknown[] } | null)?.items)
+          ? (response.data as { items: unknown[] }).items
+          : [];
+      const normalized = rawList.map((item) => {
+        const r = (item ?? {}) as Record<string, unknown>;
+        const rawStatus = String(r.status ?? 'Active').toLowerCase();
+        const status =
+          rawStatus === 'expired'
+            ? 'Expired'
+            : rawStatus === 'suspended'
+              ? 'Suspended'
+              : rawStatus === 'blocked'
+                ? 'Blocked'
+                : 'Active';
+        return {
+          ...r,
+          id: String(r.id ?? ''),
+          smartId: String(r.smartId ?? r.memberCode ?? r.id ?? ''),
+          name: String(r.name ?? ''),
+          phone: String(r.phone ?? ''),
+          shift: String(r.shift ?? r.shiftName ?? 'Unassigned'),
+          seat: String(r.seat ?? r.seatCode ?? 'Unassigned'),
+          status,
+          plan: String(r.plan ?? r.planName ?? r.type ?? 'Standard'),
+          dueMinor: typeof r.dueMinor === 'number' ? Math.trunc(r.dueMinor) : 0,
+          currency: String(r.currency ?? 'INR'),
+          joined: String(r.joined ?? r.joinDate ?? ''),
+        };
+      });
+      return ManagerMembersIdCardGeneratorListResponseSchema.parse(normalized);
     }
     return MANAGER_ID_CARD_DEMO_STUDENTS;
   } catch (err: unknown) {
@@ -47,7 +78,7 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
     const response = await apiFetch<unknown>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.DETAIL(id));
     if (response && typeof response === 'object' && 'success' in response) {
       if (!response.success) {
-        if (response.errorCode === 'UPSTREAM_UNAVAILABLE' || response.message === 'upstream unavailable') {
+        if (!isFrontendDemoModeEnabled() || response.errorCode === 'UPSTREAM_UNAVAILABLE' || response.message === 'upstream unavailable') {
           unwrapManagerApiResponse(response, 'Unable to load the selected student.');
         }
         const found = MANAGER_ID_CARD_DEMO_STUDENTS.find((s) => s.id === id || s.smartId === id);
@@ -66,9 +97,4 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
     const found = MANAGER_ID_CARD_DEMO_STUDENTS.find((s) => s.id === id || s.smartId === id);
     return found || MANAGER_ID_CARD_DEMO_STUDENTS[0];
   }
-}
-
-export async function createManagerStudent(_payload: unknown): Promise<never> {
-  // No request or response schema is asserted: the authoritative admission API contract was not supplied.
-  throw new Error('BLOCKED BY SUPPLIED SCOPE: student admission API contract is unavailable.');
 }

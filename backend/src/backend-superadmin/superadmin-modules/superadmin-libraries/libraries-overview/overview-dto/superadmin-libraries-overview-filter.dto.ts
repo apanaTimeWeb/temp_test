@@ -7,10 +7,25 @@ import { InternalServerErrorException } from '@nestjs/common';
 
 import { parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-export function parseLibraryDirectoryQuery(query: unknown): Readonly<{ page: number; limit: number }> {
-  const pagination = parseNumberedPage(query);
+export function parseLibraryDirectoryQuery(query: unknown): Readonly<{ page: number; limit: number; search?: string }> {
+  if (!query || typeof query !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(query))) {
+    const pagination = parseNumberedPage(query);
+    if (pagination.page > 10_000) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
+    return pagination;
+  }
+  const rawObj = query as Record<string, unknown>;
+  const searchRaw = typeof rawObj.search === 'string' ? rawObj.search : '';
+  if (searchRaw.length > 30 || /[\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(searchRaw)) {
+    throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
+  }
+  const paginationInput = {
+    ...(rawObj.page !== undefined ? { page: rawObj.page } : {}),
+    ...(rawObj.limit !== undefined ? { limit: rawObj.limit } : {}),
+  };
+  const pagination = parseNumberedPage(paginationInput);
   if (pagination.page > 10_000) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
-  return pagination;
+  const trimmed = searchRaw.trim();
+  return trimmed ? { ...pagination, search: trimmed } : pagination;
 }
 
 /** Parse the filter labels emitted by the library screen. Owner search requires a separate grant. */

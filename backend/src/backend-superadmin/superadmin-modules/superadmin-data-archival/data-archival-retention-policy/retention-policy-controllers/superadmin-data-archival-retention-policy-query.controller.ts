@@ -38,6 +38,12 @@ export class SuperadminDataArchivalRetentionPolicyQueryController {
     return this.getPolicy(req, 'json');
   }
 
+  @ApiOperation({ summary: 'GET data-archival-retention-policy (retention/rules)' })
+  @Get('retention/rules')
+  listRetentionRules(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.getPolicy(req, 'json');
+  }
+
   @ApiOperation({ summary: 'GET data-archival-retention-policy (archive/records)' })
   @Get('archive/records')
   listArchiveRecords(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {

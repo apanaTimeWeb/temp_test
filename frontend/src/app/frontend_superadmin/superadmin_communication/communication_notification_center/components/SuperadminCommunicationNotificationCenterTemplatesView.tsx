@@ -140,7 +140,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
                     </p>
                   </div>
 
-                  <span className="px-2.5 py-1 rounded-full text-2xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shrink-0">
+                  <span className="px-2.5 py-1 rounded-full text-2xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shrink-0">
                     <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Active
                   </span>
                 </div>
@@ -199,7 +199,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
                 <button
                   type="button"
                   onClick={() => handleEdit(tmpl)}
-                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500/20 to-purple-500/20 hover:from-indigo-500/35 hover:to-purple-500/35 text-indigo-200 border border-indigo-500/40 text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
+                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500/20 to-purple-500/20 hover:from-indigo-500/35 hover:to-purple-500/35 text-indigo-700 dark:text-indigo-200 border border-indigo-500/40 text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
                   data-testid={`edit-template-btn-${tmpl.id}`}
                 >
                   <Edit3 className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300" />

@@ -127,11 +127,11 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 shadow-xs">
               <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" />
               Verified Superadmin
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-300 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shadow-xs">
               <Award size={13} className="text-indigo-600 dark:text-indigo-400" />
               Root Authority
             </span>
@@ -175,7 +175,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                   <CardDescription>{tCopy("COPY.UPDATE_YOUR_DISPLAY_NAME_EMAIL_AND_PHONE")}</CardDescription>
                 </div>
               </div>
-              <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+              <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
                 Primary Profile
               </span>
             </div>
@@ -212,7 +212,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                 <div className="text-center sm:text-left space-y-1 flex-1">
                   <div className="flex items-center justify-center sm:justify-start gap-2">
                     <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">Super Administrator Avatar</h4>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">Primary</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">Primary</span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400">
                     Official avatar displayed across system audit logs, library branches, and communications.

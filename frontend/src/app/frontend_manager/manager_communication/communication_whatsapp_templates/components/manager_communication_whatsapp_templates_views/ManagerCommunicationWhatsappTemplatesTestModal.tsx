@@ -44,7 +44,7 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="manager-wa-test-title"
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4"
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border pb-3.5">

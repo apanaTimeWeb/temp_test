@@ -51,11 +51,11 @@ export const SuperadminIntegrationsOverviewGatewayCard: React.FC<
         {/* Header: Icon, Name, Category, Environment */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-500/15 text-purple-300 border border-purple-500/30 shadow-inner">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 shadow-inner">
               <IconComponent size={20} strokeWidth={2} />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-100 leading-snug tracking-tight">
+              <h3 className="text-sm font-bold text-text-primary leading-snug tracking-tight">
                 {gateway.name}
               </h3>
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400">
@@ -75,12 +75,12 @@ export const SuperadminIntegrationsOverviewGatewayCard: React.FC<
           {/* Status Badge */}
           <div>
             {gateway.status === 'connected' && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 size={12} /> Live
               </span>
             )}
             {gateway.status === 'test_mode' && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                 Sandbox
               </span>
             )}

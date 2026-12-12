@@ -104,10 +104,10 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2">
                   13. Integration & API Management
                 </h1>
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full border border-purple-500/30 bg-purple-500/15 text-purple-300 font-semibold shadow-xs">
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full border border-purple-500/30 bg-purple-500/15 text-purple-700 dark:text-purple-300 font-semibold shadow-xs">
                   SaaS Enterprise Hub
                 </span>
               </div>
@@ -147,7 +147,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
                   <Icon size={14} />
                   <span>{tab.label}</span>
                   {tab.badge && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-bold">
+                    <span className="px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-[10px] font-bold">
                       {tab.badge}
                     </span>
                   )}
@@ -158,7 +158,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsApiGuardOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/35 text-teal-300 motion-safe:transition-all cursor-pointer whitespace-nowrap shadow-xs active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/35 text-teal-700 dark:text-teal-300 motion-safe:transition-all cursor-pointer whitespace-nowrap shadow-xs active:scale-95"
             >
               <Terminal size={14} />
               <span>API Guard Probe</span>
@@ -171,7 +171,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
       <SuperadminIntegrationsOverviewKpis summary={summary} />
 
       {/* ── Provider Cost Protection Banner ── */}
-      <div className="flex items-center gap-2 rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2 text-xs font-medium text-purple-200">
+      <div className="flex items-center gap-2 rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2 text-xs font-medium text-purple-700 dark:text-purple-200">
         <ShieldCheck className="h-4 w-4 text-purple-600 dark:text-purple-400 shrink-0" />
         <span><strong>Provider Cost Protection:</strong> Server API gateways (Meta WhatsApp Cloud API, MSG91 SMS, Twilio) charge per outbound message to platform provider billing. Automated 1x single dispatches are reserved for critical events; tenant duplicate alerts utilize free client channels.</span>
       </div>

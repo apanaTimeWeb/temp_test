@@ -93,7 +93,8 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AdminShellHeaderNotificationItem[]>(DEFAULT_HEADER_NOTIFICATIONS);
   const [hour, setHour] = useState<number>(-1);
-  const [userName, setUserName] = useState<string>('John');
+  const [userName, setUserName] = useState<string>('Admin');
+  const [userEmail, setUserEmail] = useState<string>('');
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const notificationsMenuRef = useRef<HTMLDivElement>(null);
 
@@ -102,15 +103,22 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
     try {
       const storedResult = readBrowserStorageItem('user');
       if (storedResult.available && storedResult.value) {
-        const parsed = JSON.parse(storedResult.value) as { name?: unknown };
-        if (
-          typeof parsed?.name === 'string' &&
-          parsed.name.trim() &&
-          !['superadmin', 'super admin', 'admin', 'administrator'].includes(parsed.name.trim().toLowerCase())
-        ) {
-          setUserName(parsed.name);
-        } else {
-          setUserName('John');
+        const parsed = JSON.parse(storedResult.value) as {
+          displayName?: unknown;
+          name?: unknown;
+          email?: unknown;
+        };
+        const resolvedName =
+          typeof parsed?.displayName === 'string' && parsed.displayName.trim()
+            ? parsed.displayName.trim()
+            : typeof parsed?.name === 'string' && parsed.name.trim()
+              ? parsed.name.trim()
+              : '';
+        if (resolvedName) {
+          setUserName(resolvedName);
+        }
+        if (typeof parsed?.email === 'string' && parsed.email.trim()) {
+          setUserEmail(parsed.email.trim());
         }
       }
     } catch {
@@ -247,8 +255,9 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
           menuRef={profileMenuRef}
           isOpen={isProfileOpen}
           userName={userName}
+          userEmail={userEmail}
           greeting={greeting}
-          profileTooltip={t('DEMO_PROFILE_TOOLTIP')}
+          profileTooltip={userEmail ? `${userName} (${userEmail})` : userName}
           administratorLabel={t('ADMINISTRATOR')}
           myProfileLabel={t('MY_PROFILE') ?? 'My Profile'}
           logOutLabel={t('LOG_OUT')}
@@ -266,6 +275,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
       <AdminShellLogoutModal
         open={showLogoutModal}
         userName={userName}
+        userEmail={userEmail}
         title={t('LOG_OUT_TITLE')}
         description={t('LOG_OUT_DESCRIPTION')}
         cancelLabel={t('CANCEL')}

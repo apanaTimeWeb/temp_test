@@ -9,6 +9,7 @@ AdminAssetAmcStatus,
 AdminAssetCategory,
 } from '@/app/frontend_admin/admin_accounts_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { useTranslations } from 'next-intl';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface AdminAssetsRegisterAddFormFieldsProps {
   assetCode: string;
@@ -112,18 +113,19 @@ export function AdminAssetsRegisterAddFormFields({
           <label htmlFor="modal-asset-cat" className="font-semibold text-foreground">
             {tModal('CATEGORY_LABEL')} *
           </label>
-          <select
+          <SearchableCombobox
             id="modal-asset-cat"
+            options={ADMIN_ASSET_CATEGORIES.map((c): ComboboxOption => ({
+              value: c,
+              label: t(`CATEGORIES.${c}`),
+            }))}
             value={category}
-            onChange={(e) => setCategory(e.target.value as AdminAssetCategory)}
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm"
-          >
-            {ADMIN_ASSET_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {t(`CATEGORIES.${c}`)}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setCategory(val as AdminAssetCategory)}
+            placeholder="Select category..."
+            searchPlaceholder="Search category..."
+            clearable={false}
+            countLabel="categories"
+          />
         </div>
 
         {/* Branch */}
@@ -131,18 +133,19 @@ export function AdminAssetsRegisterAddFormFields({
           <label htmlFor="modal-asset-branch" className="font-semibold text-foreground">
             {tModal('BRANCH_LABEL')} *
           </label>
-          <select
+          <SearchableCombobox
             id="modal-asset-branch"
+            options={branches.map((b): ComboboxOption => ({
+              value: b.id,
+              label: b.name,
+            }))}
             value={branchId}
-            onChange={(e) => setBranchId(e.target.value)}
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm"
-          >
-            {branches.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
+            onChange={setBranchId}
+            placeholder="Select branch..."
+            searchPlaceholder="Search branch..."
+            clearable={false}
+            countLabel="branches"
+          />
         </div>
 
         {/* Location in Branch */}

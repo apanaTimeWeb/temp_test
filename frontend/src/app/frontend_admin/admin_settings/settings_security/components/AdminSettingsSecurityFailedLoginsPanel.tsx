@@ -3,6 +3,7 @@
 
 import { ADMIN_SECURITY_FAILED_LOGIN_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.demo_data';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowDown,ArrowUp,ArrowUpDown,Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo,useState } from 'react';
@@ -10,6 +11,7 @@ import { useMemo,useState } from 'react';
 /** Renders demo-only failed-login samples as a semantic, horizontally scrollable table. */
 export default function AdminSecurityFailedLoginsPanel() {
   const t = useTranslations('ADMIN_SECURITY');
+  const isDemoMode = isFrontendDemoModeEnabled();
   type LoginSortField = 'timeKey' | 'account' | 'ip' | 'reasonKey';
   const [sortField, setSortField] = useState<LoginSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -24,12 +26,13 @@ export default function AdminSecurityFailedLoginsPanel() {
   };
 
   const filteredLogins = useMemo(() => {
-    if (!searchQuery.trim()) return ADMIN_SECURITY_FAILED_LOGIN_FIXTURES;
+    const source = isDemoMode ? ADMIN_SECURITY_FAILED_LOGIN_FIXTURES : [];
+    if (!searchQuery.trim()) return source;
     const q = searchQuery.toLowerCase().trim();
-    return ADMIN_SECURITY_FAILED_LOGIN_FIXTURES.filter(
+    return source.filter(
       (event) => event.account.toLowerCase().includes(q) || event.ip.toLowerCase().includes(q)
     );
-  }, [searchQuery]);
+  }, [isDemoMode, searchQuery]);
 
   const sortedLogins = useMemo(() => {
     if (!sortField) return filteredLogins;

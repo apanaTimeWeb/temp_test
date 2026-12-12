@@ -66,7 +66,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
             <Shield size={20} />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
               SuperAdmin Governance & Four-Eyes Safeguards
               <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold">
                 Controlled Authority Protocol
@@ -77,7 +77,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
             </p>
           </div>
         </div>
-        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/20">
+        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
           Zero-Lockout Invariant: Enforced
         </span>
       </div>
@@ -140,7 +140,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
                 className="rounded-lg border border-indigo-500/20 bg-white dark:bg-[#0a0d24] p-2.5 flex items-center justify-between gap-2"
               >
                 <div className="space-y-0.5">
-                  <span className="font-mono font-semibold text-slate-100 text-xs block">{acc.email}</span>
+                  <span className="font-mono font-semibold text-text-primary text-xs block">{acc.email}</span>
                   <span className="text-[10px] text-slate-600 dark:text-slate-400">FP: {acc.keyFingerprint}</span>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">

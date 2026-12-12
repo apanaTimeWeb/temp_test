@@ -5,6 +5,9 @@
 import AdminSupportCreateTicketForm from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportCreateTicketForm';
 import { AdminSettingsSupportKpiGrid } from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportKpiGrid';
 import { ADMIN_SUPPORT_DEMO_TICKETS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.demo_data';
+import { fetchAdminSupportTickets } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
+import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   Clock,
   Mail,
@@ -15,36 +18,107 @@ import {
   Ticket,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+interface LiveSupportTicketItem {
+  id: string;
+  subject: string;
+  category: string;
+  priority: 'high' | 'medium' | 'low';
+  status: 'open' | 'resolved';
+  replies: number;
+  date: string;
+}
 
 export default function AdminSupportTicketsPanel() {
   const t = useTranslations('ADMIN_SUPPORT');
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const { selectedBranchId } = useAdminBranch();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'resolved'>('all');
+  const [liveTickets, setLiveTickets] = useState<LiveSupportTicketItem[]>([]);
+
+  const loadLiveTickets = useCallback(() => {
+    if (isDemoMode) return;
+    void fetchAdminSupportTickets(selectedBranchId)
+      .then((res) => {
+        if (!res.success || !res.data) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveTickets(
+          rows.map((raw) => {
+            const r = raw as Record<string, unknown>;
+            const rawStatus = String(r.status ?? 'OPEN').toUpperCase();
+            const rawPriority = String(r.priority ?? 'MEDIUM').toUpperCase();
+            return {
+              id: String(r.id ?? ''),
+              subject: String(r.subject ?? 'Support Ticket'),
+              category: String(r.category ?? 'other'),
+              priority: rawPriority === 'HIGH' || rawPriority === 'URGENT' ? 'high' : rawPriority === 'LOW' ? 'low' : 'medium',
+              status: rawStatus === 'RESOLVED' || rawStatus === 'CLOSED' ? 'resolved' : 'open',
+              replies: Number(r.repliesCount ?? r.replies ?? 0),
+              date: String(r.createdAt ?? '').slice(0, 10) || '—',
+            };
+          }),
+        );
+      })
+      .catch(() => {
+        setLiveTickets([]);
+      });
+  }, [isDemoMode, selectedBranchId]);
+
+  useEffect(() => {
+    loadLiveTickets();
+  }, [loadLiveTickets]);
+
+  const tickets = useMemo<LiveSupportTicketItem[]>(() => {
+    if (!isDemoMode) return liveTickets;
+    return ADMIN_SUPPORT_DEMO_TICKETS.map((ticket) => ({
+      id: ticket.id,
+      subject: t(ticket.subjectKey),
+      category: t(ticket.categoryKey),
+      priority: ticket.priority === 'high' ? 'high' : 'low',
+      status: ticket.status === 'open' ? 'open' : 'resolved',
+      replies: ticket.replies,
+      date: t(ticket.dateKey),
+    }));
+  }, [isDemoMode, liveTickets, t]);
 
   const kpis = useMemo(() => {
     return {
-      total: ADMIN_SUPPORT_DEMO_TICKETS.length,
-      open: ADMIN_SUPPORT_DEMO_TICKETS.filter((ticket) => ticket.status === 'open').length,
-      resolved: ADMIN_SUPPORT_DEMO_TICKETS.filter((ticket) => ticket.status === 'resolved').length,
+      total: tickets.length,
+      open: tickets.filter((ticket) => ticket.status === 'open').length,
+      resolved: tickets.filter((ticket) => ticket.status === 'resolved').length,
     };
-  }, []);
+  }, [tickets]);
 
   const filteredTickets = useMemo(() => {
-    return ADMIN_SUPPORT_DEMO_TICKETS.filter((ticket) => {
+    return tickets.filter((ticket) => {
       const matchesStatus = statusFilter === 'all' || ticket.status === statusFilter;
       const query = searchQuery.trim().toLowerCase();
       const matchesSearch =
         query === '' ||
         ticket.id.toLowerCase().includes(query) ||
-        t(ticket.subjectKey).toLowerCase().includes(query) ||
-        t(ticket.categoryKey).toLowerCase().includes(query);
+        ticket.subject.toLowerCase().includes(query) ||
+        ticket.category.toLowerCase().includes(query);
       return matchesStatus && matchesSearch;
     });
-  }, [searchQuery, statusFilter, t]);
+  }, [tickets, searchQuery, statusFilter]);
 
-  if (showCreateForm) return <AdminSupportCreateTicketForm onCancel={() => setShowCreateForm(false)} />;
+  if (showCreateForm) {
+    return (
+      <AdminSupportCreateTicketForm
+        onCancel={() => {
+          setShowCreateForm(false);
+          loadLiveTickets();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -86,7 +160,7 @@ export default function AdminSupportTicketsPanel() {
                   : 'bg-surface-highlight border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
               }`}
             >
-              All ({ADMIN_SUPPORT_DEMO_TICKETS.length})
+              All ({kpis.total})
             </button>
             <button
               type="button"
@@ -140,7 +214,7 @@ export default function AdminSupportTicketsPanel() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-bold text-sm text-text-primary">{t(ticket.subjectKey)}</h3>
+                    <h3 className="font-bold text-sm text-text-primary">{ticket.subject}</h3>
                     <span
                       className={`rounded-full border px-2.5 py-0.5 text-micro font-semibold tracking-wide uppercase ${
                         ticket.status === 'open'
@@ -155,7 +229,7 @@ export default function AdminSupportTicketsPanel() {
                     <span className="font-semibold text-text-primary">#{ticket.id}</span>
                     <span className="font-sans text-text-secondary">
                       {t('FIELD_CATEGORY')}:{' '}
-                      <span className="text-text-primary font-medium">{t(ticket.categoryKey)}</span>
+                      <span className="text-text-primary font-medium">{ticket.category}</span>
                     </span>
                     <span
                       className={`font-sans rounded-full px-2 py-0.5 border text-micro font-semibold ${
@@ -180,7 +254,9 @@ export default function AdminSupportTicketsPanel() {
                 </span>
                 <span className="font-mono text-text-secondary flex items-center gap-1 text-micro">
                   <Clock size={12} className="text-text-secondary" aria-hidden="true" />
-                  {t(ticket.dateKey)}
+                  <span>
+                    {ticket.date}
+                  </span>
                 </span>
               </div>
             </article>

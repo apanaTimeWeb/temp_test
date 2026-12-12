@@ -74,10 +74,10 @@ export async function createAdminBlacklistEntry(payload: {
   incidentDate?: string;
   incidentLocation?: string;
   firRefNo?: string;
-  revokeSeat?: boolean;
-  revokeLocker?: boolean;
-  blockBiometric?: boolean;
-  confiscateDeposit?: boolean;
+  revokedSeat?: boolean;
+  revokedLocker?: boolean;
+  blockedBiometric?: boolean;
+  confiscatedDeposit?: boolean;
   incidentNotes?: string;
 }): Promise<AdminBlacklistRecord> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;

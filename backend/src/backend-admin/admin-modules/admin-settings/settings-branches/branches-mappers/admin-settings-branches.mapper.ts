@@ -10,6 +10,11 @@ export interface AdminSettingsBranchDbRow {
   readonly id: string;
   readonly library_id: string;
   readonly branch_id: string;
+  readonly name?: string | null;
+  readonly code?: string | null;
+  readonly city?: string | null;
+  readonly address?: string | null;
+  readonly phone?: string | null;
   readonly manager_name: string | null;
   readonly timing_label: string | null;
   readonly total_capacity: number;
@@ -24,6 +29,13 @@ export class AdminSettingsBranchesMapper {
       id: row.id,
       libraryId: row.library_id,
       branchId: row.branch_id,
+      ...(row.name != null ? { name: row.name } : {}),
+      ...(row.code != null ? { code: row.code } : {}),
+      ...(row.city !== undefined ? { city: row.city } : {}),
+      ...(row.address !== undefined ? { address: row.address } : {}),
+      ...(row.phone !== undefined ? { phone: row.phone } : {}),
+      manager: row.manager_name ?? '',
+      timing: row.timing_label ?? '',
       managerName: row.manager_name,
       timingLabel: row.timing_label,
       totalCapacity: Number(row.total_capacity ?? 0),

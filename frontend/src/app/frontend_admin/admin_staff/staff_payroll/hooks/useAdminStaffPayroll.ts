@@ -10,8 +10,10 @@ import type {
   StaffPayrollFilterState,
   StaffPayrollKpiSummary,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/types/AdminStaffPayrollTypes';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { ADMIN_STAFF_PAYROLL_API } from '@/app/frontend_admin/admin_staff/staff_payroll/config/admin_staff_payroll.url_config';
+import {
+  disburseAdminStaffPayroll,
+  fetchAdminStaffPayroll,
+} from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
@@ -24,7 +26,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   const isDemoMode = isFrontendDemoModeEnabled();
 
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
-  const [selectedMonth, setSelectedMonth] = useState<string>('2026-11');
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -43,7 +45,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<Array<StaffSalaryRecord & Record<string, unknown>>>(ADMIN_STAFF_PAYROLL_API.LIST, { method: 'GET' }).then((res) => {
+    void fetchAdminStaffPayroll().then((res) => {
       if (active && res.success && Array.isArray(res.data)) {
         const toInt = (val: unknown): number => {
           const n = typeof val === 'number' ? val : typeof val === 'string' ? Number(val) : 0;
@@ -139,13 +141,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
           : r
       )
     );
-    const idempotencyKey = createIdempotencyKey();
-    void apiFetch(ADMIN_STAFF_PAYROLL_API.DISBURSE, {
-      method: 'POST',
-      idempotencyKey,
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-      body: JSON.stringify(input),
-    }).catch((err) => {
+    void disburseAdminStaffPayroll(input).catch((err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to disburse salary');
     });
     const target = records.find((r) => r.id === input.payrollId);
@@ -161,15 +157,42 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
     }
     const totalDisbursedSum = pendingList.reduce((acc, r) => acc + r.netPayable, 0);
     const timestamp = new Date().toISOString();
+    const bulkRef = `BULK-NEFT-${Date.now().toString().slice(-8)}`;
+    if (!isDemoMode) {
+      void Promise.allSettled(
+        pendingList.map((r) =>
+          disburseAdminStaffPayroll({
+            payrollId: r.id,
+            paymentMethod: 'BANK_TRANSFER',
+            transactionRef: bulkRef,
+          }),
+        ),
+      ).then((results) => {
+        const succeeded = results.filter((res) => res.status === 'fulfilled').length;
+        if (succeeded > 0) {
+          setRecords((prev) =>
+            prev.map((r) =>
+              r.status !== 'DISBURSED' && (!selectedMonth || r.month === selectedMonth)
+                ? { ...r, status: 'DISBURSED' as const, disbursedAt: timestamp, paymentMethod: 'BANK_TRANSFER' as const, transactionRef: bulkRef }
+                : r
+            )
+          );
+          toast.success(`Bulk disbursed ₹${totalDisbursedSum.toLocaleString('en-IN')} to ${succeeded} staff members`, { id: 'admin-staff-payroll-bulk-success' });
+        } else {
+          toast.error('Failed to bulk disburse payroll.', { id: 'admin-staff-payroll-bulk-error' });
+        }
+      });
+      return;
+    }
     setRecords((prev) =>
       prev.map((r) =>
         r.status !== 'DISBURSED' && (!selectedMonth || r.month === selectedMonth)
-          ? { ...r, status: 'DISBURSED' as const, disbursedAt: timestamp, paymentMethod: 'BANK_TRANSFER' as const, transactionRef: `BULK-NEFT-${Date.now().toString().slice(-8)}` }
+          ? { ...r, status: 'DISBURSED' as const, disbursedAt: timestamp, paymentMethod: 'BANK_TRANSFER' as const, transactionRef: bulkRef }
           : r
       )
     );
     toast.success(`Bulk disbursed ₹${totalDisbursedSum.toLocaleString('en-IN')} to ${pendingList.length} staff members`, { id: 'admin-staff-payroll-bulk-success' });
-  }, [records, selectedMonth]);
+  }, [isDemoMode, records, selectedMonth]);
 
   const filters: StaffPayrollFilterState = { selectedBranchId: effectiveBranchId, selectedMonth, statusFilter, searchQuery };
 

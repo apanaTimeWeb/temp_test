@@ -56,15 +56,15 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
       aria-modal="true"
       aria-labelledby="api-key-modal-title"
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-text-primary animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
-          <h3 id="api-key-modal-title" className="text-sm font-bold text-slate-100">
+          <h3 id="api-key-modal-title" className="text-sm font-bold text-text-primary">
             Generate New Platform API Key
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer transition-colors p-1"
+            className="text-slate-600 dark:text-slate-400 hover:text-text-primary cursor-pointer transition-colors p-1"
             title="Close modal"
           >
             <X size={16} />
@@ -82,7 +82,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
               value={keyName}
               onChange={(e) => setKeyName(e.target.value)}
               placeholder="e.g. Accounting Daemon, Mobile Sync Service"
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
             />
           </div>
 
@@ -92,7 +92,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
               <select
                 value={roleScope}
                 onChange={(e) => setRoleScope(e.target.value)}
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
               >
                 <option value="Platform Developer" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Platform Developer (Standard)</option>
                 <option value="SuperAdmin System Daemon" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">SuperAdmin System Daemon (Full Access)</option>
@@ -110,7 +110,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
                 max={5000}
                 value={rateLimitRpm}
                 onChange={(e) => setRateLimitRpm(Number(e.target.value))}
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
               />
             </div>
           </div>
@@ -125,7 +125,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
                 value={newIpInput}
                 onChange={(e) => setNewIpInput(e.target.value)}
                 placeholder="e.g. 192.168.1.100/32"
-                className="flex-1 font-mono rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-1.5 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+                className="flex-1 font-mono rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
               />
               <button
                 type="button"

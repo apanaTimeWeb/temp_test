@@ -31,7 +31,7 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
       data: usage.channels.email,
       cardBg: 'bg-gradient-to-br from-white dark:from-[#0c1333]/95 via-white dark:via-[#090e28]/90 to-slate-50 dark:to-[#12224d]/85 border-sky-500/30 hover:border-sky-400/50 shadow-slate-200/60 dark:shadow-sky-950/30',
       iconStyle: 'shadow-sky-500/20 bg-sky-500/20 border-sky-500/40 text-sky-400',
-      badgeStyle: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+      badgeStyle: 'text-sky-700 dark:text-sky-300 bg-sky-500/15 border-sky-500/30',
       blurColor: 'bg-sky-500/15 group-hover:bg-sky-500/25',
       quotaColor: 'bg-gradient-to-r from-sky-500 to-indigo-500',
     },
@@ -41,7 +41,7 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
       data: usage.channels.sms,
       cardBg: 'bg-gradient-to-br from-white dark:from-[#1c1408]/95 via-white dark:via-[#1c1408]/90 to-slate-50 dark:to-[#2c200c]/85 border-amber-500/30 hover:border-amber-400/50 shadow-slate-200/60 dark:shadow-amber-950/30',
       iconStyle: 'shadow-amber-500/20 bg-amber-500/20 border-amber-500/40 text-amber-400',
-      badgeStyle: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
+      badgeStyle: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
       blurColor: 'bg-amber-500/15 group-hover:bg-amber-500/25',
       quotaColor: 'bg-gradient-to-r from-amber-500 to-orange-500',
     },
@@ -51,7 +51,7 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
       data: usage.channels.whatsapp,
       cardBg: 'bg-gradient-to-br from-white dark:from-[#061e14]/95 via-white dark:via-[#061810]/90 to-slate-50 dark:to-[#0a2e1d]/85 border-emerald-500/30 hover:border-emerald-400/50 shadow-slate-200/60 dark:shadow-emerald-950/30',
       iconStyle: 'shadow-emerald-500/20 bg-emerald-500/20 border-emerald-500/40 text-emerald-400',
-      badgeStyle: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+      badgeStyle: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
       blurColor: 'bg-emerald-500/15 group-hover:bg-emerald-500/25',
       quotaColor: 'bg-gradient-to-r from-emerald-500 to-teal-500',
     },
@@ -75,7 +75,7 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
 
         <div className="flex items-center gap-2.5">
           <span className="text-xs text-slate-600 dark:text-slate-400">Overall Delivery Success:</span>
-          <span className="text-sm font-bold text-emerald-300 bg-emerald-500/15 px-3 py-1 rounded-full border border-emerald-500/30 shadow-xs">
+          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-3 py-1 rounded-full border border-emerald-500/30 shadow-xs">
             {usage.overallDeliveryRate}%
           </span>
         </div>

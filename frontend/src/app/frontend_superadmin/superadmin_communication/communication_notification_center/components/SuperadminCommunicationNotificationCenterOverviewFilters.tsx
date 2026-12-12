@@ -45,7 +45,7 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
             placeholder="Search by title, recipient, library name or message content..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 motion-safe:transition-all shadow-inner"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-text-primary placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 motion-safe:transition-all shadow-inner"
             data-testid="notif-search-input"
           />
         </div>

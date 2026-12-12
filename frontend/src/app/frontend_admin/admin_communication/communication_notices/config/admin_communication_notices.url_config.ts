@@ -4,7 +4,7 @@
  */
 export const ADMIN_COMMUNICATION_ROOT = '/admin/admin_communication' as const;
 export const ADMIN_COMMUNICATION_ROUTE_NOTICES = '/admin/admin_communication/communication_notices' as const;
-export const ADMIN_COMMUNICATION_API_NOTICES = '/communication/notices' as const;
+export const ADMIN_COMMUNICATION_API_NOTICES = '/api/v1/admin/communication/notices' as const;
 
 export const ADMIN_COMMUNICATION_URLS = {
   ROOT: ADMIN_COMMUNICATION_ROOT,
@@ -17,8 +17,9 @@ export const ADMIN_COMMUNICATION_NOTICES_ROUTES = {
 } as const;
 
 export const ADMIN_COMMUNICATION_NOTICES_API = {
-  /** No verified feature-specific API endpoint/operation was supplied. */
-  CONTRACT_MISSING: null as string | null,
+  LIST: '/api/v1/admin/communication/notices',
+  CREATE: '/api/v1/admin/communication/notices',
+  DELETE: (id: string) => `/api/v1/admin/communication/notices/${encodeURIComponent(id)}`,
 } as const;
 
 /** Preserves the existing canonical route export without creating a re-export facade. */

@@ -67,7 +67,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
   return (
     <>
       {/* Top Operations Command Bar */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-emerald-500/25 bg-emerald-50/20 dark:bg-emerald-950/20 px-4 py-2.5 text-xs text-emerald-200 shadow-sm backdrop-blur-xs">
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-emerald-500/25 bg-emerald-50/20 dark:bg-emerald-950/20 px-4 py-2.5 text-xs text-emerald-700 dark:text-emerald-200 shadow-sm backdrop-blur-xs">
         <div className="flex items-center gap-2.5">
           <span className="relative flex h-2.5 w-2.5">
             <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -95,12 +95,12 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 relative z-10">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 Observability Control Plane
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">ap-south-1 (Mumbai Core)</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 flex items-center gap-3 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary flex items-center gap-3 tracking-tight">
               <Activity className="text-emerald-600 dark:text-emerald-400 motion-safe:animate-pulse" size={28} aria-hidden="true" />
               <span>{t("COPY.SYSTEM_HEALTH_TELEMETRY")}</span>
             </h1>
@@ -139,7 +139,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
               type="button"
               onClick={handleManualRefresh}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-xs font-semibold shadow-sm motion-safe:transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 text-xs font-semibold shadow-sm motion-safe:transition-all active:scale-95 cursor-pointer disabled:opacity-50"
               data-testid="superadmin-system-health-refresh-telemetry-btn"
             >
               <RefreshCw size={14} className={refreshing ? 'motion-safe:animate-spin' : ''} />
@@ -150,7 +150,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
             <button
               type="button"
               onClick={() => setDiagnosticsOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-500/40 bg-sky-500/20 text-sky-200 hover:bg-sky-500/30 text-xs font-semibold shadow-sm motion-safe:transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-500/40 bg-sky-500/20 text-sky-700 dark:text-sky-200 hover:bg-sky-500/30 text-xs font-semibold shadow-sm motion-safe:transition-all active:scale-95 cursor-pointer"
             >
               <Stethoscope size={14} className="text-sky-600 dark:text-sky-400" />
               <span>{t("COPY.RUN_DIAGNOSTICS")}</span>
@@ -181,7 +181,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
               <h2 id="superadmin-system-health-status-title" className="text-lg font-bold text-emerald-700 dark:text-emerald-300">
                 {t("COPY.SYSTEM_OPERATIONAL")}
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 flex items-center gap-1">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                 <CheckCircle2 size={10} />
                 SLA Tier 1
               </span>

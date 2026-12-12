@@ -82,27 +82,27 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
           SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::int
             FROM public.admin_payments
            WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'CASH'
-             AND status IN ('PAID', 'SUCCESS') AND deleted_at IS NULL${branchFilter}
+             AND status::text IN ('PAID', 'SUCCESS') AND deleted_at IS NULL${branchFilter}
         ), 0) AS "totalCashCollectedMinor",
         COALESCE((
           SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::int
             FROM public.admin_payments
            WHERE library_id = $1::uuid AND payment_date = $2::date AND mode <> 'CASH'
-             AND status IN ('PAID', 'SUCCESS') AND deleted_at IS NULL${branchFilter}
+             AND status::text IN ('PAID', 'SUCCESS') AND deleted_at IS NULL${branchFilter}
         ), 0) AS "totalUpiCollectedMinor",
         COALESCE((
           SELECT SUM(amount_minor)::int
             FROM public.admin_expenses
            WHERE library_id = $1::uuid AND expense_date = $2::date AND mode = 'CASH'
-             AND status <> 'REJECTED' AND deleted_at IS NULL${branchFilter}
+             AND status::text <> 'REJECTED' AND deleted_at IS NULL${branchFilter}
         ), 0) AS "totalExpensesMinor",
         COALESCE((
-          SELECT COUNT(*) FILTER (WHERE status IN ('PENDING', 'VARIANCE'))::int
+          SELECT COUNT(*) FILTER (WHERE status::text IN ('PENDING', 'VARIANCE'))::int
             FROM public.admin_daily_settlements
            WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}
         ), 0) AS "pendingCount",
         COALESCE((
-          SELECT COUNT(*) FILTER (WHERE status IN ('SUBMITTED', 'APPROVED', 'SETTLED'))::int
+          SELECT COUNT(*) FILTER (WHERE status::text IN ('SUBMITTED', 'APPROVED', 'SETTLED'))::int
             FROM public.admin_daily_settlements
            WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}
         ), 0) AS "settledCount"`,

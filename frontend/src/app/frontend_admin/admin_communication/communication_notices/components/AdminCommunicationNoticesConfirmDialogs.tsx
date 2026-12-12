@@ -35,10 +35,12 @@ export function AdminCommunicationNoticesConfirmDialogs({
         <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen) onCloseDelete(); }}>
           <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-[400px]">
             <DialogTitle className="text-lg mb-2 font-bold text-text-primary">{t('NOTICE_DELETE_DIALOG_TITLE')}</DialogTitle>
-            <DialogDescription className="mb-5 text-sm text-text-secondary">{t('NOTICE_DELETE_BLOCKED_DESCRIPTION', { title: deleteItem.title })}</DialogDescription>
+            <DialogDescription className="mb-5 text-sm text-text-secondary">
+              {isDemoMode ? t('NOTICE_DELETE_BLOCKED_DESCRIPTION', { title: deleteItem.title }) : `Delete notice "${deleteItem.title}"?`}
+            </DialogDescription>
             <div className="flex-wrap border-border pt-3 mt-6 flex justify-end gap-3">
               <button type="button" data-testid="admin_communication-page-control-008" onClick={onCloseDelete} className="min-h-11 px-4 py-2 border border-border text-primary rounded hover:bg-surface-hover motion-safe:transition-colors">{t('NOTICE_CANCEL')}</button>
-              <button type="button" data-testid="admin_communication-page-control-009" disabled={!isDemoMode} title={!isDemoMode ? t('NOTICE_DELETE_BLOCKED_TOAST') : undefined} onClick={onConfirmDelete} className="min-h-11 px-4 py-2 bg-danger-bg text-danger-text rounded motion-safe:transition-colors">{t('NOTICE_WHY_UNAVAILABLE')}</button>
+              <button type="button" data-testid="admin_communication-page-control-009" onClick={onConfirmDelete} className="min-h-11 px-4 py-2 bg-danger-bg text-danger-text rounded motion-safe:transition-colors">{isDemoMode ? t('NOTICE_WHY_UNAVAILABLE') : 'Delete Notice'}</button>
             </div>
           </DialogContent>
         </Dialog>

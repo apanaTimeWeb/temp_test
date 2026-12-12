@@ -33,7 +33,7 @@ export function ManagerAssetsMaintenanceAutoExpenseCard({
         </label>
         <span className="text-xs text-emerald-700 dark:text-emerald-300 font-mono font-bold">{formatMaintenanceInrRupees(costValue)}</span>
       </div>
-      <p className="text-[11px] text-emerald-200 opacity-80 leading-relaxed pl-6">
+      <p className="text-[11px] text-emerald-700 dark:text-emerald-200 opacity-80 leading-relaxed pl-6">
         Automatically logs a &quot;Maintenance&quot; expense voucher into Operating Expenses so repair costs are never omitted from accounts ledger.
       </p>
       {autoPostToExpenses && (

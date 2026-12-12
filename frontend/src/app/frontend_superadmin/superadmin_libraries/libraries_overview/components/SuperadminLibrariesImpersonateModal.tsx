@@ -86,7 +86,7 @@ export default function SuperadminLibrariesImpersonateModal({
           </div>
 
           {/* Security & Compliance Notice */}
-          <div className="flex items-start gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300">
+          <div className="flex items-start gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
             <AlertTriangle size={16} className="shrink-0 mt-0.5" />
             <div className="text-[11px] leading-relaxed">
               <strong>Audit Policy:</strong> Impersonation sessions are cryptographically signed. All modifications will be attributed to your SuperAdmin credential in the immutable audit trail.

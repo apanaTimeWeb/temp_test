@@ -5,9 +5,12 @@ import { AdminSettingsBranchesMobileList } from '@/app/frontend_admin/admin_sett
 import { AdminSettingsBranchesTable } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesTable';
 import { ADMIN_SETTINGS_BRANCHES_DEMO_DATA } from '@/app/frontend_admin/admin_settings/settings_branches/config/admin_settings_branches.demo_data';
 import type { AdminBranchSortField, AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
+import {
+  fetchAdminSettingsBranchesEnvelope,
+  upsertAdminSettingsBranchEnvelope,
+} from '@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Building2, Search } from 'lucide-react';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -21,14 +24,26 @@ export default function AdminSettingsBranchesPanel() {
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/admin/settings/branches', { method: 'GET' }).then((res) => {
+    void fetchAdminSettingsBranchesEnvelope().then((res) => {
       if (!active || !res.success) return;
       const rows = Array.isArray(res.data)
         ? res.data
         : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
           ? ((res.data as { items: unknown[] }).items)
           : [];
-      setBranches(rows as AdminSettingsBranchRecord[]);
+      const normalized: AdminSettingsBranchRecord[] = (rows as Record<string, unknown>[]).map((r) => ({
+        id: String(r.id ?? ''),
+        name: String(r.name ?? 'Branch'),
+        code: String(r.code ?? ''),
+        manager: String(r.manager ?? r.managerName ?? ''),
+        phone: String(r.phone ?? ''),
+        email: String(r.email ?? ''),
+        address: String(r.address ?? ''),
+        timing: String(r.timing ?? r.timingLabel ?? ''),
+        totalCapacity: Number(r.totalCapacity ?? 0),
+        status: String(r.status ?? 'ACTIVE').toUpperCase() === 'INACTIVE' ? 'Inactive' : 'Active',
+      }));
+      setBranches(normalized);
     }).catch(() => undefined);
     return () => { active = false; };
   }, [isDemoMode]);
@@ -99,11 +114,7 @@ export default function AdminSettingsBranchesPanel() {
     };
     if (!isDemoMode) {
       try {
-        await apiFetch<unknown>(`/api/v1/admin/settings/branches/${encodeURIComponent(branchId)}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify(dtoPayload),
-        });
+        await upsertAdminSettingsBranchEnvelope(branchId, dtoPayload);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update branch settings');
         return;
@@ -120,11 +131,7 @@ export default function AdminSettingsBranchesPanel() {
     const newStatus: 'Active' | 'Inactive' = target.status === 'Active' ? 'Inactive' : 'Active';
     if (!isDemoMode) {
       try {
-        await apiFetch<unknown>(`/api/v1/admin/settings/branches/${encodeURIComponent(branchId)}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({ status: newStatus === 'Active' ? 'ACTIVE' : 'INACTIVE' }),
-        });
+        await upsertAdminSettingsBranchEnvelope(branchId, { status: newStatus === 'Active' ? 'ACTIVE' : 'INACTIVE' });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update branch status');
         return;

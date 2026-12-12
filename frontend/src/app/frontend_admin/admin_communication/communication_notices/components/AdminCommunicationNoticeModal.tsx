@@ -12,6 +12,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { AlertTriangle, Building2, Mail, MessageSquare, Radio, Send, ShieldAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { UseFormReturn } from 'react-hook-form';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 const NOTICE_QUICK_PRESETS: ReadonlyArray<{
   preset: NoticePresetType;
@@ -169,18 +170,23 @@ export function AdminCommunicationNoticeModal({
                   <Building2 size={14} className="text-primary-text" />
                   Target Audience / Branch
                 </label>
-                <select
+                <SearchableCombobox
                   id="admin-communication-notice-branch"
-                  className="min-h-11 border-border bg-input text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary py-2 px-3 border rounded w-full"
-                  {...noticeForm.register('targetBranch')}
-                >
-                  <option value="All Branches">All Branches (Network-Wide Notice)</option>
-                  {branches.map((b) => (
-                    <option key={b.id} value={b.name}>
-                      {b.name} ({b.code})
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: 'All Branches', label: 'All Branches (Network-Wide Notice)' },
+                    ...branches.map((b): ComboboxOption => ({
+                      value: b.name,
+                      label: b.name,
+                      subLabel: b.code,
+                    })),
+                  ]}
+                  value={noticeForm.watch('targetBranch')}
+                  onChange={(val) => noticeForm.setValue('targetBranch', val, { shouldDirty: true, shouldValidate: true })}
+                  placeholder="Select branch or All Branches..."
+                  searchPlaceholder="Search branch..."
+                  clearable={false}
+                  countLabel="branches"
+                />
                 <span className="mt-1 block text-xs text-text-secondary">
                   Choose specific library branch or broadcast across all network locations.
                 </span>

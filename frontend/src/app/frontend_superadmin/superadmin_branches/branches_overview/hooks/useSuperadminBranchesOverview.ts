@@ -2,11 +2,12 @@
 // RESPONSIBILITY: Own state and lifecycle for Branch Management (Module 03).
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { createIdempotencyKey } from '@/lib/api';
 import { toast } from 'sonner';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchSuperadminBranchesApi,
+  fetchSuperadminBranchesLibrariesApi,
   createSuperadminBranchApi,
   updateSuperadminBranchApi,
   updateSuperadminBranchStatusApi,
@@ -35,7 +36,7 @@ export function useSuperadminBranchesOverview() {
         setBranches(items as any);
       }
     }).catch(() => undefined);
-    void apiFetch<unknown>('/api/v1/superadmin/libraries', { method: 'GET' }).then((res) => {
+    void fetchSuperadminBranchesLibrariesApi().then((res) => {
       const items = extractSuperadminArray(res);
       if (!active || !items || items.length === 0) return;
       const mapped = items.map((raw) => {
@@ -65,7 +66,7 @@ export function useSuperadminBranchesOverview() {
     setAuditLogs((prev) => [newLog, ...prev]);
   }, []);
 
-  const createBranch = useCallback((data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>): { success: boolean; error?: string } => {
+  const createBranch = useCallback(async (data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>): Promise<{ success: boolean; error?: string }> => {
     const parentLib = availableLibraries.find((l) => l.id === data.libraryId);
     if (parentLib && parentLib.currentBranchCount >= parentLib.maxBranchesAllowed) {
       return {
@@ -93,6 +94,7 @@ export function useSuperadminBranchesOverview() {
       code: data.code.trim().toUpperCase(),
       libraryId: data.libraryId,
       city: data.city.trim(),
+      ...(data.state?.trim() ? { state: data.state.trim() } : {}),
       address: data.address.trim(),
       capacity: Math.max(1, Number(data.capacity) || 1),
       shifts: Number((data as unknown as Record<string, unknown>).shifts) || 2,
@@ -105,22 +107,22 @@ export function useSuperadminBranchesOverview() {
       status: 'active' as const,
       allowedModules: allowedModuleList.length > 0 ? allowedModuleList : ['catalog', 'circulation', 'seats', 'fees'],
     };
-    void createSuperadminBranchApi(
+    const res = await createSuperadminBranchApi(
       backendPayload as unknown as Omit<SuperadminBranchRecord, 'id' | 'createdAt'>,
       createIdempotencyKey(),
-    )
-      .then((res) => {
-        const createdId = res.success && res.data && typeof res.data === 'object' && 'id' in res.data ? String(res.data.id) : undefined;
-        if (createdId) {
-          setBranches((prev) => prev.map((b) => (b.id === newBranch.id ? { ...b, id: createdId } : b)));
-        }
-      })
-      .catch((err) => {
-        setBranches((prev) => prev.filter((b) => b.id !== newBranch.id));
-        toast.error(err instanceof Error ? err.message : 'Failed to create branch on server');
-      });
+    );
+    if (!res.success) {
+      setBranches((prev) => prev.filter((b) => b.id !== newBranch.id));
+      const errMsg = res.error || 'Failed to create branch on server';
+      toast.error(errMsg);
+      return { success: false, error: errMsg };
+    }
+    const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String(res.data.id) : undefined;
+    if (createdId) {
+      setBranches((prev) => prev.map((b) => (b.id === newBranch.id ? { ...b, id: createdId } : b)));
+    }
     recordAudit({
-      branchId: newBranch.id, branchCode: newBranch.code, branchName: newBranch.name,
+      branchId: createdId || newBranch.id, branchCode: newBranch.code, branchName: newBranch.name,
       action: 'CREATE', performedBy: 'SuperAdmin',
       details: `Created under tenant "${data.libraryName}" with capacity ${data.capacity}`,
     });
@@ -132,6 +134,7 @@ export function useSuperadminBranchesOverview() {
     void updateSuperadminBranchApi(id, {
       ...(updates.name !== undefined ? { name: updates.name } : {}),
       ...(updates.city !== undefined ? { city: updates.city } : {}),
+      ...(updates.state !== undefined ? { state: updates.state } : {}),
       ...(updates.address !== undefined ? { address: updates.address } : {}),
       ...(updates.capacity !== undefined ? { capacity: Number(updates.capacity) } : {}),
       ...(updates.workingHours !== undefined ? { workingHours: updates.workingHours } : {}),

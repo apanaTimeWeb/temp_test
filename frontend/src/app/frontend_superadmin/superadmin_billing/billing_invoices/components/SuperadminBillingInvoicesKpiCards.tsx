@@ -28,7 +28,7 @@ export default function SuperadminBillingInvoicesKpiCards() {
             <TrendingUp size={18} />
           </div>
         </div>
-        <div className="text-2xl sm:text-3xl font-black text-slate-100 tracking-tight font-mono">
+        <div className="text-2xl sm:text-3xl font-black text-text-primary tracking-tight font-mono">
           {FormatCurrency(lifetimeCollectionsMinor, currencyCode, locale)}
         </div>
         <div className="mt-3 flex items-center justify-between text-xs">

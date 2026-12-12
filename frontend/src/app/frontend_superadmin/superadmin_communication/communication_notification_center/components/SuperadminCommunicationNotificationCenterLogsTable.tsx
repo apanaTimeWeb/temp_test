@@ -92,7 +92,7 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
             placeholder="Search delivery logs by recipient, library, or failure reason..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 motion-safe:transition-all shadow-inner"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-text-primary placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 motion-safe:transition-all shadow-inner"
           />
         </div>
 
@@ -206,7 +206,7 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
                   <td className="px-4 py-3.5 max-w-xs">
                     {isFailed && log.failureReason ? (
                       <div className="text-xs text-rose-700 dark:text-rose-300 leading-tight">
-                        <span className="font-bold text-rose-200">Reason:</span> {log.failureReason}
+                        <span className="font-bold text-rose-700 dark:text-rose-200">Reason:</span> {log.failureReason}
                         <p className="text-2xs text-slate-600 dark:text-slate-400 mt-0.5">Retries: {log.retryCount}/{log.maxRetries}</p>
                       </div>
                     ) : (

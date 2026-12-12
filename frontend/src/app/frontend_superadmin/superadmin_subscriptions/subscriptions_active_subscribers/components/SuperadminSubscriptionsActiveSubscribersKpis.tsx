@@ -28,11 +28,11 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
             <TrendingUp className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">
           {formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale)}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
             Recurring Active
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">100% Verified</span>
@@ -50,11 +50,11 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
             <CheckCircle className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">
           {paidCount}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-300 border border-indigo-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
             {Math.round((paidCount / Math.max(1, subs.length)) * 100)}% Current
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">Healthy</span>
@@ -72,11 +72,11 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
             <Clock className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">
           {dueCount}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300 border border-amber-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300 border border-amber-500/20">
             Payment Pending
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">7 Days</span>
@@ -94,11 +94,11 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
             <AlertCircle className="h-4 w-4" />
           </div>
         </div>
-        <div className="mt-3 text-2xl sm:text-3xl font-black text-slate-100">
+        <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">
           {overdueCount}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-300 border border-rose-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:text-rose-300 border border-rose-500/20">
             Action Required
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">Grace Expired</span>

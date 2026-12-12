@@ -34,7 +34,7 @@ export function SuperadminCommunicationNotificationCenterComposeChannelSelector(
           <select
             {...register('category')}
             onChange={(e) => onCategoryChange(e.target.value as NotificationCategory)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-text-primary focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
           >
             <option value="ADMIN_INVITATION" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Admin Invitations</option>
             <option value="WELCOME_MESSAGE" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Welcome Message</option>
@@ -75,7 +75,7 @@ export function SuperadminCommunicationNotificationCenterComposeChannelSelector(
             onClick={() => onChannelToggle('EMAIL')}
             className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 cursor-pointer motion-safe:transition-all ${
               selectedChannels.includes('EMAIL')
-                ? 'bg-sky-500/20 text-sky-300 border-sky-500/40 shadow-xs'
+                ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 border-sky-500/40 shadow-xs'
                 : 'border-indigo-500/20 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900/60'
             }`}
           >
@@ -88,7 +88,7 @@ export function SuperadminCommunicationNotificationCenterComposeChannelSelector(
             onClick={() => onChannelToggle('SMS')}
             className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 cursor-pointer motion-safe:transition-all ${
               selectedChannels.includes('SMS')
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-xs'
+                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 shadow-xs'
                 : 'border-indigo-500/20 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900/60'
             }`}
           >
@@ -101,7 +101,7 @@ export function SuperadminCommunicationNotificationCenterComposeChannelSelector(
             onClick={() => onChannelToggle('WHATSAPP')}
             className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 cursor-pointer motion-safe:transition-all ${
               selectedChannels.includes('WHATSAPP')
-                ? 'bg-teal-500/20 text-teal-300 border-teal-500/40 shadow-xs'
+                ? 'bg-teal-500/20 text-teal-700 dark:text-teal-300 border-teal-500/40 shadow-xs'
                 : 'border-indigo-500/20 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900/60'
             }`}
           >

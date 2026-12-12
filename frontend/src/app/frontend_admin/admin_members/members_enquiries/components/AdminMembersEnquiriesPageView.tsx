@@ -124,7 +124,7 @@ export default function AdminEnquiriesPageView() {
 
   return (
     <div className="w-full space-y-6 text-text-primary pb-10">
-      <div role="status" className="sr-only"><span>{t('CRM_DEMO_BANNER')}</span></div>
+      {isDemoMode && <div role="status" className="sr-only"><span>{t('CRM_DEMO_BANNER')}</span></div>}
       <div className="min-w-0 space-y-6 text-text-primary">
         <AdminMembersEnquiriesHeaderKpis
           timeFiltered={timeFiltered}
@@ -256,11 +256,7 @@ export default function AdminEnquiriesPageView() {
         )}
 
         {view === 'table' && (
-          isDemoMode ? (
-            <AdminEnquiriesTable enquiries={timeFiltered} onSelectEnquiry={setSelectedEnquiryModal} />
-          ) : (
-            <p role="status" className="mt-12 rounded-lg border border-warning bg-warning-bg p-4 text-warning-text">{t('TABLE_UNAVAILABLE')}</p>
-          )
+          <AdminEnquiriesTable enquiries={timeFiltered} onSelectEnquiry={setSelectedEnquiryModal} />
         )}
       </div>
 

@@ -201,7 +201,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
       {selected && <SuperadminAuditLogsOverviewDetailDrawer log={selected} onClose={closeSelected} />}
 
       {/* Notice Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200 backdrop-blur-md" role="status">
+      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-200 backdrop-blur-md" role="status">
         <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <p className="min-w-0 flex-1 leading-relaxed">
           {t('COPY.SAMPLE_AUDIT_DATA_ONLY_THIS_ARCHIVE_IS_NOT_CONNECTED_TO_A_LIVE_AUDIT_STREAM_THESE_ROWS_DO_NOT_VERIFY_REAL_OPERATIONS')}
@@ -257,7 +257,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 text-xs font-semibold cursor-pointer motion-safe:transition-all"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 text-xs font-semibold cursor-pointer motion-safe:transition-all"
                 title="Clear all filters"
               >
                 <RotateCcw size={12} className="text-rose-600 dark:text-rose-400" />
@@ -265,7 +265,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
               </button>
             )}
 
-            <span className="text-xs text-indigo-300/80 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20" aria-live="polite">
+            <span className="text-xs text-indigo-700 dark:text-indigo-300/80 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20" aria-live="polite">
               {filtered.length} {t('COPY.SAMPLE_ENTRIES')}
             </span>
           </div>
@@ -275,7 +275,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
               type="button"
               onClick={handleRefresh}
               disabled={isRefreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 text-xs font-semibold cursor-pointer motion-safe:transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 text-xs font-semibold cursor-pointer motion-safe:transition-all disabled:opacity-50"
               title="Refresh audit event stream"
             >
               <RotateCw size={13} className={`text-sky-400 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} />

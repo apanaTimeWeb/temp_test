@@ -39,7 +39,7 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
             <UserX size={18} />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-100">
+            <h3 className="text-sm sm:text-base font-bold text-text-primary">
               Locked Accounts & Recovery Operations
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -47,7 +47,7 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
             </p>
           </div>
         </div>
-        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300">
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300">
           {lockedAccounts.length} Accounts Currently Locked
         </span>
       </div>
@@ -75,7 +75,7 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
             <tbody className="divide-y divide-indigo-500/10 font-mono">
               {paginatedAccounts.map((acc) => (
                 <tr key={acc.id} className="hover:bg-indigo-950/20 transition-colors">
-                  <td className="py-3 px-3 font-sans font-bold text-slate-100">{acc.email}</td>
+                  <td className="py-3 px-3 font-sans font-bold text-text-primary">{acc.email}</td>
                   <td className="py-3 px-3 font-sans">
                     <span className="px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
                       {acc.role}
@@ -90,14 +90,14 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
                       <button
                         type="button"
                         onClick={() => onUnlockAccount(acc.id, acc.email)}
-                        className="px-3 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-[11px] font-semibold text-emerald-300 active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+                        className="px-3 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
                       >
                         Unlock
                       </button>
                       <button
                         type="button"
                         onClick={() => onSendRecoveryLink(acc.email)}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-[11px] font-semibold text-indigo-300 active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
                       >
                         <Send size={11} />
                         <span>Send Link</span>

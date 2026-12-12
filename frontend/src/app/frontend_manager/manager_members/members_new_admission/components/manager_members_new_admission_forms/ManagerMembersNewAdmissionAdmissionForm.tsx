@@ -14,7 +14,8 @@ import { useManagerMembersNewAdmissionConfirm } from '@/app/frontend_manager/man
 import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionUnsavedChangesGuard';
 import { consumeEnquiryConversionPrefill, formatAdmissionInr, persistCompletedAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import type { DynamicPlanOption } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { submitManagerNewAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
+import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { calculateAdmissionFee, getLibraryPricingConfig, type LibraryPricingConfig } from '@/lib/pricing/libraryPricingEngine';
 import { useRouter } from 'next/navigation';
@@ -37,6 +38,46 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   useManagerMembersNewAdmissionUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi, replayAnchorOnConfirm: true });
 
   const [conversionOrigin, setConversionOrigin] = useState<{ enquiryId: string; name: string } | null>(null);
+  const [liveBranchId, setLiveBranchId] = useState<string>('');
+  const [liveOptions, setLiveOptions] = useState<{
+    plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
+    shifts: Array<{ id: string; name: string }>;
+    availableSeats: Array<{ id: string; seatCode: string }>;
+    availableLockers: Array<{ id: string; lockerCode: string }>;
+  }>({ plans: [], shifts: [], availableSeats: [], availableLockers: [] });
+
+  useEffect(() => {
+    if (isFrontendDemoModeEnabled()) return;
+    let active = true;
+    void apiFetch<Record<string, unknown>>('/api/v1/manager/settings/branch-info')
+      .then(async (res) => {
+        const branchObj = (res?.data && typeof res.data === 'object' ? res.data : res) as { branchId?: string };
+        const bId = branchObj?.branchId;
+        if (!active || !bId) return;
+        setLiveBranchId(bId);
+        const optRes = await apiFetch<Record<string, unknown>>(
+          `/api/v1/manager/members/new-admission/options?branchId=${encodeURIComponent(bId)}`,
+        );
+        const optData = (optRes?.data && typeof optRes.data === 'object' ? optRes.data : optRes) as {
+          plans?: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
+          shifts?: Array<{ id: string; name: string }>;
+          availableSeats?: Array<{ id: string; seatCode: string }>;
+          availableLockers?: Array<{ id: string; lockerCode: string }>;
+        };
+        if (active && optData) {
+          setLiveOptions({
+            plans: optData.plans ?? [],
+            shifts: optData.shifts ?? [],
+            availableSeats: optData.availableSeats ?? [],
+            availableLockers: optData.availableLockers ?? [],
+          });
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const parsed = consumeEnquiryConversionPrefill();
@@ -188,30 +229,49 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     const expectedDueDate = values.promiseDueDate || new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
 
     if (!isFrontendDemoModeEnabled()) {
+      const shiftQuery = (selectedShifts[0] ?? values.shift ?? '').toLowerCase();
+      const matchedShift =
+        liveOptions.shifts.find((s) => s.name.toLowerCase().includes(shiftQuery) || shiftQuery.includes(s.name.toLowerCase())) ??
+        liveOptions.shifts[0];
+      const cleanSeat = (values.seat ?? '').replace(/^S-0*/i, '').trim();
+      const matchedSeat =
+        liveOptions.availableSeats.find(
+          (s) => s.seatCode === values.seat || s.seatCode.replace(/^S-0*/i, '') === cleanSeat,
+        ) ?? liveOptions.availableSeats[0];
+      const planQuery = (values.plan ?? '').toLowerCase();
+      const matchedPlan =
+        liveOptions.plans.find((p) => p.name.toLowerCase().includes(planQuery) || planQuery.includes(p.name.toLowerCase())) ??
+        liveOptions.plans[0];
+      const matchedLocker = values.locker
+        ? liveOptions.availableLockers.find((l) => l.lockerCode === values.locker || l.id === values.locker)
+        : undefined;
+
+      if (!liveBranchId || !matchedShift?.id || !matchedSeat?.id || !matchedPlan?.id) {
+        setIsSubmitting(false);
+        toast.error('Branch, shift, available seat, or plan options are missing for this branch.');
+        return;
+      }
+
       try {
-        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/members/new-admission', {
-          method: 'POST',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            branchId: '00000000-0000-4000-8000-000000000020',
-            fullName: values.fullName,
-            phone: values.phone,
-            email: values.email || undefined,
-            gender: values.gender || undefined,
-            dob: values.dob || undefined,
-            address: values.address || undefined,
-            parentPhone: values.parentPhone || undefined,
-            shiftId: values.shift,
-            seatId: values.seat,
-            lockerId: values.locker || undefined,
-            planId: values.plan,
-            amountPaidMinor: Math.max(100, Math.round(amountPaidNum * 100)),
-            dueFeeMinor: balanceDue > 0 ? Math.round(balanceDue * 100) : 0,
-            paymentMode: values.paymentMode,
-            paymentType: isPartial ? 'partial' : 'full',
-            promiseDueDate: isPartial ? expectedDueDate : undefined,
-            enquiryId: conversionOrigin?.enquiryId || undefined,
-          }),
+        const res = await submitManagerNewAdmission({
+          branchId: liveBranchId,
+          fullName: values.fullName,
+          phone: values.phone,
+          email: values.email || undefined,
+          gender: values.gender || undefined,
+          dob: values.dob || undefined,
+          address: values.address || undefined,
+          parentPhone: values.parentPhone || undefined,
+          shiftId: matchedShift.id,
+          seatId: matchedSeat.id,
+          lockerId: matchedLocker?.id || undefined,
+          planId: matchedPlan.id,
+          amountPaidMinor: Math.max(100, Math.round(amountPaidNum * 100)),
+          dueFeeMinor: balanceDue > 0 ? Math.round(balanceDue * 100) : 0,
+          paymentMode: values.paymentMode,
+          paymentType: isPartial ? 'partial' : 'full',
+          promiseDueDate: isPartial ? expectedDueDate : undefined,
+          enquiryId: conversionOrigin?.enquiryId || undefined,
         });
         const returnedSmartId =
           res.data && typeof res.data === 'object' && 'smartId' in res.data

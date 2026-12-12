@@ -60,12 +60,12 @@ export default function SuperadminSupportTicketsConversationThread({
             }
             return (
               <div key={msg.id} className={`flex items-start gap-3 ${isStaff ? 'flex-row-reverse' : ''}`}>
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-sm font-bold text-xs ${isStaff ? 'bg-emerald-500/20 border border-emerald-500/30 text-emerald-300' : 'bg-indigo-500/20 border border-indigo-500/30 text-indigo-300'}`}>
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-sm font-bold text-xs ${isStaff ? 'bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300' : 'bg-indigo-500/20 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300'}`}>
                   {isStaff ? <Headphones size={15} /> : msg.sender.charAt(0)}
                 </div>
                 <div className={`flex-1 min-w-0 flex flex-col ${isStaff ? 'items-end' : 'items-start'}`}>
                   <div className={`flex items-center gap-2 mb-0.5 ${isStaff ? 'flex-row-reverse' : ''}`}>
-                    <span className="text-xs font-bold text-slate-100">{msg.sender}</span>
+                    <span className="text-xs font-bold text-text-primary">{msg.sender}</span>
                     <span className={`text-[9px] uppercase font-bold px-1.5 py-0.5 rounded ${isStaff ? 'bg-emerald-50/60 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30' : 'bg-indigo-50/60 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30'}`}>
                       {isStaff ? 'Support Staff' : 'Library Admin'}
                     </span>
@@ -84,7 +84,7 @@ export default function SuperadminSupportTicketsConversationThread({
 
       <div className="shrink-0 rounded-xl border border-indigo-500/25 bg-white dark:bg-[#0b0f2a] p-3 shadow-lg space-y-2">
         {operationMessage && (
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-200 flex items-center gap-2" role="alert">
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-200 flex items-center gap-2" role="alert">
             <span>{operationMessage}</span>
           </div>
         )}

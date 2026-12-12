@@ -8,6 +8,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Armchair, Building2, Layers, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface AdminSeatsMatrixBulkGenerateModalProps {
   isOpen: boolean;
@@ -146,16 +147,16 @@ export default function AdminSeatsMatrixBulkGenerateModal({
                 <Building2 size={13} className="text-primary" aria-hidden="true" />
                 <span>Target Branch</span>
               </label>
-              <select
+              <SearchableCombobox
                 id="bulk-seat-branch"
+                options={BRANCH_OPTIONS.map((b): ComboboxOption => ({ value: b.name, label: b.name }))}
                 value={selectedBranch}
-                onChange={(e) => setSelectedBranch(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
-              >
-                {BRANCH_OPTIONS.map((b) => (
-                  <option key={b.id} value={b.name}>{b.name}</option>
-                ))}
-              </select>
+                onChange={setSelectedBranch}
+                placeholder="Select branch..."
+                searchPlaceholder="Search branch..."
+                clearable={false}
+                countLabel="branches"
+              />
             </div>
 
             <div className="space-y-1.5">

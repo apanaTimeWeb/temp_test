@@ -81,7 +81,7 @@ export default function ManagerFinanceTrustScoresKpiGrid({
           <div className="mt-3">
             <div className="flex items-center justify-between gap-2">
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 font-sans">
-                {avgTrustScore}<span className="text-sm font-normal text-emerald-300/60">/100</span>
+                {avgTrustScore}<span className="text-sm font-normal text-emerald-700 dark:text-emerald-300/60">/100</span>
               </div>
               <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 Campus Standing

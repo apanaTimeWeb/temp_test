@@ -92,25 +92,25 @@ export default function SuperadminPaymentFailureRulesModal({
       condition: 'Payment Pending',
       behavior: 'Status held in Pending state until gateway verification; webhook listener awaits definitive capture response.',
       status: 'Pending',
-      badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
     },
     {
       condition: 'Payment Failed',
       behavior: `Automated retry sequence activated (Attempt 1 to ${maxRetries} over 72h). SuperAdmin and Library Admin receive instant failure alerts.`,
       status: 'Retry',
-      badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+      badge: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
     },
     {
       condition: 'Delayed Webhook',
       behavior: 'Gateway polled idempotently via polling queue; server verifies captured transaction ID before updating subscriber ledger.',
       status: 'Verified',
-      badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+      badge: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
     },
     {
       condition: 'Duplicate Callback',
       behavior: 'Idempotency key enforcement ensures duplicate payment callbacks from gateway are discarded with zero double charge.',
       status: 'Protected',
-      badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+      badge: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
     },
     {
       condition: 'Renewal Overdue',
@@ -128,13 +128,13 @@ export default function SuperadminPaymentFailureRulesModal({
       condition: 'Payment Post-Suspension',
       behavior: 'Immediate automatic restoration. Read-write permissions restored across all tenant branches in real-time.',
       status: 'Restored',
-      badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+      badge: 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30',
     },
     {
       condition: 'Refund Initiated',
       behavior: 'Credit note generated, refund transaction reference logged, access held active until end of billing cycle.',
       status: 'Tracked',
-      badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+      badge: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
     },
   ];
 
@@ -153,7 +153,7 @@ export default function SuperadminPaymentFailureRulesModal({
           <div className="flex items-center gap-2">
             <ShieldAlert size={20} className="text-amber-600 dark:text-amber-400" />
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-100">Payment Failure Conditions & Data Retention Rules</h2>
+              <h2 className="text-base sm:text-lg font-bold text-text-primary">Payment Failure Conditions & Data Retention Rules</h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">Strict automated failure handling and zero-data-loss architecture policies</p>
             </div>
           </div>
@@ -201,7 +201,7 @@ export default function SuperadminPaymentFailureRulesModal({
               <div key={index} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-100">{item.condition}</span>
+                    <span className="font-bold text-text-primary">{item.condition}</span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${item.badge}`}>
                       {item.status}
                     </span>
@@ -246,7 +246,7 @@ export default function SuperadminPaymentFailureRulesModal({
               type="button"
               disabled={isVerifyingWebhook}
               onClick={handleTestWebhookReverify}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 font-semibold active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25 font-semibold active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all"
             >
               <RefreshCw size={12} className={isVerifyingWebhook ? 'motion-safe:animate-spin' : ''} />
               <span>{isVerifyingWebhook ? 'Re-verifying...' : 'Re-verify Webhook'}</span>
@@ -255,7 +255,7 @@ export default function SuperadminPaymentFailureRulesModal({
               type="button"
               disabled={isSimulatingIdempotency}
               onClick={handleTestIdempotency}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 font-semibold active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 font-semibold active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all"
             >
               <Check size={12} />
               <span>Test Idempotency</span>

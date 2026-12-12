@@ -3,8 +3,11 @@
 
 import { ADMIN_PROFILE_DEMO_ACCOUNT } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
 import { AdminProfileEditSchema,getAdminProfileValidationMessageKey,type AdminProfileEditFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
+import {
+  fetchAdminProfile,
+  updateAdminProfile,
+} from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
 import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2,FileText,Mail,Phone,User,UserCog } from 'lucide-react';
@@ -16,29 +19,55 @@ import { toast } from 'sonner';
 /** Owns edit-profile draft validation; it never claims to persist without an approved profile API. */
 export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsProfileFormProps) {
   const t = useTranslations('ADMIN_PROFILE');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<AdminProfileEditFormValues>({
     resolver: zodResolver(AdminProfileEditSchema),
     mode: 'onBlur',
-    defaultValues: {
-      fullName: t(ADMIN_PROFILE_DEMO_ACCOUNT.nameKey),
-      phone: ADMIN_PROFILE_DEMO_ACCOUNT.phone,
-      email: ADMIN_PROFILE_DEMO_ACCOUNT.email,
-      bio: t(ADMIN_PROFILE_DEMO_ACCOUNT.bio),
-    },
+    defaultValues: isDemoMode
+      ? {
+          fullName: t(ADMIN_PROFILE_DEMO_ACCOUNT.nameKey),
+          phone: ADMIN_PROFILE_DEMO_ACCOUNT.phone,
+          email: ADMIN_PROFILE_DEMO_ACCOUNT.email,
+          bio: t(ADMIN_PROFILE_DEMO_ACCOUNT.bio),
+        }
+      : {
+          fullName: '',
+          phone: '',
+          email: '',
+          bio: '',
+        },
   });
   useEffect(() => { onDirtyChange(isDirty); }, [isDirty, onDirtyChange]);
 
-  const isDemoMode = isFrontendDemoModeEnabled();
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void fetchAdminProfile()
+      .then((res) => {
+        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
+        const d = res.data;
+        const clean = (v: unknown) => {
+          const s = typeof v === 'string' ? v.trim() : '';
+          return s === '—' || s === '-' ? '' : s;
+        };
+        reset({
+          fullName: clean(d.libraryName),
+          phone: clean(d.contactPhone),
+          email: clean(d.contactEmail),
+          bio: typeof d.bio === 'string' ? d.bio : '',
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, reset]);
   const handleValidateDraft = handleSubmit((values) => {
     if (!isDemoMode) {
-      void apiFetch<unknown>('/api/v1/admin/settings/profile', {
-        method: 'PATCH',
-        idempotencyKey: createIdempotencyKey(),
-        body: JSON.stringify({
-          libraryName: values.fullName.trim(),
-          contactEmail: values.email.trim(),
-          contactPhone: values.phone.trim(),
-        }),
+      void updateAdminProfile({
+        libraryName: values.fullName.trim(),
+        contactEmail: values.email.trim(),
+        contactPhone: values.phone.trim(),
       })
         .then((res) => {
           if (!res.success) {
@@ -242,7 +271,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
               disabled={isSubmitting}
             >
               <CheckCircle2 size={16} strokeWidth={2.2} />
-              <span>{t('VALIDATE_DEMO_DRAFT')}</span>
+              <span>{isDemoMode ? t('VALIDATE_DEMO_DRAFT') : 'Save Profile'}</span>
             </button>
           </div>
         </div>

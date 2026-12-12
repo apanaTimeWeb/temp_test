@@ -25,7 +25,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
       {/* 1. Header & Summary */}
       <div className="border-b border-border/80 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-100 mb-1 flex items-center gap-2">
+          <h2 className="text-base sm:text-lg font-bold text-text-primary mb-1 flex items-center gap-2">
             <KeyRound size={20} className="text-indigo-600 dark:text-indigo-400" />
             <span>SuperAdmin & Privileged Accounts Password Policy</span>
           </h2>
@@ -33,7 +33,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
             Enforces strict password complexity, expiration limits, history prevention, and modern cryptographic hashing.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-300 shrink-0">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shrink-0">
           <ShieldCheck size={13} />
           NIST 800-63B Compliant
         </span>
@@ -48,7 +48,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="flex items-center justify-between p-3.5 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-md">
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-slate-100">Require Uppercase Letters</h4>
+              <h4 className="text-xs sm:text-sm font-bold text-text-primary">Require Uppercase Letters</h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">At least one uppercase character (A-Z)</p>
             </div>
             <label className="sa-toggle cursor-pointer">
@@ -64,7 +64,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
 
           <div className="flex items-center justify-between p-3.5 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-md">
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-slate-100">Require Lowercase Letters</h4>
+              <h4 className="text-xs sm:text-sm font-bold text-text-primary">Require Lowercase Letters</h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">At least one lowercase character (a-z)</p>
             </div>
             <label className="sa-toggle cursor-pointer">
@@ -81,7 +81,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
 
           <div className="flex items-center justify-between p-3.5 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-md">
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-slate-100">Require Numeric Digits</h4>
+              <h4 className="text-xs sm:text-sm font-bold text-text-primary">Require Numeric Digits</h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">At least one numerical digit (0-9)</p>
             </div>
             <label className="sa-toggle cursor-pointer">
@@ -98,7 +98,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
 
           <div className="flex items-center justify-between p-3.5 border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0f143a]/75 to-slate-50 dark:to-[#090c24]/90 rounded-2xl shadow-xl backdrop-blur-md">
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-slate-100">Require Special Symbols</h4>
+              <h4 className="text-xs sm:text-sm font-bold text-text-primary">Require Special Symbols</h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">At least one punctuation or symbol (!@#$%)</p>
             </div>
             <label className="sa-toggle cursor-pointer">
@@ -190,7 +190,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
               <Cpu size={18} />
             </div>
             <div>
-              <h3 className="text-xs sm:text-sm font-bold text-slate-100">
+              <h3 className="text-xs sm:text-sm font-bold text-text-primary">
                 Modern Cryptographic Password Hashing Engine
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -205,7 +205,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
               onClick={() => setHashingAlgorithm('Argon2id')}
               className={`px-3 py-1 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
                 hashingAlgorithm === 'Argon2id'
-                  ? 'border-cyan-400 bg-cyan-500/25 text-cyan-300 shadow-sm'
+                  ? 'border-cyan-400 bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 shadow-sm'
                   : 'border-cyan-500/20 bg-white dark:bg-[#07131e]/70 text-slate-600 dark:text-slate-400 hover:border-cyan-500/40'
               }`}
             >
@@ -216,7 +216,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
               onClick={() => setHashingAlgorithm('bcrypt')}
               className={`px-3 py-1 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
                 hashingAlgorithm === 'bcrypt'
-                  ? 'border-cyan-400 bg-cyan-500/25 text-cyan-300 shadow-sm'
+                  ? 'border-cyan-400 bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 shadow-sm'
                   : 'border-cyan-500/20 bg-white dark:bg-[#07131e]/70 text-slate-600 dark:text-slate-400 hover:border-cyan-500/40'
               }`}
             >
@@ -236,7 +236,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
 
           <div className="p-3 rounded-xl border border-cyan-500/20 bg-white dark:bg-[#07131e]/80">
             <span className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold block">Work / Memory Cost</span>
-            <p className="text-xs font-bold text-slate-100 mt-0.5">
+            <p className="text-xs font-bold text-text-primary mt-0.5">
               {hashingAlgorithm === 'Argon2id' ? '64 MiB (65,536 KiB)' : 'Cost Factor 12 (4,096 r)'}
             </p>
             <p className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">Exhausts ASIC memory</p>
@@ -244,7 +244,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
 
           <div className="p-3 rounded-xl border border-cyan-500/20 bg-white dark:bg-[#07131e]/80">
             <span className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold block">Salt Entropy</span>
-            <p className="text-xs font-bold text-slate-100 mt-0.5">128-bit CSPRNG Salt</p>
+            <p className="text-xs font-bold text-text-primary mt-0.5">128-bit CSPRNG Salt</p>
             <p className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">Unique salt per hash</p>
           </div>
 

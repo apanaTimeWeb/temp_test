@@ -22,7 +22,7 @@ import {
   filterGapRowsByTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { Download, Printer } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerSeatGapReport } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -41,7 +41,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/accounts/seat-gap-report', { method: 'GET' })
+    void fetchManagerSeatGapReport()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)

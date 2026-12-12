@@ -55,7 +55,7 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
     >
       <div className="crm-card-name-block flex items-start justify-between gap-2 mb-2">
         <div className="flex-1 min-w-0">
-          <p className="crm-card-name font-bold text-sm text-slate-100 truncate">{enq.name}</p>
+          <p className="crm-card-name font-bold text-sm text-text-primary truncate">{enq.name}</p>
           <span className="crm-card-phone inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 font-mono mt-0.5">{maskManagerEnquiriesPhone(enq.phone)}</span>
         </div>
         <button

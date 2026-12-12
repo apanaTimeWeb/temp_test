@@ -1,6 +1,5 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { fetchSystemHealthOverview } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 import SuperadminSystemHealthOverviewHeaderStatus from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewHeaderStatus';
 import SuperadminSystemHealthOverviewDashboardSections from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewDashboardSections';
@@ -10,17 +9,24 @@ export default function SuperadminSystemHealthOverviewMain() {
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [, setRemoteHealth] = useState<unknown>(null);
+  const [remoteHealth, setRemoteHealth] = useState<Record<string, unknown> | null>(null);
   const refreshTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
-    void fetchSystemHealthOverview().then((res) => {
-      const payloadObj = extractSuperadminObject(res);
-      if (active && payloadObj) {
-        setRemoteHealth(payloadObj);
-      }
-    }).catch(() => undefined);
+    void fetchSystemHealthOverview()
+      .then((res) => {
+        if (!active || !res || typeof res !== 'object' || Array.isArray(res)) return;
+        const obj = res as unknown as Record<string, unknown>;
+        const unwrapped =
+          obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data) && !('telemetry' in obj)
+            ? (obj.data as Record<string, unknown>)
+            : obj;
+        setRemoteHealth(unwrapped);
+      })
+      .catch((err) => {
+        console.error('[SystemHealthOverview] fetch failed:', err);
+      });
     return () => { active = false; };
   }, [refreshTrigger]);
 
@@ -64,7 +70,7 @@ export default function SuperadminSystemHealthOverviewMain() {
         autoRefreshInterval={autoRefreshInterval}
         setAutoRefreshInterval={setAutoRefreshInterval}
       />
-      <SuperadminSystemHealthOverviewDashboardSections refreshTrigger={refreshTrigger} />
+      <SuperadminSystemHealthOverviewDashboardSections refreshTrigger={refreshTrigger} remoteHealth={remoteHealth} />
     </div>
   );
 }

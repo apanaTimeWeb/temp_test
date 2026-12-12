@@ -11,6 +11,8 @@ import {
   buildRetargetWhatsAppMessage,
   formatSeatGapMinorInr,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
+import { fetchManagerSeatGapEnquiries } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Check, Clock, Copy, Megaphone, Send, Target, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -31,25 +33,60 @@ export function ManagerAccountsSeatGapReportRetargetModal({
   onClose,
   onOfferSent,
 }: ManagerAccountsSeatGapReportRetargetModalProps) {
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveLeads, setLiveLeads] = useState<MatchingLead[]>([]);
   const [selectedOfferType, setSelectedOfferType] = useState<string>('early_bird');
   const [selectedLeadId, setSelectedLeadId] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
   const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || isDemoMode) return;
+    let active = true;
+    void fetchManagerSeatGapEnquiries()
+      .then((res) => {
+        if (!active || !res.success || !res.data) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveLeads(
+          rows.map((raw) => {
+            const r = raw as Record<string, unknown>;
+            return {
+              id: String(r.id ?? ''),
+              name: String(r.name ?? 'Lead'),
+              phone: String(r.phone ?? ''),
+              preferredShift: String(r.preferredShift ?? 'Morning'),
+              preferredFloor: String(r.preferredFloor ?? 'Any Floor'),
+              budget: String(r.budget ?? '—'),
+              intent: (r.status === 'VISITED' || r.status === 'FOLLOW_UP' ? 'High' : 'Medium') as MatchingLead['intent'],
+              inquiryDate: String(r.enquiryDate ?? r.createdAt ?? '').slice(0, 10),
+              status: String(r.status ?? 'New'),
+            };
+          }),
+        );
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [isOpen, isDemoMode]);
 
   useEffect(() => () => {
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
   }, []);
 
   const matchingLeads = useMemo(() => {
-    if (!seat) return DEMO_INQUIRY_LEADS;
+    const source = isDemoMode ? DEMO_INQUIRY_LEADS : liveLeads;
+    if (!seat) return source;
     const shiftKeyword = seat.shift.toLowerCase();
-    return DEMO_INQUIRY_LEADS.filter((l) => {
+    return source.filter((l) => {
       if (shiftKeyword.includes('morning') && l.preferredShift.toLowerCase() === 'morning') return true;
       if (shiftKeyword.includes('afternoon') && l.preferredShift.toLowerCase() === 'afternoon') return true;
       if (shiftKeyword.includes('night') && l.preferredShift.toLowerCase() === 'night') return true;
       return true;
     });
-  }, [seat]);
+  }, [isDemoMode, liveLeads, seat]);
 
   useEffect(() => {
     if (matchingLeads.length > 0 && !selectedLeadId) {
@@ -144,7 +181,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             <span className="text-amber-700 dark:text-amber-300 font-medium">Vacant duration: <strong className="text-slate-900 dark:text-white">{seat.gapDays} days</strong></span>
             <span className="text-border">•</span>
             <span className="text-rose-700 dark:text-rose-300 font-medium">
-              Revenue Lost: <strong className="text-rose-200">{formatSeatGapMinorInr(seat.revenueLoss)}</strong>
+              Revenue Lost: <strong className="text-rose-700 dark:text-rose-200">{formatSeatGapMinorInr(seat.revenueLoss)}</strong>
             </span>
           </div>
           <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold bg-amber-500/20 px-2 py-0.5 rounded-md">
@@ -169,10 +206,10 @@ export function ManagerAccountsSeatGapReportRetargetModal({
                 <span>{copied ? 'Copied' : 'Copy Text'}</span>
               </button>
             </div>
-            <div className="p-3.5 rounded-xl sgr-wa-preview-box border text-slate-100 font-sans shadow-sm">
+            <div className="p-3.5 rounded-xl sgr-wa-preview-box border text-text-primary font-sans shadow-sm">
               <div className="max-w-md ml-auto sgr-wa-bubble p-3 rounded-xl rounded-tr-xs space-y-1 text-xs">
                 <p className="whitespace-pre-wrap leading-relaxed select-text font-normal">{generatedMessage}</p>
-                <div className="text-right text-[10px] text-emerald-200 opacity-75 pt-0.5">Today, 10:45 AM • Double Tick</div>
+                <div className="text-right text-[10px] text-emerald-700 dark:text-emerald-200 opacity-75 pt-0.5">Today, 10:45 AM • Double Tick</div>
               </div>
             </div>
           </div>

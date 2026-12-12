@@ -53,7 +53,7 @@ export function SuperadminSettingsGeneralResetConfirmModal({
               <AlertTriangle size={24} aria-hidden="true" />
             </div>
             <div>
-              <h2 id="reset-modal-title" className="text-base font-bold text-slate-100">
+              <h2 id="reset-modal-title" className="text-base font-bold text-text-primary">
                 Reset Global Settings?
               </h2>
               <span className="text-xs text-rose-700 dark:text-rose-300 font-medium">

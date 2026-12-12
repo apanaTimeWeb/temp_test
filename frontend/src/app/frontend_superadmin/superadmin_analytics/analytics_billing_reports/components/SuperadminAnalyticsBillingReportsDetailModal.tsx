@@ -169,7 +169,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 hover:text-white motion-safe:transition-all cursor-pointer active:scale-95 shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:text-white motion-safe:transition-all cursor-pointer active:scale-95 shadow-xs"
           >
             <Printer size={13} />
             <span>Print Invoice</span>
@@ -178,7 +178,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+            className="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-900 dark:text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
           >
             Close Details
           </button>

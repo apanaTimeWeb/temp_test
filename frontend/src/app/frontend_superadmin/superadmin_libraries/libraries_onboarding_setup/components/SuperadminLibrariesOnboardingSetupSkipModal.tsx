@@ -52,7 +52,7 @@ export default function SuperadminLibrariesOnboardingSetupSkipModal({ onClose, o
         </div>
 
         <div>
-          <h3 id="setup-skip-modal-title" className="sa-wizard-modal-title text-xl font-bold text-slate-100">{tCopy("COPY.SKIP_LIBRARY_SETUP")}</h3>
+          <h3 id="setup-skip-modal-title" className="sa-wizard-modal-title text-xl font-bold text-text-primary">{tCopy("COPY.SKIP_LIBRARY_SETUP")}</h3>
           <p className="sa-wizard-modal-desc text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1">{tCopy("COPY.YOUR_LIBRARY_WILL_HAVE")} <strong className="text-amber-700 dark:text-amber-300">{tCopy("COPY.NO_SHIFTS_NO_SEATS_AND_NO_FEE_PLANS")}</strong> {tCopy("COPY.CONFIGURED")}</p>
           <p className="sa-wizard-modal-desc text-xs text-slate-600 dark:text-slate-400 mt-1">{tCopy("COPY.YOU_CAN_COMPLETE_SETUP_ANYTIME_FROM")} <span className="sa-wizard-modal-desc-link text-indigo-600 dark:text-indigo-400 font-medium">{tCopy("COPY.DASHBOARD_SETTINGS_SETUP_WIZARD")}</span>.</p>
         </div>
@@ -75,7 +75,7 @@ export default function SuperadminLibrariesOnboardingSetupSkipModal({ onClose, o
             id="skip-cancel-btn"
             type="button"
             onClick={onClose}
-            className="sa-btn-ghost flex-1 inline-flex items-center justify-center font-semibold rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 py-2.5 text-sm motion-safe:transition-all cursor-pointer"
+            className="sa-btn-ghost flex-1 inline-flex items-center justify-center font-semibold rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 py-2.5 text-sm motion-safe:transition-all cursor-pointer"
             data-testid="superadmin-setup-wizard-setup-wizard-skip-skip-cancel-btn-1">
             {tCopy("COPY.CONTINUE_SETUP")}
           </button>

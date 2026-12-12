@@ -75,7 +75,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 font-mono">
                 {formatCurrency(pettyCashOutflow)}
               </div>
-              <p className="mt-1 text-xs text-emerald-200/70">
+              <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-200/70">
                 Counter drawer cash ({pettyCashCount} vouchers)
               </p>
             </div>
@@ -100,7 +100,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-sky-600 dark:text-sky-400 font-mono">
                 {formatCurrency(bankOutflow)}
               </div>
-              <p className="mt-1 text-xs text-sky-200/70">
+              <p className="mt-1 text-xs text-sky-700 dark:text-sky-200/70">
                 Direct bank & UPI ({bankCount} vouchers)
               </p>
             </div>

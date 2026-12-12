@@ -83,7 +83,7 @@ export default function SuperadminNavigationShellAlertsDropdown({
         <div className="flex items-center gap-2">
           <span className="font-bold text-xs uppercase tracking-wider text-slate-900 dark:text-white">Platform Alerts</span>
           {unreadAlertsCount > 0 ? (
-            <span className="rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+            <span className="rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
               {unreadAlertsCount} New
             </span>
           ) : (

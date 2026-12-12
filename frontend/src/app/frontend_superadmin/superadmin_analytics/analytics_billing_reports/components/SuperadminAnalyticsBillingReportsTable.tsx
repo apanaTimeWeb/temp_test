@@ -137,7 +137,7 @@ export function SuperadminAnalyticsBillingReportsTable({
                     <button
                       type="button"
                       onClick={() => onSelectRecord(r)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 hover:text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 hover:text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                       aria-label={`View invoice ${r.invoiceNumber}`}
                     >
                       <Eye size={13} />
@@ -169,7 +169,7 @@ export function SuperadminAnalyticsBillingReportsTable({
             >
               <ChevronLeft size={14} />
             </button>
-            <span className="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/25 font-bold font-mono text-white text-xs">
+            <span className="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/25 font-bold font-mono text-indigo-900 dark:text-white text-xs">
               {currentPage}
             </span>
             <button

@@ -3,8 +3,11 @@
 /** Data-Flow: leaf-owned props or hook state -> SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel formatting/filtering -> accessible feature presentation; persistence stays at the leaf API boundary. */
 
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Save } from 'lucide-react';
+import { toast } from 'sonner';
+import { testLibraryConfigurationConnection } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/api/superadmin_settings_general_settings_library_configuration.api';
 import { SuperadminSettingsGeneralSettingsLibraryConfigurationCard as Card } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/components/SuperadminSettingsGeneralSettingsLibraryConfigurationCard';
 import { SuperadminSettingsGeneralSettingsLibraryConfigurationCardHeader as CardHeader } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/components/SuperadminSettingsGeneralSettingsLibraryConfigurationCardHeader';
 import { SuperadminSettingsGeneralSettingsLibraryConfigurationCardTitle as CardTitle } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/components/SuperadminSettingsGeneralSettingsLibraryConfigurationCardTitle';
@@ -19,6 +22,25 @@ import type { SuperadminSystemNotificationsSettingsPanelProps } from '@/app/fron
 /** Feature-owned notifications settings panel; external messaging remains disabled without a service contract. */
 export default function SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel({ saved, onSavePreview }: SuperadminSystemNotificationsSettingsPanelProps) {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
+  const [isTesting, setIsTesting] = useState(false);
+
+  const handleTestConnection = async () => {
+    if (isTesting) return;
+    setIsTesting(true);
+    try {
+      const res = await testLibraryConfigurationConnection();
+      if (res.success) {
+        toast.success(res.message || 'Notification connection verified', { id: 'settings-test-connection' });
+      } else {
+        toast.error(res.message || 'Connection check failed', { id: 'settings-test-connection' });
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Connection check failed', { id: 'settings-test-connection' });
+    } finally {
+      setIsTesting(false);
+    }
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -39,7 +61,15 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationNot
            data-testid="superadmin_settings_library_configuration-api-key"/>
           <p id="api-key-preview-note" className="text-xs text-warning">{tCopy("COPY.CREDENTIAL_ENTRY_IS_DISABLED_THIS_PREVIEW_CANNOT_SECURELY_CONFIGUR_CA264AB4")}</p>
         </div>
-        <Button id="test-connection-btn" variant="ghost" disabled title={tCopy("COPY.UNAVAILABLE_NO_CONFIGURED_SERVICE_ENDPOINT_OR_TEST_CONNECTION_API_IS_SUPPLIED")} data-testid="superadmin_settings_library_configuration-test-connection-btn">{tCopy("COPY.TEST_CONNECTION_UNAVAILABLE")}</Button>
+        <Button
+          id="test-connection-btn"
+          variant="ghost"
+          disabled={isTesting}
+          onClick={() => void handleTestConnection()}
+          data-testid="superadmin_settings_library_configuration-test-connection-btn"
+        >
+          {isTesting ? 'Testing...' : 'Test Connection'}
+        </Button>
       </CardContent>
       <CardFooter>
         <Button id="save-notifications-btn" onClick={onSavePreview} variant="primary" data-testid="superadmin_settings_library_configuration-save-notifications-btn">

@@ -69,7 +69,7 @@ export default function SuperadminLibrariesBranchManagerModal({
                 <h2 id="branch-modal-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                   {lib.name}
                 </h2>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                   {branches.length} {branches.length === 1 ? 'Branch' : 'Branches'}
                 </span>
               </div>
@@ -99,7 +99,7 @@ export default function SuperadminLibrariesBranchManagerModal({
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">Admin Panel Access</h3>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${isAdminPanelEnabled ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${isAdminPanelEnabled ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'}`}>
                     {isAdminPanelEnabled ? 'ENABLED (Multi-Branch Command)' : 'DISABLED (Manager-Only Mode)'}
                   </span>
                 </div>
@@ -116,8 +116,8 @@ export default function SuperadminLibrariesBranchManagerModal({
               onClick={() => onToggleAdminPanel(lib.id)}
               className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border motion-safe:transition-all active:scale-95 cursor-pointer ${
                 isAdminPanelEnabled
-                  ? 'border-rose-500/30 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25'
-                  : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                  ? 'border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25'
+                  : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25'
               }`}
             >
               <KeyRound size={13} />
@@ -138,7 +138,7 @@ export default function SuperadminLibrariesBranchManagerModal({
               <button
                 type="button"
                 onClick={() => setShowAddForm(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 text-xs font-bold motion-safe:transition-all active:scale-95 cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/30 text-xs font-bold motion-safe:transition-all active:scale-95 cursor-pointer shadow-sm"
               >
                 <Plus size={13} />
                 <span>+ Add Branch</span>
@@ -168,16 +168,16 @@ export default function SuperadminLibrariesBranchManagerModal({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                         {br.code}
                       </span>
                       <h4 className="text-sm font-bold text-slate-900 dark:text-white">{br.name}</h4>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                         br.status === 'Active'
-                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                           : br.status === 'Maintenance'
-                          ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                          : 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                          : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30'
                       }`}>
                         {br.status}
                       </span>

@@ -1,6 +1,10 @@
 'use client';
 
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  fetchManagerSecuritySettings,
+  updateManagerSecuritySettings,
+} from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
+import { readBrowserStorageItem } from '@/lib/browserStorage';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ShieldCheck } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -45,6 +49,43 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
 
   const isDemoMode = isFrontendDemoModeEnabled();
   const [activeTab, setActiveTab] = useState<ManagerSecurityTab>(initialResolvedTab);
+  const [profile, setProfile] = useState(INITIAL_MANAGER_PROFILE);
+  useEffect(() => {
+    if (isDemoMode) return;
+    try {
+      const stored = readBrowserStorageItem('user');
+      if (stored.available && stored.value) {
+        const parsed = JSON.parse(stored.value) as {
+          displayName?: unknown;
+          name?: unknown;
+          email?: unknown;
+          branchName?: unknown;
+          libraryName?: unknown;
+        };
+        const resolvedName =
+          typeof parsed?.displayName === 'string' && parsed.displayName.trim()
+            ? parsed.displayName.trim()
+            : typeof parsed?.name === 'string' && parsed.name.trim()
+              ? parsed.name.trim()
+              : '';
+        const resolvedEmail = typeof parsed?.email === 'string' && parsed.email.trim() ? parsed.email.trim() : '';
+        const resolvedBranch =
+          typeof parsed?.branchName === 'string' && parsed.branchName.trim()
+            ? parsed.branchName.trim()
+            : typeof parsed?.libraryName === 'string' && parsed.libraryName.trim()
+              ? parsed.libraryName.trim()
+              : '';
+        setProfile((prev) => ({
+          ...prev,
+          ...(resolvedName ? { name: resolvedName } : {}),
+          ...(resolvedEmail ? { email: resolvedEmail } : {}),
+          ...(resolvedBranch ? { branchName: resolvedBranch } : {}),
+        }));
+      }
+    } catch {
+      // safe fallback
+    }
+  }, [isDemoMode]);
   const [twoFactor, setTwoFactor] = useState<ManagerTwoFactorConfig>(INITIAL_TWO_FACTOR_CONFIG);
   const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>(() => (isDemoMode ? INITIAL_ACTIVE_SESSIONS : []));
   const [loginHistory, setLoginHistory] = useState(() => (isDemoMode ? INITIAL_LOGIN_HISTORY : []));
@@ -52,7 +93,7 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<Record<string, unknown>>('/api/v1/manager/settings/security', { method: 'GET' })
+    void fetchManagerSecuritySettings()
       .then((res) => {
         if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
         const d = res.data as Record<string, unknown>;
@@ -75,11 +116,7 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
   const handleUpdateTwoFactor = async (next: ManagerTwoFactorConfig) => {
     if (!isDemoMode && next.enabled !== twoFactor.enabled) {
       try {
-        await apiFetch('/api/v1/manager/settings/security', {
-          method: 'PATCH',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({ mfaRequired: next.enabled }),
-        });
+        await updateManagerSecuritySettings({ mfaRequired: next.enabled });
         toast.success('Security policy updated.');
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update security policy');
@@ -131,7 +168,7 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
 
       {/* Hero Badge */}
       <ManagerSettingsSecurityHeader
-        profile={INITIAL_MANAGER_PROFILE}
+        profile={profile}
         twoFactor={twoFactor}
         activeSessions={activeSessions}
       />

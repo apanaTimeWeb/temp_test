@@ -7,6 +7,10 @@ export async function fetchSuperadminBranchesApi(): Promise<ApiResponse<Superadm
   return apiFetch<SuperadminBranchRecord[]>(SUPERADMIN_BRANCHES_OVERVIEW_API.list, { method: 'GET' });
 }
 
+export async function fetchSuperadminBranchesLibrariesApi(): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>('/api/v1/superadmin/libraries', { method: 'GET' });
+}
+
 export async function createSuperadminBranchApi(
   payload: Omit<SuperadminBranchRecord, 'id' | 'createdAt'>,
   idempotencyKey = createIdempotencyKey(),

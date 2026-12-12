@@ -28,6 +28,14 @@ export async function fetchBillingReportsOverview(
     if (res && typeof res.success === 'boolean') {
       return res;
     }
+    if (res && typeof res === 'object') {
+      return {
+        success: true,
+        message: 'OK',
+        data: res as unknown as BillingReportsOverviewData,
+        requestId: 'req-billing-reports',
+      };
+    }
     if (isFrontendDemoModeEnabled()) {
       return SUPERADMIN_BILLING_REPORTS_SCENARIOS.ACTIVE_RECORDS.envelope as ApiResponse<BillingReportsOverviewData>;
     }
@@ -60,12 +68,12 @@ export async function requestBillingReportExport(params: {
     if (res && typeof res.success === 'boolean') {
       return res;
     }
-    if (isFrontendDemoModeEnabled()) {
+    if (res && typeof res === 'object') {
       return {
-      success: true,
-      message: `Export as ${params.format.toUpperCase()} generated successfully`,
-      data: { message: 'Export job queued' },
-      requestId: 'req-billing-exp-001',
+        success: true,
+        message: 'OK',
+        data: res as unknown as { downloadUrl?: string; message: string },
+        requestId: 'req-billing-exp-001',
     };
     }
     throw new Error('Unexpected response from export endpoint');

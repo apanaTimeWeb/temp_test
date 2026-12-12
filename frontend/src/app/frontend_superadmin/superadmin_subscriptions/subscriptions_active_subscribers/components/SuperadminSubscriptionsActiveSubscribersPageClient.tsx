@@ -123,7 +123,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
             <Building2 size={15} />
           </div>
           <div className="min-w-0">
-            <p className="font-semibold text-slate-100 text-xs truncate">{String(p.value ?? '')}</p>
+            <p className="font-semibold text-text-primary text-xs truncate">{String(p.value ?? '')}</p>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate font-mono">{String(p.data?.email ?? '')}</p>
           </div>
         </div>
@@ -134,7 +134,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
       field: 'plan',
       flex: 1,
       cellRenderer: (p: SemanticCellParams) => (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
           <Package size={11} className="text-indigo-600 dark:text-indigo-400" />
           {String(p.value ?? '')}
         </span>
@@ -200,7 +200,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => showToast(`Opening WhatsApp Web for ${sub.tenant} (Zero API Cost)`)}
-              className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:text-white hover:bg-emerald-600/30 motion-safe:transition-all shadow-xs cursor-pointer"
+              className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:text-white hover:bg-emerald-600/30 motion-safe:transition-all shadow-xs cursor-pointer"
               title={`WhatsApp ${sub.tenant} (Free Web)`}
               aria-label={`WhatsApp ${sub.tenant}`}
               data-testid={`superadmin-subscriptions-active-subscribers-whatsapp-${testIdSuffix}`}
@@ -211,7 +211,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
             {sub.email && (
               <a
                 href={`mailto:${sub.email}?subject=${encodeURIComponent(`Smart Library SaaS Subscription Notice - ${sub.tenant}`)}&body=${encodeURIComponent(`Dear ${sub.billingContact || sub.tenant},\n\n`)}`}
-                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-purple-500/30 bg-purple-500/15 text-purple-300 hover:text-white hover:bg-purple-600/30 motion-safe:transition-all shadow-xs cursor-pointer"
+                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-purple-500/30 bg-purple-500/15 text-purple-700 dark:text-purple-300 hover:text-white hover:bg-purple-600/30 motion-safe:transition-all shadow-xs cursor-pointer"
                 title={`Send email to ${sub.tenant} (Free Client)`}
                 aria-label={`Email ${sub.tenant}`}
               >
@@ -235,14 +235,14 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {t("COPY.SAAS_SUBSCRIPTIONS")}
                 </h1>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
                   <span className="h-2 w-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                   Live Active Subscribers
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
+                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
                   <ShieldCheck size={12} className="text-indigo-600 dark:text-indigo-400" />
                   {subs.length} Active Records
                 </span>
@@ -256,7 +256,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
       </div>
 
       {/* Cost Protection Banner */}
-      <div className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs font-medium text-indigo-300">
+      <div className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs font-medium text-indigo-700 dark:text-indigo-300">
         <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
         <span><strong>Provider Cost Protection Active:</strong> Zero API cost for subscriber contact. WhatsApp Web click-to-chat and native email client are used for follow-ups and renewal reminders.</span>
       </div>

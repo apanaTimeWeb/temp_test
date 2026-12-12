@@ -44,12 +44,12 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
   const getTierBadgeClass = (tier: string) => {
     switch (tier.toLowerCase()) {
       case 'enterprise':
-        return 'border-amber-500/30 bg-amber-500/15 text-amber-300';
+        return 'border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300';
       case 'growth':
       case 'pro':
-        return 'border-purple-500/30 bg-purple-500/15 text-purple-300';
+        return 'border-purple-500/30 bg-purple-500/15 text-purple-700 dark:text-purple-300';
       case 'starter':
-        return 'border-cyan-500/30 bg-cyan-500/15 text-cyan-300';
+        return 'border-cyan-500/30 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300';
       default:
         return 'border-slate-300 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300';
     }
@@ -63,11 +63,11 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
         {/* Panel Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-indigo-500/20 relative z-10">
           <div className="flex items-start sm:items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-purple-500/15 text-purple-300 border border-purple-500/30 shadow-inner shrink-0">
+            <div className="p-2.5 rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 shadow-inner shrink-0">
               <ShieldCheck size={20} strokeWidth={2.2} />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
                 Integration Feature Entitlements per Plan Tier
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
@@ -78,7 +78,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
 
           {/* Telemetry Status Legend (matching Server & Health style) */}
           <div className="flex items-center gap-3 self-start sm:self-auto text-[10px] font-mono font-semibold tracking-wider uppercase select-none">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 shadow-xs">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shadow-xs">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
               <span>ACTIVE (ON)</span>
             </div>
@@ -115,7 +115,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
                 {entitlements.map((plan) => (
                   <tr key={plan.planId} className="hover:bg-indigo-950/30 transition-colors">
                     <td className="px-4 sm:px-5 py-4 sticky left-0 bg-white dark:bg-[#0c102b] z-10 shadow-[2px_0_5px_rgba(0,0,0,0.4)] whitespace-nowrap">
-                      <div className="font-semibold text-slate-100 text-xs">{plan.planName}</div>
+                      <div className="font-semibold text-text-primary text-xs">{plan.planName}</div>
                       <span className={`inline-block mt-1 text-[10px] uppercase font-mono px-2 py-0.5 rounded-md border ${getTierBadgeClass(plan.tier)}`}>
                         {plan.tier} Tier
                       </span>

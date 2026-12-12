@@ -88,7 +88,7 @@ export function SuperadminUsageOverviewDetailDrawer({
                 <h2 id="usage-detail-modal-title" className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
                   {library.name}
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 shrink-0">
                   {library.planName}
                 </span>
               </div>
@@ -123,7 +123,7 @@ export function SuperadminUsageOverviewDetailDrawer({
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{policy.description}</p>
             
             {library.pendingRequestNote && (
-              <div className="mt-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-200 flex items-start gap-2.5 shadow-xs">
+              <div className="mt-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-700 dark:text-amber-200 flex items-start gap-2.5 shadow-xs">
                 <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold text-amber-700 dark:text-amber-300">Pending Add-On Request:</span> {library.pendingRequestNote}
@@ -232,7 +232,7 @@ export function SuperadminUsageOverviewDetailDrawer({
         <div className="shrink-0 p-4 sm:p-5 border-t border-indigo-500/20 bg-white dark:bg-[#060818]/95 backdrop-blur-md flex items-center justify-between gap-3 shadow-lg z-10">
           <Link
             href={SUPERADMIN_USAGE_OVERVIEW_ROUTES.quotaRequests}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl border border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 motion-safe:transition-all shadow-xs cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl border border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 motion-safe:transition-all shadow-xs cursor-pointer active:scale-95"
           >
             Review Quota Requests <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
@@ -240,7 +240,7 @@ export function SuperadminUsageOverviewDetailDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 text-xs font-bold rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+            className="px-5 py-2 text-xs font-bold rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-900 dark:text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
           >
             Close
           </button>

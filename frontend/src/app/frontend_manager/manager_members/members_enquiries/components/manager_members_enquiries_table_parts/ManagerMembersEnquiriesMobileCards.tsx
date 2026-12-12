@@ -118,7 +118,7 @@ export function ManagerMembersEnquiriesMobileCards({
             <XCircle size={10} className="text-rose-600 dark:text-rose-400" />
             {label}
             {lostReason && (
-              <span className="text-[10px] font-normal text-rose-300/80 ml-1">
+              <span className="text-[10px] font-normal text-rose-700 dark:text-rose-300/80 ml-1">
                 ({lostReason.split('/')[0].trim()})
               </span>
             )}
@@ -140,7 +140,7 @@ export function ManagerMembersEnquiriesMobileCards({
                     <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-md">
                       Sr. {effectivePage * pageSize + idx + 1}
                     </span>
-                    <span className="font-bold text-slate-100 text-sm">{enq.name}</span>
+                    <span className="font-bold text-text-primary text-sm">{enq.name}</span>
                   </div>
                   <span className="text-xs font-mono text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
                     {maskManagerEnquiriesPhone(enq.phone)}

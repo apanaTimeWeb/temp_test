@@ -9,6 +9,7 @@ import type { MockTenantOption } from '@/app/frontend_superadmin/superadmin_feat
 import { TENANT_MODULE_OVERRIDE_SCHEMA } from '@/app/frontend_superadmin/superadmin_features/features_overview/schemas/superadmin_features_overview.schema';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { SuperadminFeaturesToggleSwitch } from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesToggleSwitch';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface OverrideModalProps {
   module: ModuleDefinition;
@@ -109,7 +110,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
         {/* Form Body */}
         <form onSubmit={handleSave} className="p-6 overflow-y-auto space-y-4 scrollbar-thin">
           {errorMessage && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
               <AlertTriangle size={15} className="shrink-0" />
               <span>{errorMessage}</span>
             </div>
@@ -120,20 +121,22 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               Target Library Organization *
             </label>
-            <select
+            <SearchableCombobox
+              options={tenants.map((t): ComboboxOption => ({
+                value: t.id,
+                label: t.name,
+                subLabel: `${t.code} - ${t.planTier} Tier`,
+              }))}
               value={tenantId}
-              onChange={(e) => {
-                setTenantId(e.target.value);
+              onChange={(val) => {
+                setTenantId(val);
                 setBranchId('');
               }}
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer"
-            >
-              {tenants.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.code} - {t.planTier} Tier)
-                </option>
-              ))}
-            </select>
+              placeholder="Select Library Organization..."
+              searchPlaceholder="Search library or code..."
+              clearable={false}
+              countLabel="libraries"
+            />
           </div>
 
           {/* Branch Target (Optional) */}
@@ -141,18 +144,22 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               Branch Scope (Optional)
             </label>
-            <select
+            <SearchableCombobox
+              options={[
+                { value: '', label: 'Whole Organization (All Branches)' },
+                ...(selectedTenant?.branches ?? []).map((b): ComboboxOption => ({
+                  value: b.id,
+                  label: b.name,
+                  subLabel: b.code,
+                })),
+              ]}
               value={branchId}
-              onChange={(e) => setBranchId(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer"
-            >
-              <option value="">Whole Organization (All Branches)</option>
-              {selectedTenant?.branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name} ({b.code})
-                </option>
-              ))}
-            </select>
+              onChange={setBranchId}
+              placeholder="Whole Organization (All Branches)"
+              searchPlaceholder="Search branch..."
+              clearable={false}
+              countLabel="branches"
+            />
             <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
               Leave blank to apply this override to all branches of this organization.
             </p>

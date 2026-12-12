@@ -38,7 +38,7 @@ export const SuperadminSettingsGeneralKpiCards: FC = () => {
             : 'MFA Standard'}
         </p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-rose-300 bg-rose-500/10 border-rose-500/25">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-rose-700 dark:text-rose-300 bg-rose-500/10 border-rose-500/25">
             <Lock size={11} /> Zero-Trust Protocol Active
           </span>
         </div>
@@ -59,7 +59,7 @@ export const SuperadminSettingsGeneralKpiCards: FC = () => {
           {defaultCapacity} Patrons
         </p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-amber-300 bg-amber-500/10 border-amber-500/25">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/25">
             <HardDrive size={11} /> {storageQuota} GB Storage Per Branch
           </span>
         </div>
@@ -80,7 +80,7 @@ export const SuperadminSettingsGeneralKpiCards: FC = () => {
           {auditYears} Years Audit
         </p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-cyan-300 bg-cyan-500/10 border-cyan-500/25">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 border-cyan-500/25">
             <Zap size={11} /> {memberLogsDays}d Logs • Daily Snapshots
           </span>
         </div>

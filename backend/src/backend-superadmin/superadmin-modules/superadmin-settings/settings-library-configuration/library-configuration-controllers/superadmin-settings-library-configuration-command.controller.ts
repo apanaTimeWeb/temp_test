@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminSettingsLibraryConfigurationCommandController -> SuperadminSettingsLibraryConfigurationService -> response envelope
 
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import {Body, Controller, Get, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -24,6 +24,13 @@ export class SuperadminSettingsLibraryConfigurationCommandController {
   @Put()
   updateDefaults(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.updateDefaults(this.extractActor(req), body);
+  }
+
+  @ApiOperation({ summary: 'POST settings-library-configuration (test-connection)' })
+  @HttpCode(HttpStatus.OK)
+  @Post('test-connection')
+  testConnection(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.service.testNotificationConnection(this.extractActor(req));
   }
 
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {

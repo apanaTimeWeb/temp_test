@@ -21,7 +21,7 @@ export default function SuperadminAuditLogsOverviewKpiCards({ stats }: Superadmi
             <ScrollText size={18} />
           </div>
         </div>
-        <div className="text-3xl font-extrabold text-slate-100 tabular-nums">{stats.total}</div>
+        <div className="text-3xl font-extrabold text-text-primary tabular-nums">{stats.total}</div>
         <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Immutable WORM storage</div>
       </div>
 

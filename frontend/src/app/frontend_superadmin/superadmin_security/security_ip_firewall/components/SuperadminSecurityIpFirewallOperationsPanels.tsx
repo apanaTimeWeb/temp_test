@@ -16,6 +16,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
   newIp,
   setNewIp,
   ipRules,
+  handleAddIp,
 }: SuperadminSecurityOperationsPanelsProps) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -31,7 +32,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 motion-safe:animate-fade-in motion-reduce:animate-none flex flex-col space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-indigo-500/20 pb-5">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-100 mb-1 flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-text-primary mb-1 flex items-center gap-2">
                 <Globe size={20} className="text-rose-600 dark:text-rose-400" />
                 <span>{tCopy("COPY.NETWORK_ACCESS_RULES")}</span>
               </h2>
@@ -42,20 +43,18 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
             <div className="flex flex-wrap items-center gap-2.5">
               <input maxLength={250}
                 type="text"
-                disabled
-                aria-disabled="true"
                 aria-label={tCopy("COPY.IP_ADDRESS_TO_BLOCK_SAMPLE_PREVIEW_ONLY")}
                 placeholder={tCopy("COPY.IP_ADDRESS_E_G_192_168_1_1")}
-                className="w-full sm:w-64 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 opacity-60 cursor-not-allowed shadow-inner focus:outline-none"
+                className="w-full sm:w-64 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 shadow-inner focus:outline-none focus:border-indigo-400"
                 value={newIp}
                 onChange={(e) => setNewIp(e.target.value)}
                 data-testid="superadmin-security-security-operations-panels-ip-address-to-block-sample-preview-only-1"
               />
               <button
                 type="button"
-                disabled
-                title={tCopy("COPY.UNAVAILABLE_NO_VERIFIED_FIREWALL_API_CONTRACT_IS_SUPPLIED")}
-                className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/15 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-300 opacity-60 cursor-not-allowed shadow-xs motion-safe:transition-all"
+                disabled={!newIp.trim()}
+                onClick={handleAddIp}
+                className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-700 dark:text-rose-300 shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="superadmin-security-security-operations-panels-unavailable-no-verified-firewall-api-contract-is-supplied-2"
               >
                 <Ban size={15} />
@@ -78,7 +77,8 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 </thead>
                 <tbody className="divide-y divide-indigo-500/10">
                   {paginatedIpRules.map((rule) => {
-                    const isBlocked = rule.type === 'BLOCKED';
+                    const rawAction = String((rule as unknown as { action?: unknown }).action ?? rule.type ?? '').toUpperCase();
+                    const isBlocked = rawAction === 'BLOCK' || rawAction === 'BLOCKED';
                     return (
                       <tr key={rule.id} className="transition-colors hover:bg-indigo-950/20">
                         <td className="py-3.5 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200">
@@ -90,15 +90,15 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                               isBlocked
-                                ? 'border-rose-500/30 bg-rose-500/15 text-rose-300'
-                                : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                                ? 'border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                             }`}
                           >
                             <span className={`h-1.5 w-1.5 rounded-full ${isBlocked ? 'bg-rose-400' : 'bg-emerald-400'}`} />
                             {tCopy(isBlocked ? 'COPY.STATUS_BLOCKED' : 'COPY.STATUS_ALLOWED')}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">{tCopy(`COPY.${rule.reason}`)}</td>
+                        <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">{rule.reason}</td>
                         <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400 text-xs font-mono">{rule.date}</td>
                         <td className="py-3.5 px-4 text-right">
                           <button

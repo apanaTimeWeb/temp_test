@@ -42,8 +42,12 @@ export function isAdminCommunicationValidDate(value: string): boolean {
 
 export const AdminCommunicationNoticeApiSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
+  branchId: z.string().optional(),
+  branchName: z.string().nullable().optional(),
   title: z.string(),
   message: z.string(),
+  priority: z.string().optional(),
+  channels: z.array(z.string()).optional(),
   createdAt: z.string().trim().min(1).max(64).refine((value) => isAdminCommunicationValidDate(value), 'Expected a valid creation date'),
   validTill: z.string().trim().min(1).max(64).refine((value) => isAdminCommunicationValidDate(value), 'Expected a valid expiry date'),
 });

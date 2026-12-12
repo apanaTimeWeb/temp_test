@@ -47,10 +47,10 @@ export default function useAdminMembersBlacklistState() {
         ...(values.incidentDate ? { incidentDate: values.incidentDate } : {}),
         ...(values.incidentLocation?.trim() ? { incidentLocation: values.incidentLocation.trim() } : {}),
         ...(values.firRefNo?.trim() ? { firRefNo: values.firRefNo.trim() } : {}),
-        revokeSeat: values.revokeSeat ?? true,
-        revokeLocker: values.revokeLocker ?? true,
-        blockBiometric: values.blockBiometric ?? true,
-        confiscateDeposit: values.confiscateDeposit ?? false,
+        revokedSeat: values.revokeSeat ?? true,
+        revokedLocker: values.revokeLocker ?? true,
+        blockedBiometric: values.blockBiometric ?? true,
+        confiscatedDeposit: values.confiscateDeposit ?? false,
         ...(values.incidentNotes?.trim() ? { incidentNotes: values.incidentNotes.trim() } : {}),
       })
         .then(() => {

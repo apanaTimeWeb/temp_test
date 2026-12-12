@@ -1,6 +1,9 @@
 'use client';
 // RESPONSIBILITY: Render form fields for branch location, manager, and operational schedule.
 import { MapPin, Armchair, Clock, Calendar } from 'lucide-react';
+import { SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/constants/SuperadminBranchesOverviewData';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { useMemo } from 'react';
 
 interface SuperadminBranchesOverviewCreateModalFieldsProps {
   city: string;
@@ -55,6 +58,13 @@ export default function SuperadminBranchesOverviewCreateModalFields({
   weeklyHolidays,
   setWeeklyHolidays,
 }: SuperadminBranchesOverviewCreateModalFieldsProps) {
+  // Transform Indian states to ComboboxOption for SearchableCombobox (37 states/UTs > 20, Rule 20 requires SearchableCombobox)
+  const stateOptions = useMemo<ComboboxOption[]>(() =>
+    SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS.map((s) => ({
+      value: s,
+      label: s,
+    })), []);
+
   return (
     <>
       {/* Location & Address */}
@@ -76,14 +86,15 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-secondary mb-1">State</label>
-            <input
-              maxLength={100}
-              type="text"
-              placeholder="e.g. Delhi NCR"
+            <label className="block text-[11px] font-semibold text-secondary mb-1">State / UT</label>
+            <SearchableCombobox
+              options={stateOptions}
               value={state}
-              onChange={(e) => setState(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              onChange={setState}
+              placeholder="Select State / UT"
+              searchPlaceholder="Search state..."
+              aria-invalid={false}
+              data-testid="superadmin-branch-create-state-select"
             />
           </div>
           <div>

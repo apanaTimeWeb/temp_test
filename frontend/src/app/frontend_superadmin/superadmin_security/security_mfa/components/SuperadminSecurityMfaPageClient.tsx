@@ -43,7 +43,20 @@ export default function SuperadminSecurityMfaPageClient() {
     void fetchMfaPolicy().then((res) => {
       const payloadObj = extractSuperadminObject(res);
       if (active && payloadObj) {
-        setTwoFA((prev) => ({ ...prev, ...(payloadObj as Partial<MfaPolicyState>) }));
+        const mapped: Partial<MfaPolicyState> & Record<string, unknown> = {
+          ...(payloadObj as Partial<MfaPolicyState>),
+        };
+        if (typeof payloadObj.enforcedForSuperadmin === 'boolean') {
+          mapped.enforceSuperadminsOnly = payloadObj.enforcedForSuperadmin;
+          mapped.enabled = payloadObj.enforcedForSuperadmin;
+        }
+        if (typeof payloadObj.enforcedForLibraryAdmin === 'boolean') {
+          mapped.requireForAdmins = payloadObj.enforcedForLibraryAdmin;
+        }
+        if (Array.isArray(payloadObj.allowedMethods) && payloadObj.allowedMethods.length > 0) {
+          mapped.method = String(payloadObj.allowedMethods[0]);
+        }
+        setTwoFA((prev) => ({ ...prev, ...mapped }));
       }
     }).catch(() => undefined);
     return () => { active = false; };
@@ -154,7 +167,7 @@ export default function SuperadminSecurityMfaPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {/* Notice Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200 backdrop-blur-md" role="status">
+      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-200 backdrop-blur-md" role="status">
         <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <p className="min-w-0 flex-1 leading-relaxed">
           {tCopy("COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS")}
@@ -169,7 +182,7 @@ export default function SuperadminSecurityMfaPageClient() {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400 shadow-inner">
                 <Fingerprint size={24} aria-hidden="true" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 Multi-Factor Authentication (MFA / 2FA)
               </h1>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
@@ -183,11 +196,11 @@ export default function SuperadminSecurityMfaPageClient() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300">
+            <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-700 dark:text-rose-300">
               <AlertCircle size={15} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
               <span>{tCopy("COPY.CRITICAL_ZONE_SUPERADMIN_ONLY")}</span>
             </div>
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-300">
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
               <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               <span>TOTP Authenticator</span>
             </div>

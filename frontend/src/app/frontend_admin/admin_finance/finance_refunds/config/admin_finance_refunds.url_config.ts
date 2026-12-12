@@ -5,5 +5,5 @@ export const ADMIN_FINANCE_REFUNDS_ROUTES = {
 
 /** Exact existing API endpoint used by the module-owned API adapter. */
 export const ADMIN_FINANCE_REFUNDS_API = {
-  LIST: '/finance/refunds',
+  LIST: '/api/v1/admin/finance/refunds',
 } as const;

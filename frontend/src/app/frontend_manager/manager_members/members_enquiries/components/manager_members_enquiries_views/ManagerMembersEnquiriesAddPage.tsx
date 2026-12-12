@@ -21,6 +21,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { PhoneCall,Save,X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 
 
@@ -39,7 +40,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   const router = useRouter();
   const dialogRef = useRef<HTMLElement>(null);
   const { confirm, dialog: unsavedConfirmDialog } = useManagerMembersEnquiriesConfirm();
-  const { register, handleSubmit, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
+  const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
     resolver: zodResolver(managerCrmAddEnquirySchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
@@ -50,7 +51,22 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   useManagerMembersEnquiriesUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi });
   const onValidateDraft = handleSubmit(async (values) => {
     try {
-      const branchId = typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '00000000-0000-4000-8000-000000000020') : '00000000-0000-4000-8000-000000000020';
+      let branchId = typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '';
+      if (!branchId) {
+        const info = await fetch('/api/v1/manager/settings/branch-info', {
+          headers: {
+            Accept: 'application/json',
+            ...(typeof window !== 'undefined' && localStorage.getItem('auth_token')
+              ? { Authorization: `Bearer ${localStorage.getItem('auth_token')}` }
+              : {}),
+          },
+        }).then((r) => r.json()).catch(() => null);
+        branchId = String(info?.data?.branchId ?? info?.branchId ?? '');
+      }
+      if (!branchId) {
+        setDraftFeedback('Select an active branch before creating an enquiry.');
+        return;
+      }
       await createManagerEnquiriesEnquiry({
         branchId,
         name: values.name.trim(),
@@ -145,10 +161,19 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             </div>
             <div className="crm-field">
               <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
-              <select id="enq-handled-by" className="mgr-select w-full" {...register('handledBy')}>
-                <option value="">{tManagerUi('assign_a_staff_member')}</option>
-                {MANAGER_CRM_DEMO_STAFF_OPTIONS.map((staff) => <option key={staff.id} value={staff.name}>{staff.name}</option>)}
-              </select>
+              <SearchableCombobox
+                id="enq-handled-by"
+                options={[
+                  { value: '', label: tManagerUi('assign_a_staff_member') },
+                  ...MANAGER_CRM_DEMO_STAFF_OPTIONS.map((staff): ComboboxOption => ({ value: staff.name, label: staff.name })),
+                ]}
+                value={watch('handledBy') || ''}
+                onChange={(val) => setValue('handledBy', val, { shouldDirty: true, shouldValidate: true })}
+                placeholder={tManagerUi('assign_a_staff_member')}
+                searchPlaceholder="Search staff..."
+                clearable={true}
+                countLabel="staff"
+              />
             </div>
             <div className="crm-field">
               <label htmlFor="enq-notes" className="crm-label font-semibold block mb-1">{tManagerUi('notes')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
@@ -158,7 +183,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
             <button type="button" className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
             <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer">
-              <Save size={14} />{tManagerUi('save_enquiry')}
+              <Save size={14} />Save Enquiry
             </button>
           </div>
         </form>

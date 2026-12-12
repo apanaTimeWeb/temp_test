@@ -40,7 +40,7 @@ export function ManagerSettingsSecurityHeader({
               <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300">
                 <Building2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                 {profile.branchName}
-                <span className="rounded bg-white/10 px-1.5 py-0.2 font-mono text-[10px] text-indigo-700 dark:text-indigo-300">
+                <span className="rounded bg-indigo-50 dark:bg-white/10 px-1.5 py-0.2 font-mono text-[10px] text-indigo-700 dark:text-indigo-300">
                   {profile.branchCode}
                 </span>
               </span>

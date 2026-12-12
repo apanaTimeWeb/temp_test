@@ -237,7 +237,7 @@ export default function SuperadminSettingsBrandingPageClient() {
               </form>
 
               {validationMessage && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-300 flex items-start gap-2.5 shadow-sm" role="status">
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2.5 shadow-sm" role="status">
                   <CheckCircle2 size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <span>{validationMessage}</span>
                 </div>
@@ -245,15 +245,14 @@ export default function SuperadminSettingsBrandingPageClient() {
             </CardContent>
             <CardFooter>
               <Button
-                type="button"
+                type="submit"
+                form="superadmin-system-branding-form"
                 id="save-branding-page-btn"
                 variant="primary"
-                disabled
-                title={tCopy('COPY.UNAVAILABLE_NO_BRANDING_PERSISTENCE_API_CONTRACT_IS_SUPPLIED')}
                 data-testid="superadmin_settings_branding-save-branding-page-btn"
               >
-                <Lock size={15} />
-                <span>{tCopy('COPY.SAVE_BRANDING_UNAVAILABLE')}</span>
+                <CheckCircle2 size={15} />
+                <span>Save Branding</span>
               </Button>
               <Button
                 type="button"
@@ -287,8 +286,8 @@ export default function SuperadminSettingsBrandingPageClient() {
                       onClick={() => setActivePreviewTab(tab)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer capitalize ${
                         activePreviewTab === tab
-                          ? 'bg-gradient-to-r from-purple-500/25 to-indigo-500/25 text-purple-200 border border-purple-500/40 shadow-sm font-bold'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/50'
+                          ? 'bg-gradient-to-r from-purple-500/25 to-indigo-500/25 text-purple-700 dark:text-purple-200 border border-purple-500/40 shadow-sm font-bold'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-text-primary hover:bg-slate-100 dark:hover:bg-slate-800/50'
                       }`}
                     >
                       {tab === 'all' ? 'All Views' : tab === 'idcard' ? 'Smart ID' : tab}

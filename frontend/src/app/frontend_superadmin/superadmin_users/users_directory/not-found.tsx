@@ -16,7 +16,7 @@ export default function SuperadminModuleNotFound() {
         <FileQuestion size={28} />
       </div>
       <div>
-        <h1 className="text-xl font-bold text-slate-100">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
+        <h1 className="text-xl font-bold text-text-primary">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
         <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
       </div>
       <div>

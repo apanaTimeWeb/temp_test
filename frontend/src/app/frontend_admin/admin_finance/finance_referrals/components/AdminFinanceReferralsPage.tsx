@@ -19,8 +19,11 @@ import {
   exportReferralsExcel,
   printReferralsLeaderboard,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsExports';
+import {
+  fetchAdminReferrals,
+  issueAdminReferralVoucher,
+} from '@/app/frontend_admin/admin_finance/finance_referrals/api/admin_finance_referrals.api';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { toast } from 'sonner';
 import { Download, FileSpreadsheet, Printer, RotateCcw, Search, Users2 } from 'lucide-react';
@@ -75,7 +78,7 @@ export function AdminFinanceReferralsPage() {
       referrerId,
       studentName: target?.name ?? 'Student',
       smartId: target?.smartId ?? 'SL-000',
-      branch: target?.branch ?? selectedBranch?.name ?? 'Downtown Central',
+      branch: target?.branch ?? selectedBranch?.name ?? 'Main Branch',
       amountMinor,
       mode,
       subChannel: voucherMeta?.subChannel,
@@ -92,16 +95,12 @@ export function AdminFinanceReferralsPage() {
         toast.error('Unable to resolve referral account ID.', { id: 'admin-referrals-redeem-error' });
         return;
       }
-      void apiFetch<unknown>(`/api/v1/admin/finance/referrals/${encodeURIComponent(backendId)}/vouchers`, {
-        method: 'POST',
-        idempotencyKey: createIdempotencyKey(),
-        body: JSON.stringify({
-          amountMinor: Math.max(1, Math.round(amountMinor)),
-          mode: mode === 'cash_upi' ? 'CASH_UPI' : 'FEE_ADJUSTMENT',
-          ...(voucherMeta?.utrReference ? { utrReference: voucherMeta.utrReference } : {}),
-          authorizedBy: 'Admin',
-          ...(notes ? { notes } : {}),
-        }),
+      void issueAdminReferralVoucher(backendId, {
+        amountMinor: Math.max(1, Math.round(amountMinor)),
+        mode: mode === 'cash_upi' ? 'CASH_UPI' : 'FEE_ADJUSTMENT',
+        ...(voucherMeta?.utrReference ? { utrReference: voucherMeta.utrReference } : {}),
+        authorizedBy: 'Admin',
+        ...(notes ? { notes } : {}),
       })
         .then((res) => {
           if (!res.success) {
@@ -196,8 +195,7 @@ export function AdminFinanceReferralsPage() {
       return () => clearTimeout(timer);
     }
     let active = true;
-    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
-    void apiFetch<unknown>(`/api/v1/admin/finance/referrals${qs}`, { method: 'GET' })
+    void fetchAdminReferrals(selectedBranchId)
       .then((res) => {
         if (!active) return;
         if (res.success) {

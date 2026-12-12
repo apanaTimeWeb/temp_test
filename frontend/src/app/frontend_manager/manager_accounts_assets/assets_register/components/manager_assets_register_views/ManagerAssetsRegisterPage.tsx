@@ -19,7 +19,12 @@ import { useManagerAssetsCurrencyFormatter } from '@/app/frontend_manager/manage
 import type { ManagerAssetsRegisterMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterMainTypes';
 import { exportAssetsRegisterCsv } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterExportHelpers';
 import { Download, Plus, Printer } from 'lucide-react';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  createManagerAsset,
+  deleteManagerAsset,
+  fetchManagerAssetsRegister,
+  updateManagerAssetStatus,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -37,7 +42,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/assets/register', { method: 'GET' })
+    void fetchManagerAssetsRegister()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -93,17 +98,13 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     let createdAsset = pendingNewAsset;
     if (!isDemoMode) {
       try {
-        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/assets/register', {
-          method: 'POST',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            branchId: String((pendingNewAsset as { branchId?: string }).branchId || '00000000-0000-4000-8000-000000000020'),
-            name: pendingNewAsset.name,
-            category: pendingNewAsset.category,
-            locationWithinBranch: pendingNewAsset.location || undefined,
-            purchaseDate: pendingNewAsset.purchaseDate || undefined,
-            purchaseCostMinor: Math.max(0, Math.round(Number(pendingNewAsset.purchaseValue || 0))),
-          }),
+        const res = await createManagerAsset({
+          branchId: String((pendingNewAsset as { branchId?: string }).branchId || '00000000-0000-4000-8000-000000000020'),
+          name: pendingNewAsset.name,
+          category: pendingNewAsset.category,
+          locationWithinBranch: pendingNewAsset.location || undefined,
+          purchaseDate: pendingNewAsset.purchaseDate || undefined,
+          purchaseCostMinor: Math.max(0, Math.round(Number(pendingNewAsset.purchaseValue || 0))),
         });
         if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
           createdAsset = { ...pendingNewAsset, id: ((res.data as Record<string, unknown>).id as number) || pendingNewAsset.id };
@@ -124,13 +125,10 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     const nextStatus = targetAsset.status === 'active' ? 'maintenance' : 'active';
     if (!isDemoMode) {
       try {
-        await apiFetch(`/api/v1/manager/assets/register/${encodeURIComponent(String(targetAsset.id))}`, {
-          method: 'PATCH',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            status: nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE',
-          }),
-        });
+        await updateManagerAssetStatus(
+          String(targetAsset.id),
+          nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE',
+        );
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update asset status');
         return;
@@ -150,10 +148,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     if (!target) return;
     if (!isDemoMode) {
       try {
-        await apiFetch(`/api/v1/manager/assets/register/${encodeURIComponent(String(assetId))}`, {
-          method: 'DELETE',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-        });
+        await deleteManagerAsset(String(assetId));
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to delete asset');
         return;

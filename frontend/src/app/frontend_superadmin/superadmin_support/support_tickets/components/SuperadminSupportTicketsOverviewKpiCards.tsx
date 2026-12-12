@@ -32,7 +32,7 @@ export default function SuperadminSupportTicketsOverviewKpiCards({
         </div>
         <p className="mt-3 text-3xl font-bold tracking-tight text-indigo-700 dark:text-indigo-300">{computedTotal}</p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-indigo-300 bg-indigo-500/10 border-indigo-500/25">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 border-indigo-500/25">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" /> All Categories & Branches
           </span>
         </div>
@@ -51,7 +51,7 @@ export default function SuperadminSupportTicketsOverviewKpiCards({
         </div>
         <p className="mt-3 text-3xl font-bold tracking-tight text-rose-600 dark:text-rose-400">{openCount}</p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-rose-300 bg-rose-500/10 border-rose-500/25">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-rose-700 dark:text-rose-300 bg-rose-500/10 border-rose-500/25">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-400 motion-safe:animate-pulse" /> Awaiting Resolution
           </span>
         </div>
@@ -70,7 +70,7 @@ export default function SuperadminSupportTicketsOverviewKpiCards({
         </div>
         <p className="mt-3 text-3xl font-bold tracking-tight text-amber-600 dark:text-amber-400">{slaBreachCount}</p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-amber-300 bg-amber-500/10 border-amber-500/25">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/25">
             <span className={`w-1.5 h-1.5 rounded-full ${slaBreachCount > 0 ? 'bg-amber-400 motion-safe:animate-pulse' : 'bg-emerald-400'}`} />
             {slaBreachCount > 0 ? 'Urgent Action Required' : 'All SLAs Intact'}
           </span>
@@ -90,7 +90,7 @@ export default function SuperadminSupportTicketsOverviewKpiCards({
         </div>
         <p className="mt-3 text-3xl font-bold tracking-tight text-cyan-600 dark:text-cyan-400">{avgResponse}</p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-cyan-300 bg-cyan-500/10 border-cyan-500/25">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 border-cyan-500/25">
             <Zap size={11} className="text-cyan-600 dark:text-cyan-400" /> 24/7 Priority Support Desk
           </span>
         </div>

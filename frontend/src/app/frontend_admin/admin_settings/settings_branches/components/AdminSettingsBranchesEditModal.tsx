@@ -19,7 +19,7 @@ const BranchEditSchema = z.object({
   manager: z.string().max(100),
   phone: z.string().max(15),
   email: z.string().max(120),
-  address: z.string().trim().min(1, 'Branch address is required').max(1000),
+  address: z.string().trim().max(1000).optional().default(''),
   timing: z.string().max(100),
   totalCapacity: z.coerce.number().min(1).max(1000),
   status: z.enum(['Active', 'Inactive']),
@@ -65,15 +65,15 @@ export function AdminSettingsBranchesEditModal({
   useEffect(() => {
     if (!branch) return;
     reset({
-      name: branch.name,
-      code: branch.code,
-      manager: branch.manager,
-      phone: branch.phone,
-      email: branch.email,
-      address: branch.address,
+      name: branch.name ?? '',
+      code: branch.code ?? '',
+      manager: branch.manager ?? '',
+      phone: branch.phone ?? '',
+      email: branch.email ?? '',
+      address: branch.address ?? '',
       timing: branch.timing || '06:00 AM - 11:00 PM',
       totalCapacity: branch.totalCapacity || 100,
-      status: branch.status,
+      status: branch.status === 'Inactive' ? 'Inactive' : 'Active',
     });
   }, [branch, reset]);
 

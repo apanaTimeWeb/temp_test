@@ -48,7 +48,7 @@ export function AdminAssetsRegisterPage() {
 
   const [activeDetailAsset, setActiveDetailAsset] = useState<AdminAssetRecord | null>(null);
   const { isSubmitting, handleCreateAsset, handleUpdateAmc } = useAdminAssetsRegisterMutations(addRecord, updateRecord);
-  const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
+  const { branches, selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
 
   useEffect(() => {
     if (isDemo) return;
@@ -235,7 +235,7 @@ export function AdminAssetsRegisterPage() {
       <AdminAssetsRegisterAddModal
         isOpen={isAddModalOpen}
         isSubmitting={isSubmitting}
-        branches={availableBranches}
+        branches={branches.length > 0 ? branches.map((b) => ({ id: b.id, name: b.name })) : availableBranches}
         onClose={() => setIsAddModalOpen(false)}
         onSubmit={handleCreateAsset}
       />

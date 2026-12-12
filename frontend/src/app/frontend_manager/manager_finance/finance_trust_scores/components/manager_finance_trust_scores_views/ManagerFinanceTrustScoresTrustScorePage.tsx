@@ -6,7 +6,7 @@ import { useManagerTrustScoresUrlFilters } from '@/app/frontend_manager/manager_
 import type { ManagerFinanceTrustScoresRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_trust_scores/types/ManagerFinanceTrustScoresComponentTypes';
 import { exportTrustScoresCsv } from '@/app/frontend_manager/manager_finance/finance_trust_scores/utils/ManagerFinanceTrustScoresHelpers';
 import { Download, Printer, Search, X } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerTrustScores } from '@/app/frontend_manager/manager_finance/finance_trust_scores/api/manager_finance_trust_scores.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -27,7 +27,7 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/finance/trust-scores', { method: 'GET' })
+    void fetchManagerTrustScores()
       .then((res) => {
         if (!active || !res.success) return;
         const list = Array.isArray(res.data)

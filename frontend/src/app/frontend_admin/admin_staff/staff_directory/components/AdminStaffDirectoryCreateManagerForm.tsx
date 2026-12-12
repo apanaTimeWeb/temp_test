@@ -20,6 +20,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Camera, Check, Copy, MessageSquare, Printer, ShieldCheck, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -27,10 +28,12 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 /** Validates and adds a user-entered manager to local demo state only; no credential is generated or delivered. */
 export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate }: AdminStaffDirectoryCreateManagerFormProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const router = useRouter();
   const { branches } = useAdminBranch();
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
@@ -70,8 +73,10 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
 
   return (
     <div className="admin-card p-8">
-      <h2 className="admin-shared-section-title">{t('FORM_TITLE')}</h2>
-      <p className="px-5 pb-3 text-sm text-warning-text" role="status">{canCreate ? t('FORM_DESCRIPTION') : t('CREATE_BLOCKED_TOAST')}</p>
+      <h2 className="admin-shared-section-title">{isDemoMode ? t('FORM_TITLE') : 'Add New Manager'}</h2>
+      {(isDemoMode || !canCreate) && (
+        <p className="px-5 pb-3 text-sm text-warning-text" role="status">{canCreate ? t('FORM_DESCRIPTION') : t('CREATE_BLOCKED_TOAST')}</p>
+      )}
       <form
         data-testid="admin_staff_directory-AdminStaffDirectoryCreateManagerForm-form-001"
         onSubmit={form.handleSubmit((values) => {
@@ -140,19 +145,27 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           </div>
           <div>
             <label htmlFor="admin-staff-users-branch" className="admin-label">{t('BRANCH_ASSIGNMENT')}</label>
-            <select
-              id="admin-staff-users-branch" aria-label={t('BRANCH_ASSIGNMENT')} className="admin-input" required
-              {...form.register('branchId')} aria-invalid={Boolean(errors.branchId)} aria-describedby={errors.branchId ? 'admin-staff-users-branch-error' : undefined}
-            >
-              <option value="">{t('SELECT_BRANCH')}</option>
-              {branches.length > 0
-                ? branches.map((branch) => (
-                    <option key={branch.id} value={branch.id}>{branch.name}</option>
-                  ))
-                : ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS.map((branch) => (
-                    <option key={branch.id} value={branch.id}>{branch.id === 'b1' ? t('BRANCH_DOWNTOWN') : t('BRANCH_WESTSIDE')}</option>
-                  ))}
-            </select>
+            <SearchableCombobox
+              id="admin-staff-users-branch"
+              aria-label={t('BRANCH_ASSIGNMENT')}
+              options={(branches.length > 0
+                ? branches.map((branch): ComboboxOption => ({ value: branch.id, label: branch.name }))
+                : isDemoMode
+                  ? ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS.map((branch): ComboboxOption => ({
+                      value: branch.id,
+                      label: branch.id === 'b1' ? t('BRANCH_DOWNTOWN') : t('BRANCH_WESTSIDE'),
+                    }))
+                  : []
+              )}
+              value={form.watch('branchId')}
+              onChange={(val) => form.setValue('branchId', val as AdminStaffDirectoryCreateManagerFormValues['branchId'], { shouldDirty: true, shouldValidate: true })}
+              placeholder={t('SELECT_BRANCH')}
+              searchPlaceholder="Search branch..."
+              clearable={false}
+              countLabel="branches"
+              aria-invalid={Boolean(errors.branchId)}
+              aria-describedby={errors.branchId ? 'admin-staff-users-branch-error' : undefined}
+            />
             {errors.branchId && <p id="admin-staff-users-branch-error" className="admin-error" role="alert">{errors.branchId.message}</p>}
           </div>
         </div>
@@ -165,7 +178,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         </div>
 
         <div className="mt-4 flex justify-end">
-          <button type="submit" className="admin-btn-primary" disabled={form.formState.isSubmitting}><UserPlus size={18} strokeWidth={2} aria-hidden="true" /> {t('CREATE_MANAGER_DEMO')}</button>
+          <button type="submit" className="admin-btn-primary" disabled={form.formState.isSubmitting}><UserPlus size={18} strokeWidth={2} aria-hidden="true" /> Add Manager</button>
         </div>
       </form>
 

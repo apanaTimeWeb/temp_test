@@ -20,13 +20,13 @@ export function SuperadminSystemHealthOverviewSecurityMaintenanceCard() {
                 <ShieldCheck size={18} aria-hidden="true" />
               </div>
               <div>
-                <h2 id="security-maintenance-heading" className="text-sm font-bold text-slate-100">
+                <h2 id="security-maintenance-heading" className="text-sm font-bold text-text-primary">
                   Security Defense & Edge Threat Telemetry
                 </h2>
                 <span className="text-[11px] text-slate-600 dark:text-slate-400">WAF, DDoS Shield & SSL/TLS Verification</span>
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center gap-1">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
               Threat Level: Nominal
             </span>
@@ -36,7 +36,7 @@ export function SuperadminSystemHealthOverviewSecurityMaintenanceCard() {
             <div className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
               <span className="text-[11px] text-slate-600 dark:text-slate-400 block mb-0.5">WAF Blocked Probes (24H)</span>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-lg font-bold text-slate-100 font-mono">1,428</span>
+                <span className="text-lg font-bold text-text-primary font-mono">1,428</span>
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">0 breaches</span>
               </div>
             </div>
@@ -44,7 +44,7 @@ export function SuperadminSystemHealthOverviewSecurityMaintenanceCard() {
             <div className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
               <span className="text-[11px] text-slate-600 dark:text-slate-400 block mb-0.5">Brute-Force Lockouts</span>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-lg font-bold text-slate-100 font-mono">0 Active</span>
+                <span className="text-lg font-bold text-text-primary font-mono">0 Active</span>
                 <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">Rate-limited</span>
               </div>
             </div>
@@ -85,13 +85,13 @@ export function SuperadminSystemHealthOverviewSecurityMaintenanceCard() {
                 <Calendar size={18} aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-slate-100">
+                <h2 className="text-sm font-bold text-text-primary">
                   Scheduled Maintenance & Storage Capacity
                 </h2>
                 <span className="text-[11px] text-slate-600 dark:text-slate-400">Next Service Window & Multi-Cloud Volume Caps</span>
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center gap-1">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 flex items-center gap-1">
               <Clock size={10} />
               Planned Window: Sun 02:00 UTC
             </span>

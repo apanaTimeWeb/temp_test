@@ -32,7 +32,7 @@ export default function SuperadminFeaturesOverviewHeaderKpis({
                 <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                   07. Feature & Module Control
                 </h1>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30 shadow-xs">
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 shadow-xs">
                   3-Tier Hierarchy + API Guard
                 </span>
               </div>

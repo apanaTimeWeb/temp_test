@@ -11,6 +11,7 @@ export const BranchUpdateRequestSchema = z
   .object({
     name: z.string().trim().min(3).max(100).optional(),
     city: z.string().trim().min(2).max(80).optional(),
+    state: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.INDIAN_STATES_AND_UTS).optional(),
     address: z.string().trim().min(5).max(300).optional(),
     capacity: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_CAPACITY_SEATS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_CAPACITY_SEATS).optional(),
     shifts: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_SHIFTS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_SHIFTS).optional(),
@@ -24,6 +25,8 @@ export class SuperadminBranchesOverviewBranchUpdateRequestDto {
   declare name?: string;
   @ApiPropertyOptional()
   declare city?: string;
+  @ApiPropertyOptional()
+  declare state?: string;
   @ApiPropertyOptional()
   declare address?: string;
   @ApiPropertyOptional()

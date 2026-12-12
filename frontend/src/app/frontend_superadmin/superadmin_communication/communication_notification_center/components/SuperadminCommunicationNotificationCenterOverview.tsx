@@ -164,11 +164,11 @@ export function SuperadminCommunicationNotificationCenterOverview() {
                           {priorityCfg.label}
                         </span>
                         {n.targetScope === 'GLOBAL' ? (
-                          <span className="text-2xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 flex items-center gap-1 font-semibold">
+                          <span className="text-2xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 flex items-center gap-1 font-semibold">
                             <Globe className="w-3 h-3" /> Global Broadcast
                           </span>
                         ) : (
-                          <span className="text-2xs px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30 flex items-center gap-1 font-semibold">
+                          <span className="text-2xs px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 flex items-center gap-1 font-semibold">
                             <Building2 className="w-3 h-3" /> {n.targetAccount?.name ?? 'Account-Specific'}
                           </span>
                         )}

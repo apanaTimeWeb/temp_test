@@ -33,7 +33,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
             <ShieldAlert size={20} aria-hidden="true" />
           </div>
           <div>
-            <h2 id="heading-maintenance-mode" className="text-base font-bold text-slate-100">
+            <h2 id="heading-maintenance-mode" className="text-base font-bold text-text-primary">
               5. Global Maintenance Mode & Emergency Controls
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -44,12 +44,12 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         <div className="flex items-center gap-2">
           <Link
             href="/superadmin/superadmin_system/system_health_overview"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open System Health 15</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-rose-500/15 border border-rose-500/30 px-3 py-1 text-xs font-semibold text-rose-300">
+          <span className="rounded-full bg-rose-500/15 border border-rose-500/30 px-3 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
             Disaster Recovery
           </span>
         </div>
@@ -77,7 +77,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
       {/* Maintenance Toggle */}
       <div className="flex items-center justify-between p-4 rounded-xl border border-indigo-500/20 bg-slate-50/60 dark:bg-slate-950/60">
         <div className="flex flex-col gap-1">
-          <label htmlFor="settings-maintenance-toggle" className="text-sm font-bold text-slate-100 cursor-pointer">
+          <label htmlFor="settings-maintenance-toggle" className="text-sm font-bold text-text-primary cursor-pointer">
             Enable Global Maintenance Mode
           </label>
           <span className="text-xs text-slate-600 dark:text-slate-400">

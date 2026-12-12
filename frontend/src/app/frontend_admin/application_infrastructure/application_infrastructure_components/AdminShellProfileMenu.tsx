@@ -11,6 +11,7 @@ interface AdminShellProfileMenuProps {
   menuRef: RefObject<HTMLDivElement>;
   isOpen: boolean;
   userName: string;
+  userEmail?: string;
   greeting: string;
   profileTooltip: string;
   administratorLabel: string;
@@ -27,6 +28,7 @@ export function AdminShellProfileMenu({
   menuRef,
   isOpen,
   userName,
+  userEmail,
   greeting,
   profileTooltip,
   administratorLabel,
@@ -77,7 +79,7 @@ export function AdminShellProfileMenu({
             </div>
             <div className="admin-profile-dropdown-meta">
               <p className="admin-profile-dropdown-name">{userName}</p>
-              <p className="admin-profile-dropdown-email">john@libraryos.com</p>
+              {userEmail ? <p className="admin-profile-dropdown-email">{userEmail}</p> : null}
             </div>
           </div>
 

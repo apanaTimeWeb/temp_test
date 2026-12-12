@@ -18,7 +18,7 @@ import {
   shareReceiptViaWhatsApp,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsExportAndShare';
 import { AlertCircle, AlertTriangle, Clock, FileText, IndianRupee } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerFinesPayments } from '@/app/frontend_manager/manager_finance/finance_fines_payments/api/manager_finance_fines_payments.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -52,7 +52,7 @@ export function useManagerFinanceFinesPaymentsPageData({
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<Record<string, unknown>>('/api/v1/manager/finance/fines-payments', { method: 'GET' })
+    void fetchManagerFinesPayments()
       .then((res) => {
         if (!active || !res.success || !res.data) return;
         const d = res.data;

@@ -45,7 +45,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     )) as SeatLookupRow[];
     const seat = seatRows[0];
     if (!seat) throw new ManagerNewAdmissionNotFoundException('Seat not found in branch');
-    if (seat.status !== 'AVAILABLE') {
+    if (seat.status !== 'FREE') {
       throw new ManagerNewAdmissionConflictException('Selected seat is already occupied or unavailable');
     }
     if (dto.lockerId) {
@@ -55,7 +55,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       )) as LockerLookupRow[];
       const locker = lockerRows[0];
       if (!locker) throw new ManagerNewAdmissionNotFoundException('Locker not found in branch');
-      if (locker.status !== 'AVAILABLE') {
+      if (locker.status !== 'FREE') {
         throw new ManagerNewAdmissionConflictException('Selected locker is already allotted or unavailable');
       }
     }
@@ -130,6 +130,8 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       );
     }
     const totalMinor = dto.amountPaidMinor + dueMinor;
+    const rawMode = dto.paymentMode.trim().toUpperCase();
+    const normalizedMode = ['CASH', 'UPI', 'CARD', 'BANK'].includes(rawMode) ? rawMode : 'CASH';
     await manager.query(
       SQL_QUERY_4,
       [
@@ -158,7 +160,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
         joinDate,
         dto.amountPaidMinor,
         plan.currency || 'INR',
-        dto.paymentMode,
+        normalizedMode,
       ],
     );
     if (dueMinor > 0 && dto.promiseDueDate) {

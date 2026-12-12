@@ -1,0 +1,150 @@
+# Manager End-to-End Testing Flow (Phase-Wise Master Playbook)
+
+> **Purpose:** Complete, zero-optional, dependency-ordered testing guide for **100% of Manager** (all **8 Domain Containers**, **36 Leaf UI Pages**, **all Modals/Dialogs/Filters/Exports**, **Admin → Manager Provisioning Handoff**, **Manager → Admin Cross-Portal Sync**, and **Backend APIs**) — usable by both **Human QA** and **Autonomous AI Agents**.
+> **Base URLs:**
+> - Frontend: `http://localhost:3000/manager/...` (rewritten to `/frontend_manager/...` via `next.config.mjs`)
+> - Backend API: `/api/v1/manager/...` (Auth: `/api/auth/login`)
+> - Admin Prerequisite API: `/api/v1/admin/...`
+
+---
+
+## Pre-Flight Checklist (Before Phase 0)
+- [ ] Backend (`npm run build:plans-host` + `npm run start:plans-host`) and Frontend (`npm run dev`) running (`http://localhost:3000` reachable, `NEXT_PUBLIC_FRONTEND_DEMO_MODE=false`).
+- [ ] PostgreSQL `manager_*` and `admin_*` tables synced in `library_os_master` (including `id DEFAULT gen_random_uuid()` on all 10 `manager_*` tables).
+- [ ] Browser `localStorage` cleared before starting fresh cross-portal login tests.
+
+## Strict Pass/Fail Gates (Enforced on Every Step)
+1. **Network Gate:** Zero unexpected `4xx`/`5xx` responses (`400 VALIDATION.DTO.FAILED`, `401`, `403`, `404`, `500 SYSTEM.REQUEST.FAILED`, `501 CONTRACT_NOT_FOUND_IN_WEB_ZIP`).
+2. **Console Gate:** Zero uncaught JS exceptions, `TypeError`s, or `IntlError: MISSING_MESSAGE`.
+3. **Reload Persistence Gate:** Every `POST` / `PUT` / `PATCH` / `DELETE` mutation must be verified after a **full page reload** (`F5`) — never pass based on optimistic UI state alone.
+4. **Currency & Identity Gate:** Monetary amounts must match minor-unit conversion (`₹1,500` → `₹1,500.00`); header/profile/logout modal must display the real authenticated Manager name, email, and branch (never hardcoded `"Ram"`, `"manager@library.com"`, or `"Main Branch"`).
+5. **Live Copy Gate:** No stale `"demo only"`, `"contract not supplied"`, or `"host mutation contract"` blockers in active live flows.
+
+---
+
+## Phase 0: Superadmin + Admin Prerequisites & Manager Handoff (Mandatory)
+
+> **Execution Rule:** Manager is branch-scoped and depends on **Library, Branch, Shifts, Seats, Lockers, Plans, Coupons, Notices, WhatsApp Templates, Assets**, and **Branch Manager Credentials** provisioned in Superadmin & Admin.
+
+| Step | Portal / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
+|---|---|---|---|---|---|
+| 0.1 | **Superadmin & Admin Baseline** | `/superadmin/...` & `/admin/...` | `/api/v1/superadmin/...`, `/api/v1/admin/...` | Ensure Phase 0–3 of `ADMIN_E2E_TESTING_FLOW.md` are completed: active Library + Subscription + Branch (`Main Campus`) + Shifts (`Morning`, `Evening`) + Seats (`1`–`5`) + Membership Plan (`Full Day AC`) + Coupon (`E2E20`). | [ ] |
+| 0.2 | **Admin Creates Notices, Templates & Assets** | `/admin/admin_communication/communication_notices`, `communication_whatsapp_templates`, `/admin/admin_accounts_assets/assets_register` | `POST /api/v1/admin/communication/notices`, `.../whatsapp/templates`, `/api/v1/admin/assets` | Create at least 1 Admin Notice, 1 WhatsApp Template, and 1 Branch Asset (`Main Campus`) so Manager can view/use them downstream. | [ ] |
+| 0.3 | **Admin Provisions Branch Manager** | `http://localhost:3000/admin/admin_staff/staff_directory?view=add` | `POST /api/v1/admin/staff_users` | Create a Branch Manager (e.g. `E2E Manager`, username `e2e_mgr_01`, email `e2e.mgr01@library.com`, phone `9876543211`, branch `Main Campus`). Capture the generated temporary password from the appointment modal (`201 Created`; provisions both `admin_staff` and `public.users` with `role='manager'` + `is_temporary_password=true`). | [ ] |
+| 0.4 | **Manager First Login & Forced Password Reset** | `http://localhost:3000/auth/login` → `/manager/manager_settings/settings_security?tab=password&forcePasswordReset=1` | `POST /api/auth/login` → `PATCH /api/v1/manager/settings/security/password` | Sign out of Admin. Sign in as `e2e.mgr01@library.com` with role `manager` and the temp password (`mustChangePassword: true`). Verify automatic redirect to forced password reset. Submit current + new + confirm password (`200 OK`) and verify redirect to `/manager`, then sign out and re-login with the **new** password (`mustChangePassword: false`). | [ ] |
+| 0.5 | **Manager Dashboard Baseline** | `http://localhost:3000/manager/manager_dashboard/dashboard_overview` | `GET /api/v1/manager/dashboard/overview` | Verify `200 OK` (zero `401`/`403`/`500` and zero console errors). Header displays real Manager name, email, and branch (NOT `"Ram"` / `"manager@library.com"` / `"Main Branch"`). | [ ] |
+
+---
+
+## Phase 0.5: Manager Shell, Sidebar, Theme & Domain Redirects
+
+| Step | Feature / Control | Target File / Scope | What to Test & Expected Result | Status |
+|---|---|---|---|---|
+| 0.5.1 | **Sidebar Default Expansion & Collapse** | `ManagerNavigationNavigationSidebar.tsx` | At desktop (`1440x900`), verify sidebar is horizontally expanded; toggle collapse/expand and test sidebar search (`ManagerNavigationSidebarSearch.tsx`). | [ ] |
+| 0.5.2 | **Mobile Sidebar Drawer** | `<= 767px` viewport | Open mobile menu button, navigate, and close with `Escape`/backdrop. | [ ] |
+| 0.5.3 | **Profile Menu & Logout Modal** | `ManagerNavigationNavigationHeader.tsx`, `ManagerNavigationSidebarLogoutModal.tsx` | Verify real Manager name & email in dropdown and Logout modal; test `Cancel` keeps session active. | [ ] |
+| 0.5.4 | **Light / Dark Theme Toggle** | `ThemeToggle` | Toggle Light ↔ Dark mode across cards, tables, and modals; verify contrast and legibility. | [ ] |
+| 0.5.5 | **Domain Root Redirects (`8` domains)** | `/frontend_manager/manager_<domain>` | Verify `/frontend_manager` and all 8 domain roots resolve cleanly to their primary leaf pages without 404. | [ ] |
+
+---
+
+## Phase 1: Branch Settings & Help/Support
+
+| Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
+|---|---|---|---|---|---|
+| 1.1 | **Branch Info** | `/frontend_manager/manager_settings/settings_branch_info` | `GET` / `PATCH /api/v1/manager/settings/branch-info` | Verify `Main Campus` details (from Admin `settings_branches`) load (`200 OK`). Update operational info if editable and reload to verify persistence. | [ ] |
+| 1.2 | **Security Settings** | `/frontend_manager/manager_settings/settings_security` | `GET /api/v1/manager/settings/security` | Verify `200 OK`, session/security controls render cleanly. | [ ] |
+| 1.3 | **Help & Support** | `/frontend_manager/manager_settings/settings_help_support` | `GET` / `POST /api/v1/manager/settings/help-support` | Submit a branch support request (`201`), reload to confirm persistence. | [ ] |
+
+---
+
+## Phase 2: Seats, Shifts & Lockers (Branch Floor Operations)
+
+| Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
+|---|---|---|---|---|---|
+| 2.1 | **Seats Matrix** | `/frontend_manager/manager_seats_shifts_lockers/seats_matrix` | `GET` / `POST` / `PATCH /api/v1/manager/seats/matrix` | Verify seats `1`–`5` and shifts (`Morning`, `Evening`) created in Admin appear (`200 OK`). Filter by shift, inspect seat detail modal. | [ ] |
+| 2.2 | **Seats History** | `/frontend_manager/manager_seats_shifts_lockers/seats_history` | `GET /api/v1/manager/seats/history` | Verify seat allocation/release history loads (`200 OK`) and filters work. | [ ] |
+| 2.3 | **Lockers Management** | `/frontend_manager/manager_seats_shifts_lockers/lockers_management` | `GET` / `POST` / `PATCH /api/v1/manager/lockers` | View/create/manage lockers for `Main Campus`, test locker status/allotment, reload to verify persistence. | [ ] |
+
+---
+
+## Phase 3: CRM Enquiries & Member Admissions Lifecycle
+
+| Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
+|---|---|---|---|---|---|
+| 3.1 | **Enquiries (CRM)** | `/frontend_manager/manager_members/members_enquiries` | `GET` / `POST` / `PATCH /api/v1/manager/members/enquiries` | Verify Admin/Manager enquiries load (`200 OK`), create a walk-in enquiry, log follow-up, update status, reload to verify persistence. | [ ] |
+| 3.2 | **New Admission (Single Member)** | `/frontend_manager/manager_members/members_new_admission` | `GET .../options`, `POST /api/v1/manager/members/new-admission` | Enroll a student (e.g. `Rohan Mehta`) selecting Admin-created **Plan (`Full Day AC`)**, **Shift (`Morning`)**, **Seat (`2`)**, optional **Coupon (`E2E20`)**, and payment mode (`201 Created`). | [ ] |
+| 3.3 | **Group Admission** | `/frontend_manager/manager_members/members_group_admission` | `GET` / `POST /api/v1/manager/members/group-admission` | Enroll a 2+ member group batch (`201 Created`), reload to verify persistence. | [ ] |
+| 3.4 | **Members Directory** | `/frontend_manager/manager_members/members_directory` | `GET` / `PATCH /api/v1/manager/members/directory` | Verify `Rohan Mehta` & group members appear (`200 OK`), edit member profile/status, test CSV export. | [ ] |
+| 3.5 | **ID Card Generator** | `/frontend_manager/manager_members/members_id_card_generator` | `GET` / `POST` / `PATCH /api/v1/manager/members/id-cards` | Generate and mark printed an ID card for `Rohan Mehta`, reload to verify persistence. | [ ] |
+| 3.6 | **Referral Bonus** | `/frontend_manager/manager_members/members_referral_bonus` | `GET` / `POST` / `PATCH /api/v1/manager/members/referral-bonus` | Record/approve a referral bonus claim (`201`/`200`), test CSV export. | [ ] |
+| 3.7 | **Alumni Records** | `/frontend_manager/manager_members/members_alumni` | `GET` / `POST /api/v1/manager/members/alumni` | Archive/record an alumni entry (`201`), reload to verify persistence. | [ ] |
+
+---
+
+## Phase 4: Attendance Operations
+
+| Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
+|---|---|---|---|---|---|
+| 4.1 | **Daily Attendance** | `/frontend_manager/manager_attendance/attendance_daily` | `GET` / `POST /api/v1/manager/attendance/daily` | Mark `Rohan Mehta` Present (`200`/`201`), reload to confirm persistence. | [ ] |
+| 4.2 | **QR Scanner** | `/frontend_manager/manager_attendance/attendance_qr_scanner` | `GET` / `POST /api/v1/manager/attendance/qr-scanner` | Verify scanner UI & check-in submission (`200`/`201`). | [ ] |
+| 4.3 | **Monthly History** | `/frontend_manager/manager_attendance/attendance_monthly_history` | `GET /api/v1/manager/attendance/monthly-history` | Verify `200 OK`, month/member filters reflect Phase 4.1 check-in. | [ ] |
+| 4.4 | **Absentee Report** | `/frontend_manager/manager_attendance/attendance_absentee_report` | `GET` / `POST /api/v1/manager/attendance/absentee-report` | Verify `200 OK` and follow-up/alert action. | [ ] |
+
+---
+
+## Phase 5: Finance Operations (Counter & Dues)
+
+| Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
+|---|---|---|---|---|---|
+| 5.1 | **Collect Fee** | `/frontend_manager/manager_finance/finance_collect_fee` | `GET .../lookup`, `POST /api/v1/manager/finance/collect-fee` | Lookup `Rohan Mehta`, collect monthly fee (`₹1,500`, UPI/Cash) (`201 Created`). | [ ] |
+| 5.2 | **Renewals** | `/frontend_manager/manager_finance/finance_renewals` | `GET` / `POST /api/v1/manager/finance/renewals` | View due renewals, trigger reminder or renew a subscription (`200`/`201`). | [ ] |
+| 5.3 | **Subscriptions** | `/frontend_manager/manager_finance/finance_subscriptions` | `GET` / `PATCH /api/v1/manager/finance/subscriptions` | Inspect active subscriptions (`200 OK`), test detail view & CSV export. | [ ] |
+| 5.4 | **Payment Promises** | `/frontend_manager/manager_finance/finance_payment_promises` | `GET` / `POST` / `PATCH /api/v1/manager/finance/payment-promises` | Create a payment promise, mark paid (`200`/`201`), reload to confirm persistence. | [ ] |
+| 5.5 | **Fines & Payments** | `/frontend_manager/manager_finance/finance_fines_payments` | `GET` / `POST` / `PATCH /api/v1/manager/finance/fines-payments` | Collect or waive a fine (`200 OK`), test CSV export. | [ ] |
+| 5.6 | **Security Deposits** | `/frontend_manager/manager_finance/finance_security_deposits` | `GET` / `POST /api/v1/manager/finance/security-deposits` | View held deposits, test deduct/refund flow (`200 OK`). | [ ] |
+| 5.7 | **Trust Scores** | `/frontend_manager/manager_finance/finance_trust_scores` | `GET /api/v1/manager/finance/trust-scores` | Verify `200 OK`, inspect member trust score breakdown & CSV export. | [ ] |
+| 5.8 | **Auto-Suspend** | `/frontend_manager/manager_finance/finance_auto_suspend` | `GET` / `POST /api/v1/manager/finance/auto-suspend` | Verify `200 OK`, test suspend/reinstate action & CSV export. | [ ] |
+
+---
+
+## Phase 6: Branch Accounts & Assets
+
+| Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
+|---|---|---|---|---|---|
+| 6.1 | **Daily Settlement** | `/frontend_manager/manager_accounts_assets/accounts_daily_settlement` | `GET` / `POST /api/v1/manager/accounts/daily-settlements` | Submit daily shift cash handover (`201 Created`) reflecting Phase 5.1 fee collection, reload to confirm persistence. | [ ] |
+| 6.2 | **Branch Expenses** | `/frontend_manager/manager_accounts_assets/accounts_expenses` | `GET` / `POST /api/v1/manager/accounts/expenses` | Record a branch expense (`201 Created`), reload to verify persistence. | [ ] |
+| 6.3 | **Seat Gap Report** | `/frontend_manager/manager_accounts_assets/accounts_seat_gap_report` | `GET /api/v1/manager/accounts/seat-gap-report` | Verify `200 OK` reflecting occupied vs vacant seats from Phase 2–3. | [ ] |
+| 6.4 | **Assets Register** | `/frontend_manager/manager_accounts_assets/assets_register` | `GET` / `POST /api/v1/manager/assets/register` | Verify Admin-created asset (`Dell Monitor`) appears (`200 OK`), add/update an asset (`201`). | [ ] |
+| 6.5 | **Assets Maintenance** | `/frontend_manager/manager_accounts_assets/assets_maintenance` | `GET` / `POST` / `PATCH /api/v1/manager/assets/maintenance` | Log a maintenance ticket for `Dell Monitor` (`201`), mark fixed (`200 OK`), reload to confirm persistence. | [ ] |
+
+---
+
+## Phase 7: Communication, Reports & Final Manager Dashboard
+
+| Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
+|---|---|---|---|---|---|
+| 7.1 | **Complaints** | `/frontend_manager/manager_communication/communication_complaints` | `GET` / `POST` / `PATCH /api/v1/manager/communication/complaints` | Log a student complaint (`201`), update status, reload to confirm persistence. | [ ] |
+| 7.2 | **Notification Center** | `/frontend_manager/manager_communication/communication_notification_center` | `GET` / `PATCH /api/v1/manager/communication/notifications` | Verify Admin notices/notifications load (`200 OK`), mark read. | [ ] |
+| 7.3 | **WhatsApp Templates** | `/frontend_manager/manager_communication/communication_whatsapp_templates` | `GET` / `POST` / `PATCH /api/v1/manager/communication/whatsapp-templates` | Verify Admin templates appear (`200 OK`), test preview. | [ ] |
+| 7.4 | **WhatsApp Logs** | `/frontend_manager/manager_communication/communication_whatsapp_logs` | `GET` / `POST /api/v1/manager/communication/whatsapp-logs` | Verify `200 OK`, filters & log inspection work. | [ ] |
+| 7.5 | **Manager Reports** | `/frontend_manager/manager_dashboard/dashboard_reports` | `GET /api/v1/manager/reports` | Verify `200 OK`, switch date ranges, verify Phase 3–6 metrics. | [ ] |
+| 7.6 | **Final Manager Dashboard Overview** | `/frontend_manager/manager_dashboard/dashboard_overview` | `GET /api/v1/manager/dashboard/overview` | Confirm KPIs, occupancy, recent activity, and quick stats match Phases 2–7. | [ ] |
+
+---
+
+## Phase 8: Cross-Portal Verification Back in Admin (`/admin`)
+
+| Step | Admin Screen | What to Verify | Status |
+|---|---|---|---|
+| 8.1 | `/admin/admin_members/members_directory` | Members enrolled in Manager Phase 3.2–3.3 (`Rohan Mehta` & group) appear live in Admin directory. | [ ] |
+| 8.2 | `/admin/admin_finance/finance_payments` | Fee collected in Manager Phase 5.1 appears in Admin Payments ledger. | [ ] |
+| 8.3 | `/admin/admin_accounts_assets/accounts_daily_settlement` | Cash settlement submitted in Manager Phase 6.1 appears in Admin Pending Approval queue; approve it. | [ ] |
+| 8.4 | `/admin/admin_accounts_assets/accounts_expenses` & `communication_complaints` | Branch expense (Phase 6.2) and complaint (Phase 7.1) appear in Admin. | [ ] |
+| 8.5 | `/admin/admin_dashboard/dashboard_overview` | Admin KPIs (Active Members, Occupied Seats, Monthly Revenue) reflect all Manager operations. | [ ] |
+
+---
+
+## Complete Coverage Ledger
+- **Frontend Leaf Pages Covered:** `36 / 36` active Manager leaf pages (`2` Dashboard + `7` Members + `4` Attendance + `3` Seats/Shifts/Lockers + `8` Finance + `5` Accounts/Assets + `4` Communication + `3` Settings) + `/auth/login` + Admin/Superadmin Phase 0 & Phase 8 cross-portal checks.
+- **Domain Root Redirects (`8` domains):** `manager_dashboard`, `manager_members`, `manager_attendance`, `manager_seats_shifts_lockers`, `manager_finance`, `manager_accounts_assets`, `manager_communication`, `manager_settings`.

@@ -192,10 +192,10 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
         <div className="flex items-center gap-2">
           <AlertCircle size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />
           <div>
-            <h4 className="text-xs font-bold text-amber-200">
+            <h4 className="text-xs font-bold text-amber-700 dark:text-amber-200">
               Balance Due: {formatAdmissionInr(balanceDue)} (Token Advance Received)
             </h4>
-            <p className="text-[11px] text-amber-300/80">
+            <p className="text-[11px] text-amber-700 dark:text-amber-300/80">
               Paid {formatAdmissionInr(currentPaid)} out of {formatAdmissionInr(totalDue)}. Remaining balance will be registered as an auto-tracked Payment Promise.
             </p>
           </div>
@@ -208,7 +208,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="mgr-label !mb-0 text-amber-200" htmlFor="admission-promise-date">Promise Due Date *</label>
+            <label className="mgr-label !mb-0 text-amber-700 dark:text-amber-200" htmlFor="admission-promise-date">Promise Due Date *</label>
             <div className="flex items-center gap-1 text-[10px]">
               <button type="button" onClick={() => setDaysOffset(7)} className="px-1.5 py-0.5 rounded bg-surface border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">+7 Days</button>
               <button type="button" onClick={() => setDaysOffset(14)} className="px-1.5 py-0.5 rounded bg-surface border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">+14 Days</button>
@@ -222,7 +222,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
         </div>
 
         <div>
-          <label className="mgr-label text-amber-200" htmlFor="admission-promise-remarks">Promise Remarks / Notes</label>
+          <label className="mgr-label text-amber-700 dark:text-amber-200" htmlFor="admission-promise-remarks">Promise Remarks / Notes</label>
           <div className="mgr-input-icon-wrap">
             <MessageSquare size={18} strokeWidth={2} className="mgr-input-icon text-secondary" />
             <input maxLength={250} id="admission-promise-remarks" {...register('promiseRemarks')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Student promised to pay remaining balance next week" />
@@ -230,7 +230,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 text-xs text-amber-300/90 pt-1">
+      <div className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300/90 pt-1">
         <Tag size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
         <span>
           <strong>Auto-Creates Payment Promise:</strong> Saving admission will automatically record this {formatAdmissionInr(balanceDue)} promise into Finance › Payment Promises with automatic due date alerts.

@@ -8,7 +8,7 @@ import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES } from '@/app/frontend_manage
 import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_SAMPLE_STUDENTS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/hooks/ManagerAttendanceMonthlyHistoryDemoRepository';
 import type { ManagerAttendanceMonthlyHistoryMainProps } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryMainTypes';
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryTypes';
-import { apiFetch } from '@/lib/api';
+import { fetchManagerAttendanceMonthlyHistory } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/api/manager_attendance_monthly_history.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -37,8 +37,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    const qs = resolvedMonth ? `?month=${encodeURIComponent(resolvedMonth)}` : '';
-    void apiFetch<unknown>(`/api/v1/manager/attendance/monthly-history${qs}`, { method: 'GET' })
+    void fetchManagerAttendanceMonthlyHistory(resolvedMonth)
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)

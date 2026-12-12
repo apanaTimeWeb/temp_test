@@ -20,7 +20,10 @@ import type { ManagerAccountsDailySettlementMainProps } from '@/app/frontend_man
 import { formatInrRupees } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
 import { exportDailySettlementsCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementExport';
 import { useTranslations } from 'next-intl';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  fetchManagerDailySettlements,
+  settleManagerDailyShift,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/api/manager_accounts_daily_settlement.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -46,7 +49,7 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>(`/api/v1/manager/accounts/daily-settlements?date=${encodeURIComponent(settlementDate)}`, { method: 'GET' })
+    void fetchManagerDailySettlements(settlementDate)
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -129,14 +132,10 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
       const branchId = String((targetEntry as { branchId?: string } | undefined)?.branchId || '00000000-0000-4000-8000-000000000020');
       const actualHandoverCashMinor = Math.max(0, Math.round(Number(targetEntry?.cashCollected ?? 0)));
       try {
-        await apiFetch(`/api/v1/manager/accounts/daily-settlements/${encodeURIComponent(shiftToSettle)}/settle`, {
-          method: 'POST',
-          headers: { 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            branchId,
-            settlementDate,
-            actualHandoverCashMinor,
-          }),
+        await settleManagerDailyShift(shiftToSettle, {
+          branchId,
+          settlementDate,
+          actualHandoverCashMinor,
         });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : `Failed to settle shift "${shiftToSettle}"`);

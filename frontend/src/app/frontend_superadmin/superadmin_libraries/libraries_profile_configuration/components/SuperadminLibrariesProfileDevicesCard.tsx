@@ -24,7 +24,7 @@ export default function SuperadminLibrariesProfileDevicesCard() {
               <CardDescription>Multi-factor authentication security status and active device telemetry.</CardDescription>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
             Enforced
           </span>
@@ -56,7 +56,7 @@ export default function SuperadminLibrariesProfileDevicesCard() {
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 Desktop Browser • Secure TLS 1.3 Session • IP Verification Active
               </p>
-              <span className="inline-block mt-1 text-[11px] font-medium text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
+              <span className="inline-block mt-1 text-[11px] font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
                 Current Device
               </span>
             </div>

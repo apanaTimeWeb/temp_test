@@ -59,7 +59,7 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
     >
       <div className="relative w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
-          <h3 id="webhook-modal-title" className="text-sm font-bold text-slate-100">
+          <h3 id="webhook-modal-title" className="text-sm font-bold text-text-primary">
             Register New Webhook Endpoint
           </h3>
           <button
@@ -83,7 +83,7 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
               value={newUrl}
               onChange={(e) => setNewUrl(e.target.value)}
               placeholder="https://api.yourdomain.com/webhooks/listen"
-              className="w-full font-mono rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+              className="w-full font-mono rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
             />
           </div>
 
@@ -97,7 +97,7 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
               placeholder="e.g. ERP integration or Webhook notification service"
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
             />
           </div>
 

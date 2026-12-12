@@ -79,7 +79,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
       {/* Header toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 border-b border-indigo-500/20 bg-indigo-50/25 dark:bg-indigo-950/25">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2.5">
+          <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2.5">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400">
               <ShieldAlert size={16} />
             </div>
@@ -126,7 +126,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-[0.98]"
           >
             <Download size={13} />
             <span>Export CSV</span>
@@ -158,7 +158,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
               paginatedThreats.map((e) => (
                 <tr key={e.id} className="hover:bg-indigo-950/30 transition-colors">
                   <td className="px-5 py-3.5">
-                    <span className="font-mono font-bold text-slate-100 text-xs block">{e.id}</span>
+                    <span className="font-mono font-bold text-text-primary text-xs block">{e.id}</span>
                     <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">{e.timestamp}</span>
                   </td>
                   <td className="px-5 py-3.5 font-semibold text-slate-800 dark:text-slate-200">

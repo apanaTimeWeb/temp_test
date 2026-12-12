@@ -2,7 +2,27 @@ import { MANAGER_SEATS_MATRIX_API } from '@/app/frontend_manager/manager_seats_s
 import type { LockerData,ManagerSeatsMatrixAllocationRow,ManagerSeatsMatrixSeatHistoryRow,SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { normalizeManagerLockerMatrixStatus,normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixMatrixStatus';
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixStatusNormalization';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+
+export async function releaseManagerMatrixSeat(seatId: string) {
+  return apiFetch<unknown>(`/api/v1/manager/seats/matrix/${encodeURIComponent(seatId)}/release`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createIdempotencyKey() },
+  });
+}
+
+export async function allocateManagerMatrixSeat(body: {
+  branchId: string;
+  seatId: string;
+  memberId: string;
+  shiftId: string;
+}) {
+  return apiFetch<unknown>('/api/v1/manager/seats/matrix/allocate', {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    body: JSON.stringify(body),
+  });
+}
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { z } from 'zod';
 
@@ -75,7 +95,7 @@ export async function fetchManagerSeatsMatrix(): Promise<SeatData[]> {
     if (student) {
       studentGender = (item.gender === 'Female' || item.studentGender === 'Female' || /priya|neha|ritu|pooja|shweta|anita|kavita|sunita|sneha|aditi/i.test(student)) ? 'Female' : 'Male';
     }
-    const seatId = requiredString(item, 'seatNumber').replace(/^S-/, '');
+    const seatId = requiredString(item, 'seatNumber', 'seatCode', 'id').replace(/^S-/, '');
     const rawWing = optionalString(item, 'wing');
     let resolvedWing = rawWing;
     if (!resolvedWing) {
@@ -87,7 +107,7 @@ export async function fetchManagerSeatsMatrix(): Promise<SeatData[]> {
       }
     }
     return {
-      uuid: optionalString(item, 'id'),
+      uuid: optionalString(item, 'uuid', 'id'),
       id: seatId,
       status: normalizeManagerSeatMatrixStatus(item.status, item),
       student,
@@ -102,7 +122,7 @@ export async function fetchManagerSeatsMatrix(): Promise<SeatData[]> {
 export async function fetchManagerSeatMatrixLockerMatrix(): Promise<LockerData[]> {
   const raw = await fetchValidatedRecords(MANAGER_SEATS_MATRIX_API.LOCKERS);
   return raw.map((item) => {
-    return { uuid: optionalString(item, 'id'), id: requiredString(item, 'lockerNumber').replace(/^L-/, ''), status: normalizeManagerLockerMatrixStatus(item.status, item), student: optionalString(item, 'studentName'), smartId: optionalString(item, 'smartId'), location: optionalString(item, 'location') };
+    return { uuid: optionalString(item, 'uuid', 'id'), id: requiredString(item, 'lockerNumber', 'lockerCode', 'id').replace(/^L-/, ''), status: normalizeManagerLockerMatrixStatus(item.status, item), student: optionalString(item, 'studentName'), smartId: optionalString(item, 'smartId'), location: optionalString(item, 'location') };
   });
 }
 export async function fetchManagerSeatMatrixAllocations(): Promise<ManagerSeatsMatrixAllocationRow[]> {

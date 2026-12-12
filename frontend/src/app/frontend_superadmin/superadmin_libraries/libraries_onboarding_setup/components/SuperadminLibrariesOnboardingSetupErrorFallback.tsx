@@ -25,7 +25,7 @@ export default function SuperadminLibrariesOnboardingSetupErrorFallback({ reset 
         <AlertCircle size={28} />
       </div>
       <div>
-        <h2 className="text-xl font-bold text-slate-100">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
+        <h2 className="text-xl font-bold text-text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
         <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
       </div>
       <div>

@@ -213,6 +213,13 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
                 const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
                 const savedTicket = mapBackendTicketToUi(raw ?? {}, newTicket);
                 setTickets((prev) => [savedTicket, ...prev]);
+                setShowCreateModal(false);
+                void fetchSupportTickets().then((listRes) => {
+                  const items = extractSuperadminArray(listRes);
+                  if (items) {
+                    setTickets(items.map((item) => mapBackendTicketToUi((item ?? {}) as Record<string, unknown>)));
+                  }
+                }).catch(() => undefined);
                 showToast(`Support Ticket ${savedTicket.id} created successfully for ${savedTicket.tenant}`);
               })
               .catch((err) => {

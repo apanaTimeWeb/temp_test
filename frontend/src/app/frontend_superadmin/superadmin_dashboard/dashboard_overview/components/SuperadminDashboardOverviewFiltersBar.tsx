@@ -2,6 +2,7 @@
 /** Responsibility: Superadmin Dashboard Filters Bar; provides time-range and multi-dimensional filtering across libraries, branches, plans, and statuses. */
 import { Calendar, Filter, RotateCcw, Building, GitBranch, Layers, ShieldAlert } from 'lucide-react';
 import type { SuperadminDashboardFilterState } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface SuperadminDashboardOverviewFiltersBarProps {
   filters: SuperadminDashboardFilterState;
@@ -116,18 +117,16 @@ export default function SuperadminDashboardOverviewFiltersBar({
               <Building size={12} className="text-indigo-600 dark:text-indigo-400" />
               <span>Account (Library)</span>
             </label>
-            <select
+            <SearchableCombobox
               id="filter-account"
+              options={ACCOUNT_OPTIONS.map((opt): ComboboxOption => ({ value: opt.value, label: opt.label }))}
               value={filters.account}
-              onChange={(e) => onChange({ ...filters, account: e.target.value })}
-              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all cursor-pointer"
-            >
-              {ACCOUNT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => onChange({ ...filters, account: val })}
+              placeholder="All Accounts"
+              searchPlaceholder="Search account..."
+              clearable={false}
+              countLabel="accounts"
+            />
           </div>
 
           {/* Branch Filter */}
@@ -136,18 +135,16 @@ export default function SuperadminDashboardOverviewFiltersBar({
               <GitBranch size={12} className="text-cyan-600 dark:text-cyan-400" />
               <span>Branch</span>
             </label>
-            <select
+            <SearchableCombobox
               id="filter-branch"
+              options={BRANCH_OPTIONS.map((opt): ComboboxOption => ({ value: opt.value, label: opt.label }))}
               value={filters.branch}
-              onChange={(e) => onChange({ ...filters, branch: e.target.value })}
-              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500 motion-safe:transition-all cursor-pointer"
-            >
-              {BRANCH_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => onChange({ ...filters, branch: val })}
+              placeholder="All Branches"
+              searchPlaceholder="Search branch..."
+              clearable={false}
+              countLabel="branches"
+            />
           </div>
 
           {/* Plan Filter */}
@@ -156,18 +153,16 @@ export default function SuperadminDashboardOverviewFiltersBar({
               <Layers size={12} className="text-purple-600 dark:text-purple-400" />
               <span>Plan Tier</span>
             </label>
-            <select
+            <SearchableCombobox
               id="filter-plan"
+              options={PLAN_OPTIONS.map((opt): ComboboxOption => ({ value: opt.value, label: opt.label }))}
               value={filters.plan}
-              onChange={(e) => onChange({ ...filters, plan: e.target.value })}
-              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 motion-safe:transition-all cursor-pointer"
-            >
-              {PLAN_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => onChange({ ...filters, plan: val })}
+              placeholder="All Plans"
+              searchPlaceholder="Search plan..."
+              clearable={false}
+              countLabel="plans"
+            />
           </div>
 
           {/* Status Filter */}
@@ -176,18 +171,16 @@ export default function SuperadminDashboardOverviewFiltersBar({
               <ShieldAlert size={12} className="text-amber-600 dark:text-amber-400" />
               <span>Account Status</span>
             </label>
-            <select
+            <SearchableCombobox
               id="filter-status"
+              options={STATUS_OPTIONS.map((opt): ComboboxOption => ({ value: opt.value, label: opt.label }))}
               value={filters.status}
-              onChange={(e) => onChange({ ...filters, status: e.target.value })}
-              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 motion-safe:transition-all cursor-pointer"
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => onChange({ ...filters, status: val })}
+              placeholder="All Statuses"
+              searchPlaceholder="Search status..."
+              clearable={false}
+              countLabel="statuses"
+            />
           </div>
         </div>
       </div>

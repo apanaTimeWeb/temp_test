@@ -154,7 +154,7 @@ export function ManagerDashboardOverviewKpiGrid({
                   </div>
                 </div>
               ) : (
-                <p className="text-[11px] text-slate-300/80 flex items-center justify-between">
+                <p className="text-[11px] text-text-secondary flex items-center justify-between">
                   <span>{getManagerDashboardKpiSubtitle(kpi.title, timeRange)}</span>
                   <span className={`${theme.accent} font-medium group-hover:underline`}>View →</span>
                 </p>

@@ -121,9 +121,9 @@ export function SuperadminCommunicationTenantWalletView() {
             <tbody className="divide-y divide-indigo-500/10 text-slate-700 dark:text-slate-300">
               {filtered.map((w) => (
                 <tr key={w.id} className="hover:bg-indigo-500/10 transition-colors">
-                  <td className="p-3.5 font-bold text-slate-100">{w.tenant}</td>
+                  <td className="p-3.5 font-bold text-text-primary">{w.tenant}</td>
                   <td className="p-3.5">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                       {w.plan}
                     </span>
                   </td>
@@ -201,7 +201,7 @@ export function SuperadminCommunicationTenantWalletView() {
                       onClick={() => setTopUpAmount(amt)}
                       className={`p-2.5 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
                         topUpAmount === amt
-                          ? 'border-emerald-400 bg-emerald-500/20 text-white font-bold'
+                          ? 'border-emerald-400 bg-emerald-500/20 text-emerald-900 dark:text-white font-bold'
                           : 'border-indigo-500/20 bg-white dark:bg-[#060818] text-slate-700 dark:text-slate-300 hover:border-indigo-500/40'
                       }`}
                     >

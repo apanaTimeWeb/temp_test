@@ -191,7 +191,7 @@ export default function SuperadminPlansPricingCatalogModal({
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
           <div className="flex items-center gap-2">
             <Package size={20} className="text-indigo-600 dark:text-indigo-400" />
-            <h2 id="subscription-plan-modal-title" className="text-base sm:text-lg font-bold text-slate-100">
+            <h2 id="subscription-plan-modal-title" className="text-base sm:text-lg font-bold text-text-primary">
               {editPlan ? t('COPY.EDIT_PRICING_PLAN_PREVIEW') : t('COPY.CREATE_PRICING_PLAN_PREVIEW')}
             </h2>
           </div>
@@ -209,13 +209,13 @@ export default function SuperadminPlansPricingCatalogModal({
         {/* Quick Tier Presets */}
         <div className="flex items-center gap-2 pb-2">
           <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Quick Presets:</span>
-          <button type="button" onClick={() => applyPreset('starter')} className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 border border-indigo-500/30">
+          <button type="button" onClick={() => applyPreset('starter')} className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25 border border-indigo-500/30">
             Starter (1 Branch)
           </button>
-          <button type="button" onClick={() => applyPreset('pro')} className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30">
+          <button type="button" onClick={() => applyPreset('pro')} className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30">
             Pro (3 Branches)
           </button>
-          <button type="button" onClick={() => applyPreset('enterprise')} className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-500/15 text-purple-300 hover:bg-purple-500/25 border border-purple-500/30">
+          <button type="button" onClick={() => applyPreset('enterprise')} className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-300 hover:bg-purple-500/25 border border-purple-500/30">
             Enterprise (10+ Branches)
           </button>
         </div>

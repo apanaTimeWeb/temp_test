@@ -31,8 +31,8 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       cardBg: 'bg-gradient-to-br from-white dark:from-[#0c0f2a]/95 via-white dark:via-[#090d24]/90 to-slate-50 dark:to-[#141a45]/85 border-sky-500/30 hover:border-sky-400/50 shadow-slate-200/60 dark:shadow-sky-950/40',
       iconStyle: 'bg-sky-500/20 border-sky-500/40 text-sky-400 shadow-sky-500/20',
       blurColor: 'bg-sky-500/15',
-      valueColor: 'text-sky-200',
-      badgeStyle: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+      valueColor: 'text-sky-700 dark:text-sky-200',
+      badgeStyle: 'text-sky-700 dark:text-sky-300 bg-sky-500/15 border-sky-500/30',
       dotColor: 'bg-sky-400',
     },
     {
@@ -43,8 +43,8 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       cardBg: 'bg-gradient-to-br from-white dark:from-[#0e0c28]/95 via-white dark:via-[#0a0920]/90 to-slate-50 dark:to-[#1a1444]/85 border-indigo-500/30 hover:border-indigo-400/50 shadow-slate-200/60 dark:shadow-indigo-950/40',
       iconStyle: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400 shadow-indigo-500/20',
       blurColor: 'bg-indigo-500/15',
-      valueColor: 'text-indigo-200',
-      badgeStyle: 'text-indigo-300 bg-indigo-500/15 border-indigo-500/30',
+      valueColor: 'text-indigo-700 dark:text-indigo-200',
+      badgeStyle: 'text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border-indigo-500/30',
       dotColor: 'bg-indigo-400',
     },
     {
@@ -56,7 +56,7 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       iconStyle: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 shadow-emerald-500/20',
       blurColor: 'bg-emerald-500/15',
       valueColor: 'text-emerald-700 dark:text-emerald-300',
-      badgeStyle: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+      badgeStyle: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
       dotColor: 'bg-emerald-400 motion-safe:animate-pulse',
     },
     {
@@ -68,7 +68,7 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       iconStyle: 'bg-amber-500/20 border-amber-500/40 text-amber-400 shadow-amber-500/20',
       blurColor: 'bg-amber-500/15',
       valueColor: 'text-amber-700 dark:text-amber-300',
-      badgeStyle: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
+      badgeStyle: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
       dotColor: 'bg-amber-400',
     },
     {
@@ -79,8 +79,8 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       cardBg: 'bg-gradient-to-br from-white dark:from-[#1a0a2a]/95 via-white dark:via-[#130722]/90 to-slate-50 dark:to-[#280d3f]/85 border-purple-500/30 hover:border-purple-400/50 shadow-slate-200/60 dark:shadow-purple-950/40',
       iconStyle: 'bg-purple-500/20 border-purple-500/40 text-purple-400 shadow-purple-500/20',
       blurColor: 'bg-purple-500/15',
-      valueColor: 'text-purple-200',
-      badgeStyle: 'text-purple-300 bg-purple-500/15 border-purple-500/30',
+      valueColor: 'text-purple-700 dark:text-purple-200',
+      badgeStyle: 'text-purple-700 dark:text-purple-300 bg-purple-500/15 border-purple-500/30',
       dotColor: 'bg-purple-400',
     },
     {
@@ -92,7 +92,7 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       iconStyle: 'bg-rose-500/20 border-rose-500/40 text-rose-400 shadow-rose-500/20',
       blurColor: 'bg-rose-500/15',
       valueColor: 'text-rose-700 dark:text-rose-300',
-      badgeStyle: 'text-rose-300 bg-rose-500/15 border-rose-500/30',
+      badgeStyle: 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border-rose-500/30',
       dotColor: 'bg-rose-400',
     },
   ];

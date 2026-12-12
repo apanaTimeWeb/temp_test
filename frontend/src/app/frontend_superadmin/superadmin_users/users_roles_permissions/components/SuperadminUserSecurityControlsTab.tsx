@@ -79,7 +79,7 @@ export default function SuperadminUserSecurityControlsTab({
         <button
           type="button"
           onClick={handlePasswordReset}
-          className="px-3.5 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-300 hover:text-white hover:bg-indigo-600/30 font-bold cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 font-bold cursor-pointer"
         >
           Send Reset Link
         </button>
@@ -118,7 +118,7 @@ export default function SuperadminUserSecurityControlsTab({
             type="button"
             onClick={() => setShowMfaConfirm(true)}
             disabled={!user.mfaEnabled}
-            className="px-3.5 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/15 text-amber-300 hover:text-white hover:bg-amber-600/30 font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="px-3.5 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:text-white hover:bg-amber-600/30 font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             Reset MFA Token
           </button>

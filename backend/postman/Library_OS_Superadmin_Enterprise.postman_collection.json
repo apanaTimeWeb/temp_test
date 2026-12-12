@@ -1478,7 +1478,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"ACTIVE\",\n  \"reason\": \"Verified operational readiness\"\n}"
+              "raw": "{\n  \"status\": \"active\",\n  \"reason\": \"Verified operational readiness\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/superadmin/branches/{{branchId}}/status",

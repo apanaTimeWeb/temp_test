@@ -35,7 +35,7 @@ export default function SuperadminSecurityMfaAccountsTable({
     <div className="p-5 sm:p-6 bg-card/70 border border-border/80 rounded-2xl backdrop-blur-md space-y-4">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border/80 pb-4">
         <div>
-          <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+          <h3 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
             <ShieldAlert size={18} className="text-emerald-600 dark:text-emerald-400" />
             <span>Administrator MFA Enrollment & Compliance Status</span>
           </h3>
@@ -87,15 +87,15 @@ export default function SuperadminSecurityMfaAccountsTable({
               return (
                 <tr key={acc.id} className="hover:bg-card/40 transition-colors">
                   <td className="py-3 px-3 font-sans">
-                    <p className="font-bold text-slate-100">{acc.name}</p>
+                    <p className="font-bold text-text-primary">{acc.name}</p>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400">{acc.email}</p>
                   </td>
                   <td className="py-3 px-3 font-sans">
                     <span
                       className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         isSuper
-                          ? 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
-                          : 'bg-indigo-500/15 border border-indigo-500/30 text-indigo-300'
+                          ? 'bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300'
+                          : 'bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300'
                       }`}
                     >
                       {acc.role}
@@ -108,10 +108,10 @@ export default function SuperadminSecurityMfaAccountsTable({
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                         isEnforced
-                          ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/25'
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
                           : acc.status === 'Active'
-                          ? 'bg-sky-500/10 text-sky-300 border border-sky-500/25'
-                          : 'bg-amber-500/10 text-amber-300 border border-amber-500/25'
+                          ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25'
+                          : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25'
                       }`}
                     >
                       {isEnforced ? <CheckCircle2 size={11} /> : <Clock size={11} />}
@@ -122,7 +122,7 @@ export default function SuperadminSecurityMfaAccountsTable({
                     <button
                       type="button"
                       onClick={() => toast.info(`MFA challenge verification sent to ${acc.email}`, { id: `mfa-test-${acc.id}` })}
-                      className="px-2.5 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-[11px] font-semibold text-indigo-300 hover:text-white active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+                      className="px-2.5 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 hover:text-white active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
                     >
                       Test Auth
                     </button>

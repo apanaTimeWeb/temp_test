@@ -10,12 +10,12 @@ describe('useSuperadminBranchesOverview Hook', () => {
     expect(result.current.availableLibraries.length).toBeGreaterThan(0);
   });
 
-  it('enforces unique branch code check when creating a branch', () => {
+  it('enforces unique branch code check when creating a branch', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
     const existingCode = result.current.branches[0].code;
 
-    act(() => {
-      const res = result.current.createBranch({
+    await act(async () => {
+      const res = await result.current.createBranch({
         code: existingCode,
         name: 'Duplicate Branch',
         libraryId: 'lib-1',
@@ -49,12 +49,12 @@ describe('useSuperadminBranchesOverview Hook', () => {
     });
   });
 
-  it('allows creating a branch with a unique code and scopes it to library', () => {
+  it('allows creating a branch with a unique code and scopes it to library', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
     const uniqueCode = 'BR-TEST-UNIQUE-99';
 
-    act(() => {
-      const res = result.current.createBranch({
+    await act(async () => {
+      const res = await result.current.createBranch({
         code: uniqueCode,
         name: 'Unique Test Branch',
         libraryId: 'lib-1',
@@ -92,11 +92,11 @@ describe('useSuperadminBranchesOverview Hook', () => {
     expect(created?.libraryId).toBe('lib-1');
   });
 
-  it('blocks branch creation when library has reached maximum allowed branches in plan (e.g. Nalanda 3 of 3)', () => {
+  it('blocks branch creation when library has reached maximum allowed branches in plan (e.g. Nalanda 3 of 3)', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
     // lib-3 has maxBranchesAllowed: 3 and currentBranchCount: 3
-    act(() => {
-      const res = result.current.createBranch({
+    await act(async () => {
+      const res = await result.current.createBranch({
         code: 'BR-NAL-4TH-BRANCH',
         name: 'Nalanda 4th Branch Attempt',
         libraryId: 'lib-3',

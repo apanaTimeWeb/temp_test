@@ -8,7 +8,7 @@ export const MANAGER_COMMUNICATION_COMPLAINTS_ROUTES = {
 
 /** Existing source-backed relative endpoint; no write endpoint is declared here. */
 export const MANAGER_COMMUNICATION_COMPLAINTS_API = {
-  LIST: '/communication/complaints',
+  LIST: '/api/v1/manager/communication/complaints',
 } as const;
 
 export const MANAGER_COMMUNICATION_COMPLAINTS_URL = MANAGER_COMMUNICATION_COMPLAINTS_API.LIST;

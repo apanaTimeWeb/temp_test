@@ -20,11 +20,30 @@ export class AdminSettingsBranchesReadRepository {
    */
   async listByLibraryId(manager: EntityManager, libraryId: string): Promise<AdminSettingsBranchDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
-              manager_name, timing_label, total_capacity, status, updated_at
-       FROM public.admin_branch_settings
-       WHERE library_id = $1::uuid AND deleted_at IS NULL
-       ORDER BY created_at ASC`,
+      `SELECT b.id::text AS id,
+              b.library_id::text AS library_id,
+              b.id::text AS branch_id,
+              b.name,
+              b.code,
+              b.city,
+              b.address,
+              b.phone,
+              abs.manager_name,
+              COALESCE(abs.timing_label, b.working_hours) AS timing_label,
+              COALESCE(abs.total_capacity, b.capacity, 0) AS total_capacity,
+              CASE
+                WHEN abs.status IS NOT NULL THEN abs.status
+                WHEN lower(b.status) = 'active' THEN 'ACTIVE'
+                ELSE 'INACTIVE'
+              END AS status,
+              COALESCE(abs.updated_at, b.updated_at) AS updated_at
+       FROM public.branches b
+       LEFT JOIN public.admin_branch_settings abs
+         ON abs.branch_id = b.id
+        AND abs.library_id = b.library_id
+        AND abs.deleted_at IS NULL
+       WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL
+       ORDER BY b.created_at ASC`,
       [libraryId],
     )) as AdminSettingsBranchDbRow[];
 

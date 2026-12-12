@@ -83,12 +83,25 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
   const handleSaveAction = useCallback((updated: SuperadminSubscriptionRecord) => {
     setSubscribers((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     setIsActionModalOpen(false);
+    const statusMap: Record<string, string> = {
+      ACTIVE: 'Active',
+      TRIAL: 'Trial',
+      PAST_DUE: 'Past Due',
+      GRACE_PERIOD: 'Grace Period',
+      SUSPENDED: 'Suspended',
+      CANCELLED: 'Cancelled',
+      EXPIRED: 'Expired',
+    };
+    const rawStatus = String(updated.status ?? 'Active');
+    const normalizedStatus = statusMap[rawStatus.toUpperCase()] ?? rawStatus;
+    const rawCycle = String(updated.cycle ?? 'Monthly');
+    const normalizedCycle = rawCycle.toLowerCase() === 'yearly' ? 'Yearly' : 'Monthly';
     const actionPayload: Record<string, unknown> = {
       subscriptionId: updated.id,
       plan: updated.plan || 'Starter',
-      cycle: updated.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
+      cycle: normalizedCycle,
       mrr: Math.max(0, Number(updated.mrr) || 0),
-      status: updated.status,
+      status: normalizedStatus,
       gracePeriodDays: Math.min(60, Math.max(0, Math.round(Number(updated.gracePeriodDays) || 0))),
       autoRenewal: Boolean(updated.autoRenewal),
       ...(typeof updated.discountPercent === 'number'
@@ -174,7 +187,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       flex: 1.3,
       cellRenderer: (p: SemanticCellParams) => (
         <div className="flex flex-col gap-0.5">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-xs font-semibold text-indigo-300 w-fit">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 w-fit">
             <Package size={11} className="text-indigo-600 dark:text-indigo-400" />
             {String(p.value ?? '')}
           </span>
@@ -209,8 +222,8 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
               isGood
                 ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
                 : isWarning
-                ? 'border-amber-500/30 bg-amber-500/15 text-amber-300'
-                : 'border-rose-500/30 bg-rose-500/15 text-rose-300'
+                ? 'border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                : 'border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300'
             }`}
           >
             {isGood ? <CheckCircle size={10} /> : isWarning ? <Clock size={10} /> : <AlertTriangle size={10} />}
@@ -232,7 +245,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             <button
               type="button"
               onClick={() => handleOpenAction(sub)}
-              className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-2 py-1 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/25 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-2 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25 cursor-pointer"
               title="Manage Plan & Status"
             >
               <Edit size={12} />
@@ -259,7 +272,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
                 if (popup) popup.opener = null;
                 showToast(`Opened WhatsApp chat for ${sub.tenant}`);
               }}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
               title="Chat on WhatsApp"
             >
               <MessageSquare size={12} />
@@ -267,7 +280,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             <button
               type="button"
               onClick={() => showToast(`Sent subscription renewal notification to ${sub.email || 'admin@' + sub.tenant.toLowerCase().replace(/\s+/g, '') + '.in'}`)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-500/25 cursor-pointer"
               title="Email Subscription Notice"
             >
               <Mail size={12} />
@@ -304,7 +317,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       <div className="rounded-xl border border-emerald-500/30 bg-emerald-50/20 dark:bg-emerald-950/20 p-3.5 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-3">
         <ShieldCheck size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
         <div>
-          <span className="font-bold text-slate-100">Zero Data Deletion Guarantee: </span>
+          <span className="font-bold text-text-primary">Zero Data Deletion Guarantee: </span>
           Overdue renewals enter an automatic 7-day Grace Period. If expired, access transitions to Restricted Read-Only mode. Database records and data export rights are never deleted.
         </div>
       </div>

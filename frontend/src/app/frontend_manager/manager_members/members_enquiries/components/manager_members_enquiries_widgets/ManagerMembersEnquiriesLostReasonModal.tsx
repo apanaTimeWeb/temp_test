@@ -81,7 +81,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
               <h2 id="lost-reason-modal-title" className="font-bold text-base text-slate-900 dark:text-white">
                 Mark Enquiry as Lost
               </h2>
-              <p className="text-xs text-rose-300/80">
+              <p className="text-xs text-rose-700 dark:text-rose-300/80">
                 Select the primary reason why this lead could not convert
               </p>
             </div>
@@ -129,7 +129,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
                       isOther ? 'sm:col-span-2' : ''
                     } ${
                       isSelected
-                        ? 'bg-rose-500/20 border-rose-500/70 text-white shadow-md'
+                        ? 'bg-rose-500/20 border-rose-500/70 text-rose-900 dark:text-white shadow-md'
                         : 'menq-reason-idle text-slate-700 dark:text-slate-300'
                     }`}
                   >
@@ -142,7 +142,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
                       className="mt-0.5 text-rose-500 focus:ring-rose-400 h-3.5 w-3.5 cursor-pointer"
                     />
                     <div className="flex-1 min-w-0">
-                      <span className="font-bold text-slate-100 block">{r.label}</span>
+                      <span className="font-bold text-text-primary block">{r.label}</span>
                       <span className="text-[11px] text-slate-600 dark:text-slate-400 leading-tight block mt-0.5">
                         {r.desc}
                       </span>

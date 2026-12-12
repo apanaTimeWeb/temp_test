@@ -9,11 +9,15 @@ import { createPortal } from 'react-dom';
 interface ManagerNavigationSidebarLogoutModalProps {
   isOpen: boolean;
   onClose: () => void;
+  userName?: string;
+  userEmail?: string;
 }
 
 export function ManagerNavigationSidebarLogoutModal({
   isOpen,
   onClose,
+  userName,
+  userEmail,
 }: ManagerNavigationSidebarLogoutModalProps) {
   const tManagerUi = useTranslations('manager.manager_navigation.ui');
   const logoutDialogRef = useRef<HTMLDivElement>(null);
@@ -117,8 +121,8 @@ export function ManagerNavigationSidebarLogoutModal({
             <User size={20} strokeWidth={2.2} />
           </div>
           <div className="text-left flex-1 min-w-0">
-            <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{tManagerUi('manager') || 'Branch Manager'}</p>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">{tManagerUi('manager_library_com') || 'manager@library.com'}</p>
+            <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{userName || tManagerUi('manager') || 'Branch Manager'}</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">{userEmail || tManagerUi('manager_library_com') || 'manager@library.com'}</p>
           </div>
           <span className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded px-1.5 py-0.5">
             MANAGER

@@ -33,7 +33,7 @@ export function useSuperadminBillingInvoicesColumns({
       flex: 1.5,
       cellRenderer: (p: ICellRendererParams<SuperadminBillingInvoiceSample>) => (
         <div>
-          <span className="font-semibold text-slate-100">{p.data?.tenant}</span>
+          <span className="font-semibold text-text-primary">{p.data?.tenant}</span>
           {p.data?.legalName && <div className="text-[10px] text-slate-600 dark:text-slate-400 truncate">{p.data.legalName}</div>}
         </div>
       ),
@@ -75,10 +75,10 @@ export function useSuperadminBillingInvoicesColumns({
         const inv = params.data;
         return (
           <div className="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onClick={() => handleOpenDetail(inv)} className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-2 py-1 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/25 cursor-pointer" title="View Detailed Tax Invoice">
+            <button type="button" onClick={() => handleOpenDetail(inv)} className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-2 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25 cursor-pointer" title="View Detailed Tax Invoice">
               <Eye size={12} /> <span>View</span>
             </button>
-            <button type="button" onClick={() => SuperadminBillingDownloadSampleInvoicePdf(inv)} className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 cursor-pointer" title="Download Official Tax Invoice PDF">
+            <button type="button" onClick={() => SuperadminBillingDownloadSampleInvoicePdf(inv)} className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 cursor-pointer" title="Download Official Tax Invoice PDF">
               <Download size={12} />
             </button>
             <button
@@ -93,7 +93,7 @@ export function useSuperadminBillingInvoicesColumns({
                 if (popup) popup.opener = null;
                 showToast(`Opened WhatsApp invoice share for ${inv.tenant} (Zero API Cost)`);
               }}
-              className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+              className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
               title="Share Invoice on WhatsApp (Free Web)"
             >
               <MessageSquare size={12} />
@@ -107,12 +107,12 @@ export function useSuperadminBillingInvoicesColumns({
                 window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
                 showToast(`Opening email client for ${inv.tenant}`);
               }}
-              className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-blue-500/30 bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 cursor-pointer"
+              className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-500/25 cursor-pointer"
               title="Email Invoice (Free Client)"
             >
               <Mail size={12} />
             </button>
-            <button type="button" onClick={() => setCreditNoteInvoice(inv)} className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/15 px-2 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 cursor-pointer" title="Issue Credit Note / Refund">
+            <button type="button" onClick={() => setCreditNoteInvoice(inv)} className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/15 px-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer" title="Issue Credit Note / Refund">
               <RefundIcon size={11} /> <span>Credit Note</span>
             </button>
           </div>

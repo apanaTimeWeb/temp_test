@@ -54,7 +54,7 @@ export default function SuperadminSystemHealthOverviewRestartModal({
               <AlertTriangle size={20} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-100">Restart Microservice</h2>
+              <h2 className="text-base font-bold text-text-primary">Restart Microservice</h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">Initiate graceful rolling restart</p>
             </div>
           </div>
@@ -74,7 +74,7 @@ export default function SuperadminSystemHealthOverviewRestartModal({
           <p>
             Are you sure you want to gracefully restart <strong className="text-slate-900 dark:text-white">{service.name}</strong> on instance <span className="font-mono text-emerald-600 dark:text-emerald-400">{service.node}</span>?
           </p>
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-200/90 space-y-1">
+          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-200/90 space-y-1">
             <p className="font-semibold text-amber-700 dark:text-amber-300">Rolling Reload Policy:</p>
             <p className="text-[11px]">
               Active requests will drain naturally over 5 seconds while traffic routes to warm peer replicas.

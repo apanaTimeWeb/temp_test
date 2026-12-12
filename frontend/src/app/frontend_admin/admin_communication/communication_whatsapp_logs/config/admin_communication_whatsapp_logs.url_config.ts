@@ -9,8 +9,8 @@ export const ADMIN_COMMUNICATION_WHATSAPP_LOGS_ROUTES = {
 } as const;
 
 export const ADMIN_COMMUNICATION_WHATSAPP_LOGS_API = {
-  /** No verified feature-specific API endpoint/operation was supplied. */
-  CONTRACT_MISSING: null as string | null,
+  LIST: '/api/v1/admin/communication/whatsapp/logs',
+  UPDATE_STATUS: (id: string) => `/api/v1/admin/communication/whatsapp/logs/${encodeURIComponent(id)}/status`,
 } as const;
 
 /** Preserves the existing canonical route export without creating a re-export facade. */

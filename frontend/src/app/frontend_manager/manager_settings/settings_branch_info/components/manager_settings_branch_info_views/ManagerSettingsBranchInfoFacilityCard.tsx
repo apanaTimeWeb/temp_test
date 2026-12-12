@@ -47,12 +47,12 @@ export function ManagerSettingsBranchInfoFacilityCard({
 
           <div className="p-2.5 rounded-lg bg-purple-500/5 border border-purple-500/20 flex flex-col justify-between">
             <span className="text-[10px] text-purple-700 dark:text-purple-300 font-medium">Facility Classification</span>
-            <span className="font-bold text-purple-200 mt-1">{branchData.libraryType || 'Private Study Hub'}</span>
+            <span className="font-bold text-purple-700 dark:text-purple-200 mt-1">{branchData.libraryType || 'Private Study Hub'}</span>
           </div>
 
           <div className="p-2.5 rounded-lg bg-cyan-500/5 border border-cyan-500/20 flex flex-col justify-between">
             <span className="text-[10px] text-cyan-700 dark:text-cyan-300 font-medium">Time Zone (IST)</span>
-            <span className="font-semibold text-cyan-200 mt-1">{branchData.timezone || 'Asia/Kolkata (IST)'}</span>
+            <span className="font-semibold text-cyan-700 dark:text-cyan-200 mt-1">{branchData.timezone || 'Asia/Kolkata (IST)'}</span>
           </div>
 
           <div className="p-2.5 rounded-lg bg-emerald-500/5 border border-emerald-500/20 flex flex-col justify-between">

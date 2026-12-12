@@ -85,7 +85,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
       <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/95 via-white dark:via-[#090d24]/95 to-slate-50 dark:to-[#050714]/95 p-5 space-y-4 shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-500/20">
           <div>
-            <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <Webhook size={16} className="text-purple-600 dark:text-purple-400" />
               Registered Webhook Endpoints
             </h2>
@@ -118,7 +118,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
                     <span className="font-mono text-purple-700 dark:text-purple-300 font-semibold text-xs tracking-tight break-all">
                       {wh.url}
                     </span>
-                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 flex items-center gap-1">
+                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                       <CheckCircle2 size={10} /> Active
                     </span>
                     <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">Rate: {wh.successRate}</span>
@@ -161,7 +161,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
                   <button
                     type="button"
                     onClick={() => handleDeleteClick(wh)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 px-2.5 py-1 text-[11px] font-medium hover:bg-rose-500/20 cursor-pointer transition-colors shadow-xs"
+                    className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 px-2.5 py-1 text-[11px] font-medium hover:bg-rose-500/20 cursor-pointer transition-colors shadow-xs"
                   >
                     <Trash2 size={11} /> Delete
                   </button>
@@ -184,7 +184,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
               Automatic exponential backoff with manual replay controls for failed dispatch events
             </p>
           </div>
-          <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/15 text-amber-300 font-semibold shrink-0">
+          <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold shrink-0">
             {retries.length} Pending In Queue
           </span>
         </div>
@@ -205,7 +205,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="rounded-md border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                      <span className="rounded-md border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
                         HTTP {r.statusCode}
                       </span>
                       <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 text-xs">
@@ -220,7 +220,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
                       type="button"
                       onClick={() => onRetryDelivery(r.id)}
                       disabled={isRetrying}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/20 text-amber-300 px-3 py-1 font-semibold text-xs hover:bg-amber-500/30 cursor-pointer min-w-32 justify-center shadow-xs transition-opacity disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/20 text-amber-700 dark:text-amber-300 px-3 py-1 font-semibold text-xs hover:bg-amber-500/30 cursor-pointer min-w-32 justify-center shadow-xs transition-opacity disabled:opacity-50"
                     >
                       {isRetrying ? (
                         <Loader2 size={12} className="motion-safe:animate-spin text-amber-600 dark:text-amber-400" />

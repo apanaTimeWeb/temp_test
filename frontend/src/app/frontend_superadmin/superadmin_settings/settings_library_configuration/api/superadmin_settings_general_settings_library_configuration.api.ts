@@ -16,9 +16,21 @@ export async function fetchLibraryConfigurationSettings(): Promise<ApiResponse<u
 
 export async function updateLibraryConfigurationSettings(
   payload: Record<string, unknown>,
+  idempotencyKey?: string,
 ): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_API.UPDATE, {
     method: 'PUT',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
     body: JSON.stringify(payload),
+  });
+}
+
+export async function testLibraryConfigurationConnection(
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_API.TEST_CONNECTION, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    body: JSON.stringify({}),
   });
 }

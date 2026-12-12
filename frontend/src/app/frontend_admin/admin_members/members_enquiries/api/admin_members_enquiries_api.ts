@@ -126,3 +126,20 @@ export async function addAdminEnquiryFollowUp(
     throw new Error(res.message || 'Failed to add follow-up');
   }
 }
+
+export async function fetchAdminEnquiryStaffOptions(): Promise<Array<{ id: string; name: string }>> {
+  const res = await apiFetch<unknown>('/api/v1/admin/staff_users', { method: 'GET' });
+  if (!res.success || !res.data) return [];
+  const rows = Array.isArray(res.data)
+    ? res.data
+    : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+      ? ((res.data as { items: unknown[] }).items)
+      : [];
+  return rows
+    .map((raw) => {
+      const r = raw as Record<string, unknown>;
+      const name = String(r.name ?? r.fullName ?? '').trim();
+      return name ? { id: String(r.id ?? name), name } : null;
+    })
+    .filter((item): item is { id: string; name: string } => item !== null);
+}

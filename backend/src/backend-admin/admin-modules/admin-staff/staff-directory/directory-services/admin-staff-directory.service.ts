@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Service orchestrating staff directory CRUD & validation.
 // FLOW: AdminStaffDirectoryCommandController | AdminStaffDirectoryQueryController -> AdminStaffDirectoryService -> DataSource | AdminStaffDirectoryRepository
 
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
 
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -115,21 +115,82 @@ export class AdminStaffDirectoryService {
 
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createStaff(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        masterUserId: dto.masterUserId?.toLowerCase() ?? null,
-        branchManagerAssignmentId: dto.branchManagerAssignmentId?.toLowerCase() ?? null,
-        staffCode: dto.staffCode?.trim() ?? null,
-        name,
-        username,
-        email: dto.email.trim().toLowerCase(),
-        phone,
-        roleLabel: dto.roleLabel?.trim() || 'Manager',
-        status: dto.status ?? 'ACTIVE',
-        baseSalaryMinor: dto.baseSalaryMinor ?? '0',
-        currency: dto.currency ?? 'INR',
-        bankDetails: dto.bankDetails ?? null,
+      const rawPassword = dto.password?.trim();
+      const normalizedEmail = dto.email.trim().toLowerCase();
+      const roleLabel = dto.roleLabel?.trim() || 'Manager';
+      const status = dto.status ?? 'ACTIVE';
+
+      const created = await ds.transaction(async (manager) => {
+        let masterUserId = dto.masterUserId?.toLowerCase() ?? null;
+        if (rawPassword) {
+          const salt = randomBytes(16).toString('hex');
+          const derived = scryptSync(rawPassword, salt, 64).toString('hex');
+          const passwordHash = `${salt}:${derived}`;
+          const userRows = (await manager.query(
+            `INSERT INTO public.users (id, display_name, email, username, phone, status, revision, password_hash, is_temporary_password)
+             VALUES ($1::uuid, $2, $3, $4, $5, $6, 0, $7, true)
+             ON CONFLICT (email) DO UPDATE
+             SET display_name = EXCLUDED.display_name,
+                 username = EXCLUDED.username,
+                 phone = COALESCE(EXCLUDED.phone, public.users.phone),
+                 status = EXCLUDED.status,
+                 password_hash = EXCLUDED.password_hash,
+                 is_temporary_password = true,
+                 revision = public.users.revision + 1,
+                 updated_at = CURRENT_TIMESTAMP
+             RETURNING id::text AS id`,
+            [randomUUID(), name, normalizedEmail, username, phone, status, passwordHash],
+          )) as Array<{ id: string }>;
+
+          masterUserId = userRows[0]?.id ?? masterUserId;
+          if (masterUserId) {
+            let roleRows = (await manager.query(
+              `SELECT id::text AS id FROM public.roles WHERE lower(name) = 'manager' AND deleted_at IS NULL LIMIT 1`,
+            )) as Array<{ id: string }>;
+            if (roleRows.length === 0) {
+              roleRows = (await manager.query(
+                `INSERT INTO public.roles (id, name, description, revision)
+                 VALUES ($1::uuid, 'manager', 'System manager role', 0)
+                 ON CONFLICT DO NOTHING
+                 RETURNING id::text AS id`,
+                [randomUUID()],
+              )) as Array<{ id: string }>;
+            }
+            const roleId = roleRows[0]?.id;
+            if (roleId) {
+              const existingAssign = (await manager.query(
+                `SELECT id::text AS id FROM public.role_user_assignments
+                 WHERE user_id = $1::uuid AND role_id = $2::uuid AND deleted_at IS NULL
+                 LIMIT 1`,
+                [masterUserId, roleId],
+              )) as Array<{ id: string }>;
+              if (existingAssign.length === 0) {
+                await manager.query(
+                  `INSERT INTO public.role_user_assignments (id, user_id, role_id, library_id)
+                   VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid)`,
+                  [randomUUID(), masterUserId, roleId, validLibraryId],
+                );
+              }
+            }
+          }
+        }
+
+        return this.repository.createStaff(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          masterUserId,
+          branchManagerAssignmentId: dto.branchManagerAssignmentId?.toLowerCase() ?? null,
+          staffCode: dto.staffCode?.trim() ?? null,
+          name,
+          username,
+          email: normalizedEmail,
+          phone,
+          roleLabel,
+          status,
+          baseSalaryMinor: dto.baseSalaryMinor ?? '0',
+          currency: dto.currency ?? 'INR',
+          bankDetails: dto.bankDetails ?? null,
+        });
       });
       return { success: true, message: 'ADMIN.STAFF_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {

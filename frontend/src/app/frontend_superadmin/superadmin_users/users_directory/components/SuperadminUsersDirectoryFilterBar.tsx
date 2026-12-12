@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import {
   CheckCircle,
   Filter,
@@ -115,17 +116,24 @@ export default function SuperadminUsersDirectoryFilterBar({
           </div>
 
           {availableBranches.length > 0 && (
-            <select
-              value={branchFilter}
-              onChange={(e) => setBranchFilter(e.target.value)}
-              aria-label="Filter by branch"
-              className="rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-slate-50/70 dark:bg-slate-950/70 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-indigo-500 focus:outline-none transition-colors cursor-pointer"
-            >
-              <option value="all">All Branches</option>
-              {availableBranches.map((b) => (
-                <option key={b} value={b}>{b}</option>
-              ))}
-            </select>
+            <div className="min-w-[180px]">
+              <SearchableCombobox
+                aria-label="Filter by branch"
+                options={[
+                  { value: 'all', label: 'All Branches' },
+                  ...availableBranches.map((b): ComboboxOption => ({
+                    value: b,
+                    label: b,
+                  })),
+                ]}
+                value={branchFilter}
+                onChange={setBranchFilter}
+                placeholder="All Branches"
+                searchPlaceholder="Search branch..."
+                clearable={false}
+                countLabel="branches"
+              />
+            </div>
           )}
 
           {hasActiveFilters && (

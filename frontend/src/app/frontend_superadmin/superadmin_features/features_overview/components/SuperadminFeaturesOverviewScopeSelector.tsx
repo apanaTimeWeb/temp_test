@@ -2,6 +2,7 @@
 import React from 'react';
 import { Building2, GitBranch, Shield, CheckCheck, Ban, RotateCcw } from 'lucide-react';
 import type { MockTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/mocks/fixtures/superadmin_features_overview.fixtures';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface ScopeSelectorProps {
   tenantsList: MockTenantOption[];
@@ -44,35 +45,45 @@ export default function SuperadminFeaturesOverviewScopeSelector({
             </span>
           </div>
 
-          <select
-            value={selectedTenantId}
-            onChange={(e) => onSelectTenant(e.target.value)}
-            className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-teal-500 min-w-[260px] cursor-pointer"
-          >
-            <option value="global">🌐 Platform-Wide Defaults (All Libraries)</option>
-            {tenantsList.map((tenant) => (
-              <option key={tenant.id} value={tenant.id}>
-                🏢 {tenant.name} ({tenant.planTier} Tier)
-              </option>
-            ))}
-          </select>
+          <div className="min-w-[260px]">
+            <SearchableCombobox
+              options={[
+                { value: 'global', label: '🌐 Platform-Wide Defaults (All Libraries)' },
+                ...tenantsList.map((tenant): ComboboxOption => ({
+                  value: tenant.id,
+                  label: `🏢 ${tenant.name}`,
+                  subLabel: `${tenant.planTier} Tier`,
+                })),
+              ]}
+              value={selectedTenantId}
+              onChange={onSelectTenant}
+              placeholder="Select Governance Scope..."
+              searchPlaceholder="Search library..."
+              clearable={false}
+              countLabel="libraries"
+            />
+          </div>
 
           {/* Branch Dropdown if tenant selected */}
           {!isGlobal && selectedTenant && (
-            <div className="flex items-center gap-2">
-              <GitBranch size={16} className="text-slate-600 dark:text-slate-400" />
-              <select
+            <div className="flex items-center gap-2 min-w-[220px]">
+              <GitBranch size={16} className="text-slate-600 dark:text-slate-400 shrink-0" />
+              <SearchableCombobox
+                options={[
+                  { value: 'all', label: 'All Branches (Tenant-Wide)' },
+                  ...selectedTenant.branches.map((branch): ComboboxOption => ({
+                    value: branch.id,
+                    label: `📍 ${branch.name}`,
+                    subLabel: branch.code,
+                  })),
+                ]}
                 value={selectedBranchId}
-                onChange={(e) => onSelectBranch(e.target.value)}
-                className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-teal-500 min-w-[220px] cursor-pointer"
-              >
-                <option value="all">All Branches (Tenant-Wide)</option>
-                {selectedTenant.branches.map((branch) => (
-                  <option key={branch.id} value={branch.id}>
-                    📍 {branch.name} ({branch.code})
-                  </option>
-                ))}
-              </select>
+                onChange={onSelectBranch}
+                placeholder="Select Branch..."
+                searchPlaceholder="Search branch..."
+                clearable={false}
+                countLabel="branches"
+              />
             </div>
           )}
         </div>
@@ -80,12 +91,12 @@ export default function SuperadminFeaturesOverviewScopeSelector({
         {/* Status Pill & Bulk Controls */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {isGlobal ? (
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-semibold shadow-xs">
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-semibold shadow-xs">
               <Shield size={14} /> Level 1: Global Platform Switches & Base Plan Matrix
             </span>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold shadow-xs">
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold shadow-xs">
                 <Shield size={14} /> Scope: {selectedTenant?.name} [{selectedTenant?.planTier} Tier]
                 {selectedBranch ? ` • Branch: ${selectedBranch.name}` : ' • All Branches'}
               </span>
@@ -97,7 +108,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onEnableAll}
                     title="Enable all 16 modules for this library"
-                    className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                   >
                     <CheckCheck size={13} />
                     <span>Enable All</span>
@@ -107,7 +118,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onDisableAll}
                     title="Disable all 16 modules for this library"
-                    className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-700 dark:text-rose-300 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                   >
                     <Ban size={13} />
                     <span>Disable All</span>
@@ -117,7 +128,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onResetAll}
                     title="Reset all custom overrides back to plan defaults"
-                    className="px-3 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                   >
                     <RotateCcw size={13} />
                     <span>Reset Plan</span>

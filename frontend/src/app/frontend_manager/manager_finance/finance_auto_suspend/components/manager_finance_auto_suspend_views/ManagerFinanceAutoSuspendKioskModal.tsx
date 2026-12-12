@@ -3,6 +3,7 @@
 import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import { AlertOctagon,CheckCircle2,Lock,QrCode,Unlock,Volume2,X } from 'lucide-react';
 import { useState } from 'react';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface ManagerFinanceAutoSuspendKioskModalProps {
   isOpen: boolean;
@@ -100,28 +101,36 @@ export default function ManagerFinanceAutoSuspendKioskModal({
 
         {/* Scan Selector Control */}
         <div className="space-y-2 text-xs">
-          <label className="font-bold text-primary block">
+          <label className="font-bold text-text-primary block">
             Select Student RFID / QR To Scan at Turnstile Gate:
           </label>
-          <div className="flex gap-2">
-            <select
-              value={selectedStudentId}
-              onChange={(e) => {
-                setSelectedStudentId(e.target.value);
-                setScanResult('idle');
-              }}
-              data-testid="kiosk-student-select"
-              className="flex-1 rounded-xl border border-border bg-surface px-3 py-2 text-xs text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              {suspendedStudents.map((s) => (
-                <option key={s.id} value={s.id}>
-                  ⚠️ [SUSPENDED - {s.daysOverdue}d Overdue] {s.studentName} ({s.smartId} • Seat {s.seat})
-                </option>
-              ))}
-              <option value="active-student-test">
-                ✓ [ACTIVE - Regular Student] Vikram Malhotra (STU-999 • All Dues Cleared)
-              </option>
-            </select>
+          <div className="flex gap-2 items-center">
+            <div className="flex-1 min-w-0">
+              <SearchableCombobox
+                data-testid="kiosk-student-select"
+                options={[
+                  ...suspendedStudents.map((s): ComboboxOption => ({
+                    value: String(s.id),
+                    label: `⚠️ ${s.studentName} (${s.smartId})`,
+                    subLabel: `SUSPENDED - ${s.daysOverdue}d Overdue • Seat ${s.seat}`,
+                  })),
+                  {
+                    value: 'active-student-test',
+                    label: '✓ Vikram Malhotra (STU-999)',
+                    subLabel: 'ACTIVE - Regular Student • All Dues Cleared',
+                  },
+                ]}
+                value={String(selectedStudentId)}
+                onChange={(val) => {
+                  setSelectedStudentId(val);
+                  setScanResult('idle');
+                }}
+                placeholder="Select student to scan..."
+                searchPlaceholder="Search student or ID..."
+                clearable={false}
+                countLabel="students"
+              />
+            </div>
 
             <button
               type="button"
@@ -160,7 +169,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
                 <h3 className="text-2xl font-black tracking-wider uppercase text-slate-900 dark:text-white drop-shadow">
                   ACCESS DENIED - CONTACT DESK
                 </h3>
-                <p className="text-xs font-semibold text-rose-100">
+                <p className="text-xs font-semibold text-rose-700 dark:text-rose-100">
                   Account Suspended: Overdue Fee Policy Triggered
                 </p>
               </div>
@@ -207,7 +216,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
                 <h3 className="text-2xl font-black tracking-wider uppercase text-slate-900 dark:text-white">
                   ACCESS GRANTED - WELCOME
                 </h3>
-                <p className="text-xs font-semibold text-emerald-100">
+                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-100">
                   Membership Active • Turnstile Unlocked
                 </p>
               </div>

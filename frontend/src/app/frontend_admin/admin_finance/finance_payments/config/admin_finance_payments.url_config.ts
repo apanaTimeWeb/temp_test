@@ -7,5 +7,5 @@ export const ADMIN_FINANCE_PAYMENTS_ROUTES = {
 
 /** API paths are the exact endpoints already used by the module-owned API adapter. */
 export const ADMIN_FINANCE_PAYMENTS_API = {
-  LIST: '/finance/payments',
+  LIST: '/api/v1/admin/finance/payments',
 } as const;

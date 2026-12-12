@@ -49,16 +49,25 @@ export function AdminCommunicationNoticesPage() {
 
   const noticesQuery = useAdminCommunicationNoticesQuery(!isDemoMode);
   const apiNotices = useMemo<Notice[]>(
-    () => (noticesQuery.data ?? []).map((n) => ({
-      id: String(n.id),
-      title: n.title,
-      message: n.message,
-      postedBy: '—',
-      postedDate: n.createdAt.slice(0, 10),
-      validTill: n.validTill.slice(0, 10),
-      targetBranch: 'All Branches',
-      status: getAdminCommunicationNoticeStatus(n.validTill),
-    })),
+    () => (noticesQuery.data ?? []).map((n) => {
+      const normalizedChannels = (n.channels ?? [])
+        .map((ch) => ch.toLowerCase())
+        .filter((ch): ch is 'whatsapp' | 'email' | 'sms' => ch === 'whatsapp' || ch === 'email' || ch === 'sms');
+      const isEmerg = n.priority === 'URGENT';
+      return {
+        id: String(n.id),
+        title: n.title,
+        message: n.message,
+        postedBy: 'Admin',
+        postedDate: n.createdAt.slice(0, 10),
+        validTill: n.validTill.slice(0, 10),
+        targetBranch: n.branchName ?? 'All Branches',
+        channels: normalizedChannels.length > 0 ? normalizedChannels : undefined,
+        priority: isEmerg ? 'EMERGENCY' : n.priority === 'IMPORTANT' ? 'URGENT' : 'STANDARD',
+        isEmergency: isEmerg,
+        status: getAdminCommunicationNoticeStatus(n.validTill),
+      };
+    }),
     [noticesQuery.data]
   );
   const [demoNotices, setDemoNotices] = useState<Notice[]>(() =>
@@ -178,8 +187,13 @@ export function AdminCommunicationNoticesPage() {
     if (!isDemoMode) {
       try {
         const matchedBranch = branches.find((b) => b.name.toLowerCase() === targetBranch.toLowerCase());
+        const targetBranchId = matchedBranch?.id ?? selectedBranch?.id ?? branches[0]?.id;
+        if (!targetBranchId) {
+          showToast(t('NOTICE_CREATE_BLOCKED_TOAST'));
+          return;
+        }
         await createAdminCommunicationNotice({
-          branchId: matchedBranch?.id ?? selectedBranch?.id ?? branches[0]?.id ?? '00000000-0000-4000-8000-000000000001',
+          branchId: targetBranchId,
           title: values.title.trim(),
           message: values.message.trim(),
           validTill,

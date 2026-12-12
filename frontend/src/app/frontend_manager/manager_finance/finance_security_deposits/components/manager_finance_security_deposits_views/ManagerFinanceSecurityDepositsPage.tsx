@@ -20,7 +20,11 @@ import {
   formatDepositInr,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, X } from 'lucide-react';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  deductManagerSecurityDeposit,
+  fetchManagerSecurityDeposits,
+  refundManagerSecurityDeposit,
+} from '@/app/frontend_manager/manager_finance/finance_security_deposits/api/manager_finance_security_deposits.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -42,7 +46,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void apiFetch<unknown>('/api/v1/manager/finance/security-deposits', { method: 'GET' })
+    void fetchManagerSecurityDeposits()
       .then((res) => {
         if (!active || !res.success) return;
         const rows = Array.isArray(res.data)
@@ -170,11 +174,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     const target = refundTarget;
     if (!isDemoMode) {
       try {
-        const res = await apiFetch<unknown>(`/api/v1/manager/finance/security-deposits/${encodeURIComponent(String(target.id))}/refund`, {
-          method: 'POST',
-          idempotencyKey: createIdempotencyKey(),
-          body: JSON.stringify({ paymentMode: refundMode.toUpperCase() }),
-        });
+        const res = await refundManagerSecurityDeposit(String(target.id), refundMode.toUpperCase());
         if (!res.success) {
           showToast(res.message || 'Failed to refund deposit.');
           return;
@@ -198,11 +198,11 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     const reasonText = deductionReason.trim() || 'Penalty';
     if (!isDemoMode) {
       try {
-        const res = await apiFetch<unknown>(`/api/v1/manager/finance/security-deposits/${encodeURIComponent(String(target.id))}/deduct`, {
-          method: 'POST',
-          idempotencyKey: createIdempotencyKey(),
-          body: JSON.stringify({ deductionAmountMinor: Math.max(1, Math.round(amt * 100)), reason: reasonText }),
-        });
+        const res = await deductManagerSecurityDeposit(
+          String(target.id),
+          Math.max(1, Math.round(amt * 100)),
+          reasonText,
+        );
         if (!res.success) {
           showToast(res.message || 'Failed to record deduction.');
           return;

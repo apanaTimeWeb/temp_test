@@ -5,7 +5,11 @@ import { BellRing,Ticket } from 'lucide-react';
 /** Canonical, source-observed UI route contract. No support-ticket API endpoint is verified in this source scope. */
 export const ADMIN_SETTINGS_SUPPORT_ROUTES = { ROOT: '/admin/admin_settings/settings_support' } as const;
 
-export const ADMIN_SETTINGS_SUPPORT_API = {} as const;
+export const ADMIN_SETTINGS_SUPPORT_API = {
+  LIST: '/api/v1/admin/support',
+  CREATE: '/api/v1/admin/support',
+  DETAIL: (id: string) => `/api/v1/admin/support/${encodeURIComponent(id)}`,
+} as const;
 
 export const ADMIN_SETTINGS_SUPPORT_CANONICAL_ROUTE = ADMIN_SETTINGS_SUPPORT_ROUTES.ROOT;
 

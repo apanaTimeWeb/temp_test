@@ -10,6 +10,7 @@ import React from 'react';
 import { GitBranch, Download, Layers, ShieldCheck } from 'lucide-react';
 import type { TenantOption, BranchOption } from '@/app/frontend_superadmin/superadmin_data/data_export_management/types/superadmin_data_export_management.types';
 import { formatNumberWithCommas } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/superadmin_data_export_management_formatters';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface BranchExportCardProps {
   tenants: TenantOption[];
@@ -71,35 +72,38 @@ export function SuperadminDataExportManagementBranchExportCard({
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Parent Library
               </label>
-              <select
+              <SearchableCombobox
+                options={tenants.map((t): ComboboxOption => ({
+                  value: t.id,
+                  label: t.name,
+                }))}
                 value={selectedTenantId}
-                onChange={(e) => setSelectedTenantId(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-violet-500"
-              >
-                {tenants.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedTenantId}
+                placeholder="Select Parent Library..."
+                searchPlaceholder="Search library..."
+                clearable={false}
+                countLabel="libraries"
+              />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Target Branch
               </label>
-              <select
+              <SearchableCombobox
+                options={availableBranches.map((b): ComboboxOption => ({
+                  value: b.id,
+                  label: b.name,
+                  subLabel: b.code,
+                }))}
                 value={selectedBranchId}
-                onChange={(e) => setSelectedBranchId(e.target.value)}
+                onChange={setSelectedBranchId}
                 disabled={availableBranches.length === 0}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white disabled:opacity-50 focus:outline-hidden focus:ring-2 focus:ring-violet-500"
-              >
-                {availableBranches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name} ({b.code})
-                  </option>
-                ))}
-              </select>
+                placeholder="Select Target Branch..."
+                searchPlaceholder="Search branch..."
+                clearable={false}
+                countLabel="branches"
+              />
             </div>
           </div>
 

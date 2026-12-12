@@ -8,6 +8,7 @@ import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 interface NetworkMetricsProps {
   refreshTrigger?: number;
+  remoteHealth?: Record<string, unknown> | null;
 }
 
 interface KpiCardTheme {
@@ -33,8 +34,8 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
     glow: 'bg-emerald-500/10 group-hover:bg-emerald-500/25',
     iconBox: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
     valueColor: 'text-emerald-600 dark:text-emerald-400',
-    unitColor: 'text-emerald-300/80',
-    badge: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25',
+    unitColor: 'text-emerald-700 dark:text-emerald-300/80',
+    badge: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25',
     pulseDot: 'bg-emerald-400',
     sparkline: 'from-emerald-500/40 to-emerald-400',
     sparklineHover: 'group-hover:from-emerald-500/70 group-hover:to-teal-300',
@@ -47,8 +48,8 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
     glow: 'bg-amber-500/10 group-hover:bg-amber-500/25',
     iconBox: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
     valueColor: 'text-amber-600 dark:text-amber-400',
-    unitColor: 'text-amber-300/80',
-    badge: 'text-amber-300 bg-amber-500/10 border-amber-500/25',
+    unitColor: 'text-amber-700 dark:text-amber-300/80',
+    badge: 'text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/25',
     pulseDot: 'bg-amber-400',
     sparkline: 'from-amber-500/40 to-amber-400',
     sparklineHover: 'group-hover:from-amber-500/70 group-hover:to-yellow-300',
@@ -61,8 +62,8 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
     glow: 'bg-rose-500/10 group-hover:bg-rose-500/25',
     iconBox: 'bg-rose-500/15 border-rose-500/30 text-rose-400',
     valueColor: 'text-rose-600 dark:text-rose-400',
-    unitColor: 'text-rose-300/80',
-    badge: 'text-rose-300 bg-rose-500/10 border-rose-500/25',
+    unitColor: 'text-rose-700 dark:text-rose-300/80',
+    badge: 'text-rose-700 dark:text-rose-300 bg-rose-500/10 border-rose-500/25',
     pulseDot: 'bg-rose-400',
     sparkline: 'from-rose-500/40 to-rose-400',
     sparklineHover: 'group-hover:from-rose-500/70 group-hover:to-rose-300',
@@ -75,8 +76,8 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
     glow: 'bg-cyan-500/10 group-hover:bg-cyan-500/25',
     iconBox: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400',
     valueColor: 'text-cyan-600 dark:text-cyan-400',
-    unitColor: 'text-cyan-300/80',
-    badge: 'text-cyan-300 bg-cyan-500/10 border-cyan-500/25',
+    unitColor: 'text-cyan-700 dark:text-cyan-300/80',
+    badge: 'text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 border-cyan-500/25',
     pulseDot: 'bg-cyan-400',
     sparkline: 'from-cyan-500/40 to-cyan-400',
     sparklineHover: 'group-hover:from-cyan-500/70 group-hover:to-sky-300',
@@ -84,15 +85,96 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
   },
 };
 
-export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTrigger = 0 }: NetworkMetricsProps) {
+export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTrigger = 0, remoteHealth = null }: NetworkMetricsProps) {
   const t = useTranslations('SUPERADMIN_SYSTEM_HEALTH');
   const [jitter, setJitter] = useState(0);
+  const telemetry = remoteHealth?.telemetry && typeof remoteHealth.telemetry === 'object'
+    ? (remoteHealth.telemetry as Record<string, unknown>)
+    : null;
 
   useEffect(() => {
     // Subtle realistic telemetry fluctuation
     const newJitter = Math.floor(Math.random() * 20) - 10;
     setJitter(newJitter);
   }, [refreshTrigger]);
+
+  if (telemetry) {
+    const realCards = [
+      {
+        id: 'requests',
+        label: 'API Server Uptime',
+        value: String(telemetry.uptimeLabel ?? '0m'),
+        unit: String(telemetry.nodeVersion ?? 'Node.js'),
+        trend: String(telemetry.hostname ?? 'Live'),
+        progress: 100,
+        sparkline: [90, 92, 95, 96, 98, 99, 100, 100, 100, 100],
+      },
+      {
+        id: 'latency',
+        label: 'PostgreSQL Ping Latency',
+        value: String(telemetry.dbLatencyMs ?? 0),
+        unit: 'ms',
+        trend: `${String(telemetry.dbConnections ?? 0)} active conns`,
+        progress: Math.min(100, Math.max(8, Number(telemetry.dbLatencyMs ?? 1) * 5)),
+        sparkline: [25, 22, 24, 20, 18, 22, 19, 18, 17, Math.min(100, Math.max(10, Number(telemetry.dbLatencyMs ?? 1) * 8))],
+      },
+      {
+        id: 'errors',
+        label: 'Outbox Pending Events',
+        value: String(remoteHealth?.outboxLagEvents ?? 0),
+        unit: 'events',
+        trend: String(remoteHealth?.postgresMaster ?? 'UP') === 'UP' ? 'DB Connected' : 'DB Degraded',
+        progress: Math.min(100, Number(remoteHealth?.outboxLagEvents ?? 0)),
+        sparkline: [5, 5, 5, 5, 5, 5, 5, 5, 5, Math.max(5, Math.min(100, Number(remoteHealth?.outboxLagEvents ?? 0)))],
+      },
+      {
+        id: 'websockets',
+        label: 'Host CPU / RAM Load',
+        value: `${String(telemetry.cpuPercent ?? 0)}%`,
+        unit: `RAM ${String(telemetry.memoryPercent ?? 0)}%`,
+        trend: `${String(telemetry.memoryUsedGb ?? 0)} / ${String(telemetry.memoryTotalGb ?? 0)} GB`,
+        progress: Number(telemetry.memoryPercent ?? 0),
+        sparkline: [40, 45, 50, 48, 52, 55, 53, 54, 56, Math.max(10, Number(telemetry.cpuPercent ?? 10))],
+      },
+    ];
+
+    return (
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" aria-label="Live Server Telemetry">
+        {realCards.map((card) => {
+          const MetricIcon = SUPERADMIN_SYSTEM_HEALTH_NETWORK_ICONS[card.id as keyof typeof SUPERADMIN_SYSTEM_HEALTH_NETWORK_ICONS];
+          const theme = KPI_THEMES[card.id] || KPI_THEMES.requests;
+          return (
+            <div
+              key={card.id}
+              className={`group relative overflow-hidden rounded-2xl border ${theme.border} ${theme.bg} p-5 ${theme.shadow} motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01]`}
+            >
+              <div className="relative flex justify-between items-start mb-3">
+                <div className={`p-2.5 rounded-xl border shrink-0 shadow-xs ${theme.iconBox}`}>
+                  <MetricIcon size={18} strokeWidth={2.2} aria-hidden="true" />
+                </div>
+                <span className={`inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-xs ${theme.badge}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${theme.pulseDot} motion-safe:animate-pulse`} />
+                  <span>{card.trend}</span>
+                </span>
+              </div>
+              <p className="relative text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                {card.label}
+              </p>
+              <div className="relative flex items-baseline gap-1.5 mb-3">
+                <span className={`text-2xl sm:text-3xl font-extrabold font-mono tracking-tight ${theme.valueColor}`}>
+                  {card.value}
+                </span>
+                <span className={`text-xs font-medium ${theme.unitColor}`}>{card.unit}</span>
+              </div>
+              <div className="relative h-1.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800/70 overflow-hidden">
+                <div className={`h-full rounded-full bg-gradient-to-r ${theme.progressBar} sa-w-${Math.max(4, Math.min(100, Math.round(card.progress)))}`} />
+              </div>
+            </div>
+          );
+        })}
+      </section>
+    );
+  }
 
   const getMetricValue = (id: string, baseValue: string) => {
     if (id === 'requests') {
@@ -179,19 +261,19 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
                   <span className="text-emerald-600 dark:text-emerald-400 flex items-center font-medium">
                     <ArrowUpRight size={12} className="mr-0.5" /> +4.2% peak
                   </span>
-                  <span className="text-emerald-200/70">Max: 2,410</span>
+                  <span className="text-emerald-700 dark:text-emerald-200/70">Max: 2,410</span>
                 </>
               )}
               {kpi.id === 'latency' && (
                 <>
                   <span className="text-amber-600 dark:text-amber-400 font-medium">P50: 16ms</span>
-                  <span className="text-amber-200/70">P99: 78ms</span>
+                  <span className="text-amber-700 dark:text-amber-200/70">P99: 78ms</span>
                 </>
               )}
               {kpi.id === 'errors' && (
                 <>
                   <span className="text-rose-600 dark:text-rose-400 font-medium">0 critical</span>
-                  <span className="text-rose-200/70">99.9% budget</span>
+                  <span className="text-rose-700 dark:text-rose-200/70">99.9% budget</span>
                 </>
               )}
               {kpi.id === 'websockets' && (
@@ -199,7 +281,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
                   <span className="text-cyan-600 dark:text-cyan-400 font-medium flex items-center gap-1">
                     <Zap size={11} /> 14.8 MB/s I/O
                   </span>
-                  <span className="text-cyan-200/70">0 drops</span>
+                  <span className="text-cyan-700 dark:text-cyan-200/70">0 drops</span>
                 </>
               )}
             </div>

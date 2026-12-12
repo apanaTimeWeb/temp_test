@@ -173,7 +173,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12" data-resource-id={id || undefined}>
       {noticesQuery.isError && (
-        <p className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200" role="alert">
+        <p className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200" role="alert">
           {tCopy('COPY.COULD_NOT_LOAD_NOTICES_FROM_THE_CONFIGURED_ENDPOINT')}{' '}
           <button
             type="button"
@@ -200,7 +200,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       />
 
       {/* Cost Protection Notice Banner */}
-      <div className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2 text-xs font-medium text-sky-300">
+      <div className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2 text-xs font-medium text-sky-700 dark:text-sky-300">
         <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" />
         <span><strong>Communication Cost Protection:</strong> Routine broadcasts utilize In-App Notifications and WhatsApp Web (Zero API Cost). Paid SMS/WhatsApp Cloud API transmissions are reserved for priority dispatches to preserve platform provider quota.</span>
       </div>
@@ -218,12 +218,6 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
         }}
       />
 
-      {/* Operational Disclaimer Pill */}
-      <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-300 flex items-center gap-2.5 shadow-sm" role="status">
-        <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-        <span>{tCopy('COPY.CREATE_EDIT_DELETE_AND_BROADCAST_ACTIONS_ARE_PREVIEW_ONLY_OR_UNAVAILABLE_UNTIL_APPROVED_WRITE_BROADCAST_CONTRACTS_ARE_SUPPLIED')}</span>
-      </p>
-
       {/* Modern Semantic Table View */}
       <div className="rounded-3xl border border-indigo-500/20 bg-slate-50/80 dark:bg-slate-950/80 overflow-hidden shadow-2xl p-4 sm:p-5 backdrop-blur-md">
         {noticesQuery.isPending ? (
@@ -237,7 +231,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
             <button
               type="button"
               onClick={openAdd}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500/15 border border-sky-500/30 text-xs font-semibold text-sky-300 hover:bg-sky-500/25 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500/15 border border-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-500/25 motion-safe:transition-all cursor-pointer"
               data-testid="superadmin-communication-communication-notices-post-notice-16"
             >
               <Plus size={14} /> {tCopy('COPY.POST_NOTICE')}

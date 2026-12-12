@@ -45,7 +45,7 @@ export const SuperadminSecurityOverviewMetricsGrid: React.FC<
             </div>
 
             <div className="mt-3 flex items-baseline justify-between gap-2">
-              <span className="text-3xl font-extrabold text-slate-100 tabular-nums">
+              <span className="text-3xl font-extrabold text-text-primary tabular-nums">
                 {metric.count}
               </span>
               <span

@@ -9,6 +9,9 @@ import {
   ADMIN_PROFILE_DEMO_SESSIONS,
 } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
 import type { AdminSettingsProfileReadOnlyPanelsProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
+import { fetchAdminProfile } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
+import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   Building2,
   Camera,
@@ -20,11 +23,63 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+interface LiveProfileSummary {
+  initials: string;
+  name: string;
+  email: string;
+  phone: string;
+  bio: string;
+}
 
 export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettingsProfileReadOnlyPanelsProps) {
   const t = useTranslations('ADMIN_PROFILE');
-  const [profileSessions] = useState(() => [...ADMIN_PROFILE_DEMO_SESSIONS]);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const { branches } = useAdminBranch();
+  const [profileSessions] = useState(() => (isDemoMode ? [...ADMIN_PROFILE_DEMO_SESSIONS] : []));
+  const [liveProfile, setLiveProfile] = useState<LiveProfileSummary>(() =>
+    isDemoMode
+      ? {
+          initials: ADMIN_PROFILE_DEMO_ACCOUNT.initials,
+          name: t(ADMIN_PROFILE_DEMO_ACCOUNT.nameKey),
+          email: ADMIN_PROFILE_DEMO_ACCOUNT.email,
+          phone: ADMIN_PROFILE_DEMO_ACCOUNT.phone,
+          bio: ADMIN_PROFILE_DEMO_ACCOUNT.bio ? t(ADMIN_PROFILE_DEMO_ACCOUNT.bio) : '',
+        }
+      : {
+          initials: 'AD',
+          name: 'Library Admin',
+          email: '—',
+          phone: '—',
+          bio: '',
+        },
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void fetchAdminProfile()
+      .then((res) => {
+        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
+        const d = res.data;
+        const libName = String(d.libraryName ?? 'Library Admin').trim();
+        const initials = typeof d.initials === 'string' && d.initials.trim()
+          ? d.initials.trim().slice(0, 2).toUpperCase()
+          : libName.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || 'AD';
+        setLiveProfile({
+          initials,
+          name: libName,
+          email: String(d.contactEmail ?? '—'),
+          phone: String(d.contactPhone ?? '—'),
+          bio: typeof d.bio === 'string' ? d.bio : '',
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
 
   if (view === 'profile') {
     return (
@@ -34,7 +89,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
 
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-3xl font-extrabold text-primary border border-border-focus shadow-card" aria-hidden="true">
-              {ADMIN_PROFILE_DEMO_ACCOUNT.initials}
+              {liveProfile.initials}
               <button
                 type="button"
                 data-testid="admin_profile-AdminSettingsProfileMain-control-002"
@@ -50,7 +105,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 id="admin-profile-overview-title" className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
-                  {t(ADMIN_PROFILE_DEMO_ACCOUNT.nameKey)}
+                  {liveProfile.name}
                 </h2>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                   <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
@@ -64,9 +119,9 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
               <p className="text-xs sm:text-sm text-text-secondary">
                 {t('DEMO_ONLY_LABEL')}
               </p>
-              {ADMIN_PROFILE_DEMO_ACCOUNT.bio && (
+              {liveProfile.bio && (
                 <p className="text-xs sm:text-sm text-text-secondary italic border-l-2 border-border-focus pl-3 mt-1">
-                  &ldquo;{t(ADMIN_PROFILE_DEMO_ACCOUNT.bio)}&rdquo;
+                  &ldquo;{liveProfile.bio}&rdquo;
                 </p>
               )}
             </div>
@@ -81,7 +136,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('EMAIL_LABEL')}</p>
-                <p className="mt-1 font-semibold text-text-primary truncate text-sm sm:text-base">{ADMIN_PROFILE_DEMO_ACCOUNT.email}</p>
+                <p className="mt-1 font-semibold text-text-primary truncate text-sm sm:text-base">{liveProfile.email}</p>
                 <p className="mt-0.5 text-xs text-text-secondary">Primary operational mailbox</p>
               </div>
             </div>
@@ -94,7 +149,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('PHONE_LABEL')}</p>
-                <p className="mt-1 font-semibold text-text-primary font-mono text-sm sm:text-base">{ADMIN_PROFILE_DEMO_ACCOUNT.phone}</p>
+                <p className="mt-1 font-semibold text-text-primary font-mono text-sm sm:text-base">{liveProfile.phone}</p>
                 <p className="mt-0.5 text-xs text-text-secondary">Authenticated 2FA phone</p>
               </div>
             </div>
@@ -120,8 +175,12 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Branch Scope</p>
-                <p className="mt-1 font-semibold text-text-primary text-sm sm:text-base">All 3 Connected Branches</p>
-                <p className="mt-0.5 text-xs text-text-secondary">Downtown, West Campus, North</p>
+                <p className="mt-1 font-semibold text-text-primary text-sm sm:text-base">
+                  {branches.length > 0 ? `All ${branches.length} Connected Branches` : 'Tenant Branches'}
+                </p>
+                <p className="mt-0.5 text-xs text-text-secondary">
+                  {branches.length > 0 ? branches.map((b) => b.name).join(', ') : 'Active tenant scope'}
+                </p>
               </div>
             </div>
           </div>
