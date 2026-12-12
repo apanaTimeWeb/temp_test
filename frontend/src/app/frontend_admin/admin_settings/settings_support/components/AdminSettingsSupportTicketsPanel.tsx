@@ -4,10 +4,8 @@
 
 import AdminSupportCreateTicketForm from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportCreateTicketForm';
 import { AdminSettingsSupportKpiGrid } from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportKpiGrid';
-import { ADMIN_SUPPORT_DEMO_TICKETS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.demo_data';
-import { fetchAdminSupportTickets } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
+import { useAdminSupportTicketsData } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportData';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   Clock,
   Mail,
@@ -18,75 +16,15 @@ import {
   Ticket,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
-interface LiveSupportTicketItem {
-  id: string;
-  subject: string;
-  category: string;
-  priority: 'high' | 'medium' | 'low';
-  status: 'open' | 'resolved';
-  replies: number;
-  date: string;
-}
+import { useMemo, useState } from 'react';
 
 export default function AdminSupportTicketsPanel() {
   const t = useTranslations('ADMIN_SUPPORT');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { selectedBranchId } = useAdminBranch();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'resolved'>('all');
-  const [liveTickets, setLiveTickets] = useState<LiveSupportTicketItem[]>([]);
-
-  const loadLiveTickets = useCallback(() => {
-    if (isDemoMode) return;
-    void fetchAdminSupportTickets(selectedBranchId)
-      .then((res) => {
-        if (!res.success || !res.data) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setLiveTickets(
-          rows.map((raw) => {
-            const r = raw as Record<string, unknown>;
-            const rawStatus = String(r.status ?? 'OPEN').toUpperCase();
-            const rawPriority = String(r.priority ?? 'MEDIUM').toUpperCase();
-            return {
-              id: String(r.id ?? ''),
-              subject: String(r.subject ?? 'Support Ticket'),
-              category: String(r.category ?? 'other'),
-              priority: rawPriority === 'HIGH' || rawPriority === 'URGENT' ? 'high' : rawPriority === 'LOW' ? 'low' : 'medium',
-              status: rawStatus === 'RESOLVED' || rawStatus === 'CLOSED' ? 'resolved' : 'open',
-              replies: Number(r.repliesCount ?? r.replies ?? 0),
-              date: String(r.createdAt ?? '').slice(0, 10) || '—',
-            };
-          }),
-        );
-      })
-      .catch(() => {
-        setLiveTickets([]);
-      });
-  }, [isDemoMode, selectedBranchId]);
-
-  useEffect(() => {
-    loadLiveTickets();
-  }, [loadLiveTickets]);
-
-  const tickets = useMemo<LiveSupportTicketItem[]>(() => {
-    if (!isDemoMode) return liveTickets;
-    return ADMIN_SUPPORT_DEMO_TICKETS.map((ticket) => ({
-      id: ticket.id,
-      subject: t(ticket.subjectKey),
-      category: t(ticket.categoryKey),
-      priority: ticket.priority === 'high' ? 'high' : 'low',
-      status: ticket.status === 'open' ? 'open' : 'resolved',
-      replies: ticket.replies,
-      date: t(ticket.dateKey),
-    }));
-  }, [isDemoMode, liveTickets, t]);
+  const { tickets, isDemoMode, reload } = useAdminSupportTicketsData(selectedBranchId);
 
   const kpis = useMemo(() => {
     return {
@@ -114,7 +52,7 @@ export default function AdminSupportTicketsPanel() {
       <AdminSupportCreateTicketForm
         onCancel={() => {
           setShowCreateForm(false);
-          loadLiveTickets();
+          reload();
         }}
       />
     );

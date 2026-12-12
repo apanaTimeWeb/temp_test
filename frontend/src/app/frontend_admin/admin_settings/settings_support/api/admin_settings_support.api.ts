@@ -6,16 +6,19 @@ export async function fetchAdminSupportTickets(branchId?: string) {
   return apiFetch<unknown>(`${ADMIN_SETTINGS_SUPPORT_API.LIST}${qs}`, { method: 'GET' });
 }
 
-export async function createAdminSupportTicket(body: {
-  branchId: string;
-  category: string;
-  priority: string;
-  subject: string;
-  description: string;
-}) {
+export async function createAdminSupportTicket(
+  body: {
+    branchId: string;
+    category: string;
+    priority: string;
+    subject: string;
+    description: string;
+  },
+  idempotencyKey?: string,
+) {
   return apiFetch<Record<string, unknown>>(ADMIN_SETTINGS_SUPPORT_API.CREATE, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

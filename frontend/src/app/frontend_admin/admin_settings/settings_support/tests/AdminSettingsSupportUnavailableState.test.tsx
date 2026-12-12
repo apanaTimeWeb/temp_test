@@ -10,9 +10,9 @@ vi.mock('@/lib/runtimeFeatures', () => ({ isFrontendDemoModeEnabled: () => false
 describe('AdminSettingsSupportMain without a support API contract', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('renders an explicit unavailable state rather than a blank ticket tab', () => {
+  it('renders the live tickets panel without demo mock data when demo mode is disabled', () => {
     render(<AdminSettingsSupportMain />);
-    expect(screen.getByRole('heading', { name: 'ADMIN_SUPPORT.UNAVAILABLE_TICKETS_TITLE' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'ADMIN_SUPPORT.TICKETS_TITLE' })).toBeTruthy();
   });
 
   it('shows explicit terminal states for unavailable announcement feeds', () => {

@@ -2,9 +2,7 @@
 
 // Responsibility: AdminSupportPage presentation component owned by admin_support; responsibility folder: admin_support_components_views.
 
-import { useEffect, useState } from 'react';
 import AdminSupportTicketsPanel from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportTicketsPanel';
-import { fetchAdminSupportTickets } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
 import { ADMIN_SUPPORT_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
 import useAdminSupportTabState from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportTabState';
 import { ADMIN_SUPPORT_ANNOUNCEMENT_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.demo_data';
@@ -16,17 +14,6 @@ export default function AdminSupportPage() {
   const t = useTranslations('ADMIN_SUPPORT');
   const isDemoMode = isFrontendDemoModeEnabled();
   const [activeTab, setActiveTab] = useAdminSupportTabState();
-  const [, setRemoteSupport] = useState<unknown>(null);
-
-  useEffect(() => {
-    let active = true;
-    void fetchAdminSupportTickets().then((res) => {
-      if (active && res.success && res.data) {
-        setRemoteSupport(res.data);
-      }
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, []);
 
   const renderUnavailableState = (section: 'tickets' | 'announcements') => {
     const titleKey =
