@@ -10,9 +10,10 @@ import ManagerFinancePaymentPromisesTable, {
 import ManagerFinancePaymentPromisesTimeHorizonBar, {
   type ManagerPromisesTimeHorizon,
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesTimeHorizonBar';
-import { MANAGER_FINANCE_PAYMENT_PROMISE_SAMPLE_FIXTURES } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDemoRepository';
+import { MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES } from '@/app/frontend_manager/manager_finance/finance_payment_promises/config/manager_finance_payment_promises.url_config';
 import { useManagerPaymentPromisesFormatting } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesFormattingHook';
 import { useManagerFinancePaymentPromisesConfirm } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/useManagerFinancePaymentPromisesConfirm';
+import { useManagerFinancePaymentPromisesData } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/useManagerFinancePaymentPromisesData';
 import type { ManagerFinancePaymentPromisesRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesComponentTypes';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import {
@@ -22,11 +23,6 @@ import {
   openPromiseWhatsAppReminder,
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { Download, Plus, Printer, Search, X } from 'lucide-react';
-import {
-  fetchManagerPaymentPromises,
-  markManagerPaymentPromisePaid,
-} from '@/app/frontend_manager/manager_finance/finance_payment_promises/api/manager_finance_payment_promises.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -37,32 +33,8 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   const { formatCurrency, formatDate } = useManagerPaymentPromisesFormatting();
   // Formats Finance-facing dates: formatDate(p.expectedDate) and p.fulfilledDate ? formatDate(p.fulfilledDate) : '—'
   const { confirm, dialog: confirmDialog } = useManagerFinancePaymentPromisesConfirm();
-
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [promisesList, setPromisesList] = useState<ManagerFinancePaymentPromisesPaymentPromiseSample[]>(() =>
-    isDemoMode ? MANAGER_FINANCE_PAYMENT_PROMISE_SAMPLE_FIXTURES : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerPaymentPromises()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setPromisesList(rows as ManagerFinancePaymentPromisesPaymentPromiseSample[]);
-      })
-      .catch(() => {
-        if (active) setPromisesList([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const todayDateStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const { promisesList, setPromisesList, markPromisePaid } = useManagerFinancePaymentPromisesData(todayDateStr);
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState(() => _routeQuery.name || _routeQuery.smartId || _routeQuery.phone || '');
   const [timeHorizon, setTimeHorizon] = useState<ManagerPromisesTimeHorizon>('all');
@@ -91,7 +63,6 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
     noticeTimerRef.current = window.setTimeout(() => { setFeedbackToast(null); noticeTimerRef.current = null; }, 4000);
   };
 
-  const todayDateStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const dueTodayPromises = useMemo(
     () => promisesList.filter((p) => p.status !== 'fulfilled' && (p.expectedDate === todayDateStr || p.daysUntilDue <= 0)),
     [promisesList, todayDateStr]
@@ -143,19 +114,11 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
     const formattedAmt = formatCurrency(promise.promisedAmount);
     const ok = await confirm(`Mark payment commitment for ${promise.studentName} (${formattedAmt}) as fulfilled / paid?`, 'Cancel', 'Confirm Mark Paid');
     if (!ok) return;
-    if (!isDemoMode) {
-      try {
-        const res = await markManagerPaymentPromisePaid(String(promise.id));
-        if (!res.success) {
-          showNotice(res.message || 'Failed to mark promise paid.');
-          return;
-        }
-      } catch (err) {
-        showNotice(err instanceof Error ? err.message : 'Failed to mark promise paid.');
-        return;
-      }
+    const result = await markPromisePaid(promise);
+    if (!result.ok) {
+      showNotice(result.error || 'Failed to mark promise paid.');
+      return;
     }
-    setPromisesList((prev) => prev.map((item) => item.id === promise.id ? { ...item, status: 'fulfilled', fulfilledDate: todayDateStr, daysUntilDue: 0 } : item));
     showNotice(`Promise marked as PAID for ${promise.studentName} (${formattedAmt})!`);
   };
 
@@ -178,7 +141,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
 
   const handleCollectThisAmount = (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => {
     const phoneParam = promise.phone ? `&phone=${encodeURIComponent(promise.phone)}` : '';
-    router.push(`/frontend_manager/manager_finance/finance_collect_fee?id=${promise.id}&name=${encodeURIComponent(promise.studentName)}&smartId=${encodeURIComponent(promise.smartId)}&amount=${getPromiseMajorUnits(promise.promisedAmount)}&promiseId=${promise.id}${phoneParam}`);
+    router.push(`${MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES.COLLECT_FEE_TARGET}?id=${promise.id}&name=${encodeURIComponent(promise.studentName)}&smartId=${encodeURIComponent(promise.smartId)}&amount=${getPromiseMajorUnits(promise.promisedAmount)}&promiseId=${promise.id}${phoneParam}`);
   };
 
   return (

@@ -1,7 +1,6 @@
 'use client';
 
 import { CheckCircle2, Coins, Handshake, Megaphone, Receipt, RotateCcw, Save, Send, UserX, ShieldCheck } from 'lucide-react';
-import { fetchManagerWhatsappTemplates } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/api/manager_communication_whatsapp_templates.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
@@ -17,16 +16,12 @@ import { ManagerCommunicationWhatsappTemplatesSidebar } from '@/app/frontend_man
 import { ManagerCommunicationWhatsappTemplatesTestModal } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesTestModal';
 import { ManagerCommunicationWhatsappTemplatesVariablePreview } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesVariablePreview';
 import { MANAGER_COMMUNICATION_TEMPLATE_VARIABLES } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/constants/ManagerCommunicationWhatsappTemplatesConstants';
-import {
-  MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_TEMPLATES,
-  type Template,
-} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/hooks/ManagerCommunicationWhatsappTemplatesDemoRepository';
+import { type Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/hooks/ManagerCommunicationWhatsappTemplatesDemoRepository';
+import { useManagerCommunicationWhatsappTemplatesData } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/hooks/useManagerCommunicationWhatsappTemplatesData';
 import type { ManagerCommunicationWhatsappTemplatesRouteQueryProps } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
 
 const VARS = MANAGER_COMMUNICATION_TEMPLATE_VARIABLES;
-const INIT = MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_TEMPLATES;
 const MAX_CHARS = 1024;
-
 
 export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: ManagerCommunicationWhatsappTemplatesRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_whatsapp_templates.ui');
@@ -45,28 +40,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
     }
   };
 
-  const [templates, setTemplates] = useState<Template[]>(() => (isDemoMode ? INIT : []));
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerWhatsappTemplates()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setTemplates(rows as Template[]);
-      })
-      .catch(() => {
-        if (active) setTemplates([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { templates, setTemplates } = useManagerCommunicationWhatsappTemplatesData(isDemoMode);
   const [activeId, setActiveId] = useState('welcome');
   const [showTest, setShowTest] = useState(false);
   const [testPhone, setTestPhone] = useState('');

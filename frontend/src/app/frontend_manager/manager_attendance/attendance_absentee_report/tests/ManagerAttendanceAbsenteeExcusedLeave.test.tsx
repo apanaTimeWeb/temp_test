@@ -1,8 +1,8 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { createManagerAbsenteeReportAbsenteeColumns } from '../components/manager_attendance_absentee_report_table_parts/ManagerAttendanceAbsenteeReportColumns';
-import { ManagerAttendanceAbsenteeDetailsModal } from '../components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeDetailsModal';
-import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '../mocks/manager_attendance_absentee_report_fixtures/ManagerAttendanceAbsenteeReportSampleFixtures';
+import { createManagerAbsenteeReportAbsenteeColumns } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_table_parts/ManagerAttendanceAbsenteeReportColumns';
+import { ManagerAttendanceAbsenteeDetailsModal } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeDetailsModal';
+import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/mocks/manager_attendance_absentee_report_fixtures/ManagerAttendanceAbsenteeReportSampleFixtures';
 
 describe('ManagerAttendanceAbsenteeExcusedLeave', () => {
   const mockAbsentee: ManagerAttendanceAbsenteeReportSampleAbsentee = {
@@ -88,7 +88,7 @@ describe('ManagerAttendanceAbsenteeExcusedLeave', () => {
       value: 8,
       data: excusedAbsentee,
       rowIndex: 0,
-    } as any);
+    } as Parameters<NonNullable<NonNullable<typeof daysCol>['cellRenderer']>>[0]);
 
     const { container } = render(<div>{rendered}</div>);
     expect(container.textContent).toContain('Excused Leave');

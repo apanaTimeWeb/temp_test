@@ -12,8 +12,7 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
-import { changeManagerPassword } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { useManagerSettingsSecurityPassword } from '@/app/frontend_manager/manager_settings/settings_security/hooks/useManagerSettingsSecurityPassword';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -22,7 +21,7 @@ export function ManagerSettingsSecurityPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const forcePasswordReset = searchParams?.get('forcePasswordReset') === '1';
-  const isDemoMode = isFrontendDemoModeEnabled();
+  const { submitPasswordChange } = useManagerSettingsSecurityPassword();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -87,26 +86,19 @@ export function ManagerSettingsSecurityPasswordForm() {
     }
 
     setIsSubmitting(true);
-    if (!isDemoMode) {
-      try {
-        await changeManagerPassword({ currentPassword, newPassword, confirmPassword });
-        if (typeof window !== 'undefined') {
-          window.localStorage.removeItem('must_change_password');
-        }
-        setStatusMessage({ type: 'success', text: 'Password updated successfully.' });
-        toast.success('Manager password updated successfully!', { id: 'manager-security-password-updated' });
-        setCurrentPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-        if (forcePasswordReset) {
-          router.replace('/manager');
-        }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Unable to update password.';
-        setStatusMessage({ type: 'error', text: msg });
-        toast.error(msg, { id: 'manager-security-password-error' });
-      } finally {
-        setIsSubmitting(false);
+    const outcome = await submitPasswordChange({ currentPassword, newPassword, confirmPassword });
+    if (!outcome.isDemo) {
+      setIsSubmitting(false);
+      if (!outcome.ok) {
+        setStatusMessage({ type: 'error', text: outcome.error });
+        return;
+      }
+      setStatusMessage({ type: 'success', text: 'Password updated successfully.' });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      if (forcePasswordReset) {
+        router.replace('/manager');
       }
       return;
     }

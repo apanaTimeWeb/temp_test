@@ -7,72 +7,20 @@ import {
   type ManagerHeaderNotificationItem,
 } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNotificationsPopover';
 import { ManagerNavigationSidebarLogoutModal } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationSidebarLogoutModal';
+import { useManagerNavigationNotifications } from '@/app/frontend_manager/manager_navigation/navigation/hooks/useManagerNavigationNotifications';
 import type { ManagerNavigationHeaderProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import {
-  clearAllManagerNotifications,
-  fetchManagerNotifications,
-  markManagerNotificationRead,
-} from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.api';
 import { readBrowserStorageItem } from '@/lib/browserStorage';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Building2, ChevronDown, LogOut, Menu, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
 export type { ManagerHeaderNotificationItem, ManagerNavigationHeaderProps };
-
-const DEFAULT_MANAGER_NOTIFICATIONS: ManagerHeaderNotificationItem[] = [
-  {
-    id: 'mgr-notif-1',
-    title: 'Desk Admission Approval',
-    description: 'New student admission registered for Desk #22 (Morning Shift).',
-    time: '15m ago',
-    category: 'Members',
-    priority: 'high',
-    read: false,
-    branch: 'Central Library',
-  },
-  {
-    id: 'mgr-notif-2',
-    title: 'Daily Cash Handover',
-    description: 'Shift closing cash handover pending counter verification.',
-    time: '1h ago',
-    category: 'Settlement',
-    priority: 'high',
-    read: false,
-    branch: 'Central Library',
-  },
-  {
-    id: 'mgr-notif-3',
-    title: 'Desk Maintenance Ticket',
-    description: 'Locker #08 latch fix marked resolved by technician.',
-    time: '2h ago',
-    category: 'Maintenance',
-    priority: 'medium',
-    read: false,
-    branch: 'Central Library',
-  },
-  {
-    id: 'mgr-notif-4',
-    title: 'Member Attendance Notice',
-    description: 'Biometric scan sync completed for Morning Shift.',
-    time: '1d ago',
-    category: 'Attendance',
-    priority: 'info',
-    read: true,
-    branch: 'Central Library',
-  },
-];
 
 export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: ManagerNavigationHeaderProps) {
   const tManagerUi = useTranslations('manager.manager_navigation.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [hour, setHour] = useState<number>(-1);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [notifications, setNotifications] = useState<ManagerHeaderNotificationItem[]>(() =>
-    isDemoMode ? DEFAULT_MANAGER_NOTIFICATIONS : []
-  );
+  const { notifications, unreadCount, markAllAsRead: handleMarkAllAsRead, markAsRead: handleMarkAsRead } = useManagerNavigationNotifications();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [userName, setUserName] = useState<string>('Branch Manager');
   const [userEmail, setUserEmail] = useState<string>('');
@@ -111,69 +59,6 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
       // safe fallback
     }
   }, []);
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerNotifications()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setNotifications(
-          (rows as Array<Record<string, unknown>>).map((row) => ({
-            id: String(row.id ?? ''),
-            title: String(row.title ?? ''),
-            description: String(row.message ?? row.body ?? row.description ?? ''),
-            time: String(row.createdAt ?? row.time ?? ''),
-            category: String(row.category ?? 'General'),
-            priority: (['high', 'medium', 'info'].includes(String(row.priority ?? '').toLowerCase())
-              ? String(row.priority).toLowerCase()
-              : 'info') as ManagerHeaderNotificationItem['priority'],
-            read: Boolean(row.isRead),
-            branch: String(row.branchName ?? row.branch ?? 'Branch'),
-          }))
-        );
-      })
-      .catch(() => {
-        if (active) setNotifications([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
-
-  const handleMarkAllAsRead = async () => {
-    if (!isDemoMode) {
-      try {
-        await clearAllManagerNotifications();
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to mark notifications as read');
-        return;
-      }
-    }
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    toast.success('All notifications marked as read', { id: 'manager-header-mark-all-read' });
-  };
-
-  const handleMarkAsRead = async (id: string) => {
-    if (!isDemoMode) {
-      try {
-        await markManagerNotificationRead(id);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to mark notification as read');
-        return;
-      }
-    }
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    );
-  };
 
   useEffect(() => {
     setHour(new Date().getHours());

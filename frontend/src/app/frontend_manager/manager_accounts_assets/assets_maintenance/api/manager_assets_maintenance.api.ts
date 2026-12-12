@@ -5,24 +5,35 @@ export async function fetchManagerAssetsMaintenance() {
   return apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.LIST, { method: 'GET' });
 }
 
-export async function createManagerAssetsMaintenanceOrder(body: {
-  assetId: string;
-  issue: string;
-  scheduledDate?: string;
-  vendorName?: string;
-  costMinor: number;
-}) {
+export async function fetchManagerMaintenanceAssets() {
+  return apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.ASSETS_LIST, { method: 'GET' });
+}
+
+export async function createManagerAssetsMaintenanceOrder(
+  body: {
+    assetId: string;
+    issue: string;
+    scheduledDate?: string;
+    vendorName?: string;
+    costMinor: number;
+  },
+  idempotencyKey?: string,
+) {
   return apiFetch<Record<string, unknown>>(MANAGER_ASSETS_MAINTENANCE_API.CREATE, {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }
 
-export async function updateManagerAssetsMaintenanceStatus(id: string, status: string) {
+export async function updateManagerAssetsMaintenanceStatus(
+  id: string,
+  status: string,
+  idempotencyKey?: string,
+) {
   return apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.UPDATE_STATUS(id), {
     method: 'PATCH',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({ status }),
   });
 }

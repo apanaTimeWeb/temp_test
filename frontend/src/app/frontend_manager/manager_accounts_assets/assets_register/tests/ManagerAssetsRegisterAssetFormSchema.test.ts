@@ -1,5 +1,5 @@
 import { describe,expect,it } from 'vitest';
-import { managerAssetsRegisterAssetFormSchema } from '../schemas/ManagerAssetsRegisterAssetFormSchema';
+import { managerAssetsRegisterAssetFormSchema } from '@/app/frontend_manager/manager_accounts_assets/assets_register/schemas/ManagerAssetsRegisterAssetFormSchema';
 
 describe('managerAssetsRegisterAssetFormSchema', () => {
   it('validates a complete, valid asset registration payload', () => {

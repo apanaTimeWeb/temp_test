@@ -1,11 +1,28 @@
-import { MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS,MANAGER_HELP_SUPPORT_SAMPLE_DOCUMENTATION_ARTICLES,MANAGER_HELP_SUPPORT_SAMPLE_TICKETS } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/ManagerSettingsHelpSupportDemoRepository';
-import type { ManagerSettingsHelpSupportDocumentationCategory,ManagerSettingsHelpSupportTabName,ManagerSettingsHelpSupportTicketTab } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
 import {
   fetchManagerHelpSupportAnnouncements,
   fetchManagerHelpSupportTickets,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.api';
+import {
+  MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS,
+  MANAGER_HELP_SUPPORT_SAMPLE_DOCUMENTATION_ARTICLES,
+  MANAGER_HELP_SUPPORT_SAMPLE_TICKETS,
+} from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/ManagerSettingsHelpSupportDemoRepository';
+import type {
+  ManagerSettingsHelpSupportDocumentationCategory,
+  ManagerSettingsHelpSupportTabName,
+  ManagerSettingsHelpSupportTicketTab,
+} from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useEffect,useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+
+function extractRows<T>(data: unknown): T[] {
+  if (Array.isArray(data)) return data as T[];
+  if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)) {
+    return (data as { items: T[] }).items;
+  }
+  return [];
+}
 
 /** Keeps help-center tab, ticket tab, and documentation filter state inside the owning module. */
 export function useManagerHelpSupportPageState() {
@@ -26,25 +43,29 @@ export function useManagerHelpSupportPageState() {
     if (isDemoMode) return;
     let active = true;
     void Promise.all([
-      fetchManagerHelpSupportTickets().catch(() => null),
-      fetchManagerHelpSupportAnnouncements().catch(() => null),
+      fetchManagerHelpSupportTickets().catch((err: unknown) => {
+        if (active) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load support tickets', { id: 'help-support-tickets-error' });
+        }
+        return null;
+      }),
+      fetchManagerHelpSupportAnnouncements().catch((err: unknown) => {
+        if (active) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load announcements', { id: 'help-support-announcements-error' });
+        }
+        return null;
+      }),
     ]).then(([tRes, aRes]) => {
       if (!active) return;
-      if (tRes && tRes.success) {
-        const rows = Array.isArray(tRes.data)
-          ? tRes.data
-          : tRes.data && typeof tRes.data === 'object' && Array.isArray((tRes.data as { items?: unknown }).items)
-            ? ((tRes.data as { items: unknown[] }).items)
-            : [];
-        setLiveTickets(rows as typeof MANAGER_HELP_SUPPORT_SAMPLE_TICKETS);
+      if (tRes && !tRes.success) {
+        toast.error(tRes.error || 'Failed to load support tickets', { id: 'help-support-tickets-error' });
+      } else if (tRes && tRes.success) {
+        setLiveTickets(extractRows(tRes.data));
       }
-      if (aRes && aRes.success) {
-        const rows = Array.isArray(aRes.data)
-          ? aRes.data
-          : aRes.data && typeof aRes.data === 'object' && Array.isArray((aRes.data as { items?: unknown }).items)
-            ? ((aRes.data as { items: unknown[] }).items)
-            : [];
-        setLiveAnnouncements(rows as typeof MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS);
+      if (aRes && !aRes.success) {
+        toast.error(aRes.error || 'Failed to load announcements', { id: 'help-support-announcements-error' });
+      } else if (aRes && aRes.success) {
+        setLiveAnnouncements(extractRows(aRes.data));
       }
     });
     return () => {

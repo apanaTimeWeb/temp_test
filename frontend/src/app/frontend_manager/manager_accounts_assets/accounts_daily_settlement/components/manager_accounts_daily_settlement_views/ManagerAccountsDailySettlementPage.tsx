@@ -11,19 +11,13 @@ import ManagerAccountsDailySettlementTimeHorizonBar, {
   type ManagerDailySettlementTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementTimeHorizonBar';
 import { ManagerAccountsDailySettlementToolbar } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementToolbar';
-import {
-  MANAGER_ACCOUNTING_SAMPLE_DAILY_SETTLEMENTS,
-  type Entry,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementDemoRepository';
+import { type Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementDemoRepository';
+import { useManagerAccountsDailySettlementData } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/useManagerAccountsDailySettlementData';
 import { useManagerDailySettlementCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementFormattingHook';
 import type { ManagerAccountsDailySettlementMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementMainTypes';
 import { formatInrRupees } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
 import { exportDailySettlementsCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementExport';
 import { useTranslations } from 'next-intl';
-import {
-  fetchManagerDailySettlements,
-  settleManagerDailyShift,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/api/manager_accounts_daily_settlement.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -35,8 +29,6 @@ function toLocalDateInputValue(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-const MOCK = MANAGER_ACCOUNTING_SAMPLE_DAILY_SETTLEMENTS;
-
 export default function ManagerAccountsDailySettlementPage({ view, id }: ManagerAccountsDailySettlementMainProps) {
   const tManagerUi = useTranslations('manager.manager_daily_settlement.ui');
   const isDemoMode = isFrontendDemoModeEnabled();
@@ -44,28 +36,7 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
 
   const [settlementDate, setSettlementDate] = useState(() => toLocalDateInputValue(new Date()));
   const [timeHorizon, setTimeHorizon] = useState<ManagerDailySettlementTimeHorizon>('today');
-  const [entries, setEntries] = useState<Entry[]>(() => (isDemoMode ? [...MOCK] : []));
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerDailySettlements(settlementDate)
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setEntries(rows as Entry[]);
-      })
-      .catch(() => {
-        if (active) setEntries([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, settlementDate]);
+  const { entries, confirmSettleShift, markEntrySettled } = useManagerAccountsDailySettlementData(settlementDate, isDemoMode);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [shiftFilter, setShiftFilter] = useState('all');
@@ -127,30 +98,11 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
   const handleConfirmSettleShift = async () => {
     if (!pendingSettlementShift) return;
     const shiftToSettle = pendingSettlementShift;
-    if (!isDemoMode) {
-      const targetEntry = entries.find((e) => e.shift === shiftToSettle);
-      const branchId = String((targetEntry as { branchId?: string } | undefined)?.branchId || '00000000-0000-4000-8000-000000000020');
-      const actualHandoverCashMinor = Math.max(0, Math.round(Number(targetEntry?.cashCollected ?? 0)));
-      try {
-        await settleManagerDailyShift(shiftToSettle, {
-          branchId,
-          settlementDate,
-          actualHandoverCashMinor,
-        });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : `Failed to settle shift "${shiftToSettle}"`);
-        return;
-      }
-    }
-    setEntries((prev) =>
-      prev.map((e) => (e.shift === shiftToSettle ? { ...e, status: 'settled', settledBy: 'Branch Manager Satyam' } : e))
-    );
+    const ok = await confirmSettleShift(shiftToSettle);
+    if (!ok) return;
     if (selectedAuditEntry && selectedAuditEntry.shift === shiftToSettle) {
       setSelectedAuditEntry({ ...selectedAuditEntry, status: 'settled', settledBy: 'Branch Manager Satyam' });
     }
-    toast.success(`Shift "${shiftToSettle}" settlement confirmed successfully! (Physical cash verified)`, {
-      id: 'manager-settlement-confirm-shift',
-    });
     setPendingSettlementShift(null);
   };
 
@@ -303,11 +255,7 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
         onClose={() => setIsDenominationModalOpen(false)}
         onConfirmSettlement={({ handoverToOwner, ownerName }) => {
           if (activeDenominationEntry) {
-            setEntries((prev) =>
-              prev.map((e) =>
-                e.shift === activeDenominationEntry.shift ? { ...e, status: 'settled', settledBy: 'Branch Manager Satyam' } : e
-              )
-            );
+            markEntrySettled(activeDenominationEntry.shift);
           }
           toast.success(`Handover of ${formatInrRupees(handoverToOwner)} to ${ownerName} confirmed!`, {
             id: 'manager-settlement-handover-modal-confirm',

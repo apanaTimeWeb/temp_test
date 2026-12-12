@@ -1,7 +1,7 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { ManagerAssetsMaintenanceConfirmModal } from '../components/ManagerAssetsMaintenanceConfirmModal';
-import type { MaintenanceLogItem } from '../components/ManagerAssetsMaintenanceTable';
+import { ManagerAssetsMaintenanceConfirmModal } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceConfirmModal';
+import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceTable';
 
 const sampleLog: MaintenanceLogItem = {
   id: 101,

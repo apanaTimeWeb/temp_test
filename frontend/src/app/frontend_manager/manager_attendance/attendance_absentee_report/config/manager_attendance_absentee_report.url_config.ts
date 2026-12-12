@@ -11,6 +11,7 @@ export const MANAGER_ATTENDANCE_ABSENTEE_REPORT_ROUTES = {
 
 export const MANAGER_ATTENDANCE_ABSENTEE_REPORT_API = {
   LIST: '/api/v1/manager/attendance/absentee-report' as const,
+  NOTIFY_PARENT: (id: string) => `/api/v1/manager/attendance/absentee-report/${encodeURIComponent(id)}/notify-parent` as const,
   SEND_ALERTS: '/api/v1/manager/attendance/absentee-report/send-alerts' as const,
   EXPORT_CSV: '/api/v1/manager/attendance/absentee-report/export-csv' as const,
 } as const;

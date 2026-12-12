@@ -15,6 +15,7 @@ export const MANAGER_DASHBOARD_OVERVIEW_ROUTES = {
 } as const;
 
 export const MANAGER_DASHBOARD_OVERVIEW_API = {
+  OVERVIEW: '/api/v1/manager/dashboard/overview' as const,
   KPIS: '/api/v1/manager/dashboard/kpis' as const,
   RECENT_ACTIVITY: '/api/v1/manager/dashboard/recent-activity' as const,
   OCCUPANCY: '/api/v1/manager/dashboard/occupancy-summary' as const,

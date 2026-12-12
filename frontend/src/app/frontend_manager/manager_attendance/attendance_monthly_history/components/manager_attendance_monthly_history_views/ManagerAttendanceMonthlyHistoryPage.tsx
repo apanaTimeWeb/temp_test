@@ -5,18 +5,15 @@
 import { ManagerAttendanceMonthlyHistoryMemberModal } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/components/manager_attendance_monthly_history_views/ManagerAttendanceMonthlyHistoryMemberModal';
 import { ManagerAttendanceMonthlyHistoryRegister } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/components/manager_attendance_monthly_history_views/ManagerAttendanceMonthlyHistoryRegister';
 import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/config/manager_attendance_monthly_history.url_config';
-import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_SAMPLE_STUDENTS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/hooks/ManagerAttendanceMonthlyHistoryDemoRepository';
+import { useManagerAttendanceMonthlyHistoryData } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/hooks/useManagerAttendanceMonthlyHistoryData';
 import type { ManagerAttendanceMonthlyHistoryMainProps } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryMainTypes';
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryTypes';
-import { fetchManagerAttendanceMonthlyHistory } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/api/manager_attendance_monthly_history.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-
-const INIT_STUDENTS: Student[] = MANAGER_ATTENDANCE_MONTHLY_HISTORY_SAMPLE_STUDENTS.map((s) => ({ ...s }));
 
 export default function ManagerAttendanceMonthlyHistoryPage({
   view,
@@ -32,32 +29,11 @@ export default function ManagerAttendanceMonthlyHistoryPage({
   const resolvedView = view ?? searchParams?.get('view') ?? undefined;
 
   const isDemoMode = isFrontendDemoModeEnabled();
-  const [students, setStudents] = useState<Student[]>(() => (isDemoMode ? INIT_STUDENTS : []));
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerAttendanceMonthlyHistory(resolvedMonth)
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setStudents(rows as Student[]);
-      })
-      .catch(() => {
-        if (active) setStudents([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, resolvedMonth]);
+  const { students, initialDemoStudents } = useManagerAttendanceMonthlyHistoryData(resolvedMonth, isDemoMode);
 
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(() => {
     if (!resolvedId && !resolvedSmartId) return null;
-    const source = isDemoMode ? INIT_STUDENTS : [];
+    const source = isDemoMode ? initialDemoStudents : [];
     return (
       source.find(
         (s) =>

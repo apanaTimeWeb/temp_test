@@ -4,22 +4,25 @@ import { normalizeManagerLockerMatrixStatus,normalizeManagerSeatMatrixStatus } f
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixStatusNormalization';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 
-export async function releaseManagerMatrixSeat(seatId: string) {
-  return apiFetch<unknown>(`/api/v1/manager/seats/matrix/${encodeURIComponent(seatId)}/release`, {
+export async function releaseManagerMatrixSeat(seatId: string, idempotencyKey?: string) {
+  return apiFetch<unknown>(MANAGER_SEATS_MATRIX_API.SEAT_RELEASE(seatId), {
     method: 'PATCH',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
 }
 
-export async function allocateManagerMatrixSeat(body: {
-  branchId: string;
-  seatId: string;
-  memberId: string;
-  shiftId: string;
-}) {
-  return apiFetch<unknown>('/api/v1/manager/seats/matrix/allocate', {
+export async function allocateManagerMatrixSeat(
+  body: {
+    branchId: string;
+    seatId: string;
+    memberId: string;
+    shiftId: string;
+  },
+  idempotencyKey?: string,
+) {
+  return apiFetch<unknown>(MANAGER_SEATS_MATRIX_API.SEAT_ALLOCATE, {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }
@@ -58,15 +61,14 @@ async function fetchValidatedRecords(endpoint: string): Promise<Record<string, u
     if (Array.isArray(response)) {
       return recordArraySchema.parse(response);
     }
-    if (response && typeof response === 'object' && 'data' in response) {
-      const envelope = response as { data?: unknown; success?: boolean; message?: string };
-      if (Array.isArray(envelope.data)) {
+    if (response && typeof response === 'object') {
+      const envelope = response as { data?: unknown; success?: boolean; message?: string; error?: string };
+      if (envelope.success === false) {
+        throw new Error(envelope.error || envelope.message || 'Unable to load seats/shifts/lockers data.');
+      }
+      if ('data' in response) {
         return recordArraySchema.parse(envelope.data);
       }
-      if (envelope.success === false) {
-        throw new Error(envelope.message || 'Unable to load seats/shifts/lockers data.');
-      }
-      return recordArraySchema.parse(envelope.data);
     }
     throw new Error('Unable to load seats/shifts/lockers data.');
   } catch (error) {

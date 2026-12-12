@@ -1,9 +1,17 @@
 // @vitest-environment jsdom
+import * as navApi from '@/app/frontend_manager/manager_navigation/navigation/api/manager_navigation_navigation.api';
 import ManagerNavigationHeader from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNavigationHeader';
 import messages from '@/app/frontend_manager/manager_navigation/navigation/locales/manager_navigation_navigation_domain_en.json';
-import { fireEvent,render,screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe,expect,it,vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const SAMPLE_NOTIFICATIONS = [
+  { id: 'mgr-notif-1', title: 'Desk Admission Approval', description: 'New student admission registered for Desk #22 (Morning Shift).', time: '15m ago', category: 'Members', priority: 'high', isRead: false, branchName: 'Central Library' },
+  { id: 'mgr-notif-2', title: 'Daily Cash Handover', description: 'Shift closing cash handover pending counter verification.', time: '1h ago', category: 'Settlement', priority: 'high', isRead: false, branchName: 'Central Library' },
+  { id: 'mgr-notif-3', title: 'Desk Maintenance Ticket', description: 'Locker #08 latch fix marked resolved by technician.', time: '2h ago', category: 'Maintenance', priority: 'medium', isRead: false, branchName: 'Central Library' },
+  { id: 'mgr-notif-4', title: 'Member Attendance Notice', description: 'Biometric scan sync completed for Morning Shift.', time: '1d ago', category: 'Attendance', priority: 'info', isRead: true, branchName: 'Central Library' },
+];
 
 const { toastMock } = vi.hoisted(() => {
   const toastMock = { info: vi.fn(), error: vi.fn(), success: vi.fn() };
@@ -25,6 +33,28 @@ function renderHeader(props: { collapsed?: boolean; onMobileOpen?: () => void } 
 }
 
 describe('ManagerNavigationNavigationHeader notification dropdown contract', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(navApi, 'fetchManagerHeaderNotifications').mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: SAMPLE_NOTIFICATIONS,
+      requestId: 'test-notif-list',
+    });
+    vi.spyOn(navApi, 'markManagerHeaderNotificationRead').mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: {},
+      requestId: 'test-notif-read',
+    });
+    vi.spyOn(navApi, 'clearAllManagerHeaderNotifications').mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: {},
+      requestId: 'test-notif-clear',
+    });
+  });
+
   it('renders the header with notification bell and unread dot', () => {
     renderHeader();
 
@@ -37,7 +67,7 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
     expect(screen.queryByTestId('manager-notifications-dropdown')).toBeNull();
   });
 
-  it('toggles notifications popover on bell click and closes on Escape', () => {
+  it('toggles notifications popover on bell click and closes on Escape', async () => {
     renderHeader();
 
     const bellBtn = screen.getByTestId('manager-bell-btn');
@@ -46,7 +76,7 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
     fireEvent.click(bellBtn);
     expect(screen.getByTestId('manager-notifications-dropdown')).toBeTruthy();
     expect(screen.getByText('Notifications')).toBeTruthy();
-    expect(screen.getByText(/3 New/i)).toBeTruthy();
+    expect(await screen.findByText(/3 New/i)).toBeTruthy();
 
     // Verify manager operational notifications exist
     expect(screen.getByText('Desk Admission Approval')).toBeTruthy();
@@ -65,37 +95,41 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
     expect(screen.queryByTestId('manager-notifications-dropdown')).toBeNull();
   });
 
-  it('marks all notifications as read when clicking "Mark all read"', () => {
+  it('marks all notifications as read when clicking "Mark all read"', async () => {
     renderHeader();
 
     const bellBtn = screen.getByTestId('manager-bell-btn');
     fireEvent.click(bellBtn);
 
-    const markAllBtn = screen.getByRole('button', { name: /Mark all read/i });
+    const markAllBtn = await screen.findByRole('button', { name: /Mark all read/i });
     expect(markAllBtn).toBeTruthy();
 
     fireEvent.click(markAllBtn);
 
-    expect(screen.getByText('All caught up')).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByText('All caught up')).toBeTruthy();
+    });
     expect(toastMock.success).toHaveBeenCalledWith('All notifications marked as read', {
       id: 'manager-header-mark-all-read',
     });
   });
 
-  it('marks single notification as read when clicked', () => {
+  it('marks single notification as read when clicked', async () => {
     renderHeader();
 
     const bellBtn = screen.getByTestId('manager-bell-btn');
     fireEvent.click(bellBtn);
 
-    expect(screen.getByText(/3 New/i)).toBeTruthy();
+    expect(await screen.findByText(/3 New/i)).toBeTruthy();
 
     // Click on the first notification
     const firstNotif = screen.getByText('Desk Admission Approval');
     fireEvent.click(firstNotif);
 
     // Unread count should now be 2 New
-    expect(screen.getByText(/2 New/i)).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByText(/2 New/i)).toBeTruthy();
+    });
   });
 
   it('closes notifications popover when clicking outside', () => {

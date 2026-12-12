@@ -1,15 +1,13 @@
 'use client';
 import ManagerFinanceTrustScoresKpiGrid from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_views/ManagerFinanceTrustScoresKpiGrid';
 import { ManagerFinanceTrustScoresTable, type TrustSortField } from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_views/ManagerFinanceTrustScoresTable';
-import { MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/ManagerFinanceTrustScoresDemoRepository';
+import { useManagerFinanceTrustScoresData } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/useManagerFinanceTrustScoresData';
 import { useManagerTrustScoresUrlFilters } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/useManagerFinanceTrustScoresUrlFilters';
 import type { ManagerFinanceTrustScoresRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_trust_scores/types/ManagerFinanceTrustScoresComponentTypes';
 import { exportTrustScoresCsv } from '@/app/frontend_manager/manager_finance/finance_trust_scores/utils/ManagerFinanceTrustScoresHelpers';
 import { Download, Printer, Search, X } from 'lucide-react';
-import { fetchManagerTrustScores } from '@/app/frontend_manager/manager_finance/finance_trust_scores/api/manager_finance_trust_scores.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 // RESPONSIBILITY: Entry page for the manager_trust_scores module.
 // DATA FLOW: Next.js Router -> Page -> Components
@@ -21,29 +19,7 @@ const URL_FILTERS = {
 
 export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: ManagerFinanceTrustScoresRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_trust_scores.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveStudents, setLiveStudents] = useState<typeof MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS>([]);
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerTrustScores()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const list = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setLiveStudents(list as typeof MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS);
-      })
-      .catch(() => {
-        if (active) setLiveStudents([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { students } = useManagerFinanceTrustScoresData();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerTrustScoresUrlFilters(URL_FILTERS);
   const levelFilter = urlFilters.level;
   const shiftFilter = urlFilters.shift;
@@ -76,14 +52,13 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const source = isDemoMode ? MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS : liveStudents;
-    return source.filter((s) => {
+    return students.filter((s) => {
       const lm = levelFilter === 'all' || s.badge === levelFilter;
       const sm = shiftFilter === 'all' || s.shift === shiftFilter;
       const qm = !q || s.studentName.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q);
       return lm && sm && qm;
     });
-  }, [isDemoMode, levelFilter, liveStudents, searchQuery, shiftFilter]);
+  }, [levelFilter, students, searchQuery, shiftFilter]);
 
   const sortedRows = useMemo(() => {
     if (!sortField) return filtered;
@@ -102,9 +77,9 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
   const effectivePage = Math.min(page, pageCount - 1);
   const paginated = sortedRows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
 
-  const lowTrust = MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS.filter((s) => s.trustScore < 40).length;
-  const avg = MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS.length > 0
-    ? Math.round(MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS.reduce((a, s) => a + s.trustScore, 0) / MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS.length)
+  const lowTrust = students.filter((s) => s.trustScore < 40).length;
+  const avg = students.length > 0
+    ? Math.round(students.reduce((a, s) => a + s.trustScore, 0) / students.length)
     : 0;
 
   const handlePrint = () => {
@@ -166,7 +141,7 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
       </div>
 
       <ManagerFinanceTrustScoresKpiGrid
-        scoredCount={MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS.length}
+        scoredCount={students.length}
         lowTrustCount={lowTrust}
         avgTrustScore={avg}
         scoredLabel={tManagerUi('scored_students')}

@@ -12,24 +12,16 @@ import { createManagerExpensesExpenseColumnDefinitions } from '@/app/frontend_ma
 import type { NativeColumn } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_table_parts/ManagerAccountsExpensesNativeTable';
 import ManagerAccountsExpensesExpenseLedger from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_widgets/ManagerAccountsExpensesExpenseLedger';
 import { MANAGER_ACCOUNTING_EXPENSE_CATEGORIES as CATEGORIES } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
-import { MANAGER_ACCOUNTING_SAMPLE_EXPENSES as MOCK } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/ManagerAccountsExpensesDemoRepository';
+import { useManagerAccountsExpensesData } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/useManagerAccountsExpensesData';
 import { useManagerExpensesCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/ManagerAccountsExpensesFormattingHook';
 import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import type { ManagerAccountsExpensesMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesMainTypes';
 import {
-  buildInitialDemoExpenses,
   exportExpensesToCsv,
-  formatExpensesInrRupees,
   getExpensesTimeHorizonLabel,
   isExpenseInTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
 import { Plus, Printer, RefreshCw } from 'lucide-react';
-import {
-  createManagerExpense,
-  deleteManagerExpense,
-  fetchManagerExpenses,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.api';
-import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -49,48 +41,7 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
   const tManagerUi = useTranslations('manager.manager_expenses.ui');
   const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerExpensesCurrency = useManagerExpensesCurrencyFormatter();
-
-  const initialExpenses: Expense[] = useMemo(() => (isDemoMode ? buildInitialDemoExpenses(MOCK as Expense[]) : []), [isDemoMode]);
-  const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
-  const [liveBranchId, setLiveBranchId] = useState<string>('');
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void apiFetch<Record<string, unknown>>('/api/v1/manager/settings/branch-info')
-      .then((res) => {
-        const bObj = (res?.data && typeof res.data === 'object' ? res.data : res) as { branchId?: string };
-        if (active && bObj?.branchId) setLiveBranchId(bObj.branchId);
-      })
-      .catch(() => undefined);
-    void fetchManagerExpenses()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const normalized: Expense[] = (rows as Array<Record<string, unknown>>).map((r, idx) => ({
-          id: typeof r.id === 'number' ? r.id : idx + 1,
-          date: String(r.expenseDate ?? r.date ?? '').slice(0, 10),
-          category: String(r.categoryName ?? r.category ?? 'Other'),
-          description: String(r.description ?? ''),
-          amount: Number(r.amountMinor ?? r.amount ?? 0),
-          paidBy: String(r.paidBy ?? 'Manager'),
-          mode: String(r.mode ?? 'CASH').toLowerCase() as Expense['mode'],
-          notes: String(r.notes ?? ''),
-          source: r.source === 'bank_direct' ? 'bank_direct' : 'petty_cash',
-        }));
-        setExpenses(normalized);
-      })
-      .catch(() => {
-        if (active) setExpenses([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { expenses, addExpense, removeExpense } = useManagerAccountsExpensesData(isDemoMode);
   const [catFilter, setCatFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -156,53 +107,17 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
   };
 
   const handleAddExpense = async (newExpense: Expense, amt: number) => {
-    if (!isDemoMode) {
-      try {
-        const branchId = liveBranchId || (typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '');
-        const res = await createManagerExpense({
-          ...(branchId ? { branchId } : {}),
-          expenseDate: newExpense.date,
-          categoryName: newExpense.category,
-          description: newExpense.description,
-          amountMinor: Math.max(1, Math.round(newExpense.amount)),
-          mode: String(newExpense.mode ?? 'CASH').toUpperCase(),
-          paidBy: newExpense.paidBy,
-        });
-        if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
-          setExpenses((prev) => [{ ...newExpense, id: Number((res.data as Record<string, unknown>).id) || newExpense.id }, ...prev]);
-        } else {
-          setExpenses((prev) => [newExpense, ...prev]);
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to create expense');
-        return;
-      }
-    } else {
-      setExpenses((prev) => [newExpense, ...prev]);
-    }
-    toast.success(`Expense of ${formatExpensesInrRupees(amt)} for "${newExpense.description}" logged successfully!`, {
-      id: 'manager-expenses-add-ok',
-    });
+    await addExpense(newExpense, amt);
   };
 
   const handleDeleteExpense = useCallback(
     async (idToDelete: number) => {
-      const target = expenses.find((e) => e.id === idToDelete);
-      if (!isDemoMode) {
-        try {
-          await deleteManagerExpense(String(idToDelete));
-        } catch (err) {
-          toast.error(err instanceof Error ? err.message : 'Failed to delete expense');
-          return;
-        }
+      const ok = await removeExpense(idToDelete);
+      if (ok) {
+        setSelectedExpense((prev) => (prev && prev.id === idToDelete ? null : prev));
       }
-      setExpenses((prev) => prev.filter((e) => e.id !== idToDelete));
-      setSelectedExpense((prev) => (prev && prev.id === idToDelete ? null : prev));
-      toast.success(`Expense voucher for "${target?.description || idToDelete}" deleted successfully.`, {
-        id: `manager-expenses-del-${idToDelete}`,
-      });
     },
-    [expenses, isDemoMode]
+    [removeExpense],
   );
 
   const colDefs: NativeColumn<Expense>[] = useMemo(

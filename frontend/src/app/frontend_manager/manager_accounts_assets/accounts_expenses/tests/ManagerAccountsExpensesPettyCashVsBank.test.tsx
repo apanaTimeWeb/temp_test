@@ -1,8 +1,8 @@
 import { render,screen } from '@testing-library/react';
 import { describe,expect,it } from 'vitest';
-import ManagerAccountsExpensesExpenseSummaryCards from '../components/manager_accounts_expenses_sections/ManagerAccountsExpensesExpenseSummaryCards';
-import { managerAccountsExpensesAddExpenseModalSchema } from '../schemas/ManagerAccountsExpensesExpenseDraftSchema';
-import type { Expense } from '../types/ManagerAccountsExpensesComponentTypes';
+import ManagerAccountsExpensesExpenseSummaryCards from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_sections/ManagerAccountsExpensesExpenseSummaryCards';
+import { managerAccountsExpensesAddExpenseModalSchema } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/schemas/ManagerAccountsExpensesExpenseDraftSchema';
+import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 
 describe('ManagerAccountsExpensesPettyCashVsBank', () => {
   it('validates schema with source field properly', () => {

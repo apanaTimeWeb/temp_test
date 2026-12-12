@@ -1,6 +1,7 @@
 'use client';
 
 import { useManagerSettingsHelpSupportConfirm } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/useManagerSettingsHelpSupportConfirm';
+import { useManagerSettingsHelpSupportTicketSubmit } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/useManagerSettingsHelpSupportTicketSubmit';
 import { useManagerSettingsHelpSupportUnsavedChangesGuard } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/useManagerSettingsHelpSupportUnsavedChangesGuard';
 import {
 managerHelpSupportTicketDraftSchema,
@@ -19,12 +20,9 @@ Send,
 UploadCloud,
 X,
 } from 'lucide-react';
-import { createManagerHelpSupportTicket } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettingsHelpSupportTicketFormProps) {
   const tManagerUi = useTranslations('manager.manager_help_support.ui');
@@ -57,31 +55,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
     });
   };
 
-  const onSubmit = async (data: ManagerSettingsHelpSupportTicketDraft) => {
-    let ticketCode = `TKT-${Date.now().toString().slice(-4)}`;
-    if (!isFrontendDemoModeEnabled()) {
-      try {
-        const res = await createManagerHelpSupportTicket({
-          branchId: '00000000-0000-4000-8000-000000000020',
-          category: data.category,
-          subject: data.subject,
-          description: data.description,
-          priority: data.priority,
-        });
-        if (res.success && res.data && typeof res.data === 'object' && 'ticketNumber' in res.data) {
-          ticketCode = String((res.data as Record<string, unknown>).ticketNumber || ticketCode);
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to submit support ticket');
-        return;
-      }
-    }
-    toast.success(
-      `Support ticket "${data.subject}" submitted successfully. Ticket ID: ${ticketCode}`,
-      { id: 'manager-support-ticket-submit' }
-    );
-    onCancel();
-  };
+  const onSubmit = useManagerSettingsHelpSupportTicketSubmit(onCancel);
 
   return (
     <>

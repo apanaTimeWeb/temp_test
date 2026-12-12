@@ -1,25 +1,33 @@
+import { MANAGER_MEMBERS_REFERRAL_BONUS_API } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.url_config';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 
 export async function fetchManagerReferralBonuses() {
-  return apiFetch<unknown>('/api/v1/manager/members/referral-bonus', { method: 'GET' });
+  return apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.LIST, { method: 'GET' });
 }
 
-export async function approveManagerReferralBonus(id: string) {
-  return apiFetch<unknown>(`/api/v1/manager/members/referral-bonus/${encodeURIComponent(id)}/approve`, {
+export async function fetchManagerReferralBonusMembers() {
+  return apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.MEMBERS_DIRECTORY, { method: 'GET' });
+}
+
+export async function approveManagerReferralBonus(id: string, idempotencyKey?: string) {
+  return apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.APPROVE(id), {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({}),
   });
 }
 
-export async function createManagerReferralBonus(body: {
-  referrerMemberId: string;
-  referredMemberName: string;
-  bonusMinor: number;
-}) {
-  return apiFetch<Record<string, unknown>>('/api/v1/manager/members/referral-bonus', {
+export async function createManagerReferralBonus(
+  body: {
+    referrerMemberId: string;
+    referredMemberName: string;
+    bonusMinor: number;
+  },
+  idempotencyKey?: string,
+) {
+  return apiFetch<Record<string, unknown>>(MANAGER_MEMBERS_REFERRAL_BONUS_API.CREATE, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

@@ -1,3 +1,4 @@
+import { MANAGER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
 import { ManagerDashboardOverviewDataSchema } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/schemas/ManagerDashboardOverviewSchema';
 import type { ManagerDashboardOverviewData } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
 import { apiFetch } from '@/lib/api';
@@ -49,7 +50,7 @@ export async function fetchManagerDashboardData(options?: { fallbackToMock?: boo
   if (isFrontendDemoModeEnabled() || options?.fallbackToMock) {
     return HARDCODED_DASHBOARD_DATA;
   }
-  const response = await apiFetch<unknown>('/api/v1/manager/dashboard/overview', { method: 'GET' });
+  const response = await apiFetch<unknown>(MANAGER_DASHBOARD_OVERVIEW_API.OVERVIEW, { method: 'GET' });
   if (!response.success || !response.data) {
     throw new Error(response.message || 'Unable to load manager dashboard overview.');
   }

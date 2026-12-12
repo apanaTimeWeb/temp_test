@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Modal dialog for directly swapping or exchanging seats between students without vacating or losing allocation data.
 import { ArrowLeftRight,CheckCircle2,User,X } from 'lucide-react';
 import { useMemo,useState } from 'react';
+import { SEAT_SWAP_REASONS } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/constants/ManagerSeatsMatrixConstants';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -13,16 +14,6 @@ export interface ManagerSeatsMatrixSwapModalProps {
   onConfirmSwap: (sourceSeatId: string, targetSeatId: string, reason?: string) => void;
 }
 
-const SWAP_REASONS = [
-  'Student Request (AC cooling preference)',
-  'Student Request (Silent / Quiet zone)',
-  'Student Request (Girls cabin preference)',
-  'Friends studying together (Adjacent pairing)',
-  'Power socket / Laptop desk requirement',
-  'Disciplinary / Administrative relocation',
-  'Other administrative adjustment',
-];
-
 export function ManagerSeatsMatrixSwapModal({
   isOpen,
   sourceSeat,
@@ -31,8 +22,7 @@ export function ManagerSeatsMatrixSwapModal({
   onConfirmSwap,
 }: ManagerSeatsMatrixSwapModalProps) {
   const [selectedTargetId, setSelectedTargetId] = useState<string>('');
-  const [swapReason, setSwapReason] = useState<string>(SWAP_REASONS[0]);
-  const [targetSearch, setTargetSearch] = useState<string>('');
+  const [swapReason, setSwapReason] = useState<string>(SEAT_SWAP_REASONS[0]);
   const [targetFilter, setTargetFilter] = useState<'all' | 'free' | 'occupied'>('all');
 
   // Available destination seats excluding the source seat itself
@@ -42,20 +32,12 @@ export function ManagerSeatsMatrixSwapModal({
   }, [allSeats, sourceSeat]);
 
   const filteredCandidates = useMemo(() => {
-    const q = targetSearch.trim().toLowerCase();
-    return candidateSeats.filter((s) => {
-      const matchFilter =
-        targetFilter === 'all' ||
-        (targetFilter === 'free' && s.status === 'free') ||
-        (targetFilter === 'occupied' && (s.status === 'occupied' || s.status === 'expiring'));
-      const matchQuery =
-        !q ||
-        s.id.toLowerCase().includes(q) ||
-        (s.student && s.student.toLowerCase().includes(q)) ||
-        (s.wing && s.wing.toLowerCase().includes(q));
-      return matchFilter && matchQuery;
-    });
-  }, [candidateSeats, targetFilter, targetSearch]);
+    return candidateSeats.filter((s) =>
+      targetFilter === 'all' ||
+      (targetFilter === 'free' && s.status === 'free') ||
+      (targetFilter === 'occupied' && (s.status === 'occupied' || s.status === 'expiring'))
+    );
+  }, [candidateSeats, targetFilter]);
 
   const targetSeat = useMemo(() => {
     return allSeats.find((s) => s.id === selectedTargetId) || null;
@@ -268,7 +250,7 @@ export function ManagerSeatsMatrixSwapModal({
             onChange={(e) => setSwapReason(e.target.value)}
             className="w-full h-9 px-3 rounded-xl border border-border bg-surface text-primary text-xs focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
           >
-            {SWAP_REASONS.map((r) => (
+            {SEAT_SWAP_REASONS.map((r) => (
               <option key={r} value={r}>
                 {r}
               </option>

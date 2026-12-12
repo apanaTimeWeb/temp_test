@@ -32,13 +32,17 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
 }
 
 export async function fetchManagerAlumniRecords() {
-  return apiFetch<unknown>('/api/v1/manager/members/alumni', { method: 'GET' });
+  return apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.RECORDS, { method: 'GET' });
 }
 
-export async function createManagerAlumniRecord(body: Record<string, unknown>) {
-  return apiFetch<Record<string, unknown>>('/api/v1/manager/members/alumni', {
+export async function fetchManagerAlumniActiveMembers() {
+  return apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.MEMBERS_DIRECTORY, { method: 'GET' });
+}
+
+export async function createManagerAlumniRecord(body: Record<string, unknown>, idempotencyKey?: string) {
+  return apiFetch<Record<string, unknown>>(MANAGER_MEMBERS_ALUMNI_API.RECORDS, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

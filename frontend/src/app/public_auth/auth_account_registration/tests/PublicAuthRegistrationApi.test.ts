@@ -8,7 +8,7 @@ function makeResponse(body: unknown, ok = true): Response {
 
 describe('auth_account_registration API contract safety', () => {
   let api: typeof import('@/app/public_auth/auth_account_registration/api/PublicAuthRegistrationApi');
-  let apiFetch: any;
+  let apiFetch: typeof import('@/lib/api').apiFetch;
 
   beforeEach(async () => {
     vi.resetModules();

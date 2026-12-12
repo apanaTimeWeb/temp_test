@@ -11,10 +11,8 @@ import ManagerAccountsSeatGapReportTimeHorizonBar, {
   type ManagerSeatGapTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportTimeHorizonBar';
 import { ManagerAccountsSeatGapReportToolbar } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportToolbar';
-import {
-  MANAGER_ACCOUNTING_SAMPLE_SEAT_GAPS,
-  type GapRow,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportDemoRepository';
+import { type GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportDemoRepository';
+import { useManagerSeatGapReportData } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportData';
 import { useManagerSeatGapReportCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportFormattingHook';
 import type { ManagerAccountsSeatGapReportMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportMainTypes';
 import {
@@ -22,10 +20,9 @@ import {
   filterGapRowsByTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { Download, Printer } from 'lucide-react';
-import { fetchManagerSeatGapReport } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAccountsSeatGapReportMainProps) {
@@ -33,33 +30,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const isDemoMode = isFrontendDemoModeEnabled();
   const locale = useLocale();
   const formatManagerSeatGapReportCurrency = useManagerSeatGapReportCurrencyFormatter();
-
-  const [gapList, setGapList] = useState<GapRow[]>(() =>
-    isDemoMode ? (MANAGER_ACCOUNTING_SAMPLE_SEAT_GAPS as GapRow[]) : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerSeatGapReport()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { rows?: unknown }).rows)
-            ? ((res.data as { rows: unknown[] }).rows)
-            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-              ? ((res.data as { items: unknown[] }).items)
-              : [];
-        setGapList(rows as GapRow[]);
-      })
-      .catch(() => {
-        if (active) setGapList([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { gapList, updateSeatStatus } = useManagerSeatGapReportData(isDemoMode);
   const [timeHorizon, setTimeHorizon] = useState<ManagerSeatGapTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
@@ -78,7 +49,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
 
   const handleToggleSeatStatus = (seat: GapRow) => {
     const nextStatus = seat.status === 'vacant' ? 'maintenance' : 'vacant';
-    setGapList((prev) => prev.map((r) => (r.seatNo === seat.seatNo ? { ...r, status: nextStatus } : r)));
+    updateSeatStatus(seat.seatNo, nextStatus);
     if (selectedSeat && selectedSeat.seatNo === seat.seatNo) {
       setSelectedSeat({ ...selectedSeat, status: nextStatus });
     }

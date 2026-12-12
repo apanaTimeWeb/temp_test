@@ -1,7 +1,6 @@
 'use client';
 
 import { Download, Printer, RotateCw, ShieldCheck } from 'lucide-react';
-import { fetchManagerWhatsappLogs } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/api/manager_communication_whatsapp_logs.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -13,39 +12,14 @@ import ManagerCommunicationWhatsappLogsNativeTable from '@/app/frontend_manager/
 import { ManagerCommunicationWhatsappLogsFilterBar } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsFilterBar';
 import { ManagerCommunicationWhatsappLogsKpis } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsKpis';
 import { buildLogColumns } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsTableColumns';
-import {
-  MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_LOGS,
-  type WaLog,
-} from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/hooks/ManagerCommunicationWhatsappLogsDemoRepository';
+import { type WaLog } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/hooks/ManagerCommunicationWhatsappLogsDemoRepository';
+import { useManagerCommunicationWhatsappLogsData } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/hooks/useManagerCommunicationWhatsappLogsData';
 import type { ManagerCommunicationWhatsappLogsRouteQueryProps } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsComponentTypes';
-
-const LOGS = MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_LOGS;
 
 export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: ManagerCommunicationWhatsappLogsRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_whatsapp_logs.ui');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveLogs, setLiveLogs] = useState<WaLog[]>([]);
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerWhatsappLogs()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setLiveLogs(rows as WaLog[]);
-      })
-      .catch(() => {
-        if (active) setLiveLogs([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { logs: sourceLogs, refreshLogs } = useManagerCommunicationWhatsappLogsData(isDemoMode);
 
   const [typeFilter, setTypeFilter] = useState('All');
   const [channelFilter, setChannelFilter] = useState('All');
@@ -62,7 +36,6 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
   }, [search]);
 
   const normalizedSearch = debouncedSearch.trim().toLowerCase();
-  const sourceLogs = isDemoMode ? LOGS : liveLogs;
   const filtered = useMemo(() => {
     return sourceLogs.filter((l) => {
       if (typeFilter !== 'All' && l.type !== typeFilter) return false;
@@ -125,24 +98,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
 
   const handlePrint = () => window.print();
   const handleRefresh = () => {
-    if (!isDemoMode) {
-      void fetchManagerWhatsappLogs()
-        .then((res) => {
-          if (!res.success) return;
-          const rows = Array.isArray(res.data)
-            ? res.data
-            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-              ? ((res.data as { items: unknown[] }).items)
-              : [];
-          setLiveLogs(rows as WaLog[]);
-          toast.success('WhatsApp delivery logs feed refreshed', { id: 'manager-wa-logs-refresh' });
-        })
-        .catch(() => {
-          toast.error('Failed to refresh WhatsApp delivery logs', { id: 'manager-wa-logs-refresh-err' });
-        });
-      return;
-    }
-    toast.success('WhatsApp delivery logs feed refreshed', { id: 'manager-wa-logs-refresh' });
+    refreshLogs();
   };
 
   const totalCount = sourceLogs.length;

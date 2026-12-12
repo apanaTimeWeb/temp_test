@@ -15,5 +15,7 @@ export const MANAGER_MEMBERS_ALUMNI_ROUTES = {
 export const MANAGER_MEMBERS_ALUMNI_API = {
   LIST: '/students',
   DETAIL: (id: string) => `/students/${encodeURIComponent(id)}`,
+  RECORDS: '/api/v1/manager/members/alumni',
+  MEMBERS_DIRECTORY: '/api/v1/manager/members/directory',
 } as const;
 

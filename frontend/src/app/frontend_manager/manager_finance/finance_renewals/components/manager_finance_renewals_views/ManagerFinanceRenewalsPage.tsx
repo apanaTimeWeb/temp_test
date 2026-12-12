@@ -7,19 +7,17 @@ import ManagerFinanceRenewalsFilterBar from '@/app/frontend_manager/manager_fina
 import ManagerFinanceRenewalsHeader from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsHeader';
 import { buildRenewalColumns } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsTableColumns';
 import ManagerFinanceRenewalsTimeHorizonBar, { type ManagerRenewalsTimeHorizon } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsTimeHorizonBar';
-import { MANAGER_FINANCE_SAMPLE_RENEWALS } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/ManagerFinanceRenewalsDemoRepository';
 import { useManagerRenewalsFormatting } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/ManagerFinanceRenewalsFormattingHook';
 import { useManagerFinanceRenewalsActions } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/useManagerFinanceRenewalsActions';
 import { useManagerFinanceRenewalsConfirm } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/useManagerFinanceRenewalsConfirm';
+import { useManagerFinanceRenewalsData } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/useManagerFinanceRenewalsData';
 import { useManagerRenewalsUrlFilters } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/useManagerFinanceRenewalsUrlFilters';
 import type { FilterType, ManagerFinanceRenewalsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsComponentTypes';
 import { formatRenewalMinorInr } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsActionHelpers';
 import { exportManagerRenewalsCsv } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsCsv';
 import { CheckCircle } from 'lucide-react';
-import { fetchManagerRenewals } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 const URL_FILTERS = { filter: { defaultValue: 'expiring_7', allowedValues: ['expired', 'expiring_7', 'expiring_15'] } } as const;
 
@@ -29,32 +27,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   const { formatCurrency, formatDate } = useManagerRenewalsFormatting();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerRenewalsUrlFilters(URL_FILTERS);
   const filter = urlFilters.filter as FilterType;
-
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [renewalsList, setRenewalsList] = useState(() =>
-    isDemoMode ? MANAGER_FINANCE_SAMPLE_RENEWALS : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerRenewals()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setRenewalsList(rows as typeof MANAGER_FINANCE_SAMPLE_RENEWALS);
-      })
-      .catch(() => {
-        if (active) setRenewalsList([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { renewalsList, setRenewalsList, refreshRenewals } = useManagerFinanceRenewalsData();
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [bulkWhatsAppScope, setBulkWhatsAppScope] = useState<typeof renewalsList>([]);
@@ -141,6 +114,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     pastGraceList,
     confirm,
     setFeedbackMsg,
+    refreshRenewals,
     tManagerUi,
   });
 

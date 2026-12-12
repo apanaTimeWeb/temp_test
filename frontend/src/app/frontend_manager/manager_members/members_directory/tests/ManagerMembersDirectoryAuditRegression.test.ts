@@ -1,5 +1,5 @@
-import { describe,expect,it } from 'vitest';
-import { memberEditSchema } from '../components/manager_members_directory_sections/ManagerMembersDirectoryEditModal';
+import { describe, expect, it } from 'vitest';
+import { memberEditSchema } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryEditModal';
 
 describe('Manager Members Directory Audit Regression Tests', () => {
   describe('BUG-05: Zod Schema Validation for Member Edit Form', () => {

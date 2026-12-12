@@ -49,10 +49,13 @@ export async function fetchManagerMembersEnquiries(): Promise<ManagerMembersEnqu
         if (!row || typeof row !== 'object') return row;
         const r = row as Record<string, unknown>;
         const st = typeof r.status === 'string' ? (statusNorm[r.status.trim().toUpperCase()] ?? r.status) : 'New';
-        const hb = typeof r.handledBy === 'string' ? { name: r.handledBy } : r.handledBy;
+        const hb = typeof r.createdAt === 'string' && typeof r.handledBy === 'string' ? { name: r.handledBy } : r.handledBy;
         return { ...r, status: st, handledBy: hb };
       });
       return managerCrmEnquiryResponseSchema.parse(preNormalized).map((item) => normalizeManagerEnquiriesEnquiry(item));
+    }
+    if (!isFrontendDemoModeEnabled()) {
+      throw new Error('Unable to load CRM enquiries.');
     }
     return getManagerEnquiriesDemoEnquiries();
   } catch (err: unknown) {
@@ -77,6 +80,9 @@ export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<Mana
       }
       return normalizeManagerEnquiriesEnquiry((managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(response.data));
     }
+    if (!isFrontendDemoModeEnabled()) {
+      throw new Error('Unable to load the selected CRM enquiry.');
+    }
     return getManagerEnquiriesDemoEnquiry(id) ?? getManagerEnquiriesDemoEnquiries()[0];
   } catch (err: unknown) {
     if (!isFrontendDemoModeEnabled()) throw err;
@@ -88,18 +94,25 @@ export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<Mana
   }
 }
 
-export async function createManagerEnquiriesEnquiry(input: {
-  branchId?: string;
-  name: string;
-  phone: string;
-  preferredShift?: string;
-  source?: string;
-  handledBy?: string;
-  notes?: string;
-}): Promise<ManagerMembersEnquiriesEnquiry> {
+export async function fetchManagerEnquiriesBranchInfo() {
+  return apiFetch<{ branchId?: string }>(MANAGER_MEMBERS_ENQUIRIES_API.BRANCH_INFO, { method: 'GET' });
+}
+
+export async function createManagerEnquiriesEnquiry(
+  input: {
+    branchId?: string;
+    name: string;
+    phone: string;
+    preferredShift?: string;
+    source?: string;
+    handledBy?: string;
+    notes?: string;
+  },
+  idempotencyKey?: string,
+): Promise<ManagerMembersEnquiriesEnquiry> {
   const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.LIST, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(input),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to create CRM enquiry.');
@@ -110,6 +123,7 @@ export async function updateManagerEnquiriesEnquiryStatus(
   id: string,
   status: ManagerMembersEnquiriesEnquiryStatus,
   reason?: string,
+  idempotencyKey?: string,
 ): Promise<ManagerMembersEnquiriesEnquiry> {
   const statusMap: Record<ManagerMembersEnquiriesEnquiryStatus, string> = {
     New: 'NEW',
@@ -118,9 +132,9 @@ export async function updateManagerEnquiriesEnquiryStatus(
     Converted: 'CONVERTED',
     Lost: 'LOST',
   };
-  const response = await apiFetch<unknown>(`${MANAGER_MEMBERS_ENQUIRIES_API.DETAIL(id)}/status`, {
+  const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.STATUS(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({ status: statusMap[status] ?? 'NEW', ...(reason ? { reason } : {}) }),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to update CRM enquiry status.');
@@ -130,10 +144,11 @@ export async function updateManagerEnquiriesEnquiryStatus(
 export async function createManagerEnquiriesEnquiryFollowUp(
   id: string,
   input: { date: string; remark: string; byStaffName?: string },
+  idempotencyKey?: string,
 ): Promise<ManagerMembersEnquiriesEnquiry> {
-  const response = await apiFetch<unknown>(`${MANAGER_MEMBERS_ENQUIRIES_API.DETAIL(id)}/follow-ups`, {
+  const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.FOLLOW_UPS(id), {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(input),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to add enquiry follow-up.');

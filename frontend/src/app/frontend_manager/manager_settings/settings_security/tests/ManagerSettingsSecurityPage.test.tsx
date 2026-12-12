@@ -2,6 +2,23 @@
 import { fireEvent,render,screen,waitFor } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 import { ManagerSettingsSecurityMain } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityMain';
+import {
+  INITIAL_ACTIVE_SESSIONS,
+  INITIAL_LOGIN_HISTORY,
+} from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
+
+vi.mock('@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api', () => ({
+  fetchManagerSecuritySettings: vi.fn(async () => ({
+    success: true,
+    data: {
+      mfaRequired: false,
+      activeSessions: INITIAL_ACTIVE_SESSIONS,
+      loginHistory: INITIAL_LOGIN_HISTORY,
+    },
+  })),
+  updateManagerSecuritySettings: vi.fn(async () => ({ success: true, data: {} })),
+  changeManagerPassword: vi.fn(async () => ({ success: true, data: { updated: true, mustChangePassword: false } })),
+}));
 
 // Mock next/navigation
 vi.mock('next/navigation', () => ({
@@ -123,8 +140,8 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   it('renders active sessions, allows revoking a single remote session, and bulk logout', async () => {
     render(<ManagerSettingsSecurityMain initialTab="sessions" />);
 
-    // Should render the devices
-    expect(screen.getByText(/Dell OptiPlex 7090/)).toBeInTheDocument();
+    // Should render the devices after async load
+    expect(await screen.findByText(/Dell OptiPlex 7090/)).toBeInTheDocument();
     expect(screen.getByText(/Samsung Galaxy S23/)).toBeInTheDocument();
     expect(screen.getByText(/Apple MacBook Air M2/)).toBeInTheDocument();
 
@@ -160,9 +177,9 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   it('filters login history entries by status', async () => {
     render(<ManagerSettingsSecurityMain initialTab="history" />);
 
-    // Initially all 5 logs shown
+    // Initially all 5 logs shown after async load
     expect(screen.getByText('Recent Login Activity')).toBeInTheDocument();
-    expect(screen.getAllByText('Unknown Linux Box').length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Unknown Linux Box')).length).toBeGreaterThan(0);
 
     // Filter to Failed attempts
     const failedFilterBtn = screen.getByRole('button', { name: /Blocked \/ Failed/i });

@@ -5,18 +5,18 @@ export async function fetchManagerAbsenteeReport() {
   return apiFetch<unknown>(MANAGER_ATTENDANCE_ABSENTEE_REPORT_API.LIST, { method: 'GET' });
 }
 
-export async function notifyManagerAbsenteeParent(id: string) {
-  return apiFetch<unknown>(`${MANAGER_ATTENDANCE_ABSENTEE_REPORT_API.LIST}/${encodeURIComponent(id)}/notify-parent`, {
+export async function notifyManagerAbsenteeParent(id: string, idempotencyKey?: string) {
+  return apiFetch<unknown>(MANAGER_ATTENDANCE_ABSENTEE_REPORT_API.NOTIFY_PARENT(id), {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({}),
   });
 }
 
-export async function sendManagerAbsenteeAlerts() {
+export async function sendManagerAbsenteeAlerts(idempotencyKey?: string) {
   return apiFetch<unknown>(MANAGER_ATTENDANCE_ABSENTEE_REPORT_API.SEND_ALERTS, {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({}),
   });
 }

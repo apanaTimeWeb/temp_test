@@ -6,15 +6,9 @@ import ManagerMembersReferralBonusKpis from '@/app/frontend_manager/manager_memb
 import { ManagerMembersReferralBonusTable, type ReferralSortField } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTable';
 import { ManagerMembersReferralBonusDeleteModal } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTableRowAndDeleteModal';
 import ManagerMembersReferralBonusTimeHorizonBar, { type ManagerReferralTimeHorizon } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTimeHorizonBar';
-import { getInitialDemoReferrals } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.demo_data';
+import { useManagerMembersReferralBonusData } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusData';
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
-import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
-import {
-  approveManagerReferralBonus,
-  createManagerReferralBonus,
-  fetchManagerReferralBonuses,
-} from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { readBrowserStorageItem } from '@/lib/browserStorage';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -22,45 +16,14 @@ import { toast } from 'sonner';
 
 export function ManagerMembersReferralBonusReferralsClient() {
   const tManagerUi = useTranslations('manager.manager_referral_bonus.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [records, setRecords] = useState<ReferralRow[]>(() =>
-    isDemoMode ? getInitialDemoReferrals() : []
-  );
+  const { isDemoMode, records, updateRecords, setRecords, approveReferral, createReferral } = useManagerMembersReferralBonusData();
   const [deleteTarget, setDeleteTarget] = useState<ReferralRow | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  const updateRecords = (updater: (prev: ReferralRow[]) => ReferralRow[]) => {
-    setRecords((prev) => {
-      const next = updater(prev);
-      if (isDemoMode) {
-        try {
-          writeBrowserStorageItem('manager_members_referral_records', JSON.stringify(next));
-        } catch {
-          // Safe storage fallback
-        }
-      }
-      return next;
-    });
-  };
-
   useEffect(() => {
     if (!isDemoMode) {
-      let active = true;
-      void fetchManagerReferralBonuses()
-        .then((res) => {
-          if (!active || !res.success) return;
-          const rows = Array.isArray(res.data)
-            ? res.data
-            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-              ? ((res.data as { items: unknown[] }).items)
-              : [];
-          setRecords(rows as ReferralRow[]);
-        })
-        .catch(() => {
-          if (active) setRecords([]);
-        });
       return () => {
-        active = false;
+        if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
       };
     }
     const syncStoredReferrals = () => {
@@ -170,15 +133,8 @@ export function ManagerMembersReferralBonusReferralsClient() {
   };
 
   const handleApprove = async (id: string) => {
-    if (!isDemoMode) {
-      try {
-        await approveManagerReferralBonus(id);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to approve referral');
-        return;
-      }
-    }
-    updateRecords((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'Credited' } : r)));
+    const ok = await approveReferral(id);
+    if (!ok) return;
     showTempToastMsg(`Referral ${id} approved and bonus credited!`);
   };
 
@@ -217,22 +173,11 @@ export function ManagerMembersReferralBonusReferralsClient() {
 
   const handleAddReferral = async (newRow: ReferralRow) => {
     if (!isDemoMode) {
-      try {
-        const res = await createManagerReferralBonus({
-          referrerMemberId: (newRow as unknown as { referrerMemberId?: string }).referrerMemberId ?? newRow.referrer,
-          referredMemberName: newRow.referred,
-          bonusMinor: Math.max(1, Math.round((Number(newRow.bonus) || 100) * 100)),
-        });
-        if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
-          updateRecords((prev) => [{ ...newRow, id: String((res.data as Record<string, unknown>).id) }, ...prev]);
-          toast.success(`Referral added for ${newRow.referred}`, { id: 'referral-add-success' });
-          showTempToastMsg(`Referral ${String((res.data as Record<string, unknown>).id)} created successfully.`);
-          return;
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to create referral');
-        return;
-      }
+      const result = await createReferral(newRow);
+      if (!result.ok || !result.createdId) return;
+      toast.success(`Referral added for ${newRow.referred}`, { id: 'referral-add-success' });
+      showTempToastMsg(`Referral ${result.createdId} created successfully.`);
+      return;
     }
     updateRecords((prev) => [newRow, ...prev]);
     toast.success(`Referral added for ${newRow.referred}`, { id: 'referral-add-success' });

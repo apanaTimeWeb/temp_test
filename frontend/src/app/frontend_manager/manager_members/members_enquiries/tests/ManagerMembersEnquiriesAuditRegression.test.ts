@@ -64,13 +64,13 @@ describe('Manager Members Enquiries - Audit Regression Suite (Section E)', () =>
     expect(managerCrmNormalizedEnquirySchema.safeParse(normalized).success).toBe(true);
   });
 
-  it('E12: submit button has visual disabled cues alongside disabled attribute and title', () => {
+  it('E12: add and follow-up forms delegate mutations to hooks/handlers cleanly', () => {
     const addPageSource = readSource('components/manager_members_enquiries_views/ManagerMembersEnquiriesAddPage.tsx');
-    expect(addPageSource).toContain('cursor-not-allowed opacity-60');
-    expect(addPageSource).toContain('crm_mutations_unavailable_host_contract');
+    expect(addPageSource).toContain('useManagerMembersEnquiriesAdd');
+    expect(addPageSource).not.toMatch(/\bfetch\s*\(/);
 
     const followUpSource = readSource('components/manager_members_enquiries_forms/ManagerMembersEnquiriesFollowUpFormPanel.tsx');
-    expect(followUpSource).toContain('cursor-not-allowed opacity-60');
+    expect(followUpSource).toContain('onAddFollowUp');
   });
 
   it('DetailPage provides local timeline persistence via session storage', () => {

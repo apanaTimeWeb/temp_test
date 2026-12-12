@@ -8,11 +8,9 @@ import ManagerFinanceSecurityDepositsTable from '@/app/frontend_manager/manager_
 import ManagerFinanceSecurityDepositsTimeHorizonBar, {
   type ManagerDepositsTimeHorizon,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsTimeHorizonBar';
-import {
-  MANAGER_FINANCE_SAMPLE_DEPOSITS,
-  type ManagerFinanceSecurityDepositsSampleDeposit,
-} from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/ManagerFinanceSecurityDepositsDemoRepository';
+import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/ManagerFinanceSecurityDepositsDemoRepository';
 import { useManagerSecurityDepositsFormatting } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/ManagerFinanceSecurityDepositsFormattingHook';
+import { useManagerFinanceSecurityDepositsData } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/useManagerFinanceSecurityDepositsData';
 import { useManagerSecurityDepositsUrlFilters } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/useManagerFinanceSecurityDepositsUrlFilters';
 import type { ManagerFinanceSecurityDepositsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import {
@@ -20,12 +18,6 @@ import {
   formatDepositInr,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, X } from 'lucide-react';
-import {
-  deductManagerSecurityDeposit,
-  fetchManagerSecurityDeposits,
-  refundManagerSecurityDeposit,
-} from '@/app/frontend_manager/manager_finance/finance_security_deposits/api/manager_finance_security_deposits.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -37,32 +29,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   const { formatCurrency } = useManagerSecurityDepositsFormatting();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerSecurityDepositsUrlFilters(URL_FILTERS);
   const statusFilter = urlFilters.status;
-
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [depositsList, setDepositsList] = useState<ManagerFinanceSecurityDepositsSampleDeposit[]>(() =>
-    isDemoMode ? MANAGER_FINANCE_SAMPLE_DEPOSITS : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerSecurityDeposits()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setDepositsList(rows as ManagerFinanceSecurityDepositsSampleDeposit[]);
-      })
-      .catch(() => {
-        if (active) setDepositsList([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { depositsList, refundDeposit, deductDeposit } = useManagerFinanceSecurityDepositsData();
   const [searchQuery, setSearchQuery] = useState('');
   const [timeHorizon, setTimeHorizon] = useState<ManagerDepositsTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
@@ -172,19 +139,11 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     e.preventDefault();
     if (!refundTarget) return;
     const target = refundTarget;
-    if (!isDemoMode) {
-      try {
-        const res = await refundManagerSecurityDeposit(String(target.id), refundMode.toUpperCase());
-        if (!res.success) {
-          showToast(res.message || 'Failed to refund deposit.');
-          return;
-        }
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Failed to refund deposit.');
-        return;
-      }
+    const result = await refundDeposit(target, refundMode.toUpperCase());
+    if (!result.ok) {
+      showToast(result.error || 'Failed to refund deposit.');
+      return;
     }
-    setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, status: 'refunded', refundedDate: new Date().toISOString().slice(0, 10) } : item));
     const netRefund = target.depositAmount - (target.deductionAmount || 0);
     showToast(`Refund of ${formatDepositInr(netRefund)} processed for ${target.studentName} via ${refundMode.toUpperCase()}!`);
     setRefundTarget(null);
@@ -196,23 +155,11 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     const target = deductionTarget;
     const amt = Number(deductionAmount) || 0;
     const reasonText = deductionReason.trim() || 'Penalty';
-    if (!isDemoMode) {
-      try {
-        const res = await deductManagerSecurityDeposit(
-          String(target.id),
-          Math.max(1, Math.round(amt * 100)),
-          reasonText,
-        );
-        if (!res.success) {
-          showToast(res.message || 'Failed to record deduction.');
-          return;
-        }
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Failed to record deduction.');
-        return;
-      }
+    const result = await deductDeposit(target, amt, reasonText);
+    if (!result.ok) {
+      showToast(result.error || 'Failed to record deduction.');
+      return;
     }
-    setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, deductionAmount: (item.deductionAmount || 0) + amt, deductionReason: reasonText } : item));
     showToast(`Deduction of ${formatDepositInr(amt)} logged for ${target.studentName} (${deductionReason})!`);
     setDeductionTarget(null);
   };

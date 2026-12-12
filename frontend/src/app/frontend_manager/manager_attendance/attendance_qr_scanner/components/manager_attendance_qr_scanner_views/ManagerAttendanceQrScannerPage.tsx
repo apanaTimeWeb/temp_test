@@ -3,19 +3,11 @@
 import { ManagerAttendanceQrCameraPanel } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrCameraPanel';
 import { ManagerAttendanceQrEarlyWarningBanner } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrEarlyWarningBanner';
 import { ManagerAttendanceQrKioskOverlay } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrKioskOverlay';
-import { MANAGER_QR_SCANNER_DEMO_MEMBERS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/config/manager_attendance_qr_scanner.demo_data';
 import { MANAGER_ATTENDANCE_QR_SCANNER_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/config/manager_attendance_qr_scanner.url_config';
+import { useManagerAttendanceQrScanner } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/hooks/useManagerAttendanceQrScanner';
 import type { ManagerAttendanceQrScannerMainProps } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerMainTypes';
-import {
-  evaluateEarlyShiftEntry,
-  playKioskBeep,
-  STUDENT_SHIFT_SCHEDULE,
-  type EarlyEntryWarningData,
-  type QrRecentScanLog,
-} from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
+import type { EarlyEntryWarningData } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
 import { ArrowRightLeft, ChevronRight, Maximize2, Search, UserCheck } from 'lucide-react';
-import { scanManagerAttendanceQr } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -29,110 +21,20 @@ export default function ManagerAttendanceQrScannerPage({
   smartId,
 }: ManagerAttendanceQrScannerMainProps) {
   const tManagerUi = useTranslations('manager.manager_qr_scanner.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [manualInput, setManualInput] = useState(smartId || id || '');
   const [isKioskMode, setIsKioskMode] = useState(false);
   const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
   const [unlockPin, setUnlockPin] = useState('');
-  const [isSoundEnabled, setIsSoundEnabled] = useState(true);
-  const [earlyEntryWarning, setEarlyEntryWarning] = useState<EarlyEntryWarningData | null>(null);
-  const [recentLog, setRecentLog] = useState<QrRecentScanLog | null>(null);
-
-  const handleManualAction = (action: 'CHECK_IN' | 'CHECK_OUT', overrideEarly = false) => {
-    const query = manualInput.trim().toLowerCase();
-    if (!query) {
-      toast.error('Please enter a student Smart ID, Barcode, or Name.', { id: 'qr-scanner-empty-input' });
-      return;
-    }
-
-    if (!isDemoMode) {
-      void scanManagerAttendanceQr({ smartId: manualInput.trim(), action })
-        .then((res) => {
-          if (!res.success || !res.data) {
-            if (isSoundEnabled) playKioskBeep('warning');
-            toast.error(res.message || 'QR scan failed.', { id: 'qr-scanner-live-error' });
-            return;
-          }
-          const d = res.data;
-          if (isSoundEnabled) playKioskBeep('success');
-          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          const studentName = String(d.studentName ?? d.memberName ?? manualInput.trim());
-          const resolvedSmartId = String(d.smartId ?? d.memberCode ?? manualInput.trim().toUpperCase());
-          setRecentLog({
-            studentName,
-            smartId: resolvedSmartId,
-            seat: String(d.seatCode ?? d.seat ?? '—'),
-            shift: String(d.shiftName ?? d.shift ?? '—'),
-            action,
-            time,
-            warningNote: overrideEarly ? 'Manager Override: Approved Early Entry' : undefined,
-          });
-          setEarlyEntryWarning(null);
-          setManualInput('');
-          toast.success(`${action === 'CHECK_IN' ? 'Check-In' : 'Check-Out'} recorded for ${studentName} (${resolvedSmartId}) at ${time}!`, {
-            id: `qr-scanner-${action.toLowerCase()}-${resolvedSmartId}`,
-          });
-        })
-        .catch(() => {
-          if (isSoundEnabled) playKioskBeep('warning');
-          toast.error('Unable to reach QR scanner service.', { id: 'qr-scanner-live-error' });
-        });
-      return;
-    }
-
-    const matched = MANAGER_QR_SCANNER_DEMO_MEMBERS.find(
-      (s) =>
-        s.id.toLowerCase() === query ||
-        s.name.toLowerCase().includes(query) ||
-        s.phone.includes(query)
-    );
-
-    const studentName = matched ? matched.name : `Student (${manualInput.trim()})`;
-    const resolvedSmartId = matched ? matched.id : manualInput.trim().toUpperCase();
-    const seat = matched?.seat || 'Seat A-12';
-    const shiftInfo = STUDENT_SHIFT_SCHEDULE[resolvedSmartId];
-    const shift = shiftInfo
-      ? `${shiftInfo.shiftName} (${shiftInfo.shiftWindow})`
-      : matched?.shift || 'Morning (06:00 - 14:00)';
-    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-    if (action === 'CHECK_IN' && !overrideEarly) {
-      const warning = evaluateEarlyShiftEntry(resolvedSmartId, studentName);
-      if (warning) {
-        if (isSoundEnabled) playKioskBeep('warning');
-        setEarlyEntryWarning(warning);
-        toast.error(
-          `Early Shift Entry Restricted: ${studentName} is assigned to ${warning.shiftName} shift (${warning.shiftWindow}). Scan at ${warning.currentTimeStr} blocked.`,
-          { id: `qr-scanner-early-entry-${resolvedSmartId}` }
-        );
-        return;
-      }
-    }
-
-    if (isSoundEnabled) playKioskBeep('success');
-
-    setRecentLog({
-      studentName,
-      smartId: resolvedSmartId,
-      seat,
-      shift,
-      action,
-      time,
-      warningNote: overrideEarly ? 'Manager Override: Approved Early Entry' : undefined,
-    });
-    setEarlyEntryWarning(null);
-    setManualInput('');
-
-    if (action === 'CHECK_IN') {
-      toast.success(`Check-In recorded for ${studentName} (${resolvedSmartId}) at ${time}!`, {
-        id: `qr-scanner-checkin-${resolvedSmartId}`,
-      });
-    } else {
-      toast.success(`Check-Out recorded for ${studentName} (${resolvedSmartId}) at ${time}!`, {
-        id: `qr-scanner-checkout-${resolvedSmartId}`,
-      });
-    }
-  };
+  const {
+    isDemoMode,
+    manualInput,
+    setManualInput,
+    isSoundEnabled,
+    setIsSoundEnabled,
+    earlyEntryWarning,
+    setEarlyEntryWarning,
+    recentLog,
+    handleManualAction,
+  } = useManagerAttendanceQrScanner(smartId || id || '');
 
   const handleUnlockKiosk = () => {
     if (unlockPin === '1234') {

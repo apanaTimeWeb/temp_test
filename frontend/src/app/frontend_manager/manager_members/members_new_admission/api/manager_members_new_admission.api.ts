@@ -29,10 +29,18 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
   return ManagerStudentDetailResponseSchema.parse(data);
 }
 
-export async function submitManagerNewAdmission(body: Record<string, unknown>) {
+export async function fetchManagerNewAdmissionBranchInfo() {
+  return apiFetch<Record<string, unknown>>(MANAGER_MEMBERS_NEW_ADMISSION_API.BRANCH_INFO, { method: 'GET' });
+}
+
+export async function fetchManagerNewAdmissionOptions(branchId: string) {
+  return apiFetch<Record<string, unknown>>(MANAGER_MEMBERS_NEW_ADMISSION_API.OPTIONS_FOR_BRANCH(branchId), { method: 'GET' });
+}
+
+export async function submitManagerNewAdmission(body: Record<string, unknown>, idempotencyKey?: string) {
   return apiFetch<Record<string, unknown>>(MANAGER_MEMBERS_NEW_ADMISSION_API.CREATE, {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

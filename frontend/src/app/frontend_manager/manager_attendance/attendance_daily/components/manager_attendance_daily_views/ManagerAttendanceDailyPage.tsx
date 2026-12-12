@@ -6,22 +6,16 @@ import { ManagerAttendanceDailyTable } from '@/app/frontend_manager/manager_atte
 import { ManagerAttendanceDailyToolbar } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyToolbar';
 import { ManagerAttendanceDailyFloorTurnoverQueue } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_widgets/ManagerAttendanceDailyFloorTurnoverQueue';
 import { MANAGER_ATTENDANCE_DAILY_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_daily/config/manager_attendance_daily.url_config';
-import { MANAGER_ENGAGEMENT_SAMPLE_ATTENDANCE } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/ManagerAttendanceDailyDemoRepository';
-import type { AttStatus, ManagerAttendanceDailyTimeField, Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
+import { useManagerAttendanceDailyData } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/useManagerAttendanceDailyData';
+import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import type { ManagerAttendanceDailyMainProps } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyMainTypes';
 import { exportManagerAttendanceDailyCsv } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
-import {
-  bulkMarkManagerDailyAttendance,
-  fetchManagerDailyAttendance,
-} from '@/app/frontend_manager/manager_attendance/attendance_daily/api/manager_attendance_daily.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-
-const INIT_STUDENTS: Student[] = MANAGER_ENGAGEMENT_SAMPLE_ATTENDANCE.map((student) => ({ ...student }));
 
 function toLocalDateInputValue(date: Date): string {
   const year = date.getFullYear();
@@ -41,48 +35,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const isDemoMode = isFrontendDemoModeEnabled();
   const [date, setDate] = useState(() => todayStr);
   const [shift, setShift] = useState('All');
-  const [students, setStudents] = useState<Student[]>(() => (isDemoMode ? INIT_STUDENTS : []));
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerDailyAttendance(date)
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const mapped: Student[] = rows.map((raw) => {
-          const r = raw as Record<string, unknown>;
-          const st = String(r.status ?? 'PRESENT').toUpperCase();
-          const status: AttStatus =
-            st === 'ABSENT' ? 'absent' : st === 'LATE' ? 'late' : st === 'PRESENT' ? 'present' : null;
-          const name = String(r.memberName ?? r.name ?? 'Student');
-          return {
-            id: String(r.memberId ?? r.id ?? ''),
-            smartId: String(r.smartId ?? r.memberCode ?? r.memberId ?? '—'),
-            initials: name.trim().slice(0, 2).toUpperCase() || 'ST',
-            name,
-            seat: String(r.seatCode ?? r.seat ?? '—'),
-            shift: String(r.shiftName ?? r.shift ?? 'Morning'),
-            inTime: String(r.inTime ?? '—'),
-            outTime: String(r.outTime ?? '—'),
-            status,
-            phone: String(r.phone ?? '—'),
-            consecutiveAbsent: Number(r.consecutiveAbsentDays ?? r.consecutiveAbsent ?? 0),
-          };
-        });
-        setStudents(mapped);
-      })
-      .catch(() => {
-        if (active) setStudents([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [date, isDemoMode]);
+  const { students, setStatus, setField, evictOverstay: handleEvictOverstay, saveAttendance } = useManagerAttendanceDailyData(date, isDemoMode);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -133,30 +86,10 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const absent = filtered.filter((s) => s.status === 'absent').length;
   const late = filtered.filter((s) => s.status === 'late').length;
 
-  const setStatus = (studentId: string, status: AttStatus) =>
-    setStudents((p) => p.map((s) => (s.id === studentId ? { ...s, status } : s)));
-
-  const setField = (studentId: string, field: ManagerAttendanceDailyTimeField, val: string) =>
-    setStudents((p) => p.map((s) => (s.id === studentId ? { ...s, [field]: val } : s)));
-
   const handleSendAlert = (student: Student) => {
     toast.success(
       `Absentee warning notice dispatched to ${student.name} (${student.smartId}) for ${student.consecutiveAbsent} consecutive days!`,
       { id: `attendance-absent-alert-${student.id}` }
-    );
-  };
-
-  const handleEvictOverstay = (student: Student) => {
-    setStudents((prev) =>
-      prev.map((s) =>
-        s.id === student.id
-          ? { ...s, isOverstay: false, outTime: '15:30' }
-          : s
-      )
-    );
-    toast.success(
-      `Overstay alert dispatched to ${student.name} (${student.seat || 'Assigned Seat'}). Vacate request issued for incoming evening shift student.`,
-      { id: `attendance-overstay-alert-${student.id}` }
     );
   };
 
@@ -177,31 +110,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   };
 
   const handleSaveAttendance = async () => {
-    if (!isDemoMode) {
-      try {
-        const validStatuses = new Set(['PRESENT', 'ABSENT', 'LATE', 'ON_LEAVE', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY']);
-        const records = students
-          .map((s) => ({
-            memberId: s.id,
-            date,
-            status: String(s.status || '').toUpperCase().replace(/\s+/g, '_'),
-            ...(s.inTime ? { inTime: s.inTime } : {}),
-            ...(s.outTime ? { outTime: s.outTime } : {}),
-          }))
-          .filter((r) => validStatuses.has(r.status));
-        if (records.length === 0) {
-          toast.info('Please mark at least one student before saving.', { id: 'attendance-daily-save-empty' });
-          return;
-        }
-        await bulkMarkManagerDailyAttendance(records);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to save daily attendance');
-        return;
-      }
-    }
-    toast.success(`Attendance for ${dateLabel} (${marked} students recorded) saved successfully.`, {
-      id: 'attendance-daily-save',
-    });
+    await saveAttendance(dateLabel, marked);
   };
 
   return (

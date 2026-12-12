@@ -6,5 +6,5 @@ export async function fetchManagerSeatGapReport() {
 }
 
 export async function fetchManagerSeatGapEnquiries() {
-  return apiFetch<unknown>('/api/v1/manager/members/enquiries', { method: 'GET' });
+  return apiFetch<unknown>(MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API.ENQUIRIES, { method: 'GET' });
 }

@@ -6,14 +6,12 @@ import ManagerFinanceSubscriptionsKpiGrid from '@/app/frontend_manager/manager_f
 import ManagerFinanceSubscriptionsRenewModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsRenewModal';
 import ManagerFinanceSubscriptionsTable from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsTable';
 import ManagerFinanceSubscriptionsUpgradeModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsUpgradeModal';
-import { MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/ManagerFinanceSubscriptionsDemoRepository';
 import { useManagerSubscriptionsFormatting } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/ManagerFinanceSubscriptionsFormattingHook';
+import { useManagerFinanceSubscriptionsData } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/useManagerFinanceSubscriptionsData';
 import { useManagerSubscriptionsUrlFilters } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/useManagerFinanceSubscriptionsUrlFilters';
 import type { ManagerFinanceSubscriptionsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { exportSubscriptionsCsv } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
 import { CheckCircle, Search, X } from 'lucide-react';
-import { fetchManagerSubscriptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -34,29 +32,7 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   const statusFilter = urlFilters.status;
   const planFilter = urlFilters.plan;
   const shiftFilter = urlFilters.shift;
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [rows, setRows] = useState(() => (isDemoMode ? MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS : []));
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerSubscriptions()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const list = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setRows(list as typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS);
-      })
-      .catch(() => {
-        if (active) setRows([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { rows, setRows } = useManagerFinanceSubscriptionsData();
   const [selectedSub, setSelectedSub] = useState<(typeof rows)[0] | null>(null);
   const [renewingSub, setRenewingSub] = useState<(typeof rows)[0] | null>(null);
   const [upgradingSub, setUpgradingSub] = useState<(typeof rows)[0] | null>(null);

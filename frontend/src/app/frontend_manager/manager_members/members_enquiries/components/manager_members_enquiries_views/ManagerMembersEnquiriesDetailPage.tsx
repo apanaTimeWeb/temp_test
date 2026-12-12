@@ -4,8 +4,7 @@ import { useLocale,useTranslations } from 'next-intl';
 import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 
 import { ButtonLoader,LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
-import { createManagerEnquiriesEnquiryFollowUp, fetchManagerEnquiriesEnquiryById, updateManagerEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
-import { MANAGER_CRM_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.query_keys';
+import { useManagerMembersEnquiriesDetail } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesDetailAndAdd';
 import { ManagerMembersEnquiriesFollowUpFormPanel } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_forms/ManagerMembersEnquiriesFollowUpFormPanel';
 import { ManagerMembersEnquiriesActivityTimeline } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_sections/ManagerMembersEnquiriesActivityTimeline';
 import { ManagerMembersEnquiriesEnquiryProfileCard } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_sections/ManagerMembersEnquiriesEnquiryProfileCard';
@@ -19,7 +18,6 @@ import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manage
 import { getManagerEnquiriesDemoPassWhatsAppUrl,getManagerEnquiriesLocalDateInputMinimum,getManagerEnquiriesLocationWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
 import { readBrowserSessionStorageItem, writeBrowserSessionStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft,XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -46,7 +44,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
       if (confirmed) router.push(href);
     });
   };
-  const enquiryQuery = useQuery({ queryKey: MANAGER_CRM_QUERY_KEYS.enquiry(id), queryFn: () => fetchManagerEnquiriesEnquiryById(id), staleTime: 15_000 });
+  const { enquiryQuery, addFollowUp, changeStatus } = useManagerMembersEnquiriesDetail(id);
   const enquiry = enquiryQuery.data;
   const followUpForm = useForm<ManagerMembersEnquiriesFollowUpFormData>({ resolver: zodResolver(managerCrmFollowUpDraftSchema), defaultValues: { date: '', remark: '' } });
   const [localFollowUps, setLocalFollowUps] = useState<Array<{ id: string; date: string; time: string; remark: string; by: string }>>(() => {
@@ -60,9 +58,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   });
 
   const handleAddFollowUp = (data: { date: string; remark: string }) => {
-    void createManagerEnquiriesEnquiryFollowUp(id, { date: data.date, remark: data.remark, byStaffName: 'Manager (Desk)' })
-      .then(() => { void enquiryQuery.refetch(); })
-      .catch(() => undefined);
+    void addFollowUp(data);
     const newEntry = {
       id: `local-flw-${Date.now()}`,
       date: data.date,
@@ -125,9 +121,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
     const remarkText = notes
       ? `Marked as Lost | Reason: ${reason} | Note: ${notes}`
       : `Marked as Lost | Reason: ${reason}`;
-    void updateManagerEnquiriesEnquiryStatus(id, 'Lost', reason)
-      .then(() => { void enquiryQuery.refetch(); })
-      .catch(() => undefined);
+    void changeStatus('Lost', reason);
     handleAddFollowUp({ date: todayStr, remark: remarkText });
     setCurrentStatus('Lost');
     setLostInfo({ reason, date: todayStr });

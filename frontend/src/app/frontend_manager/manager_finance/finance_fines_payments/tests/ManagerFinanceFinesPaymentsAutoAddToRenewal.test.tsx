@@ -1,6 +1,6 @@
-import { fireEvent,render,screen } from '@testing-library/react';
-import { describe,expect,it,vi } from 'vitest';
-import { buildPendingCols } from '../components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTableColumns';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { buildPendingCols } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTableColumns';
 
 describe('Module 18: Fines & Penalties - Auto-Add Fine to Next Renewal Bill', () => {
   it('renders "+ Add to Next Renewal" button and calls onAddToRenewal', () => {

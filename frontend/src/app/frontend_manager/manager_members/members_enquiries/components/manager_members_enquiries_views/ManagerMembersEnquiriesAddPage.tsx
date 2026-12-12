@@ -7,9 +7,9 @@ import { useRef,useState } from 'react';
 
 import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 
+import { useManagerMembersEnquiriesAdd } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesDetailAndAdd';
 import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesConfirm';
 import { useManagerMembersEnquiriesUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesUnsavedChangesGuard';
-import { createManagerEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
 import {
   MANAGER_CRM_DEMO_SHIFT_OPTIONS,
   MANAGER_CRM_DEMO_SOURCE_OPTIONS,
@@ -40,6 +40,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   const router = useRouter();
   const dialogRef = useRef<HTMLElement>(null);
   const { confirm, dialog: unsavedConfirmDialog } = useManagerMembersEnquiriesConfirm();
+  const { submitEnquiry } = useManagerMembersEnquiriesAdd();
   const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
     resolver: zodResolver(managerCrmAddEnquirySchema),
     mode: 'onBlur',
@@ -51,24 +52,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   useManagerMembersEnquiriesUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi });
   const onValidateDraft = handleSubmit(async (values) => {
     try {
-      let branchId = typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '';
-      if (!branchId) {
-        const info = await fetch('/api/v1/manager/settings/branch-info', {
-          headers: {
-            Accept: 'application/json',
-            ...(typeof window !== 'undefined' && localStorage.getItem('auth_token')
-              ? { Authorization: `Bearer ${localStorage.getItem('auth_token')}` }
-              : {}),
-          },
-        }).then((r) => r.json()).catch(() => null);
-        branchId = String(info?.data?.branchId ?? info?.branchId ?? '');
-      }
-      if (!branchId) {
-        setDraftFeedback('Select an active branch before creating an enquiry.');
-        return;
-      }
-      await createManagerEnquiriesEnquiry({
-        branchId,
+      await submitEnquiry({
         name: values.name.trim(),
         phone: values.phone.trim(),
         ...(values.preferredShift ? { preferredShift: values.preferredShift } : {}),

@@ -49,7 +49,7 @@ export async function fetchManagerGroupAdmissionBatches() {
 }
 
 export async function fetchManagerGroupAdmissionOptions(): Promise<GroupAdmissionOptionsPayload> {
-  const branchRes = await apiFetch<{ id?: string; branchId?: string }>('/api/v1/manager/settings/branch-info');
+  const branchRes = await apiFetch<{ id?: string; branchId?: string }>(MANAGER_MEMBERS_GROUP_ADMISSION_API.BRANCH_INFO);
   const branchId = branchRes.data?.branchId ?? branchRes.data?.id;
   const optionsUrl = branchId
     ? `${MANAGER_MEMBERS_GROUP_ADMISSION_API.OPTIONS}?branchId=${encodeURIComponent(branchId)}`
@@ -62,26 +62,29 @@ export async function fetchManagerGroupAdmissionOptions(): Promise<GroupAdmissio
   };
 }
 
-export async function createManagerGroupAdmissionBatch(payload: {
-  branchId: string;
-  groupName: string;
-  organizationName?: string;
-  coordinatorName: string;
-  coordinatorPhone: string;
-  planId: string;
-  discountMinor?: number;
-  amountPaidMinor: number;
-  paymentMode: string;
-  members: Array<{
-    fullName: string;
-    phone: string;
-    shiftId: string;
-    seatId: string;
-  }>;
-}) {
+export async function createManagerGroupAdmissionBatch(
+  payload: {
+    branchId: string;
+    groupName: string;
+    organizationName?: string;
+    coordinatorName: string;
+    coordinatorPhone: string;
+    planId: string;
+    discountMinor?: number;
+    amountPaidMinor: number;
+    paymentMode: string;
+    members: Array<{
+      fullName: string;
+      phone: string;
+      shiftId: string;
+      seatId: string;
+    }>;
+  },
+  idempotencyKey?: string,
+) {
   const response = await apiFetch<unknown>(MANAGER_MEMBERS_GROUP_ADMISSION_API.GROUPS, {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
   return unwrapManagerApiResponse(response, 'Unable to create group admission.');

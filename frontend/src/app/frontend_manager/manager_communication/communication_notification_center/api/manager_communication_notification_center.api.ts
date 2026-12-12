@@ -5,16 +5,16 @@ export async function fetchManagerNotifications() {
   return apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.LIST, { method: 'GET' });
 }
 
-export async function markManagerNotificationRead(id: string) {
+export async function markManagerNotificationRead(id: string, idempotencyKey?: string) {
   return apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ(id), {
     method: 'PATCH',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
 }
 
-export async function clearAllManagerNotifications() {
+export async function clearAllManagerNotifications(idempotencyKey?: string) {
   return apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.CLEAR_ALL, {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
 }

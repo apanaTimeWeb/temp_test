@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ManagerAttendanceMonthlyHistoryMemberModal } from '../components/manager_attendance_monthly_history_views/ManagerAttendanceMonthlyHistoryMemberModal';
-import { ManagerAttendanceMonthlyHistoryRegister } from '../components/manager_attendance_monthly_history_views/ManagerAttendanceMonthlyHistoryRegister';
-import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_SAMPLE_STUDENTS } from '../hooks/ManagerAttendanceMonthlyHistoryDemoRepository';
-import type { Student } from '../types/ManagerAttendanceMonthlyHistoryTypes';
-import { getStudentMonthlyAttendance } from '../utils/ManagerAttendanceMonthlyHistoryUtilities';
+import { ManagerAttendanceMonthlyHistoryMemberModal } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/components/manager_attendance_monthly_history_views/ManagerAttendanceMonthlyHistoryMemberModal';
+import { ManagerAttendanceMonthlyHistoryRegister } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/components/manager_attendance_monthly_history_views/ManagerAttendanceMonthlyHistoryRegister';
+import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_SAMPLE_STUDENTS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/hooks/ManagerAttendanceMonthlyHistoryDemoRepository';
+import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryTypes';
+import { getStudentMonthlyAttendance } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryUtilities';
 
 describe('ManagerAttendanceMonthlyHistory', () => {
   it('verifies all shift conditions have active enrolled members', () => {

@@ -1,7 +1,8 @@
+import { MANAGER_FINANCE_SUBSCRIPTIONS_API } from '@/app/frontend_manager/manager_finance/finance_subscriptions/config/manager_finance_subscriptions.url_config';
 import { apiFetch } from '@/lib/api';
 
 export async function fetchManagerSubscriptions() {
-  const res = await apiFetch<unknown>('/api/v1/manager/finance/subscriptions', { method: 'GET' });
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_SUBSCRIPTIONS_API.LIST, { method: 'GET' });
   if (!res.success || !res.data) return res;
   const rawList = Array.isArray(res.data)
     ? res.data

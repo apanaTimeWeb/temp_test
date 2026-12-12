@@ -6,9 +6,9 @@ import { requirePublicAuthPasswordResetEndpointPath } from '@/app/public_auth/au
 
 const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn(), getKey: vi.fn(async () => 'synthetic-idempotency-key'), clearKey: vi.fn() }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('../hooks/usePublicAuthPasswordResetMutation', () => ({ usePublicAuthPasswordResetMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }) }));
-vi.mock('../hooks/usePublicAuthPasswordResetIdempotencyKey', () => ({ usePublicAuthPasswordResetIdempotencyKey: () => ({ getKey: mocks.getKey, clearKey: mocks.clearKey }) }));
-vi.mock('../api/PublicAuthPasswordResetApi', () => ({ PublicAuthPasswordResetApiError: class extends Error { constructor(message: string, readonly code: string, readonly validationErrors = []) { super(message); } }, getPublicAuthPasswordResetApiErrorMessage: () => 'Request could not be completed' }));
+vi.mock('@/app/public_auth/auth_password_reset/hooks/usePublicAuthPasswordResetMutation', () => ({ usePublicAuthPasswordResetMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }) }));
+vi.mock('@/app/public_auth/auth_password_reset/hooks/usePublicAuthPasswordResetIdempotencyKey', () => ({ usePublicAuthPasswordResetIdempotencyKey: () => ({ getKey: mocks.getKey, clearKey: mocks.clearKey }) }));
+vi.mock('@/app/public_auth/auth_password_reset/api/PublicAuthPasswordResetApi', () => ({ PublicAuthPasswordResetApiError: class extends Error { constructor(message: string, readonly code: string, readonly validationErrors = []) { super(message); } }, getPublicAuthPasswordResetApiErrorMessage: () => 'Request could not be completed' }));
 
 beforeEach(() => {
   vi.clearAllMocks();

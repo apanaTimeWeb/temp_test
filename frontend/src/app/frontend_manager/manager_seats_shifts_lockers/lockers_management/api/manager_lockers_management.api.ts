@@ -1,31 +1,37 @@
+import { MANAGER_LOCKERS_MANAGEMENT_API } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.url_config';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 
 export async function fetchManagerLockers() {
-  return apiFetch<unknown>('/api/v1/manager/lockers', { method: 'GET' });
+  return apiFetch<unknown>(MANAGER_LOCKERS_MANAGEMENT_API.LOCKERS, { method: 'GET' });
 }
 
 export async function allotManagerLocker(
   lockerId: string,
   body: { memberId: string; expiryDate?: string },
+  idempotencyKey?: string,
 ) {
-  return apiFetch<unknown>(`/api/v1/manager/lockers/${encodeURIComponent(lockerId)}/allot`, {
+  return apiFetch<unknown>(MANAGER_LOCKERS_MANAGEMENT_API.LOCKER_ALLOT(lockerId), {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }
 
-export async function reportManagerLockerLostKey(lockerId: string, fineMinor: number) {
-  return apiFetch<unknown>(`/api/v1/manager/lockers/${encodeURIComponent(lockerId)}/report-lost-key`, {
+export async function reportManagerLockerLostKey(
+  lockerId: string,
+  fineMinor: number,
+  idempotencyKey?: string,
+) {
+  return apiFetch<unknown>(MANAGER_LOCKERS_MANAGEMENT_API.LOCKER_REPORT_LOST_KEY(lockerId), {
     method: 'PATCH',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({ fineMinor }),
   });
 }
 
-export async function releaseManagerLocker(lockerId: string) {
-  return apiFetch<unknown>(`/api/v1/manager/lockers/${encodeURIComponent(lockerId)}/release`, {
+export async function releaseManagerLocker(lockerId: string, idempotencyKey?: string) {
+  return apiFetch<unknown>(MANAGER_LOCKERS_MANAGEMENT_API.LOCKER_RELEASE(lockerId), {
     method: 'PATCH',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
 }

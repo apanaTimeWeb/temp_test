@@ -1,7 +1,8 @@
-import { useState } from 'react';
 import { renewManagerStudentSubscription } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import type { RenewalRecord } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsBulkWhatsAppModal';
+import { createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { toast } from 'sonner';
 
 interface UseRenewalsActionsParams<T extends RenewalRecord> {
   renewalsList: T[];
@@ -9,6 +10,7 @@ interface UseRenewalsActionsParams<T extends RenewalRecord> {
   pastGraceList: T[];
   confirm: (msg: string, cancelText: string, okText: string) => Promise<boolean>;
   setFeedbackMsg: (msg: string | null) => void;
+  refreshRenewals?: () => Promise<void>;
   tManagerUi: (key: string) => string;
 }
 
@@ -18,6 +20,7 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
   pastGraceList,
   confirm,
   setFeedbackMsg,
+  refreshRenewals,
   tManagerUi,
 }: UseRenewalsActionsParams<T>) {
   const handleAutoReleaseSeats = async () => {
@@ -55,18 +58,31 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
       'Renew (+30 Days)'
     );
     if (!confirmed) return;
-    if (!isFrontendDemoModeEnabled()) {
+    const isDemoMode = isFrontendDemoModeEnabled();
+    if (!isDemoMode) {
       const target = renewalsList.find((item) => String(item.id) === String(id));
       const planId = String((target as { planId?: string } | undefined)?.planId || id);
       const amountPaidMinor = Math.max(100, Math.round(Number(target?.due || 1200) * 100));
       try {
-        await renewManagerStudentSubscription(String(id), {
-          planId,
-          amountPaidMinor,
-          paymentMode: 'CASH',
-        });
+        const res = await renewManagerStudentSubscription(
+          String(id),
+          {
+            planId,
+            amountPaidMinor,
+            paymentMode: 'CASH',
+          },
+          createIdempotencyKey(),
+        );
+        if (!res.success) {
+          const msg = res.message || `Failed to renew subscription for ${studentName}.`;
+          toast.error(msg, { id: 'renewals-renew-error' });
+          setFeedbackMsg(msg);
+          return;
+        }
       } catch (err) {
-        setFeedbackMsg(err instanceof Error ? err.message : `Failed to renew subscription for ${studentName}.`);
+        const msg = err instanceof Error ? err.message : `Failed to renew subscription for ${studentName}.`;
+        toast.error(msg, { id: 'renewals-renew-error' });
+        setFeedbackMsg(msg);
         return;
       }
     }
@@ -87,6 +103,9 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
       })
     );
     setFeedbackMsg(`Subscription renewed successfully for ${studentName} (+30 days added).`);
+    if (!isDemoMode && refreshRenewals) {
+      void refreshRenewals();
+    }
   };
 
   return {

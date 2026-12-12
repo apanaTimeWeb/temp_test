@@ -10,10 +10,11 @@ export async function fetchManagerDailySettlements(date: string) {
 export async function settleManagerDailyShift(
   shift: string,
   body: { branchId: string; settlementDate: string; actualHandoverCashMinor: number },
+  idempotencyKey?: string,
 ) {
   return apiFetch<unknown>(MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.SETTLE(shift), {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

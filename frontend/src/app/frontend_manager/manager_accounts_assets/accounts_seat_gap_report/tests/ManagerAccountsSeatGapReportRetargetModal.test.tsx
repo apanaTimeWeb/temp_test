@@ -1,7 +1,15 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
-import { ManagerAccountsSeatGapReportRetargetModal } from '../components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportRetargetModal';
-import type { GapRow } from '../hooks/ManagerAccountsSeatGapReportDemoRepository';
+import {
+  DEMO_INQUIRY_LEADS,
+  ManagerAccountsSeatGapReportRetargetModal,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportRetargetModal';
+import type { GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportDemoRepository';
+
+vi.mock('@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api', () => ({
+  fetchManagerSeatGapReport: vi.fn(async () => ({ success: true, message: 'OK', requestId: 'req-gap-0', data: [] })),
+  fetchManagerSeatGapEnquiries: vi.fn(async () => ({ success: true, message: 'OK', requestId: 'req-gap-1', data: DEMO_INQUIRY_LEADS })),
+}));
 
 vi.mock('sonner', () => ({
   toast: {
@@ -36,7 +44,7 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
     }
   });
 
-  it('renders modal with vacant seat context and matching inquiry leads', () => {
+  it('renders modal with vacant seat context and matching inquiry leads', async () => {
     render(
       <ManagerAccountsSeatGapReportRetargetModal
         isOpen={true}
@@ -52,11 +60,11 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
     expect(screen.getAllByText(/14 days/i).length).toBeGreaterThanOrEqual(1);
 
     // Matching leads should be rendered
-    expect(screen.getByText('Amit Verma')).toBeInTheDocument();
+    expect(await screen.findByText('Amit Verma')).toBeInTheDocument();
     expect(screen.getByText('Sneha Gupta')).toBeInTheDocument();
   });
 
-  it('updates generated WhatsApp message when offer incentive changes', () => {
+  it('updates generated WhatsApp message when offer incentive changes', async () => {
     render(
       <ManagerAccountsSeatGapReportRetargetModal
         isOpen={true}
@@ -65,6 +73,7 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
       />
     );
 
+    await screen.findByText('Amit Verma');
     // Initial offer: ₹100 instant registration waiver
     expect(
       screen.getByText(/Special ₹100 instant registration waiver/i)
@@ -79,7 +88,7 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
     ).toBeInTheDocument();
   });
 
-  it('triggers WhatsApp send action on button click', () => {
+  it('triggers WhatsApp send action on button click', async () => {
     const onOfferSent = vi.fn();
     render(
       <ManagerAccountsSeatGapReportRetargetModal
@@ -90,6 +99,7 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
       />
     );
 
+    await screen.findByText('Amit Verma');
     const sendBtn = screen.getByRole('button', { name: /Send WhatsApp Offer to/i });
     fireEvent.click(sendBtn);
 
@@ -97,7 +107,7 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
     expect(onOfferSent).toHaveBeenCalled();
   });
 
-  it('supports broadcasting offer to all matching leads', () => {
+  it('supports broadcasting offer to all matching leads', async () => {
     const onOfferSent = vi.fn();
     const onClose = vi.fn();
     render(
@@ -109,6 +119,7 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
       />
     );
 
+    await screen.findByText('Amit Verma');
     const broadcastBtn = screen.getByRole('button', { name: /Broadcast to All/i });
     fireEvent.click(broadcastBtn);
 

@@ -136,20 +136,8 @@ export default function PublicAuthSignInPage() {
       });
       clearKey();
 
-      let mustChangePassword = false;
-      if (typeof window !== 'undefined' && loginEnvelope?.data) {
-        const sessionData = loginEnvelope.data as { accessToken?: string; mustChangePassword?: boolean };
-        if (typeof sessionData.accessToken === 'string' && sessionData.accessToken.length > 0) {
-          window.localStorage.setItem('auth_token', sessionData.accessToken);
-        }
-        window.localStorage.setItem('user', JSON.stringify(loginEnvelope.data));
-        mustChangePassword = Boolean(sessionData.mustChangePassword);
-        if (mustChangePassword) {
-          window.localStorage.setItem('must_change_password', 'true');
-        } else {
-          window.localStorage.removeItem('must_change_password');
-        }
-      }
+      const sessionData = loginEnvelope?.data as { mustChangePassword?: boolean } | undefined;
+      const mustChangePassword = Boolean(sessionData?.mustChangePassword);
 
       setLoginSuccess(true);
       const target =

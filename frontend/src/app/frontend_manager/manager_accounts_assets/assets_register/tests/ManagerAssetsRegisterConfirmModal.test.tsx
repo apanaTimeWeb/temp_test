@@ -1,7 +1,7 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { ManagerAssetsRegisterConfirmModal } from '../components/manager_assets_register_dialogs/ManagerAssetsRegisterConfirmModal';
-import type { ManagerAssetsRegisterAsset } from '../hooks/ManagerAssetsRegisterDemoRepository';
+import { ManagerAssetsRegisterConfirmModal } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterConfirmModal';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterDemoRepository';
 
 const sampleAsset: ManagerAssetsRegisterAsset = {
   id: 201,

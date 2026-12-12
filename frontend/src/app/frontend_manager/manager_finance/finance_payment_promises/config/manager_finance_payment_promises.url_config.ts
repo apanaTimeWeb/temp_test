@@ -4,6 +4,7 @@ const ROOT = '/frontend_manager/manager_finance/finance_payment_promises' as con
 export const MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES = {
   root: ROOT,
   PAYMENT_PROMISES: `${ROOT}?${new URLSearchParams({ view: 'payment_promises' }).toString()}`,
+  COLLECT_FEE_TARGET: '/frontend_manager/manager_finance/finance_collect_fee',
 } as const;
 
 export const MANAGER_FINANCE_PAYMENT_PROMISES_API = {

@@ -1,157 +1,37 @@
 'use client';
 
 import '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css';
-import {
-  ManagerCommunicationNotificationCenterAlertCard,
-  type SystemNotificationItem,
-} from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterAlertCard';
-import {
-  clearAllManagerNotifications,
-  fetchManagerNotifications,
-  markManagerNotificationRead,
-} from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.api';
+import { ManagerCommunicationNotificationCenterAlertCard } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterAlertCard';
+import { useManagerMyNotificationsData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { AlertTriangle, Bell, CheckCheck, CheckCircle2, Filter, ShieldAlert } from 'lucide-react';
+import { CheckCheck, CheckCircle2, Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import React, { useState } from 'react';
 
 export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
   const isDemoMode = isFrontendDemoModeEnabled();
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [selectedNotificationId, setSelectedNotificationId] = useState<string | null>(isDemoMode ? 'notif-1' : null);
-  const [notificationList, setNotificationList] = useState<SystemNotificationItem[]>(() => (isDemoMode ? [
-    {
-      id: 'notif-1',
-      title: tManagerUi('sample_notification_student_enrollment_title'),
-      desc: tManagerUi('sample_notification_student_enrollment_desc'),
-      time: tManagerUi('sample_notification_time_ten_minutes_ago'),
-      icon: Bell,
-      borderClass: 'border-l-4 border-l-emerald-500',
-      badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-      iconBox: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-      activeFill: 'border-emerald-500',
-      activeGlowClass: 'mnc-alert--emerald',
-      tag: 'Admissions',
-      category: 'admissions',
-      isRead: false,
-    },
-    {
-      id: 'notif-2',
-      title: tManagerUi('sample_notification_server_maintenance_title'),
-      desc: tManagerUi('sample_notification_server_maintenance_desc'),
-      time: tManagerUi('sample_notification_time_two_hours_ago'),
-      icon: AlertTriangle,
-      borderClass: 'border-l-4 border-l-amber-500',
-      badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
-      iconBox: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-      activeFill: 'border-amber-500',
-      activeGlowClass: 'mnc-alert--amber',
-      tag: 'Maintenance',
-      category: 'maintenance',
-      isRead: false,
-    },
-    {
-      id: 'notif-3',
-      title: tManagerUi('sample_notification_payment_gateway_title'),
-      desc: tManagerUi('sample_notification_payment_gateway_desc'),
-      time: tManagerUi('sample_notification_time_yesterday'),
-      icon: ShieldAlert,
-      borderClass: 'border-l-4 border-l-rose-500',
-      badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
-      iconBox: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
-      activeFill: 'border-rose-500',
-      activeGlowClass: 'mnc-alert--rose',
-      tag: 'Security & Billing',
-      category: 'security',
-      isRead: false,
-    },
-  ] : []));
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerNotifications()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setNotificationList(
-          (rows as Array<Record<string, unknown>>).map((row) => ({
-            id: String(row.id ?? ''),
-            title: String(row.title ?? ''),
-            desc: String(row.message ?? row.body ?? row.desc ?? ''),
-            time: String(row.createdAt ?? row.time ?? ''),
-            icon: Bell,
-            borderClass: 'border-l-4 border-l-emerald-500',
-            badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-            iconBox: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-            activeFill: 'border-emerald-500',
-            activeGlowClass: 'mnc-alert--emerald',
-            tag: String(row.category ?? 'General'),
-            category: (['admissions', 'maintenance', 'security'].includes(String(row.category ?? '').toLowerCase())
-              ? String(row.category).toLowerCase()
-              : 'admissions') as SystemNotificationItem['category'],
-            isRead: Boolean(row.isRead),
-          }))
-        );
-      })
-      .catch(() => {
-        if (active) setNotificationList([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { notificationList, toggleRead, markAllRead, dismissNotification } = useManagerMyNotificationsData(isDemoMode);
 
   const unreadCount = notificationList.filter((n) => !n.isRead).length;
 
-  const handleToggleRead = async (id: string, e?: React.MouseEvent) => {
+  const handleToggleRead = (id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (!isDemoMode) {
-      try {
-        await markManagerNotificationRead(id);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update notification status');
-        return;
-      }
-    }
-    setNotificationList((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          const nextState = !item.isRead;
-          toast.info(nextState ? 'Marked as read' : 'Marked as unread', { id: `manager-notif-read-${id}` });
-          return { ...item, isRead: nextState };
-        }
-        return item;
-      })
-    );
+    void toggleRead(id);
   };
 
-  const handleMarkAllRead = async () => {
-    if (!isDemoMode) {
-      try {
-        await clearAllManagerNotifications();
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to mark all notifications as read');
-        return;
-      }
-    }
-    setNotificationList((prev) => prev.map((item) => ({ ...item, isRead: true })));
-    toast.success('All system notifications marked as read', { id: 'manager-notif-mark-all-read' });
+  const handleMarkAllRead = () => {
+    void markAllRead();
   };
 
   const handleDeleteNotification = (id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    setNotificationList((prev) => prev.filter((item) => item.id !== id));
+    dismissNotification(id);
     if (selectedNotificationId === id) {
       setSelectedNotificationId(null);
     }
-    toast.success('Notification dismissed', { id: `manager-notif-dismiss-${id}` });
   };
 
   const filteredNotifications = notificationList.filter((item) => {
@@ -211,16 +91,14 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
               key={cat.id}
               type="button"
               onClick={() => setActiveCategory(cat.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer border ${
-                isSelected ? `${cat.activeClass} font-bold` : 'bg-card border-border text-secondary hover:text-primary hover:bg-card hover:border-border-focus'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer border ${isSelected ? `${cat.activeClass} font-bold` : 'bg-card border-border text-secondary hover:text-primary hover:bg-card hover:border-border-focus'
+                }`}
             >
               <span>{cat.label}</span>
               {typeof cat.count === 'number' && (
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full border ${
-                    isSelected ? `bg-white/40 dark:bg-slate-900/40 text-slate-900 dark:text-white ${cat.badgeBorderClass}` : 'bg-surface border-border text-secondary'
-                  }`}
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full border ${isSelected ? `bg-white/40 dark:bg-slate-900/40 text-slate-900 dark:text-white ${cat.badgeBorderClass}` : 'bg-surface border-border text-secondary'
+                    }`}
                 >
                   {cat.count}
                 </span>

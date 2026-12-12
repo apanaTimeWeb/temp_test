@@ -1,6 +1,6 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
-import ManagerAttendanceQrScannerPage from '../components/manager_attendance_qr_scanner_views/ManagerAttendanceQrScannerPage';
+import ManagerAttendanceQrScannerPage from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrScannerPage';
 
 vi.mock('sonner', () => ({
   toast: {

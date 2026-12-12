@@ -1,7 +1,7 @@
 import { existsSync,readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe,expect,it } from 'vitest';
-import { ManagerMembersNewAdmissionAdmissionSchema } from '../schemas/ManagerMembersNewAdmissionAdmissionSchema';
+import { ManagerMembersNewAdmissionAdmissionSchema } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
 
 const moduleRoot = [
   join(process.cwd(), 'src/app/frontend_manager/manager_members/members_new_admission'),

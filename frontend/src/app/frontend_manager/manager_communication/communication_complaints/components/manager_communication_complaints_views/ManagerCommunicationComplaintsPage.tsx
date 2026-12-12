@@ -13,7 +13,10 @@ import {
 import { ManagerCommunicationComplaintsToolbar } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsToolbar';
 import { ManagerCommunicationComplaintsViewModal } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsViewModal';
 import { useManagerComplaintsDialogFocus } from '@/app/frontend_manager/manager_communication/communication_complaints/hooks/ManagerCommunicationComplaintsDialogFocus';
-import { useManagerCommunicationComplaints } from '@/app/frontend_manager/manager_communication/communication_complaints/hooks/useManagerCommunicationComplaintsComplaints';
+import {
+  useManagerCommunicationComplaints,
+  useManagerComplaintStatusMutation,
+} from '@/app/frontend_manager/manager_communication/communication_complaints/hooks/useManagerCommunicationComplaintsComplaints';
 import type { ManagerCommunicationComplaintsMainProps } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsMainTypes';
 import type {
   ManagerCommunicationComplaintsComplaint,
@@ -27,7 +30,6 @@ import {
   formatComplaintCalendarDate,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsExport';
 import { CheckCircle, CheckCircle2, Clock, MessageSquare, MessageSquarePlus, Printer, X } from 'lucide-react';
-import { updateManagerComplaintStatus } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -41,6 +43,7 @@ export default function ManagerCommunicationComplaintsPage({
   const tManagerUi = useTranslations('manager.manager_complaints.ui');
   const locale = useLocale();
   const { complaints, isPending, isError, refetch } = useManagerCommunicationComplaints();
+  const statusMutation = useManagerComplaintStatusMutation();
   const [tab, setTab] = useState<ManagerCommunicationComplaintsComplaintStatus | 'All'>('All');
   const [viewItem, setViewItem] = useState<ManagerCommunicationComplaintsComplaint | null>(null);
   const [localComplaints, setLocalComplaints] = useState<ManagerCommunicationComplaintsComplaint[]>([]);
@@ -66,35 +69,38 @@ export default function ManagerCommunicationComplaintsPage({
   }, []);
 
   const handleConfirmResolve = useCallback(
-    (complaintId: string, resolvedNote: string) => {
+    async (complaintId: string, resolvedNote: string) => {
       if (!isFrontendDemoModeEnabled()) {
-        void updateManagerComplaintStatus(complaintId, { status: 'RESOLVED', resolvedNote }, true).catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');
-        });
+        try {
+          await statusMutation.mutateAsync({ complaintId, status: 'RESOLVED', resolvedNote });
+        } catch {
+          return;
+        }
       }
       setStatusOverrides((prev) => ({ ...prev, [complaintId]: 'Resolved' }));
       setLocalComplaints((prev) =>
         prev.map((c) =>
-          c.id === complaintId
-            ? { ...c, status: 'Resolved', resolvedNote, resolvedDate: new Date().toISOString().slice(0, 10), resolvedBy: 'Facility Manager' }
-            : c
-        )
+          c.id === complaintId ? { ...c, status: 'Resolved', resolvedNote, resolvedDate: new Date().toISOString().slice(0, 10), resolvedBy: 'Facility Manager' } : c,
+        ),
       );
     },
-    []
+    [statusMutation],
   );
 
-  const handleStatusChange = useCallback((cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
-    if (!isFrontendDemoModeEnabled()) {
-      void updateManagerComplaintStatus(cid, {
-        status: String(newStatus).toUpperCase().replace(/\s+/g, '_'),
-      }).catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');
-      });
-    }
-    setStatusOverrides((prev) => ({ ...prev, [cid]: newStatus }));
-    toast.success(`Complaint #${cid} marked as ${newStatus}`, { id: `manager-complaints-status-${cid}` });
-  }, []);
+  const handleStatusChange = useCallback(
+    async (cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
+      if (!isFrontendDemoModeEnabled()) {
+        try {
+          await statusMutation.mutateAsync({ complaintId: cid, status: String(newStatus).toUpperCase().replace(/\s+/g, '_') });
+        } catch {
+          return;
+        }
+      }
+      setStatusOverrides((prev) => ({ ...prev, [cid]: newStatus }));
+      toast.success(`Complaint #${cid} marked as ${newStatus}`, { id: `manager-complaints-status-${cid}` });
+    },
+    [statusMutation],
+  );
 
   const allComplaints = useMemo(() => {
     const list = [...localComplaints, ...complaints];
@@ -112,32 +118,17 @@ export default function ManagerCommunicationComplaintsPage({
   const toggleDesc = (complaintId: string) =>
     setExpandedDesc((current) => (current.includes(complaintId) ? current.filter((item) => item !== complaintId) : [...current, complaintId]));
 
-  const statusBadge = (status: ManagerCommunicationComplaintsComplaintStatus) =>
-    status === 'Open' ? (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
-        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 motion-safe:animate-pulse" />
-        <span>{tManagerUi('open')}</span>
-      </span>
-    ) : status === 'In-Progress' ? (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-        <Clock size={11} className="text-amber-600 dark:text-amber-400" />
-        <span>{tManagerUi('in_progress')}</span>
-      </span>
-    ) : (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-        <CheckCircle2 size={11} className="text-emerald-600 dark:text-emerald-400" />
-        <span>{tManagerUi('resolved')}</span>
-      </span>
-    );
+  const statusBadge = (status: ManagerCommunicationComplaintsComplaintStatus) => {
+    if (status === 'Open') return <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30"><span className="w-1.5 h-1.5 rounded-full bg-rose-500 motion-safe:animate-pulse" /><span>{tManagerUi('open')}</span></span>;
+    if (status === 'In-Progress') return <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"><Clock size={11} className="text-amber-600 dark:text-amber-400" /><span>{tManagerUi('in_progress')}</span></span>;
+    return <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"><CheckCircle2 size={11} className="text-emerald-600 dark:text-emerald-400" /><span>{tManagerUi('resolved')}</span></span>;
+  };
 
   const toggleSort = (field: ComplaintSortField) => {
     setPage(0);
-    if (sortField === field) {
-      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortField(field);
-      setSortDirection('asc');
-    }
+    if (sortField === field) { setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc')); return; }
+    setSortField(field);
+    setSortDirection('asc');
   };
 
   const sortedComplaints = useMemo(() => {
@@ -155,15 +146,8 @@ export default function ManagerCommunicationComplaintsPage({
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
-  const handleExportCsv = () => {
-    exportComplaintsToCsv(sortedComplaints);
-    toast.success('Complaints list exported to CSV successfully', { id: 'manager-complaints-export-csv' });
-  };
-
-  const handleExportExcel = () => {
-    exportComplaintsToExcel(sortedComplaints);
-    toast.success('Complaints list exported to Excel successfully', { id: 'manager-complaints-export-excel' });
-  };
+  const handleExportCsv = () => { exportComplaintsToCsv(sortedComplaints); toast.success('Complaints list exported to CSV successfully', { id: 'manager-complaints-export-csv' }); };
+  const handleExportExcel = () => { exportComplaintsToExcel(sortedComplaints); toast.success('Complaints list exported to Excel successfully', { id: 'manager-complaints-export-excel' }); };
 
   const handlePrint = () => window.print();
 

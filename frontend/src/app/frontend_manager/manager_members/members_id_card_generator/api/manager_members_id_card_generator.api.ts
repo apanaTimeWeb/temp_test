@@ -62,6 +62,9 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
       });
       return ManagerMembersIdCardGeneratorListResponseSchema.parse(normalized);
     }
+    if (!isFrontendDemoModeEnabled()) {
+      throw new Error('Unable to load student records.');
+    }
     return MANAGER_ID_CARD_DEMO_STUDENTS;
   } catch (err: unknown) {
     if (!isFrontendDemoModeEnabled()) throw err;
@@ -85,6 +88,9 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
         return found || MANAGER_ID_CARD_DEMO_STUDENTS[0];
       }
       return ManagerStudentDetailResponseSchema.parse(response.data);
+    }
+    if (!isFrontendDemoModeEnabled()) {
+      throw new Error('Unable to load the selected student.');
     }
     const found = MANAGER_ID_CARD_DEMO_STUDENTS.find((s) => s.id === id || s.smartId === id);
     return found || MANAGER_ID_CARD_DEMO_STUDENTS[0];

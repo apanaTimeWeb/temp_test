@@ -75,7 +75,7 @@ describe('ManagerMembersEnquiriesUtilities', () => {
       createdAt: '2026-11-01',
       lostReason: 'High Fee Structure',
       lostDate: '2026-11-15',
-    } as any);
+    } as Parameters<typeof normalizeManagerEnquiriesEnquiry>[0]);
 
     expect(normalized.status).toBe('Lost');
     expect(normalized.lostReason).toBe('High Fee Structure');

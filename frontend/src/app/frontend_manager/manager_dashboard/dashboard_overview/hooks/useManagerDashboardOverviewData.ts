@@ -1,8 +1,13 @@
 'use client';
 
-import { fetchManagerDashboardData } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/api/manager_dashboard_overview.api';
+import {
+  fetchManagerDashboardData,
+  ManagerDashboardOverviewContractBlockedError,
+} from '@/app/frontend_manager/manager_dashboard/dashboard_overview/api/manager_dashboard_overview.api';
 import { MANAGER_DASHBOARD_QUERY_KEYS } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/api/manager_dashboard_overview.query_keys';
 import { useQuery } from '@tanstack/react-query';
+
+export { ManagerDashboardOverviewContractBlockedError };
 
 /** DATA FLOW: Feature-owned inputs/state -> hook result for its caller; no backend/API flow is inferred without source evidence. */
 

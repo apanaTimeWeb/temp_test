@@ -30,11 +30,11 @@ describe('Finance sample-fixture ownership and disabled actions — finance_fine
     expect(moduleImports.filter((path) => path.includes('/app/frontend_manager/manager_finance/')).every((path) => path.includes('/manager_finance/finance_fines_payments/'))).toBe(true);
   });
 
-  it('keeps unavailable backend operations fail-closed and does not issue direct network requests', () => {
+  it('routes live backend operations through apiFetch and centralized url_config', () => {
     const apiSource = readSource('api/manager_finance_fines_payments.api.ts');
-    expect(apiSource).toContain('CONTRACT_NOT_FOUND_IN_WEB_ZIP');
-    expect(apiSource).toMatch(/throw Object\.assign\(/);
-    expect(apiSource).not.toMatch(/\b(?:apiFetch|fetch|axios)\s*\(/);
+    expect(apiSource).toContain('MANAGER_FINANCE_FINES_PAYMENTS_API');
+    expect(apiSource).toMatch(/\bapiFetch\s*</);
+    expect(apiSource).not.toMatch(/['"]\/api\//);
     expect(readSource('mocks/manager_finance_fines_payments_fixtures/ManagerFinanceFinesPaymentsComponentSampleFixtures.ts')).toMatch(/Component-level Finance preview records|static layout fixtures/i);
   });
 

@@ -9,7 +9,7 @@ import {
   ManagerMembersAlumniTable,
   type AlumniSortField,
 } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_views/ManagerMembersAlumniTable';
-import { MANAGER_MEMBERS_ALUMNI_DEMO_RECORDS } from '@/app/frontend_manager/manager_members/members_alumni/config/manager_members_alumni.demo_data';
+import { useManagerMembersAlumniData } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniData';
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import { sanitizeManagerAlumniCsvCell } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
 import {
@@ -18,11 +18,6 @@ import {
   writeStoredJsonList,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
-import {
-  createManagerAlumniRecord,
-  fetchManagerAlumniRecords,
-} from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -30,10 +25,7 @@ const ALUMNI_STORAGE_KEY = 'manager_alumni_records';
 
 export function ManagerMembersAlumniClient() {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [records, setRecords] = useState<MembersAlumniRow[]>(() =>
-    isDemoMode ? MANAGER_MEMBERS_ALUMNI_DEMO_RECORDS : []
-  );
+  const { isDemoMode, records, setRecords, createAlumni } = useManagerMembersAlumniData();
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -41,22 +33,8 @@ export function ManagerMembersAlumniClient() {
 
   useEffect(() => {
     if (!isDemoMode) {
-      let active = true;
-      void fetchManagerAlumniRecords()
-        .then((res) => {
-          if (!active || !res.success) return;
-          const rows = Array.isArray(res.data)
-            ? res.data
-            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-              ? ((res.data as { items: unknown[] }).items)
-              : [];
-          setRecords(rows as MembersAlumniRow[]);
-        })
-        .catch(() => {
-          if (active) setRecords([]);
-        });
       return () => {
-        active = false;
+        if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
       };
     }
     const initialStored = readStoredJsonList<MembersAlumniRow>(ALUMNI_STORAGE_KEY);
@@ -166,25 +144,13 @@ export function ManagerMembersAlumniClient() {
 
   const handleAddAlumni = async (newRecord: MembersAlumniRow) => {
     if (!isDemoMode) {
-      try {
-        const res = await createManagerAlumniRecord({
-          memberId: (newRecord as unknown as { memberId?: string }).memberId ?? newRecord.id,
-          leftDate: newRecord.leftDate,
-          duration: newRecord.duration,
-          exam: newRecord.exam,
-          currentStatus: newRecord.currentStatus,
-          ...(newRecord.designation ? { designation: newRecord.designation } : {}),
-          ...(newRecord.testimonial ? { testimonial: newRecord.testimonial } : {}),
-        });
-        if (res.success && res.data && typeof res.data === 'object') {
-          setRecords((prev) => [{ ...newRecord, id: String((res.data as Record<string, unknown>).id ?? newRecord.id) }, ...prev]);
-          setToastMsg(`Alumni record created for ${newRecord.name} (${newRecord.exam})`);
-          return;
-        }
-      } catch {
-        setToastMsg('Failed to archive alumni record.');
+      const result = await createAlumni(newRecord);
+      if (!result.ok) {
+        setToastMsg(result.error || 'Failed to archive alumni record.');
         return;
       }
+      setToastMsg(`Alumni record created for ${newRecord.name} (${newRecord.exam})`);
+      return;
     }
     const updated = [newRecord, ...records];
     setRecords(updated);

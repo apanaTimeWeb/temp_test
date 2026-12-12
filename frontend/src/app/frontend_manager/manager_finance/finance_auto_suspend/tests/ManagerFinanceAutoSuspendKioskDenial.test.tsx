@@ -1,6 +1,6 @@
-import { fireEvent,render,screen } from '@testing-library/react';
-import { describe,expect,it,vi } from 'vitest';
-import ManagerFinanceAutoSuspendKioskModal from '../components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendKioskModal';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import ManagerFinanceAutoSuspendKioskModal from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendKioskModal';
 
 describe('Module 19: Auto Suspend - QR Kiosk Block Sync & Access Denied Simulation', () => {
   const sampleSuspended = [
@@ -52,9 +52,10 @@ describe('Module 19: Auto Suspend - QR Kiosk Block Sync & Access Denied Simulati
       />
     );
 
-    // Select active student option
-    const select = screen.getByTestId('kiosk-student-select');
-    fireEvent.change(select, { target: { value: 'active-student-test' } });
+    // Select active student option via SearchableCombobox
+    const selectTrigger = screen.getByTestId('kiosk-student-select');
+    fireEvent.click(selectTrigger);
+    fireEvent.click(screen.getByText(/Vikram Malhotra/));
 
     // Scan
     const scanBtn = screen.getByTestId('simulate-kiosk-scan-btn');

@@ -1,40 +1,24 @@
 'use client';
 
 import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
-import { MANAGER_COMPLAINTS_DEMO_MEMBERS } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.demo_data';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
+import { useManagerComplaintMembersOptions } from '@/app/frontend_manager/manager_communication/communication_complaints/hooks/useManagerCommunicationComplaintsComplaints';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { fetchManagerComplaintMembers } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Armchair, MessageSquarePlus, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+
+import {
+  MANAGER_COMPLAINT_CATEGORIES as CATEGORIES,
+  MANAGER_COMPLAINT_QUICK_LOCATION_TAGS as QUICK_LOCATION_TAGS,
+} from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 
 export interface ManagerCommunicationComplaintsAddModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (complaint: ManagerCommunicationComplaintsComplaint) => void;
 }
-
-const CATEGORIES = [
-  'Air Conditioning / Cooling',
-  'Wi-Fi / Internet Connectivity',
-  'Noise / Disturbance in Hall',
-  'Cleanliness & Sanitation',
-  'Lighting / Electrical Socket',
-  'Locker Issue',
-  'Seat Cleanliness / Chair Broken',
-  'Other Operational Issue',
-] as const;
-
-const QUICK_LOCATION_TAGS = [
-  'Seat S-14 (Hall A)',
-  'Discussion Room 2',
-  'Silent Zone (Row 3)',
-  'AC Duct Area (Desk S-08)',
-  'Cabin B',
-  'Reading Cubicle 5',
-];
 
 export default function ManagerCommunicationComplaintsAddModal({
   isOpen,
@@ -46,47 +30,13 @@ export default function ManagerCommunicationComplaintsAddModal({
   const [studentName, setStudentName] = useState('');
   const [seatNumber, setSeatNumber] = useState('');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveMembers, setLiveMembers] = useState<Array<{ id: string; name: string; seat?: string; shift?: string; status: string; phone?: string }>>([]);
+  const membersSource = useManagerComplaintMembersOptions(isOpen, isDemoMode);
   const [seatTag, setSeatTag] = useState('');
   const [studentPhone, setStudentPhone] = useState(isDemoMode ? '9876543210' : '');
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'Normal' | 'Urgent'>('Normal');
-
-  useEffect(() => {
-    if (!isOpen || isDemoMode) return;
-    let active = true;
-    void fetchManagerComplaintMembers()
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setLiveMembers(
-          rows.map((raw) => {
-            const r = raw as Record<string, unknown>;
-            return {
-              id: String(r.memberCode ?? r.id ?? ''),
-              name: String(r.name ?? 'Member'),
-              seat: typeof r.seatCode === 'string' ? r.seatCode : typeof r.seat === 'string' ? r.seat : undefined,
-              shift: typeof r.shiftName === 'string' ? r.shiftName : typeof r.shift === 'string' ? r.shift : undefined,
-              status: String(r.status ?? 'Active'),
-              phone: typeof r.phone === 'string' ? r.phone : undefined,
-            };
-          }),
-        );
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, [isOpen, isDemoMode]);
-
-  const membersSource = useMemo(
-    () => (isDemoMode ? MANAGER_COMPLAINTS_DEMO_MEMBERS : liveMembers),
-    [isDemoMode, liveMembers],
-  );
 
   const studentOptions: ComboboxOption[] = useMemo(
     () =>

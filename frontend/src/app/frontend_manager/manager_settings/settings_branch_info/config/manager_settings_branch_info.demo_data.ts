@@ -1,6 +1,5 @@
+import { DEFAULT_BRANCH_CURRENCY } from '@/app/frontend_manager/manager_settings/settings_branch_info/constants/ManagerSettingsBranchInfoConstants';
 import type { ManagerSettingsBranchInfoDraft } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
-
-export const DEFAULT_BRANCH_CURRENCY = 'INR (\u20B9)' as const;
 
 /** Runtime sample branch profile values detached from test-only mocks. */
 export const MANAGER_BRANCH_INFO_DEMO_DRAFT: ManagerSettingsBranchInfoDraft = {

@@ -1,8 +1,8 @@
 import { fireEvent,render,screen,waitFor } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
-import { ManagerAssetsMaintenanceAddModal } from '../components/ManagerAssetsMaintenanceAddModal';
-import { ManagerAssetsMaintenanceDetailsModal } from '../components/ManagerAssetsMaintenanceDetailsModal';
-import { ManagerAssetsMaintenanceTable,type MaintenanceLogItem } from '../components/ManagerAssetsMaintenanceTable';
+import { ManagerAssetsMaintenanceAddModal } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceAddModal';
+import { ManagerAssetsMaintenanceDetailsModal } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceDetailsModal';
+import { ManagerAssetsMaintenanceTable,type MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceTable';
 
 vi.mock('sonner', () => ({
   toast: {

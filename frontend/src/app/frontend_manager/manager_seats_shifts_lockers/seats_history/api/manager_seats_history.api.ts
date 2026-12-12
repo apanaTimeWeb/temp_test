@@ -38,15 +38,14 @@ async function fetchValidatedRecords(endpoint: string): Promise<Record<string, u
     if (Array.isArray(response)) {
       return recordArraySchema.parse(response);
     }
-    if (response && typeof response === 'object' && 'data' in response) {
-      const envelope = response as { data?: unknown; success?: boolean; message?: string };
-      if (Array.isArray(envelope.data)) {
+    if (response && typeof response === 'object') {
+      const envelope = response as { data?: unknown; success?: boolean; message?: string; error?: string };
+      if (envelope.success === false) {
+        throw new Error(envelope.error || envelope.message || 'Unable to load seats/shifts/lockers data.');
+      }
+      if ('data' in response) {
         return recordArraySchema.parse(envelope.data);
       }
-      if (envelope.success === false) {
-        throw new Error(envelope.message || 'Unable to load seats/shifts/lockers data.');
-      }
-      return recordArraySchema.parse(envelope.data);
     }
     throw new Error('Unable to load seats/shifts/lockers data.');
   } catch (error) {

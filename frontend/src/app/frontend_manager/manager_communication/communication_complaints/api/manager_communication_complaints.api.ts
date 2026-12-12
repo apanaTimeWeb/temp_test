@@ -1,5 +1,8 @@
 import { MANAGER_COMPLAINTS_DEMO_API_FIXTURES } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.demo_data';
-import { MANAGER_COMMUNICATION_COMPLAINTS_URL } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.url_config';
+import {
+  MANAGER_COMMUNICATION_COMPLAINTS_API,
+  MANAGER_COMMUNICATION_COMPLAINTS_URL,
+} from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.url_config';
 import { managerComplaintsComplaintResponseListSchema } from '@/app/frontend_manager/manager_communication/communication_complaints/schemas/ManagerCommunicationComplaintsSchema';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
@@ -9,20 +12,21 @@ import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 export async function updateManagerComplaintStatus(
   complaintId: string,
   body: { status: string; resolvedNote?: string },
-  withIdempotency = false,
+  idempotencyKey?: string,
 ) {
-  return apiFetch<unknown>(`${MANAGER_COMMUNICATION_COMPLAINTS_URL}/${encodeURIComponent(complaintId)}/status`, {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_API.UPDATE_STATUS(complaintId), {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(withIdempotency ? { 'Idempotency-Key': createIdempotencyKey() } : {}),
-    },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to update complaint status');
+  }
+  return res;
 }
 
 export async function fetchManagerComplaintMembers() {
-  return apiFetch<unknown>('/api/v1/manager/members/directory', { method: 'GET' });
+  return apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_API.MEMBERS_DIRECTORY, { method: 'GET' });
 }
 
 function toValidatedCalendarDate(value: string): string {

@@ -5,32 +5,39 @@ export async function fetchManagerAssetsRegister() {
   return apiFetch<unknown>(MANAGER_ASSETS_REGISTER_API.LIST, { method: 'GET' });
 }
 
-export async function createManagerAsset(body: {
-  branchId: string;
-  name: string;
-  category: string;
-  locationWithinBranch?: string;
-  purchaseDate?: string;
-  purchaseCostMinor: number;
-}) {
+export async function createManagerAsset(
+  body: {
+    branchId: string;
+    name: string;
+    category: string;
+    locationWithinBranch?: string;
+    purchaseDate?: string;
+    purchaseCostMinor: number;
+  },
+  idempotencyKey?: string,
+) {
   return apiFetch<Record<string, unknown>>(MANAGER_ASSETS_REGISTER_API.CREATE, {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }
 
-export async function updateManagerAssetStatus(id: string, status: string) {
+export async function updateManagerAssetStatus(
+  id: string,
+  status: string,
+  idempotencyKey?: string,
+) {
   return apiFetch<unknown>(MANAGER_ASSETS_REGISTER_API.UPDATE(id), {
     method: 'PATCH',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({ status }),
   });
 }
 
-export async function deleteManagerAsset(id: string) {
+export async function deleteManagerAsset(id: string, idempotencyKey?: string) {
   return apiFetch<unknown>(MANAGER_ASSETS_REGISTER_API.DELETE(id), {
     method: 'DELETE',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
 }

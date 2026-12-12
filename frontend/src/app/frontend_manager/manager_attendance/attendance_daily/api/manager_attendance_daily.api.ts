@@ -7,10 +7,10 @@ export async function fetchManagerDailyAttendance(date: string) {
   });
 }
 
-export async function bulkMarkManagerDailyAttendance(records: unknown[]) {
+export async function bulkMarkManagerDailyAttendance(records: unknown[], idempotencyKey?: string) {
   return apiFetch<unknown>(MANAGER_ATTENDANCE_DAILY_API.BULK_MARK, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({ records }),
   });
 }

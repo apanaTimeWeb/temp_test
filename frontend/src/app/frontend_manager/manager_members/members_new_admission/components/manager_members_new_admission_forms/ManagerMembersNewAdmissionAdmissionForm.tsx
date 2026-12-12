@@ -14,9 +14,7 @@ import { useManagerMembersNewAdmissionConfirm } from '@/app/frontend_manager/man
 import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionUnsavedChangesGuard';
 import { consumeEnquiryConversionPrefill, formatAdmissionInr, persistCompletedAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import type { DynamicPlanOption } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
-import { submitManagerNewAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
-import { apiFetch } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { useManagerMembersNewAdmissionLiveData } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
 import { calculateAdmissionFee, getLibraryPricingConfig, type LibraryPricingConfig } from '@/lib/pricing/libraryPricingEngine';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -38,46 +36,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   useManagerMembersNewAdmissionUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi, replayAnchorOnConfirm: true });
 
   const [conversionOrigin, setConversionOrigin] = useState<{ enquiryId: string; name: string } | null>(null);
-  const [liveBranchId, setLiveBranchId] = useState<string>('');
-  const [liveOptions, setLiveOptions] = useState<{
-    plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
-    shifts: Array<{ id: string; name: string }>;
-    availableSeats: Array<{ id: string; seatCode: string }>;
-    availableLockers: Array<{ id: string; lockerCode: string }>;
-  }>({ plans: [], shifts: [], availableSeats: [], availableLockers: [] });
-
-  useEffect(() => {
-    if (isFrontendDemoModeEnabled()) return;
-    let active = true;
-    void apiFetch<Record<string, unknown>>('/api/v1/manager/settings/branch-info')
-      .then(async (res) => {
-        const branchObj = (res?.data && typeof res.data === 'object' ? res.data : res) as { branchId?: string };
-        const bId = branchObj?.branchId;
-        if (!active || !bId) return;
-        setLiveBranchId(bId);
-        const optRes = await apiFetch<Record<string, unknown>>(
-          `/api/v1/manager/members/new-admission/options?branchId=${encodeURIComponent(bId)}`,
-        );
-        const optData = (optRes?.data && typeof optRes.data === 'object' ? optRes.data : optRes) as {
-          plans?: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
-          shifts?: Array<{ id: string; name: string }>;
-          availableSeats?: Array<{ id: string; seatCode: string }>;
-          availableLockers?: Array<{ id: string; lockerCode: string }>;
-        };
-        if (active && optData) {
-          setLiveOptions({
-            plans: optData.plans ?? [],
-            shifts: optData.shifts ?? [],
-            availableSeats: optData.availableSeats ?? [],
-            availableLockers: optData.availableLockers ?? [],
-          });
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { isDemoMode, liveOptions, submitLiveAdmission } = useManagerMembersNewAdmissionLiveData();
 
   useEffect(() => {
     const parsed = consumeEnquiryConversionPrefill();
@@ -144,53 +103,20 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const planOptions: DynamicPlanOption[] = useMemo(() => {
     const activeShifts = selectedShifts.length > 0 ? selectedShifts : ['Morning'];
     return pricingConfig.durationTiers.map((tier) => {
-      const calc = calculateAdmissionFee(
-        {
-          selectedShifts: activeShifts,
-          planDurationKey: tier.id,
-          floor: watchedFloor,
-          hasLocker: Boolean(watchedLocker),
-          manualDiscount: 0,
-        },
-        pricingConfig
-      );
-      const savings = calc.tenureDiscountAmount > 0
-        ? `Save ${formatAdmissionInr(calc.tenureDiscountAmount)} • ${tier.discountPercent}% Off`
-        : undefined;
-      return {
-        id: tier.id,
-        label: tier.name,
-        months: tier.months,
-        totalAmount: calc.finalPayable,
-        savingsText: savings,
-      };
+      const calc = calculateAdmissionFee({ selectedShifts: activeShifts, planDurationKey: tier.id, floor: watchedFloor, hasLocker: Boolean(watchedLocker), manualDiscount: 0 }, pricingConfig);
+      const savings = calc.tenureDiscountAmount > 0 ? `Save ${formatAdmissionInr(calc.tenureDiscountAmount)} • ${tier.discountPercent}% Off` : undefined;
+      return { id: tier.id, label: tier.name, months: tier.months, totalAmount: calc.finalPayable, savingsText: savings };
     });
   }, [pricingConfig, selectedShifts, watchedFloor, watchedLocker]);
 
   // Compute active calculation for the current form state
-  const calcResult = useMemo(() => {
-    return calculateAdmissionFee(
-      {
-        selectedShifts,
-        planDurationKey: watchedPlan || '1_month',
-        floor: watchedFloor,
-        hasLocker: Boolean(watchedLocker),
-        manualDiscount: Number(watchedDiscount) || 0,
-        registrationFee: Number(watchedRegFee) || 0,
-        securityDeposit: Number(watchedSecDeposit) || 0,
-      },
-      pricingConfig
-    );
-  }, [
-    selectedShifts,
-    watchedPlan,
-    watchedFloor,
-    watchedLocker,
-    watchedDiscount,
-    watchedRegFee,
-    watchedSecDeposit,
-    pricingConfig,
-  ]);
+  const calcResult = useMemo(
+    () => calculateAdmissionFee(
+      { selectedShifts, planDurationKey: watchedPlan || '1_month', floor: watchedFloor, hasLocker: Boolean(watchedLocker), manualDiscount: Number(watchedDiscount) || 0, registrationFee: Number(watchedRegFee) || 0, securityDeposit: Number(watchedSecDeposit) || 0 },
+      pricingConfig,
+    ),
+    [selectedShifts, watchedPlan, watchedFloor, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit, pricingConfig],
+  );
 
   // Sync default plan and auto-fill amountPaid
   useEffect(() => {
@@ -228,82 +154,26 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     const secDepositNum = Number(values.securityDeposit) || 0;
     const expectedDueDate = values.promiseDueDate || new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
 
-    if (!isFrontendDemoModeEnabled()) {
-      const shiftQuery = (selectedShifts[0] ?? values.shift ?? '').toLowerCase();
-      const matchedShift =
-        liveOptions.shifts.find((s) => s.name.toLowerCase().includes(shiftQuery) || shiftQuery.includes(s.name.toLowerCase())) ??
-        liveOptions.shifts[0];
-      const cleanSeat = (values.seat ?? '').replace(/^S-0*/i, '').trim();
-      const matchedSeat =
-        liveOptions.availableSeats.find(
-          (s) => s.seatCode === values.seat || s.seatCode.replace(/^S-0*/i, '') === cleanSeat,
-        ) ?? liveOptions.availableSeats[0];
-      const planQuery = (values.plan ?? '').toLowerCase();
-      const matchedPlan =
-        liveOptions.plans.find((p) => p.name.toLowerCase().includes(planQuery) || planQuery.includes(p.name.toLowerCase())) ??
-        liveOptions.plans[0];
-      const matchedLocker = values.locker
-        ? liveOptions.availableLockers.find((l) => l.lockerCode === values.locker || l.id === values.locker)
-        : undefined;
-
-      if (!liveBranchId || !matchedShift?.id || !matchedSeat?.id || !matchedPlan?.id) {
-        setIsSubmitting(false);
-        toast.error('Branch, shift, available seat, or plan options are missing for this branch.');
-        return;
-      }
-
-      try {
-        const res = await submitManagerNewAdmission({
-          branchId: liveBranchId,
-          fullName: values.fullName,
-          phone: values.phone,
-          email: values.email || undefined,
-          gender: values.gender || undefined,
-          dob: values.dob || undefined,
-          address: values.address || undefined,
-          parentPhone: values.parentPhone || undefined,
-          shiftId: matchedShift.id,
-          seatId: matchedSeat.id,
-          lockerId: matchedLocker?.id || undefined,
-          planId: matchedPlan.id,
-          amountPaidMinor: Math.max(100, Math.round(amountPaidNum * 100)),
-          dueFeeMinor: balanceDue > 0 ? Math.round(balanceDue * 100) : 0,
-          paymentMode: values.paymentMode,
-          paymentType: isPartial ? 'partial' : 'full',
-          promiseDueDate: isPartial ? expectedDueDate : undefined,
-          enquiryId: conversionOrigin?.enquiryId || undefined,
-        });
-        const returnedSmartId =
-          res.data && typeof res.data === 'object' && 'smartId' in res.data
-            ? String((res.data as Record<string, unknown>).smartId || `LIB-${Date.now().toString().slice(-4)}`)
-            : `LIB-${Date.now().toString().slice(-4)}`;
-        const studentData: AdmittedStudentInfo = {
-          fullName: values.fullName,
-          phone: values.phone,
-          smartId: returnedSmartId,
-          seat: values.seat || 'General Study',
-          shift: values.shift,
-          plan: values.plan,
-          paymentMode: values.paymentMode,
-          amountPaid: values.amountPaid,
-          totalPayable: String(finalPayable),
-          balanceDue: String(balanceDue),
-          isPartialPayment: isPartial,
-          promiseDueDate: isPartial ? expectedDueDate : undefined,
-          securityDeposit: secDepositNum > 0 ? String(secDepositNum) : undefined,
-        };
-        setAdmittedStudent(studentData);
-        setDraftFeedback(
-          isPartial
-            ? `Admission registered successfully for ${values.fullName}! Token Advance: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)}.`
-            : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`
-        );
-        toast.success(`Admission registered for ${values.fullName} (${returnedSmartId})`);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to register new admission');
-      } finally {
-        setIsSubmitting(false);
-      }
+    if (!isDemoMode) {
+      const studentData = await submitLiveAdmission(values, {
+        selectedShifts,
+        finalPayable,
+        amountPaidNum,
+        balanceDue,
+        isPartial,
+        expectedDueDate,
+        secDepositNum,
+        enquiryId: conversionOrigin?.enquiryId,
+      });
+      setIsSubmitting(false);
+      if (!studentData) return;
+      setAdmittedStudent(studentData);
+      setDraftFeedback(
+        isPartial
+          ? `Admission registered successfully for ${values.fullName}! Token Advance: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)}.`
+          : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`
+      );
+      toast.success(`Admission registered for ${values.fullName} (${studentData.smartId})`, { id: 'new-admission-success' });
       return;
     }
 
@@ -396,21 +266,10 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
               />
             </div>
             <ManagerMembersNewAdmissionAdmissionSummary
-              smartIdPreview="LIB-NEW"
-              plan={watchedPlan}
-              shift={watchedShift}
-              seat={watchedSeat || ''}
-              locker={watchedLocker || ''}
-              baseAmountMinor={baseAmountMinor}
-              discountMinor={discountMinor}
-              totalPayableMinor={totalPayableMinor}
-              amountPaidMinor={amountPaidMinor}
-              currency="INR"
-              pricingAvailable={Boolean(calcResult.finalPayable !== undefined && calcResult.grossTenureFee >= 0)}
-              isSubmitting={isSubmitting}
-              canSubmit={isValid && !isSubmitting}
-              hasUnsavedChanges={isDirty}
-              breakdown={calcResult.breakdown}
+              smartIdPreview="LIB-NEW" plan={watchedPlan} shift={watchedShift} seat={watchedSeat || ''} locker={watchedLocker || ''}
+              baseAmountMinor={baseAmountMinor} discountMinor={discountMinor} totalPayableMinor={totalPayableMinor} amountPaidMinor={amountPaidMinor}
+              currency="INR" pricingAvailable={Boolean(calcResult.finalPayable !== undefined && calcResult.grossTenureFee >= 0)}
+              isSubmitting={isSubmitting} canSubmit={isValid && !isSubmitting} hasUnsavedChanges={isDirty} breakdown={calcResult.breakdown}
             />
           </div>
         </form>

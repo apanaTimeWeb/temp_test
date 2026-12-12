@@ -10,62 +10,21 @@ import {
   ManagerFinanceAutoSuspendHeader,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendToolbar';
 import ManagerFinanceAutoSuspendWhatsAppModal from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendWhatsAppModal';
-import {
-  MANAGER_FINANCE_SAMPLE_AUTO_SUSPEND_CONFIG,
-  MANAGER_FINANCE_SAMPLE_SUSPENDED_STUDENTS,
-} from '@/app/frontend_manager/manager_finance/finance_auto_suspend/hooks/ManagerFinanceAutoSuspendDemoRepository';
+import { useManagerFinanceAutoSuspendData } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/hooks/useManagerFinanceAutoSuspendData';
 import type { ManagerFinanceAutoSuspendRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendComponentTypes';
-import type {
-  ManagerFinanceAutoSuspendConfig as Config,
-  ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent,
-} from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
+import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import {
   dispatchBulkSuspendedWhatsApp,
   exportAutoSuspendCsv,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
 import { Ban, ShieldAlert } from 'lucide-react';
-import {
-  fetchManagerAutoSuspendList,
-  reinstateManagerAutoSuspendStudent,
-} from '@/app/frontend_manager/manager_finance/finance_auto_suspend/api/manager_finance_auto_suspend.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanceAutoSuspendRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_auto_suspend.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [config, setConfig] = useState<Config>(() =>
-    isDemoMode
-      ? MANAGER_FINANCE_SAMPLE_AUTO_SUSPEND_CONFIG
-      : { ...MANAGER_FINANCE_SAMPLE_AUTO_SUSPEND_CONFIG, currentlySuspended: 0, autoRestoredThisMonth: 0, manualRestores: 0 }
-  );
-  const [suspended, setSuspended] = useState<SuspendedStudent[]>(() =>
-    isDemoMode ? [...MANAGER_FINANCE_SAMPLE_SUSPENDED_STUDENTS] : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerAutoSuspendList()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setSuspended(rows as SuspendedStudent[]);
-        setConfig((prev) => ({ ...prev, currentlySuspended: rows.length }));
-      })
-      .catch(() => {
-        if (active) setSuspended([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { config, suspended, restoreStudent } = useManagerFinanceAutoSuspendData();
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<SuspendedStudent | null>(null);
   const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);
@@ -79,22 +38,7 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   const handleRestoreStudent = async (student: SuspendedStudent) => {
-    if (!isDemoMode) {
-      try {
-        const res = await reinstateManagerAutoSuspendStudent(String(student.id));
-        if (!res.success) {
-          toast.error(res.message || 'Failed to reinstate student');
-          return;
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to reinstate student');
-        return;
-      }
-    }
-    setSuspended((prev) => prev.filter((item) => item.id !== student.id));
-    toast.success(`Student ${student.studentName} (${student.smartId}) restored and dues cleared!`, {
-      id: 'autosuspend-restore-success',
-    });
+    await restoreStudent(student);
   };
 
   const shiftLabels: Record<string, string> = {

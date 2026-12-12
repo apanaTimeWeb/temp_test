@@ -1,11 +1,13 @@
-import { getManagerMembersDirectoryDemoSnapshot } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.demo_data';
-import type { ManagerMembersDirectoryRecord,ManagerMembersDirectoryTab } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import {
   fetchManagerMembersDirectory,
   updateManagerMemberProfile,
 } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
+import { getManagerMembersDirectoryDemoSnapshot } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.demo_data';
+import type { ManagerMembersDirectoryRecord, ManagerMembersDirectoryTab } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { mapManagerDirectoryRows } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMapper';
+import { createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useEffect,useMemo,useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 /** DATA FLOW: Feature-owned inputs/state -> hook result for its caller; no backend/API flow is inferred without source evidence. */
@@ -24,18 +26,17 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
   const [profileSearch, setProfileSearch] = useState(hasProfileIntent ? resolveProfileQuery(routeIntent) : 'LIB-001');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
   const [debouncedProfileSearch, setDebouncedProfileSearch] = useState(profileSearch);
-  // Dependency rationale: debounce the general directory search independently (300ms) so rapid edits do not trigger repeated filtering.
+
   useEffect(() => {
     const timeout = window.setTimeout(() => setDebouncedSearchQuery(searchQuery), 300);
     return () => window.clearTimeout(timeout);
   }, [searchQuery]);
-  // Dependency rationale: debounce profile search independently (300ms) because it has a separate field and result intent.
+
   useEffect(() => {
     const timeout = window.setTimeout(() => setDebouncedProfileSearch(profileSearch), 300);
     return () => window.clearTimeout(timeout);
   }, [profileSearch]);
 
-  // Dependency rationale: synchronize the active tab and profile query with the current route intent; every route field used below is in the dependency list.
   useEffect(() => {
     if (routeIntent.seat) {
       setActiveTab('All Members');
@@ -48,89 +49,71 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
       setProfileSearch('LIB-001');
     }
   }, [routeIntent.view, routeIntent.id, routeIntent.name, routeIntent.phone, routeIntent.smartId, routeIntent.seat]);
+
   const isDemoMode = isFrontendDemoModeEnabled();
   const [members, setMembers] = useState<ManagerMembersDirectoryRecord[]>(() =>
-    isDemoMode ? getManagerMembersDirectoryDemoSnapshot() : []
+    isDemoMode ? getManagerMembersDirectoryDemoSnapshot() : [],
   );
+
+  const loadDirectory = useCallback(async (isActive?: () => boolean) => {
+    try {
+      const res = await fetchManagerMembersDirectory();
+      if (isActive && !isActive()) return;
+      if (!res.success) {
+        toast.error(res.message || 'Failed to load members directory', { id: 'members-directory-load-error' });
+        return;
+      }
+      setMembers(mapManagerDirectoryRows(res.data));
+    } catch (err) {
+      if (isActive && !isActive()) return;
+      setMembers([]);
+      toast.error(err instanceof Error ? err.message : 'Failed to load members directory', {
+        id: 'members-directory-load-error',
+      });
+    }
+  }, []);
 
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void fetchManagerMembersDirectory()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const mapped: ManagerMembersDirectoryRecord[] = rows.map((raw) => {
-          const r = raw as Record<string, unknown>;
-          const st = String(r.status ?? 'ACTIVE').trim().toUpperCase();
-          const status: ManagerMembersDirectoryRecord['status'] =
-            st === 'EXPIRED'
-              ? 'Expired'
-              : st === 'SUSPENDED'
-                ? 'Suspended'
-                : st === 'BLOCKED'
-                  ? 'Blocked'
-                  : st === 'ON_LEAVE'
-                    ? 'On Leave'
-                    : 'Active';
-          return {
-            id: String(r.id ?? ''),
-            smartId: r.memberCode ? String(r.memberCode) : r.smartId ? String(r.smartId) : undefined,
-            name: String(r.name ?? 'Member'),
-            phone: String(r.phone ?? '—'),
-            email: String(r.email ?? '—'),
-            type: String(r.planName ?? r.type ?? r.category ?? 'Standard'),
-            status,
-            joinDate: String(r.joinDate ?? '').slice(0, 10),
-            expiryDate: String(r.expiryDate ?? '').slice(0, 10),
-            seat: r.seatNumber ? String(r.seatNumber) : r.seat ? String(r.seat) : undefined,
-            shift: r.shiftName ? String(r.shiftName) : r.shift ? String(r.shift) : undefined,
-            floor: r.floor ? String(r.floor) : undefined,
-            locker: r.lockerNumber ? String(r.lockerNumber) : r.locker ? String(r.locker) : undefined,
-          };
-        });
-        setMembers(mapped);
-      })
-      .catch(() => {
-        if (active) setMembers([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+    void loadDirectory(() => active);
+    return () => { active = false; };
+  }, [isDemoMode, loadDirectory]);
 
-  const updateMember = async (updatedMember: ManagerMembersDirectoryRecord) => {
-    setMembers((prev) => prev.map((m) => (m.id === updatedMember.id ? updatedMember : m)));
-    if (isDemoMode || !updatedMember.id) return;
-    try {
-      await updateManagerMemberProfile(updatedMember.id, {
-        name: updatedMember.name,
-        phone: updatedMember.phone,
-        email: updatedMember.email,
-      });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update member profile');
+  const updateMember = useCallback(async (updatedMember: ManagerMembersDirectoryRecord) => {
+    if (!isDemoMode && updatedMember.id) {
+      try {
+        const res = await updateManagerMemberProfile(
+          updatedMember.id,
+          { name: updatedMember.name, phone: updatedMember.phone, email: updatedMember.email },
+          createIdempotencyKey(),
+        );
+        if (!res.success) {
+          toast.error(res.message || 'Failed to update member profile', { id: 'members-directory-update-error' });
+          return;
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to update member profile', {
+          id: 'members-directory-update-error',
+        });
+        return;
+      }
     }
-  };
+    setMembers((prev) => prev.map((m) => (m.id === updatedMember.id ? updatedMember : m)));
+    if (!isDemoMode) void loadDirectory();
+  }, [isDemoMode, loadDirectory]);
 
   const filteredMembers = useMemo(() => {
     let filtered = members;
-    if (activeTab === 'Active Members') filtered = filtered.filter((member) => member.status === 'Active');
-    if (activeTab === 'Expired Members') filtered = filtered.filter((member) => member.status === 'Expired');
-    if (activeTab === 'Suspended Members') filtered = filtered.filter((member) => member.status === 'Suspended');
+    if (activeTab === 'Active Members') filtered = filtered.filter((m) => m.status === 'Active');
+    if (activeTab === 'Expired Members') filtered = filtered.filter((m) => m.status === 'Expired');
+    if (activeTab === 'Suspended Members') filtered = filtered.filter((m) => m.status === 'Suspended');
     if (debouncedSearchQuery) {
-      const normalizedQuery = debouncedSearchQuery.toLowerCase();
-      filtered = filtered.filter((member) => (
-        member.name.toLowerCase().includes(normalizedQuery) ||
-        member.id.toLowerCase().includes(normalizedQuery) ||
-        (member.phone && member.phone.toLowerCase().includes(normalizedQuery)) ||
-        (member.email && member.email.toLowerCase().includes(normalizedQuery)) ||
-        (member.smartId && member.smartId.toLowerCase().includes(normalizedQuery)) ||
-        (member.seat && member.seat.toLowerCase().includes(normalizedQuery))
+      const q = debouncedSearchQuery.toLowerCase();
+      filtered = filtered.filter((m) => (
+        m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) ||
+        Boolean(m.phone?.toLowerCase().includes(q)) || Boolean(m.email?.toLowerCase().includes(q)) ||
+        Boolean(m.smartId?.toLowerCase().includes(q)) || Boolean(m.seat?.toLowerCase().includes(q))
       ));
     }
     return filtered;
@@ -139,18 +122,17 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
   const profileMember = useMemo(() => {
     const q = debouncedProfileSearch.trim().toLowerCase();
     if (!q) return members[0] ?? null;
-    const exactId = members.find((r) => r.id.toLowerCase() === q || (r.smartId && r.smartId.toLowerCase() === q));
+    const exactId = members.find((r) => r.id.toLowerCase() === q || r.smartId?.toLowerCase() === q);
     if (exactId) return exactId;
     const cleanDigits = q.replace(/\D/g, '');
     if (cleanDigits.length >= 4) {
-      const exactPhone = members.find((r) => r.phone && r.phone.replace(/\D/g, '').includes(cleanDigits));
+      const exactPhone = members.find((r) => r.phone?.replace(/\D/g, '').includes(cleanDigits));
       if (exactPhone) return exactPhone;
     }
-    const idPrefix = members.find((r) => r.id.toLowerCase().startsWith(q));
-    if (idPrefix) return idPrefix;
-    const nameMatch = members.find((r) => r.name.toLowerCase().includes(q));
-    if (nameMatch) return nameMatch;
-    return members.find((r) => `${r.id} ${r.name}`.toLowerCase().includes(q)) ?? null;
+    return members.find((r) => r.id.toLowerCase().startsWith(q))
+      ?? members.find((r) => r.name.toLowerCase().includes(q))
+      ?? members.find((r) => `${r.id} ${r.name}`.toLowerCase().includes(q))
+      ?? null;
   }, [members, debouncedProfileSearch]);
 
   return { activeTab, setActiveTab, searchQuery, setSearchQuery, profileSearch, setProfileSearch, members, filteredMembers, profileMember, updateMember };
