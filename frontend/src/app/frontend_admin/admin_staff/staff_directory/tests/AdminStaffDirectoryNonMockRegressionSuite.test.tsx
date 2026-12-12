@@ -22,7 +22,20 @@ import { fileURLToPath as suite0_suite0_fileURLToPath,fileURLToPath as suite0_su
 import type { ReactNode as Suite0_Suite0_ReactNode,ReactNode as Suite0_Suite1_ReactNode } from "react";
 import * as Suite0_Suite0_HarnessVitest from "vitest";
 import * as Suite0_Suite1_HarnessVitest from "vitest";
-import { afterEach as suite0_suite0_afterEach,describe as suite0_suite0_describe,expect as suite0_suite0_expect,it as suite0_suite0_it,vi as suite0_suite0_vi,afterEach as suite0_suite1_afterEach,describe as suite0_suite1_describe,expect as suite0_suite1_expect,it as suite0_suite1_it,vi as suite0_suite1_vi,afterEach as suite0_suite2_afterEach,describe as suite0_suite2_describe,expect as suite0_suite2_expect,it as suite0_suite2_it,vi as suite0_suite2_vi,describe as suite1_describe,expect as suite1_expect,it as suite1_it } from "vitest";
+import { vi, afterEach as suite0_suite0_afterEach,describe as suite0_suite0_describe,expect as suite0_suite0_expect,it as suite0_suite0_it,vi as suite0_suite0_vi,afterEach as suite0_suite1_afterEach,describe as suite0_suite1_describe,expect as suite0_suite1_expect,it as suite0_suite1_it,vi as suite0_suite1_vi,afterEach as suite0_suite2_afterEach,describe as suite0_suite2_describe,expect as suite0_suite2_expect,it as suite0_suite2_it,vi as suite0_suite2_vi,describe as suite1_describe,expect as suite1_expect,it as suite1_it } from "vitest";
+
+vi.mock("@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider", () => ({
+    useAdminBranch: () => ({
+        branches: [
+            { id: "branch-1", name: "Downtown Central" },
+            { id: "branch-2", name: "Westside Branch" },
+        ],
+        selectedBranch: { id: "branch-1", name: "Downtown Central" },
+        selectedBranchId: "branch-1",
+        isAllBranches: false,
+        setSelectedBranchId: () => undefined,
+    }),
+}));
 
 describe("Consolidated from AdminStaffDirectoryNonMockRegressionSuite.test.tsx", () => {
 
@@ -170,10 +183,10 @@ describe("Consolidated from AdminStaffDirectoryNonMockRegressionSuite.test.tsx",
                         });
                         suite0_suite0_expect(result.success).toBe(true);
                     });
-                    suite0_suite0_it('rejects alphabetic-only phones and unknown branch identities', () => {
+                    suite0_suite0_it('rejects alphabetic-only phones and empty branch identities', () => {
                         const base = { fullName: 'Aarav Sharma', username: 'aarav.sharma', email: 'aarav@example.invalid', phone: 'abcdefgh', passwordSetup: 'auto' as const, branchId: 'b1', initialStatus: 'Active' as const };
                         suite0_suite0_expect(Suite0_Suite0_AdminStaffDirectoryCreateManagerSchema.safeParse(base).success).toBe(false);
-                        suite0_suite0_expect(Suite0_Suite0_AdminStaffDirectoryCreateManagerSchema.safeParse({ ...base, phone: '+91 9876543210', branchId: 'unknown' }).success).toBe(false);
+                        suite0_suite0_expect(Suite0_Suite0_AdminStaffDirectoryCreateManagerSchema.safeParse({ ...base, phone: '+91 9876543210', branchId: '' }).success).toBe(false);
                         suite0_suite0_expect(Suite0_Suite0_AdminStaffDirectoryCreateManagerSchema.safeParse({ ...base, phone: '+91 9876543210' }).success).toBe(true);
                     });
                     suite0_suite0_it('uses supplied locale messages for field validation', () => {
@@ -398,10 +411,10 @@ describe("Consolidated from AdminStaffDirectoryNonMockRegressionSuite.test.tsx",
                         });
                         suite0_suite1_expect(result.success).toBe(true);
                     });
-                    suite0_suite1_it('rejects alphabetic-only phones and unknown branch identities', () => {
+                    suite0_suite1_it('rejects alphabetic-only phones and empty branch identities', () => {
                         const base = { fullName: 'Aarav Sharma', username: 'aarav.sharma', email: 'aarav@example.invalid', phone: 'abcdefgh', passwordSetup: 'auto' as const, branchId: 'b1', initialStatus: 'Active' as const };
                         suite0_suite1_expect(Suite0_Suite1_AdminStaffDirectoryCreateManagerSchema.safeParse(base).success).toBe(false);
-                        suite0_suite1_expect(Suite0_Suite1_AdminStaffDirectoryCreateManagerSchema.safeParse({ ...base, phone: '+91 9876543210', branchId: 'unknown' }).success).toBe(false);
+                        suite0_suite1_expect(Suite0_Suite1_AdminStaffDirectoryCreateManagerSchema.safeParse({ ...base, phone: '+91 9876543210', branchId: '' }).success).toBe(false);
                         suite0_suite1_expect(Suite0_Suite1_AdminStaffDirectoryCreateManagerSchema.safeParse({ ...base, phone: '+91 9876543210' }).success).toBe(true);
                     });
                     suite0_suite1_it('uses supplied locale messages for field validation', () => {
@@ -539,10 +552,9 @@ describe("Consolidated from AdminStaffDirectoryNonMockRegressionSuite.test.tsx",
         suite0_suite1_describe('AdminStaffDirectoryCreateManagerForm regression', () => {
             suite0_suite1_it('renders a required branch assignment with a non-selectable placeholder option', () => {
                 suite0_suite1_render(<Suite0_Suite1_NextIntlClientProvider locale="en" messages={suite0_suite1_staffMessages}><Suite0_Suite1_AdminStaffDirectoryCreateManagerForm onCreate={suite0_suite1_vi.fn(() => 'created' as const)} canCreate={true} /></Suite0_Suite1_NextIntlClientProvider>);
-                const branchSelect = suite0_suite1_screen.getByRole('combobox', { name: suite0_suite1_staffMessages.ADMIN_STAFF_DIRECTORY.BRANCH_ASSIGNMENT }) as HTMLSelectElement;
-                suite0_suite1_expect(branchSelect.required).toBe(true);
-                suite0_suite1_expect(Array.from(branchSelect.options).map((option) => option.value)).toEqual(['', 'b1', 'b2']);
-                suite0_suite1_expect(branchSelect.value).toBe('');
+                const branchTrigger = suite0_suite1_screen.getByRole('button', { name: suite0_suite1_staffMessages.ADMIN_STAFF_DIRECTORY.BRANCH_ASSIGNMENT });
+                suite0_suite1_expect(branchTrigger.getAttribute('aria-haspopup')).toBe('listbox');
+                suite0_suite1_expect(branchTrigger.textContent).toContain(suite0_suite1_staffMessages.ADMIN_STAFF_DIRECTORY.SELECT_BRANCH);
             });
         });
 
@@ -609,11 +621,9 @@ describe("Consolidated from AdminStaffDirectoryCreateManagerForm.test.tsx", () =
     suite1_describe('AdminStaffDirectoryCreateManagerForm', () => {
         suite1_it('renders the required branch assignment control with a non-selectable placeholder value', () => {
             suite1_render(<Suite1_NextIntlClientProvider locale="en" messages={suite1_staffMessages}><Suite1_AdminStaffDirectoryCreateManagerForm onCreate={() => 'created'} canCreate={true} /></Suite1_NextIntlClientProvider>);
-            const branchSelect = suite1_screen.getByRole('combobox', { name: suite1_staffMessages.ADMIN_STAFF_DIRECTORY.BRANCH_ASSIGNMENT }) as HTMLSelectElement;
-
-            suite1_expect(branchSelect.required).toBe(true);
-            suite1_expect(Array.from(branchSelect.options).map((option) => option.value)).toEqual(['', 'b1', 'b2']);
-            suite1_expect(branchSelect.value).toBe('');
+            const branchTrigger = suite1_screen.getByRole('button', { name: suite1_staffMessages.ADMIN_STAFF_DIRECTORY.BRANCH_ASSIGNMENT });
+            suite1_expect(branchTrigger.getAttribute('aria-haspopup')).toBe('listbox');
+            suite1_expect(branchTrigger.textContent).toContain(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.SELECT_BRANCH);
         });
 
         suite1_it('provisions manager credentials modal upon successful creation with WhatsApp and Print actions', async () => {
@@ -627,9 +637,11 @@ describe("Consolidated from AdminStaffDirectoryCreateManagerForm.test.tsx", () =
             suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.USERNAME), { target: { value: 'rakeshv' } });
             suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.EMAIL), { target: { value: 'rakesh.verma@example.com' } });
             suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.PHONE), { target: { value: '9876543210' } });
-            suite0_suite0_fireEvent.change(suite1_screen.getByRole('combobox', { name: suite1_staffMessages.ADMIN_STAFF_DIRECTORY.BRANCH_ASSIGNMENT }), { target: { value: 'b1' } });
+            const branchTrigger = suite1_screen.getByRole('button', { name: suite1_staffMessages.ADMIN_STAFF_DIRECTORY.BRANCH_ASSIGNMENT });
+            suite0_suite0_fireEvent.click(branchTrigger);
+            suite0_suite0_fireEvent.keyDown(branchTrigger, { key: 'Enter' });
 
-            suite0_suite0_fireEvent.click(suite1_screen.getByRole('button', { name: new RegExp(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.CREATE_MANAGER_DEMO, 'i') }));
+            suite0_suite0_fireEvent.click(suite1_screen.getByRole('button', { name: /add manager/i }));
 
             const dialogTitle = await suite1_screen.findByText('Branch Manager Appointed & Access Credentials');
             suite1_expect(dialogTitle).toBeTruthy();

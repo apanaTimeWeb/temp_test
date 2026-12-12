@@ -5,14 +5,17 @@ export async function fetchAdminStaffPayroll() {
   return apiFetch<Array<Record<string, unknown>>>(ADMIN_STAFF_PAYROLL_API.LIST, { method: 'GET' });
 }
 
-export async function disburseAdminStaffPayroll(body: {
-  payrollId: string;
-  paymentMethod: string;
-  transactionRef?: string;
-}) {
+export async function disburseAdminStaffPayroll(
+  body: {
+    payrollId: string;
+    paymentMethod: string;
+    transactionRef?: string;
+  },
+  idempotencyKey?: string,
+) {
   return apiFetch(ADMIN_STAFF_PAYROLL_API.DISBURSE, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

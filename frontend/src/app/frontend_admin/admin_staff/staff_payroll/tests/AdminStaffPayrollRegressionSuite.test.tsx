@@ -1,16 +1,29 @@
 import { AdminStaffPayrollPage } from '@/app/frontend_admin/admin_staff/staff_payroll/components/AdminStaffPayrollPage';
+import { ADMIN_STAFF_PAYROLL_DEMO_DATA } from '@/app/frontend_admin/admin_staff/staff_payroll/config/admin_staff_payroll.demo_data';
 import { AdminStaffPayrollHarness } from '@/app/frontend_admin/admin_staff/staff_payroll/tests/harness/AdminStaffPayrollHarness';
 import { fireEvent,render,screen } from '@testing-library/react';
-import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
+import { afterEach,describe,expect,it,vi } from 'vitest';
+
+vi.mock('@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api', () => ({
+  fetchAdminStaffPayroll: vi.fn(async () => ({
+    success: true,
+    message: 'OK',
+    requestId: 'req-payroll-1',
+    data: ADMIN_STAFF_PAYROLL_DEMO_DATA.map((r) => ({ ...r, month: new Date().toISOString().slice(0, 7) })),
+  })),
+  disburseAdminStaffPayroll: vi.fn(async () => ({
+    success: true,
+    message: 'OK',
+    requestId: 'req-payroll-2',
+    data: {},
+  })),
+}));
 
 describe('AdminStaffPayrollRegressionSuite', () => {
-  beforeEach(() => {
-    vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'true');
-  });
   afterEach(() => {
-    vi.unstubAllEnvs();
+    vi.clearAllMocks();
   });
-  it('renders page header, KPI summary cards, and default salary table', () => {
+  it('renders page header, KPI summary cards, and default salary table', async () => {
     render(
       <AdminStaffPayrollHarness>
         <AdminStaffPayrollPage />
@@ -22,18 +35,18 @@ describe('AdminStaffPayrollRegressionSuite', () => {
     expect(screen.getAllByText('Disbursed').length).toBeGreaterThan(0);
     expect(screen.getByText('Pending')).toBeDefined();
 
-    // Staff names in table
-    expect(screen.getByText('Vikramaditya Sharma')).toBeDefined();
+    expect(await screen.findByText('Vikramaditya Sharma')).toBeDefined();
     expect(screen.getByText('Pooja Verma')).toBeDefined();
   });
 
-  it('filters payroll records when searching by name', () => {
+  it('filters payroll records when searching by name', async () => {
     render(
       <AdminStaffPayrollHarness>
         <AdminStaffPayrollPage />
       </AdminStaffPayrollHarness>
     );
 
+    await screen.findByText('Vikramaditya Sharma');
     const searchInput = screen.getByPlaceholderText('Search by staff name, ID, or role...');
     fireEvent.change(searchInput, { target: { value: 'Pooja' } });
 
@@ -41,14 +54,14 @@ describe('AdminStaffPayrollRegressionSuite', () => {
     expect(screen.queryByText('Vikramaditya Sharma')).toBeNull();
   });
 
-  it('opens and closes the double-verification disbursal modal', () => {
+  it('opens and closes the double-verification disbursal modal', async () => {
     render(
       <AdminStaffPayrollHarness>
         <AdminStaffPayrollPage />
       </AdminStaffPayrollHarness>
     );
 
-    // Click on active Disburse button (Pooja Verma is PENDING)
+    await screen.findByText('Pooja Verma');
     const disburseButtons = screen.getAllByRole('button', { name: 'Disburse Salary' });
     const activeDisburseBtn = disburseButtons.find((btn) => !btn.hasAttribute('disabled'))!;
     fireEvent.click(activeDisburseBtn);
@@ -63,13 +76,14 @@ describe('AdminStaffPayrollRegressionSuite', () => {
     expect(screen.queryByText('Confirm Staff Salary Disbursal')).toBeNull();
   });
 
-  it('opens and renders the printable monthly employee pay slip dialog', () => {
+  it('opens and renders the printable monthly employee pay slip dialog', async () => {
     render(
       <AdminStaffPayrollHarness>
         <AdminStaffPayrollPage />
       </AdminStaffPayrollHarness>
     );
 
+    await screen.findByText('Vikramaditya Sharma');
     const slipButtons = screen.getAllByRole('button', { name: 'View Salary Slip' });
     fireEvent.click(slipButtons[0]);
 

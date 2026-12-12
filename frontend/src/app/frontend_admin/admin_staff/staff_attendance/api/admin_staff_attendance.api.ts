@@ -12,28 +12,35 @@ export async function fetchAdminStaffRoster(branchId?: string) {
 
 export async function fetchAdminStaffLeaves(branchId?: string) {
   const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_ATTENDANCE_API.LIST}/leaves${qs}`, { method: 'GET' });
+  return apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_ATTENDANCE_API.LEAVES}${qs}`, { method: 'GET' });
 }
 
-export async function regularizeAdminStaffAttendance(body: {
-  branchId: string;
-  staffId: string;
-  attendanceDate: string;
-  status: string;
-  regularizationNote: string;
-  totalHours?: string;
-}) {
+export async function regularizeAdminStaffAttendance(
+  body: {
+    branchId: string;
+    staffId: string;
+    attendanceDate: string;
+    status: string;
+    regularizationNote: string;
+    totalHours?: string;
+  },
+  idempotencyKey?: string,
+) {
   return apiFetch(ADMIN_STAFF_ATTENDANCE_API.REGULARIZE, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }
 
-export async function decideAdminStaffLeave(leaveId: string, status: 'APPROVED' | 'REJECTED') {
-  return apiFetch(`${ADMIN_STAFF_ATTENDANCE_API.LIST}/leaves/${encodeURIComponent(leaveId)}/decision`, {
+export async function decideAdminStaffLeave(
+  leaveId: string,
+  status: 'APPROVED' | 'REJECTED',
+  idempotencyKey?: string,
+) {
+  return apiFetch(ADMIN_STAFF_ATTENDANCE_API.LEAVE_DECISION(leaveId), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({ status }),
   });
 }

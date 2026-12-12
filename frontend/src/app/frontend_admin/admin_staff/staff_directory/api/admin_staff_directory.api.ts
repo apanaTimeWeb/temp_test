@@ -40,20 +40,26 @@ export async function fetchAdminStaffDirectory(): Promise<AdminStaffDirectoryMan
   return payload.map((manager) => ({ ...manager, id: String(manager.id) }));
 }
 
-export async function createAdminStaffMember(payload: {
-  branchId: string;
-  name: string;
-  username: string;
-  email: string;
-  phone: string;
-  password?: string;
-  status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
-}): Promise<AdminStaffDirectoryManager> {
+export async function createAdminStaffMember(
+  payload: {
+    branchId: string;
+    name: string;
+    username: string;
+    email: string;
+    phone: string;
+    password?: string;
+    status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+  },
+  idempotencyKey?: string,
+): Promise<AdminStaffDirectoryManager> {
   const rawPayload = await apiFetch<{ success?: boolean; data?: unknown; message?: string }>(ADMIN_STAFF_DIRECTORY_API.LIST, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
+  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && rawPayload.success === false) {
+    throw new Error(rawPayload.message || 'Failed to create staff member');
+  }
   const data = rawPayload && typeof rawPayload === 'object' && 'data' in rawPayload ? rawPayload.data : rawPayload;
   const r = (data ?? {}) as Record<string, unknown>;
   const rawStatus = typeof r.status === 'string' ? r.status : 'ACTIVE';
@@ -72,12 +78,16 @@ export async function createAdminStaffMember(payload: {
 export async function updateAdminStaffMember(
   id: string,
   payload: { status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; name?: string; phone?: string },
+  idempotencyKey?: string,
 ): Promise<void> {
-  await apiFetch(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), {
+  const rawPayload = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
+  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && rawPayload.success === false) {
+    throw new Error(rawPayload.message || 'Failed to update staff member');
+  }
 }
 
 // Feature-scoped TanStack Query cache keys belong to this entity-family API contract.

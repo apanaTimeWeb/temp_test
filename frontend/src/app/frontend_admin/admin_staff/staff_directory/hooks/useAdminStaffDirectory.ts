@@ -99,7 +99,7 @@ export default function useAdminStaffDirectory() {
           setActiveTab('all');
         })
         .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to create staff member');
+          toast.error(err instanceof Error ? err.message : 'Failed to create staff member', { id: 'admin-staff-directory-create-error' });
         });
       return 'created';
     }
@@ -121,10 +121,10 @@ export default function useAdminStaffDirectory() {
           if (viewingManager && viewingManager.id === managerId) {
             setViewingManager((prev) => (prev ? { ...prev, status } : null));
           }
-          toast.success(`Staff status updated to ${status}`);
+          toast.success(`Staff status updated to ${status}`, { id: 'admin-staff-directory-status-updated' });
         })
         .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to update staff status');
+          toast.error(err instanceof Error ? err.message : 'Failed to update staff status', { id: 'admin-staff-directory-status-error' });
         });
       return;
     }
