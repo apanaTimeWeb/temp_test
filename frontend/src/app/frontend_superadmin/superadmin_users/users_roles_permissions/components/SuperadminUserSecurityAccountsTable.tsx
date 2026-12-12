@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: Accessible semantic table for Admin, Manager and Staff account security and live session controls.
 import { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import { Lock, Unlock, KeyRound, ShieldAlert, Laptop, Clock, ShieldCheck } from 'lucide-react';
 import type { UserSecurityAccount } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
 

@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import {
   Archive,
   RotateCcw,

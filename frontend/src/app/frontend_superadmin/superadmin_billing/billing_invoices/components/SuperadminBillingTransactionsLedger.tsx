@@ -1,6 +1,6 @@
 'use client';
 
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import React, { useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';

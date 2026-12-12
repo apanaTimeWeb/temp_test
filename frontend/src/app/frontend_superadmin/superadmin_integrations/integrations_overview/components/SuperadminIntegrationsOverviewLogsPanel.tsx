@@ -1,6 +1,6 @@
-﻿'use client';
+'use client';
 
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 // components/SuperadminIntegrationsOverviewLogsPanel.tsx
 // RESPONSIBILITY: Render searchable live integration logs and inspect HTTP request/response payloads.
 // DATA FLOW: Logs array -> SuperadminIntegrationsOverviewLogsPanel -> Inspector Modal.

@@ -1,6 +1,6 @@
 'use client';
 
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 // frontend/src/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsSnapshotsTable.tsx
 /**
  * @file SuperadminDataRestoreOperationsSnapshotsTable.tsx

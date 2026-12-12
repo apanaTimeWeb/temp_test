@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useId } from 'react';
-import { Search, ChevronDown, Check, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
+import { SearchableComboboxPopover } from '@/components/ui/combobox/SearchableComboboxPopover';
 
 export interface ComboboxOption {
   value: string;
@@ -219,105 +220,23 @@ export function SearchableCombobox({
 
       {/* Dropdown Popover */}
       {isOpen && (
-        <div
-          role="presentation"
-          className="absolute z-50 left-0 right-0 mt-1.5 rounded-xl border border-border bg-card shadow-dialog overflow-hidden"
-          style={{ backgroundColor: 'var(--color-bg-card, #111111)' }}
-        >
-          {/* Search Box Header */}
-          <div className="p-2 border-b border-border bg-card flex items-center gap-2">
-            <div className="relative flex items-center flex-1 min-w-0">
-              <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-              <input maxLength={100}
-                ref={searchInputRef}
-                type="text"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setHighlightedIndex(0);
-                }}
-                placeholder={searchPlaceholder}
-                className="w-full bg-input border border-border rounded-lg pl-8 pr-7 py-1.5 text-xs text-text-primary placeholder:text-secondary focus:outline-none focus:border-primary transition-colors"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded cursor-pointer"
-                  title="Clear search"
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-            <span className="text-[10px] text-secondary whitespace-nowrap bg-surface-highlight px-2 py-1 rounded-md border border-border font-medium shrink-0">
-              {filteredOptions.length} {filteredOptions.length === 1 ? (countLabel === 'students' ? 'student' : countLabel) : countLabel}
-            </span>
-          </div>
-
-          {/* Options List */}
-          <ul
-            ref={listboxRef}
-            role="listbox"
-            tabIndex={-1}
-            aria-label={ariaLabel || placeholder}
-            className="max-h-60 overflow-y-auto p-1 space-y-0.5 divide-y-0 text-xs"
-          >
-            {filteredOptions.length === 0 ? (
-              <li
-                role="status"
-                className="py-6 px-3 text-center text-secondary text-xs"
-              >
-                No matching results found
-              </li>
-            ) : (
-              filteredOptions.map((opt, index) => {
-                const isSelected = opt.value === value;
-                const isHighlighted = index === highlightedIndex;
-
-                return (
-                  <li
-                    key={opt.value}
-                    role="option"
-                    aria-selected={isSelected}
-                    aria-disabled={opt.disabled}
-                    onClick={() => !opt.disabled && handleSelect(opt.value)}
-                    onMouseEnter={() => setHighlightedIndex(index)}
-                    className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${
-                      opt.disabled
-                        ? 'opacity-40 cursor-not-allowed text-disabled'
-                        : isSelected
-                        ? 'bg-primary-subtle text-primary-text font-medium'
-                        : isHighlighted
-                        ? 'bg-surface-hover text-text-primary'
-                        : 'text-text-primary hover:bg-surface-hover'
-                    }`}
-                  >
-                    <div className="flex flex-col min-w-0 pr-1">
-                      <span className="truncate font-medium">{opt.label}</span>
-                      {opt.subLabel && (
-                        <span className="text-[11px] text-secondary truncate">
-                          {opt.subLabel}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {opt.badge && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-highlight text-secondary">
-                          {opt.badge}
-                        </span>
-                      )}
-                      {isSelected && (
-                        <Check size={14} className="text-primary-text font-bold" />
-                      )}
-                    </div>
-                  </li>
-                );
-              })
-            )}
-          </ul>
-        </div>
+        <SearchableComboboxPopover
+          searchInputRef={searchInputRef}
+          listboxRef={listboxRef}
+          search={search}
+          onSearchChange={(val) => {
+            setSearch(val);
+            setHighlightedIndex(0);
+          }}
+          searchPlaceholder={searchPlaceholder}
+          filteredOptions={filteredOptions}
+          countLabel={countLabel}
+          value={value}
+          highlightedIndex={highlightedIndex}
+          onHighlight={setHighlightedIndex}
+          onSelect={handleSelect}
+          ariaLabel={ariaLabel || placeholder}
+        />
       )}
     </div>
   );

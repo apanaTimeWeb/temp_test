@@ -7,7 +7,7 @@ import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { getLibraryPricingConfig, saveLibraryPricingConfig } from '@/lib/pricing/libraryPricingEngine';
+import { getLibraryPricingConfig, saveLibraryPricingConfig } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/utils/AdminShiftsManagementPricingEngine';
 import { AlertTriangle, Building2, CheckCircle2, Clock, IndianRupee, Info, Moon, ShieldCheck, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';

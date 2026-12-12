@@ -1,7 +1,7 @@
 // components/SuperadminUsageQuotaRequestsTable.tsx
 // RESPONSIBILITY: Display interactive table of quota expansion requests with 1-click review action buttons.
 import React, { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import {
   Building2,
   HardDrive,

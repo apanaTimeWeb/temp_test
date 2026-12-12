@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import { toast } from 'sonner';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';

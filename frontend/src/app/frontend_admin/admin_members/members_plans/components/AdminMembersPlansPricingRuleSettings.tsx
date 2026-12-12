@@ -8,7 +8,7 @@ import {
   getLibraryPricingConfig,
   saveLibraryPricingConfig,
   type LibraryPricingConfig,
-} from '@/lib/pricing/libraryPricingEngine';
+} from '@/app/frontend_admin/admin_members/members_plans/utils/AdminMembersPlansPricingEngine';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Armchair, Layers, Lock, Percent } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';

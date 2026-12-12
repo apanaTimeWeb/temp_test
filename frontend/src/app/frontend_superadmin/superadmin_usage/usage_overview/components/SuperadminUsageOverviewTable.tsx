@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Render 10-column data table displaying all 12 resource quotas per registered library account.
 import React, { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import { Eye, AlertCircle, Building2, HardDrive, MessageSquare, Database } from 'lucide-react';
 import type { LibraryUsageRecord } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/types/SuperadminUsageOverviewTypes';
 import { calculateUsagePercent, getQuotaColorClasses } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/utils/SuperadminUsageOverviewFormatters';

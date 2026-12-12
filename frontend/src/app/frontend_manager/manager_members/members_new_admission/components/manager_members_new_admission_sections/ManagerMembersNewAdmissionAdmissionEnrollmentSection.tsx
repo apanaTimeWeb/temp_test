@@ -8,7 +8,7 @@ import {
 import type { ManagerMembersNewAdmissionAdmissionEnrollmentSectionProps } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
-import { getLibraryPricingConfig,type LibraryPricingConfig } from '@/lib/pricing/libraryPricingEngine';
+import { getLibraryPricingConfig,type LibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
 import { Check,Clock,FileText,IndianRupee } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect,useMemo,useState } from 'react';

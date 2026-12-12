@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: Semantic accessible table listing all roles with single-line horizontal actions.
 import { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import { Shield, Copy, Trash2, Edit3, Lock, Users } from 'lucide-react';
 import type { RoleDefinition } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
 
