@@ -98,8 +98,3 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
   const data = unwrapManagerApiResponse(response, 'Unable to load the selected student.');
   return ManagerStudentDetailResponseSchema.parse(data);
 }
-
-export async function createManagerStudent(_payload: unknown): Promise<never> {
-  // No request or response schema is asserted: the authoritative admission API contract was not supplied.
-  throw new Error('BLOCKED BY SUPPLIED SCOPE: student admission API contract is unavailable.');
-}
