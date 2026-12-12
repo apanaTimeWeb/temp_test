@@ -77,8 +77,17 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
   useEffect(() => {
     let active = true;
     void fetchSupportTickets().then((res) => {
+      if (!active) return;
+      if (!res.success) {
+        if (!isFrontendDemoModeEnabled()) {
+          toast.error(res.message || 'Failed to load support tickets', {
+            id: 'superadmin:support_tickets:load-error',
+          });
+        }
+        return;
+      }
       const items = extractSuperadminArray(res);
-      if (active && items) {
+      if (items) {
         setTickets(items.map((item) => mapBackendTicketToUi((item ?? {}) as Record<string, unknown>)));
       }
     }).catch((err) => {
@@ -131,7 +140,13 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
         ...(updated.resolution?.notes ? { resolutionNotes: updated.resolution.notes } : {}),
       };
       void transitionSupportTicket(updated.id, transitionPayload)
-        .then(() => {
+        .then((res) => {
+          if (!res.success) {
+            toast.error(res.message || 'Failed to update ticket', {
+              id: 'superadmin:support_tickets:update-error',
+            });
+            return;
+          }
           setTickets((current) => current.map((ticket) => (ticket.id === updated.id ? updated : ticket)));
           setSelected(updated);
           showToast(`Updated support ticket ${updated.id}`);
@@ -214,6 +229,12 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
             };
             void createSupportTicket(payload)
               .then((res) => {
+                if (!res.success) {
+                  toast.error(res.message || 'Failed to create support ticket', {
+                    id: 'superadmin:support_tickets:create-error',
+                  });
+                  return;
+                }
                 const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
                 const savedTicket = mapBackendTicketToUi(raw ?? {}, newTicket);
                 setTickets((prev) => [savedTicket, ...prev]);

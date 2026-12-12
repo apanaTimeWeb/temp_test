@@ -52,7 +52,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
                   </div>
                   <div className="min-w-0">
                     <h4 className="text-sm font-bold text-text-primary truncate flex items-center gap-2">
-                      <span className="text-text-primary group-hover:text-indigo-200 transition-colors">{s.user}</span>
+                      <span className="text-text-primary group-hover:text-indigo-200 motion-safe:transition-colors">{s.user}</span>
                       <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{tCopy("COPY.VIA")}</span>
                       <span className="font-mono text-xs text-indigo-700 dark:text-indigo-300 bg-white dark:bg-[#07091a]/90 px-2 py-0.5 rounded border border-indigo-500/30 shadow-inner">{s.ip}</span>
                     </h4>

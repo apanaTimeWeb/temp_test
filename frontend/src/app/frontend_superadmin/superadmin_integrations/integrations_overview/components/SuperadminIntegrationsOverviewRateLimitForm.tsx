@@ -1,4 +1,4 @@
-// components/SuperadminIntegrationsOverviewRateLimitForm.tsx
+﻿// components/SuperadminIntegrationsOverviewRateLimitForm.tsx
 // RESPONSIBILITY: Configure global API usage quotas, rate limits (RPM/daily/burst), and IP allowlisting.
 // DATA FLOW: RateLimitPolicy -> SuperadminIntegrationsOverviewRateLimitForm -> onSaveRateLimits.
 'use client';
@@ -151,7 +151,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
             <button
               type="button"
               onClick={handleAddGlobalIp}
-              className="px-3.5 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors shadow-xs"
+              className="px-3.5 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer motion-safe:transition-colors shadow-xs"
             >
               Add Subnet
             </button>
@@ -167,9 +167,9 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
                 <button
                   type="button"
                   onClick={() => handleRemoveGlobalIp(ip)}
-                  className="text-slate-600 dark:text-slate-400 hover:text-rose-400 cursor-pointer transition-colors p-0.5"
+                  className="text-slate-600 dark:text-slate-400 hover:text-rose-400 cursor-pointer motion-safe:transition-colors p-0.5"
                 >
-                  ×
+                  Ã—
                 </button>
               </span>
             ))}
@@ -180,7 +180,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
           <button
             type="submit"
             disabled={isSavingLimits}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-2 font-semibold text-xs text-white cursor-pointer min-w-36 justify-center shadow-md shadow-indigo-500/25 transition-opacity"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-2 font-semibold text-xs text-white cursor-pointer min-w-36 justify-center shadow-md shadow-indigo-500/25 motion-safe:transition-opacity"
           >
             {isSavingLimits ? <Loader2 size={13} className="motion-safe:animate-spin" /> : <Save size={13} />}
             <span>Save Policy Rules</span>

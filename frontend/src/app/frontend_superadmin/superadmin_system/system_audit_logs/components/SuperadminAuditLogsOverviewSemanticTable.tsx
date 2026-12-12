@@ -98,7 +98,7 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 text-left text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-left text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors cursor-pointer"
                       onClick={() => {
                         setSort((current) =>
                           current?.field === field
@@ -145,7 +145,7 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
                   }
                 }}
                 tabIndex={onRowClick ? 0 : undefined}
-                className={`border-b border-indigo-500/10 hover:bg-indigo-950/35 transition-colors ${
+                className={`border-b border-indigo-500/10 hover:bg-indigo-950/35 motion-safe:transition-colors ${
                   onRowClick ? 'cursor-pointer' : ''
                 } ${Object.entries(rowClassRules ?? {})
                   .filter(([, matches]) => matches({ data: row }))

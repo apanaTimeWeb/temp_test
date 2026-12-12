@@ -89,7 +89,7 @@ export function SuperadminDataImportMigrationHistoryTable({
             {paginatedBatches.map((batch) => (
               <tr
                 key={batch.id}
-                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
+                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 motion-safe:transition-colors"
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
@@ -172,7 +172,7 @@ export function SuperadminDataImportMigrationHistoryTable({
                         href={batch.errorCsvUrl}
                         download
                         title="Download Invalidation Error CSV"
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg motion-safe:transition-colors"
                       >
                         <Download className="w-3 h-3" />
                         Errors
@@ -184,7 +184,7 @@ export function SuperadminDataImportMigrationHistoryTable({
                         onClick={() => onRollbackBatch(batch.id)}
                         disabled={isRollingBack}
                         title="Revert imported records using rollback snapshot"
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-rose-700 hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 rounded-lg transition-colors"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-rose-700 hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 rounded-lg motion-safe:transition-colors"
                       >
                         <RotateCcw className="w-3 h-3" />
                         Rollback

@@ -28,6 +28,9 @@ export function useSuperadminLibrariesOverview() {
     setError(null);
     try {
       const res = await fetchLibrariesDirectory();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load libraries');
+      }
       const items = extractSuperadminArray(res);
       if (items) {
         setLibraries(items as SuperadminLibrariesLibrary[]);
@@ -78,7 +81,8 @@ export function useSuperadminLibrariesOverview() {
           ...(updates.adminPanelEnabled !== undefined ? { adminPanelEnabled: Boolean(updates.adminPanelEnabled) } : {}),
           ...(updates.managerModules !== undefined ? { managerModules: updates.managerModules } : {}),
         };
-        await updateLibrarySettings(id, settingsPayload, createIdempotencyKey(), revision);
+        const res = await updateLibrarySettings(id, settingsPayload, createIdempotencyKey(), revision);
+        if (!res.success) throw new Error(res.message || 'Failed to update library settings');
       } else {
         const rawCode = String((updates as Record<string, unknown>).code ?? (library as unknown as Record<string, unknown>).code ?? library.id.slice(0, 8)).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
         const draftPayload = {
@@ -86,7 +90,8 @@ export function useSuperadminLibrariesOverview() {
           name: String(updates.name ?? library.name).trim(),
           city: String((updates as Record<string, unknown>).city ?? (library as unknown as Record<string, unknown>).city ?? 'New Delhi').trim(),
         };
-        await updateLibraryDirectoryEntry(id, draftPayload, createIdempotencyKey(), revision);
+        const res = await updateLibraryDirectoryEntry(id, draftPayload, createIdempotencyKey(), revision);
+        if (!res.success) throw new Error(res.message || 'Failed to update library');
       }
       await refetch();
       return;
@@ -102,7 +107,8 @@ export function useSuperadminLibrariesOverview() {
       : 0;
     const nextStatus = String(library.status ?? '').toUpperCase() === 'ACTIVE' ? 'Maintenance' : 'Active';
     if (!isFrontendDemoModeEnabled()) {
-      await updateLibraryStatus(id, { status: nextStatus }, createIdempotencyKey(), revision);
+      const res = await updateLibraryStatus(id, { status: nextStatus }, createIdempotencyKey(), revision);
+      if (!res.success) throw new Error(res.message || 'Failed to update library status');
       await refetch();
       return;
     }

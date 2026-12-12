@@ -5,9 +5,9 @@ import { cleanup, act, renderHook } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { createElement, type PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import enMessages from '../locales/superadmin_billing_overview_en.json';
-import hiMessages from '../locales/superadmin_billing_overview_hi.json';
-import { useSuperadminPlansPromotionsConfirm } from '../hooks/useSuperadminPlansPromotionsConfirm.ts';
+import enMessages from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/locales/superadmin_billing_overview_en.json';
+import hiMessages from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/locales/superadmin_billing_overview_hi.json';
+import { useSuperadminPlansPromotionsConfirm } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/hooks/useSuperadminPlansPromotionsConfirm';
 
 afterEach(() => { cleanup(); document.body.innerHTML = ''; vi.restoreAllMocks(); });
 

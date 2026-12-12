@@ -160,7 +160,7 @@ export default function SuperadminPaymentFailureRulesModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -266,7 +266,7 @@ export default function SuperadminPaymentFailureRulesModal({
               onClick={async () => {
                 setIsSavingPolicy(true);
                 try {
-                  await updatePaymentFailurePolicy(
+                  const res = await updatePaymentFailurePolicy(
                     {
                       maxRetries,
                       retryIntervalHours: 24,
@@ -277,6 +277,9 @@ export default function SuperadminPaymentFailureRulesModal({
                     },
                     createIdempotencyKey(),
                   );
+                  if (!res.success) {
+                    throw new Error(res.message || 'Failed to save payment failure policy');
+                  }
                   toast.success('Payment failure policy saved.', { id: 'superadmin:billing_invoices:failure-policy-saved' });
                   onClose();
                 } catch (err) {
@@ -285,7 +288,7 @@ export default function SuperadminPaymentFailureRulesModal({
                   setIsSavingPolicy(false);
                 }
               }}
-              className="px-3.5 py-1.5 rounded-xl border border-border/80 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-1.5 rounded-xl border border-border/80 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             >
               {isSavingPolicy ? 'Saving...' : 'Save & Close'}
             </button>

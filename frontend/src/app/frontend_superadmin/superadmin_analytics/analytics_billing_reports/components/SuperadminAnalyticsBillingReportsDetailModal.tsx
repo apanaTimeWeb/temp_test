@@ -35,7 +35,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl p-6 sm:p-7 rounded-3xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24]/95 text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/60 backdrop-blur-xl space-y-5 animate-in fade-in-50 zoom-in-95 max-h-[90vh] overflow-y-auto scrollbar-thin"
+        className="w-full max-w-xl p-6 sm:p-7 rounded-3xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24]/95 text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/60 backdrop-blur-xl space-y-5 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95 max-h-[90vh] overflow-y-auto scrollbar-thin"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Modal Header ── */}
@@ -62,7 +62,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors"
+            className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.08] cursor-pointer motion-safe:transition-colors"
             aria-label="Close invoice details"
           >
             <X size={18} />

@@ -19,5 +19,5 @@ export async function fetchAdminDashboardBranchSummary(range = 'thisMonth') {
       totalSeats?: number;
       revenueMinor?: string;
     }>;
-  }>(`/api/v1/admin/reports?range=${encodeURIComponent(range)}`, { method: 'GET' });
+  }>(`${ADMIN_DASHBOARD_OVERVIEW_API.REPORTS}?range=${encodeURIComponent(range)}`, { method: 'GET' });
 }

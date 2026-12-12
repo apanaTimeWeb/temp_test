@@ -55,7 +55,7 @@ export default function SuperadminUserSecurityAccountsTable({
           </thead>
           <tbody className="divide-y divide-indigo-500/10 text-slate-800 dark:text-slate-200">
             {paginatedUsers.map((user) => (
-              <tr key={user.id} className="hover:bg-indigo-500/5 transition-colors">
+              <tr key={user.id} className="hover:bg-indigo-500/5 motion-safe:transition-colors">
                 {/* User Identity */}
                 <td className="py-3 px-4">
                   <div className="font-bold text-slate-900 dark:text-white text-sm">{user.name}</div>

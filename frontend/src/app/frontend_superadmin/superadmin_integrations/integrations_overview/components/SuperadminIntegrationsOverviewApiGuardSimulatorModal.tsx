@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Developer and SuperAdmin API Guard Simulator demonstrating Zero-Trust API gatekeeping, rate-limiting, and HTTP 403/429 enforcement.
+﻿// RESPONSIBILITY: Developer and SuperAdmin API Guard Simulator demonstrating Zero-Trust API gatekeeping, rate-limiting, and HTTP 403/429 enforcement.
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -97,8 +97,8 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md animate-in fade-in motion-safe:duration-200" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="w-full max-w-2xl rounded-3xl border border-teal-500/30 bg-white dark:bg-[#0a0d24] text-slate-900 dark:text-white shadow-2xl flex flex-col max-h-[90vh] animate-in zoom-in-95 motion-safe:duration-200">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="w-full max-w-2xl rounded-3xl border border-teal-500/30 bg-white dark:bg-[#0a0d24] text-slate-900 dark:text-white shadow-2xl flex flex-col max-h-[90vh] motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200">
         <div className="flex items-center justify-between px-6 py-4 border-b border-indigo-500/20 bg-white dark:bg-[#060818]/95">
           <div className="flex items-center gap-3">
             <span className="p-2.5 rounded-xl bg-teal-500/15 border border-teal-500/30 text-teal-400"><Terminal size={20} /></span>
@@ -107,7 +107,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
               <p className="text-xs text-slate-600 dark:text-slate-400">Simulate API invocations, rate limits, and Zero-Trust policy gatekeeping (HTTP 200 / 403 / 429).</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close modal" className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Close modal" className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"><X size={18} /></button>
         </div>
 
         <div className="p-6 overflow-y-auto space-y-4 scrollbar-thin">
@@ -149,7 +149,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
           </div>
 
           {simulationResult && (
-            <div className="space-y-2 animate-in fade-in motion-safe:duration-150">
+            <div className="space-y-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150">
               <div className="flex items-center justify-between border-b border-indigo-500/20 pb-2">
                 <div className="flex items-center gap-2">
                   <span className={`text-xs px-2.5 py-0.5 rounded-full font-mono font-bold ${simulationResult.status === 200 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : simulationResult.status === 429 ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'}`}>
@@ -159,7 +159,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
                 </div>
                 <div className="flex items-center gap-1 text-xs">
                   {(['response', 'curl', 'headers'] as const).map((tab) => (
-                    <button key={tab} type="button" onClick={() => setActiveTab(tab)} className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${activeTab === tab ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
+                    <button key={tab} type="button" onClick={() => setActiveTab(tab)} className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold motion-safe:transition-colors cursor-pointer ${activeTab === tab ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
                       {tab === 'response' ? 'Response Body' : tab === 'curl' ? 'cURL Command' : 'Request Headers'}
                     </button>
                   ))}

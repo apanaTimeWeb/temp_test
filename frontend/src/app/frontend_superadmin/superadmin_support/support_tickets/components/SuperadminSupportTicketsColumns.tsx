@@ -41,7 +41,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
               )}
               <button
                 type="button"
-                className="text-xs sm:text-sm font-semibold text-text-primary hover:text-indigo-300 transition-colors text-left truncate cursor-pointer block min-w-0 flex-1"
+                className="text-xs sm:text-sm font-semibold text-text-primary hover:text-indigo-300 motion-safe:transition-colors text-left truncate cursor-pointer block min-w-0 flex-1"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (p.data) setSelected(p.data);
@@ -208,7 +208,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
                 title={t('COPY.OPEN_TICKET')}
                 data-testid={`superadmin-support-tickets-support-tickets-overview-open-ticket-aria-label-1-${testIdSuffix}`}
               >
-                <Eye size={12} className="text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform" />
+                <Eye size={12} className="text-indigo-600 dark:text-indigo-400 group-hover:scale-110 motion-safe:transition-transform" />
                 <span>View</span>
               </button>
 

@@ -156,7 +156,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
             {/* Top Row: Icon & Status Badge */}
             <div className="relative flex justify-between items-start mb-3">
               <div
-                className={`p-2.5 rounded-xl border shrink-0 transition-transform group-hover:scale-110 shadow-xs ${theme.iconBox}`}
+                className={`p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs ${theme.iconBox}`}
               >
                 <MetricIcon size={18} strokeWidth={2.2} aria-hidden="true" />
               </div>
@@ -216,7 +216,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
             </div>
 
             {/* Mini Sparkline Bar Chart */}
-            <div className="relative flex items-end gap-1 h-5 pt-1 w-full opacity-85 group-hover:opacity-100 transition-opacity">
+            <div className="relative flex items-end gap-1 h-5 pt-1 w-full opacity-85 group-hover:opacity-100 motion-safe:transition-opacity">
               {sparkline.map((val, idx) => (
                 <div
                   key={idx}

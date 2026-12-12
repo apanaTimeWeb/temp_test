@@ -132,7 +132,7 @@ export default function SuperadminLibrariesCreateAccountModal({
           <button
             type="button"
             onClick={handleClose}
-            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -233,7 +233,7 @@ export default function SuperadminLibrariesCreateAccountModal({
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors cursor-pointer"
               >
                 Cancel
               </button>

@@ -129,7 +129,7 @@ export function SuperadminDataImportMigrationUploadWizard({
           <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
             Migration File Source (.csv, .xlsx, .json, .mrc) *
           </label>
-          <div className="relative border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-amber-500 rounded-xl p-5 text-center transition-colors bg-slate-50/50 dark:bg-slate-800/20">
+          <div className="relative border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-amber-500 rounded-xl p-5 text-center motion-safe:transition-colors bg-slate-50/50 dark:bg-slate-800/20">
             <input
               type="file"
               accept=".csv,.xlsx,.json,.mrc"
@@ -176,7 +176,7 @@ export function SuperadminDataImportMigrationUploadWizard({
             disabled={!selectedFile || isValidating}
             className="group inline-flex items-center gap-2.5 px-5 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-amber-600 via-orange-500 to-amber-600 hover:from-amber-500 hover:to-orange-400 disabled:opacity-50 rounded-xl shadow-lg shadow-amber-600/30 hover:shadow-amber-500/50 hover:scale-[1.02] active:scale-[0.97] motion-safe:transition-all motion-safe:duration-300 cursor-pointer"
           >
-            <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 transition-transform">
+            <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 motion-safe:transition-transform">
               <Play className="w-3.5 h-3.5 fill-current" />
             </span>
             <span>{isValidating ? 'Validating Dry Run...' : 'Run Pre-flight Dry Run'}</span>

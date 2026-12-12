@@ -241,7 +241,7 @@ export default function SuperadminPlansPromotionsPageClient() {
                         const dto = rawPromoById.get(p.id);
                         if (dto) void handleTogglePromoActive(dto);
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors disabled:opacity-50 ${
                         isActive
                           ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20'
                           : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20'

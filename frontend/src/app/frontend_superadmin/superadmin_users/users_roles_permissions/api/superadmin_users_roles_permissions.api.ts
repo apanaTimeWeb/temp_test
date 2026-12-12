@@ -25,16 +25,24 @@ export async function createRole(
   });
 }
 
-export async function updateRoleMatrix(payload: Record<string, unknown>): Promise<ApiResponse<unknown>> {
+export async function updateRoleMatrix(
+  payload: Record<string, unknown>,
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.UPDATE_MATRIX, {
     method: 'PUT',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
     body: JSON.stringify(payload),
   });
 }
 
-export async function deleteRole(roleKey: string): Promise<ApiResponse<unknown>> {
+export async function deleteRole(
+  roleKey: string,
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.DELETE_ROLE(roleKey), {
     method: 'DELETE',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
   });
 }
 

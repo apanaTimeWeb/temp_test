@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Database, ArrowLeft } from 'lucide-react';
+import { SUPERADMIN_DATA_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_data/data_overview/config/superadmin_data_overview.url_config';
 
 export default function SuperadminDataRootNotFound() {
   return (
@@ -16,7 +17,7 @@ export default function SuperadminDataRootNotFound() {
       <div>
         <Link
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs sm:text-sm shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
-          href="/superadmin/superadmin_data/data_overview"
+          href={SUPERADMIN_DATA_OVERVIEW_ROUTES.root}
         >
           <ArrowLeft size={16} />
           <span>Back to DR Overview</span>

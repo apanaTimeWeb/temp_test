@@ -1,4 +1,4 @@
-// hooks/useSuperadminIntegrationsOverviewConfirm.ts
+﻿// hooks/useSuperadminIntegrationsOverviewConfirm.ts
 // Accessible double-verification confirm modal hook complying with Rule 71.
 'use client';
 
@@ -41,14 +41,14 @@ export function useSuperadminIntegrationsOverviewConfirm() {
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
       cancelBtn.className =
-        'px-4 py-2 text-xs font-semibold rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted/40 hover:text-foreground cursor-pointer transition-colors';
+        'px-4 py-2 text-xs font-semibold rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted/40 hover:text-foreground cursor-pointer motion-safe:transition-colors';
       cancelBtn.textContent = options.cancelLabel || 'Cancel';
 
       const confirmBtn = document.createElement('button');
       confirmBtn.type = 'button';
       confirmBtn.className = options.destructive
-        ? 'px-4 py-2 text-xs font-semibold rounded-lg bg-danger text-on-danger hover:opacity-90 cursor-pointer transition-opacity'
-        : 'px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-on-primary hover:opacity-90 cursor-pointer transition-opacity';
+        ? 'px-4 py-2 text-xs font-semibold rounded-lg bg-danger text-on-danger hover:opacity-90 cursor-pointer motion-safe:transition-opacity'
+        : 'px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-on-primary hover:opacity-90 cursor-pointer motion-safe:transition-opacity';
       confirmBtn.textContent = options.confirmLabel || 'Proceed';
 
       const cleanup = () => {

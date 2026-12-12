@@ -77,7 +77,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-left font-semibold text-slate-700 dark:text-slate-300 hover:text-indigo-300 transition-colors"
+                      className="inline-flex items-center gap-1.5 text-left font-semibold text-slate-700 dark:text-slate-300 hover:text-indigo-300 motion-safe:transition-colors"
                       onClick={() => {
                         setSort((current) => current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' });
                         setPage(0);
@@ -119,7 +119,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
                 onClick={() => onRowClick?.(row)}
                 onKeyDown={(event) => { if (onRowClick && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onRowClick(row); } }}
                 tabIndex={onRowClick ? 0 : undefined}
-                className={`transition-colors hover:bg-indigo-500/[0.04] ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
+                className={`motion-safe:transition-colors hover:bg-indigo-500/[0.04] ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
                 data-testid="superadmin-superadmin-subscriptions-overview-semantic-table-tr-line-43"
               >
                 {columns.map((column, index) => {

@@ -51,12 +51,12 @@ export function SuperadminCommunicationNoticesModals({
       {/* Add / Edit Notice Modal */}
       {showAdd && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-hidden animate-in fade-in motion-safe:duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) onCloseAdd();
           }}
         >
-          <div className="w-full max-w-lg rounded-3xl border border-indigo-500/30 bg-slate-50/95 dark:bg-slate-950/95 p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 motion-safe:duration-200 ease-out">
+          <div className="w-full max-w-lg rounded-3xl border border-indigo-500/30 bg-slate-50/95 dark:bg-slate-950/95 p-6 sm:p-7 shadow-2xl space-y-5 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200 ease-out">
             <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
               <div className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
                 <div className="p-1.5 rounded-lg bg-sky-500/15 text-sky-400">
@@ -169,12 +169,12 @@ export function SuperadminCommunicationNoticesModals({
       {/* Delete Confirmation Modal */}
       {deleteItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-hidden animate-in fade-in motion-safe:duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) onCancelDelete();
           }}
         >
-          <div className="w-full max-w-sm rounded-3xl border border-rose-500/30 bg-slate-50/95 dark:bg-slate-950/95 p-6 shadow-2xl space-y-4 animate-in zoom-in-95 motion-safe:duration-200 ease-out">
+          <div className="w-full max-w-sm rounded-3xl border border-rose-500/30 bg-slate-50/95 dark:bg-slate-950/95 p-6 shadow-2xl space-y-4 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200 ease-out">
             <div className="flex items-center gap-2.5 text-rose-600 dark:text-rose-400">
               <AlertTriangle size={20} />
               <p className="text-base font-bold text-slate-900 dark:text-white">{tCopy('COPY.DELETE_NOTICE')}</p>
@@ -207,12 +207,12 @@ export function SuperadminCommunicationNoticesModals({
       {/* Broadcast Confirmation Modal */}
       {broadcastItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-hidden animate-in fade-in motion-safe:duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) onCancelBroadcast();
           }}
         >
-          <div className="w-full max-w-sm rounded-3xl border border-sky-500/30 bg-slate-50/95 dark:bg-slate-950/95 p-6 shadow-2xl space-y-4 animate-in zoom-in-95 motion-safe:duration-200 ease-out">
+          <div className="w-full max-w-sm rounded-3xl border border-sky-500/30 bg-slate-50/95 dark:bg-slate-950/95 p-6 shadow-2xl space-y-4 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200 ease-out">
             <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400">
               <Send size={20} />
               <p className="text-base font-bold text-slate-900 dark:text-white">{tCopy('COPY.BROADCAST_VIA_WHATSAPP')}</p>

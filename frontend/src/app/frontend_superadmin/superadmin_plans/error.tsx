@@ -12,19 +12,19 @@ export default function SuperadminPlansRootError({ error, reset }: DomainErrorPr
   return (
     <div
       role="alert"
-      className="mx-auto my-12 max-w-lg rounded-2xl border border-danger-border bg-danger-bg p-6 text-center shadow-card backdrop-blur-md"
+      className="mx-auto my-12 max-w-lg rounded-2xl border border-danger/30 bg-danger-bg p-6 text-center shadow-card backdrop-blur-md"
     >
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger/20 text-danger border border-danger-border">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger border border-danger/30">
         <AlertTriangle size={24} />
       </div>
-      <h3 className="mt-4 text-base font-bold text-foreground">Plans & Pricing Domain Error</h3>
+      <h3 className="mt-4 text-base font-bold text-text-primary">Plans & Pricing Domain Error</h3>
       <p className="mt-1.5 text-xs text-danger">
         {error.message || 'An unexpected error occurred in the Plans & Pricing domain.'}
       </p>
       <button
         type="button"
         onClick={reset}
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-white hover:bg-danger/90 transition-colors cursor-pointer"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:bg-danger-hover motion-safe:transition-colors cursor-pointer"
       >
         <RotateCcw size={14} />
         <span>Try Again</span>

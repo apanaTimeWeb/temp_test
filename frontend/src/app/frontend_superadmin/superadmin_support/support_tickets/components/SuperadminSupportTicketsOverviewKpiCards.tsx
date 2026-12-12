@@ -26,7 +26,7 @@ export default function SuperadminSupportTicketsOverviewKpiCards({
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Total Tickets
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-indigo-500/20 bg-indigo-500/20 border-indigo-500/40 text-indigo-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-indigo-500/20 bg-indigo-500/20 border-indigo-500/40 text-indigo-400">
             <Ticket size={18} strokeWidth={2.3} />
           </div>
         </div>
@@ -45,7 +45,7 @@ export default function SuperadminSupportTicketsOverviewKpiCards({
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             {t("COPY.SAMPLE_OPEN_TICKETS")}
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-rose-500/20 bg-rose-500/20 border-rose-500/40 text-rose-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-rose-500/20 bg-rose-500/20 border-rose-500/40 text-rose-400">
             <MessageSquare size={18} strokeWidth={2.3} />
           </div>
         </div>
@@ -64,7 +64,7 @@ export default function SuperadminSupportTicketsOverviewKpiCards({
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             {t("COPY.SAMPLE_SLA_BREACHES")}
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-amber-500/20 bg-amber-500/20 border-amber-500/40 text-amber-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-amber-500/20 bg-amber-500/20 border-amber-500/40 text-amber-400">
             <Flag size={18} strokeWidth={2.3} />
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function SuperadminSupportTicketsOverviewKpiCards({
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             {t("COPY.SAMPLE_AVG_RESPONSE_TIME")}
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-cyan-500/20 bg-cyan-500/20 border-cyan-500/40 text-cyan-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-cyan-500/20 bg-cyan-500/20 border-cyan-500/40 text-cyan-400">
             <Clock size={18} strokeWidth={2.3} />
           </div>
         </div>

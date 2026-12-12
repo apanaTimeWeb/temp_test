@@ -38,7 +38,7 @@ export function useSuperadminUsageQuotaRequestsQueries() {
         if (isFrontendDemoModeEnabled()) {
           return getMockQuotaRequestsResponse(debouncedSearch, status, resourceType).data ?? [];
         }
-        throw new Error('Unexpected response from usage API');
+        throw new Error((!res.success ? res.message : undefined) || 'Unexpected response from usage API');
       } catch (err) {
         if (isFrontendDemoModeEnabled()) {
           return getMockQuotaRequestsResponse(debouncedSearch, status, resourceType).data ?? [];
@@ -58,7 +58,7 @@ export function useSuperadminUsageQuotaRequestsQueries() {
         if (isFrontendDemoModeEnabled()) {
           return getMockQuotaRequestsKpisResponse().data!;
         }
-        throw new Error('Unexpected response from usage API');
+        throw new Error((!res.success ? res.message : undefined) || 'Unexpected response from usage API');
       } catch (err) {
         if (isFrontendDemoModeEnabled()) {
           return getMockQuotaRequestsKpisResponse().data!;

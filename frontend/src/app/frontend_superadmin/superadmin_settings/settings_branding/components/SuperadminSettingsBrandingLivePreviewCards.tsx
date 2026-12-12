@@ -52,7 +52,7 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
               {['Dashboard', 'Students', 'Finance', 'Reports'].map((item, i) => (
                 <div
                   key={item}
-                  className={`px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
+                  className={`px-3 py-2 rounded-lg text-xs flex items-center justify-between motion-safe:transition-colors ${
                     i === 0
                       ? 'sys-preview-nav-active font-bold shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900/60'

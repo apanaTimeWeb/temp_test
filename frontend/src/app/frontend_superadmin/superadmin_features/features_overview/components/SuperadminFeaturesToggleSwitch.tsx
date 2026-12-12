@@ -53,7 +53,7 @@ export function SuperadminFeaturesToggleSwitch({
       disabled={disabled}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      className={`relative inline-flex items-center shrink-0 rounded-full select-none cursor-pointer transition-colors motion-safe:duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-[#0a0d24] sa-toggle-switch--${size} ${
+      className={`relative inline-flex items-center shrink-0 rounded-full select-none cursor-pointer motion-safe:transition-colors motion-safe:duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-[#0a0d24] sa-toggle-switch--${size} ${
         checked ? 'sa-toggle-switch--checked' : ''
       } ${
         disabled

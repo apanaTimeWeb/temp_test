@@ -23,7 +23,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
           <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Monthly Dispatched
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-sky-500/20 bg-sky-500/20 border-sky-500/40 text-sky-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-sky-500/20 bg-sky-500/20 border-sky-500/40 text-sky-400">
             <Radio size={18} strokeWidth={2.3} />
           </div>
         </div>
@@ -50,7 +50,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-400/90">
             Delivery Success Rate
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-emerald-500/20 bg-emerald-500/20 border-emerald-500/40 text-emerald-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-emerald-500/20 bg-emerald-500/20 border-emerald-500/40 text-emerald-400">
             <CheckCircle2 size={18} strokeWidth={2.3} />
           </div>
         </div>
@@ -77,7 +77,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
           <span className="text-xs font-bold uppercase tracking-wider text-rose-400/90">
             Failures & Bounces
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-rose-500/20 bg-rose-500/20 border-rose-500/40 text-rose-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-rose-500/20 bg-rose-500/20 border-rose-500/40 text-rose-400">
             <AlertCircle size={18} strokeWidth={2.3} />
           </div>
         </div>
@@ -110,7 +110,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
           <span className="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300/90">
             Automated Policies
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-purple-500/20 bg-purple-500/20 border-purple-500/40 text-purple-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-purple-500/20 bg-purple-500/20 border-purple-500/40 text-purple-400">
             <Zap size={18} strokeWidth={2.3} />
           </div>
         </div>

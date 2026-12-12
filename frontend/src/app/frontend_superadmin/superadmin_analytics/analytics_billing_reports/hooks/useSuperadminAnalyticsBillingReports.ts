@@ -4,6 +4,7 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_BILLING_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/api/superadmin_analytics_billing_reports.query_keys';
 import { fetchBillingReportsOverview } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/api/superadmin_analytics_billing_reports.api';
 import { DEFAULT_BILLING_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
@@ -50,7 +51,13 @@ export function useSuperadminAnalyticsBillingReports() {
 
   const { data: response, isPending, isError, error, refetch } = useQuery({
     queryKey: SUPERADMIN_BILLING_REPORTS_QUERY_KEYS.overview(queryFilters as unknown as Record<string, unknown>),
-    queryFn: () => fetchBillingReportsOverview(filters),
+    queryFn: async () => {
+      const res = await fetchBillingReportsOverview(filters);
+      if (!res.success && !isFrontendDemoModeEnabled()) {
+        throw new Error(res.message || 'Failed to load billing reports');
+      }
+      return res;
+    },
   });
 
   const reportData = response?.data;

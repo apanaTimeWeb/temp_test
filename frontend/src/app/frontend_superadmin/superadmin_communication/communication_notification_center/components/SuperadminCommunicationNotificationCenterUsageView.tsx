@@ -92,7 +92,7 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
             <div className={`pointer-events-none absolute -right-6 -bottom-6 w-28 h-28 rounded-full blur-2xl motion-safe:transition-all motion-safe:duration-500 ${blurColor}`} />
             <div className="relative flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className={`p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md ${iconStyle}`}>
+                <div className={`p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md ${iconStyle}`}>
                   <Icon className="w-5 h-5" strokeWidth={2.3} />
                 </div>
                 <div>
@@ -163,7 +163,7 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
               {usage.dailyVolume.map((day) => {
                 const total = day.email + day.sms + day.whatsapp;
                 return (
-                  <tr key={day.date} className="hover:bg-indigo-950/20 transition-colors text-slate-800 dark:text-slate-200">
+                  <tr key={day.date} className="hover:bg-indigo-950/20 motion-safe:transition-colors text-slate-800 dark:text-slate-200">
                     <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{day.date}</td>
                     <td className="px-3.5 py-2.5 text-sky-600 dark:text-sky-400 font-semibold">{day.email.toLocaleString()}</td>
                     <td className="px-3.5 py-2.5 text-emerald-600 dark:text-emerald-400 font-semibold">{day.sms.toLocaleString()}</td>

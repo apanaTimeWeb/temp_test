@@ -15,7 +15,7 @@ export default function SuperadminUsageOverviewNotFound() {
       </p>
       <Link
         href={SUPERADMIN_USAGE_OVERVIEW_ROUTES.root}
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-on-primary hover:bg-primary-hover transition-colors"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-on-primary hover:bg-primary-hover motion-safe:transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Usage Overview

@@ -80,7 +80,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                     const rawAction = String((rule as unknown as { action?: unknown }).action ?? rule.type ?? '').toUpperCase();
                     const isBlocked = rawAction === 'BLOCK' || rawAction === 'BLOCKED';
                     return (
-                      <tr key={rule.id} className="transition-colors hover:bg-indigo-950/20">
+                      <tr key={rule.id} className="motion-safe:transition-colors hover:bg-indigo-950/20">
                         <td className="py-3.5 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200">
                           <span className="bg-white dark:bg-[#0b0e28] text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-lg border border-indigo-500/30 shadow-inner">
                             {rule.ip}

@@ -147,7 +147,7 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
                 <tr
                   key={log.id}
                   onClick={() => setSelectedNotification(log)}
-                  className="hover:bg-indigo-950/25 transition-colors cursor-pointer text-slate-800 dark:text-slate-200"
+                  className="hover:bg-indigo-950/25 motion-safe:transition-colors cursor-pointer text-slate-800 dark:text-slate-200"
                   data-testid={`log-row-${log.id}`}
                 >
                   {/* Recipient & Target */}
@@ -238,7 +238,7 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
                       <button
                         type="button"
                         onClick={() => setSelectedNotification(log)}
-                        className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+                        className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 motion-safe:transition-colors"
                         title="View Full Timeline"
                       >
                         <Eye className="w-4 h-4" />

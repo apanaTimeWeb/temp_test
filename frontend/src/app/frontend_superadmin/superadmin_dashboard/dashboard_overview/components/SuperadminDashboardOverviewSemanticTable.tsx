@@ -91,7 +91,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-left hover:text-indigo-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-left hover:text-indigo-300 motion-safe:transition-colors cursor-pointer"
                       onClick={() => {
                         setSort((current) => current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' });
                         setPage(0);
@@ -121,7 +121,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
             visibleRows.map((row: T, rowIndex: number) => (
               <tr
                 key={getRowId ? getRowId({ data: row }) : stableRowKey(row)}
-                className={`border-b border-border last:border-b-0 ${rowIndex % 2 === 0 ? 'bg-card' : 'bg-surface-zebra'} hover:bg-surface-hover transition-colors ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
+                className={`border-b border-border last:border-b-0 ${rowIndex % 2 === 0 ? 'bg-card' : 'bg-surface-zebra'} hover:bg-surface-hover motion-safe:transition-colors ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
               >
                 {columns.map((column, index) => {
                   const field = column.field ?? `column-${index}`;

@@ -82,10 +82,10 @@ export function SuperadminUsageQuotaRequestsTable({
               const isPending = req.status === 'PENDING';
 
               return (
-                <tr key={req.id} className="hover:bg-indigo-500/[0.06] transition-colors group">
+                <tr key={req.id} className="hover:bg-indigo-500/[0.06] motion-safe:transition-colors group">
                   {/* Library & Plan */}
                   <td className="py-3.5 px-4">
-                    <div className="font-bold text-slate-900 dark:text-white group-hover:text-amber-300 transition-colors">
+                    <div className="font-bold text-slate-900 dark:text-white group-hover:text-amber-300 motion-safe:transition-colors">
                       {req.libraryName}
                     </div>
                     <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">

@@ -105,7 +105,7 @@ export default function SuperadminSupportTicketsCreateModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -115,7 +115,7 @@ export default function SuperadminSupportTicketsCreateModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-ticket-title"
-        className="w-full max-w-xl rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0a0d22] shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/80 flex flex-col max-h-[90vh] my-auto overflow-hidden text-slate-900 dark:text-white animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="w-full max-w-xl rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0a0d22] shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/80 flex flex-col max-h-[90vh] my-auto overflow-hidden text-slate-900 dark:text-white motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header - Fixed at Top */}
@@ -136,7 +136,7 @@ export default function SuperadminSupportTicketsCreateModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer shrink-0"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -236,7 +236,7 @@ export default function SuperadminSupportTicketsCreateModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer active:scale-[0.97]"
+              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer active:scale-[0.97]"
             >
               Cancel
             </button>
@@ -244,7 +244,7 @@ export default function SuperadminSupportTicketsCreateModal({
               type="submit"
               className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-indigo-600 text-xs font-bold text-white hover:from-rose-500 hover:to-indigo-500 shadow-lg shadow-slate-200/60 dark:shadow-rose-950/40 hover:shadow-rose-500/30 motion-safe:transition-all motion-safe:duration-150 cursor-pointer active:scale-[0.97] group"
             >
-              <Plus size={15} strokeWidth={2.5} className="group-hover:scale-110 transition-transform" />
+              <Plus size={15} strokeWidth={2.5} className="group-hover:scale-110 motion-safe:transition-transform" />
               <span>Create Ticket</span>
             </button>
           </div>

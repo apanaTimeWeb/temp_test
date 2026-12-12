@@ -76,7 +76,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
 
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SYSTEM_HEALTH}
-              className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-300 flex items-center gap-1 motion-safe:transition-colors"
             >
               <span>Telemetry</span>
               <ArrowUpRight size={13} />
@@ -175,7 +175,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
 
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SUPPORT_TICKETS}
-              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 flex items-center gap-1 motion-safe:transition-colors"
             >
               <span>Tickets</span>
               <ArrowUpRight size={13} />
@@ -200,7 +200,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
                         {ticket.libraryName}
                       </span>
                     </div>
-                    <p className="text-xs font-semibold text-slate-900 dark:text-white group-hover:text-indigo-200 transition-colors line-clamp-1">
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white group-hover:text-indigo-200 motion-safe:transition-colors line-clamp-1">
                       {ticket.subject}
                     </p>
                   </div>
@@ -212,7 +212,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
                     <Clock size={11} />
                     SLA: {ticket.slaMinutesRemaining}m remaining
                   </span>
-                  <span className="text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+                  <span className="text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white motion-safe:transition-colors">
                     {ticket.createdAt}
                   </span>
                 </div>

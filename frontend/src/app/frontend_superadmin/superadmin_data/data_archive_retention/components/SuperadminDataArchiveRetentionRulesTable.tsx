@@ -61,7 +61,7 @@ export function SuperadminDataArchiveRetentionRulesTable({
             {paginatedRules.map((rule) => (
               <tr
                 key={rule.id}
-                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
+                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 motion-safe:transition-colors"
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
@@ -136,7 +136,7 @@ export function SuperadminDataArchiveRetentionRulesTable({
                     onClick={() => onEditRule(rule)}
                     className="group inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:text-white bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 hover:border-rose-400/50 rounded-xl motion-safe:transition-all motion-safe:duration-300 shadow-xs active:scale-[0.97] cursor-pointer"
                   >
-                    <span className="p-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300 group-hover:rotate-45 transition-transform motion-safe:duration-300">
+                    <span className="p-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300 group-hover:rotate-45 motion-safe:transition-transform motion-safe:duration-300">
                       <Settings className="w-3 h-3" />
                     </span>
                     <span>Configure</span>

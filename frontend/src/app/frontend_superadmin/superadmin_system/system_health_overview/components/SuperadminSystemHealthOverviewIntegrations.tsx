@@ -107,7 +107,7 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 hover:border-rose-500/30 motion-safe:transition-all group"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 group-hover:scale-105 transition-transform">
+                    <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 group-hover:scale-105 motion-safe:transition-transform">
                       <IntegrationIcon size={16} aria-hidden="true" />
                     </div>
                     <div>

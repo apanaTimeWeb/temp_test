@@ -84,7 +84,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                 key={s}
                 type="button"
                 onClick={() => { onFilterScopeChange(s); setPage(0); }}
-                className={`px-3 py-1.5 rounded-md transition-colors ${
+                className={`px-3 py-1.5 rounded-md motion-safe:transition-colors ${
                   filterScope === s
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -127,7 +127,7 @@ export function SuperadminDataExportManagementJobQueueTable({
             {paginatedJobs.map((job) => (
               <tr
                 key={job.id}
-                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
+                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 motion-safe:transition-colors"
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
@@ -216,7 +216,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                         type="button"
                         onClick={() => handleCopyHash(job.sha256Checksum!)}
                         title="Copy SHA-256"
-                        className="p-1 hover:text-slate-900 dark:hover:text-white transition-colors"
+                        className="p-1 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors"
                       >
                         <Copy className="w-3 h-3" />
                       </button>
@@ -234,7 +234,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                     <a
                       href={job.downloadUrl}
                       download
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 rounded-lg transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 rounded-lg motion-safe:transition-colors"
                     >
                       <Download className="w-3 h-3" />
                       Download
@@ -243,7 +243,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                     <button
                       type="button"
                       onClick={() => onCancelJob(job.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 motion-safe:transition-colors"
                     >
                       <XCircle className="w-3 h-3" />
                       Cancel

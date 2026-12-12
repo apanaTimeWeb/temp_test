@@ -104,7 +104,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
           aria-modal="true"
           aria-labelledby="record-detail-title"
         >
-          <div className="w-full max-w-lg p-6 rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/60 space-y-4 animate-in fade-in-50 zoom-in-95">
+          <div className="w-full max-w-lg p-6 rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/60 space-y-4 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95">
             <div className="flex items-center justify-between border-b border-indigo-500/20 pb-3">
               <div>
                 <span className="text-[10px] font-bold font-mono text-sky-600 dark:text-sky-400 uppercase tracking-wider">
@@ -117,7 +117,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
               <button
                 type="button"
                 onClick={() => setSelectedRecord(null)}
-                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/10 cursor-pointer transition-colors"
+                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/10 cursor-pointer motion-safe:transition-colors"
                 aria-label="Close details"
               >
                 <X size={18} />
@@ -166,7 +166,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
               <button
                 type="button"
                 onClick={() => setSelectedRecord(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white motion-safe:transition-colors cursor-pointer"
               >
                 Close
               </button>

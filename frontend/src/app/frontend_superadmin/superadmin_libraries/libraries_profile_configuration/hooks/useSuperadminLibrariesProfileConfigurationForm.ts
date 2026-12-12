@@ -17,8 +17,13 @@ import {
   SuperadminLibrariesProfileConfigurationSchema,
   type SuperadminSystemProfileFormValues,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
-import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_PREVIEW_DEFAULTS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/mocks/fixtures/SuperadminLibrariesProfileConfigurationPreviewDefaults';
 import { useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard';
+
+const EMPTY_PROFILE_DEFAULTS: SuperadminSystemProfileFormValues = {
+  fullName: '',
+  email: '',
+  phone: '',
+};
 
 /**
  * @description Manages profile form state, backend hydration, and idempotent profile updates.
@@ -40,7 +45,7 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     formState: { errors, isDirty },
   } = useForm<SuperadminSystemProfileFormValues>({
     resolver: zodResolver(SuperadminLibrariesProfileConfigurationSchema),
-    defaultValues: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_PREVIEW_DEFAULTS,
+    defaultValues: EMPTY_PROFILE_DEFAULTS,
     mode: 'onBlur',
   });
 
@@ -51,7 +56,7 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
         const payloadObj = extractSuperadminObject(res);
         if (active && payloadObj) {
           reset({
-            ...SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_PREVIEW_DEFAULTS,
+            ...EMPTY_PROFILE_DEFAULTS,
             ...(payloadObj as Partial<SuperadminSystemProfileFormValues>),
           });
         }
@@ -75,7 +80,7 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
       idempotencyKeyRef.current = createIdempotencyKey();
     }
     try {
-      await updateLibraryProfile(
+      const res = await updateLibraryProfile(
         {
           fullName: data.fullName,
           email: data.email,
@@ -83,9 +88,12 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
         },
         idempotencyKeyRef.current,
       );
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to update profile.');
+      }
       idempotencyKeyRef.current = null;
       reset(data);
-      setProfilePreviewMessage(`Profile updated successfully for ${data.fullName}!`);
+      setProfilePreviewMessage(res.message || `Profile updated successfully for ${data.fullName}!`);
     } catch (error) {
       setProfileErrorMessage(error instanceof Error ? error.message : 'Failed to update profile.');
     } finally {

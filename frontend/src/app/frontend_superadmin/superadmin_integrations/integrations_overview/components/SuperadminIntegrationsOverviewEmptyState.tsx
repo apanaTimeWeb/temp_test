@@ -1,4 +1,4 @@
-// components/SuperadminIntegrationsOverviewEmptyState.tsx
+﻿// components/SuperadminIntegrationsOverviewEmptyState.tsx
 // RESPONSIBILITY: Render empty state UI when no integration records match active filters.
 // DATA FLOW: Props -> SuperadminIntegrationsOverviewEmptyState -> JSX.
 'use client';
@@ -31,7 +31,7 @@ export const SuperadminIntegrationsOverviewEmptyState: React.FC<SuperadminIntegr
         <button
           type="button"
           onClick={onResetFilters}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-2 text-xs font-semibold text-white cursor-pointer transition-opacity min-w-32 justify-center shadow-md shadow-indigo-500/25"
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-2 text-xs font-semibold text-white cursor-pointer motion-safe:transition-opacity min-w-32 justify-center shadow-md shadow-indigo-500/25"
         >
           <RotateCcw size={14} />
           <span>Reset Filters</span>

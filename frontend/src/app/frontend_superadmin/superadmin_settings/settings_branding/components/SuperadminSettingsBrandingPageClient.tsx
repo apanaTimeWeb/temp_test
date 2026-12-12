@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useSuperadminSettingsBrandingValidationMessage } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/hooks/useSuperadminSettingsBrandingValidationMessage';
 import { useState, useEffect, useRef } from 'react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchBrandingSettings,
   updateBrandingSettings,
@@ -65,11 +66,20 @@ export default function SuperadminSettingsBrandingPageClient() {
     setValue('accentColor', readToken('--branding-accent-default'), { shouldValidate: true });
     let active = true;
     void fetchBrandingSettings().then((res) => {
+      if (!res.success && !isFrontendDemoModeEnabled()) {
+        throw new Error(res.message || 'Failed to load branding settings');
+      }
       const payloadObj = extractSuperadminObject(res);
       if (active && payloadObj) {
         reset({ ...SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS, ...(payloadObj as Partial<SuperadminSystemBrandingFormValues>) });
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load branding settings', {
+          id: 'superadmin:settings_branding:load-error',
+        });
+      }
+    });
     return () => { active = false; };
   }, [setValue, reset]);
 
@@ -114,7 +124,10 @@ export default function SuperadminSettingsBrandingPageClient() {
                 noValidate
                 onSubmit={handleSubmit((data) => {
                   void updateBrandingSettings({ libraryName: data.libraryName, tagline: data.tagline, primaryColor: data.primaryColor, accentColor: data.accentColor })
-                    .then(() => {
+                    .then((res) => {
+                      if (!res.success) {
+                        throw new Error(res.message || 'Failed to save branding settings');
+                      }
                       setValidationMessage('Branding settings saved successfully.');
                       toast.success('Branding settings saved.', {
                         id: 'superadmin:settings_branding:save-success',

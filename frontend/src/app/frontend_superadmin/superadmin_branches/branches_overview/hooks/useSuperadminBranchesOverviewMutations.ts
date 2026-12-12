@@ -99,18 +99,30 @@ export function useSuperadminBranchesOverviewMutations({
       ...(updates.workingHours !== undefined ? { workingHours: updates.workingHours } : {}),
       ...(updates.weeklyHolidays !== undefined ? { weeklyHolidays: updates.weeklyHolidays } : {}),
       ...(updates.allowedModules !== undefined ? { allowedModules: updates.allowedModules } : {}),
-    }, createIdempotencyKey()).catch((err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update branch details', { id: `superadmin-branch-update-error:${id}` });
-    });
+    }, createIdempotencyKey())
+      .then((res) => {
+        if (!res.success) {
+          toast.error(res.message || 'Failed to update branch details', { id: `superadmin-branch-update-error:${id}` });
+        }
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update branch details', { id: `superadmin-branch-update-error:${id}` });
+      });
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'EDIT', performedBy: 'SuperAdmin', details: 'Address, contact or operational settings updated' });
   }, [branches, recordAudit, setBranches]);
 
   const updateStatus = useCallback((id: string, status: BranchOperatingStatus, action: BranchAuditLog['action'], details: string, reason?: string, isArchived?: boolean) => {
     setBranches((prev) => prev.map((b) => (b.id === id ? { ...b, status, ...(isArchived !== undefined ? { isArchived } : {}), lastAuditAction: details } : b)));
-    void updateSuperadminBranchStatusApi(id, status, reason, createIdempotencyKey()).catch((err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update branch status', { id: `superadmin-branch-status-error:${id}` });
-    });
+    void updateSuperadminBranchStatusApi(id, status, reason, createIdempotencyKey())
+      .then((res) => {
+        if (!res.success) {
+          toast.error(res.message || 'Failed to update branch status', { id: `superadmin-branch-status-error:${id}` });
+        }
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update branch status', { id: `superadmin-branch-status-error:${id}` });
+      });
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action, performedBy: 'SuperAdmin', details, reason });
   }, [branches, recordAudit, setBranches]);
@@ -132,9 +144,15 @@ export function useSuperadminBranchesOverviewMutations({
 
   const transferManager = useCallback((id: string, newManager: { name: string; email: string; phone: string }, reason: string) => {
     setBranches((prev) => prev.map((b) => (b.id === id ? { ...b, managerName: newManager.name, managerEmail: newManager.email, managerPhone: newManager.phone, lastAuditAction: `Manager Transferred to ${newManager.name}` } : b)));
-    void transferSuperadminBranchManagerApi(id, newManager.name, newManager.email, createIdempotencyKey(), { managerPhone: newManager.phone, reason }).catch((err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to transfer branch manager', { id: `superadmin-branch-transfer-error:${id}` });
-    });
+    void transferSuperadminBranchManagerApi(id, newManager.name, newManager.email, createIdempotencyKey(), { managerPhone: newManager.phone, reason })
+      .then((res) => {
+        if (!res.success) {
+          toast.error(res.message || 'Failed to transfer branch manager', { id: `superadmin-branch-transfer-error:${id}` });
+        }
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to transfer branch manager', { id: `superadmin-branch-transfer-error:${id}` });
+      });
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'TRANSFER_MANAGER', performedBy: 'SuperAdmin', details: `Manager changed from "${target.managerName}" to "${newManager.name}"`, reason });
   }, [branches, recordAudit, setBranches]);

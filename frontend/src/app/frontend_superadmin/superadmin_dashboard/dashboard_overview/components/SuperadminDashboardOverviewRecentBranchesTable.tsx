@@ -45,7 +45,7 @@ export default function SuperadminDashboardOverviewRecentBranchesTable({
             {/* Left: Branch & Library Info */}
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-slate-900 dark:text-white text-sm group-hover:text-cyan-300 transition-colors">
+                <span className="font-bold text-slate-900 dark:text-white text-sm group-hover:text-cyan-300 motion-safe:transition-colors">
                   {branch.branchName}
                 </span>
                 <span

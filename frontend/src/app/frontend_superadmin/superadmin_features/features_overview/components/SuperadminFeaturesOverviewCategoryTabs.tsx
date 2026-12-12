@@ -35,7 +35,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search 16 modules, endpoints, or descriptions..."
-            className="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors"
+            className="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 motion-safe:transition-colors"
           />
         </div>
 

@@ -6,32 +6,24 @@ type AdminDashboardTimeRange,
 import { AdminDashboardOverviewDestinations } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardOverviewDestinations';
 import { AdminDashboardOperationsPulse } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardOperationsPulse';
 import { AdminDashboardOverviewKpis } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardOverviewKpis';
-import {
-ADMIN_DASHBOARD_BRANCH_METRICS,
-ADMIN_DASHBOARD_DESTINATIONS,
-getAdminDashboardTimeMultiplier,
-} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
-import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { ADMIN_DASHBOARD_DESTINATIONS } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
+import { useAdminDashboardOverviewData } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/hooks/useAdminDashboardOverviewData';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
 import {
-Armchair,
-Building2,
-Clock,
-CreditCard,
-LayoutGrid,
-Receipt,
-RefreshCw,
-Users,
-WalletCards,
-X
+  Armchair,
+  Building2,
+  Clock,
+  CreditCard,
+  LayoutGrid,
+  Receipt,
+  RefreshCw,
+  Users,
+  WalletCards,
+  X,
 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect,useMemo,useRef,useState } from 'react';
-import { fetchAdminDashboardOverview } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { toast } from 'sonner';
+import { useState } from 'react';
 
 /**
  * Renders the canonical dashboard landing page for the multi-library Admin.
@@ -39,142 +31,11 @@ import { toast } from 'sonner';
  */
 export default function AdminDashboardOverviewMain() {
   const t = useTranslations('ADMIN_DASHBOARD');
-  const locale = useLocale();
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { selectedBranchId, branches } = useAdminBranch();
-
-  // Global Time Horizon State
   const [timeRange, setTimeRange] = useState<AdminDashboardTimeRange>('this_month');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [remoteOverview, setRemoteOverview] = useState<{
-    activeMembers?: number;
-    totalMembers?: number;
-    expiringMembers?: number;
-    occupiedSeats?: number;
-    totalSeats?: number;
-    totalLockers?: number;
-    occupiedLockers?: number;
-    monthlyRevenueMinor?: string;
-    monthlyExpenseMinor?: string;
-    pendingDuesMinor?: string;
-    openComplaints?: number;
-    openEnquiries?: number;
-    unreadNotifications?: number;
-  } | null>(null);
-  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    void fetchAdminDashboardOverview<NonNullable<typeof remoteOverview>>(selectedBranchId).then((res) => {
-      if (active && res.success && res.data && typeof res.data === 'object') {
-        setRemoteOverview(res.data);
-      }
-    }).catch(() => undefined);
-    return () => {
-      active = false;
-      if (syncTimerRef.current) {
-        clearTimeout(syncTimerRef.current);
-      }
-    };
-  }, [selectedBranchId]);
-
-  const rawMetrics = useMemo(() => {
-    const emptyBase = {
-      branches: selectedBranchId && selectedBranchId !== 'all' ? '1' : String(branches.length || 0),
-      branchesSub: selectedBranchId && selectedBranchId !== 'all' ? t('KPI_BRANCHES_TREND_SINGLE') : t('KPI_BRANCHES_TREND_ALL'),
-      members: '0',
-      membersSub: '0 total',
-      occupancy: '0%',
-      occupancySub: '0 / 0 seats',
-      revenue: formatAdminDashboardCurrency(0, locale),
-      revenueNum: 0,
-      revenueSub: t('REALIZED_CUSTOM_UNSET_SUB'),
-    };
-    const base = isDemoMode
-      ? (ADMIN_DASHBOARD_BRANCH_METRICS[selectedBranchId] ?? ADMIN_DASHBOARD_BRANCH_METRICS.all)
-      : emptyBase;
-    if (!remoteOverview) return base;
-    const revMajor =
-      remoteOverview.monthlyRevenueMinor !== undefined
-        ? Math.round(Number(remoteOverview.monthlyRevenueMinor) / 100)
-        : base.revenueNum;
-    const occPct =
-      remoteOverview.totalSeats && remoteOverview.totalSeats > 0
-        ? `${Math.round(((remoteOverview.occupiedSeats ?? 0) / remoteOverview.totalSeats) * 100)}%`
-        : base.occupancy;
-    return {
-      ...base,
-      branches: selectedBranchId && selectedBranchId !== 'all' ? '1' : String(branches.length || 1),
-      members:
-        remoteOverview.activeMembers !== undefined
-          ? String(remoteOverview.activeMembers)
-          : base.members,
-      membersSub:
-        remoteOverview.totalMembers !== undefined
-          ? `${remoteOverview.totalMembers} total`
-          : base.membersSub,
-      occupancy: occPct,
-      occupancySub:
-        remoteOverview.totalSeats !== undefined
-          ? `${remoteOverview.occupiedSeats ?? 0} / ${remoteOverview.totalSeats} seats`
-          : base.occupancySub,
-      revenueNum: Number.isFinite(revMajor) ? revMajor : base.revenueNum,
-      revenue: Number.isFinite(revMajor)
-        ? formatAdminDashboardCurrency(revMajor, locale)
-        : base.revenue,
-    };
-  }, [branches.length, isDemoMode, locale, remoteOverview, selectedBranchId, t]);
-
-  const handleSyncOverview = () => {
-    if (syncTimerRef.current) {
-      clearTimeout(syncTimerRef.current);
-    }
-    setIsSyncing(true);
-    void fetchAdminDashboardOverview<NonNullable<typeof remoteOverview>>(selectedBranchId)
-      .then((res) => {
-        if (res.success && res.data && typeof res.data === 'object') {
-          setRemoteOverview(res.data);
-          toast.success(t('SYNC_SUCCESS_TOAST'), { id: 'admin-dashboard-sync-overview' });
-        } else {
-          toast.error('Failed to sync dashboard overview', { id: 'admin-dashboard-sync-overview' });
-        }
-      })
-      .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to sync dashboard overview', { id: 'admin-dashboard-sync-overview' });
-      })
-      .finally(() => {
-        syncTimerRef.current = setTimeout(() => {
-          syncTimerRef.current = null;
-          setIsSyncing(false);
-        }, 250);
-      });
-  };
-
-  const dynamicRevenue = useMemo(() => {
-    const base = rawMetrics.revenueNum;
-    const multiplier = getAdminDashboardTimeMultiplier(timeRange, customStartDate, customEndDate);
-    if (timeRange === 'today') {
-      const val = Math.round(base * multiplier);
-      return { value: formatAdminDashboardCurrency(val, locale), subtext: t('REALIZED_TODAY_SUB') };
-    }
-    if (timeRange === 'this_week') {
-      const val = Math.round(base * multiplier);
-      return { value: formatAdminDashboardCurrency(val, locale), subtext: t('REALIZED_WEEK_SUB') };
-    }
-    if (timeRange === 'custom') {
-      if (customStartDate && customEndDate) {
-        const val = Math.round(base * multiplier);
-        return {
-          value: formatAdminDashboardCurrency(val, locale),
-          subtext: t('REALIZED_CUSTOM_SUB', { start: customStartDate, end: customEndDate }),
-        };
-      }
-      return { value: rawMetrics.revenue, subtext: t('REALIZED_CUSTOM_UNSET_SUB') };
-    }
-    return { value: rawMetrics.revenue, subtext: rawMetrics.revenueSub };
-  }, [customEndDate, customStartDate, locale, rawMetrics, t, timeRange]);
+  const { selectedBranchId, isSyncing, remoteOverview, rawMetrics, dynamicRevenue, handleSyncOverview } =
+    useAdminDashboardOverviewData(timeRange, customStartDate, customEndDate);
 
   const periodLabel = timeRange === 'today' ? t('HORIZON_TODAY') : timeRange === 'this_week' ? t('HORIZON_THIS_WEEK') : timeRange === 'custom' ? t('HORIZON_CUSTOM_RANGE') : t('HORIZON_THIS_MONTH');
 

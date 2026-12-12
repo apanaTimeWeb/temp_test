@@ -79,12 +79,12 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
   return (
     <div
-      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md overflow-hidden animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-xl rounded-3xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/80 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 motion-safe:duration-200">
+      <div className="w-full max-w-xl rounded-3xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/80 overflow-hidden flex flex-col max-h-[90vh] motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-indigo-500/20 bg-white dark:bg-[#060818]/95 backdrop-blur-md">
           <div className="flex items-center gap-3">
@@ -101,7 +101,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -238,7 +238,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
                     <button
                       type="button"
                       onClick={() => onDelete(ovr.id)}
-                      className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
                       title="Remove Override"
                     >
                       <Trash2 size={14} />
@@ -254,7 +254,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>

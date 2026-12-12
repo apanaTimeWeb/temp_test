@@ -58,7 +58,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
 
   const drawerContent = (
     <div
-      className="sa-panel-overlay fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex justify-end animate-in fade-in motion-safe:duration-200"
+      className="sa-panel-overlay fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex justify-end motion-safe:animate-in fade-in motion-safe:duration-200"
       role="presentation"
       onClick={onClose}
       data-testid="superadmin-superadmin-audit-logs-overview-detail-drawer-div-line-58"
@@ -66,7 +66,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
       <div className="sa-panel-backdrop sr-only" aria-hidden="true" />
       <div
         ref={drawerRef}
-        className="sa-panel-drawer relative w-full max-w-lg bg-white dark:bg-[#0a0e27] border-l border-indigo-500/30 text-slate-900 dark:text-white shadow-2xl shadow-black/90 h-full flex flex-col overflow-hidden animate-in slide-in-from-right motion-safe:duration-200 ease-out"
+        className="sa-panel-drawer relative w-full max-w-lg bg-white dark:bg-[#0a0e27] border-l border-indigo-500/30 text-slate-900 dark:text-white shadow-2xl shadow-black/90 h-full flex flex-col overflow-hidden motion-safe:animate-in slide-in-from-right motion-safe:duration-200 ease-out"
         role="dialog"
         aria-modal="true"
         aria-label={t("COPY.SAMPLE_AUDIT_ENTRY_ARIA_LABEL", { id: log.id })}

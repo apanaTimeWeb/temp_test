@@ -13,7 +13,7 @@ export default function SuperadminDashboardOverviewTopKpis({ cards }: Superadmin
       <div className="flex items-center justify-between mb-3 px-1">
         <h2 className="text-sm font-bold uppercase tracking-wider text-primary-text flex items-center gap-2">
           <span>Platform Key Metrics (12 Essential KPIs)</span>
-          <span className="text-[11px] font-medium text-secondary lowercase">(click any card to view detailed list)</span>
+          <span className="text-badge font-medium text-secondary lowercase">(click any card to view detailed list)</span>
         </h2>
         <span className="text-xs text-primary-text font-semibold hidden sm:inline-block">
           Auto-synchronized
@@ -24,7 +24,22 @@ export default function SuperadminDashboardOverviewTopKpis({ cards }: Superadmin
         {cards.map((kpi) => (
           <SuperadminDashboardOverviewKpiCard
             key={kpi.title || kpi.icon}
-            {...kpi}
+            title={kpi.title}
+            titleKey={kpi.titleKey}
+            value={kpi.value}
+            valueMinor={kpi.valueMinor}
+            currencyCode={kpi.currencyCode}
+            icon={kpi.icon}
+            subtitle={kpi.subtitle}
+            subtitleKey={kpi.subtitleKey}
+            subtitleAmountMinor={kpi.subtitleAmountMinor}
+            subtitleCurrencyCode={kpi.subtitleCurrencyCode}
+            trend={kpi.trend}
+            progress={kpi.progress}
+            alert={kpi.alert}
+            alertKey={kpi.alertKey}
+            href={kpi.href}
+            colorTheme={kpi.colorTheme}
           />
         ))}
       </div>

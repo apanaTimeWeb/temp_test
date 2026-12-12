@@ -12,6 +12,7 @@ const { toastMock } = vi.hoisted(() => {
   return { toastMock };
 });
 vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
+vi.mock('@/lib/runtimeFeatures', () => ({ isFrontendDemoModeEnabled: () => true }));
 
 describe('SuperAdmin Library Account & Admin Panel Creation Workflow', () => {
   it('renders Create New Library Account CTA in overview page and opens modal', async () => {
@@ -21,7 +22,7 @@ describe('SuperAdmin Library Account & Admin Panel Creation Workflow', () => {
       </NextIntlClientProvider>
     );
 
-    const createBtn = screen.getByText('Create New Library Account');
+    const createBtn = await screen.findByText('Create New Library Account');
     expect(createBtn).toBeTruthy();
 
     await act(async () => {

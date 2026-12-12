@@ -1,6 +1,19 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useSuperadminBranchesOverview } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/hooks/useSuperadminBranchesOverview';
+
+vi.mock('@/lib/runtimeFeatures', () => ({
+  isFrontendDemoModeEnabled: () => true,
+}));
+
+vi.mock('@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api', () => ({
+  fetchSuperadminBranchesApi: vi.fn(async () => ({ success: false, data: null })),
+  fetchSuperadminBranchesLibrariesApi: vi.fn(async () => ({ success: false, data: null })),
+  createSuperadminBranchApi: vi.fn(async () => ({ success: true, data: { id: 'branch-created-1' } })),
+  updateSuperadminBranchApi: vi.fn(async () => ({ success: true, data: {} })),
+  updateSuperadminBranchStatusApi: vi.fn(async () => ({ success: true, data: {} })),
+  transferSuperadminBranchManagerApi: vi.fn(async () => ({ success: true, data: {} })),
+}));
 
 describe('useSuperadminBranchesOverview Hook', () => {
   it('initializes with branches and audit logs', () => {

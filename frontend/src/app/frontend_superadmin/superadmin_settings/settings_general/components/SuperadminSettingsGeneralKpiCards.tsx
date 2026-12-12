@@ -26,7 +26,7 @@ export const SuperadminSettingsGeneralKpiCards: FC = () => {
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Security Baseline
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform group-hover:scale-110 shadow-xs bg-rose-500/15 border-rose-500/30 text-rose-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs bg-rose-500/15 border-rose-500/30 text-rose-400">
             <ShieldCheck size={18} strokeWidth={2.2} />
           </div>
         </div>
@@ -51,7 +51,7 @@ export const SuperadminSettingsGeneralKpiCards: FC = () => {
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Tenant Baseline Quota
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform group-hover:scale-110 shadow-xs bg-amber-500/15 border-amber-500/30 text-amber-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs bg-amber-500/15 border-amber-500/30 text-amber-400">
             <Building2 size={18} strokeWidth={2.2} />
           </div>
         </div>
@@ -72,7 +72,7 @@ export const SuperadminSettingsGeneralKpiCards: FC = () => {
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Compliance & Snapshots
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 transition-transform group-hover:scale-110 shadow-xs bg-cyan-500/15 border-cyan-500/30 text-cyan-400">
+          <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs bg-cyan-500/15 border-cyan-500/30 text-cyan-400">
             <Database size={18} strokeWidth={2.2} />
           </div>
         </div>

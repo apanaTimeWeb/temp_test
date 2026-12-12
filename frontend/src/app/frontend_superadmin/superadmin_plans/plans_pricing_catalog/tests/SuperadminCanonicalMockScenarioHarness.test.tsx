@@ -2,8 +2,8 @@
 // FLOW: Test runner -> superadmin_plans/plans_pricing_catalog/tests/SuperadminCanonicalMockScenarioHarness.test.tsx -> module-local test harness/fixtures -> assertions and regression evidence.
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { SuperadminPlansPricingCatalogHarness as Harness } from './harness/SuperadminPlansPricingCatalogHarness';
-import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '../mocks/scenarios/superadmin_plans_pricing_catalog.scenarios';
+import { SuperadminPlansPricingCatalogHarness as Harness } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/harness/SuperadminPlansPricingCatalogHarness';
+import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/superadmin_plans_pricing_catalog.scenarios';
 
 describe('plans_pricing_catalog canonical mock scenario harness', () => {
   it('declares the six required canonical scenario keys', () => {

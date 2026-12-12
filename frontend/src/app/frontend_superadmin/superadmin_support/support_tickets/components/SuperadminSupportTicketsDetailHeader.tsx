@@ -162,7 +162,7 @@ export default function SuperadminSupportTicketsDetailHeader({
             <button
               type="button"
               aria-label={t('COPY.CLOSE_TICKET_DETAILS')}
-              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 motion-safe:transition-colors cursor-pointer"
               onClick={onClose}
               data-testid="superadmin-support-tickets-support-tickets-detail-close-ticket-details-1"
             >
@@ -224,7 +224,7 @@ export default function SuperadminSupportTicketsDetailHeader({
             </span>
             <select
               aria-label={t('COPY.TICKET_STATUS_LOCAL_PREVIEW_ONLY')}
-              className="flex-1 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0f2c] px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 outline-none hover:border-indigo-400 focus:border-indigo-400 transition-colors cursor-pointer shadow-xs"
+              className="flex-1 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0f2c] px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 outline-none hover:border-indigo-400 focus:border-indigo-400 motion-safe:transition-colors cursor-pointer shadow-xs"
               value={status}
               onChange={(e) => setStatus(e.target.value as SuperadminSupportTicketStatus)}
               data-testid="superadmin-support-tickets-support-tickets-detail-ticket-status-local-preview-only-3"

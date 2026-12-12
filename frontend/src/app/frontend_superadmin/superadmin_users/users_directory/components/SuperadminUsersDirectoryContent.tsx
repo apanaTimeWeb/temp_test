@@ -65,7 +65,7 @@ export default function SuperadminUsersDirectoryContent({ activeTab, users, user
               </thead>
               <tbody className="divide-y divide-border/40">
                 {rolePermissions.map((row) => (
-                  <tr key={row.module} className="hover:bg-indigo-500/5 transition-colors">
+                  <tr key={row.module} className="hover:bg-indigo-500/5 motion-safe:transition-colors">
                     <td className="py-3.5 px-4 text-slate-800 dark:text-slate-200 font-medium">{getRolePermissionModuleLabel(row.module)}</td>
                     <td className="py-3.5 px-4 text-center">
                       <span className="sr-only">{t("COPY.SUPERADMIN_2")} {row.superadmin ? t('COPY.ALLOWED') : t('COPY.NOT_ALLOWED')}</span>

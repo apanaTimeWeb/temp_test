@@ -9,6 +9,7 @@ import {
   createBillingInvoice,
   issueCreditNote,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
+import { SUPERADMIN_BILLING_INVOICES_ROUTES } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config';
 import { toast } from 'sonner';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -51,6 +52,9 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
   useEffect(() => {
     let active = true;
     void fetchBillingInvoices().then((res) => {
+      if (!res.success && !isFrontendDemoModeEnabled()) {
+        throw new Error(res.message || 'Failed to load billing invoices');
+      }
       const items = extractSuperadminArray(res);
       if (active && items) {
         setInvoices(items as SuperadminBillingInvoiceSample[]);
@@ -93,7 +97,10 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
   const handleCreateInvoice = useCallback((newInv: SuperadminBillingInvoiceSample) => {
     setInvoices((prev) => [newInv, ...prev]);
     void createBillingInvoice(toCreateInvoicePayload(newInv), createIdempotencyKey())
-      .then(() => {
+      .then((res) => {
+        if (!res.success) {
+          throw new Error(res.message || 'Failed to create billing invoice');
+        }
         showToast(`Created Platform Tax Invoice ${newInv.id} for ${newInv.tenant}`);
       })
       .catch((err) => {
@@ -127,16 +134,22 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
       items: [{ description: 'Monthly SaaS Recurring Subscription', quantity: 1, rate: 4236.44, amount: 4236.44, sacCode: '998313' }],
     };
     setInvoices((prev) => [autoInv, ...prev]);
-    void createBillingInvoice(toCreateInvoicePayload(autoInv), createIdempotencyKey()).catch((err) => {
-      setInvoices((prev) => prev.filter((item) => item.id !== autoInv.id));
-      toast.error(err instanceof Error ? err.message : 'Failed to persist auto-generated invoice', { id: 'superadmin:billing_invoices:auto-invoice-error' });
-    });
-    showToast(`⚡ Generated recurring billing cycle invoice ${autoInv.id} for Takshashila Study Hall`);
+    void createBillingInvoice(toCreateInvoicePayload(autoInv), createIdempotencyKey())
+      .then((res) => {
+        if (!res.success) {
+          throw new Error(res.message || 'Failed to persist auto-generated invoice');
+        }
+        showToast(`⚡ Generated recurring billing cycle invoice ${autoInv.id} for Takshashila Study Hall`);
+      })
+      .catch((err) => {
+        setInvoices((prev) => prev.filter((item) => item.id !== autoInv.id));
+        toast.error(err instanceof Error ? err.message : 'Failed to persist auto-generated invoice', { id: 'superadmin:billing_invoices:auto-invoice-error' });
+      });
   };
 
   const handleTabChange = (tab: BillingTab) => {
     setActiveTab(tab);
-    router.replace(`/superadmin/superadmin_billing/billing_invoices?tab=${tab}`);
+    router.replace(`${SUPERADMIN_BILLING_INVOICES_ROUTES.SUPERADMIN_BILLING_INVOICES_URLS.PAGE}?tab=${tab}`);
   };
 
   const filteredInvoices = useMemo(() => {
@@ -268,7 +281,10 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
               { invoiceId: creditNoteInvoice.id, creditAmount: Math.max(1, Number(amt) || 1), reason: (rsn && rsn.trim().length >= 3 ? rsn.trim() : 'Billing adjustment credit note') },
               createIdempotencyKey(),
             )
-              .then(() => {
+              .then((res) => {
+                if (!res.success) {
+                  throw new Error(res.message || 'Failed to issue credit note');
+                }
                 showToast(`Issued Credit Note ${cnId} for ₹${amt.toLocaleString('en-IN')} (${rsn})`);
               })
               .catch((err) => {

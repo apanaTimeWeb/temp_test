@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Cable, ArrowLeft } from 'lucide-react';
+import { SUPERADMIN_INTEGRATIONS_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/config/superadmin_integrations_overview.url_config';
 
 export default function SuperadminIntegrationsRootNotFound() {
   return (
@@ -16,7 +17,7 @@ export default function SuperadminIntegrationsRootNotFound() {
       <div>
         <Link
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs sm:text-sm shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
-          href="/superadmin/superadmin_integrations/integrations_overview"
+          href={SUPERADMIN_INTEGRATIONS_OVERVIEW_ROUTES.root}
         >
           <ArrowLeft size={16} />
           <span>Back to Integrations Overview</span>

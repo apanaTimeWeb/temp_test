@@ -36,11 +36,17 @@ export async function fetchImportOverview(): Promise<ImportOverview> {
   const items = extractSuperadminArray(res);
   if (items) {
     return {
-      ...MOCK_IMPORT_OVERVIEW,
+      totalBatchesRun: items.length,
+      totalRecordsIngested: 0,
+      lastMigrationAt: null,
+      activeRollbackSnapshotsCount: 0,
     };
   }
   const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
-  return (payload ?? MOCK_IMPORT_OVERVIEW) as ImportOverview;
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Unexpected response from import overview endpoint');
+  }
+  return payload as ImportOverview;
 }
 
 export async function fetchImportBatches(filters?: {

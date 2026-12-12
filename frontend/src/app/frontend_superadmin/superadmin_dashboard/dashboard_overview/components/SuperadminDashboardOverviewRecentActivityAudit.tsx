@@ -76,7 +76,7 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
 
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SECURITY}
-              className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-300 flex items-center gap-1 motion-safe:transition-colors"
             >
               <span>Security Log</span>
               <ArrowUpRight size={13} />
@@ -154,7 +154,7 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
 
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.AUDIT_LOGS}
-              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 flex items-center gap-1 motion-safe:transition-colors"
             >
               <span>Full Audit</span>
               <ArrowUpRight size={13} />

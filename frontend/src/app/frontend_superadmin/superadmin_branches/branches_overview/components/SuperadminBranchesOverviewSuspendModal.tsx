@@ -51,7 +51,7 @@ export default function SuperadminBranchesOverviewSuspendModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-elevated transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -85,7 +85,7 @@ export default function SuperadminBranchesOverviewSuspendModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-secondary hover:bg-surface-elevated transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-secondary hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>

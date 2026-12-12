@@ -31,12 +31,12 @@ export default function SuperadminNavigationShellSignoutModal({
       data-testid="superadmin-logout-overlay"
     >
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-md transition-opacity animate-in fade-in motion-safe:duration-200"
+        className="fixed inset-0 bg-black/70 backdrop-blur-md motion-safe:transition-opacity motion-safe:animate-in fade-in motion-safe:duration-200"
         onClick={onClose}
         aria-hidden="true"
       />
       <section
-        className="relative z-10 w-full max-w-sm rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0b0c20] p-6 text-slate-900 dark:text-white shadow-2xl animate-in zoom-in-95 fade-in motion-safe:duration-200 focus:outline-none"
+        className="relative z-10 w-full max-w-sm rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0b0c20] p-6 text-slate-900 dark:text-white shadow-2xl motion-safe:animate-in zoom-in-95 fade-in motion-safe:duration-200 focus:outline-none"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="superadmin-logout-title"
@@ -80,14 +80,14 @@ export default function SuperadminNavigationShellSignoutModal({
             type="button"
             autoFocus
             onClick={onClose}
-            className="border border-white/10 rounded-lg px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-white/5 transition-colors cursor-pointer"
+            className="border border-white/10 rounded-lg px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-white/5 motion-safe:transition-colors cursor-pointer"
           >
             {t('COPY.CANCEL')}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="bg-red-600 text-white rounded-lg px-4 py-2 text-sm font-semibold hover:bg-red-700 transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+            className="bg-red-600 text-white rounded-lg px-4 py-2 text-sm font-semibold hover:bg-red-700 motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
           >
             <LogOut size={14} strokeWidth={2} />
             <span>{t('COPY.LOG_OUT')}</span>

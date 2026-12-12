@@ -190,7 +190,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
               </div>
               <div className="min-w-0">
                 <h4 className="text-sm font-bold text-text-primary font-mono flex items-center gap-2">
-                  <span className="text-text-primary group-hover:text-rose-200 transition-colors">{f.ip}</span>
+                  <span className="text-text-primary group-hover:text-rose-200 motion-safe:transition-colors">{f.ip}</span>
                   <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/20 px-2.5 py-0.5 rounded border border-rose-500/30 shadow-xs">
                     Flagged Source
                   </span>

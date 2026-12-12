@@ -96,7 +96,7 @@ export default function SuperadminNavigationShellAlertsDropdown({
           <button
             type="button"
             onClick={onMarkAllRead}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 motion-safe:transition-colors cursor-pointer"
             data-testid="superadmin-navigation-header-mark-read-9"
           >
             <CheckCircle size={12} />
@@ -161,7 +161,7 @@ export default function SuperadminNavigationShellAlertsDropdown({
         <Link
           href={SUPERADMIN_NAVIGATION_ROUTES.audit_logs}
           onClick={onClose}
-          className="sa-panel-view-all w-full text-center text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 py-1 transition-colors"
+          className="sa-panel-view-all w-full text-center text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 py-1 motion-safe:transition-colors"
           data-testid="superadmin-navigation-header-view-logs-10"
         >
           {t('COPY.VIEW_ALL_LOGS')} →

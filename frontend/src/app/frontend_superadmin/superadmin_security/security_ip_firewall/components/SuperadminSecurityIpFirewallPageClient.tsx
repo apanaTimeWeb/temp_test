@@ -41,6 +41,9 @@ export default function SuperadminSecurityIpFirewallPageClient() {
   useEffect(() => {
     let active = true;
     void fetchIpFirewallRules().then((res) => {
+      if (!res.success && !isFrontendDemoModeEnabled()) {
+        throw new Error(res.message || 'Failed to load IP firewall rules');
+      }
       const items = extractSuperadminArray(res);
       if (active && items) {
         setIpRules(items as (typeof SUPERADMIN_SECURITY_IP_RULES)[number][]);
@@ -78,14 +81,20 @@ export default function SuperadminSecurityIpFirewallPageClient() {
   const handleAddIp = () => {
     if (!newIp) return;
     void createIpFirewallRule({ cidr: newIp.trim(), action: 'BLOCK', reason: 'Blocked via SuperAdmin IP Firewall console' })
-      .then(() => {
+      .then((res) => {
+        if (!res.success) {
+          throw new Error(res.message || 'Failed to save IP rule');
+        }
         const savedCidr = newIp.trim();
         setNewIp('');
         toast.success(`IP rule "${savedCidr}" saved.`, {
           id: 'superadmin:security_ip_firewall:create-success',
         });
-        return fetchIpFirewallRules().then((res) => {
-          const items = extractSuperadminArray(res);
+        return fetchIpFirewallRules().then((listRes) => {
+          if (!listRes.success && !isFrontendDemoModeEnabled()) {
+            throw new Error(listRes.message || 'Failed to reload IP firewall rules');
+          }
+          const items = extractSuperadminArray(listRes);
           if (items) setIpRules(items as (typeof SUPERADMIN_SECURITY_IP_RULES)[number][]);
         });
       })

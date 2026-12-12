@@ -1,4 +1,4 @@
-// components/SuperadminIntegrationsOverviewWebhooksPanel.tsx
+﻿// components/SuperadminIntegrationsOverviewWebhooksPanel.tsx
 // RESPONSIBILITY: Manage webhook endpoints, subscribed event triggers, and failed delivery retries.
 // DATA FLOW: Webhooks & Retries arrays -> SuperadminIntegrationsOverviewWebhooksPanel -> retry triggers.
 'use client';
@@ -81,7 +81,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
 
   return (
     <div className="space-y-6" data-testid="superadmin-webhooks-panel">
-      {/* ── Section 1: Active Webhook Endpoints ── */}
+      {/* â”€â”€ Section 1: Active Webhook Endpoints â”€â”€ */}
       <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/95 via-white dark:via-[#090d24]/95 to-slate-50 dark:to-[#050714]/95 p-5 space-y-4 shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-500/20">
           <div>
@@ -96,7 +96,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer transition-opacity min-w-36 justify-center shadow-md shadow-indigo-500/25"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer motion-safe:transition-opacity min-w-36 justify-center shadow-md shadow-indigo-500/25"
           >
             <Plus size={14} /> Add Webhook Endpoint
           </button>
@@ -139,7 +139,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
                     <button
                       type="button"
                       onClick={() => handleCopySecret(wh.secretMasked, wh.id)}
-                      className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer transition-colors p-0.5"
+                      className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer motion-safe:transition-colors p-0.5"
                       title="Copy Secret"
                     >
                       <Copy size={11} />
@@ -154,14 +154,14 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
                   <button
                     type="button"
                     onClick={() => onTestPingWebhook(wh.id)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors shadow-xs"
+                    className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer motion-safe:transition-colors shadow-xs"
                   >
                     <Send size={11} /> Test Ping
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeleteClick(wh)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 px-2.5 py-1 text-[11px] font-medium hover:bg-rose-500/20 cursor-pointer transition-colors shadow-xs"
+                    className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 px-2.5 py-1 text-[11px] font-medium hover:bg-rose-500/20 cursor-pointer motion-safe:transition-colors shadow-xs"
                   >
                     <Trash2 size={11} /> Delete
                   </button>
@@ -172,7 +172,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
         </div>
       </div>
 
-      {/* ── Section 2: Failed Webhook Retries Queue ── */}
+      {/* â”€â”€ Section 2: Failed Webhook Retries Queue â”€â”€ */}
       <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-white dark:from-[#1c1204]/90 via-white dark:via-[#0e0a18] to-slate-50 dark:to-[#050714] p-5 space-y-4 shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-amber-500/20">
           <div>
@@ -220,7 +220,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
                       type="button"
                       onClick={() => onRetryDelivery(r.id)}
                       disabled={isRetrying}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/20 text-amber-700 dark:text-amber-300 px-3 py-1 font-semibold text-xs hover:bg-amber-500/30 cursor-pointer min-w-32 justify-center shadow-xs transition-opacity disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/20 text-amber-700 dark:text-amber-300 px-3 py-1 font-semibold text-xs hover:bg-amber-500/30 cursor-pointer min-w-32 justify-center shadow-xs motion-safe:transition-opacity disabled:opacity-50"
                     >
                       {isRetrying ? (
                         <Loader2 size={12} className="motion-safe:animate-spin text-amber-600 dark:text-amber-400" />
@@ -245,7 +245,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
         </div>
       </div>
 
-      {/* ── Add Webhook Modal ── */}
+      {/* â”€â”€ Add Webhook Modal â”€â”€ */}
       <SuperadminIntegrationsOverviewWebhookCreateModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}

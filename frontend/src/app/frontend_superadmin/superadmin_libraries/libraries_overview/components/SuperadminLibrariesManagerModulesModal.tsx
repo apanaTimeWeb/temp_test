@@ -112,7 +112,7 @@ export default function SuperadminLibrariesManagerModulesModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 motion-safe:transition-colors"
             title="Close dialog"
           >
             <X size={18} />
@@ -169,7 +169,7 @@ export default function SuperadminLibrariesManagerModulesModal({
                         }`}
                       >
                         <div
-                          className={`p-2 rounded-lg border shrink-0 transition-colors ${
+                          className={`p-2 rounded-lg border shrink-0 motion-safe:transition-colors ${
                             isEnabled
                               ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-700 dark:text-indigo-300'
                               : 'bg-slate-100/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700 text-slate-500'

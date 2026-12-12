@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Bell, ArrowLeft } from 'lucide-react';
+import { SUPERADMIN_COMMUNICATION_NOTICES_ROUTES } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/config/superadmin_communication_notices.url_config';
 
 export default function SuperadminCommunicationRootNotFound() {
   return (
@@ -16,7 +17,7 @@ export default function SuperadminCommunicationRootNotFound() {
       <div>
         <Link
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs sm:text-sm shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
-          href="/superadmin/superadmin_communication/communication_notification_center"
+          href={SUPERADMIN_COMMUNICATION_NOTICES_ROUTES.SUPERADMIN_COMMUNICATION_NOTICES_URLS.NOTIFICATION_CENTER_PAGE}
         >
           <ArrowLeft size={16} />
           <span>Back to Notification Center</span>

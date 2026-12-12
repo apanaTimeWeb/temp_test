@@ -1,6 +1,8 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { fetchSystemHealthOverview } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 import SuperadminSystemHealthOverviewHeaderStatus from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewHeaderStatus';
 import SuperadminSystemHealthOverviewDashboardSections from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewDashboardSections';
@@ -18,6 +20,14 @@ export default function SuperadminSystemHealthOverviewMain() {
     void fetchSystemHealthOverview()
       .then((res) => {
         if (!active || !res || typeof res !== 'object' || Array.isArray(res)) return;
+        if ('success' in res && !res.success) {
+          if (!isFrontendDemoModeEnabled()) {
+            toast.error(res.message || 'Failed to load system health overview', {
+              id: 'superadmin:system_health:load-error',
+            });
+          }
+          return;
+        }
         const obj = res as unknown as Record<string, unknown>;
         const unwrapped =
           obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data) && !('telemetry' in obj)
@@ -27,6 +37,11 @@ export default function SuperadminSystemHealthOverviewMain() {
       })
       .catch((err) => {
         logger.error('SystemHealthOverviewFetchError', err);
+        if (active && !isFrontendDemoModeEnabled()) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load system health overview', {
+            id: 'superadmin:system_health:load-error',
+          });
+        }
       });
     return () => { active = false; };
   }, [refreshTrigger]);

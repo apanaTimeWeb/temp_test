@@ -103,7 +103,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
                   {canSort ? (
                     <button
                       type="button"
-                      className={`inline-flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 hover:text-indigo-300 transition-colors cursor-pointer w-full ${headerAlignClass}`}
+                      className={`inline-flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 hover:text-indigo-300 motion-safe:transition-colors cursor-pointer w-full ${headerAlignClass}`}
                       onClick={() => {
                         setSort((current) =>
                           current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' }
@@ -156,7 +156,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
                 }}
                 tabIndex={onRowClick ? 0 : undefined}
                 role={onRowClick ? 'button' : undefined}
-                className={`border-b border-border/40 last:border-b-0 hover:bg-indigo-500/10 transition-colors ${onRowClick ? 'cursor-pointer' : ''} ${Object.entries(rowClassRules ?? {})
+                className={`border-b border-border/40 last:border-b-0 hover:bg-indigo-500/10 motion-safe:transition-colors ${onRowClick ? 'cursor-pointer' : ''} ${Object.entries(rowClassRules ?? {})
                   .filter(([, matches]) => matches({ data: row }))
                   .map(([className]) => className)
                   .join(' ')}`}

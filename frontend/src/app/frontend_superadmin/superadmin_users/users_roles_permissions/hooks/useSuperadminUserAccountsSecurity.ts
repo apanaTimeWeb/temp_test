@@ -38,11 +38,18 @@ export function useSuperadminUserAccountsSecurity(
     }));
     const target = userAccounts.find((u) => u.id === userId);
     const nextLocked = target ? !target.isLocked : true;
+    const previousAccounts = userAccounts;
     void lockSecurityAccount({
       targetUserId: userId,
       lock: nextLocked,
       reason: reason || 'Security precaution',
+    }).then((res) => {
+      if (!res.success) {
+        setUserAccounts(previousAccounts);
+        toast.error(res.message || 'Failed to sync account lock with server', { id: 'superadmin:superadmin_users:roles_permissions:lock_error' });
+      }
     }).catch((err) => {
+      setUserAccounts(previousAccounts);
       toast.error(err instanceof Error ? err.message : 'Failed to sync account lock with server', { id: 'superadmin:superadmin_users:roles_permissions:lock_error' });
     });
   }, [userAccounts]);
@@ -99,6 +106,10 @@ export function useSuperadminUserAccountsSecurity(
       permissionKey: 'superadmin.users.temp_elevation',
       durationHours: Math.max(1, Math.min(168, durationDays * 24)),
       reason: note || 'Temporary administrative elevation',
+    }).then((res) => {
+      if (!res.success) {
+        toast.error(res.message || 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
+      }
     }).catch((err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
     });

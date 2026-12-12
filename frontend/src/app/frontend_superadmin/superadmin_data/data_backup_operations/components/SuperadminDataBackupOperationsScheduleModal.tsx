@@ -76,7 +76,7 @@ export function SuperadminDataBackupOperationsScheduleModal({
       aria-labelledby="schedule-modal-title"
       data-testid="data_backup-create-schedule-modal"
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card shadow-xl animate-in fade-in zoom-in-95 motion-safe:duration-200">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card shadow-xl motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-200">
         <div className="flex items-center justify-between p-4 border-b border-border bg-white/40 dark:bg-neutral-900/40">
           <div className="flex items-center gap-2 text-foreground font-bold text-sm">
             <span className="p-1.5 rounded-lg bg-pink-500/10 text-pink-400">
@@ -87,7 +87,7 @@ export function SuperadminDataBackupOperationsScheduleModal({
           <button
             type="button"
             onClick={handleModalClose}
-            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors"
+            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-neutral-800 motion-safe:transition-colors"
             aria-label="Close modal"
           >
             <X size={16} />
@@ -220,7 +220,7 @@ export function SuperadminDataBackupOperationsScheduleModal({
               />
               <span
                 aria-hidden="true"
-                className={`relative z-10 flex items-center justify-center w-[24px] h-[24px] min-w-[24px] min-h-[24px] rounded-full bg-white transition-transform motion-safe:duration-300 ease-out select-none shadow-[0_2px_6px_rgba(0,0,0,0.5),0_1px_2px_rgba(255,255,255,0.8)_inset] ${
+                className={`relative z-10 flex items-center justify-center w-[24px] h-[24px] min-w-[24px] min-h-[24px] rounded-full bg-white motion-safe:transition-transform motion-safe:duration-300 ease-out select-none shadow-[0_2px_6px_rgba(0,0,0,0.5),0_1px_2px_rgba(255,255,255,0.8)_inset] ${
                   watch('isActive')
                     ? 'translate-x-[38px] text-emerald-600'
                     : 'translate-x-0 text-slate-800'
@@ -236,14 +236,14 @@ export function SuperadminDataBackupOperationsScheduleModal({
               type="button"
               onClick={handleModalClose}
               disabled={isSubmitting}
-              className="px-3.5 py-2 rounded-lg font-semibold text-muted-foreground hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors"
+              className="px-3.5 py-2 rounded-lg font-semibold text-muted-foreground hover:bg-slate-100 dark:hover:bg-neutral-800 motion-safe:transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold bg-pink-600 hover:bg-pink-700 text-white transition-colors disabled:opacity-50 min-w-32 justify-center cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold bg-pink-600 hover:bg-pink-700 text-white motion-safe:transition-colors disabled:opacity-50 min-w-32 justify-center cursor-pointer"
             >
               {isSubmitting ? (
                 <>

@@ -29,7 +29,7 @@ export function SuperadminDataBackupOperationsEmptyState({
       <button
         type="button"
         onClick={onCreateSchedule}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white transition-colors cursor-pointer"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white motion-safe:transition-colors cursor-pointer"
       >
         <Plus size={14} />
         <span>Create First Backup Policy</span>

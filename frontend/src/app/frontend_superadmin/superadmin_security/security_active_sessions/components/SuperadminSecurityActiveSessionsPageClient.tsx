@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSecurityActiveSessionsPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import { useState, useMemo, useEffect } from 'react';
+import { createIdempotencyKey } from '@/lib/api';
 import {
   fetchActiveSessions,
   revokeActiveSession,
@@ -43,6 +44,9 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
   useEffect(() => {
     let active = true;
     void fetchActiveSessions().then((res) => {
+      if (!res.success && !isFrontendDemoModeEnabled()) {
+        throw new Error(res.message || 'Failed to load active sessions');
+      }
       const items = extractSuperadminArray(res);
       if (active && items) {
         setSessions(items as (typeof SUPERADMIN_SECURITY_SESSIONS)[number][]);
@@ -107,16 +111,21 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
   };
 
   const handleForceLogout = (id: number) => {
+    const removed = sessions.find((s) => s.id === id);
     setSessions((prev) => prev.filter((s) => s.id !== id));
-    void revokeActiveSession(String(id))
+    void revokeActiveSession(String(id), createIdempotencyKey())
       .then((res) => {
         if (res.success) {
           showToast(`Session #${id} revoked.`);
         } else {
-          showToast(tCopy("COPY.SESSION_TERMINATION_UNAVAILABLE", { id }));
+          if (removed) setSessions((prev) => [removed, ...prev]);
+          toast.error(res.message || tCopy("COPY.SESSION_TERMINATION_UNAVAILABLE", { id }), { id: `superadmin:security_active_sessions:revoke-error:${id}` });
         }
       })
-      .catch(() => showToast(tCopy("COPY.SESSION_TERMINATION_UNAVAILABLE", { id })));
+      .catch((err) => {
+        if (removed) setSessions((prev) => [removed, ...prev]);
+        toast.error(err instanceof Error ? err.message : tCopy("COPY.SESSION_TERMINATION_UNAVAILABLE", { id }), { id: `superadmin:security_active_sessions:revoke-error:${id}` });
+      });
   };
 
   const handleAddIp = () => {

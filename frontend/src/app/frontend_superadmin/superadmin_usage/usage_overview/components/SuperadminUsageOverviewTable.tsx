@@ -48,11 +48,11 @@ export function SuperadminUsageOverviewTable({
                 <tr
                   key={lib.id}
                   onClick={() => onSelectLibrary(lib.id)}
-                  className="hover:bg-indigo-500/[0.06] transition-colors cursor-pointer group"
+                  className="hover:bg-indigo-500/[0.06] motion-safe:transition-colors cursor-pointer group"
                 >
                   {/* 1. Library Name */}
                   <td className="py-3.5 px-4">
-                    <div className="font-bold text-slate-900 dark:text-white group-hover:text-sky-300 transition-colors flex items-center gap-1.5">
+                    <div className="font-bold text-slate-900 dark:text-white group-hover:text-sky-300 motion-safe:transition-colors flex items-center gap-1.5">
                       <Building2 className="h-3.5 w-3.5 text-slate-600 dark:text-slate-400 shrink-0" />
                       <span className="truncate max-w-[180px]">{lib.name}</span>
                     </div>

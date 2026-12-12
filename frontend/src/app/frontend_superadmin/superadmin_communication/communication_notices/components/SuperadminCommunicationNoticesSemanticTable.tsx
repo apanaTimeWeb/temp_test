@@ -81,7 +81,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-left font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 hover:text-sky-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-left font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 hover:text-sky-300 motion-safe:transition-colors cursor-pointer"
                       onClick={() => {
                         setSort((current) =>
                           current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' }
@@ -117,7 +117,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
             visibleRows.map((row) => (
               <tr
                 key={getRowId ? getRowId({ data: row }) : stableRowKey(row)}
-                className={`border-b border-border/40 last:border-b-0 hover:bg-sky-500/5 transition-colors ${Object.entries(rowClassRules ?? {})
+                className={`border-b border-border/40 last:border-b-0 hover:bg-sky-500/5 motion-safe:transition-colors ${Object.entries(rowClassRules ?? {})
                   .filter(([, matches]) => matches({ data: row }))
                   .map(([className]) => className)
                   .join(' ')}`}

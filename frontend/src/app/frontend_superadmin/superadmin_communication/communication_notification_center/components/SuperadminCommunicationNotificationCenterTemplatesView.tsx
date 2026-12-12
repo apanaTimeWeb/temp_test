@@ -128,7 +128,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-200 transition-colors">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-200 motion-safe:transition-colors">
                         {tmpl.name}
                       </h3>
                       <span className={`px-2.5 py-0.5 rounded-full text-2xs font-bold ${priorityConfig.badgeClass}`}>

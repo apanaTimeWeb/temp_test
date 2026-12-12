@@ -87,7 +87,7 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
                 <button
                   type="button"
                   onClick={() => setShowCurrentPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-200 motion-safe:transition-colors cursor-pointer"
                   title={showCurrentPassword ? 'Hide password' : 'Show password'}
                 >
                   {showCurrentPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -114,7 +114,7 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
                 <button
                   type="button"
                   onClick={() => setShowNewPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-200 motion-safe:transition-colors cursor-pointer"
                   title={showNewPassword ? 'Hide password' : 'Show password'}
                 >
                   {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -141,7 +141,7 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-200 motion-safe:transition-colors cursor-pointer"
                   title={showConfirmPassword ? 'Hide password' : 'Show password'}
                 >
                   {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}

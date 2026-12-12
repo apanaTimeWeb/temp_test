@@ -22,6 +22,9 @@ export default function SuperadminBillingTransactionsLedger() {
     let active = true;
     void fetchBillingTransactionsLedger()
       .then((res) => {
+        if (!res.success && !isFrontendDemoModeEnabled()) {
+          throw new Error(res.message || 'Failed to load transactions ledger');
+        }
         const payload = (res as { data?: { items?: unknown[] } })?.data;
         const items = Array.isArray(payload?.items) ? payload.items : extractSuperadminArray(res);
         if (active && items) {
@@ -177,7 +180,7 @@ export default function SuperadminBillingTransactionsLedger() {
             </thead>
             <tbody className="divide-y divide-indigo-500/10 text-slate-700 dark:text-slate-300">
               {paginatedTransactions.map((t) => (
-                <tr key={t.id} className="hover:bg-indigo-500/10 transition-colors">
+                <tr key={t.id} className="hover:bg-indigo-500/10 motion-safe:transition-colors">
                   <td className="p-3.5 font-mono font-bold text-indigo-700 dark:text-indigo-300">
                     {t.id}
                     <div className="text-[10px] text-slate-500 font-sans">{t.date}</div>

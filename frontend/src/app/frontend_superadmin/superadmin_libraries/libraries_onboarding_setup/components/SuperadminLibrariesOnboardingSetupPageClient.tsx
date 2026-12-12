@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES as __SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES } from "@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/config/superadmin_libraries_onboarding_setup.url_config";
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { createIdempotencyKey } from '@/lib/api';
 import {
   fetchOnboardingState,
@@ -18,7 +19,6 @@ import {
 } from 'lucide-react';
 import type { BranchDetailsData, ShiftsData, SeatsData, PlansData } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/types/SuperadminLibrariesOnboardingSetupTypes';
 import { SUPERADMIN_SETUP_WIZARD_STEPS as STEPS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/constants/SuperadminLibrariesOnboardingSetupConstants';
-import { SUPERADMIN_SETUP_WIZARD_PREVIEW_DATA as d } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/mocks/fixtures/SuperadminLibrariesOnboardingSetupPreviewMockFixtures';
 import SuperadminLibrariesOnboardingSetupStep1Form from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/components/SuperadminLibrariesOnboardingSetupStep1Form';
 import SuperadminLibrariesOnboardingSetupStep2Form from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/components/SuperadminLibrariesOnboardingSetupStep2Form';
 import SuperadminLibrariesOnboardingSetupStep3Form from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/components/SuperadminLibrariesOnboardingSetupStep3Form';
@@ -47,6 +47,7 @@ const STEP_ICONS = [Building2, Clock, Armchair, CreditCard, Rocket] as const;
  * Demonstration mutations remain local preview behavior and do not imply server persistence.
  */
 export default function SuperadminLibrariesOnboardingSetupPageClient() {
+  const router = useRouter();
   const tCopy = useTranslations('SUPERADMIN_SETUP_WIZARD');
   const locale = useLocale();
   const [step,          setStep]          = useState(1);
@@ -61,11 +62,11 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
   const closeSkipModal = useCallback(() => setShowSkipModal(false), []);
 
   const [branch, setBranch] = useState<BranchDetailsData>({
-    name: d.libraryName, address: d.address, city: d.city, gst: d.gst,
+    name: '', address: '', city: '', gst: '',
   });
-  const [shifts, setShifts] = useState<ShiftsData>({ shifts: [...d.shifts] });
-  const [seats,  setSeats]  = useState<SeatsData>({ count: d.seatCount, prefix: d.seatPrefix });
-  const [plans,  setPlans]  = useState<PlansData>({ plans: [...d.plans] });
+  const [shifts, setShifts] = useState<ShiftsData>({ shifts: [] });
+  const [seats,  setSeats]  = useState<SeatsData>({ count: 0, prefix: '' });
+  const [plans,  setPlans]  = useState<PlansData>({ plans: [] });
 
   useEffect(() => {
     let active = true;
@@ -85,7 +86,18 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
   const nextStep = () => {
-    void saveOnboardingStep({ libraryId, step, branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) }, shifts: shifts.shifts, seats, plans: plans.plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin-onboarding-save-step-error' }); });
+    void saveOnboardingStep(
+      { libraryId, step, branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) }, shifts: shifts.shifts, seats, plans: plans.plans },
+      createIdempotencyKey(),
+    )
+      .then((res) => {
+        if (!res.success) {
+          throw new Error(res.message || 'Operation failed');
+        }
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin-onboarding-save-step-error' });
+      });
     setStep(s => Math.min(STEPS.length, s + 1));
   };
   const prevStep = () => setStep(s => Math.max(1, s - 1));
@@ -106,10 +118,13 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
         },
         createIdempotencyKey(),
       );
+      if (!res.success) {
+        throw new Error(res.message || 'Operation failed');
+      }
       toast.success(res.message || 'Library setup launched successfully', { id: 'superadmin-onboarding-launch' });
       setHasUnsavedChanges(false);
       allowNavigationOnce();
-      window.location.href = __SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES.MODULE_URLS.DASHBOARD;
+      router.push(__SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES.MODULE_URLS.DASHBOARD);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Operation failed';
       setLaunchNotice(msg);
@@ -121,7 +136,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
 
   const handleSkipToDashboard = () => {
     allowNavigationOnce();
-    window.location.href = __SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES.MODULE_URLS.DASHBOARD;
+    router.push(__SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES.MODULE_URLS.DASHBOARD);
   };
 
   return (
@@ -283,7 +298,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
             <button
               type="button"
               onClick={prevStep}
-              className="sa-wizard-back-link text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+              className="sa-wizard-back-link text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 motion-safe:transition-colors cursor-pointer inline-flex items-center gap-1.5"
               data-testid="superadmin-setup-wizard-setup-wizard-overview-back-to-fee-plans-6"
             >
               <ChevronLeft size={15} />

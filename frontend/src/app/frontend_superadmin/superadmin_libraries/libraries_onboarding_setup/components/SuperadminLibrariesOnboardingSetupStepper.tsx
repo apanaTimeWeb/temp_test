@@ -107,7 +107,7 @@ export default function SuperadminLibrariesOnboardingSetupStepper({
               {/* Horizontal connector line */}
               {idx < STEPS.length - 1 && (
                 <div
-                  className={`hidden sm:block absolute top-5 sm:top-6 left-[calc(50%+16px)] sm:left-[calc(50%+20px)] w-[calc(100%-32px)] sm:w-[calc(100%-40px)] h-0.5 z-0 transition-colors ${
+                  className={`hidden sm:block absolute top-5 sm:top-6 left-[calc(50%+16px)] sm:left-[calc(50%+20px)] w-[calc(100%-32px)] sm:w-[calc(100%-40px)] h-0.5 z-0 motion-safe:transition-colors ${
                     isDone ? 'bg-emerald-500/70' : 'bg-slate-700/40'
                   }`}
                   aria-hidden="true"

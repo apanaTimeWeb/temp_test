@@ -51,7 +51,7 @@ export function SuperadminDataOverviewActivityFeed({
               key={filter}
               type="button"
               onClick={() => onFilterChange(filter)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
                 currentFilter === filter
                   ? 'bg-pink-600 text-white'
                   : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -86,7 +86,7 @@ export function SuperadminDataOverviewActivityFeed({
                 const badge = getStatusBadgeVariant(act.status);
 
                 return (
-                  <tr key={act.id} className="hover:bg-muted/30 transition-colors">
+                  <tr key={act.id} className="hover:bg-muted/30 motion-safe:transition-colors">
                     <td className="py-3 px-4">
                       <div className="flex items-start gap-2.5">
                         <span className="p-1 rounded-md bg-muted/60 mt-0.5">{getIconForType(act.type)}</span>

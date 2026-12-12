@@ -36,6 +36,9 @@ export default function SuperadminBillingOutstandingRevenueReports() {
     let active = true;
     void fetchBillingOutstandingReports()
       .then((res) => {
+        if (!res.success && !isFrontendDemoModeEnabled()) {
+          throw new Error(res.message || 'Failed to load outstanding revenue report');
+        }
         const payload = (res as { data?: { items?: unknown[] } })?.data;
         const rawItems = Array.isArray(payload?.items) ? payload.items : extractSuperadminArray(res);
         if (active && rawItems) {
@@ -179,7 +182,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
             </thead>
             <tbody className="divide-y divide-indigo-500/10 text-slate-700 dark:text-slate-300">
               {paginatedRecords.map((r) => (
-                <tr key={r.id} className="hover:bg-indigo-500/10 transition-colors">
+                <tr key={r.id} className="hover:bg-indigo-500/10 motion-safe:transition-colors">
                   <td className="p-3.5 font-bold text-text-primary">{r.tenant}</td>
                   <td className="p-3.5 font-mono text-indigo-700 dark:text-indigo-300">{r.invoiceId}</td>
                   <td className="p-3.5">

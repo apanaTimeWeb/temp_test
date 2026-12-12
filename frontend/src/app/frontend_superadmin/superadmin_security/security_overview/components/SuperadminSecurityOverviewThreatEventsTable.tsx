@@ -156,7 +156,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
               </tr>
             ) : (
               paginatedThreats.map((e) => (
-                <tr key={e.id} className="hover:bg-indigo-950/30 transition-colors">
+                <tr key={e.id} className="hover:bg-indigo-950/30 motion-safe:transition-colors">
                   <td className="px-5 py-3.5">
                     <span className="font-mono font-bold text-text-primary text-xs block">{e.id}</span>
                     <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">{e.timestamp}</span>

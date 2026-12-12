@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
 // components/SuperadminIntegrationsOverviewLogsPanel.tsx
@@ -121,7 +121,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                   return (
                     <tr
                       key={log.id}
-                      className="hover:bg-indigo-950/30 transition-colors cursor-pointer"
+                      className="hover:bg-indigo-950/30 motion-safe:transition-colors cursor-pointer"
                       onClick={() => onSelectLog(log)}
                     >
                       <td className="px-4 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
@@ -156,7 +156,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                             e.stopPropagation();
                             onSelectLog(log);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium cursor-pointer transition-colors shadow-xs"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium cursor-pointer motion-safe:transition-colors shadow-xs"
                         >
                           <Eye size={12} /> Inspect
                         </button>
@@ -185,7 +185,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
           role="dialog"
           aria-modal="true"
         >
-          <div className="relative w-full max-w-2xl rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 animate-in zoom-in-95 motion-safe:duration-150">
+          <div className="relative w-full max-w-2xl rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-150">
             <div className="flex items-start justify-between pb-3 border-b border-indigo-500/20">
               <div>
                 <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
@@ -197,7 +197,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
               <button
                 type="button"
                 onClick={() => onSelectLog(null)}
-                className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer transition-colors p-1"
+                className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer motion-safe:transition-colors p-1"
               >
                 <X size={16} />
               </button>
@@ -263,7 +263,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
               <button
                 type="button"
                 onClick={() => onSelectLog(null)}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs shadow-md shadow-indigo-500/25 cursor-pointer transition-opacity"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs shadow-md shadow-indigo-500/25 cursor-pointer motion-safe:transition-opacity"
               >
                 Close Inspector
               </button>

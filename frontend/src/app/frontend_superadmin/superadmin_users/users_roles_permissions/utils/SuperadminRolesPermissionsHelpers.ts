@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import type {
   ModulePermissionMatrix,
   RoleCategory,
@@ -61,4 +62,23 @@ export function buildClonedRoleDefinition(source: RoleDefinition, newRoleName: s
     permissions: JSON.parse(JSON.stringify(source.permissions)) as ModulePermissionMatrix,
     updatedAt: new Date().toISOString().slice(0, 10),
   };
+}
+
+export function syncRoleMutation(
+  action: Promise<{ success: boolean; message?: string }>,
+  rollback: () => void,
+  fallbackMsg: string,
+  toastId: string,
+): void {
+  void action
+    .then((res) => {
+      if (!res.success) {
+        rollback();
+        toast.error(res.message || fallbackMsg, { id: toastId });
+      }
+    })
+    .catch((err) => {
+      rollback();
+      toast.error(err instanceof Error ? err.message : fallbackMsg, { id: toastId });
+    });
 }

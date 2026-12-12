@@ -62,7 +62,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
       aria-modal="true"
       aria-labelledby="recovery-codes-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-amber-500/30 bg-white dark:bg-[#0a0d24] p-5 sm:p-6 shadow-2xl space-y-4 animate-scale-in">
+      <div className="w-full max-w-lg rounded-2xl border border-amber-500/30 bg-white dark:bg-[#0a0d24] p-5 sm:p-6 shadow-2xl space-y-4 motion-safe:animate-scale-in">
         <div className="flex items-start justify-between border-b border-border/80 pb-3">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
@@ -78,7 +78,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-base font-bold p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-base font-bold p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors"
             aria-label="Close recovery codes modal"
           >
             ✕

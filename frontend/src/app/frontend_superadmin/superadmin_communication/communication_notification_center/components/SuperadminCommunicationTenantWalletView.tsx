@@ -122,7 +122,7 @@ export function SuperadminCommunicationTenantWalletView() {
             </thead>
             <tbody className="divide-y divide-indigo-500/10 text-slate-700 dark:text-slate-300">
               {filtered.map((w) => (
-                <tr key={w.id} className="hover:bg-indigo-500/10 transition-colors">
+                <tr key={w.id} className="hover:bg-indigo-500/10 motion-safe:transition-colors">
                   <td className="p-3.5 font-bold text-text-primary">{w.tenant}</td>
                   <td className="p-3.5">
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">

@@ -50,7 +50,7 @@ export default function SuperadminBranchesOverviewHeader({
             <button
               type="button"
               onClick={onExportCsv}
-              className="p-2.5 rounded-xl border border-border bg-surface text-secondary hover:text-foreground hover:bg-surface-elevated transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl border border-border bg-surface text-secondary hover:text-foreground hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
               title="Export to CSV"
             >
               <Download size={15} />
@@ -58,7 +58,7 @@ export default function SuperadminBranchesOverviewHeader({
             <button
               type="button"
               onClick={onExportExcel}
-              className="p-2.5 rounded-xl border border-border bg-surface text-secondary hover:text-foreground hover:bg-surface-elevated transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl border border-border bg-surface text-secondary hover:text-foreground hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
               title="Export to Excel (.xls)"
             >
               <FileSpreadsheet size={15} />
@@ -66,7 +66,7 @@ export default function SuperadminBranchesOverviewHeader({
             <button
               type="button"
               onClick={onPrint}
-              className="p-2.5 rounded-xl border border-border bg-surface text-secondary hover:text-foreground hover:bg-surface-elevated transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl border border-border bg-surface text-secondary hover:text-foreground hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
               title="Print Branch Directory"
             >
               <Printer size={15} />

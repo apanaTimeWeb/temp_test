@@ -40,7 +40,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
 
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BRANCHES}
-              className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:text-cyan-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:text-cyan-300 flex items-center gap-1 motion-safe:transition-colors"
             >
               <span>View All</span>
               <ArrowUpRight size={13} />
@@ -56,7 +56,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-cyan-300 transition-colors">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-cyan-300 motion-safe:transition-colors">
                       {req.branchName}
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
@@ -121,7 +121,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
 
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.PLANS}
-              className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-300 flex items-center gap-1 motion-safe:transition-colors"
             >
               <span>View All</span>
               <ArrowUpRight size={13} />
@@ -137,7 +137,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-purple-300 transition-colors">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-purple-300 motion-safe:transition-colors">
                       {req.libraryName}
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">

@@ -44,7 +44,7 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-50 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) setSelectedNotification(null);
       }}
@@ -53,7 +53,7 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="detail-modal-title"
-        className="bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] border border-indigo-500/30 shadow-2xl rounded-3xl w-full max-w-xl p-6 sm:p-7 relative space-y-4 text-slate-100 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] border border-indigo-500/30 shadow-2xl rounded-3xl w-full max-w-xl p-6 sm:p-7 relative space-y-4 text-slate-100 max-h-[90vh] overflow-y-auto motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200 ease-out"
         data-testid="notif-detail-dialog"
       >
         {/* Header */}
@@ -75,7 +75,7 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
           <button
             type="button"
             onClick={() => setSelectedNotification(null)}
-            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 motion-safe:transition-colors cursor-pointer"
             aria-label="Close details"
           >
             <X className="w-5 h-5" />

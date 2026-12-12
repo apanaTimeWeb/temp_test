@@ -1,4 +1,4 @@
-// components/SuperadminIntegrationsOverviewGatewayConfigModal.tsx
+﻿// components/SuperadminIntegrationsOverviewGatewayConfigModal.tsx
 // RESPONSIBILITY: Modal for editing provider credentials, environment, and testing live ping.
 // DATA FLOW: Selected gateway -> SuperadminIntegrationsOverviewGatewayConfigModal -> onSave.
 'use client';
@@ -61,7 +61,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
       aria-modal="true"
       aria-labelledby="gateway-config-modal-title"
     >
-      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-text-primary animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-text-primary motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-150">
         {/* Modal Header */}
         <div className="flex items-start justify-between pb-4 border-b border-indigo-500/20">
           <div className="flex items-center gap-3">
@@ -78,7 +78,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-100 transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-100 motion-safe:transition-colors cursor-pointer"
             title="Close modal"
           >
             <X size={16} />
@@ -155,7 +155,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
               type="button"
               onClick={() => onTestPing(gateway.id)}
               disabled={isPinging}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-3 py-2 font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 cursor-pointer transition-colors min-w-28 justify-center shadow-xs disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-3 py-2 font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 cursor-pointer motion-safe:transition-colors min-w-28 justify-center shadow-xs disabled:opacity-50"
             >
               {isPinging ? <Loader2 size={13} className="motion-safe:animate-spin text-indigo-600 dark:text-indigo-400" /> : <Activity size={13} />}
               <span>Test Ping</span>
@@ -165,14 +165,14 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3.5 py-2 rounded-xl border border-indigo-500/20 bg-slate-100/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                className="px-3.5 py-2 rounded-xl border border-indigo-500/20 bg-slate-100/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer motion-safe:transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-2 font-semibold text-white cursor-pointer transition-opacity min-w-32 justify-center shadow-md shadow-indigo-500/25"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-2 font-semibold text-white cursor-pointer motion-safe:transition-opacity min-w-32 justify-center shadow-md shadow-indigo-500/25"
               >
                 {isSaving ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <Save size={14} />}
                 <span>Save Config</span>

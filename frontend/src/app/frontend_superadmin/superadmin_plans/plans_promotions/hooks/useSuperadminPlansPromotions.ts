@@ -109,7 +109,10 @@ export function useSuperadminPlansPromotions() {
       maxUses: dto.maxUses ?? 1,
     };
     try {
-      await updatePromoMutation.mutateAsync({ id: dto.id, payload, key: createIdempotencyKey(), ifMatchRevision: dto.revision ?? 0 });
+      const res = await updatePromoMutation.mutateAsync({ id: dto.id, payload, key: createIdempotencyKey(), ifMatchRevision: dto.revision ?? 0 });
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to update coupon status.');
+      }
       toast.success(nextActive ? `Coupon "${dto.code}" activated.` : `Coupon "${dto.code}" deactivated.`, { id: `superadmin-promo-toggle:${dto.id}` });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update coupon status.', { id: `superadmin-promo-toggle-error:${dto.id}` });

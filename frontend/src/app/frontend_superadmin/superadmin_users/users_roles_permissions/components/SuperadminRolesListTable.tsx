@@ -117,7 +117,7 @@ export default function SuperadminRolesListTable({
                 </tr>
               ) : (
                 paginatedRoles.map((role) => (
-                  <tr key={role.id} className="hover:bg-indigo-500/5 transition-colors">
+                  <tr key={role.id} className="hover:bg-indigo-500/5 motion-safe:transition-colors">
                     {/* Role Name */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">

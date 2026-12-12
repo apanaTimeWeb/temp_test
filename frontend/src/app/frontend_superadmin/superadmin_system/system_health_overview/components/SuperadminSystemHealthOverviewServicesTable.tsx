@@ -215,7 +215,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
                   setPage(0);
                 }}
                 placeholder="Search service, cluster node, or tag..."
-                className="w-full rounded-xl border border-emerald-500/25 bg-white/80 dark:bg-slate-900/80 pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-emerald-400 focus:outline-none transition-colors"
+                className="w-full rounded-xl border border-emerald-500/25 bg-white/80 dark:bg-slate-900/80 pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-emerald-400 focus:outline-none motion-safe:transition-colors"
               />
             </div>
 

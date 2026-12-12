@@ -105,7 +105,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
                 <tr
                   key={branch.id}
                   onClick={() => onView?.(branch)}
-                  className="hover:bg-surface-elevated transition-colors cursor-pointer"
+                  className="hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
                 >
                   {/* Sticky First Column: Rule 68 */}
                   <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3.5">

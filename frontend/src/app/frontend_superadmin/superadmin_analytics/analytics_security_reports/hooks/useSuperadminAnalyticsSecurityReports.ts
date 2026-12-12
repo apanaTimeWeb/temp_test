@@ -4,6 +4,7 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_SECURITY_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/api/superadmin_analytics_security_reports.query_keys';
 import { fetchSecurityReportsOverview } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/api/superadmin_analytics_security_reports.api';
 import { DEFAULT_SECURITY_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/constants/SuperadminAnalyticsSecurityReportsConstants';
@@ -50,7 +51,13 @@ export function useSuperadminAnalyticsSecurityReports() {
 
   const { data: response, isPending, isError, error, refetch } = useQuery({
     queryKey: SUPERADMIN_SECURITY_REPORTS_QUERY_KEYS.overview(queryFilters as unknown as Record<string, unknown>),
-    queryFn: () => fetchSecurityReportsOverview(filters),
+    queryFn: async () => {
+      const res = await fetchSecurityReportsOverview(filters);
+      if (!res.success && !isFrontendDemoModeEnabled()) {
+        throw new Error(res.message || 'Failed to load security reports');
+      }
+      return res;
+    },
   });
 
   const reportData = response?.data;

@@ -81,7 +81,7 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
           return (
             <div
               key={ctrl.title}
-              className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-4 space-y-2 text-xs hover:border-indigo-500/40 transition-colors"
+              className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-4 space-y-2 text-xs hover:border-indigo-500/40 motion-safe:transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">

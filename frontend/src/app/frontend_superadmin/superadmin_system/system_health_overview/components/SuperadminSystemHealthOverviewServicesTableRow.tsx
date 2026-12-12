@@ -20,12 +20,12 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
   const isPinging = pingingId === item.id;
 
   return (
-    <tr className="hover:bg-emerald-500/5 transition-colors group">
+    <tr className="hover:bg-emerald-500/5 motion-safe:transition-colors group">
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-2.5">
           <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
           <div>
-            <span className="font-bold text-text-primary block group-hover:text-emerald-300 transition-colors">
+            <span className="font-bold text-text-primary block group-hover:text-emerald-300 motion-safe:transition-colors">
               {item.name}
             </span>
             <span className="text-[11px] text-slate-600 dark:text-slate-400">{item.category}</span>

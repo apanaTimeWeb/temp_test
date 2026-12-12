@@ -4,6 +4,7 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_USAGE_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.query_keys';
 import { fetchUsageReportsOverview } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.api';
 import { DEFAULT_USAGE_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/constants/SuperadminAnalyticsUsageReportsConstants';
@@ -50,7 +51,13 @@ export function useSuperadminAnalyticsUsageReports() {
 
   const { data: response, isPending, isError, error, refetch } = useQuery({
     queryKey: SUPERADMIN_USAGE_REPORTS_QUERY_KEYS.overview(queryFilters as unknown as Record<string, unknown>),
-    queryFn: () => fetchUsageReportsOverview(filters),
+    queryFn: async () => {
+      const res = await fetchUsageReportsOverview(filters);
+      if (!res.success && !isFrontendDemoModeEnabled()) {
+        throw new Error(res.message || 'Failed to load usage reports');
+      }
+      return res;
+    },
   });
 
   const reportData = response?.data;

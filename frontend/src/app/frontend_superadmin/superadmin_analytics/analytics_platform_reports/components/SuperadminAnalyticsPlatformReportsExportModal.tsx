@@ -69,7 +69,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
       aria-modal="true"
       aria-labelledby="export-platform-title"
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 rounded-3xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24]/95 text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/60 backdrop-blur-xl space-y-5 animate-in fade-in-50 zoom-in-95">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 rounded-3xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24]/95 text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/60 backdrop-blur-xl space-y-5 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95">
         <div className="flex items-center justify-between border-b border-indigo-500/20 pb-3">
           <div>
             <h2 id="export-platform-title" className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
@@ -82,7 +82,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors"
+            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.08] cursor-pointer motion-safe:transition-colors"
             aria-label="Close export modal"
           >
             <X size={18} />
@@ -96,7 +96,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
             onClick={handleExcelExport}
             className="flex items-center gap-3 p-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-left motion-safe:transition-all cursor-pointer group active:scale-95 shadow-xs"
           >
-            <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 group-hover:scale-105 transition-transform">
+            <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 group-hover:scale-105 motion-safe:transition-transform">
               <FileSpreadsheet size={20} />
             </div>
             <div>
@@ -111,7 +111,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
             onClick={handleCsvExport}
             className="flex items-center gap-3 p-3.5 rounded-2xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-left motion-safe:transition-all cursor-pointer group active:scale-95 shadow-xs"
           >
-            <div className="p-2.5 rounded-xl bg-sky-500/20 text-sky-400 group-hover:scale-105 transition-transform">
+            <div className="p-2.5 rounded-xl bg-sky-500/20 text-sky-400 group-hover:scale-105 motion-safe:transition-transform">
               <FileText size={20} />
             </div>
             <div>
@@ -126,7 +126,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
             onClick={handlePdfExport}
             className="flex items-center gap-3 p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-left motion-safe:transition-all cursor-pointer group active:scale-95 shadow-xs"
           >
-            <div className="p-2.5 rounded-xl bg-rose-500/20 text-rose-400 group-hover:scale-105 transition-transform">
+            <div className="p-2.5 rounded-xl bg-rose-500/20 text-rose-400 group-hover:scale-105 motion-safe:transition-transform">
               <FileText size={20} />
             </div>
             <div>
@@ -141,7 +141,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
             onClick={handlePrint}
             className="flex items-center gap-3 p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-left motion-safe:transition-all cursor-pointer group active:scale-95 shadow-xs"
           >
-            <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 group-hover:scale-105 transition-transform">
+            <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 group-hover:scale-105 motion-safe:transition-transform">
               <Printer size={20} />
             </div>
             <div>

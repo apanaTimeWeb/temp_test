@@ -85,7 +85,7 @@ export default function SuperadminSecurityMfaAccountsTable({
               const isSuper = acc.role === 'SuperAdmin';
               const isEnforced = acc.status === 'Enforced';
               return (
-                <tr key={acc.id} className="hover:bg-card/40 transition-colors">
+                <tr key={acc.id} className="hover:bg-card/40 motion-safe:transition-colors">
                   <td className="py-3 px-3 font-sans">
                     <p className="font-bold text-text-primary">{acc.name}</p>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400">{acc.email}</p>

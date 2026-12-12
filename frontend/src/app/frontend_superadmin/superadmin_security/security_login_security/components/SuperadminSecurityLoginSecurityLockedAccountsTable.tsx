@@ -74,7 +74,7 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
             </thead>
             <tbody className="divide-y divide-indigo-500/10 font-mono">
               {paginatedAccounts.map((acc) => (
-                <tr key={acc.id} className="hover:bg-indigo-950/20 transition-colors">
+                <tr key={acc.id} className="hover:bg-indigo-950/20 motion-safe:transition-colors">
                   <td className="py-3 px-3 font-sans font-bold text-text-primary">{acc.email}</td>
                   <td className="py-3 px-3 font-sans">
                     <span className="px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">

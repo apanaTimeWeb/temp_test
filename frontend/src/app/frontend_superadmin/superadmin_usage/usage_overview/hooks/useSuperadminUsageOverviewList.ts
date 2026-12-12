@@ -38,7 +38,7 @@ export function useSuperadminUsageOverviewList() {
           // Fallback to local deterministic mock
         return getMockUsageOverviewResponse('ACTIVE', debouncedSearch, planTier).data ?? [];
         }
-        throw new Error('Unexpected response from usage API');
+        throw new Error((!res.success ? res.message : undefined) || 'Unexpected response from usage API');
       } catch (err) {
         if (isFrontendDemoModeEnabled()) {
           return getMockUsageOverviewResponse('ACTIVE', debouncedSearch, planTier).data ?? [];
@@ -58,7 +58,7 @@ export function useSuperadminUsageOverviewList() {
         if (isFrontendDemoModeEnabled()) {
           return getMockSystemSummaryResponse().data!;
         }
-        throw new Error('Unexpected response from usage API');
+        throw new Error((!res.success ? res.message : undefined) || 'Unexpected response from usage API');
       } catch (err) {
         if (isFrontendDemoModeEnabled()) {
           return getMockSystemSummaryResponse().data!;

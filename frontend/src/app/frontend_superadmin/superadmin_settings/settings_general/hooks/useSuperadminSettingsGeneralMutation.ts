@@ -12,10 +12,12 @@ export function useSuperadminSettingsGeneralMutation() {
   const saveMutation = useMutation({
     mutationFn: async (payload: SuperadminSettingsFormValues) => {
       const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `idemp-${Date.now()}`;
-      return updateSuperadminSettingsGeneral(payload, idempotencyKey);
+      const res = await updateSuperadminSettingsGeneral(payload, idempotencyKey);
+      if (!res.success) throw new Error(res.message || 'Failed to save global settings');
+      return res;
     },
     onSuccess: (response, variables) => {
-      queryClient.setQueryData(SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all, variables);
+      queryClient.setQueryData(SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all, response.data ?? variables);
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all });
       toast.success(response.message || 'Global settings saved successfully', { id: 'superadmin-settings-save-success' });
     },
@@ -27,7 +29,9 @@ export function useSuperadminSettingsGeneralMutation() {
   const resetMutation = useMutation({
     mutationFn: async () => {
       const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `idemp-reset-${Date.now()}`;
-      return resetSuperadminSettingsGeneral(idempotencyKey);
+      const res = await resetSuperadminSettingsGeneral(idempotencyKey);
+      if (!res.success) throw new Error(res.message || 'Failed to reset settings');
+      return res;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all });

@@ -110,7 +110,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
             {paginatedRecords.map((item) => (
               <tr
                 key={item.id}
-                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
+                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 motion-safe:transition-colors"
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
@@ -178,7 +178,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
                       type="button"
                       onClick={() => onToggleLegalHold(item.id)}
                       disabled={isTogglingHold}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg motion-safe:transition-colors"
                     >
                       <Shield className="w-3 h-3" />
                       {item.isLegalHold ? 'Release Hold' : 'Apply Hold'}
@@ -188,7 +188,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
                       onClick={() => onUnarchive(item.id)}
                       disabled={isUnarchiving || item.isLegalHold}
                       title={item.isLegalHold ? 'Cannot unarchive while under legal hold' : 'Restore record to hot database'}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-teal-700 hover:text-teal-800 dark:text-teal-300 dark:hover:text-teal-200 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/30 rounded-lg disabled:opacity-40 transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-teal-700 hover:text-teal-800 dark:text-teal-300 dark:hover:text-teal-200 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/30 rounded-lg disabled:opacity-40 motion-safe:transition-colors"
                     >
                       <RotateCcw className="w-3 h-3" />
                       Unarchive

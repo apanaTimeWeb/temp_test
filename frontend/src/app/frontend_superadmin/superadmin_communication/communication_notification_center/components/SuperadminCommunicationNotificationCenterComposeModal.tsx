@@ -94,7 +94,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-50 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) setIsComposeOpen(false);
       }}
@@ -103,7 +103,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="compose-modal-title"
-        className="bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] border border-indigo-500/30 text-text-primary shadow-2xl rounded-3xl w-full max-w-2xl relative flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] border border-indigo-500/30 text-text-primary shadow-2xl rounded-3xl w-full max-w-2xl relative flex flex-col max-h-[90vh] overflow-hidden motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200 ease-out"
         data-testid="notif-compose-dialog"
       >
         {/* Header */}
@@ -125,7 +125,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
           <button
             type="button"
             onClick={() => setIsComposeOpen(false)}
-            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 motion-safe:transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />

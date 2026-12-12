@@ -45,7 +45,7 @@ export default function SuperadminSystemHealthOverviewRestartModal({
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in motion-safe:duration-200">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
       <div className="relative w-full max-w-md rounded-2xl border border-amber-500/40 bg-white dark:bg-[#0c1022] p-6 shadow-2xl text-slate-900 dark:text-slate-100 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border/80">
@@ -62,7 +62,7 @@ export default function SuperadminSystemHealthOverviewRestartModal({
             type="button"
             onClick={onClose}
             disabled={restarting}
-            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} />

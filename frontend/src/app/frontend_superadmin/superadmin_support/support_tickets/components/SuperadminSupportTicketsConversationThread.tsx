@@ -113,7 +113,7 @@ export default function SuperadminSupportTicketsConversationThread({
           </div>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">{isInternalNote ? '🔒 Visible only to platform team' : '✉️ Visible to library admin'}</span>
         </div>
-        <div className={`relative rounded-xl border transition-colors ${isInternalNote ? 'border-amber-500/40 bg-amber-50/20 dark:bg-amber-950/20 text-amber-200' : 'border-indigo-500/30 bg-white dark:bg-[#070b22] text-slate-900 dark:text-slate-100'} p-2.5 shadow-inner`}>
+        <div className={`relative rounded-xl border motion-safe:transition-colors ${isInternalNote ? 'border-amber-500/40 bg-amber-50/20 dark:bg-amber-950/20 text-amber-200' : 'border-indigo-500/30 bg-white dark:bg-[#070b22] text-slate-900 dark:text-slate-100'} p-2.5 shadow-inner`}>
           <label htmlFor="superadmin-support-ticket-reply-text" className="sr-only">{isInternalNote ? t('COPY.INTERNAL_NOTE_TEXT') : t('COPY.PUBLIC_REPLY_TEXT')}</label>
           <textarea
             id="superadmin-support-ticket-reply-text"
@@ -133,7 +133,7 @@ export default function SuperadminSupportTicketsConversationThread({
               type="button"
               onClick={onOpenAttachments}
               aria-label={t('COPY.ATTACH_FILE_UNAVAILABLE')}
-              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center gap-1.5 text-xs transition-colors"
+              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center gap-1.5 text-xs motion-safe:transition-colors"
               data-testid="superadmin-support-tickets-support-tickets-detail-attach-file-unavailable-8"
             >
               <Paperclip size={13} />

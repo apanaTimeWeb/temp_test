@@ -168,7 +168,7 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
                   <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700/60">
                     {getAlertIcon(alert.type)}
                   </div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-rose-300 transition-colors">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-rose-300 motion-safe:transition-colors">
                     {alert.title}
                   </h4>
                 </div>

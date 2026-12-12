@@ -27,6 +27,9 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
     let active = true;
     void fetchActiveSubscribers()
       .then((res) => {
+        if (!res.success && !isFrontendDemoModeEnabled()) {
+          throw new Error(res.message || 'Failed to load active subscribers');
+        }
         const items = extractSuperadminArray(res);
         if (active && items) {
           setSubs(items as SuperadminSubscriptionRecord[]);

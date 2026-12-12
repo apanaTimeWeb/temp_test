@@ -2,7 +2,7 @@
 // FLOW: Test runner -> superadmin_subscriptions/subscriptions_active_subscribers/tests/SuperadminSubscriptionsActiveSubscribersMockScenarioCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_CANONICAL_SCENARIOS } from '../mocks/scenarios/SuperadminSubscriptionsActiveSubscribersMockScenarios';
+import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/mocks/scenarios/SuperadminSubscriptionsActiveSubscribersMockScenarios';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

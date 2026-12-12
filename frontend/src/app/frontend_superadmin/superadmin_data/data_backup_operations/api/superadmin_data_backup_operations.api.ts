@@ -33,6 +33,9 @@ let activeSchedules = [...MOCK_SUPERADMIN_BACKUP_SCHEDULES];
 export async function fetchSuperadminBackupSchedules(): Promise<ApiResponse<SuperadminBackupSchedule[]>> {
   try {
     const res = await apiFetch<unknown>(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.getSchedules);
+    if (res && !res.success && !isFrontendDemoModeEnabled()) {
+      return res as ApiResponse<SuperadminBackupSchedule[]>;
+    }
     const items = extractSuperadminArray(res);
     if (items) {
       return {
@@ -42,6 +45,9 @@ export async function fetchSuperadminBackupSchedules(): Promise<ApiResponse<Supe
       };
     }
     if (res && res.data && Array.isArray(res.data)) return res as ApiResponse<SuperadminBackupSchedule[]>;
+    if (!isFrontendDemoModeEnabled()) {
+      throw new Error('Unexpected response from backup schedules endpoint');
+    }
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback in case backend is offline
@@ -86,9 +92,15 @@ export async function createSuperadminBackupSchedule(
           : { scope: 'PLATFORM_FULL' },
       ),
     });
+    if (res && !res.success && !isFrontendDemoModeEnabled()) {
+      return res;
+    }
     if (res && res.data) {
       activeSchedules = [res.data, ...activeSchedules];
       return res;
+    }
+    if (!isFrontendDemoModeEnabled()) {
+      throw new Error('Unexpected response from create backup schedule endpoint');
     }
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
@@ -113,7 +125,7 @@ export async function toggleSuperadminBackupScheduleStatus(
   const updated = activeSchedules.find((s) => s.id === id) || activeSchedules[0];
 
   try {
-    const res = await apiFetch<SuperadminBackupSchedule>(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.toggleScheduleStatus(id), {
+    return await apiFetch<SuperadminBackupSchedule>(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.toggleScheduleStatus(id), {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -139,7 +151,7 @@ export async function triggerSuperadminFullPlatformBackup(
   idempotencyKey: string
 ): Promise<ApiResponse<{ snapshotId: string; status: string; estimatedCompletionTime: string }>> {
   try {
-    const res = await apiFetch<{ snapshotId: string; status: string; estimatedCompletionTime: string }>(
+    return await apiFetch<{ snapshotId: string; status: string; estimatedCompletionTime: string }>(
       SUPERADMIN_DATA_BACKUP_OPERATIONS_API.triggerFullPlatformBackup,
       {
         method: 'POST',

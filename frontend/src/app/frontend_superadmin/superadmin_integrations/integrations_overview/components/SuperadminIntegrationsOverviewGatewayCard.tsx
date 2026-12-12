@@ -1,4 +1,4 @@
-// components/SuperadminIntegrationsOverviewGatewayCard.tsx
+﻿// components/SuperadminIntegrationsOverviewGatewayCard.tsx
 // RESPONSIBILITY: Render a single provider card with status, toggle, ping test, and config trigger.
 // DATA FLOW: GatewayItem -> SuperadminIntegrationsOverviewGatewayCard -> mutation triggers.
 'use client';
@@ -62,9 +62,9 @@ export const SuperadminIntegrationsOverviewGatewayCard: React.FC<
                 <span className="font-semibold uppercase tracking-wider text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-indigo-500/20">
                   {gateway.environment}
                 </span>
-                <span>•</span>
+                <span>â€¢</span>
                 <span className="capitalize">{gateway.category}</span>
-                <span>•</span>
+                <span>â€¢</span>
                 <span className="flex items-center gap-1 text-[10px] text-slate-600 dark:text-slate-400">
                   <Clock size={10} /> {gateway.lastPing}
                 </span>
@@ -121,7 +121,7 @@ export const SuperadminIntegrationsOverviewGatewayCard: React.FC<
             onChange={() => onToggle(gateway.id, gateway.isEnabled)}
             className="sr-only peer"
           />
-          <div className="relative w-8 h-4 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-indigo-500 peer-checked:to-purple-600" />
+          <div className="relative w-8 h-4 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:motion-safe:transition-all peer-checked:bg-gradient-to-r peer-checked:from-indigo-500 peer-checked:to-purple-600" />
           <span className="text-[11px] text-slate-600 dark:text-slate-400 select-none">
             {gateway.isEnabled ? 'Enabled' : 'Disabled'}
           </span>
@@ -133,7 +133,7 @@ export const SuperadminIntegrationsOverviewGatewayCard: React.FC<
             type="button"
             onClick={() => onTestPing(gateway.id)}
             disabled={isPinging || !gateway.isEnabled}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-20 justify-center shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors min-w-20 justify-center shadow-xs"
             title="Send test ping request to verify provider connection"
           >
             {isPinging ? <Loader2 size={12} className="motion-safe:animate-spin text-indigo-600 dark:text-indigo-400" /> : <Activity size={12} />}
@@ -143,7 +143,7 @@ export const SuperadminIntegrationsOverviewGatewayCard: React.FC<
           <button
             type="button"
             onClick={() => onConfigure(gateway)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer transition-opacity min-w-24 justify-center shadow-md shadow-indigo-500/25"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer motion-safe:transition-opacity min-w-24 justify-center shadow-md shadow-indigo-500/25"
           >
             <Settings size={13} />
             <span>Configure</span>

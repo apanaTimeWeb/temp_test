@@ -1,4 +1,4 @@
-// components/SuperadminIntegrationsOverviewApiKeysPanel.tsx
+﻿// components/SuperadminIntegrationsOverviewApiKeysPanel.tsx
 // RESPONSIBILITY: Primary container orchestrating API keys list, key generator modal, secret display modal, and rate limit form.
 // DATA FLOW: ApiKeys & RateLimits -> SuperadminIntegrationsOverviewApiKeysPanel -> child components.
 'use client';
@@ -60,7 +60,7 @@ export const SuperadminIntegrationsOverviewApiKeysPanel: React.FC<
 
   return (
     <div className="space-y-6" data-testid="superadmin-apikeys-panel">
-      {/* ── Section 1: Active API Keys ── */}
+      {/* â”€â”€ Section 1: Active API Keys â”€â”€ */}
       <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/95 via-white dark:via-[#090d24]/95 to-slate-50 dark:to-[#050714]/95 p-5 space-y-4 shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-500/20">
           <div>
@@ -75,7 +75,7 @@ export const SuperadminIntegrationsOverviewApiKeysPanel: React.FC<
           <button
             type="button"
             onClick={() => setIsGenerateModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer transition-opacity min-w-32 justify-center shadow-md shadow-indigo-500/25"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer motion-safe:transition-opacity min-w-32 justify-center shadow-md shadow-indigo-500/25"
           >
             <Plus size={14} /> Generate API Key
           </button>
@@ -102,14 +102,14 @@ export const SuperadminIntegrationsOverviewApiKeysPanel: React.FC<
         </div>
       </div>
 
-      {/* ── Section 2: Rate Limits & IP Firewall ── */}
+      {/* â”€â”€ Section 2: Rate Limits & IP Firewall â”€â”€ */}
       <SuperadminIntegrationsOverviewRateLimitForm
         rateLimits={rateLimits}
         onSaveRateLimits={onSaveRateLimits}
         isSavingLimits={isSavingLimits}
       />
 
-      {/* ── Modals ── */}
+      {/* â”€â”€ Modals â”€â”€ */}
       <SuperadminIntegrationsOverviewApiKeyGenerateModal
         isOpen={isGenerateModalOpen}
         onClose={() => setIsGenerateModalOpen(false)}

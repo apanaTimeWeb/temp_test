@@ -73,7 +73,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in motion-safe:duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
       <div className="relative w-full max-w-lg rounded-2xl border border-emerald-500/30 bg-white dark:bg-[#0c1022] p-6 shadow-2xl text-slate-900 dark:text-slate-100 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border/80">
@@ -89,7 +89,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -103,7 +103,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
             onClick={handleExportJSON}
             className="flex flex-col items-center justify-center p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/15 motion-safe:transition-all text-center group cursor-pointer"
           >
-            <div className="p-3 rounded-xl bg-emerald-500/20 text-emerald-400 mb-2 group-hover:scale-110 transition-transform">
+            <div className="p-3 rounded-xl bg-emerald-500/20 text-emerald-400 mb-2 group-hover:scale-110 motion-safe:transition-transform">
               <FileText size={22} />
             </div>
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">JSON Telemetry</span>
@@ -115,7 +115,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
             onClick={handleExportCSV}
             className="flex flex-col items-center justify-center p-4 rounded-xl border border-teal-500/30 bg-teal-500/5 hover:bg-teal-500/15 motion-safe:transition-all text-center group cursor-pointer"
           >
-            <div className="p-3 rounded-xl bg-teal-500/20 text-teal-400 mb-2 group-hover:scale-110 transition-transform">
+            <div className="p-3 rounded-xl bg-teal-500/20 text-teal-400 mb-2 group-hover:scale-110 motion-safe:transition-transform">
               <FileSpreadsheet size={22} />
             </div>
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">CSV Matrix</span>
@@ -127,7 +127,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
             onClick={handlePrint}
             className="flex flex-col items-center justify-center p-4 rounded-xl border border-sky-500/30 bg-sky-500/5 hover:bg-sky-500/15 motion-safe:transition-all text-center group cursor-pointer"
           >
-            <div className="p-3 rounded-xl bg-sky-500/20 text-sky-400 mb-2 group-hover:scale-110 transition-transform">
+            <div className="p-3 rounded-xl bg-sky-500/20 text-sky-400 mb-2 group-hover:scale-110 motion-safe:transition-transform">
               <Printer size={22} />
             </div>
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Print / PDF</span>

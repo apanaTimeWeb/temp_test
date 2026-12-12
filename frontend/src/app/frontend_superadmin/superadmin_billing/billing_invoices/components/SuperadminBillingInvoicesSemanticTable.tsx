@@ -76,7 +76,7 @@ export default function SuperadminBillingInvoicesSemanticTable<T extends object>
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 text-left text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-left text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors cursor-pointer"
                       onClick={() => {
                         setSort((current) =>
                           current?.field === field
@@ -118,7 +118,7 @@ export default function SuperadminBillingInvoicesSemanticTable<T extends object>
             visibleRows.map((row) => (
               <tr
                 key={getRowId ? getRowId({ data: row }) : stableRowKey(row)}
-                className={`border-b border-indigo-500/10 hover:bg-indigo-950/30 transition-colors ${
+                className={`border-b border-indigo-500/10 hover:bg-indigo-950/30 motion-safe:transition-colors ${
                   Object.entries(rowClassRules ?? {})
                     .filter(([, matches]) => matches({ data: row }))
                     .map(([className]) => className)

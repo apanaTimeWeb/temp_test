@@ -22,6 +22,7 @@ import {
   buildClonedRoleDefinition,
   buildNewRoleDefinition,
   normalizeRolesResponse,
+  syncRoleMutation,
 } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/utils/SuperadminRolesPermissionsHelpers';
 import { useSuperadminUserAccountsSecurity } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/hooks/useSuperadminUserAccountsSecurity';
 
@@ -34,10 +35,23 @@ export function useSuperadminRolesPermissions() {
 
   useEffect(() => {
     let active = true;
-    void fetchRolesAndPermissions().then((res) => {
-      const items = extractSuperadminArray(res);
-      if (active && items) setRoles(normalizeRolesResponse(items));
-    }).catch(() => undefined);
+    void fetchRolesAndPermissions()
+      .then((res) => {
+        if (!active) return;
+        if (!res.success) {
+          if (!isFrontendDemoModeEnabled()) {
+            toast.error(res.message || 'Failed to load roles and permissions', { id: 'superadmin:superadmin_users:roles_permissions:load_error' });
+          }
+          return;
+        }
+        const items = extractSuperadminArray(res);
+        if (items) setRoles(normalizeRolesResponse(items));
+      })
+      .catch((err) => {
+        if (active && !isFrontendDemoModeEnabled()) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load roles and permissions', { id: 'superadmin:superadmin_users:roles_permissions:load_error' });
+        }
+      });
     return () => { active = false; };
   }, []);
 
@@ -55,14 +69,16 @@ export function useSuperadminRolesPermissions() {
     }
     const newRole = buildNewRoleDefinition(roles, data);
     setRoles((prev) => [...prev, newRole]);
-    void createRoleApi({
-      name: newRole.name.slice(0, 50),
-      description: (newRole.description.length >= 5 ? newRole.description : `${newRole.name} custom role`).slice(0, 200),
-      ...(data.baseTemplateRoleId ? { baseRoleKey: data.baseTemplateRoleId } : {}),
-    }).catch((err) => {
-      setRoles((prev) => prev.filter((r) => r.id !== newRole.id));
-      toast.error(err instanceof Error ? err.message : 'Failed to create role on server', { id: 'superadmin:superadmin_users:roles_permissions:create_error' });
-    });
+    syncRoleMutation(
+      createRoleApi({
+        name: newRole.name.slice(0, 50),
+        description: (newRole.description.length >= 5 ? newRole.description : `${newRole.name} custom role`).slice(0, 200),
+        ...(data.baseTemplateRoleId ? { baseRoleKey: data.baseTemplateRoleId } : {}),
+      }),
+      () => setRoles((prev) => prev.filter((r) => r.id !== newRole.id)),
+      'Failed to create role on server',
+      'superadmin:superadmin_users:roles_permissions:create_error',
+    );
     return { success: true, role: newRole };
   }, [roles]);
 
@@ -74,25 +90,27 @@ export function useSuperadminRolesPermissions() {
     }
     const cloned = buildClonedRoleDefinition(source, newRoleName);
     setRoles((prev) => [...prev, cloned]);
-    void createRoleApi({
-      name: cloned.name.slice(0, 50),
-      description: cloned.description.slice(0, 200),
-      baseRoleKey: sourceRoleId,
-    }).catch((err) => {
-      setRoles((prev) => prev.filter((r) => r.id !== cloned.id));
-      toast.error(err instanceof Error ? err.message : 'Failed to duplicate role on server', { id: 'superadmin:superadmin_users:roles_permissions:duplicate_error' });
-    });
+    syncRoleMutation(
+      createRoleApi({ name: cloned.name.slice(0, 50), description: cloned.description.slice(0, 200), baseRoleKey: sourceRoleId }),
+      () => setRoles((prev) => prev.filter((r) => r.id !== cloned.id)),
+      'Failed to duplicate role on server',
+      'superadmin:superadmin_users:roles_permissions:duplicate_error',
+    );
     return { success: true, role: cloned };
   }, [roles]);
 
   const updateRolePermissions = useCallback((roleId: string, updatedPermissions: ModulePermissionMatrix) => {
+    const previousRoles = roles;
     setRoles((prev) => prev.map((r) => (
       r.id === roleId ? { ...r, permissions: updatedPermissions, updatedAt: new Date().toISOString().slice(0, 10) } : r
     )));
-    void updateRoleMatrix({ roleKey: roleId, permissions: updatedPermissions }).catch((err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to save role permissions', { id: 'superadmin:superadmin_users:roles_permissions:matrix_error' });
-    });
-  }, []);
+    syncRoleMutation(
+      updateRoleMatrix({ roleKey: roleId, permissions: updatedPermissions }),
+      () => setRoles(previousRoles),
+      'Failed to save role permissions',
+      'superadmin:superadmin_users:roles_permissions:matrix_error',
+    );
+  }, [roles]);
 
   const deleteCustomRole = useCallback((roleId: string): { success: boolean; error?: string } => {
     const target = roles.find((r) => r.id === roleId);
@@ -100,10 +118,14 @@ export function useSuperadminRolesPermissions() {
     if (target.isSystemRole) return { success: false, error: 'System roles cannot be deleted.' };
     if (target.userCount > 0) return { success: false, error: `Cannot delete role with ${target.userCount} assigned active users. Reassign users first.` };
 
+    const previousRoles = roles;
     setRoles((prev) => prev.filter((r) => r.id !== roleId));
-    void deleteRoleApi(roleId).catch((err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete role on server', { id: 'superadmin:superadmin_users:roles_permissions:delete_error' });
-    });
+    syncRoleMutation(
+      deleteRoleApi(roleId),
+      () => setRoles(previousRoles),
+      'Failed to delete role on server',
+      'superadmin:superadmin_users:roles_permissions:delete_error',
+    );
     return { success: true };
   }, [roles]);
 

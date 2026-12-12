@@ -61,7 +61,7 @@ export default function SuperadminSupportTicketsHeroControls({
               onClick={onOpenCreate}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-indigo-600 text-xs font-bold text-white shadow-lg shadow-slate-200/60 dark:shadow-rose-950/40 hover:shadow-rose-500/30 hover:from-rose-500 hover:to-indigo-500 motion-safe:transition-all motion-safe:duration-200 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 group"
             >
-              <div className="p-1 rounded-lg bg-white/20 text-slate-900 dark:text-white group-hover:scale-110 transition-transform">
+              <div className="p-1 rounded-lg bg-white/20 text-slate-900 dark:text-white group-hover:scale-110 motion-safe:transition-transform">
                 <Ticket size={14} strokeWidth={2.4} />
               </div>
               <span>Create Support Ticket</span>
@@ -106,7 +106,7 @@ export default function SuperadminSupportTicketsHeroControls({
             placeholder="Search tickets by ID, subject, tenant, assignee..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-8 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 outline-none focus:border-indigo-500 transition-colors"
+            className="w-full pl-9 pr-8 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 outline-none focus:border-indigo-500 motion-safe:transition-colors"
           />
           {searchQuery && (
             <button

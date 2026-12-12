@@ -24,7 +24,7 @@ export default function SuperadminIntegrationsRootError({ error, reset }: Domain
       <button
         type="button"
         onClick={reset}
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-white hover:bg-danger/90 transition-colors cursor-pointer"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-white hover:bg-danger/90 motion-safe:transition-colors cursor-pointer"
       >
         <RotateCcw size={14} />
         <span>Try Again</span>

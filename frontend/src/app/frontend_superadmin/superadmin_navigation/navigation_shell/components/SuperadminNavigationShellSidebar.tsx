@@ -72,7 +72,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
             href={SUPERADMIN_NAVIGATION_ROUTES.dashboard_overview}
             className="flex items-center gap-3 w-full no-underline group"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-cyan-500 p-[1.5px] shadow-[0_0_18px_rgba(99,102,241,0.4)] transition-transform motion-safe:duration-300 group-hover:scale-105 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-cyan-500 p-[1.5px] shadow-[0_0_18px_rgba(99,102,241,0.4)] motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105 shrink-0">
               <div className="w-full h-full rounded-[10px] bg-slate-50/90 dark:bg-neutral-950/90 flex items-center justify-center">
                 <BookOpen
                   size={18}
@@ -162,7 +162,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                 >
                   {/* Jewel Icon Box */}
                   <div
-                    className={`sa-nav-icon--${item.id} w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform motion-safe:duration-200 group-hover/mod:scale-110 shadow-sm`}
+                    className={`sa-nav-icon--${item.id} w-7 h-7 rounded-lg flex items-center justify-center shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover/mod:scale-110 shadow-sm`}
                   >
                     <Icon size={14} strokeWidth={2.4} aria-hidden="true" />
                   </div>
@@ -176,7 +176,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                     </span>
 
                     <span
-                      className={`truncate tracking-tight transition-colors ${
+                      className={`truncate tracking-tight motion-safe:transition-colors ${
                         isModuleActive
                           ? 'text-slate-900 dark:text-white font-bold'
                           : 'text-slate-800 dark:text-neutral-200 group-hover/mod:text-slate-950 dark:group-hover/mod:text-white font-medium'
@@ -195,7 +195,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                   <button
                     type="button"
                     onClick={(e) => toggleModule(item.id, e)}
-                    className={`p-1.5 mr-1 text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 transition-transform motion-safe:duration-200 cursor-pointer ${
+                    className={`p-1.5 mr-1 text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 motion-safe:transition-transform motion-safe:duration-200 cursor-pointer ${
                       isExpanded ? 'rotate-0 text-amber-600 dark:text-amber-400' : '-rotate-90'
                     }`}
                     aria-label={`Toggle ${item.label} sub-items`}

@@ -131,7 +131,7 @@ export default function SuperadminRolePermissionEditorModal({
             </thead>
             <tbody className="divide-y divide-indigo-500/10">
               {SYSTEM_MODULES.map((mod) => (
-                <tr key={mod.key} className="hover:bg-indigo-500/5 transition-colors">
+                <tr key={mod.key} className="hover:bg-indigo-500/5 motion-safe:transition-colors">
                   {/* Module Name + Row Select Toggle */}
                   <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">
                     <div className="flex items-center justify-between gap-2">

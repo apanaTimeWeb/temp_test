@@ -114,7 +114,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
             aria-label="Close WhatsApp dialog"
           >
             <X size={18} />
@@ -161,7 +161,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
               rows={4}
               value={template}
               onChange={(e) => setTemplate(e.target.value)}
-              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-950/80 p-3 text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-colors"
+              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-950/80 p-3 text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 motion-safe:transition-colors"
               placeholder="Type your WhatsApp notification message here..."
             />
           </div>
@@ -258,7 +258,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 motion-safe:transition-colors cursor-pointer"
           >
             Done
           </button>

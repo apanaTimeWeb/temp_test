@@ -102,7 +102,7 @@ export function SuperadminCommunicationNoticesHeader({
             <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Total Notices
             </span>
-            <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-indigo-500/20 bg-indigo-500/20 border-indigo-500/40 text-indigo-700 dark:text-indigo-300">
+            <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-indigo-500/20 bg-indigo-500/20 border-indigo-500/40 text-indigo-700 dark:text-indigo-300">
               <Bell size={18} strokeWidth={2.3} />
             </div>
           </div>
@@ -122,7 +122,7 @@ export function SuperadminCommunicationNoticesHeader({
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-400/90">
               Active Broadcasts
             </span>
-            <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-emerald-500/20 bg-emerald-500/20 border-emerald-500/40 text-emerald-400">
+            <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-emerald-500/20 bg-emerald-500/20 border-emerald-500/40 text-emerald-400">
               <CheckCircle2 size={18} strokeWidth={2.3} />
             </div>
           </div>
@@ -142,7 +142,7 @@ export function SuperadminCommunicationNoticesHeader({
             <span className="text-xs font-bold uppercase tracking-wider text-amber-400/90">
               Expired Notices
             </span>
-            <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-amber-500/20 bg-amber-500/20 border-amber-500/40 text-amber-400">
+            <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-amber-500/20 bg-amber-500/20 border-amber-500/40 text-amber-400">
               <Clock size={18} strokeWidth={2.3} />
             </div>
           </div>

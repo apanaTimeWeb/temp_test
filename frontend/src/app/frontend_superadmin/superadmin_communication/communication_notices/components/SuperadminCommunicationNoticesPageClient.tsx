@@ -86,19 +86,25 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
   const handleSave = async (values: SuperadminCommunicationNoticeFormValues) => {
     try {
       if (editItem) {
-        await updateSuperadminCommunicationNotice(editItem.id, {
+        const res = await updateSuperadminCommunicationNotice(editItem.id, {
           title: values.title.trim(),
           message: values.message.trim(),
           validTill: values.validTill,
         });
+        if (!res.success) {
+          throw new Error(res.message || 'Failed to update notice');
+        }
         showToast(`Updated notice "${values.title.trim()}"`);
       } else {
-        await createSuperadminCommunicationNotice({
+        const res = await createSuperadminCommunicationNotice({
           title: values.title.trim(),
           message: values.message.trim(),
           validTill: values.validTill,
           targetLibrariesCount: 1,
         });
+        if (!res.success) {
+          throw new Error(res.message || 'Failed to publish notice');
+        }
         showToast(`Published notice "${values.title.trim()}"`);
       }
       reset({ title: '', message: '', validTill: '' });
@@ -115,7 +121,10 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
   const handleDelete = async () => {
     if (!deleteItem) return;
     try {
-      await deleteSuperadminCommunicationNotice(deleteItem.id);
+      const res = await deleteSuperadminCommunicationNotice(deleteItem.id);
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to delete notice');
+      }
       showToast(`Deleted notice "${deleteItem.title}"`);
       setDeleteItem(null);
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
@@ -129,7 +138,10 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
   const handleBroadcast = async () => {
     if (!broadcastItem) return;
     try {
-      await broadcastSuperadminCommunicationNotice(broadcastItem.id);
+      const res = await broadcastSuperadminCommunicationNotice(broadcastItem.id);
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to broadcast notice');
+      }
       showToast(`Broadcast dispatched for "${broadcastItem.title}"`);
       setBroadcastItem(null);
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });

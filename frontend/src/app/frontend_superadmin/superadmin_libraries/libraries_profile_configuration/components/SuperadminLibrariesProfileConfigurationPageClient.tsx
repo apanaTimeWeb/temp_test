@@ -146,7 +146,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                     type="button"
                     title="Upload or change profile avatar"
                     aria-label="Upload profile avatar"
-                    className="absolute inset-0 rounded-full bg-slate-50/75 dark:bg-slate-950/75 backdrop-blur-xs flex flex-col items-center justify-center text-indigo-700 dark:text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    className="absolute inset-0 rounded-full bg-slate-50/75 dark:bg-slate-950/75 backdrop-blur-xs flex flex-col items-center justify-center text-indigo-700 dark:text-indigo-300 opacity-0 group-hover:opacity-100 motion-safe:transition-opacity cursor-pointer"
                     data-testid="superadmin-system-system-profile-change-photo-btn-1"
                     onClick={() => {
                       setAvatarUploadMessage('Avatar upload ready. Select JPG or PNG file under 5MB.');

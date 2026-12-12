@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for libraries profile configuration using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_libraries/libraries_profile_configuration/tests/SuperadminLibrariesProfileConfigurationMockScenarioCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CANONICAL_SCENARIOS } from '../mocks/scenarios/SuperadminLibrariesProfileConfigurationlibraries_profile_configuration.MockScenarios';
+import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/mocks/scenarios/SuperadminLibrariesProfileConfigurationlibraries_profile_configuration.MockScenarios';
 
 describe('libraries_profile_configuration canonical mock scenario catalog', () => {
   it('declares the required eight scenario states without inventing backend contracts', () => {

@@ -28,6 +28,9 @@ export default function SuperadminSecurityThreatsPageClient() {
   useEffect(() => {
     let active = true;
     void fetchSecurityThreats().then((res) => {
+      if (!res.success && !isFrontendDemoModeEnabled()) {
+        throw new Error(res.message || 'Failed to load security threats');
+      }
       const items = extractSuperadminArray(res);
       if (active && items) {
         setSecurityRows(items as (typeof SUPERADMIN_SECURITY_FAILED_LOGINS)[number][]);
@@ -54,7 +57,7 @@ export default function SuperadminSecurityThreatsPageClient() {
     const csv = [
       [tCopy('COPY.SAMPLE_SECURITY_LOG_CLASSIFICATION'), ...Array(SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS.length - 1).fill('')].map(cell).join(','),
       SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS.map(cell).join(','),
-      ...SUPERADMIN_SECURITY_FAILED_LOGINS.map((row) => SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS.map((field) => cell(row[field])).join(',')),
+      ...securityRows.map((row) => SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS.map((field) => cell(row[field])).join(',')),
     ].join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const anchor = document.createElement('a');
@@ -89,7 +92,7 @@ export default function SuperadminSecurityThreatsPageClient() {
                 Threat Radar & Security Anomalies
               </h1>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-rose-400 animate-ping" />
+                <span className="h-1.5 w-1.5 rounded-full bg-rose-400 motion-safe:animate-ping" />
                 Live Incident Detection
               </span>
             </div>

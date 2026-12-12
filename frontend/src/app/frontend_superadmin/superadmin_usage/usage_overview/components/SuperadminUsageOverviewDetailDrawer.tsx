@@ -67,14 +67,14 @@ export function SuperadminUsageOverviewDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="usage-detail-modal-title"
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/80 backdrop-blur-2xl overflow-hidden animate-in zoom-in-95 motion-safe:duration-200"
+        className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/80 backdrop-blur-2xl overflow-hidden motion-safe:animate-in zoom-in-95 motion-safe:duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Fixed Modal Header (First Content - Always Visible) ── */}
@@ -101,7 +101,7 @@ export function SuperadminUsageOverviewDetailDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+            className="rounded-xl p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.08] motion-safe:transition-colors cursor-pointer shrink-0"
             aria-label="Close quota inspection modal"
           >
             <X className="h-5 w-5" />
@@ -179,7 +179,7 @@ export function SuperadminUsageOverviewDetailDrawer({
                 return (
                   <div
                     key={res.num}
-                    className="p-3.5 rounded-2xl border border-indigo-500/20 bg-slate-50/60 dark:bg-slate-950/60 space-y-2 hover:border-indigo-500/40 transition-colors shadow-xs"
+                    className="p-3.5 rounded-2xl border border-indigo-500/20 bg-slate-50/60 dark:bg-slate-950/60 space-y-2 hover:border-indigo-500/40 motion-safe:transition-colors shadow-xs"
                   >
                     <div className="flex items-center justify-between text-xs flex-wrap gap-1">
                       <div className="flex items-center gap-2">

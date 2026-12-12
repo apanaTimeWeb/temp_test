@@ -1,4 +1,4 @@
-// components/SuperadminIntegrationsOverviewApiKeyCard.tsx
+﻿// components/SuperadminIntegrationsOverviewApiKeyCard.tsx
 // RESPONSIBILITY: Display single API key details, status badge, IP allowlist, and rotate/revoke actions.
 // DATA FLOW: ApiKeyItem -> SuperadminIntegrationsOverviewApiKeyCard -> rotate/revoke callbacks.
 'use client';
@@ -76,7 +76,7 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
           <button
             type="button"
             onClick={() => onCopy(apiKeyItem.maskedKey, apiKeyItem.id)}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer transition-colors p-0.5"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer motion-safe:transition-colors p-0.5"
             title="Copy Key Prefix"
           >
             <Copy size={11} />
@@ -88,7 +88,7 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
 
         <div className="flex items-center gap-2 text-[10px] text-slate-600 dark:text-slate-400 pt-0.5 flex-wrap">
           <span>Last used: {apiKeyItem.lastUsedAt}</span>
-          <span>•</span>
+          <span>â€¢</span>
           <div className="flex items-center gap-1 flex-wrap">
             <Lock size={10} className="text-indigo-600 dark:text-indigo-400" />
             <span>IP Allowlist:</span>
@@ -112,14 +112,14 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
         <button
           type="button"
           onClick={handleRotateClick}
-          className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors shadow-xs"
+          className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer motion-safe:transition-colors shadow-xs"
         >
           <RotateCcw size={11} /> Rotate Secret
         </button>
         <button
           type="button"
           onClick={handleRevokeClick}
-          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 px-2.5 py-1 text-[11px] font-medium hover:bg-rose-500/20 cursor-pointer transition-colors shadow-xs"
+          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 px-2.5 py-1 text-[11px] font-medium hover:bg-rose-500/20 cursor-pointer motion-safe:transition-colors shadow-xs"
         >
           <Trash2 size={11} /> Revoke
         </button>

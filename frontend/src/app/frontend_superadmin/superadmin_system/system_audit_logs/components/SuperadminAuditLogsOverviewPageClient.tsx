@@ -66,11 +66,26 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   useEffect(() => {
     let active = true;
     void fetchSystemAuditLogs().then((res) => {
+      if (!active) return;
+      if (!res.success) {
+        if (!isFrontendDemoModeEnabled()) {
+          toast.error(res.message || 'Failed to load system audit logs', {
+            id: 'superadmin:audit:load-error',
+          });
+        }
+        return;
+      }
       const items = extractSuperadminArray(res);
-      if (active && items) {
+      if (items) {
         setRemoteAuditLogs(items.map((item) => mapBackendAuditLogToUi((item ?? {}) as Record<string, unknown>)));
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (active && !isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load system audit logs', {
+          id: 'superadmin:audit:load-error',
+        });
+      }
+    });
     return () => { active = false; };
   }, []);
 
@@ -88,6 +103,12 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     setIsRefreshing(true);
     void fetchSystemAuditLogs()
       .then((res) => {
+        if (!res.success) {
+          toast.error(res.message || 'Failed to refresh audit logs', {
+            id: 'superadmin:audit:refresh-error',
+          });
+          return;
+        }
         const items = extractSuperadminArray(res);
         if (items) {
           setRemoteAuditLogs(items.map((item) => mapBackendAuditLogToUi((item ?? {}) as Record<string, unknown>)));

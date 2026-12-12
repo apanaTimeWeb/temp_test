@@ -111,7 +111,7 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
               <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 {c.title}
               </span>
-              <div className={`p-2 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md ${c.iconStyle}`}>
+              <div className={`p-2 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md ${c.iconStyle}`}>
                 <Icon size={16} strokeWidth={2.3} aria-hidden="true" />
               </div>
             </div>

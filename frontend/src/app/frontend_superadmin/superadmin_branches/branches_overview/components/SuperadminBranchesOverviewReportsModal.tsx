@@ -83,7 +83,7 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-elevated border border-border text-xs font-bold text-foreground transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-elevated border border-border text-xs font-bold text-foreground motion-safe:transition-colors cursor-pointer"
           >
             Close Analytics
           </button>

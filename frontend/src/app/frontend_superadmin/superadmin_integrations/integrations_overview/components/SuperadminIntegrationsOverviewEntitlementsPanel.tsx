@@ -1,4 +1,4 @@
-// components/SuperadminIntegrationsOverviewEntitlementsPanel.tsx
+﻿// components/SuperadminIntegrationsOverviewEntitlementsPanel.tsx
 // RESPONSIBILITY: Matrix allowing SuperAdmin to enable or disable integrations per plan tier with tactile server-health style mini toggle switches.
 // DATA FLOW: PlanEntitlements array -> SuperadminIntegrationsOverviewEntitlementsPanel -> onToggle.
 'use client';
@@ -89,7 +89,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
           </div>
         </div>
 
-        {/* ── Fully Responsive Unified Cyber Matrix with Server-Health Tactile Elongated Switches ── */}
+        {/* â”€â”€ Fully Responsive Unified Cyber Matrix with Server-Health Tactile Elongated Switches â”€â”€ */}
         <div className="rounded-xl border border-indigo-500/20 overflow-hidden shadow-inner bg-slate-50/60 dark:bg-slate-950/60">
           <div className="w-full overflow-x-auto scrollbar-thin">
             <table className="w-full text-left text-xs min-w-[760px]">
@@ -113,7 +113,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
               </thead>
               <tbody className="divide-y divide-indigo-500/10">
                 {entitlements.map((plan) => (
-                  <tr key={plan.planId} className="hover:bg-indigo-950/30 transition-colors">
+                  <tr key={plan.planId} className="hover:bg-indigo-950/30 motion-safe:transition-colors">
                     <td className="px-4 sm:px-5 py-4 sticky left-0 bg-white dark:bg-[#0c102b] z-10 shadow-[2px_0_5px_rgba(0,0,0,0.4)] whitespace-nowrap">
                       <div className="font-semibold text-text-primary text-xs">{plan.planName}</div>
                       <span className={`inline-block mt-1 text-[10px] uppercase font-mono px-2 py-0.5 rounded-md border ${getTierBadgeClass(plan.tier)}`}>
@@ -125,7 +125,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
                       return (
                         <td key={col.key} className="px-3 py-4 text-center align-middle whitespace-nowrap">
                           <div className="flex flex-col items-center justify-center gap-1">
-                            {/* Server & Health Style Elongated Capsule Switch with Circular Knob & Power Icon ⏻ */}
+                            {/* Server & Health Style Elongated Capsule Switch with Circular Knob & Power Icon â» */}
                             <button
                               type="button"
                               role="switch"
@@ -150,22 +150,22 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
                                 }`}
                               />
 
-                              {/* Tactile Circular White Chrome Knob with Power Icon ⏻ */}
+                              {/* Tactile Circular White Chrome Knob with Power Icon â» */}
                               <span
                                 aria-hidden="true"
-                                className={`switch-knob relative z-10 flex items-center justify-center w-[22px] h-[22px] min-w-[22px] min-h-[22px] rounded-full bg-white transition-transform motion-safe:duration-300 ease-out select-none shadow-[0_3px_8px_rgba(0,0,0,0.5),0_1px_2px_rgba(255,255,255,0.8)_inset] ${
+                                className={`switch-knob relative z-10 flex items-center justify-center w-[22px] h-[22px] min-w-[22px] min-h-[22px] rounded-full bg-white motion-safe:transition-transform motion-safe:duration-300 ease-out select-none shadow-[0_3px_8px_rgba(0,0,0,0.5),0_1px_2px_rgba(255,255,255,0.8)_inset] ${
                                   isAllowed
                                     ? 'translate-x-[34px] text-emerald-600'
                                     : 'translate-x-0 text-slate-800'
                                 }`}
                               >
-                                <span className="text-[10px] leading-none select-none font-bold drop-shadow-xs">⏻</span>
+                                <span className="text-[10px] leading-none select-none font-bold drop-shadow-xs">â»</span>
                               </span>
                             </button>
 
                             {/* Status Micro-Hint */}
                             <span
-                              className={`font-mono text-[9px] font-extrabold uppercase tracking-wider select-none transition-colors ${
+                              className={`font-mono text-[9px] font-extrabold uppercase tracking-wider select-none motion-safe:transition-colors ${
                                 isAllowed ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'
                               }`}
                             >

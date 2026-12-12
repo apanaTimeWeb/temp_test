@@ -98,7 +98,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto rounded-xl border border-emerald-500/30 bg-emerald-50/30 dark:bg-emerald-950/30 px-3.5 py-2 backdrop-blur-md">
           <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
           </span>
           <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Cluster Canary: 100% Traffic Nominal</span>
@@ -147,7 +147,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
 
                 <div className="relative z-10 flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${theme.iconBg} shadow-inner transition-transform group-hover:scale-105`}>
+                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${theme.iconBg} shadow-inner motion-safe:transition-transform group-hover:scale-105`}>
                       <Icon size={20} />
                     </div>
                     <div className="min-w-0">
@@ -161,7 +161,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                           </span>
                         )}
                       </div>
-                      <h4 className="text-sm font-bold text-slate-100 group-hover:text-slate-900 dark:group-hover:text-white transition-colors truncate">
+                      <h4 className="text-sm font-bold text-slate-100 group-hover:text-slate-900 dark:group-hover:text-white motion-safe:transition-colors truncate">
                         {label}
                       </h4>
                       <p className="text-xs text-text-secondary leading-relaxed mt-1">
@@ -177,7 +177,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                       aria-checked={isEnabled}
                       aria-label={`Toggle ${label}`}
                       onClick={() => toggleFlag(key, label)}
-                      className={`relative inline-flex h-9 w-[76px] shrink-0 cursor-pointer rounded-full border-2 p-1 transition-colors motion-safe:duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 focus:ring-offset-slate-950 shadow-inner ${
+                      className={`relative inline-flex h-9 w-[76px] shrink-0 cursor-pointer rounded-full border-2 p-1 motion-safe:transition-colors motion-safe:duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 focus:ring-offset-slate-950 shadow-inner ${
                         isEnabled
                           ? isEmergencyKey
                             ? 'border-rose-400 bg-rose-600 shadow-slate-200/60 dark:shadow-rose-900/50'
@@ -220,7 +220,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                       className={`h-1.5 w-1.5 rounded-full ${
                         isEnabled
                           ? isEmergencyKey
-                            ? 'bg-rose-400 animate-ping'
+                            ? 'bg-rose-400 motion-safe:animate-ping'
                             : 'bg-emerald-400'
                           : 'bg-amber-400'
                       }`}

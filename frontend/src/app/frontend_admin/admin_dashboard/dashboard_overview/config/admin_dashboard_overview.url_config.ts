@@ -11,6 +11,7 @@ export const ADMIN_DASHBOARD_OVERVIEW_ROUTES = {
 /** Verified API contract wired to backend /api/v1/admin/dashboard/overview. */
 export const ADMIN_DASHBOARD_OVERVIEW_API = {
   GET: '/api/v1/admin/dashboard/overview',
+  REPORTS: '/api/v1/admin/reports',
 } as const;
 
 /** Direct canonical UI route; legacy source URL aliases are intentionally retired. */

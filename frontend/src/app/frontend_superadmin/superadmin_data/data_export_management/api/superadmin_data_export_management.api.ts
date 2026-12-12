@@ -37,11 +37,17 @@ export async function fetchExportOverview(): Promise<ExportManagementOverview> {
   const items = extractSuperadminArray(res);
   if (items) {
     return {
-      ...MOCK_EXPORT_OVERVIEW,
+      activeJobsCount: items.length,
+      completedTodayCount: 0,
+      totalStorageUsedBytes: 0,
+      totalExportsGenerated: items.length,
     };
   }
   const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
-  return (payload ?? MOCK_EXPORT_OVERVIEW) as ExportManagementOverview;
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Unexpected response from export overview endpoint');
+  }
+  return payload as ExportManagementOverview;
 }
 
 export async function fetchExportJobs(filters?: {

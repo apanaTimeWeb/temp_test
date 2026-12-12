@@ -49,7 +49,7 @@ export function SuperadminDataOverviewMain() {
         <button
           type="button"
           onClick={refetch}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white motion-safe:transition-colors cursor-pointer"
         >
           <RefreshCw size={12} />
           Retry Connection
@@ -92,7 +92,7 @@ export function SuperadminDataOverviewMain() {
             data-testid="data_overview-top-refresh-btn"
             title="Refresh DR status"
           >
-            <span className="p-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700/60 group-hover:rotate-180 transition-transform motion-safe:duration-500">
+            <span className="p-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700/60 group-hover:rotate-180 motion-safe:transition-transform motion-safe:duration-500">
               <RefreshCw size={13} />
             </span>
             <span>Refresh</span>
@@ -104,7 +104,7 @@ export function SuperadminDataOverviewMain() {
             className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 hover:from-pink-500 hover:to-rose-400 text-white motion-safe:transition-all motion-safe:duration-300 shadow-lg shadow-pink-600/30 hover:shadow-pink-500/50 hover:scale-[1.02] active:scale-[0.97] cursor-pointer"
             data-testid="data_overview-top-backup-btn"
           >
-            <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 transition-transform">
+            <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 motion-safe:transition-transform">
               <Play size={13} className="fill-white" />
             </span>
             <span>Trigger Instant Snapshot</span>

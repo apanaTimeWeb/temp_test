@@ -52,18 +52,31 @@ export default function SuperadminSecurityOverviewPageClient() {
   const [severityFilter, setSeverityFilter] = useState<string>('All');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
-  const [remoteOverview, setRemoteOverview] = useState<{ failedLoginsCount?: number; activeSessionsCount?: number; blockedIpsCount?: number } | null>(null);
+  const [remoteOverview, setRemoteOverview] = useState<{ failedLoginsCount?: number; activeSessionsCount?: number; blockedIpsCount?: number; threatEvents?: ThreatEvent[] } | null>(null);
 
   useEffect(() => {
     let active = true;
-    void fetchSecurityOverview().then((res) => {
-      const payloadObj = extractSuperadminObject(res);
-      if (active && payloadObj) {
-        setRemoteOverview(payloadObj as { failedLoginsCount?: number; activeSessionsCount?: number; blockedIpsCount?: number });
-      }
-    }).catch(() => undefined);
+    void fetchSecurityOverview()
+      .then((res) => {
+        if (!res.success && !isFrontendDemoModeEnabled()) {
+          throw new Error(res.message || 'Failed to load security overview');
+        }
+        const payloadObj = extractSuperadminObject(res);
+        if (active && payloadObj) {
+          setRemoteOverview(payloadObj as { failedLoginsCount?: number; activeSessionsCount?: number; blockedIpsCount?: number; threatEvents?: ThreatEvent[] });
+        }
+      })
+      .catch((err) => {
+        if (!isFrontendDemoModeEnabled()) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load security overview', {
+            id: 'superadmin:security_overview:load-error',
+          });
+        }
+      });
     return () => { active = false; };
   }, []);
+
+  const threatEvents: ThreatEvent[] = remoteOverview?.threatEvents ?? (isFrontendDemoModeEnabled() ? SAMPLE_SECURITY_EVENTS : []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -163,7 +176,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     };
     const csvContent =
       'EventID,Timestamp,Event,Severity,OriginIP,Target,Status\n' +
-      SAMPLE_SECURITY_EVENTS.map(
+      threatEvents.map(
         (e) => [e.id, e.timestamp, e.event, e.severity, e.originIp, e.targetUser, e.status].map(esc).join(',')
       ).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -238,7 +251,7 @@ export default function SuperadminSecurityOverviewPageClient() {
 
       {/* Live Security Threat Events Table */}
       <SuperadminSecurityOverviewThreatEventsTable
-        events={SAMPLE_SECURITY_EVENTS}
+        events={threatEvents}
         threatSearch={threatSearch}
         onSearchChange={setThreatSearch}
         severityFilter={severityFilter}

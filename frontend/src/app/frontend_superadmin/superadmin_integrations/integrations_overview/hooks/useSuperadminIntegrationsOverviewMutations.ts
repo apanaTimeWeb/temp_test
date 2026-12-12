@@ -4,7 +4,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { createIdempotencyKey } from '@/lib/api';
+import { createIdempotencyKey, type ApiResponse } from '@/lib/api';
 import {
   createApiKey,
   createWebhookEndpoint,
@@ -27,12 +27,20 @@ import type {
   WebhookCreatePayload,
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
 
+async function assertMutationSuccess<T>(promise: Promise<ApiResponse<T>>): Promise<ApiResponse<T>> {
+  const res = await promise;
+  if (!res.success) {
+    throw new Error(res.message || 'Operation failed');
+  }
+  return res;
+}
+
 export function useSuperadminIntegrationsOverviewMutations() {
   const queryClient = useQueryClient();
 
   const toggleGateway = useMutation({
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
-      toggleIntegrationGateway(id, enabled, createIdempotencyKey()),
+      assertMutationSuccess(toggleIntegrationGateway(id, enabled, createIdempotencyKey())),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.gateways() });
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary() });
@@ -43,7 +51,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
 
   const updateGateway = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: GatewayUpdatePayload }) =>
-      updateIntegrationGateway(id, payload, createIdempotencyKey()),
+      assertMutationSuccess(updateIntegrationGateway(id, payload, createIdempotencyKey())),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.gateways() });
       toast.success(res.message, { id: 'update-gw-success' });
@@ -52,13 +60,13 @@ export function useSuperadminIntegrationsOverviewMutations() {
   });
 
   const testPing = useMutation({
-    mutationFn: (id: string) => testIntegrationGatewayPing(id, createIdempotencyKey()),
+    mutationFn: (id: string) => assertMutationSuccess(testIntegrationGatewayPing(id, createIdempotencyKey())),
     onSuccess: (res) => toast.success(res.message, { id: 'test-ping-success' }),
     onError: (err: Error) => toast.error(err.message, { id: 'test-ping-error' }),
   });
 
   const createWebhook = useMutation({
-    mutationFn: (payload: WebhookCreatePayload) => createWebhookEndpoint(payload, createIdempotencyKey()),
+    mutationFn: (payload: WebhookCreatePayload) => assertMutationSuccess(createWebhookEndpoint(payload, createIdempotencyKey())),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhooks() });
       toast.success(res.message, { id: 'create-wh-success' });
@@ -67,7 +75,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
   });
 
   const deleteWebhook = useMutation({
-    mutationFn: (id: string) => deleteWebhookEndpoint(id, createIdempotencyKey()),
+    mutationFn: (id: string) => assertMutationSuccess(deleteWebhookEndpoint(id, createIdempotencyKey())),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhooks() });
       toast.success(res.message, { id: 'delete-wh-success' });
@@ -76,7 +84,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
   });
 
   const retryWebhook = useMutation({
-    mutationFn: (deliveryId: string) => triggerWebhookRetry(deliveryId, createIdempotencyKey()),
+    mutationFn: (deliveryId: string) => assertMutationSuccess(triggerWebhookRetry(deliveryId, createIdempotencyKey())),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhookRetries() });
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary() });
@@ -86,7 +94,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
   });
 
   const generateKey = useMutation({
-    mutationFn: (payload: ApiKeyCreatePayload) => createApiKey(payload, createIdempotencyKey()),
+    mutationFn: (payload: ApiKeyCreatePayload) => assertMutationSuccess(createApiKey(payload, createIdempotencyKey())),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.apiKeys() });
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary() });
@@ -96,7 +104,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
   });
 
   const rotateKey = useMutation({
-    mutationFn: (keyId: string) => rotateApiKey(keyId, createIdempotencyKey()),
+    mutationFn: (keyId: string) => assertMutationSuccess(rotateApiKey(keyId, createIdempotencyKey())),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.apiKeys() });
       toast.success(res.message, { id: 'rotate-key-success' });
@@ -105,7 +113,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
   });
 
   const revokeKey = useMutation({
-    mutationFn: (keyId: string) => revokeApiKey(keyId, createIdempotencyKey()),
+    mutationFn: (keyId: string) => assertMutationSuccess(revokeApiKey(keyId, createIdempotencyKey())),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.apiKeys() });
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary() });
@@ -115,7 +123,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
   });
 
   const saveRateLimits = useMutation({
-    mutationFn: (payload: RateLimitPolicy) => updateRateLimits(payload, createIdempotencyKey()),
+    mutationFn: (payload: RateLimitPolicy) => assertMutationSuccess(updateRateLimits(payload, createIdempotencyKey())),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.rateLimits() });
       toast.success(res.message, { id: 'rate-limits-success' });
@@ -125,7 +133,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
 
   const toggleEntitlement = useMutation({
     mutationFn: ({ planId, providerKey, enabled }: { planId: string; providerKey: string; enabled: boolean }) =>
-      updatePlanEntitlement(planId, providerKey, enabled, createIdempotencyKey()),
+      assertMutationSuccess(updatePlanEntitlement(planId, providerKey, enabled, createIdempotencyKey())),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.entitlements() });
       toast.success(res.message, { id: 'entitlement-success' });

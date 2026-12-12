@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_BILLING_INVOICES_API_CONTRACT_STATUS } from '../api/superadmin_billing_invoices.api';
-import { SUPERADMIN_BILLING_INVOICES_API } from '../config/superadmin_billing_invoices.url_config';
+import { SUPERADMIN_BILLING_INVOICES_API_CONTRACT_STATUS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
+import { SUPERADMIN_BILLING_INVOICES_API } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config';
 
 describe('superadmin_billing/billing_invoices live API contract', () => {
   it('exposes verified backend billing invoice endpoints', () => {

@@ -3,20 +3,20 @@ import {
   SuperadminBranchCreateSchema,
   SuperadminBranchTransferManagerSchema,
   SuperadminBranchCloseSafetySchema,
-} from '../schemas/superadmin_branches_overview.schema';
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/schemas/superadmin_branches_overview.schema';
 import {
   formatBranchStatusLabel,
   formatCurrencyInr,
   filterBranchesByTerm,
-} from '../utils/superadmin_branches_overview_utils';
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
 import {
   fetchSuperadminBranchesApi,
   createSuperadminBranchApi,
   updateSuperadminBranchStatusApi,
   transferSuperadminBranchManagerApi,
-} from '../api/superadmin_branches_overview.api';
-import { superadminBranchesOverviewHandlers } from '../mocks/handlers/superadmin_branches_overview_handlers';
-import type { SuperadminBranchRecord } from '../types/SuperadminBranchesOverviewTypes';
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api';
+import { superadminBranchesOverviewHandlers } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/mocks/handlers/superadmin_branches_overview_handlers';
+import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
 describe('Superadmin Branches Overview Schemas, Utils & API Contract', () => {
   describe('Zod Schemas', () => {

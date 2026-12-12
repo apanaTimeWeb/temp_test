@@ -1,4 +1,4 @@
-// components/SuperadminIntegrationsOverviewWebhookCreateModal.tsx
+﻿// components/SuperadminIntegrationsOverviewWebhookCreateModal.tsx
 // RESPONSIBILITY: Modal form for registering a new webhook endpoint with event triggers.
 // DATA FLOW: Form inputs -> SuperadminIntegrationsOverviewWebhookCreateModal -> onCreateWebhook.
 'use client';
@@ -57,7 +57,7 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
       aria-modal="true"
       aria-labelledby="webhook-modal-title"
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
+      <div className="relative w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-150">
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
           <h3 id="webhook-modal-title" className="text-sm font-bold text-text-primary">
             Register New Webhook Endpoint
@@ -65,7 +65,7 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer transition-colors p-1"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer motion-safe:transition-colors p-1"
             title="Close modal"
           >
             <X size={16} />
@@ -109,7 +109,7 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
               {WEBHOOK_EVENT_CATALOG.map((ev) => (
                 <label
                   key={ev}
-                  className="inline-flex items-center gap-2 cursor-pointer text-[11px] text-slate-700 dark:text-slate-300 hover:text-slate-100 transition-colors"
+                  className="inline-flex items-center gap-2 cursor-pointer text-[11px] text-slate-700 dark:text-slate-300 hover:text-slate-100 motion-safe:transition-colors"
                 >
                   <input
                     type="checkbox"
@@ -127,14 +127,14 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+              className="px-3.5 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer motion-safe:transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isCreating}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-1.5 font-semibold text-white cursor-pointer min-w-32 justify-center shadow-md shadow-indigo-500/25 transition-opacity"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-1.5 font-semibold text-white cursor-pointer min-w-32 justify-center shadow-md shadow-indigo-500/25 motion-safe:transition-opacity"
             >
               {isCreating ? <Loader2 size={13} className="motion-safe:animate-spin" /> : <Plus size={13} />}
               <span>Save Endpoint</span>

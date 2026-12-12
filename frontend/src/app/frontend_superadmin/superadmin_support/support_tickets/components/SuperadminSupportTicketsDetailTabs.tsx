@@ -105,7 +105,7 @@ export default function SuperadminSupportTicketsDetailTabs({
             {attachments.map((att, idx) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 hover:border-sky-500/30 flex items-center justify-between transition-colors"
+                className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 hover:border-sky-500/30 flex items-center justify-between motion-safe:transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="p-2 rounded-lg bg-sky-500/15 text-sky-400">

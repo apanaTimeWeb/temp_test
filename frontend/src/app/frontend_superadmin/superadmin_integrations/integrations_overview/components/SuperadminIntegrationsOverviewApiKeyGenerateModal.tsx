@@ -1,4 +1,4 @@
-// components/SuperadminIntegrationsOverviewApiKeyGenerateModal.tsx
+﻿// components/SuperadminIntegrationsOverviewApiKeyGenerateModal.tsx
 // RESPONSIBILITY: Modal for generating a new machine-to-machine API key with permissions and rate limits.
 // DATA FLOW: Form inputs -> SuperadminIntegrationsOverviewApiKeyGenerateModal -> onCreateKey.
 'use client';
@@ -56,7 +56,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
       aria-modal="true"
       aria-labelledby="api-key-modal-title"
     >
-      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-text-primary animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-text-primary motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-150">
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
           <h3 id="api-key-modal-title" className="text-sm font-bold text-text-primary">
             Generate New Platform API Key
@@ -64,7 +64,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-600 dark:text-slate-400 hover:text-text-primary cursor-pointer transition-colors p-1"
+            className="text-slate-600 dark:text-slate-400 hover:text-text-primary cursor-pointer motion-safe:transition-colors p-1"
             title="Close modal"
           >
             <X size={16} />
@@ -130,7 +130,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
               <button
                 type="button"
                 onClick={handleAddIp}
-                className="px-3 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors shadow-xs"
+                className="px-3 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer motion-safe:transition-colors shadow-xs"
               >
                 Add IP
               </button>
@@ -147,7 +147,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
                     onClick={() => handleRemoveIp(ip)}
                     className="text-slate-600 dark:text-slate-400 hover:text-rose-400 cursor-pointer p-0.5"
                   >
-                    ×
+                    Ã—
                   </button>
                 </span>
               ))}
@@ -158,14 +158,14 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+              className="px-3.5 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer motion-safe:transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isGenerating}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-1.5 font-semibold text-white cursor-pointer min-w-36 justify-center shadow-md shadow-indigo-500/25 transition-opacity"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-1.5 font-semibold text-white cursor-pointer min-w-36 justify-center shadow-md shadow-indigo-500/25 motion-safe:transition-opacity"
             >
               {isGenerating ? <Loader2 size={13} className="motion-safe:animate-spin" /> : <Plus size={13} />}
               <span>Generate API Key</span>

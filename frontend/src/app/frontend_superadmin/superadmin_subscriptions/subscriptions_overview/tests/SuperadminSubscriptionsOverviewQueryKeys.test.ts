@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for subscriptions overview using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_subscriptions/subscriptions_overview/tests/SuperadminSubscriptionsOverviewQueryKeys.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS } from '../api/superadmin_subscriptions_overview.query_keys';
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.query_keys';
 
 describe('subscriptions_overview canonical query-key namespace', () => {
   it('keeps list and detail cache keys scoped to the owning leaf', () => {

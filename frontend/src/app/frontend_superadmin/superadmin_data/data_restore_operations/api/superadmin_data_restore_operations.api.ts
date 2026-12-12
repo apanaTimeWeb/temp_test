@@ -30,14 +30,27 @@ export async function fetchRestoreOverview(): Promise<RestoreOperationsOverview>
   }
   try {
     const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.OVERVIEW);
-    if (res.success && res.data) {
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to load restore overview');
+    }
+    if (res.data) {
       const items = extractSuperadminArray(res);
       if (items) {
         return {
-          ...MOCK_RESTORE_OVERVIEW,
+          totalSnapshots: items.length,
+          verifiedSnapshots: 0,
+          lastDrillResult: {
+            status: 'PASSED',
+            simulatedRtoMinutes: 0,
+            executedAt: '',
+          },
+          tenantIsolationGuarantee: true,
         };
       }
       return res.data as RestoreOperationsOverview;
+    }
+    if (!isFrontendDemoModeEnabled()) {
+      throw new Error('Unexpected response from restore overview endpoint');
     }
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
@@ -76,10 +89,16 @@ export async function fetchBackupSnapshots(filters?: {
 
   try {
     const res = await apiFetch<unknown>(endpoint);
-    if (res.success && res.data) {
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to load backup snapshots');
+    }
+    if (res.data) {
       const items = extractSuperadminArray(res);
       if (items) return items as BackupSnapshotRecord[];
       if (Array.isArray(res.data)) return res.data as BackupSnapshotRecord[];
+    }
+    if (!isFrontendDemoModeEnabled()) {
+      return [];
     }
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
@@ -94,10 +113,16 @@ export async function fetchDrillHistory(): Promise<RestoreDrillRecord[]> {
   }
   try {
     const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.DRILLS_LIST);
-    if (res.success && res.data) {
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to load drill history');
+    }
+    if (res.data) {
       const items = extractSuperadminArray(res);
       if (items) return items as RestoreDrillRecord[];
       if (Array.isArray(res.data)) return res.data as RestoreDrillRecord[];
+    }
+    if (!isFrontendDemoModeEnabled()) {
+      return [];
     }
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
@@ -133,7 +158,13 @@ export async function executeRestore(
       },
       body: JSON.stringify(payload),
     });
-    if (res.success && res.data) return res.data;
+    if (!res.success) {
+      throw new Error(res.message || 'Request failed');
+    }
+    if (res.data) return res.data;
+    if (!isFrontendDemoModeEnabled()) {
+      throw new Error('Unexpected response from endpoint');
+    }
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to mock
@@ -170,7 +201,13 @@ export async function triggerSandboxDrill(snapshotId: string, notes: string): Pr
       },
       body: JSON.stringify({ snapshotId, notes }),
     });
-    if (res.success && res.data) return res.data;
+    if (!res.success) {
+      throw new Error(res.message || 'Request failed');
+    }
+    if (res.data) return res.data;
+    if (!isFrontendDemoModeEnabled()) {
+      throw new Error('Unexpected response from endpoint');
+    }
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to mock

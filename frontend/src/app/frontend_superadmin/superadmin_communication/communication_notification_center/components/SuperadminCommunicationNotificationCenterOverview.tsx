@@ -139,7 +139,7 @@ export function SuperadminCommunicationNotificationCenterOverview() {
                   data-testid={`notif-card-${n.id}`}
                 >
                   <div className="flex items-start gap-4 flex-1 min-w-0">
-                    <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/30 shrink-0 text-slate-800 dark:text-slate-200 group-hover:bg-indigo-500/15 group-hover:border-indigo-400/50 transition-colors shadow-inner">
+                    <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/30 shrink-0 text-slate-800 dark:text-slate-200 group-hover:bg-indigo-500/15 group-hover:border-indigo-400/50 motion-safe:transition-colors shadow-inner">
                       {n.category === 'ADMIN_INVITATION' && <Send className="w-4 h-4 text-sky-600 dark:text-sky-400" />}
                       {n.category === 'MAINTENANCE_ALERT' && <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />}
                       {n.category === 'SYSTEM_OUTAGE_NOTIFICATION' && <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />}
@@ -157,7 +157,7 @@ export function SuperadminCommunicationNotificationCenterOverview() {
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white group-hover:text-indigo-200 transition-colors truncate">
+                        <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white group-hover:text-indigo-200 motion-safe:transition-colors truncate">
                           {n.title}
                         </span>
                         <span className={`text-2xs px-2.5 py-0.5 rounded-full font-bold ${priorityCfg.badgeClass}`}>

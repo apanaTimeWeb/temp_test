@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for plans promotions using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_plans/plans_promotions/tests/SuperadminPlansPromotionsMockScenarioCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_PLANS_PROMOTIONS_CANONICAL_SCENARIOS } from '../mocks/scenarios/SuperadminPlansPromotionsMockScenarios';
+import { SUPERADMIN_PLANS_PROMOTIONS_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/mocks/scenarios/SuperadminPlansPromotionsMockScenarios';
 
 describe('plans_promotions canonical mock scenario catalog', () => {
   it('declares the required eight scenario states without inventing backend contracts', () => {

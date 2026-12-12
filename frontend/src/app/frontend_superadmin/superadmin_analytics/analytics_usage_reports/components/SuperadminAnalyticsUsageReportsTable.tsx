@@ -75,7 +75,7 @@ export function SuperadminAnalyticsUsageReportsTable({
               return (
                 <tr
                   key={r.id}
-                  className={`hover:bg-indigo-500/10 transition-colors ${
+                  className={`hover:bg-indigo-500/10 motion-safe:transition-colors ${
                     isSelected ? 'bg-emerald-500/10' : ''
                   }`}
                 >

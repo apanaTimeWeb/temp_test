@@ -148,7 +148,7 @@ export default function SuperadminDashboardOverviewKpiCard({
             <ArrowUpRight size={14} className="text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-all shrink-0" />
           )}
         </div>
-        <div className={`p-2.5 rounded-xl border shrink-0 transition-transform group-hover:scale-110 ${theme.iconBox}`}>
+        <div className={`p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform group-hover:scale-110 ${theme.iconBox}`}>
           <Icon aria-hidden="true" size={20} className={theme.iconColor} />
         </div>
       </div>

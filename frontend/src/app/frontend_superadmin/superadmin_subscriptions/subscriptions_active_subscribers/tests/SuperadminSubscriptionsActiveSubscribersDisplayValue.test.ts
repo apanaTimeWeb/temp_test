@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for subscriptions active subscribers using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_subscriptions/subscriptions_active_subscribers/tests/SuperadminSubscriptionsActiveSubscribersDisplayValue.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { displayValue } from '../utils/SuperadminSubscriptionsActiveSubscribersDisplayValue';
+import { displayValue } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersDisplayValue';
 
 describe('SuperadminSubscriptionsActiveSubscribersDisplayValue contract', () => {
   it('uses an en dash for null, undefined, and empty string', () => {

@@ -85,7 +85,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                 key={scope}
                 type="button"
                 onClick={() => { onScopeFilterChange(scope); setPage(0); }}
-                className={`px-3 py-1.5 rounded-md transition-colors ${
+                className={`px-3 py-1.5 rounded-md motion-safe:transition-colors ${
                   scopeFilter === scope
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -134,7 +134,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
             {paginatedSnapshots.map((s) => (
               <tr
                 key={s.id}
-                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
+                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 motion-safe:transition-colors"
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
@@ -181,7 +181,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                       type="button"
                       onClick={() => handleCopyHash(s.sha256Checksum)}
                       title="Copy full SHA-256"
-                      className="p-1 hover:text-slate-900 dark:hover:text-white transition-colors"
+                      className="p-1 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors"
                     >
                       <Copy className="w-3 h-3" />
                     </button>
@@ -209,7 +209,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                   <button
                     type="button"
                     onClick={() => onSelectRestore(s)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-rose-700 hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 rounded-lg transition-colors"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-rose-700 hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 rounded-lg motion-safe:transition-colors"
                   >
                     <RotateCcw className="w-3 h-3" />
                     Restore

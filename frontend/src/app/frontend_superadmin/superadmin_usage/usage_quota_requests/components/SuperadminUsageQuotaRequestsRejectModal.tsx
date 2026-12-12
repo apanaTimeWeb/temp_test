@@ -54,7 +54,7 @@ export function SuperadminUsageQuotaRequestsRejectModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-md animate-in fade-in motion-safe:duration-200">
+    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
       <div className="w-full max-w-md rounded-2xl border border-rose-500/30 bg-white dark:bg-[#0a0d24] p-6 shadow-2xl shadow-slate-200/60 dark:shadow-rose-950/50 space-y-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-indigo-500/20 pb-3">
@@ -70,7 +70,7 @@ export function SuperadminUsageQuotaRequestsRejectModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="rounded-xl p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -122,7 +122,7 @@ export function SuperadminUsageQuotaRequestsRejectModal({
               type="button"
               onClick={onClose}
               disabled={isRejecting}
-              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>

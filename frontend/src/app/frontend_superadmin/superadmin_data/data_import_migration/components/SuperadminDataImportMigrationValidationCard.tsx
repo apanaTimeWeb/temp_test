@@ -55,7 +55,7 @@ export function SuperadminDataImportMigrationValidationCard({
         <button
           type="button"
           onClick={onDismiss}
-          className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+          className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 motion-safe:transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -146,7 +146,7 @@ export function SuperadminDataImportMigrationValidationCard({
           <button
             type="button"
             onClick={onDismiss}
-            className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg motion-safe:transition-colors"
           >
             Dismiss
           </button>
@@ -154,7 +154,7 @@ export function SuperadminDataImportMigrationValidationCard({
             type="button"
             onClick={() => onCommit(takeSnapshot)}
             disabled={!result.canProceed || isCommitting}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-lg shadow-sm transition-colors"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-lg shadow-sm motion-safe:transition-colors"
           >
             <Database className="w-3.5 h-3.5" />
             {isCommitting ? 'Committing Migration...' : 'Commit Ingestion'}

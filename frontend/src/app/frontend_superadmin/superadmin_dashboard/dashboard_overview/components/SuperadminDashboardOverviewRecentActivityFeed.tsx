@@ -70,7 +70,7 @@ export default function SuperadminDashboardOverviewRecentActivityFeed({ items }:
               <div className="flex items-center gap-3.5 min-w-0">
                 <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${getDotStyle(item.dotCls)}`} aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white group-hover:text-indigo-300 transition-colors truncate">
+                  <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white group-hover:text-indigo-300 motion-safe:transition-colors truncate">
                     {item.titleKey ? t(item.titleKey) : item.title}
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-400 truncate">

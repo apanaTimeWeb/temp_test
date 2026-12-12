@@ -129,7 +129,7 @@ export function SuperadminDataOverviewRpoRtoGauges({
               </>
             ) : (
               <>
-                <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 transition-transform">
+                <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 motion-safe:transition-transform">
                   <Play size={12} className="fill-white" />
                 </span>
                 <span>Run Sandbox Drill</span>

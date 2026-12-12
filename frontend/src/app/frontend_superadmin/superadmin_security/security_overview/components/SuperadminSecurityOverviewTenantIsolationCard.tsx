@@ -158,7 +158,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
 
         {probeResult && (
           <div
-            className={`rounded-xl border p-3 text-xs space-y-1.5 animate-in fade-in-0 motion-safe:duration-150 ${
+            className={`rounded-xl border p-3 text-xs space-y-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150 ${
               probeResult.blocked
                 ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                 : 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'

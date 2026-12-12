@@ -36,7 +36,9 @@ export async function fetchArchiveOverview(): Promise<ArchiveRetentionOverview> 
   const d = (payload ?? {}) as Record<string, unknown>;
   if ('totalArchivedCount' in d) return d as unknown as ArchiveRetentionOverview;
   return {
-    ...MOCK_ARCHIVE_OVERVIEW,
+    totalArchivedRecords: Number(d.totalArchivedRecords ?? 0),
+    totalColdStorageBytes: Number(d.totalColdStorageBytes ?? 0),
+    activeRetentionRulesCount: Number(d.activeRetentionRulesCount ?? 1),
     activeLegalHoldsCount: d.legalHoldEnabled ? 1 : 0,
   };
 }
@@ -52,9 +54,17 @@ export async function fetchRetentionRules(): Promise<RetentionRuleRecord[]> {
   const d = (payload ?? {}) as Record<string, unknown>;
   return [
     {
-      ...MOCK_RETENTION_RULES[0],
-      retentionPeriodDays: Number(d.archiveAfterDays ?? MOCK_RETENTION_RULES[0].retentionPeriodDays),
-      isEnabled: Boolean(d.legalHoldEnabled ?? MOCK_RETENTION_RULES[0].isEnabled),
+      id: String(d.id ?? 'default-retention-rule'),
+      entityType: 'SECURITY_AUDIT_TRAILS',
+      description: String(d.description ?? 'Default platform retention policy'),
+      retentionPeriodDays: Number(d.archiveAfterDays ?? 365),
+      postRetentionAction: 'ARCHIVE_TO_COLD_STORAGE',
+      targetStorageTier: 'COLD_GLACIER_VAULT',
+      isEnabled: Boolean(d.legalHoldEnabled ?? true),
+      legalHoldCount: Number(d.legalHoldCount ?? (d.legalHoldEnabled ? 1 : 0)),
+      autoPurgeSchedule: String(d.autoPurgeSchedule ?? 'Monthly'),
+      lastRunAt: typeof d.lastRunAt === 'string' ? d.lastRunAt : null,
+      nextRunAt: String(d.nextRunAt ?? ''),
     },
   ];
 }

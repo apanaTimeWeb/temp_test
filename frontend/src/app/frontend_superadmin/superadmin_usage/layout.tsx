@@ -118,7 +118,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform motion-safe:duration-200 ${
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl motion-safe:transition-transform motion-safe:duration-200 ${
                       isActive ? route.theme.activeIconTile : route.theme.inactiveIconTile
                     }`}
                   >

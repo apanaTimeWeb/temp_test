@@ -47,7 +47,7 @@ export function SuperadminUsageOverviewFilters() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search library name or plan..."
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-sky-500 focus:border-sky-500 transition-colors"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-sky-500 focus:border-sky-500 motion-safe:transition-colors"
           />
         </div>
 
@@ -55,7 +55,7 @@ export function SuperadminUsageOverviewFilters() {
           <select
             value={planTier}
             onChange={(e) => setPlanTier(e.target.value)}
-            className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors cursor-pointer"
+            className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-sky-500 motion-safe:transition-colors cursor-pointer"
           >
             <option value="ALL">All Plan Tiers</option>
             <option value="Basic">Basic Plan</option>
@@ -67,7 +67,7 @@ export function SuperadminUsageOverviewFilters() {
             type="button"
             onClick={resetFilters}
             title="Reset Filters"
-            className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer active:scale-95"
+            className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer active:scale-95"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>

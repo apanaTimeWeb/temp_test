@@ -75,7 +75,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
             </thead>
             <tbody className="divide-y divide-border">
               {paginatedSchedules.map((schedule) => (
-                <tr key={schedule.id} className="hover:bg-muted/30 transition-colors">
+                <tr key={schedule.id} className="hover:bg-muted/30 motion-safe:transition-colors">
                   <td className="py-3.5 px-4">
                     <div className="font-semibold text-foreground">{schedule.name}</div>
                     <div className="text-[11px] text-pink-400 font-mono mt-0.5">
@@ -136,7 +136,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
                         {/* Tactile White Chrome Knob with Power Icon ⏻ */}
                         <span
                           aria-hidden="true"
-                          className={`relative z-10 flex items-center justify-center w-[24px] h-[24px] min-w-[24px] min-h-[24px] rounded-full bg-white transition-transform motion-safe:duration-300 ease-out select-none shadow-[0_2px_6px_rgba(0,0,0,0.5),0_1px_2px_rgba(255,255,255,0.8)_inset] ${
+                          className={`relative z-10 flex items-center justify-center w-[24px] h-[24px] min-w-[24px] min-h-[24px] rounded-full bg-white motion-safe:transition-transform motion-safe:duration-300 ease-out select-none shadow-[0_2px_6px_rgba(0,0,0,0.5),0_1px_2px_rgba(255,255,255,0.8)_inset] ${
                             schedule.isActive
                               ? 'translate-x-[38px] text-emerald-600'
                               : 'translate-x-0 text-slate-800'

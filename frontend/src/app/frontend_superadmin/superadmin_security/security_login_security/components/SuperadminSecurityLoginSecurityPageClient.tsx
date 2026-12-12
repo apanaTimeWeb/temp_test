@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 import { useState, useEffect } from 'react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchLoginSecurityPolicy,
   updateLoginSecurityPolicy,
@@ -40,15 +41,26 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
 
   useEffect(() => {
     let active = true;
-    void fetchLoginSecurityPolicy().then((res) => {
-      const payloadObj = extractSuperadminObject(res);
-      if (active && payloadObj) {
-        loginForm.reset({
-          ...SUPERADMIN_SECURITY_LOGIN_PREVIEW_DEFAULTS,
-          ...(payloadObj as Partial<SuperadminSecurityLoginRules>),
-        });
-      }
-    }).catch(() => undefined);
+    void fetchLoginSecurityPolicy()
+      .then((res) => {
+        if (!res.success && !isFrontendDemoModeEnabled()) {
+          throw new Error(res.message || 'Failed to load login security policy');
+        }
+        const payloadObj = extractSuperadminObject(res);
+        if (active && payloadObj) {
+          loginForm.reset({
+            ...SUPERADMIN_SECURITY_LOGIN_PREVIEW_DEFAULTS,
+            ...(payloadObj as Partial<SuperadminSecurityLoginRules>),
+          });
+        }
+      })
+      .catch((err) => {
+        if (!isFrontendDemoModeEnabled()) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load login security policy', {
+            id: 'superadmin:security_login_security:load-error',
+          });
+        }
+      });
     return () => { active = false; };
   }, [loginForm]);
   const passwordForm = useForm<SuperadminSecurityPasswordPolicy>({
@@ -70,7 +82,10 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
     if (activeTab === 'Login Security') {
       void loginForm.handleSubmit((data) => {
         void updateLoginSecurityPolicy({ maxFailed: Number(data.maxFailed), lockDuration: Number(data.lockDuration), sessionTimeout: Number(data.sessionTimeout), forceLogout: Boolean(data.forceLogout) })
-          .then(() => {
+          .then((res) => {
+            if (!res.success) {
+              throw new Error(res.message || 'Failed to update login security policy');
+            }
             toast.success('Login security policy updated.', {
               id: 'superadmin:security_login_security:update-success',
             });

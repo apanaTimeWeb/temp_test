@@ -17,7 +17,7 @@ export default function SuperadminBranchesOverviewKpiCards({ branches }: Superad
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4" aria-label="Branch Statistics">
       {/* Total Branches */}
-      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-border transition-colors">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-border motion-safe:transition-colors">
         <div className="flex items-center justify-between text-secondary mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider">Total Branches</span>
           <GitBranch size={16} className="text-primary" />
@@ -27,7 +27,7 @@ export default function SuperadminBranchesOverviewKpiCards({ branches }: Superad
       </div>
 
       {/* Active Branches */}
-      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-success-border transition-colors">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-success-border motion-safe:transition-colors">
         <div className="flex items-center justify-between text-secondary mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider">Active</span>
           <CheckCircle2 size={16} className="text-success" />
@@ -37,7 +37,7 @@ export default function SuperadminBranchesOverviewKpiCards({ branches }: Superad
       </div>
 
       {/* Suspended */}
-      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-danger-border transition-colors">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-danger-border motion-safe:transition-colors">
         <div className="flex items-center justify-between text-secondary mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider">Suspended</span>
           <ShieldAlert size={16} className="text-danger" />
@@ -47,7 +47,7 @@ export default function SuperadminBranchesOverviewKpiCards({ branches }: Superad
       </div>
 
       {/* Closed / Archived */}
-      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-border-hover transition-colors">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-border-hover motion-safe:transition-colors">
         <div className="flex items-center justify-between text-secondary mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider">Closed / Archived</span>
           <XCircle size={16} className="text-muted" />
@@ -57,7 +57,7 @@ export default function SuperadminBranchesOverviewKpiCards({ branches }: Superad
       </div>
 
       {/* Total Capacity */}
-      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-warning-border transition-colors">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-warning-border motion-safe:transition-colors">
         <div className="flex items-center justify-between text-secondary mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider">Total Seats</span>
           <Armchair size={16} className="text-warning" />

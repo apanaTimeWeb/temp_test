@@ -17,7 +17,7 @@ export function useSuperadminUsageOverviewDetail(libraryId: string | null) {
         if (isFrontendDemoModeEnabled()) {
           return getMockLibraryDetailResponse(libraryId).data;
         }
-        throw new Error('Unexpected response from usage API');
+        throw new Error((!res.success ? res.message : undefined) || 'Unexpected response from usage API');
       } catch (err) {
         if (isFrontendDemoModeEnabled()) {
           return getMockLibraryDetailResponse(libraryId).data;

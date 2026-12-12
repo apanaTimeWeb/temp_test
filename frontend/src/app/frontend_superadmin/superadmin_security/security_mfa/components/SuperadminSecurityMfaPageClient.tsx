@@ -4,6 +4,7 @@ import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSu
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSecurityMfaPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import { useState, useEffect } from 'react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchMfaPolicy,
   updateMfaPolicy,
@@ -36,11 +37,16 @@ export default function SuperadminSecurityMfaPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
   const [activeTab] = useState("2FA & MFA");
   const [twoFA, setTwoFA] = useState<MfaPolicyState>(SUPERADMIN_SECURITY_MFA_PREVIEW);
-  const [enrollmentAccounts] = useState<MfaEnrollmentAccount[]>(SUPERADMIN_MFA_ACCOUNTS_PREVIEW);
+  const [enrollmentAccounts] = useState<MfaEnrollmentAccount[]>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_MFA_ACCOUNTS_PREVIEW : [],
+  );
 
   useEffect(() => {
     let active = true;
     void fetchMfaPolicy().then((res) => {
+      if (!res.success && !isFrontendDemoModeEnabled()) {
+        throw new Error(res.message || 'Failed to load MFA policy');
+      }
       const payloadObj = extractSuperadminObject(res);
       if (active && payloadObj) {
         const mapped: Partial<MfaPolicyState> & Record<string, unknown> = {
@@ -58,7 +64,13 @@ export default function SuperadminSecurityMfaPageClient() {
         }
         setTwoFA((prev) => ({ ...prev, ...mapped }));
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load MFA policy', {
+          id: 'superadmin:security_mfa:load-error',
+        });
+      }
+    });
     return () => { active = false; };
   }, []);
 
@@ -82,6 +94,10 @@ export default function SuperadminSecurityMfaPageClient() {
       enforcedForLibraryAdmin: Boolean((next as unknown as Record<string, unknown>).requireForAdmins ?? false),
       allowedMethods: [allowedMethod],
       graceLogins: 1,
+    }).then((res) => {
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to update MFA policy');
+      }
     }).catch((err) => {
       toast.error(err instanceof Error ? err.message : 'Operation failed', {
         id: 'superadmin:security_mfa:update-error',

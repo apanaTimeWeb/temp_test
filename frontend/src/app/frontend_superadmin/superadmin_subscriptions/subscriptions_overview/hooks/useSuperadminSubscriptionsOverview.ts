@@ -14,16 +14,10 @@ import {
 import { toast } from 'sonner';
 import { SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/mocks/fixtures/SuperadminSubscriptionsOverviewMockFixtures';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
-
-const STATUS_LABEL_MAP: Record<string, string> = {
-  ACTIVE: 'Active',
-  TRIAL: 'Trial',
-  PAST_DUE: 'Past Due',
-  GRACE_PERIOD: 'Grace Period',
-  SUSPENDED: 'Suspended',
-  CANCELLED: 'Cancelled',
-  EXPIRED: 'Expired',
-};
+import {
+  buildSubscriptionActionPayload,
+  buildSubscriptionCreatePayload,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewPayloads';
 
 /**
  * @description Manages tenant subscription records, lifecycle updates, provisioning, and filters.
@@ -43,6 +37,9 @@ export function useSuperadminSubscriptionsOverview() {
     let active = true;
     void fetchSubscriptionsOverview()
       .then((res) => {
+        if (!res.success && !isFrontendDemoModeEnabled()) {
+          throw new Error(res.message || 'Failed to load subscriptions');
+        }
         const items = extractSuperadminArray(res);
         if (active && items) {
           setSubscribers(items as SuperadminSubscriptionRecord[]);
@@ -77,27 +74,13 @@ export function useSuperadminSubscriptionsOverview() {
   const handleSaveAction = useCallback((updated: SuperadminSubscriptionRecord) => {
     setSubscribers((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     setIsActionModalOpen(false);
-    const rawStatus = String(updated.status ?? 'Active');
-    const normalizedStatus = STATUS_LABEL_MAP[rawStatus.toUpperCase()] ?? rawStatus;
-    const rawCycle = String(updated.cycle ?? 'Monthly');
-    const normalizedCycle = rawCycle.toLowerCase() === 'yearly' ? 'Yearly' : 'Monthly';
-    const actionPayload: Record<string, unknown> = {
-      subscriptionId: updated.id,
-      plan: updated.plan || 'Starter',
-      cycle: normalizedCycle,
-      mrr: Math.max(0, Number(updated.mrr) || 0),
-      status: normalizedStatus,
-      gracePeriodDays: Math.min(60, Math.max(0, Math.round(Number(updated.gracePeriodDays) || 0))),
-      autoRenewal: Boolean(updated.autoRenewal),
-      ...(typeof updated.discountPercent === 'number'
-        ? { discountPercent: Math.min(100, Math.max(0, updated.discountPercent)) }
-        : {}),
-    };
+    const actionPayload = buildSubscriptionActionPayload(updated);
     void applySubscriptionAction(actionPayload, createIdempotencyKey())
-      .then(() => {
+      .then((res) => {
+        if (!res.success) throw new Error(res.message || 'Failed to update subscription');
         showToast(`Updated subscription lifecycle for ${updated.tenant}`);
-        return fetchSubscriptionsOverview().then((res) => {
-          const items = extractSuperadminArray(res);
+        return fetchSubscriptionsOverview().then((listRes) => {
+          const items = extractSuperadminArray(listRes);
           if (items) setSubscribers(items as SuperadminSubscriptionRecord[]);
         });
       })
@@ -114,20 +97,13 @@ export function useSuperadminSubscriptionsOverview() {
 
   const handleCreateSubscription = useCallback((newSub: SuperadminSubscriptionRecord) => {
     setSubscribers((prev) => [newSub, ...prev]);
-    const createPayload = {
-      tenant: newSub.tenant,
-      email: newSub.email || 'billing@libraryos.io',
-      plan: newSub.plan,
-      cycle: newSub.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
-      customPrice: Math.max(0, Number(newSub.mrr) || 0),
-      branchesCount: Math.max(1, Number(newSub.branchesCount) || 1),
-      isTrial: newSub.status === 'Trial',
-    };
+    const createPayload = buildSubscriptionCreatePayload(newSub);
     void createSubscription(createPayload, createIdempotencyKey())
-      .then(() => {
+      .then((res) => {
+        if (!res.success) throw new Error(res.message || 'Failed to provision subscription');
         showToast(`Provisioned new subscription for ${newSub.tenant}`);
-        return fetchSubscriptionsOverview().then((res) => {
-          const items = extractSuperadminArray(res);
+        return fetchSubscriptionsOverview().then((listRes) => {
+          const items = extractSuperadminArray(listRes);
           if (items) setSubscribers(items as SuperadminSubscriptionRecord[]);
         });
       })

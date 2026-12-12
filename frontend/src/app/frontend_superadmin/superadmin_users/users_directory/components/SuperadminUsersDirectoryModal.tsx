@@ -173,7 +173,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
             type="button"
             aria-label={t("COPY.CLOSE_USER_DIALOG")}
             onClick={() => requestCloseRef.current()}
-            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-200 transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-200 motion-safe:transition-colors cursor-pointer"
             data-testid="superadmin-users-users-close-user-dialog-1"
           >
             <X size={18} aria-hidden="true" />

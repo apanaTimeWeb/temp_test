@@ -125,7 +125,7 @@ export default function SuperadminLibrariesOverviewPanelViewContent({
             const branchSeats = Math.round(lib.students / Math.max(1, lib.branches)) || 120;
             const managerName = idx === 0 ? `${lib.owner} (Owner)` : `Branch Manager #${idx + 1}`;
             return (
-              <div key={`br-${lib.id}-${idx}`} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] flex items-center justify-between gap-3 hover:border-indigo-500/40 transition-colors">
+              <div key={`br-${lib.id}-${idx}`} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] flex items-center justify-between gap-3 hover:border-indigo-500/40 motion-safe:transition-colors">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{branchName}</p>
                   <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-600 dark:text-slate-400 flex-wrap">

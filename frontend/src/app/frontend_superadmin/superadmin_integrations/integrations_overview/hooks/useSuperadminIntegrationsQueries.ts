@@ -3,6 +3,8 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import type { ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchApiKeys,
   fetchIntegrationGateways,
@@ -15,52 +17,60 @@ import {
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_overview.api';
 import { SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_overview.query_keys';
 
+async function assertSuccess<T>(promise: Promise<ApiResponse<T>>): Promise<ApiResponse<T>> {
+  const res = await promise;
+  if (!res.success && !isFrontendDemoModeEnabled()) {
+    throw new Error(res.message || 'Failed to load integration data');
+  }
+  return res;
+}
+
 export function useSuperadminIntegrationsQueries() {
   const summaryQuery = useQuery({
     queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary(),
-    queryFn: fetchIntegrationSummary,
+    queryFn: () => assertSuccess(fetchIntegrationSummary()),
     staleTime: 60000,
   });
 
   const gatewaysQuery = useQuery({
     queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.gateways(),
-    queryFn: fetchIntegrationGateways,
+    queryFn: () => assertSuccess(fetchIntegrationGateways()),
     staleTime: 60000,
   });
 
   const webhooksQuery = useQuery({
     queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhooks(),
-    queryFn: fetchWebhookEndpoints,
+    queryFn: () => assertSuccess(fetchWebhookEndpoints()),
     staleTime: 60000,
   });
 
   const webhookRetriesQuery = useQuery({
     queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhookRetries(),
-    queryFn: fetchWebhookRetries,
+    queryFn: () => assertSuccess(fetchWebhookRetries()),
     staleTime: 30000,
   });
 
   const apiKeysQuery = useQuery({
     queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.apiKeys(),
-    queryFn: fetchApiKeys,
+    queryFn: () => assertSuccess(fetchApiKeys()),
     staleTime: 60000,
   });
 
   const rateLimitsQuery = useQuery({
     queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.rateLimits(),
-    queryFn: fetchRateLimits,
+    queryFn: () => assertSuccess(fetchRateLimits()),
     staleTime: 60000,
   });
 
   const logsQuery = useQuery({
     queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.logs(),
-    queryFn: fetchIntegrationLogs,
+    queryFn: () => assertSuccess(fetchIntegrationLogs()),
     staleTime: 30000,
   });
 
   const entitlementsQuery = useQuery({
     queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.entitlements(),
-    queryFn: fetchPlanEntitlements,
+    queryFn: () => assertSuccess(fetchPlanEntitlements()),
     staleTime: 60000,
   });
 

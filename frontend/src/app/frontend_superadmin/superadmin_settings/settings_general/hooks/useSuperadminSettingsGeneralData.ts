@@ -14,6 +14,9 @@ export function useSuperadminSettingsGeneralData() {
     queryFn: async () => {
       try {
         const response = await fetchSuperadminSettingsGeneral();
+        if (!response.success && !isFrontendDemoModeEnabled()) {
+          throw new Error(response.message || 'Failed to load global settings');
+        }
         const settingsObj = extractSuperadminObject<SuperadminSettingsFormValues>(response);
         if (settingsObj) {
           return settingsObj;
@@ -31,6 +34,6 @@ export function useSuperadminSettingsGeneralData() {
     },
     staleTime: 60_000,
     gcTime: 300_000,
-    placeholderData: SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS,
+    placeholderData: isFrontendDemoModeEnabled() ? SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS : undefined,
   });
 }

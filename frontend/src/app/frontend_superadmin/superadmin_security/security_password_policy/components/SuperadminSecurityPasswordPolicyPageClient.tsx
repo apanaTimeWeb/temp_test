@@ -4,6 +4,7 @@ import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSu
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSecurityPasswordPolicyPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import { useState, useEffect } from 'react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchPasswordPolicy,
   updatePasswordPolicy,
@@ -47,6 +48,9 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
   useEffect(() => {
     let active = true;
     void fetchPasswordPolicy().then((res) => {
+      if (!res.success && !isFrontendDemoModeEnabled()) {
+        throw new Error(res.message || 'Failed to load password policy');
+      }
       const payloadObj = extractSuperadminObject(res);
       if (active && payloadObj) {
         passwordForm.reset({
@@ -54,7 +58,13 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
           ...(payloadObj as Partial<SuperadminSecurityPasswordPolicy>),
         });
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load password policy', {
+          id: 'superadmin:security_password_policy:load-error',
+        });
+      }
+    });
     return () => { active = false; };
   }, [passwordForm]);
   useSuperadminSecurityPasswordPolicyUnsavedChangesGuard(loginForm.formState.isDirty || passwordForm.formState.isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
@@ -69,7 +79,10 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
     if (activeTab === 'Password Policy') {
       void passwordForm.handleSubmit((data) => {
         void updatePasswordPolicy({ upper: Boolean(data.upper), symbol: Boolean(data.symbol), length: Number(data.length), expiry: Number(data.expiry) })
-          .then(() => {
+          .then((res) => {
+            if (!res.success) {
+              throw new Error(res.message || 'Failed to update password policy');
+            }
             toast.success('Password policy updated.', {
               id: 'superadmin:security_password_policy:update-success',
             });

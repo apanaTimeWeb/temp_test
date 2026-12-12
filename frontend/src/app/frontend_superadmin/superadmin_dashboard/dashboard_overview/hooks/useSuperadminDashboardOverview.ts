@@ -29,7 +29,13 @@ export function useSuperadminDashboardOverview() {
 
   const { data: overviewEnvelope, isFetching, isError, refetch } = useQuery({
     queryKey: SUPERADMIN_DASHBOARD_OVERVIEW_QUERY_KEYS.all,
-    queryFn: () => fetchSuperadminDashboardOverview(),
+    queryFn: async () => {
+      const res = await fetchSuperadminDashboardOverview();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load dashboard telemetry');
+      }
+      return res;
+    },
   });
 
   const liveData = ((overviewEnvelope as { data?: SuperadminDashboardOverviewLivePayload } | undefined)?.data ??

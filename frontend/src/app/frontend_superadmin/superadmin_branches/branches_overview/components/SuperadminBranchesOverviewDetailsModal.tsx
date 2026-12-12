@@ -125,7 +125,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-elevated text-xs font-semibold text-secondary hover:text-foreground transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-elevated text-xs font-semibold text-secondary hover:text-foreground motion-safe:transition-colors cursor-pointer"
           >
             Close Details
           </button>

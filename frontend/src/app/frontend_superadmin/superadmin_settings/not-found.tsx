@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Settings, ArrowLeft } from 'lucide-react';
+import { SUPERADMIN_SETTINGS_GENERAL_ROUTES } from '@/app/frontend_superadmin/superadmin_settings/settings_general/config/superadmin_settings_general.url_config';
 
 export default function SuperadminSettingsRootNotFound() {
   return (
@@ -16,7 +17,7 @@ export default function SuperadminSettingsRootNotFound() {
       <div>
         <Link
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs sm:text-sm shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
-          href="/superadmin/superadmin_settings/settings_general"
+          href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.root}
         >
           <ArrowLeft size={16} />
           <span>Back to General Settings</span>

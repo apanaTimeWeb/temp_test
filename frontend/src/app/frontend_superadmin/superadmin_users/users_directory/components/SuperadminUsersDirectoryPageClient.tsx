@@ -1,20 +1,12 @@
 'use client';
 
 import { toast } from 'sonner';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 /** Responsibility: renders the superadmin_users overview route UI; the module Main remains a thin composition boundary. */
-/** Data-Flow: canonical route -> SuperadminUsersDirectoryPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
-import { useCallback, useEffect, useState, useMemo } from 'react';
-import {
-  fetchUsersDirectory,
-  createDirectoryUser,
-  updateDirectoryUser,
-  updateDirectoryUserStatus,
-} from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api';
+import { useCallback, useState, useMemo } from 'react';
 import type { SuperadminUserData, SuperadminUsersStatus } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 import type { SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
-import { SUPERADMIN_USERS_INITIAL_USERS, SUPERADMIN_USERS_ROLE_PERMISSIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/mocks/fixtures/SuperadminUsersDirectoryMockFixtures';
+import { SUPERADMIN_USERS_ROLE_PERMISSIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/mocks/fixtures/SuperadminUsersDirectoryMockFixtures';
+import { useSuperadminUsersDirectoryData } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryData';
 import SuperadminUsersDirectoryContent from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryContent';
 import SuperadminUsersDirectoryModal from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryModal';
 import SuperadminUsersBulkWhatsAppModal from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersBulkWhatsAppModal';
@@ -34,24 +26,6 @@ export default function SuperadminUsersDirectoryPageClient() {
   const t = useTranslations('SUPERADMIN_USERS');
 
   const [activeTab] = useState<'All Users' | 'Roles & Permissions'>('All Users');
-  const [users, setUsers] = useState<SuperadminUserData[]>(() =>
-    isFrontendDemoModeEnabled() ? SUPERADMIN_USERS_INITIAL_USERS : [],
-  );
-
-  useEffect(() => {
-    let active = true;
-    void fetchUsersDirectory().then((res) => {
-      const items = extractSuperadminArray(res);
-      if (active && items) {
-        setUsers(items as SuperadminUserData[]);
-      }
-    }).catch((err) => {
-      if (!isFrontendDemoModeEnabled()) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load users directory', { id: 'superadmin:superadmin_users:users_directory:load_error' });
-      }
-    });
-    return () => { active = false; };
-  }, []);
   const [showModal, setShowModal] = useState(false);
   const [showBulkWhatsApp, setShowBulkWhatsApp] = useState(false);
   const [editUser, setEditUser] = useState<SuperadminUserData | null>(null);
@@ -67,6 +41,8 @@ export default function SuperadminUsersDirectoryPageClient() {
     toast.message(msg, { id: 'superadmin:superadmin_users:SuperadminUsersDirectoryPageClient:feedback' });
   }, []);
 
+  const { users, saveUser, toggleUserStatus } = useSuperadminUsersDirectoryData(showToast);
+
   const handleOpenEdit = useCallback((user: SuperadminUserData) => {
     setEditUser(user);
     setShowModal(true);
@@ -74,72 +50,19 @@ export default function SuperadminUsersDirectoryPageClient() {
 
   const handleSave = useCallback(
     (formData: SuperadminUsersFormValues) => {
-      if (editUser) {
-        setUsers((prev) => prev.map((u) => (u.id === editUser.id ? { ...u, ...formData } : u)));
-        void updateDirectoryUser(editUser.id, {
-          name: formData.name,
-          username: formData.username,
-          email: formData.email,
-          role: formData.role,
-          branch: formData.branch,
-          twoFactor: Boolean(formData.twoFactor ?? false),
-        }).catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to update user', { id: 'superadmin:superadmin_users:users_directory:update_error' });
-        });
-        showToast(`User ${formData.name} updated successfully!`);
-      } else {
-        const newUser: SuperadminUserData = {
-          id: `usr-${Date.now()}`,
-          name: formData.name,
-          username: formData.username || formData.email.split('@')[0],
-          email: formData.email,
-          role: formData.role,
-          ...(formData.libraryId ? { libraryId: formData.libraryId } : {}),
-          branch: formData.branch || 'Headquarters Central',
-          twoFactor: formData.twoFactor ?? false,
-          status: 'Active',
-          lastLogin: 'Never',
-          phone: '+91 98765 43210',
-        };
-        setUsers((prev) => [newUser, ...prev]);
-        void createDirectoryUser({
-          name: formData.name,
-          username: formData.username || formData.email.split('@')[0],
-          email: formData.email,
-          role: formData.role,
-          ...(formData.libraryId ? { libraryId: formData.libraryId } : {}),
-          branch: formData.branch || 'Headquarters Central',
-          twoFactor: Boolean(formData.twoFactor ?? false),
-          ...(formData.password ? { password: formData.password } : {}),
-        })
-          .then(() =>
-            fetchUsersDirectory().then((res) => {
-              const items = extractSuperadminArray(res);
-              if (items) setUsers(items as SuperadminUserData[]);
-            }),
-          )
-          .catch((err) => {
-            setUsers((prev) => prev.filter((u) => u.id !== newUser.id));
-            toast.error(err instanceof Error ? err.message : 'Failed to create user', { id: 'superadmin:superadmin_users:users_directory:create_error' });
-          });
-        showToast(`User invitation created and sent to ${formData.email}!`);
-      }
-      setShowModal(false);
-      setEditUser(null);
+      saveUser(formData, editUser, () => {
+        setShowModal(false);
+        setEditUser(null);
+      });
     },
-    [editUser, showToast]
+    [editUser, saveUser],
   );
 
   const toggleStatus = useCallback(
     (id: string, current: SuperadminUsersStatus) => {
-      const nextStatus: SuperadminUsersStatus = current === 'Active' ? 'Suspended' : 'Active';
-      setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, status: nextStatus } : u)));
-      void updateDirectoryUserStatus(id, nextStatus).catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to update account status', { id: 'superadmin:superadmin_users:users_directory:status_error' });
-      });
-      showToast(`Account status updated to ${nextStatus}.`);
+      toggleUserStatus(id, current);
     },
-    [showToast]
+    [toggleUserStatus],
   );
 
   const handleResetPassword = useCallback(

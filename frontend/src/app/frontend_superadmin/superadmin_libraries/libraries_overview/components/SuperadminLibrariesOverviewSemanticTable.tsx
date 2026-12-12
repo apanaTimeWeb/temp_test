@@ -109,7 +109,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-left hover:text-indigo-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-left hover:text-indigo-300 motion-safe:transition-colors cursor-pointer"
                       onClick={() => {
                         setSort((current) => current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' });
                         setPage(0);
@@ -148,7 +148,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
                   }
                 }}
                 tabIndex={onRowClick ? 0 : undefined}
-                className={`hover:bg-indigo-950/30 transition-colors ${onRowClick ? 'cursor-pointer' : ''} ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([cName]) => cName).join(' ')}`}
+                className={`hover:bg-indigo-950/30 motion-safe:transition-colors ${onRowClick ? 'cursor-pointer' : ''} ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([cName]) => cName).join(' ')}`}
                 data-testid="superadmin-superadmin-libraries-overview-semantic-table-tr-line-43"
               >
                 {columns.map((column, index) => {

@@ -46,7 +46,7 @@ export async function updateBillingInvoice(
   payload: Record<string, unknown>,
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_BILLING_INVOICES_API.update(invoiceId), {
+  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.update(invoiceId), {
     method: 'PATCH',
     body: JSON.stringify(payload),
     idempotencyKey,
@@ -55,7 +55,7 @@ export async function updateBillingInvoice(
 }
 
 export async function issueCreditNote(payload: Record<string, unknown>, idempotencyKey: string): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_BILLING_INVOICES_API.creditNotes, {
+  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.creditNotes, {
     method: 'POST',
     body: JSON.stringify(payload),
     idempotencyKey,
@@ -67,7 +67,7 @@ export async function updatePaymentFailurePolicy(
   payload: Record<string, unknown>,
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_BILLING_INVOICES_API.failurePolicy, {
+  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.failurePolicy, {
     method: 'PUT',
     body: JSON.stringify(payload),
     idempotencyKey,

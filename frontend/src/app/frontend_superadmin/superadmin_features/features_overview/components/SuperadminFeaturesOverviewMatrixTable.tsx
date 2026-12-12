@@ -63,7 +63,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
               return (
                 <tr
                   key={mod.id}
-                  className="hover:bg-indigo-500/[0.06] transition-colors"
+                  className="hover:bg-indigo-500/[0.06] motion-safe:transition-colors"
                 >
                   {/* Module Name & Key */}
                   <td className="py-3.5 px-4 font-medium text-slate-900 dark:text-white">
@@ -99,7 +99,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                               type="button"
                               onClick={() => onResetLibraryModule(mod.id)}
                               title="Reset to plan default"
-                              className="p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                              className="p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
                             >
                               <RotateCcw size={12} />
                             </button>
@@ -129,7 +129,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                     <button
                       type="button"
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Starter')}
-                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                      className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
                         state.starterPlanAllowed
                           ? 'text-emerald-400 hover:bg-emerald-500/15'
                           : 'text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -145,7 +145,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                     <button
                       type="button"
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Professional')}
-                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                      className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
                         state.professionalPlanAllowed
                           ? 'text-emerald-400 hover:bg-emerald-500/15'
                           : 'text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -161,7 +161,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                     <button
                       type="button"
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Enterprise')}
-                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                      className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
                         state.enterprisePlanAllowed
                           ? 'text-emerald-400 hover:bg-emerald-500/15'
                           : 'text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800'
