@@ -1,7 +1,7 @@
 // mocks/scenarios/superadmin_analytics_billing_reports.scenarios.ts
 // Standard 5-scenario registry for Billing Reports
 
-import { MOCK_BILLING_REPORTS_OVERVIEW } from '../fixtures/superadmin_analytics_billing_reports.fixtures';
+import { MOCK_BILLING_REPORTS_OVERVIEW } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/mocks/fixtures/superadmin_analytics_billing_reports.fixtures';
 
 export const SUPERADMIN_BILLING_REPORTS_SCENARIOS = {
   ACTIVE_RECORDS: {

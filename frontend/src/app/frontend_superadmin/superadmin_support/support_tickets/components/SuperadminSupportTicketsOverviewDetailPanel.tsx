@@ -163,7 +163,9 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
       ]);
       setReplyText('');
       setOperationMessage('');
-      toast.success('Internal confidential note added to ticket history');
+      toast.success('Internal confidential note added to ticket history', {
+        id: 'superadmin:support_tickets:internal-note-added',
+      });
     } else {
       setMessages((prev) => [
         ...prev,
@@ -171,21 +173,28 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
       ]);
       setReplyText('');
       setOperationMessage('');
-      toast.success(`Public reply dispatched to ${tkt.tenant}`);
+      toast.success(`Public reply dispatched to ${tkt.tenant}`, {
+        id: 'superadmin:support_tickets:public-reply-sent',
+      });
     }
   };
 
   const handleAddAttachment = () => {
     if (!newAttachmentName.trim()) {
-      toast.error('Please enter attachment file name');
+      toast.error('Please enter attachment file name', {
+        id: 'superadmin:support_tickets:attachment-name-required',
+      });
       return;
     }
     setAttachments((prev) => [
       ...prev,
       { name: newAttachmentName.trim(), size: '380 KB', type: newAttachmentName.endsWith('.pdf') ? 'application/pdf' : 'image/png', uploadedAt: 'Just now' },
     ]);
+    const attachedName = newAttachmentName.trim();
     setNewAttachmentName('');
-    toast.success(`Attached ${newAttachmentName.trim()} to ticket`);
+    toast.success(`Attached ${attachedName} to ticket`, {
+      id: 'superadmin:support_tickets:attachment-added',
+    });
   };
 
   const panelContent = (

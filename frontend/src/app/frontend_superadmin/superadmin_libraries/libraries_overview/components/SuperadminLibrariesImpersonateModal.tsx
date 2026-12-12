@@ -6,6 +6,7 @@ import { UserCheck, X, ShieldAlert, ExternalLink, Lock, AlertTriangle } from 'lu
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { toast } from 'sonner';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
+import { SUPERADMIN_LIBRARIES_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/config/superadmin_libraries_overview.url_config';
 
 interface SuperadminLibrariesImpersonateModalProps {
   library: SuperadminLibrariesLibrary;
@@ -24,9 +25,8 @@ export default function SuperadminLibrariesImpersonateModal({
     e.preventDefault();
     try {
       if (typeof window !== 'undefined') {
-        sessionStorage.setItem('superadmin_impersonating_tenant', library.id);
-        sessionStorage.setItem('superadmin_impersonating_name', library.name);
-        window.open('/admin/admin_dashboard/dashboard_overview', '_blank', 'noopener,noreferrer');
+        const target = `${SUPERADMIN_LIBRARIES_OVERVIEW_ROUTES.SUPERADMIN_LIBRARIES_OVERVIEW_URLS.IMPERSONATE_ADMIN_TARGET}?impersonateTenant=${encodeURIComponent(library.id)}`;
+        window.open(target, '_blank', 'noopener,noreferrer');
       }
       toast.success(`Authorized Impersonation: Launched Admin session for "${library.name}" (Audit Logged).`, {
         id: `superadmin:libraries_overview:impersonate-success:${library.id}`,

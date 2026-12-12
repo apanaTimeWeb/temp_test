@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define the typed API/query boundary for security active sessions.
 // FLOW: Feature caller -> superadmin_security/security_active_sessions/api/superadmin_security_active_sessions.api.ts -> apiFetch -> backend controller.
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { SUPERADMIN_SECURITY_ACTIVE_SESSIONS_API } from '../config/superadmin_security_active_sessions.url_config';
+import { SUPERADMIN_SECURITY_ACTIVE_SESSIONS_API } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/config/superadmin_security_active_sessions.url_config';
 
 export const SUPERADMIN_SECURITY_ACTIVE_SESSIONS_API_CONTRACT_STATUS = {
   status: 'VERIFIED',

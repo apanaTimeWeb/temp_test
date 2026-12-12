@@ -33,7 +33,9 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
 
   const handleMarkAllRead = () => {
     setAlerts(prev => prev.map(a => ({ ...a, unread: false })));
-    toast.success('All notifications marked as read');
+    toast.success('All notifications marked as read', {
+      id: 'superadmin:navigation_shell:mark-all-read',
+    });
   };
 
   const handleMarkAlertRead = (id: string, link?: string) => {

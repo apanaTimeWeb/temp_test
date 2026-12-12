@@ -4,7 +4,7 @@ import {
   SuperadminRolePermissionUpdateSchema,
   SuperadminAccountLockSchema,
   SuperadminAccountTempElevationSchema,
-} from '../schemas/superadmin_users_roles_permissions.schema';
+} from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/schemas/superadmin_users_roles_permissions.schema';
 
 describe('Superadmin Roles & Permissions Zod Schemas', () => {
   it('validates role creation form schema', () => {

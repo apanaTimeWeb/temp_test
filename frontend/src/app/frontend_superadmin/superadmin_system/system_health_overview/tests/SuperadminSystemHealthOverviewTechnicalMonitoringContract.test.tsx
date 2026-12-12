@@ -19,9 +19,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it } from 'vitest';
-import SuperadminSystemHealthOverviewMain from '../components/SuperadminSystemHealthOverviewMain';
-import messages from '../locales/superadmin_system_health_overview_en.json';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/runtimeFeatures', () => ({
+  isFrontendDemoModeEnabled: () => true,
+}));
+import SuperadminSystemHealthOverviewMain from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewMain';
+import messages from '@/app/frontend_superadmin/superadmin_system/system_health_overview/locales/superadmin_system_health_overview_en.json';
 import { SUPERADMIN_16_MODULES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/constants/SuperadminNavigationShellItems';
 
 function renderWithMessages(ui: ReactNode) {

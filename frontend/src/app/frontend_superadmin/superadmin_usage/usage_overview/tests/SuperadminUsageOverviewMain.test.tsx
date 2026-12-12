@@ -2,10 +2,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import SuperadminUsageOverviewMain from '../components/SuperadminUsageOverviewMain';
-import { MOCK_LIBRARY_USAGE_LIST, MOCK_SYSTEM_USAGE_SUMMARY } from '../mocks/fixtures/superadmin_usage_overview.fixtures';
+import SuperadminUsageOverviewMain from '@/app/frontend_superadmin/superadmin_usage/usage_overview/components/SuperadminUsageOverviewMain';
+import { MOCK_LIBRARY_USAGE_LIST, MOCK_SYSTEM_USAGE_SUMMARY } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/mocks/fixtures/superadmin_usage_overview.fixtures';
 
-vi.mock('../hooks/useSuperadminUsageOverviewList', () => ({
+vi.mock('@/app/frontend_superadmin/superadmin_usage/usage_overview/hooks/useSuperadminUsageOverviewList', () => ({
   useSuperadminUsageOverviewList: () => ({
     libraries: MOCK_LIBRARY_USAGE_LIST,
     summary: MOCK_SYSTEM_USAGE_SUMMARY,

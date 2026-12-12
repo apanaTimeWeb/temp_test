@@ -5,8 +5,8 @@ import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { SuperadminAnalyticsSecurityReportsMain } from '../components/SuperadminAnalyticsSecurityReportsMain';
-import { SuperadminAnalyticsSecurityReportsKpiGrid } from '../components/SuperadminAnalyticsSecurityReportsKpiGrid';
+import { SuperadminAnalyticsSecurityReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsMain';
+import { SuperadminAnalyticsSecurityReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsKpiGrid';
 
 function renderWithClient(ui: React.ReactElement) {
   const queryClient = new QueryClient({

@@ -45,11 +45,13 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
     void fetchActiveSessions().then((res) => {
       const items = extractSuperadminArray(res);
       if (active && items) {
-        setSessions(items as any);
+        setSessions(items as (typeof SUPERADMIN_SECURITY_SESSIONS)[number][]);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load active sessions');
+        toast.error(err instanceof Error ? err.message : 'Failed to load active sessions', {
+          id: 'superadmin:security_active_sessions:load-error',
+        });
       }
     });
     return () => { active = false; };

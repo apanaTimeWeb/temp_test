@@ -1,13 +1,11 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useRef } from 'react';
 import { Package, X } from 'lucide-react';
-import { SUPERADMIN_SUBSCRIPTIONS_PLAN_SCHEMA } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema';
 import type { SuperadminSubscriptionPlan, SuperadminSubscriptionPlanFormValues } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes';
 import SuperadminPlansPricingCatalogModalLimits from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits';
 import SuperadminPlansPricingCatalogModalFeatures from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures';
+import { useSuperadminPlansPricingCatalogModalForm } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogModalForm';
 
 interface SuperadminPlansPricingCatalogModalProps {
   isOpen: boolean;
@@ -27,153 +25,8 @@ export default function SuperadminPlansPricingCatalogModal({
   t,
 }: SuperadminPlansPricingCatalogModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
-
-  const { register, handleSubmit, reset, setValue, formState: { errors, isSubmitting } } = useForm<SuperadminSubscriptionPlanFormValues>({
-    resolver: zodResolver(SUPERADMIN_SUBSCRIPTIONS_PLAN_SCHEMA),
-    defaultValues: {
-      name: '',
-      price: 0,
-      priceHalfYearly: undefined,
-      priceAnnual: undefined,
-      branches: 1,
-      members: 250,
-      storage: '5 GB',
-      adminUsers: 1,
-      staffUsers: 3,
-      smsCredits: 500,
-      whatsappCredits: 200,
-      apiAccess: false,
-      exportAccess: true,
-      advancedReports: false,
-      backupPolicy: 'Daily',
-      supportLevel: 'Standard',
-      freeTrial: true,
-      trialDays: 14,
-      tierType: 'Starter',
-    },
-  });
-
-  useEffect(() => {
-    if (isOpen) {
-      if (editPlan) {
-        reset({
-          name: editPlan.name,
-          price: editPlan.price,
-          priceHalfYearly: editPlan.priceHalfYearly ?? Math.round(editPlan.price * 6 * 0.9),
-          priceAnnual: editPlan.priceAnnual ?? Math.round(editPlan.price * 10),
-          branches: editPlan.branches,
-          members: editPlan.members,
-          storage: editPlan.storage ?? '5 GB',
-          adminUsers: editPlan.adminUsers ?? 1,
-          staffUsers: editPlan.staffUsers ?? 3,
-          smsCredits: editPlan.smsCredits ?? 500,
-          whatsappCredits: editPlan.whatsappCredits ?? 200,
-          apiAccess: editPlan.apiAccess ?? false,
-          exportAccess: editPlan.exportAccess ?? true,
-          advancedReports: editPlan.advancedReports ?? false,
-          backupPolicy: (
-            String(editPlan.backupPolicy ?? 'Daily').toUpperCase() === 'WEEKLY'
-              ? 'Weekly'
-              : String(editPlan.backupPolicy ?? 'Daily').toUpperCase() === 'REALTIME'
-                ? 'Realtime'
-                : 'Daily'
-          ),
-          supportLevel: (
-            String(editPlan.supportLevel ?? 'Standard').toUpperCase().includes('DEDICATED')
-              ? 'Dedicated 24/7'
-              : String(editPlan.supportLevel ?? 'Standard').toUpperCase() === 'PRIORITY'
-                ? 'Priority'
-                : 'Standard'
-          ),
-          freeTrial: editPlan.freeTrial ?? true,
-          trialDays: editPlan.trialDays ?? 14,
-          tierType: (
-            String(editPlan.tierType ?? 'Starter').toUpperCase() === 'PROFESSIONAL'
-              ? 'Professional'
-              : String(editPlan.tierType ?? 'Starter').toUpperCase() === 'ENTERPRISE'
-                ? 'Enterprise'
-                : String(editPlan.tierType ?? 'Starter').toUpperCase() === 'CUSTOM'
-                  ? 'Custom'
-                  : 'Starter'
-          ),
-        });
-      } else {
-        reset({
-          name: '',
-          price: 999,
-          priceHalfYearly: 5394,
-          priceAnnual: 9990,
-          branches: 1,
-          members: 250,
-          storage: '5 GB',
-          adminUsers: 1,
-          staffUsers: 3,
-          smsCredits: 500,
-          whatsappCredits: 200,
-          apiAccess: false,
-          exportAccess: true,
-          advancedReports: false,
-          backupPolicy: 'Daily',
-          supportLevel: 'Standard',
-          freeTrial: true,
-          trialDays: 14,
-          tierType: 'Starter',
-        });
-      }
-    }
-  }, [isOpen, editPlan, reset]);
-
-  const applyPreset = (preset: 'starter' | 'pro' | 'enterprise') => {
-    if (preset === 'starter') {
-      setValue('name', 'Starter Tier');
-      setValue('price', 999);
-      setValue('priceHalfYearly', 5394);
-      setValue('priceAnnual', 9990);
-      setValue('branches', 1);
-      setValue('members', 250);
-      setValue('storage', '5 GB');
-      setValue('adminUsers', 1);
-      setValue('staffUsers', 3);
-      setValue('smsCredits', 500);
-      setValue('whatsappCredits', 200);
-      setValue('apiAccess', false);
-      setValue('advancedReports', false);
-      setValue('supportLevel', 'Standard');
-      setValue('tierType', 'Starter');
-    } else if (preset === 'pro') {
-      setValue('name', 'Professional Tier');
-      setValue('price', 2999);
-      setValue('priceHalfYearly', 16194);
-      setValue('priceAnnual', 29990);
-      setValue('branches', 3);
-      setValue('members', 1500);
-      setValue('storage', '35 GB');
-      setValue('adminUsers', 5);
-      setValue('staffUsers', 15);
-      setValue('smsCredits', 3500);
-      setValue('whatsappCredits', 1500);
-      setValue('apiAccess', true);
-      setValue('advancedReports', true);
-      setValue('supportLevel', 'Priority');
-      setValue('tierType', 'Professional');
-    } else {
-      setValue('name', 'Enterprise Cloud');
-      setValue('price', 4999);
-      setValue('priceHalfYearly', 26994);
-      setValue('priceAnnual', 49990);
-      setValue('branches', 10);
-      setValue('members', 5000);
-      setValue('storage', '100 GB');
-      setValue('adminUsers', 20);
-      setValue('staffUsers', 50);
-      setValue('smsCredits', 10000);
-      setValue('whatsappCredits', 5000);
-      setValue('apiAccess', true);
-      setValue('advancedReports', true);
-      setValue('supportLevel', 'Dedicated 24/7');
-      setValue('tierType', 'Enterprise');
-    }
-  };
+  const { register, handleSubmit, errors, isSubmitting, applyPreset } =
+    useSuperadminPlansPricingCatalogModalForm(isOpen, editPlan);
 
   if (!isOpen) return null;
 

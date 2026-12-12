@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define the typed API/query boundary for users roles permissions.
 // FLOW: Feature caller -> superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts -> apiFetch -> backend controller.
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { SUPERADMIN_USERS_ROLES_PERMISSIONS_API } from '../config/superadmin_users_roles_permissions.url_config';
+import { SUPERADMIN_USERS_ROLES_PERMISSIONS_API } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/config/superadmin_users_roles_permissions.url_config';
 
 export const SUPERADMIN_USERS_ROLES_PERMISSIONS_API_CONTRACT_STATUS = {
   status: 'VERIFIED',

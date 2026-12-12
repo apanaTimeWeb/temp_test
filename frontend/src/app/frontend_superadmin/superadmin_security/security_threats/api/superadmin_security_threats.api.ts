@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define the typed API/query boundary for security threats.
 // FLOW: Feature caller -> superadmin_security/security_threats/api/superadmin_security_threats.api.ts -> apiFetch -> backend controller.
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { SUPERADMIN_SECURITY_THREATS_API } from '../config/superadmin_security_threats.url_config';
+import { SUPERADMIN_SECURITY_THREATS_API } from '@/app/frontend_superadmin/superadmin_security/security_threats/config/superadmin_security_threats.url_config';
 
 export const SUPERADMIN_SECURITY_THREATS_API_CONTRACT_STATUS = {
   status: 'VERIFIED',

@@ -3,6 +3,8 @@ const SUPERADMIN_BILLING_INVOICES_URLS = {
   PAGE: '/superadmin/superadmin_billing/billing_invoices',
   SCREEN: '/superadmin/superadmin_billing/billing_invoices',
   DASHBOARD_OVERVIEW: '/superadmin/superadmin_dashboard/dashboard_overview',
+  MEMBER_INVOICES: '/superadmin/superadmin_billing/billing_member_invoices',
+  MEMBER_RECEIPTS: '/superadmin/superadmin_billing/billing_member_receipts',
 } as const;
 
 const CANONICAL_OWNER_ROUTE = '/superadmin/superadmin_billing/billing_invoices';

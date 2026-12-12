@@ -2,8 +2,8 @@
 // FLOW: Test runner -> superadmin_security/security_ip_firewall/tests/SuperadminCanonicalMockScenarioHarness.test.tsx -> module-local test harness/fixtures -> assertions and regression evidence.
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { SuperadminSecurityIpFirewallHarness as Harness } from './harness/SuperadminSecurityIpFirewallHarness';
-import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '../mocks/scenarios/superadmin_security_ip_firewall.scenarios';
+import { SuperadminSecurityIpFirewallHarness as Harness } from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/tests/harness/SuperadminSecurityIpFirewallHarness';
+import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/mocks/scenarios/superadmin_security_ip_firewall.scenarios';
 
 describe('security_ip_firewall canonical mock scenario harness', () => {
   it('declares the six required canonical scenario keys', () => {

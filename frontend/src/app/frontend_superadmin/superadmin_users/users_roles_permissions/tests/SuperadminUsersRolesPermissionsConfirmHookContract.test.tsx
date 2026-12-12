@@ -5,9 +5,9 @@ import { cleanup, act, renderHook } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { createElement, type PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import enMessages from '../locales/superadmin_users_overview_en.json';
-import hiMessages from '../locales/superadmin_users_overview_hi.json';
-import { useSuperadminUsersRolesPermissionsConfirm } from '../hooks/useSuperadminUsersRolesPermissionsConfirm.ts';
+import enMessages from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/locales/superadmin_users_overview_en.json';
+import hiMessages from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/locales/superadmin_users_overview_hi.json';
+import { useSuperadminUsersRolesPermissionsConfirm } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/hooks/useSuperadminUsersRolesPermissionsConfirm';
 
 const EN = enMessages as unknown as Record<string, { COPY: Record<string, unknown> }>;
 const HI = hiMessages as unknown as Record<string, { COPY: Record<string, unknown> }>;

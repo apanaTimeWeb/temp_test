@@ -26,7 +26,7 @@ import { SuperadminSettingsBrandingLabel as Label } from '@/app/frontend_superad
 import { SuperadminSettingsBrandingLogoUpload } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingLogoUpload';
 import { SuperadminSettingsBrandingHeaderBanner } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingHeaderBanner';
 import { SuperadminSettingsBrandingThemePresets } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingThemePresets';
-import { SuperadminSettingsBrandingLivePreviewCards } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingLivePreviewCards';
+import SuperadminSettingsBrandingLivePreviewSection from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingLivePreviewSection';
 import { RotateCcw, Lock, CheckCircle2 } from 'lucide-react';
 import { useSuperadminSettingsBrandingUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/hooks/useSuperadminSettingsBrandingUnsavedChangesGuard';
 import { SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/constants/SuperadminSettingsBrandingStaticConstants';
@@ -116,9 +116,15 @@ export default function SuperadminSettingsBrandingPageClient() {
                   void updateBrandingSettings({ libraryName: data.libraryName, tagline: data.tagline, primaryColor: data.primaryColor, accentColor: data.accentColor })
                     .then(() => {
                       setValidationMessage('Branding settings saved successfully.');
-                      toast.success('Branding settings saved.');
+                      toast.success('Branding settings saved.', {
+                        id: 'superadmin:settings_branding:save-success',
+                      });
                     })
-                    .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+                    .catch((err) => {
+                      toast.error(err instanceof Error ? err.message : 'Operation failed', {
+                        id: 'superadmin:settings_branding:save-error',
+                      });
+                    });
                 })}
                 data-testid="superadmin-superadmin-system-branding-page-client-form-line-110"
               >
@@ -268,44 +274,14 @@ export default function SuperadminSettingsBrandingPageClient() {
           </Card>
         </div>
 
-        {/* Right Column — Live Preview */}
-        <div ref={containerRef} className="xl:col-span-7 space-y-6">
-          <Card>
-            <CardHeader>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <CardTitle>{tCopy('COPY.LIVE_PREVIEW')}</CardTitle>
-                  <CardDescription>{tCopy('COPY.SEE_HOW_YOUR_BRANDING_LOOKS_ACROSS_DIFFERENT_PARTS_OF_THE_APP')}</CardDescription>
-                </div>
-                {/* View switcher tabs */}
-                <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/25 backdrop-blur-md shadow-lg self-start sm:self-auto shrink-0">
-                  {(['all', 'sidebar', 'login', 'idcard'] as const).map((tab) => (
-                    <button
-                      key={tab}
-                      type="button"
-                      onClick={() => setActivePreviewTab(tab)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer capitalize ${
-                        activePreviewTab === tab
-                          ? 'bg-gradient-to-r from-purple-500/25 to-indigo-500/25 text-purple-700 dark:text-purple-200 border border-purple-500/40 shadow-sm font-bold'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-text-primary hover:bg-slate-100 dark:hover:bg-slate-800/50'
-                      }`}
-                    >
-                      {tab === 'all' ? 'All Views' : tab === 'idcard' ? 'Smart ID' : tab}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <SuperadminSettingsBrandingLivePreviewCards
-                libraryName={form.libraryName || ''}
-                tagline={form.tagline || ''}
-                activeTab={activePreviewTab}
-                tCopy={tCopy}
-              />
-            </CardContent>
-          </Card>
-        </div>
+        <SuperadminSettingsBrandingLivePreviewSection
+          containerRef={containerRef}
+          activePreviewTab={activePreviewTab}
+          setActivePreviewTab={setActivePreviewTab}
+          libraryName={form.libraryName || ''}
+          tagline={form.tagline || ''}
+          tCopy={tCopy}
+        />
       </div>
     </div>
   );

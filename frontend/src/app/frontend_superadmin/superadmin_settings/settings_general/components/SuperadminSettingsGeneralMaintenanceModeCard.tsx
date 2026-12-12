@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useFormContext } from 'react-hook-form';
 import { ShieldAlert, AlertTriangle, KeyRound, Network, Clock, ExternalLink } from 'lucide-react';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
+import { SUPERADMIN_SETTINGS_GENERAL_ROUTES } from '@/app/frontend_superadmin/superadmin_settings/settings_general/config/superadmin_settings_general.url_config';
 
 export function SuperadminSettingsGeneralMaintenanceModeCard() {
   const {
@@ -43,7 +44,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         </div>
         <div className="flex items-center gap-2">
           <Link
-            href="/superadmin/superadmin_system/system_health_overview"
+            href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.systemHealthOverview}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open System Health 15</span>

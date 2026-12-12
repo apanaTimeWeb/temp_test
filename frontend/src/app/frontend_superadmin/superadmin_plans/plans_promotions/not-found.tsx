@@ -11,16 +11,16 @@ import { SearchX, ArrowLeft } from 'lucide-react';
 export default function SuperadminModuleNotFound() {
   const t = useTranslations('SUPERADMIN_BILLING');
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 p-6 sm:p-8 shadow-xl backdrop-blur-md text-slate-900 dark:text-slate-100" role="status">
+    <section className="mx-auto w-full max-w-3xl rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-card text-text-primary" role="status">
       <div className="flex items-center gap-3 mb-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-400">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-info-bg text-info-text">
           <SearchX className="h-5 w-5" />
         </div>
         <h1 className="text-xl font-bold">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
       </div>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
+      <p className="mt-2 text-sm text-secondary">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
       <Link
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-indigo-500/25 motion-safe:transition-all active:scale-95"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2.5 text-xs font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95"
         href={SUPERADMIN_PLANS_PROMOTIONS_ROUTES.SUPERADMIN_BILLING_PROMO_CODES_URLS.DASHBOARD_OVERVIEW}
         data-testid="superadmin-plans-promotions-not-found-dashboard-link"
       >

@@ -43,11 +43,11 @@ export default function SuperadminUsersDirectoryPageClient() {
     void fetchUsersDirectory().then((res) => {
       const items = extractSuperadminArray(res);
       if (active && items) {
-        setUsers(items as any);
+        setUsers(items as SuperadminUserData[]);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load users directory');
+        toast.error(err instanceof Error ? err.message : 'Failed to load users directory', { id: 'superadmin:superadmin_users:users_directory:load_error' });
       }
     });
     return () => { active = false; };
@@ -84,7 +84,7 @@ export default function SuperadminUsersDirectoryPageClient() {
           branch: formData.branch,
           twoFactor: Boolean(formData.twoFactor ?? false),
         }).catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to update user');
+          toast.error(err instanceof Error ? err.message : 'Failed to update user', { id: 'superadmin:superadmin_users:users_directory:update_error' });
         });
         showToast(`User ${formData.name} updated successfully!`);
       } else {
@@ -115,12 +115,12 @@ export default function SuperadminUsersDirectoryPageClient() {
           .then(() =>
             fetchUsersDirectory().then((res) => {
               const items = extractSuperadminArray(res);
-              if (items) setUsers(items as any);
+              if (items) setUsers(items as SuperadminUserData[]);
             }),
           )
           .catch((err) => {
             setUsers((prev) => prev.filter((u) => u.id !== newUser.id));
-            toast.error(err instanceof Error ? err.message : 'Failed to create user');
+            toast.error(err instanceof Error ? err.message : 'Failed to create user', { id: 'superadmin:superadmin_users:users_directory:create_error' });
           });
         showToast(`User invitation created and sent to ${formData.email}!`);
       }
@@ -135,7 +135,7 @@ export default function SuperadminUsersDirectoryPageClient() {
       const nextStatus: SuperadminUsersStatus = current === 'Active' ? 'Suspended' : 'Active';
       setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, status: nextStatus } : u)));
       void updateDirectoryUserStatus(id, nextStatus).catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to update account status');
+        toast.error(err instanceof Error ? err.message : 'Failed to update account status', { id: 'superadmin:superadmin_users:users_directory:status_error' });
       });
       showToast(`Account status updated to ${nextStatus}.`);
     },

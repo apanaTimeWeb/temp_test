@@ -7,6 +7,7 @@ import { useFormContext } from 'react-hook-form';
 import { ShieldCheck, Lock, KeyRound, Timer, ShieldAlert, ExternalLink } from 'lucide-react';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
 import { MFA_ENFORCEMENT_OPTIONS } from '@/app/frontend_superadmin/superadmin_settings/settings_general/constants/SuperadminSettingsGeneralConstants';
+import { SUPERADMIN_SETTINGS_GENERAL_ROUTES } from '@/app/frontend_superadmin/superadmin_settings/settings_general/config/superadmin_settings_general.url_config';
 
 export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
   const { register } = useFormContext<SuperadminSettingsFormValues>();
@@ -25,7 +26,7 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
         </div>
         <div className="flex items-center gap-2">
           <Link
-            href="/superadmin/superadmin_security/security_password_policy"
+            href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.securityPasswordPolicy}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open Security Module 09</span>

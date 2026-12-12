@@ -1,7 +1,10 @@
 // mocks/fixtures/superadmin_analytics_billing_reports.fixtures.ts
 // Fixtures with 3-tier scale support for Superadmin Billing Reports
 
-import type { BillingReportsOverviewData, BillingReportTableRecord } from '../../types/SuperadminAnalyticsBillingReportsTypes';
+import type {
+  BillingReportsOverviewData,
+  BillingReportTableRecord,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
 
 const PLANS = ['Starter Plan', 'Professional Plan', 'Enterprise Elite', 'Multi-Branch Pro'];
 const CYCLES = ['MONTHLY', 'QUARTERLY', 'YEARLY'] as const;

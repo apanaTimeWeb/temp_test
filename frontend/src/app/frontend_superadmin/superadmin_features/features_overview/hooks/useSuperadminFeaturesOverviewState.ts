@@ -10,7 +10,6 @@ import {
 import type {
   PlatformModuleState,
   ModuleDefinition,
-  EffectiveAccessResult,
   TenantModuleOverride,
 } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
@@ -19,7 +18,10 @@ import {
   MOCK_TENANTS_LIST,
   type MockTenantOption,
 } from '@/app/frontend_superadmin/superadmin_features/features_overview/mocks/fixtures/superadmin_features_overview.fixtures';
-import { computeEffectiveAccess } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
+import {
+  buildComputedFeatureModules,
+  filterFeatureModules,
+} from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
 import { useSuperadminFeaturesOverrides } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverrides';
 
 export function useSuperadminFeaturesOverviewState() {
@@ -88,28 +90,28 @@ export function useSuperadminFeaturesOverviewState() {
     setPlatformStates((prev) => prev.map((s) => {
       if (s.moduleId !== moduleId) return s;
       const next = !s.platformDefault;
-      void updatePlatformToggle(moduleId, 'platformDefault', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+      void updatePlatformToggle(moduleId, 'platformDefault', next).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin:features_overview:platform-toggle-error' });
+      });
       return { ...s, platformDefault: next };
     }));
     showNotification('Platform default killswitch updated.', 'info');
   }, [showNotification]);
 
   const togglePlanEntitlement = useCallback((moduleId: string, planTier: 'Starter' | 'Professional' | 'Enterprise') => {
+    const fieldMap = {
+      Starter: 'starterPlanAllowed',
+      Professional: 'professionalPlanAllowed',
+      Enterprise: 'enterprisePlanAllowed',
+    } as const;
+    const field = fieldMap[planTier];
     setPlatformStates((prev) => prev.map((s) => {
       if (s.moduleId !== moduleId) return s;
-      if (planTier === 'Starter') {
-        const next = !s.starterPlanAllowed;
-        void updatePlatformToggle(moduleId, 'starterPlanAllowed', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
-        return { ...s, starterPlanAllowed: next };
-      }
-      if (planTier === 'Professional') {
-        const next = !s.professionalPlanAllowed;
-        void updatePlatformToggle(moduleId, 'professionalPlanAllowed', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
-        return { ...s, professionalPlanAllowed: next };
-      }
-      const next = !s.enterprisePlanAllowed;
-      void updatePlatformToggle(moduleId, 'enterprisePlanAllowed', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
-      return { ...s, enterprisePlanAllowed: next };
+      const next = !s[field];
+      void updatePlatformToggle(moduleId, field, next).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Operation failed', { id: `superadmin:features_overview:plan-toggle-error:${planTier}` });
+      });
+      return { ...s, [field]: next };
     }));
     showNotification(`Plan entitlement for ${planTier} tier updated.`, 'info');
   }, [showNotification]);
@@ -124,41 +126,15 @@ export function useSuperadminFeaturesOverviewState() {
     showNotification,
   });
 
-  const computedModules = useMemo(() => {
-    return ALL_16_LIBRARY_MODULES.map((mod) => {
-      const effective: EffectiveAccessResult = computeEffectiveAccess({
-        moduleId: mod.id,
-        platformStates,
-        tenantPlanTier: selectedTenant?.planTier,
-        tenantId: selectedTenant?.id,
-        branchId: selectedBranch?.id,
-        overrides: overridesHook.overrides,
-      });
-      const state = platformStates.find((s) => s.moduleId === mod.id);
-      return {
-        module: mod,
-        state: state ?? {
-          moduleId: mod.id,
-          platformDefault: true,
-          starterPlanAllowed: true,
-          professionalPlanAllowed: true,
-          enterprisePlanAllowed: true,
-        },
-        effective,
-      };
-    });
-  }, [platformStates, selectedTenant, selectedBranch, overridesHook.overrides]);
+  const computedModules = useMemo(
+    () => buildComputedFeatureModules(platformStates, overridesHook.overrides, selectedTenant?.planTier, selectedTenant?.id, selectedBranch?.id),
+    [platformStates, selectedTenant, selectedBranch, overridesHook.overrides]
+  );
 
-  const filteredModules = useMemo(() => {
-    return computedModules.filter(({ module: mod }) => {
-      const matchesCategory = categoryFilter === 'all' || mod.category === categoryFilter;
-      const q = searchQuery.toLowerCase().trim();
-      return (
-        matchesCategory &&
-        (!q || mod.name.toLowerCase().includes(q) || mod.key.toLowerCase().includes(q) || mod.description.toLowerCase().includes(q))
-      );
-    });
-  }, [computedModules, categoryFilter, searchQuery]);
+  const filteredModules = useMemo(
+    () => filterFeatureModules(computedModules, categoryFilter, searchQuery),
+    [computedModules, categoryFilter, searchQuery]
+  );
 
   return {
     platformStates,

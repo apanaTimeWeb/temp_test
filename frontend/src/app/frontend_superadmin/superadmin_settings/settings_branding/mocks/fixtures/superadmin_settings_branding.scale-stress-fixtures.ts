@@ -4,7 +4,7 @@
  * Deterministic 10/100/500 synthetic stress tiers derived from this module's existing local UI preview values.
  * These records exercise fixture sizing only; they do not define a backend API schema or imply persisted data.
  */
-import { SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS } from '../../constants/SuperadminSettingsBrandingStaticConstants';
+import { SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/constants/SuperadminSettingsBrandingStaticConstants';
 
 type ScaleFixtureRecord = { fixtureId: string; previewData: Record<string, unknown> };
 function cloneValue(value: unknown): unknown {

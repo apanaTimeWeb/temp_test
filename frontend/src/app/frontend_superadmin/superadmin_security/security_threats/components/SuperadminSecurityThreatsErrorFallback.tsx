@@ -22,19 +22,19 @@ export default function SuperadminSecurityThreatsErrorFallback({ reset }: Supera
   return (
     <div className="flex min-h-[50vh] w-full items-center justify-center p-4">
       <section
-        className="w-full max-w-lg rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 sm:p-8 text-center backdrop-blur-md shadow-xl"
+        className="w-full max-w-lg rounded-2xl border border-border bg-danger-bg p-6 sm:p-8 text-center shadow-xl"
         role="alert"
         data-testid="superadmin_security_threats-security_threats-error-fallback"
       >
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/40 bg-rose-500/20 text-rose-400">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-danger-bg text-danger">
           <AlertCircle size={28} aria-hidden="true" />
         </div>
-        <h2 className="text-lg sm:text-xl font-bold text-text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
-        <p className="mt-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
+        <h2 className="text-lg sm:text-xl font-bold text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
+        <p className="mt-2 text-xs sm:text-sm text-secondary leading-relaxed">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
         <div className="mt-6 flex justify-center">
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-indigo-500/25 motion-safe:transition-all hover:from-indigo-500 hover:to-indigo-600 active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-md motion-safe:transition-all active:scale-95 cursor-pointer"
             onClick={reset}
             data-testid="superadmin_security_threats-security_threats-error-retry"
           >

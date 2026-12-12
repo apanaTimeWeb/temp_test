@@ -24,9 +24,12 @@ export function useSuperadminUsageQuotaRequestsMutations() {
       try {
         const res = await approveQuotaRequestApi(payload);
         if (res.success && res.data) return res.data;
-        const mockRes = handleMockApproveQuotaRequest(payload);
-        if (mockRes.success && mockRes.data) return mockRes.data;
-        throw new Error(mockRes.message || 'Failed to approve quota request');
+        if (isFrontendDemoModeEnabled()) {
+          const mockRes = handleMockApproveQuotaRequest(payload);
+          if (mockRes.success && mockRes.data) return mockRes.data;
+          throw new Error(mockRes.message || 'Failed to approve quota request');
+        }
+        throw new Error(res.message || 'Failed to approve quota request');
       } catch (err) {
         if (!isFrontendDemoModeEnabled()) throw err;
         const mockRes = handleMockApproveQuotaRequest(payload);
@@ -46,9 +49,12 @@ export function useSuperadminUsageQuotaRequestsMutations() {
       try {
         const res = await rejectQuotaRequestApi(payload);
         if (res.success && res.data) return res.data;
-        const mockRes = handleMockRejectQuotaRequest(payload);
-        if (mockRes.success && mockRes.data) return mockRes.data;
-        throw new Error(mockRes.message || 'Failed to reject quota request');
+        if (isFrontendDemoModeEnabled()) {
+          const mockRes = handleMockRejectQuotaRequest(payload);
+          if (mockRes.success && mockRes.data) return mockRes.data;
+          throw new Error(mockRes.message || 'Failed to reject quota request');
+        }
+        throw new Error(res.message || 'Failed to reject quota request');
       } catch (err) {
         if (!isFrontendDemoModeEnabled()) throw err;
         const mockRes = handleMockRejectQuotaRequest(payload);

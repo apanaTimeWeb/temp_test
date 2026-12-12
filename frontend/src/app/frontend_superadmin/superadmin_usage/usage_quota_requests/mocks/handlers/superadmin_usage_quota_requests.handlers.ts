@@ -2,16 +2,16 @@
 import {
   MOCK_QUOTA_REQUESTS_LIST,
   MOCK_QUOTA_REQUESTS_KPIS,
-} from '../fixtures/superadmin_usage_quota_requests.fixtures';
+} from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/mocks/fixtures/superadmin_usage_quota_requests.fixtures';
 import type { ApiResponse } from '@/lib/api';
 import type {
   QuotaUpgradeRequestRecord,
   QuotaRequestsKpis,
-} from '../../types/SuperadminUsageQuotaRequestsTypes';
+} from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/types/SuperadminUsageQuotaRequestsTypes';
 import type {
   ApproveQuotaRequestFormValues,
   RejectQuotaRequestFormValues,
-} from '../../schemas/SuperadminUsageQuotaRequestsSchemas';
+} from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/schemas/SuperadminUsageQuotaRequestsSchemas';
 
 let inMemoryRequests: QuotaUpgradeRequestRecord[] = [...MOCK_QUOTA_REQUESTS_LIST];
 

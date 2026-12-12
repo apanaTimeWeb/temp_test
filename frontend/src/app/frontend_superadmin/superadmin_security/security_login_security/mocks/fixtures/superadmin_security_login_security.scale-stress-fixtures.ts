@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define local sample fixtures for security login security; sample data does not represent live customer or backend records.
 // FLOW: Feature preview/test -> security_login_security scale fixtures -> local failed-login records -> isolated table rendering/assertions.
 /** Deterministic scale tiers for the Login Security failed-login table; local synthetic data only. */
-import { SUPERADMIN_SECURITY_FAILED_LOGINS } from './SuperadminSecurityLoginSecurityPreviewMockFixtures';
+import { SUPERADMIN_SECURITY_FAILED_LOGINS } from '@/app/frontend_superadmin/superadmin_security/security_login_security/mocks/fixtures/SuperadminSecurityLoginSecurityPreviewMockFixtures';
 
 type LoginSecurityScaleRecord = {
   id: number;

@@ -1,7 +1,10 @@
 // mocks/fixtures/superadmin_analytics_usage_reports.fixtures.ts
 // Realistic fixtures for Superadmin Usage Reports
 
-import type { UsageReportsOverviewData, UsageReportTableRecord } from '../../types/SuperadminAnalyticsUsageReportsTypes';
+import type {
+  UsageReportsOverviewData,
+  UsageReportTableRecord,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
 
 export const MOCK_USAGE_TABLE_RECORDS: UsageReportTableRecord[] = [
   {

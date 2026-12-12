@@ -2,7 +2,7 @@
 import type {
   QuotaUpgradeRequestRecord,
   QuotaRequestsKpis,
-} from '../../types/SuperadminUsageQuotaRequestsTypes';
+} from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/types/SuperadminUsageQuotaRequestsTypes';
 
 export const MOCK_QUOTA_REQUESTS_LIST: QuotaUpgradeRequestRecord[] = [
   {

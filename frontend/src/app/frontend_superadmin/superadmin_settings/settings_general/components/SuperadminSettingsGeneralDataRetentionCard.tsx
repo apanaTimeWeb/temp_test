@@ -8,6 +8,7 @@ import { useFormContext } from 'react-hook-form';
 import { Database, Archive, Calendar, Trash2, ShieldCheck, Info, ExternalLink } from 'lucide-react';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
 import { BACKUP_SCHEDULE_OPTIONS } from '@/app/frontend_superadmin/superadmin_settings/settings_general/constants/SuperadminSettingsGeneralConstants';
+import { SUPERADMIN_SETTINGS_GENERAL_ROUTES } from '@/app/frontend_superadmin/superadmin_settings/settings_general/config/superadmin_settings_general.url_config';
 
 export function SuperadminSettingsGeneralDataRetentionCard() {
   const {
@@ -43,7 +44,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
         </div>
         <div className="flex items-center gap-2">
           <Link
-            href="/superadmin/superadmin_data/data_archive_retention"
+            href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.dataArchiveRetention}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open Data Module 14</span>

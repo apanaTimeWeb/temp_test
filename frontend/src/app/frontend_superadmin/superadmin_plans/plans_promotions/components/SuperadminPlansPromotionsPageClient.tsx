@@ -1,173 +1,49 @@
 'use client';
 
 import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/config/superadmin_plans_promotions.url_config.ts';
-import { useSuperadminPlansPromotionsConfirm } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/hooks/useSuperadminPlansPromotionsConfirm';
 import SuperadminPlansPromotionsEmptyState from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/components/SuperadminPlansPromotionsEmptyState';
 import SuperadminPlansPromotionsKpiGrid from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/components/SuperadminPlansPromotionsKpiGrid';
 import SuperadminPlansPromotionsCreateModal from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/components/SuperadminPlansPromotionsCreateModal';
-import { toast } from 'sonner';
 /** Responsibility: renders the superadmin_billing overview route UI; the module Main remains a thin composition boundary. */
-/** Data-Flow: canonical route -> SuperadminPlansPromotionsPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
+/** Data-Flow: canonical route -> SuperadminPlansPromotionsPageClient -> useSuperadminPlansPromotions -> view rendering. */
 
 import { useSuperadminPlansPromotionsValidationMessage } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/hooks/useSuperadminPlansPromotionsValidationMessage';
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { createIdempotencyKey } from '@/lib/api';
-import { SuperadminBillingPromoSchema, type SuperadminBillingPromoFormValues } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/schemas/SuperadminPlansPromotionsPromoSchema';
-import { Tag, Plus, X, Percent, TrendingUp, Clock, CheckCircle2, Power } from 'lucide-react';
+import { useSuperadminPlansPromotions } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/hooks/useSuperadminPlansPromotions';
+import { useEffect, useRef } from 'react';
+import { Tag, Plus, Percent, TrendingUp, Clock, CheckCircle2, Power } from 'lucide-react';
 import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/utils/SuperadminPlansPromotionsFormatters';
-import type { SuperadminBillingPromoSample } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/types/SuperadminPlansPromotionsTypes';
-import {
-  fetchPromotions,
-  createPromotion,
-  updatePromotion,
-  type SuperadminPlansPromotionsItemDto,
-  type SuperadminPlansPromotionsCreatePayload,
-} from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/api/superadmin_plans_promotions.api';
-import { SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/api/superadmin_plans_promotions.query_keys';
-import { useLocale, useTranslations } from 'next-intl';
-import { useSuperadminPlansPromotionsUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/hooks/useSuperadminPlansPromotionsUnsavedChangesGuard';
 import { SUPERADMIN_BILLING_OVERVIEW_PAGE_CLIENT_FOCUSABLE_SELECTOR } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/constants/SuperadminPlansPromotionsStaticConstants';
-
-function mapPromoDtoToView(dto: SuperadminPlansPromotionsItemDto): SuperadminBillingPromoSample {
-  const isPercent = dto.discountKind === 'PERCENT' || dto.discountKind === 'PERCENTAGE';
-  const discountLabel = isPercent
-    ? `${dto.discountPercent ?? 0}%`
-    : `₹${Math.round(Number(dto.discountAmountMinor ?? 0) / 100)}`;
-  return {
-    id: dto.id,
-    code: dto.code,
-    discount: discountLabel,
-    uses: dto.usesCount ?? 0,
-    maxUses: dto.maxUses ?? 0,
-    expiry: dto.expiresAt ? new Date(dto.expiresAt).toLocaleDateString('en-IN') : 'No Expiry',
-    status: dto.active ? 'Active' : 'Expired',
-  };
-}
 
 /**
  * Renders the `superadmin_billing` view owned by `SuperadminPlansPromotionsPageClient`.
  */
 export default function SuperadminPlansPromotionsPageClient() {
-  const confirm = useSuperadminPlansPromotionsConfirm();
-  const tCopy = useTranslations('SUPERADMIN_BILLING');
-  const locale = useLocale();
   const translateValidationMessage = useSuperadminPlansPromotionsValidationMessage();
-  const queryClient = useQueryClient();
-  const { data: promosEnvelope } = useQuery({
-    queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.list({}),
-    queryFn: () => fetchPromotions(),
-  });
-  const rawPromos = useMemo<SuperadminPlansPromotionsItemDto[]>(
-    () => (Array.isArray(promosEnvelope?.data) ? promosEnvelope.data : []),
-    [promosEnvelope],
-  );
-  const rawPromoById = useMemo(
-    () => new Map(rawPromos.map((dto) => [dto.id, dto])),
-    [rawPromos],
-  );
-  const promos = useMemo<SuperadminBillingPromoSample[]>(() => {
-    return rawPromos.map(mapPromoDtoToView);
-  }, [rawPromos]);
-  const [promoPreview, setPromoPreview] = useState<SuperadminBillingPromoFormValues | null>(null);
-  // Promo Modal State
-  const [showModal, setShowModal] = useState(false);
   const promoDialogRef = useRef<HTMLDivElement>(null);
   const createPromoButtonRef = useRef<HTMLButtonElement>(null);
-  const { register, handleSubmit, reset, formState: { errors, isDirty } } = useForm<SuperadminBillingPromoFormValues>({
-    resolver: zodResolver(SuperadminBillingPromoSchema),
-    defaultValues: { code: '', discount: '', expiry: '', maxUses: 100 },
-    mode: 'onBlur',
-  });
-  useSuperadminPlansPromotionsUnsavedChangesGuard(isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
-
-  const showToast = (msg: string) => { toast.message(msg, { id: 'superadmin:superadmin_billing:SuperadminPlansPromotionsPageClient:feedback' }); };
-
-  const createPromoMutation = useMutation({
-    mutationFn: ({ payload, key }: { payload: SuperadminPlansPromotionsCreatePayload; key: string }) =>
-      createPromotion(payload, key),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.all });
-    },
-  });
-
-  const updatePromoMutation = useMutation({
-    mutationFn: ({
-      id,
-      payload,
-      key,
-      ifMatchRevision,
-    }: {
-      id: string;
-      payload: SuperadminPlansPromotionsCreatePayload;
-      key: string;
-      ifMatchRevision: number;
-    }) => updatePromotion(id, payload, key, ifMatchRevision),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.all });
-    },
-  });
-
-  const handleTogglePromoActive = async (dto: SuperadminPlansPromotionsItemDto) => {
-    const isPercent = dto.discountKind === 'PERCENT' || dto.discountKind === 'PERCENTAGE';
-    const nextActive = !dto.active;
-    const payload: SuperadminPlansPromotionsCreatePayload = {
-      code: dto.code,
-      description: dto.description ?? null,
-      active: nextActive,
-      discountKind: isPercent ? 'PERCENT' : 'FIXED',
-      discountAmountMinor: isPercent ? null : String(dto.discountAmountMinor ?? '0'),
-      currency: isPercent ? null : (dto.currency ?? 'INR'),
-      discountPercent: isPercent ? Number(dto.discountPercent ?? 0).toFixed(4) : null,
-      expiresAt: dto.expiresAt ?? null,
-      maxUses: dto.maxUses ?? 1,
-    };
-    try {
-      await updatePromoMutation.mutateAsync({
-        id: dto.id,
-        payload,
-        key: createIdempotencyKey(),
-        ifMatchRevision: dto.revision ?? 0,
-      });
-      toast.success(nextActive ? `Coupon "${dto.code}" activated.` : `Coupon "${dto.code}" deactivated.`);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update coupon status.');
-    }
-  };
-
-  const requestClosePromo = useCallback(async () => {
-    if (isDirty && !await confirm(tCopy('COPY.UNSAVED_CHANGES_WARNING'))) return;
-    reset({ code: '', discount: '', expiry: '', maxUses: 100 });
-    setShowModal(false);
-  }, [confirm, isDirty, reset, tCopy]);
-
-  const handleSavePromo = async (values: SuperadminBillingPromoFormValues) => {
-    const rawDiscount = values.discount.trim();
-    const numericDiscount = Number(rawDiscount.replace(/[^0-9.]/g, '')) || 0;
-    const isPercent = rawDiscount.includes('%') || numericDiscount <= 100;
-    const payload: SuperadminPlansPromotionsCreatePayload = {
-      code: values.code.trim().toUpperCase(),
-      description: 'Created from Superadmin Promotions console',
-      active: true,
-      discountKind: isPercent ? 'PERCENT' : 'FIXED',
-      discountAmountMinor: isPercent ? null : String(Math.round(numericDiscount * 100)),
-      currency: isPercent ? null : 'INR',
-      discountPercent: isPercent ? numericDiscount.toFixed(4) : null,
-      expiresAt: values.expiry ? new Date(values.expiry).toISOString() : null,
-      maxUses: Number(values.maxUses) || 100,
-    };
-    try {
-      await createPromoMutation.mutateAsync({ payload, key: createIdempotencyKey() });
-      setPromoPreview(values);
-      setShowModal(false);
-      reset({ code: '', discount: '', expiry: '', maxUses: 100 });
-      showToast(`Promotion "${payload.code}" saved`);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to create promotion');
-    }
-  };
+  const {
+    tCopy,
+    locale,
+    promos,
+    rawPromoById,
+    promoPreview,
+    setPromoPreview,
+    showModal,
+    setShowModal,
+    register,
+    handleSubmit,
+    reset,
+    errors,
+    createPromoMutation,
+    updatePromoMutation,
+    handleTogglePromoActive,
+    requestClosePromo,
+    handleSavePromo,
+    activeCount,
+    totalUses,
+    totalMaxUses,
+    expiredCount,
+  } = useSuperadminPlansPromotions();
 
   // Effect contract: attach keyboard handling for the active interactive surface and remove it during cleanup
   useEffect(() => {
@@ -193,11 +69,6 @@ export default function SuperadminPlansPromotionsPageClient() {
       else createPromoButtonRef.current?.focus();
     };
   }, [showModal, requestClosePromo]);
-
-  const activeCount = useMemo(() => promos.filter((p) => p.status === 'Active').length, [promos]);
-  const totalUses = useMemo(() => promos.reduce((sum, p) => sum + p.uses, 0), [promos]);
-  const totalMaxUses = useMemo(() => promos.reduce((sum, p) => sum + p.maxUses, 0), [promos]);
-  const expiredCount = useMemo(() => promos.filter((p) => p.status !== 'Active').length, [promos]);
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">

@@ -4,6 +4,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/runtimeFeatures', () => ({
+  isFrontendDemoModeEnabled: () => true,
+}));
 import ModuleError from '@/app/frontend_superadmin/superadmin_system/system_health_overview/error';
 import ModuleLoading from '@/app/frontend_superadmin/superadmin_system/system_health_overview/loading';
 import SuperadminSystemHealthOverviewMain from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewMain';

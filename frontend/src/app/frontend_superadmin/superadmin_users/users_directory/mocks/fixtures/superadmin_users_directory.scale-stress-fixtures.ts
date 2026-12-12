@@ -4,7 +4,7 @@
  * Deterministic local stress tiers derived from this module's existing synthetic fixture source.
  * These are for isolated UI scale testing only; they do not represent backend data or API contracts.
  */
-import { SUPERADMIN_USERS_INITIAL_USERS as MODULE_SCALE_FIXTURE_SOURCE } from './SuperadminUsersDirectoryMockFixtures';
+import { SUPERADMIN_USERS_INITIAL_USERS as MODULE_SCALE_FIXTURE_SOURCE } from '@/app/frontend_superadmin/superadmin_users/users_directory/mocks/fixtures/SuperadminUsersDirectoryMockFixtures';
 
 type FixtureRecord = Record<string, unknown>;
 const sourceRecords = MODULE_SCALE_FIXTURE_SOURCE as unknown as readonly FixtureRecord[];

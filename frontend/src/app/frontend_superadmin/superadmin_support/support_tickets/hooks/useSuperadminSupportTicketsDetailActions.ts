@@ -52,7 +52,9 @@ export function useSuperadminSupportTicketsDetailActions({
 
   const handleEscalateSubmit = () => {
     if (!escalateReason.trim()) {
-      toast.error('Please specify an escalation justification');
+      toast.error('Please specify an escalation justification', {
+        id: 'superadmin:support_tickets:escalate-reason-required',
+      });
       return;
     }
     setEscalation({
@@ -67,12 +69,16 @@ export function useSuperadminSupportTicketsDetailActions({
     setMessages((prev) => [...prev, { id: `msg-esc-${Date.now()}`, sender: 'Escalation Dispatcher', role: 'system', timestamp: 'Just now', text: `Ticket escalated to ${escalateTier}. Justification: ${escalateReason.trim()}` }]);
     setShowEscalateModal(false);
     setEscalateReason('');
-    toast.success(`Ticket escalated to ${escalateTier}`);
+    toast.success(`Ticket escalated to ${escalateTier}`, {
+      id: 'superadmin:support_tickets:escalated',
+    });
   };
 
   const handleResolveSubmit = () => {
     if (!resolutionNotes.trim()) {
-      toast.error('Please enter resolution summary');
+      toast.error('Please enter resolution summary', {
+        id: 'superadmin:support_tickets:resolve-notes-required',
+      });
       return;
     }
     const res: SuperadminSupportTicketResolution = {
@@ -85,23 +91,31 @@ export function useSuperadminSupportTicketsDetailActions({
     setStatus('Resolved');
     setMessages((prev) => [...prev, { id: `msg-res-${Date.now()}`, sender: 'Resolution Bot', role: 'system', timestamp: 'Just now', text: `Ticket resolved by ${res.resolvedBy}. Summary: ${resolutionNotes.trim()}` }]);
     setShowResolveModal(false);
-    toast.success('Ticket marked as Resolved');
+    toast.success('Ticket marked as Resolved', {
+      id: 'superadmin:support_tickets:resolved',
+    });
   };
 
   const handleReopenSubmit = () => {
     if (!reopenReason.trim()) {
-      toast.error('Please state the reopen reason');
+      toast.error('Please state the reopen reason', {
+        id: 'superadmin:support_tickets:reopen-reason-required',
+      });
       return;
     }
     setStatus('Reopened');
     setMessages((prev) => [...prev, { id: `msg-reopen-${Date.now()}`, sender: 'Reopen Notice', role: 'system', timestamp: 'Just now', text: `Ticket reopened. Reason: ${reopenReason.trim()}` }]);
     setShowReopenModal(false);
-    toast.info(`Ticket reopened: ${reopenReason.trim()}`);
+    toast.info(`Ticket reopened: ${reopenReason.trim()}`, {
+      id: 'superadmin:support_tickets:reopened',
+    });
   };
 
   const handleGrantAccessSubmit = () => {
     if (!accessJustification.trim()) {
-      toast.error('A clear justification is required to grant time-limited access');
+      toast.error('A clear justification is required to grant time-limited access', {
+        id: 'superadmin:support_tickets:grant-access-reason-required',
+      });
       return;
     }
     const auditToken = `AUD-SEC-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -118,12 +132,16 @@ export function useSuperadminSupportTicketsDetailActions({
     });
     setShowGrantAccessModal(false);
     setAccessJustification('');
-    toast.success(`Authorized: Time-limited support access granted for ${accessDuration}m (Audit #${auditToken})`);
+    toast.success(`Authorized: Time-limited support access granted for ${accessDuration}m (Audit #${auditToken})`, {
+      id: 'superadmin:support_tickets:access-granted',
+    });
   };
 
   const handleRevokeAccess = () => {
     setTimeLimitedAccess({ hasActiveAccess: false });
-    toast.warning('Time-limited support access revoked. Member records re-shielded.');
+    toast.warning('Time-limited support access revoked. Member records re-shielded.', {
+      id: 'superadmin:support_tickets:access-revoked',
+    });
   };
 
   return {

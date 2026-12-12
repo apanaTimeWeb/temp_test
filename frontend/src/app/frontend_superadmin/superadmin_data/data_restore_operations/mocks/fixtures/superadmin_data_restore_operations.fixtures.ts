@@ -8,7 +8,7 @@ import type {
   BackupSnapshotRecord,
   RestoreDrillRecord,
   RestoreOperationsOverview,
-} from '../../types/superadmin_data_restore_operations.types';
+} from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/types/superadmin_data_restore_operations.types';
 
 export const MOCK_RESTORE_OVERVIEW: RestoreOperationsOverview = {
   totalSnapshots: 148,

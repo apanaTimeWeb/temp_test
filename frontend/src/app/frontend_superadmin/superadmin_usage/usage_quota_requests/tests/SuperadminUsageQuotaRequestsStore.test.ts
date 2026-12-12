@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useSuperadminUsageQuotaRequestsStore } from '../state/useSuperadminUsageQuotaRequestsStore';
-import { MOCK_QUOTA_REQUESTS_LIST } from '../mocks/fixtures/superadmin_usage_quota_requests.fixtures';
+import { useSuperadminUsageQuotaRequestsStore } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/state/useSuperadminUsageQuotaRequestsStore';
+import { MOCK_QUOTA_REQUESTS_LIST } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/mocks/fixtures/superadmin_usage_quota_requests.fixtures';
 
 describe('useSuperadminUsageQuotaRequestsStore', () => {
   beforeEach(() => {

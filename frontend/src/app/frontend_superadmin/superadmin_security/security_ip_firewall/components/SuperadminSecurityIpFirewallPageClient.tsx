@@ -43,11 +43,13 @@ export default function SuperadminSecurityIpFirewallPageClient() {
     void fetchIpFirewallRules().then((res) => {
       const items = extractSuperadminArray(res);
       if (active && items) {
-        setIpRules(items as any);
+        setIpRules(items as (typeof SUPERADMIN_SECURITY_IP_RULES)[number][]);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load IP firewall rules');
+        toast.error(err instanceof Error ? err.message : 'Failed to load IP firewall rules', {
+          id: 'superadmin:security_ip_firewall:load-error',
+        });
       }
     });
     return () => { active = false; };
@@ -75,7 +77,23 @@ export default function SuperadminSecurityIpFirewallPageClient() {
 
   const handleAddIp = () => {
     if (!newIp) return;
-    void createIpFirewallRule({ cidr: newIp.trim(), action: 'BLOCK', reason: 'Blocked via SuperAdmin IP Firewall console' }).then(() => { setNewIp(''); toast.success(`IP rule "${newIp.trim()}" saved.`); return fetchIpFirewallRules().then((res) => { const items = extractSuperadminArray(res); if (items) setIpRules(items as any); }); }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+    void createIpFirewallRule({ cidr: newIp.trim(), action: 'BLOCK', reason: 'Blocked via SuperAdmin IP Firewall console' })
+      .then(() => {
+        const savedCidr = newIp.trim();
+        setNewIp('');
+        toast.success(`IP rule "${savedCidr}" saved.`, {
+          id: 'superadmin:security_ip_firewall:create-success',
+        });
+        return fetchIpFirewallRules().then((res) => {
+          const items = extractSuperadminArray(res);
+          if (items) setIpRules(items as (typeof SUPERADMIN_SECURITY_IP_RULES)[number][]);
+        });
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Operation failed', {
+          id: 'superadmin:security_ip_firewall:create-error',
+        });
+      });
     // rule toast handled in API promise above
   };
 

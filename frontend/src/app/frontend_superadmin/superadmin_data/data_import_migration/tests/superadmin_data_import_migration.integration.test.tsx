@@ -7,9 +7,14 @@
 
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import { SuperadminDataImportMigrationHarness } from './harness/SuperadminDataImportMigrationHarness';
-import { SuperadminDataImportMigrationMain } from '../components/SuperadminDataImportMigrationMain';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('@/lib/runtimeFeatures', () => ({
+  isFrontendDemoModeEnabled: () => true,
+}));
+
+import { SuperadminDataImportMigrationHarness } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/tests/harness/SuperadminDataImportMigrationHarness';
+import { SuperadminDataImportMigrationMain } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/components/SuperadminDataImportMigrationMain';
 
 describe('SuperadminDataImportMigration Integration Tests', () => {
   it('renders Migration Ingestion Wizard (Feature 9)', async () => {

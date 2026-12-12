@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Define source-level test coverage for Login Security scale fixture shape and immutability; execution requires the host test runtime.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_SECURITY_FAILED_LOGINS } from '../mocks/fixtures/SuperadminSecurityLoginSecurityPreviewMockFixtures';
+import { SUPERADMIN_SECURITY_FAILED_LOGINS } from '@/app/frontend_superadmin/superadmin_security/security_login_security/mocks/fixtures/SuperadminSecurityLoginSecurityPreviewMockFixtures';
 import {
   createSecurityLoginScaleTier,
   MOCK_SCALE_TIER_1_SMALL,
   MOCK_SCALE_TIER_2_STANDARD,
   MOCK_SCALE_TIER_3_STRESS,
-} from '../mocks/fixtures/superadmin_security_login_security.scale-stress-fixtures';
+} from '@/app/frontend_superadmin/superadmin_security/security_login_security/mocks/fixtures/superadmin_security_login_security.scale-stress-fixtures';
 
 const sourceSnapshot = JSON.stringify(SUPERADMIN_SECURITY_FAILED_LOGINS);
 const tiers = [MOCK_SCALE_TIER_1_SMALL, MOCK_SCALE_TIER_2_STANDARD, MOCK_SCALE_TIER_3_STRESS] as const;

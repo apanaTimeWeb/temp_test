@@ -106,7 +106,9 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       setShowAdd(false);
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save notice');
+      toast.error(err instanceof Error ? err.message : 'Failed to save notice', {
+        id: 'superadmin:communication_notices:save-error',
+      });
     }
   };
 
@@ -118,7 +120,9 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       setDeleteItem(null);
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete notice');
+      toast.error(err instanceof Error ? err.message : 'Failed to delete notice', {
+        id: 'superadmin:communication_notices:delete-error',
+      });
     }
   };
 
@@ -130,7 +134,9 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       setBroadcastItem(null);
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to broadcast notice');
+      toast.error(err instanceof Error ? err.message : 'Failed to broadcast notice', {
+        id: 'superadmin:communication_notices:broadcast-error',
+      });
     }
   };
 

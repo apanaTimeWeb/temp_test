@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for users directory using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_users/users_directory/tests/SuperadminUsersDirectoryMockScenarioCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_USERS_DIRECTORY_CANONICAL_SCENARIOS } from '../mocks/scenarios/SuperadminUsersDirectoryMockScenarios';
+import { SUPERADMIN_USERS_DIRECTORY_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_users/users_directory/mocks/scenarios/SuperadminUsersDirectoryMockScenarios';
 
 describe('users_directory canonical mock scenario catalog', () => {
   it('declares the required eight scenario states without inventing backend contracts', () => {

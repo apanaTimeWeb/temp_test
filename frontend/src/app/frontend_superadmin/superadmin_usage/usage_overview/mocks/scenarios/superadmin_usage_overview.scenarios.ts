@@ -1,5 +1,5 @@
 // mocks/scenarios/superadmin_usage_overview.scenarios.ts
-import { MOCK_LIBRARY_USAGE_LIST, MOCK_SYSTEM_USAGE_SUMMARY } from '../fixtures/superadmin_usage_overview.fixtures';
+import { MOCK_LIBRARY_USAGE_LIST, MOCK_SYSTEM_USAGE_SUMMARY } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/mocks/fixtures/superadmin_usage_overview.fixtures';
 
 export const SUPERADMIN_USAGE_OVERVIEW_SCENARIOS = {
   ACTIVE: {

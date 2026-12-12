@@ -277,10 +277,10 @@ export default function SuperadminPaymentFailureRulesModal({
                     },
                     createIdempotencyKey(),
                   );
-                  toast.success('Payment failure policy saved.');
+                  toast.success('Payment failure policy saved.', { id: 'superadmin:billing_invoices:failure-policy-saved' });
                   onClose();
                 } catch (err) {
-                  toast.error(err instanceof Error ? err.message : 'Failed to save payment failure policy');
+                  toast.error(err instanceof Error ? err.message : 'Failed to save payment failure policy', { id: 'superadmin:billing_invoices:failure-policy-error' });
                 } finally {
                   setIsSavingPolicy(false);
                 }

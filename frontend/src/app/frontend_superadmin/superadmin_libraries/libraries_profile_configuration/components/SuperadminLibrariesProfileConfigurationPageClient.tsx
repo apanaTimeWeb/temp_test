@@ -2,19 +2,8 @@
 /** Responsibility: Superadmin System Profile Page Client; keep this view focused on its named module UI responsibility and delegate domain/state logic to module-owned hooks. */
 /** Data-Flow: canonical route -> SuperadminLibrariesProfileConfigurationPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 
-import { useTranslations } from 'next-intl';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useSuperadminLibrariesProfileConfigurationValidationMessage } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationValidationMessage';
-import { useEffect, useState } from 'react';
-import { createIdempotencyKey } from '@/lib/api';
-import {
-  fetchLibraryProfile,
-  updateLibraryProfile,
-} from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { SuperadminLibrariesProfileConfigurationSchema, type SuperadminSystemProfileFormValues } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
-import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_PREVIEW_DEFAULTS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/mocks/fixtures/SuperadminLibrariesProfileConfigurationPreviewDefaults';
+import { useSuperadminLibrariesProfileConfigurationForm } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationForm';
 import { SuperadminLibrariesProfileConfigurationCard as Card } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileConfigurationCard';
 import { SuperadminLibrariesProfileConfigurationCardHeader as CardHeader } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileConfigurationCardHeader';
 import { SuperadminLibrariesProfileConfigurationCardTitle as CardTitle } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileConfigurationCardTitle';
@@ -37,69 +26,27 @@ import {
 } from 'lucide-react';
 import SuperadminLibrariesProfileSecurityCard from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileSecurityCard';
 import SuperadminLibrariesProfileDevicesCard from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileDevicesCard';
-import { useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard';
 
 /**
  * Renders the superadmin profile configuration view.
  * Clean, cyber-luxury UI removing all clutter/synthetic dev warnings and breadcrumb tags.
  */
 export default function SuperadminLibrariesProfileConfigurationPageClient() {
-  const tCopy = useTranslations('SUPERADMIN_SYSTEM');
   const translateValidationMessage = useSuperadminLibrariesProfileConfigurationValidationMessage();
-  const [profilePreviewMessage, setProfilePreviewMessage] = useState('');
-  const [profileErrorMessage, setProfileErrorMessage] = useState('');
-  const [isSavingProfile, setIsSavingProfile] = useState(false);
-
-  // Avatar local state
-  const [avatarUploadMessage, setAvatarUploadMessage] = useState('');
-
   const {
+    tCopy,
     register,
     handleSubmit,
-    reset,
-    formState: { errors, isDirty },
-  } = useForm<SuperadminSystemProfileFormValues>({
-    resolver: zodResolver(SuperadminLibrariesProfileConfigurationSchema),
-    defaultValues: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_PREVIEW_DEFAULTS,
-    mode: 'onBlur',
-  });
-
-  useEffect(() => {
-    let active = true;
-    void fetchLibraryProfile().then((res) => {
-      const payloadObj = extractSuperadminObject(res);
-      if (active && payloadObj) {
-        reset({
-          ...SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_PREVIEW_DEFAULTS,
-          ...(payloadObj as Partial<SuperadminSystemProfileFormValues>),
-        });
-      }
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, [reset]);
-  useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard(isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
-
-  const handleSaveProfile = async (data: SuperadminSystemProfileFormValues) => {
-    setIsSavingProfile(true);
-    setProfileErrorMessage('');
-    setProfilePreviewMessage('');
-    try {
-      await updateLibraryProfile(
-        {
-          fullName: data.fullName,
-          email: data.email,
-          phone: data.phone,
-        },
-        createIdempotencyKey(),
-      );
-      reset(data);
-      setProfilePreviewMessage(`Profile updated successfully for ${data.fullName}!`);
-    } catch (error) {
-      setProfileErrorMessage(error instanceof Error ? error.message : 'Failed to update profile.');
-    } finally {
-      setIsSavingProfile(false);
-    }
-  };
+    errors,
+    isSavingProfile,
+    profilePreviewMessage,
+    setProfilePreviewMessage,
+    profileErrorMessage,
+    setProfileErrorMessage,
+    avatarUploadMessage,
+    setAvatarUploadMessage,
+    handleSaveProfile,
+  } = useSuperadminLibrariesProfileConfigurationForm();
 
   return (
     <div className="space-y-8 w-full max-w-full min-w-0 pb-16">

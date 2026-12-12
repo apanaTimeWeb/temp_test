@@ -4,8 +4,8 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import messages from '../locales/superadmin_users_overview_en.json';
-import SuperadminUsersDirectoryModal from '../components/SuperadminUsersDirectoryModal';
+import messages from '@/app/frontend_superadmin/superadmin_users/users_directory/locales/superadmin_users_overview_en.json';
+import SuperadminUsersDirectoryModal from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryModal';
 
 afterEach(() => {
   cleanup();

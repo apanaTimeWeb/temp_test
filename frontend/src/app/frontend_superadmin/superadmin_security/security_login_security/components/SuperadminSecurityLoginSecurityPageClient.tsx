@@ -71,10 +71,14 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
       void loginForm.handleSubmit((data) => {
         void updateLoginSecurityPolicy({ maxFailed: Number(data.maxFailed), lockDuration: Number(data.lockDuration), sessionTimeout: Number(data.sessionTimeout), forceLogout: Boolean(data.forceLogout) })
           .then(() => {
-            toast.success('Login security policy updated.');
+            toast.success('Login security policy updated.', {
+              id: 'superadmin:security_login_security:update-success',
+            });
           })
           .catch((err) => {
-            toast.error(err instanceof Error ? err.message : 'Operation failed');
+            toast.error(err instanceof Error ? err.message : 'Operation failed', {
+              id: 'superadmin:security_login_security:update-error',
+            });
           });
       })();
       return;
@@ -249,7 +253,9 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
             onToggleStepUp={(stepUpAuth) => setTwoFA((p) => ({ ...p, stepUpAuth }))}
             onGenerateRecoveryCodes={() => {
               setTwoFA((p) => ({ ...p, recoveryCodes: ['RC-11A', 'RC-22B', 'RC-33C', 'RC-44D', 'RC-55E', 'RC-66F', 'RC-77G', 'RC-88H', 'RC-99J', 'RC-00K'] }));
-              toast.success('Generated fresh recovery codes');
+              toast.success('Generated fresh recovery codes', {
+                id: 'superadmin:security_login_security:recovery-codes',
+              });
             }}
             enrollmentAccounts={SUPERADMIN_MFA_ACCOUNTS_PREVIEW}
             handleSave={handleSave}

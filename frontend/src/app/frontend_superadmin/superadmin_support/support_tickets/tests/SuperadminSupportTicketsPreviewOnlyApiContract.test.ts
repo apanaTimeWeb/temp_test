@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for support tickets using declared fixtures/contracts.
 // FLOW: Test runner -> superadmin_support/support_tickets/tests/SuperadminSupportTicketsPreviewOnlyApiContract.test.ts -> assertions.
-import { SUPERADMINSUPPORTTICKETSOVERVIEW_API_CONTRACT_STATUS as contractStatus0 } from '../api/superadmin_support_tickets_overview.api';
-import { SUPERADMIN_SUPPORT_TICKETS_API } from '../config/superadmin_support_tickets.url_config';
+import { SUPERADMINSUPPORTTICKETSOVERVIEW_API_CONTRACT_STATUS as contractStatus0 } from '@/app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api';
+import { SUPERADMIN_SUPPORT_TICKETS_API } from '@/app/frontend_superadmin/superadmin_support/support_tickets/config/superadmin_support_tickets.url_config';
 import { describe, expect, it } from 'vitest';
 
 describe('superadmin_support/support_tickets live API contract', () => {

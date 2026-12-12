@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ScrollText, ShieldCheck } from 'lucide-react';
+import { SUPERADMIN_SYSTEM_AUDIT_LOGS_ROUTES } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/config/superadmin_audit_logs.url_config';
 
 interface SuperadminAuditLogsOverviewHeroHeaderProps {
   t: (key: string, values?: Record<string, string | number>) => string;
@@ -34,7 +35,7 @@ export default function SuperadminAuditLogsOverviewHeroHeader({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            href="/superadmin/superadmin_security/security_overview"
+            href={SUPERADMIN_SYSTEM_AUDIT_LOGS_ROUTES.SUPERADMIN_AUDIT_LOGS_OVERVIEW_URLS.SECURITY_OVERVIEW}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 text-xs font-semibold shadow-xs motion-safe:transition-all cursor-pointer active:scale-[0.98]"
           >
             <ShieldCheck size={14} />

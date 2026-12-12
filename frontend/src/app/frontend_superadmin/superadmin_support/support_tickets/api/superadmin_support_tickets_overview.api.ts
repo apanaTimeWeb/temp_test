@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define the typed API/query boundary for support tickets.
 // FLOW: Feature caller -> superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api.ts -> apiFetch -> backend controller.
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { SUPERADMIN_SUPPORT_TICKETS_API } from '../config/superadmin_support_tickets.url_config';
+import { SUPERADMIN_SUPPORT_TICKETS_API } from '@/app/frontend_superadmin/superadmin_support/support_tickets/config/superadmin_support_tickets.url_config';
 
 export const SUPERADMINSUPPORTTICKETSOVERVIEW_API_CONTRACT_STATUS = {
   status: 'VERIFIED',

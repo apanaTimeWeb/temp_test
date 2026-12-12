@@ -53,11 +53,11 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
     void fetchBillingInvoices().then((res) => {
       const items = extractSuperadminArray(res);
       if (active && items) {
-        setInvoices(items as any);
+        setInvoices(items as SuperadminBillingInvoiceSample[]);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load billing invoices');
+        toast.error(err instanceof Error ? err.message : 'Failed to load billing invoices', { id: 'superadmin:billing_invoices:load-error' });
       }
     });
     return () => { active = false; };
@@ -98,7 +98,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
       })
       .catch((err) => {
         setInvoices((prev) => prev.filter((item) => item.id !== newInv.id));
-        toast.error(err instanceof Error ? err.message : 'Failed to create billing invoice');
+        toast.error(err instanceof Error ? err.message : 'Failed to create billing invoice', { id: 'superadmin:billing_invoices:create-error' });
       });
   }, [showToast]);
 
@@ -129,7 +129,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
     setInvoices((prev) => [autoInv, ...prev]);
     void createBillingInvoice(toCreateInvoicePayload(autoInv), createIdempotencyKey()).catch((err) => {
       setInvoices((prev) => prev.filter((item) => item.id !== autoInv.id));
-      toast.error(err instanceof Error ? err.message : 'Failed to persist auto-generated invoice');
+      toast.error(err instanceof Error ? err.message : 'Failed to persist auto-generated invoice', { id: 'superadmin:billing_invoices:auto-invoice-error' });
     });
     showToast(`⚡ Generated recurring billing cycle invoice ${autoInv.id} for Takshashila Study Hall`);
   };
@@ -272,7 +272,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
                 showToast(`Issued Credit Note ${cnId} for ₹${amt.toLocaleString('en-IN')} (${rsn})`);
               })
               .catch((err) => {
-                toast.error(err instanceof Error ? err.message : 'Failed to issue credit note');
+                toast.error(err instanceof Error ? err.message : 'Failed to issue credit note', { id: 'superadmin:billing_invoices:credit-note-error' });
               });
           }}
         />

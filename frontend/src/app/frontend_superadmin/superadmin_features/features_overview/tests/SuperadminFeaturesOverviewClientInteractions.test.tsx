@@ -68,8 +68,8 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
   it('switches governance scope to a specific library and shows bulk actions', () => {
     render(<SuperadminFeaturesOverviewPageClient />);
 
-    const scopeSelect = screen.getByDisplayValue(/Platform-Wide Defaults/i);
-    fireEvent.change(scopeSelect, { target: { value: 'tenant_patna' } });
+    fireEvent.click(screen.getByText(/Platform-Wide Defaults/i));
+    fireEvent.click(screen.getByText(/Patna Central Reading Rooms/i));
 
     // Bulk action buttons should now be available
     expect(screen.getByText('Enable All')).toBeDefined();
@@ -112,8 +112,8 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
   it('toggles library module switch when scope is set to a library', () => {
     render(<SuperadminFeaturesOverviewPageClient />);
 
-    const scopeSelect = screen.getByDisplayValue(/Platform-Wide Defaults/i);
-    fireEvent.change(scopeSelect, { target: { value: 'tenant_patna' } });
+    fireEvent.click(screen.getByText(/Platform-Wide Defaults/i));
+    fireEvent.click(screen.getByText(/Patna Central Reading Rooms/i));
 
     const lockersToggle = screen.getByLabelText('Toggle Locker Management for current library');
     expect(lockersToggle).toBeDefined();

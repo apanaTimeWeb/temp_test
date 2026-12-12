@@ -4,6 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
+import { SUPERADMIN_ANALYTICS_SECURITY_REPORTS_ROUTES } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/config/superadmin_analytics_security_reports.url_config';
 
 export default function SuperadminAnalyticsSecurityReportsNotFound() {
   return (
@@ -16,7 +17,7 @@ export default function SuperadminAnalyticsSecurityReportsNotFound() {
         The requested security report slice or configuration could not be located on the platform.
       </p>
       <Link
-        href="/superadmin/superadmin_analytics/analytics_security_reports"
+        href={SUPERADMIN_ANALYTICS_SECURITY_REPORTS_ROUTES.root}
         className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <ArrowLeft size={14} />

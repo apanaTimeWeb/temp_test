@@ -150,7 +150,9 @@ export default function SuperadminSecurityOverviewPageClient() {
     threatScanTimerRef.current = window.setTimeout(() => {
       threatScanTimerRef.current = null;
       setIsScanning(false);
-      toast.success('Security scan completed: 0 active vulnerabilities detected');
+      toast.success('Security scan completed: 0 active vulnerabilities detected', {
+        id: 'superadmin:security_overview:threat-scan-complete',
+      });
     }, 1200);
   };
 
@@ -171,7 +173,9 @@ export default function SuperadminSecurityOverviewPageClient() {
     a.download = `security_threat_audit_${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success('Security audit log downloaded');
+    toast.success('Security audit log downloaded', {
+      id: 'superadmin:security_overview:audit-export-success',
+    });
   };
 
   return (

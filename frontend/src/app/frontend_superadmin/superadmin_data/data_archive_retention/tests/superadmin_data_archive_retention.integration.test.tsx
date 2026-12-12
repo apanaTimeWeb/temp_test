@@ -7,9 +7,14 @@
 
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import { SuperadminDataArchiveRetentionHarness } from './harness/SuperadminDataArchiveRetentionHarness';
-import { SuperadminDataArchiveRetentionMain } from '../components/SuperadminDataArchiveRetentionMain';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('@/lib/runtimeFeatures', () => ({
+  isFrontendDemoModeEnabled: () => true,
+}));
+
+import { SuperadminDataArchiveRetentionHarness } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/tests/harness/SuperadminDataArchiveRetentionHarness';
+import { SuperadminDataArchiveRetentionMain } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/components/SuperadminDataArchiveRetentionMain';
 
 describe('SuperadminDataArchiveRetention Integration Tests', () => {
   it('renders Data Retention & Auto-Purge Policies table (Feature 8)', async () => {

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for users roles permissions using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_users/users_roles_permissions/tests/SuperadminUsersRolesPermissionsMockScenarioCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_USERS_ROLES_PERMISSIONS_CANONICAL_SCENARIOS } from '../mocks/scenarios/SuperadminUsersRolesPermissionsMockScenarios';
+import { SUPERADMIN_USERS_ROLES_PERMISSIONS_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/mocks/scenarios/SuperadminUsersRolesPermissionsMockScenarios';
 
 describe('users_roles_permissions canonical mock scenario catalog', () => {
   it('declares the required eight scenario states without inventing backend contracts', () => {

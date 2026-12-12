@@ -40,7 +40,9 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
   const handleStartImpersonation = (e: React.FormEvent) => {
     e.preventDefault();
     if (!mandatoryReason.trim() || mandatoryReason.trim().length < 10) {
-      toast.error('Audit Compliance: Mandatory reason (minimum 10 characters) is required to impersonate.');
+      toast.error('Audit Compliance: Mandatory reason (minimum 10 characters) is required to impersonate.', {
+        id: 'superadmin:security_overview:impersonate-reason-error',
+      });
       return;
     }
     setIsStartingSession(true);

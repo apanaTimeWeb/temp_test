@@ -1,7 +1,7 @@
 // mocks/scenarios/superadmin_analytics_platform_reports.scenarios.ts
 // Standard 5-scenario registry for Platform Reports
 
-import { MOCK_PLATFORM_REPORTS_OVERVIEW } from '../fixtures/superadmin_analytics_platform_reports.fixtures';
+import { MOCK_PLATFORM_REPORTS_OVERVIEW } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/mocks/fixtures/superadmin_analytics_platform_reports.fixtures';
 
 export const SUPERADMIN_PLATFORM_REPORTS_SCENARIOS = {
   ACTIVE_RECORDS: {

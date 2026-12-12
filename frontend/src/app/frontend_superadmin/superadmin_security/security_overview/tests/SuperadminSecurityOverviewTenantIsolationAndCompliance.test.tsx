@@ -3,9 +3,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { SuperadminSecurityOverviewComplianceCard } from '../components/SuperadminSecurityOverviewComplianceCard';
-import { SuperadminSecurityOverviewGovernanceCard } from '../components/SuperadminSecurityOverviewGovernanceCard';
-import { SuperadminSecurityOverviewTenantIsolationCard } from '../components/SuperadminSecurityOverviewTenantIsolationCard';
+import { SuperadminSecurityOverviewComplianceCard } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewComplianceCard';
+import { SuperadminSecurityOverviewGovernanceCard } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewGovernanceCard';
+import { SuperadminSecurityOverviewTenantIsolationCard } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewTenantIsolationCard';
 
 describe('Superadmin Security Overview Compliance, Tenant Isolation & Governance', () => {
   it('renders ISO 27001 data security controls and encryption at rest', () => {

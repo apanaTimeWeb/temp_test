@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import SuperadminBillingInvoicesScreen from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesScreen';
+import { SUPERADMIN_BILLING_INVOICES_ROUTES } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 function firstValue(value: string | string[] | undefined): string | undefined { return Array.isArray(value) ? value[0] : value; }
@@ -30,10 +31,10 @@ export default async function BillingInvoicesRoutePage({ searchParams }: { searc
   const fallback = <div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy('COPY.MODULE_ROUTE_LOADING')}</div>;
 
   if (view === 'member_invoices_detail') {
-    redirect(buildRedirectUrl('/superadmin/superadmin_billing/billing_member_invoices', query, 'detail'));
+    redirect(buildRedirectUrl(SUPERADMIN_BILLING_INVOICES_ROUTES.SUPERADMIN_BILLING_INVOICES_URLS.MEMBER_INVOICES, query, 'detail'));
   }
   if (view === 'member_receipts_detail') {
-    redirect(buildRedirectUrl('/superadmin/superadmin_billing/billing_member_receipts', query, 'detail'));
+    redirect(buildRedirectUrl(SUPERADMIN_BILLING_INVOICES_ROUTES.SUPERADMIN_BILLING_INVOICES_URLS.MEMBER_RECEIPTS, query, 'detail'));
   }
   if (view === 'member_invoices' || view === 'member_receipts') {
     // Dispatch canonical view

@@ -56,7 +56,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
       })
       .catch((err) => {
         if (!isFrontendDemoModeEnabled()) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load outstanding revenue report');
+          toast.error(err instanceof Error ? err.message : 'Failed to load outstanding revenue report', { id: 'superadmin:billing_invoices:outstanding-load-error' });
         }
       });
     return () => { active = false; };
@@ -69,14 +69,14 @@ export default function SuperadminBillingOutstandingRevenueReports() {
   }, [records, page, pageSize]);
 
   const handleSendReminder = (tenant: string, phone: string) => {
-    toast.success(`Dunning notice dispatched to ${tenant} via WhatsApp & Email (${phone}).`);
+    toast.success(`Dunning notice dispatched to ${tenant} via WhatsApp & Email (${phone}).`, { id: `superadmin:billing_invoices:dunning:${tenant}` });
   };
 
   const handleApplyLateFee = (recordId: string) => {
     setRecords((prev) =>
       prev.map((r) => (r.id === recordId ? { ...r, amount: r.amount + 500 } : r))
     );
-    toast.info('Applied ₹500 standard late penalty to overdue balance.');
+    toast.info('Applied ₹500 standard late penalty to overdue balance.', { id: `superadmin:billing_invoices:late-fee:${recordId}` });
   };
 
   const handleExportCsv = () => {
@@ -95,7 +95,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
     a.download = 'superadmin_overdue_aging_report.csv';
     a.click();
     URL.revokeObjectURL(url);
-    toast.success('Overdue aging report exported to CSV');
+    toast.success('Overdue aging report exported to CSV', { id: 'superadmin:billing_invoices:aging-export' });
   };
 
   return (

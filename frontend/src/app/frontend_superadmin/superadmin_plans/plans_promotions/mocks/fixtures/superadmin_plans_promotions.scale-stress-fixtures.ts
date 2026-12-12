@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define deterministic promotion-shaped local scale fixtures; these rows are synthetic UI data only.
 // FLOW: Promotion UI tests -> promotion scale tiers -> the same promo card field contract used by the active list.
 import type { SuperadminBillingPromoSample } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/types/SuperadminPlansPromotionsTypes';
-import { SUPERADMIN_BILLING_SAMPLE_PROMOS } from './SuperadminPlansPromotionsSampleMockFixtures';
+import { SUPERADMIN_BILLING_SAMPLE_PROMOS } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/mocks/fixtures/SuperadminPlansPromotionsSampleMockFixtures';
 
 const sourcePromotions: readonly SuperadminBillingPromoSample[] = SUPERADMIN_BILLING_SAMPLE_PROMOS;
 

@@ -4,7 +4,7 @@ import {
   determineQuotaSeverity,
   getQuotaColorClasses,
   formatBytesOrGb,
-} from '../utils/SuperadminUsageOverviewFormatters';
+} from '@/app/frontend_superadmin/superadmin_usage/usage_overview/utils/SuperadminUsageOverviewFormatters';
 
 describe('SuperadminUsageOverviewFormatters', () => {
   it('calculates usage percentages correctly', () => {

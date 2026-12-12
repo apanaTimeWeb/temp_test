@@ -102,8 +102,9 @@ export async function commitImportBatch(
 ): Promise<ImportBatchRecord> {
   const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-cmt-' + Date.now();
   if (IS_MOCK_ENV) {
+    const batchId = 'batch-' + Date.now();
     const newBatch: ImportBatchRecord = {
-      id: 'batch-' + Date.now(),
+      id: batchId,
       batchNumber: 'MIG-' + new Date().toISOString().slice(0, 10) + '-' + Math.floor(100 + Math.random() * 900),
       tenantId: payload.tenantId,
       tenantName: 'Target Library Tenant',
@@ -115,7 +116,7 @@ export async function commitImportBatch(
       duplicateRecords: 8,
       status: 'COMPLETED',
       rollbackSnapshotId: payload.takeRollbackSnapshot ? 'snp-rb-' + Date.now() : null,
-      errorCsvUrl: '/api/v1/superadmin/data/imports/batches/errors.csv',
+      errorCsvUrl: IMPORT_MIGRATION_URLS.DOWNLOAD_ERROR_CSV(batchId),
       createdAt: new Date().toISOString(),
       completedAt: new Date(Date.now() + 60 * 1000).toISOString(),
       operatorId: 'superadmin@institution.edu',

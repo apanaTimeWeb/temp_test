@@ -4,7 +4,7 @@
  * Deterministic local stress tiers derived from the current permission-matrix fixture.
  * These records validate rendering density only; they are not backend permissions or API contracts.
  */
-import { SUPERADMIN_USERS_ROLE_PERMISSIONS as MODULE_SCALE_FIXTURE_SOURCE } from './SuperadminUsersRolesPermissionsMockFixtures';
+import { SUPERADMIN_USERS_ROLE_PERMISSIONS as MODULE_SCALE_FIXTURE_SOURCE } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/mocks/fixtures/SuperadminUsersRolesPermissionsMockFixtures';
 
 type FixtureRecord = Record<string, unknown>;
 const sourceRecords = MODULE_SCALE_FIXTURE_SOURCE as unknown as readonly FixtureRecord[];

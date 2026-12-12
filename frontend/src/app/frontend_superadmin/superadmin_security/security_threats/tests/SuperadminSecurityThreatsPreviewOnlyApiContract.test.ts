@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for security threats using declared fixtures/contracts.
 // FLOW: Test runner -> superadmin_security/security_threats/tests/SuperadminSecurityThreatsPreviewOnlyApiContract.test.ts -> assertions.
-import { SUPERADMIN_SECURITY_THREATS_API_CONTRACT_STATUS as contractStatus0 } from '../api/superadmin_security_threats.api';
-import { SUPERADMIN_SECURITY_THREATS_API } from '../config/superadmin_security_threats.url_config';
+import { SUPERADMIN_SECURITY_THREATS_API_CONTRACT_STATUS as contractStatus0 } from '@/app/frontend_superadmin/superadmin_security/security_threats/api/superadmin_security_threats.api';
+import { SUPERADMIN_SECURITY_THREATS_API } from '@/app/frontend_superadmin/superadmin_security/security_threats/config/superadmin_security_threats.url_config';
 import { describe, expect, it } from 'vitest';
 
 describe('superadmin_security/security_threats live API contract', () => {

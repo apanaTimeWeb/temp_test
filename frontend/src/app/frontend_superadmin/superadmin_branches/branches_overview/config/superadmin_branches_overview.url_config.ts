@@ -14,6 +14,7 @@ export const SUPERADMIN_BRANCHES_OVERVIEW_ROUTES = {
 /** Verified backend API endpoints for `SuperadminBranchesOverviewQueryController` & `CommandController`. */
 export const SUPERADMIN_BRANCHES_OVERVIEW_API = {
   list: '/api/v1/superadmin/branches',
+  libraries: '/api/v1/superadmin/libraries',
   create: '/api/v1/superadmin/branches',
   update: (id: string) => `/api/v1/superadmin/branches/${id}`,
   updateStatus: (id: string) => `/api/v1/superadmin/branches/${id}/status`,

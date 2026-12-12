@@ -2,8 +2,8 @@
 // FLOW: Test runner -> superadmin_security/security_threats/tests/SuperadminCanonicalMockScenarioHarness.test.tsx -> module-local test harness/fixtures -> assertions and regression evidence.
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { SuperadminSecurityThreatsHarness as Harness } from './harness/SuperadminSecurityThreatsHarness';
-import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '../mocks/scenarios/superadmin_security_threats.scenarios';
+import { SuperadminSecurityThreatsHarness as Harness } from '@/app/frontend_superadmin/superadmin_security/security_threats/tests/harness/SuperadminSecurityThreatsHarness';
+import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '@/app/frontend_superadmin/superadmin_security/security_threats/mocks/scenarios/superadmin_security_threats.scenarios';
 
 describe('security_threats canonical mock scenario harness', () => {
   it('declares the six required canonical scenario keys', () => {

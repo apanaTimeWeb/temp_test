@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define the typed API/query boundary for security login security.
 // FLOW: Feature caller -> superadmin_security/security_login_security/api/superadmin_security_login_security.api.ts -> apiFetch -> backend controller.
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { SUPERADMIN_SECURITY_LOGIN_SECURITY_API } from '../config/superadmin_security_login_security.url_config';
+import { SUPERADMIN_SECURITY_LOGIN_SECURITY_API } from '@/app/frontend_superadmin/superadmin_security/security_login_security/config/superadmin_security_login_security.url_config';
 
 export const SUPERADMIN_SECURITY_LOGIN_SECURITY_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
@@ -14,9 +14,13 @@ export async function fetchLoginSecurityPolicy(): Promise<ApiResponse<unknown>> 
   return apiFetch<unknown>(SUPERADMIN_SECURITY_LOGIN_SECURITY_API.GET);
 }
 
-export async function updateLoginSecurityPolicy(payload: Record<string, unknown>): Promise<ApiResponse<unknown>> {
+export async function updateLoginSecurityPolicy(
+  payload: Record<string, unknown>,
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_SECURITY_LOGIN_SECURITY_API.UPDATE, {
     method: 'PUT',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
     body: JSON.stringify(payload),
   });
 }

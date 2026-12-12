@@ -52,7 +52,9 @@ export function SuperadminCommunicationTenantWalletView() {
           : w
       )
     );
-    toast.success(`Credited ₹${topUpAmount} (${additionalWa} WhatsApp messages) to ${selectedWallet.tenant}`);
+    toast.success(`Credited ₹${topUpAmount} (${additionalWa} WhatsApp messages) to ${selectedWallet.tenant}`, {
+      id: `superadmin:communication_notification_center:wallet-credit:${selectedWallet.id}`,
+    });
     setSelectedWallet(null);
   };
 

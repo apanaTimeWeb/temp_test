@@ -3,18 +3,17 @@
 /** Data-Flow: owning feature event -> local dialog/confirmation state -> typed callback to the owning component; API writes remain contract-gated. */
 
 import { useSuperadminUsersDirectoryValidationMessage } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryValidationMessage';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, KeyRound, RefreshCw, Shield, ShieldCheck, X } from 'lucide-react';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { fetchUsersDirectoryLibraries } from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api';
+import { Shield, X } from 'lucide-react';
 import type { SuperadminUsersModalProps } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
-import { SUPERADMIN_USERS_CREATE_ROLE_OPTIONS, SUPERADMIN_USERS_DEFAULT_FORM_VALUES, SUPERADMIN_USERS_ROLE_OPTIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryConstants';
+import { SUPERADMIN_USERS_DEFAULT_FORM_VALUES } from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryConstants';
 import { SUPERADMIN_USERS_FORM_SCHEMA, type SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
 import { useTranslations } from 'next-intl';
 import { useSuperadminUsersDirectoryUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryUnsavedChangesGuard';
-import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { useSuperadminUsersDirectoryModalLibraries } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryModalLibraries';
+import { SuperadminUsersDirectoryModalAssignmentFields } from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryModalAssignmentFields';
 
 /** Accessible, schema-validated editor for the preview-only users experience. */
 export default function SuperadminUsersDirectoryModal({ showModal, editUser, onClose, handleSave }: SuperadminUsersModalProps) {
@@ -25,43 +24,14 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [libraries, setLibraries] = useState<Array<{ id: string; name: string; code?: string; city?: string }>>([]);
-  const [librariesLoading, setLibrariesLoading] = useState(false);
-  const [librarySearch, setLibrarySearch] = useState('');
-  const [librarySearchDebounced, setLibrarySearchDebounced] = useState('');
-
-  // Debounce search input
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLibrarySearchDebounced(librarySearch);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [librarySearch]);
-
-  // Fetch libraries with debounced search
-  useEffect(() => {
-    if (!showModal || editUser) return;
-    let active = true;
-    setLibrariesLoading(true);
-    void fetchUsersDirectoryLibraries(librarySearchDebounced)
-      .then((res) => {
-        if (!active) return;
-        const items = (extractSuperadminArray(res) ?? []) as Array<{ id?: string; name?: string; code?: string; city?: string }>;
-        setLibraries(
-          items
-            .filter((item): item is { id: string; name: string; code?: string; city?: string } => Boolean(item?.id && item?.name))
-            .map((item) => ({ id: item.id, name: item.name, code: item.code, city: item.city })),
-        );
-      })
-      .catch(() => {
-        if (active) setLibraries([]);
-      })
-      .finally(() => {
-        if (active) setLibrariesLoading(false);
-      });
-    return () => { active = false; };
-  }, [editUser, showModal, librarySearchDebounced]);
+  const {
+    libraries,
+    librariesLoading,
+    librarySearch,
+    setLibrarySearch,
+    libraryOptions,
+    resetLibrarySearch,
+  } = useSuperadminUsersDirectoryModalLibraries(showModal && !editUser);
 
   const {
     register,
@@ -90,8 +60,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
     // Keep clean-form dismissal synchronous and avoid opening a confirmation dialog.
     if (!isDirtyRef.current) {
       onCloseRef.current();
-      setLibrarySearch('');
-      setLibrarySearchDebounced('');
+      resetLibrarySearch();
       return;
     }
 
@@ -101,8 +70,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
     try {
       if (await confirmLeaveRef.current()) {
         onCloseRef.current();
-        setLibrarySearch('');
-        setLibrarySearchDebounced('');
+        resetLibrarySearch();
       }
     } catch {
       // Fail closed: an unavailable confirmation must never discard a dirty draft.
@@ -110,14 +78,6 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
       closeRequestPendingRef.current = false;
     }
   };
-
-  // Transform libraries to ComboboxOption for SearchableCombobox
-  const libraryOptions = useMemo<ComboboxOption[]>(() =>
-    libraries.map((lib) => ({
-      value: lib.id,
-      label: lib.name,
-      subLabel: lib.code ? `${lib.code} · ${lib.city}` : lib.city,
-    })), [libraries]);
 
   // Effect contract: manage keyboard focus, Escape/Tab behavior, and focus restoration for the active dialog or drawer; dependency set [editUser, reset, showModal] is the deliberate re-run boundary.
   useEffect(() => {
@@ -271,120 +231,19 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
               />
               {errors.email?.message && <p id="superadmin-user-email-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.email.message)}</p>}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="superadmin-user-role" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t("COPY.ROLE_TYPE")}</label>
-                <select
-                  id="superadmin-user-role"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                  aria-invalid={Boolean(errors.role)}
-                  aria-describedby={errors.role ? 'superadmin-user-role-error' : undefined}
-                  {...register('role')}
-                  data-testid="superadmin-users-users-superadmin-user-role-5"
-                >
-                  {(editUser ? SUPERADMIN_USERS_ROLE_OPTIONS : SUPERADMIN_USERS_CREATE_ROLE_OPTIONS).map((option) => <option key={option.value} value={option.value} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">{t(option.labelKey)}</option>)}
-                </select>
-                {errors.role?.message && <p id="superadmin-user-role-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.role.message)}</p>}
-              </div>
-              <div>
-                <label htmlFor="superadmin-user-branch" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                  {editUser ? t("COPY.ASSIGNED_TENANT_BRANCH") : 'Assign Library *'}
-                </label>
-                {editUser ? (
-                  <input maxLength={30}
-                    id="superadmin-user-branch"
-                    className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                    aria-invalid={Boolean(errors.branch)}
-                    aria-describedby={errors.branch ? 'superadmin-user-branch-error' : undefined}
-                    {...register('branch')}
-                    data-testid="superadmin-users-users-superadmin-user-branch-6"
-                  />
-                ) : (
-                  <SearchableCombobox
-                    options={libraryOptions}
-                    value={selectedLibraryId}
-                    onChange={(value) => {
-                      const lib = libraries.find((item) => item.id === value);
-                      setValue('libraryId', lib?.id ?? '', { shouldValidate: true, shouldDirty: true });
-                      setValue('branch', lib?.name ?? '', { shouldValidate: true, shouldDirty: true });
-                    }}
-                    placeholder={librariesLoading ? 'Loading libraries...' : 'Select a library...'}
-                    searchPlaceholder="Search by name, city, code..."
-                    disabled={librariesLoading}
-                    aria-invalid={Boolean(errors.branch)}
-                    aria-describedby={errors.branch ? 'superadmin-user-branch-error' : undefined}
-                    data-testid="superadmin-users-users-superadmin-user-branch-6"
-                    search={librarySearch}
-                    onSearchChange={setLibrarySearch}
-                  />
-                )}
-                {errors.branch?.message && <p id="superadmin-user-branch-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.branch.message)}</p>}
-              </div>
-            </div>
-            {!editUser && (
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="superadmin-user-temp-password" className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <KeyRound size={13} className="text-indigo-500" aria-hidden="true" />
-                    <span>Temporary Password *</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
-                      const generated = `Lib@${suffix}9`;
-                      setValue('password', generated, { shouldValidate: true, shouldDirty: true });
-                      setShowPassword(true);
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer"
-                  >
-                    <RefreshCw size={11} aria-hidden="true" />
-                    <span>Generate</span>
-                  </button>
-                </div>
-                <div className="relative">
-                  <input
-                    id="superadmin-user-temp-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    placeholder="Min 8 chars, 1 uppercase, 1 number"
-                    className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 pr-10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
-                    aria-invalid={Boolean(errors.password)}
-                    {...register('password')}
-                    data-testid="superadmin-users-users-superadmin-user-password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-200 cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
-                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                  Admin will use this temporary password to sign in and will be prompted to reset it in their Admin Portal.
-                </p>
-                {errors.password?.message && (
-                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">
-                    {errors.password.message}
-                  </p>
-                )}
-              </div>
-            )}
-            <div className="mt-4 p-4 border border-indigo-500/20 rounded-xl bg-white/50 dark:bg-slate-900/50 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <ShieldCheck size={16} aria-hidden="true" className="text-emerald-600 dark:text-emerald-400" /> {t("COPY.ENFORCE_2FA")}
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{t("COPY.REQUIRE_TWO_FACTOR_AUTHENTICATION_ON_NEXT_LOGIN_PREVIEW_ONLY")}</p>
-              </div>
-              <label className="sa-toggle cursor-pointer" htmlFor="superadmin-user-two-factor">
-                <span className="sr-only">{t("COPY.ENFORCE_TWO_FACTOR_AUTHENTICATION")}</span>
-                <input id="superadmin-user-two-factor" type="checkbox" {...register('twoFactor')} data-testid="superadmin-users-users-superadmin-user-two-factor-7"/>
-                <span className="sa-slider" aria-hidden="true" />
-              </label>
-            </div>
+            <SuperadminUsersDirectoryModalAssignmentFields
+              editUser={editUser}
+              register={register}
+              errors={errors}
+              setValue={setValue}
+              selectedLibraryId={selectedLibraryId}
+              libraries={libraries}
+              libraryOptions={libraryOptions}
+              librariesLoading={librariesLoading}
+              librarySearch={librarySearch}
+              onLibrarySearchChange={setLibrarySearch}
+              translateValidationMessage={translateValidationMessage}
+            />
           </div>
           <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-border/80">
             <button

@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { logger } from '@/lib/logger';
 import { fetchSystemHealthOverview } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 import SuperadminSystemHealthOverviewHeaderStatus from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewHeaderStatus';
 import SuperadminSystemHealthOverviewDashboardSections from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewDashboardSections';
@@ -25,7 +26,7 @@ export default function SuperadminSystemHealthOverviewMain() {
         setRemoteHealth(unwrapped);
       })
       .catch((err) => {
-        console.error('[SystemHealthOverview] fetch failed:', err);
+        logger.error('SystemHealthOverviewFetchError', err);
       });
     return () => { active = false; };
   }, [refreshTrigger]);

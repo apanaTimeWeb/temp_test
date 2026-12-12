@@ -2,8 +2,8 @@
 // FLOW: Test runner -> superadmin_system/system_health_overview/tests/SuperadminCanonicalMockScenarioHarness.test.tsx -> module-local test harness/fixtures -> assertions and regression evidence.
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import Harness from './harness/SuperadminSystemHealthOverviewHarness';
-import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '../mocks/scenarios/superadmin_system_health_overview.scenarios';
+import Harness from '@/app/frontend_superadmin/superadmin_system/system_health_overview/tests/harness/SuperadminSystemHealthOverviewHarness';
+import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/mocks/scenarios/superadmin_system_health_overview.scenarios';
 
 describe('system_health_overview canonical mock scenario harness', () => {
   it('declares the six required canonical scenario keys', () => {

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for security overview using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_security/security_overview/tests/SuperadminSecurityOverviewMockScenarioCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_SECURITY_OVERVIEW_CANONICAL_SCENARIOS } from '../mocks/scenarios/SuperadminSecurityOverviewsecurity_overview.MockScenarios';
+import { SUPERADMIN_SECURITY_OVERVIEW_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_security/security_overview/mocks/scenarios/SuperadminSecurityOverviewsecurity_overview.MockScenarios';
 
 describe('security_overview canonical mock scenario catalog', () => {
   it('declares the required eight scenario states without inventing backend contracts', () => {

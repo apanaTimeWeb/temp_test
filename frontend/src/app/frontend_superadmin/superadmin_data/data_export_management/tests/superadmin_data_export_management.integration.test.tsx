@@ -7,9 +7,14 @@
 
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import { SuperadminDataExportManagementHarness } from './harness/SuperadminDataExportManagementHarness';
-import { SuperadminDataExportManagementMain } from '../components/SuperadminDataExportManagementMain';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('@/lib/runtimeFeatures', () => ({
+  isFrontendDemoModeEnabled: () => true,
+}));
+
+import { SuperadminDataExportManagementHarness } from '@/app/frontend_superadmin/superadmin_data/data_export_management/tests/harness/SuperadminDataExportManagementHarness';
+import { SuperadminDataExportManagementMain } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementMain';
 
 describe('SuperadminDataExportManagement Integration Tests', () => {
   it('renders Tenant Data Export card (Feature 4)', async () => {

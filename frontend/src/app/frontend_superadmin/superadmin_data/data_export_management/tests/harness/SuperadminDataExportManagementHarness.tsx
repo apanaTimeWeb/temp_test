@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { createTestQueryClient } from './bootstrap';
+import { createTestQueryClient } from '@/app/frontend_superadmin/superadmin_data/data_export_management/tests/harness/bootstrap';
 
 interface HarnessProps {
   children: React.ReactNode;

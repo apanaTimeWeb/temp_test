@@ -5,8 +5,8 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import enMessages from '../locales/superadmin_settings_overview_en.json';
-import SuperadminSettingsGeneralPageClient from '../components/SuperadminSettingsGeneralPageClient';
+import enMessages from '@/app/frontend_superadmin/superadmin_settings/settings_general/locales/superadmin_settings_overview_en.json';
+import SuperadminSettingsGeneralPageClient from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralPageClient';
 
 afterEach(() => {
   cleanup();

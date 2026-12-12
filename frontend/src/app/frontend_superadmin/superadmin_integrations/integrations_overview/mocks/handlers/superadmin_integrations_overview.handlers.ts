@@ -1,7 +1,7 @@
 // mocks/handlers/superadmin_integrations_overview.handlers.ts
 // MSW v2 handlers returning canonical ApiResponse<T> envelopes.
 import { http, HttpResponse } from 'msw';
-import { SUPERADMIN_INTEGRATIONS_OVERVIEW_API } from '../../config/superadmin_integrations_overview.url_config';
+import { SUPERADMIN_INTEGRATIONS_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/config/superadmin_integrations_overview.url_config';
 import {
   MOCK_API_KEYS,
   MOCK_INTEGRATION_GATEWAYS,
@@ -11,7 +11,7 @@ import {
   MOCK_RATE_LIMIT_POLICY,
   MOCK_WEBHOOK_RETRIES,
   MOCK_WEBHOOKS,
-} from '../fixtures/superadmin_integrations_overview.fixtures';
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/mocks/fixtures/superadmin_integrations_overview.fixtures';
 
 export const superadminIntegrationsOverviewHandlers = [
   // 1. Summary Stats & Gateways

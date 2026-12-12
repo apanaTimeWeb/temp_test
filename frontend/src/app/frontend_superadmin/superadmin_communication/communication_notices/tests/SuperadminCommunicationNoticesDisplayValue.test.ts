@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for communication notices using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_communication/communication_notices/tests/SuperadminCommunicationNoticesDisplayValue.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { displayValue } from '../utils/SuperadminCommunicationNoticesDisplayValue';
+import { displayValue } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/utils/SuperadminCommunicationNoticesDisplayValue';
 
 describe('SuperadminCommunicationNoticesDisplayValue contract', () => {
   it('uses an en dash for null, undefined, and empty string', () => {

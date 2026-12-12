@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Provide the isolated feature-local test harness entrypoint.
 // FLOW: Feature test -> harness bootstrap/provider -> owning leaf-local mocks and providers.
 import { useState, type ReactNode } from 'react';
-import { COMMUNICATION_NOTICES_MOCK_SERVER } from './bootstrap';
-import { SUPERADMIN_COMMUNICATION_NOTICES_EMPTY_DATA_MSW_HANDLERS, SUPERADMIN_COMMUNICATION_NOTICES_SERVER_500_MSW_HANDLERS, SUPERADMIN_COMMUNICATION_NOTICES_NETWORK_TIMEOUT_MSW_HANDLERS, SUPERADMIN_COMMUNICATION_NOTICES_UNAUTHORIZED_401_MSW_HANDLERS, SUPERADMIN_COMMUNICATION_NOTICES_FORBIDDEN_403_MSW_HANDLERS } from '../../mocks/handlers/SuperadminCommunicationNoticesScenarioMockHandlers';
-import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS, type SuperadminMockScenarioKey } from '../../mocks/scenarios/superadmin_communication_notices.scenarios';
+import { COMMUNICATION_NOTICES_MOCK_SERVER } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/tests/harness/bootstrap';
+import { SUPERADMIN_COMMUNICATION_NOTICES_EMPTY_DATA_MSW_HANDLERS, SUPERADMIN_COMMUNICATION_NOTICES_SERVER_500_MSW_HANDLERS, SUPERADMIN_COMMUNICATION_NOTICES_NETWORK_TIMEOUT_MSW_HANDLERS, SUPERADMIN_COMMUNICATION_NOTICES_UNAUTHORIZED_401_MSW_HANDLERS, SUPERADMIN_COMMUNICATION_NOTICES_FORBIDDEN_403_MSW_HANDLERS } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/mocks/handlers/SuperadminCommunicationNoticesScenarioMockHandlers';
+import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS, type SuperadminMockScenarioKey } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/mocks/scenarios/superadmin_communication_notices.scenarios';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 

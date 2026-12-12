@@ -12,13 +12,13 @@ export default function SuperadminFeaturesOverviewErrorFallback({
   resetErrorBoundary,
 }: ErrorFallbackProps) {
   return (
-    <div className="p-8 rounded-2xl border border-rose-500/30 bg-rose-500/5 text-center max-w-lg mx-auto my-8 space-y-4">
-      <div className="p-3 rounded-full bg-rose-500/15 text-rose-400 inline-block">
+    <div className="p-8 rounded-2xl border border-border bg-danger-bg text-center max-w-lg mx-auto my-8 space-y-4" role="alert">
+      <div className="p-3 rounded-full bg-danger-bg text-danger border border-border inline-block">
         <AlertTriangle size={28} />
       </div>
       <div>
-        <h3 className="text-base font-bold text-slate-900 dark:text-white">Feature Governance Failed to Load</h3>
-        <p className="text-xs text-slate-600 dark:text-neutral-400 mt-1">
+        <h3 className="text-base font-bold text-primary">Feature Governance Failed to Load</h3>
+        <p className="text-xs text-secondary mt-1">
           {error?.message || 'An unexpected error occurred while resolving module permissions and overrides.'}
         </p>
       </div>
@@ -26,7 +26,7 @@ export default function SuperadminFeaturesOverviewErrorFallback({
         <button
           type="button"
           onClick={resetErrorBoundary}
-          className="px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+          className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold inline-flex items-center gap-1.5 motion-safe:transition-colors cursor-pointer"
         >
           <RefreshCw size={14} />
           <span>Retry Loading</span>

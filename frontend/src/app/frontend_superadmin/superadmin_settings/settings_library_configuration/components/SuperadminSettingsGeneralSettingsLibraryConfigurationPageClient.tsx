@@ -72,9 +72,15 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
       .then(() => {
         setSaved(true);
         setSaveNotice('Library configuration settings saved successfully.');
-        toast.success('Library configuration saved.');
+        toast.success('Library configuration saved.', {
+          id: 'superadmin:settings_library_configuration:save-success',
+        });
       })
-      .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Operation failed', {
+          id: 'superadmin:settings_library_configuration:save-error',
+        });
+      });
   });
 
   return (

@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Logic and query orchestration for Superadmin Usage Reports.
 // DATA FLOW: API -> useSuperadminAnalyticsUsageReports.ts -> SuperadminAnalyticsUsageReportsMain -> UI View
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { SUPERADMIN_USAGE_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.query_keys';
 import { fetchUsageReportsOverview } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.api';
@@ -20,12 +20,24 @@ export function useSuperadminAnalyticsUsageReports() {
   const [selectedRecord, setSelectedRecord] = useState<UsageReportTableRecord | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current);
+      }
+    };
+  }, []);
+
   const handleSearchChange = useCallback((text: string) => {
     setSearchInput(text);
-    const timer = setTimeout(() => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+    }
+    searchDebounceRef.current = setTimeout(() => {
       setFilters((prev) => ({ ...prev, searchQuery: text, page: 1 }));
     }, 300);
-    return () => clearTimeout(timer);
   }, []);
 
   const queryFilters = useMemo(

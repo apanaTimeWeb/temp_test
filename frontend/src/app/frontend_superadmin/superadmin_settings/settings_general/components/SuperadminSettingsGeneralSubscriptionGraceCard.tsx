@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useFormContext } from 'react-hook-form';
 import { CreditCard, Clock, Bell, AlertOctagon, CheckCircle2, ExternalLink } from 'lucide-react';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
+import { SUPERADMIN_SETTINGS_GENERAL_ROUTES } from '@/app/frontend_superadmin/superadmin_settings/settings_general/config/superadmin_settings_general.url_config';
 
 export function SuperadminSettingsGeneralSubscriptionGraceCard() {
   const {
@@ -41,7 +42,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
         </div>
         <div className="flex items-center gap-2">
           <Link
-            href="/superadmin/superadmin_plans/plans_pricing_catalog"
+            href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.plansPricingCatalog}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open Plans Module 05</span>

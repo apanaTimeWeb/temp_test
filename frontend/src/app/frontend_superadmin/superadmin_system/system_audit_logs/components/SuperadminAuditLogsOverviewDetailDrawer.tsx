@@ -44,12 +44,16 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
 
   const handleCopyId = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(log.id);
-    toast.success(`Copied Audit Record ID: ${log.id}`);
+    toast.success(`Copied Audit Record ID: ${log.id}`, {
+      id: `superadmin:audit:copy-id:${log.id}`,
+    });
   };
 
   const handleCopyJson = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(JSON.stringify(log, null, 2));
-    toast.success('Audit record payload copied to clipboard');
+    toast.success('Audit record payload copied to clipboard', {
+      id: `superadmin:audit:copy-json:${log.id}`,
+    });
   };
 
   const drawerContent = (

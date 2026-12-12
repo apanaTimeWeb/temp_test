@@ -2,13 +2,13 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { SuperadminUsageQuotaRequestsMain } from '../components/SuperadminUsageQuotaRequestsMain';
+import { SuperadminUsageQuotaRequestsMain } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/components/SuperadminUsageQuotaRequestsMain';
 import {
   MOCK_QUOTA_REQUESTS_LIST,
   MOCK_QUOTA_REQUESTS_KPIS,
-} from '../mocks/fixtures/superadmin_usage_quota_requests.fixtures';
+} from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/mocks/fixtures/superadmin_usage_quota_requests.fixtures';
 
-vi.mock('../hooks/useSuperadminUsageQuotaRequestsQueries', () => ({
+vi.mock('@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/hooks/useSuperadminUsageQuotaRequestsQueries', () => ({
   useSuperadminUsageQuotaRequestsQueries: () => ({
     requests: MOCK_QUOTA_REQUESTS_LIST,
     kpis: MOCK_QUOTA_REQUESTS_KPIS,

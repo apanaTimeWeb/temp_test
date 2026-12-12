@@ -70,10 +70,14 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
       void passwordForm.handleSubmit((data) => {
         void updatePasswordPolicy({ upper: Boolean(data.upper), symbol: Boolean(data.symbol), length: Number(data.length), expiry: Number(data.expiry) })
           .then(() => {
-            toast.success('Password policy updated.');
+            toast.success('Password policy updated.', {
+              id: 'superadmin:security_password_policy:update-success',
+            });
           })
           .catch((err) => {
-            toast.error(err instanceof Error ? err.message : 'Operation failed');
+            toast.error(err instanceof Error ? err.message : 'Operation failed', {
+              id: 'superadmin:security_password_policy:update-error',
+            });
           });
       })();
       return;

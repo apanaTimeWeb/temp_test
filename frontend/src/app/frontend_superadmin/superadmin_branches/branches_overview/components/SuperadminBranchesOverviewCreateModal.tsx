@@ -1,13 +1,14 @@
 'use client';
 // RESPONSIBILITY: Render complete branch creation dialog with unique code validation and tenant scoping (< 300 lines).
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, GitBranch, AlertCircle, Building2 } from 'lucide-react';
 import type { SuperadminBranchRecord, SuperadminLibraryOption } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import SuperadminBranchesOverviewQuotaBlockBanner from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewQuotaBlockBanner';
 import SuperadminBranchesOverviewCreateModalFields from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewCreateModalFields';
+import { useSuperadminBranchesCreateModalForm } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/hooks/useSuperadminBranchesCreateModalForm';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
-import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
 
 interface SuperadminBranchesOverviewCreateModalProps {
   isOpen: boolean;
@@ -32,140 +33,16 @@ export default function SuperadminBranchesOverviewCreateModal({
 
   useModalScrollLock(Boolean(isOpen && mounted));
 
-  const [libraryId, setLibraryId] = useState(availableLibraries[0]?.id || '');
-  const [librarySearch, setLibrarySearch] = useState('');
-
-  // Transform availableLibraries to ComboboxOption for SearchableCombobox
-  const libraryOptions = useMemo<ComboboxOption[]>(() =>
-    availableLibraries.map((lib) => ({
-      value: lib.id,
-      label: lib.name,
-      subLabel: `Quota: ${lib.currentBranchCount} of ${lib.maxBranchesAllowed} branches`,
-    })), [availableLibraries]);
-
-  useEffect(() => {
-    if (availableLibraries.length > 0 && !availableLibraries.some((l) => l.id === libraryId)) {
-      setLibraryId(availableLibraries[0].id);
-    }
-  }, [availableLibraries, libraryId]);
-  const [code, setCode] = useState('');
-  const [name, setName] = useState('');
-  const [city, setCity] = useState('');
-  const [state, setState] = useState('Uttar Pradesh');
-  const [address, setAddress] = useState('');
-  const [pinCode, setPinCode] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [managerName, setManagerName] = useState('');
-  const [managerEmail, setManagerEmail] = useState('');
-  const [managerPhone, setManagerPhone] = useState('');
-  const [capacity, setCapacity] = useState(120);
-  const [workingHours, setWorkingHours] = useState('06:00 AM - 10:00 PM');
-  const [weeklyHolidays, setWeeklyHolidays] = useState('Sunday');
-  const [errorMsg, setErrorMsg] = useState('');
-
-  // Sync initial library if availableLibraries changes
-  useEffect(() => {
-    if (availableLibraries.length > 0 && !availableLibraries.some((l) => l.id === libraryId)) {
-      setLibraryId(availableLibraries[0].id);
-    }
-  }, [availableLibraries, libraryId]);
+  const {
+    libraryId, libraryOptions, parentLib, isLimitReached, errorMsg,
+    code, setCode, name, setName, city, state, setState, address, setAddress,
+    pinCode, setPinCode, phone, setPhone, email, setEmail,
+    managerName, setManagerName, managerEmail, setManagerEmail, managerPhone, setManagerPhone,
+    capacity, setCapacity, workingHours, setWorkingHours, weeklyHolidays, setWeeklyHolidays,
+    handleLibraryChange, handleCityChange, handleSubmit,
+  } = useSuperadminBranchesCreateModalForm({ availableLibraries, existingCodes, onSubmit, onClose });
 
   if (!isOpen || !mounted) return null;
-
-  const parentLib = availableLibraries.find((l) => l.id === libraryId) || availableLibraries[0];
-  const isLimitReached = parentLib ? parentLib.currentBranchCount >= parentLib.maxBranchesAllowed : false;
-
-  const handleLibraryChange = (selectedId: string) => {
-    setLibraryId(selectedId);
-    const lib = availableLibraries.find((l) => l.id === selectedId);
-    if (lib && city) {
-      setCode(`BR-${city.slice(0, 3).toUpperCase()}-0${lib.currentBranchCount + 1}`);
-    }
-  };
-
-  const handleCityChange = (cityName: string) => {
-    setCity(cityName);
-    if (cityName.length >= 3 && !code) {
-      setCode(`BR-${cityName.slice(0, 3).toUpperCase()}-01`);
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg('');
-    if (name.trim().length < 3 || code.trim().length < 2 || city.trim().length < 2 || !managerName.trim()) {
-      setErrorMsg('Branch Name (min 3 chars), Code (min 2 chars), City (min 2 chars) and Manager Name are required.');
-      return;
-    }
-    if (!/^[A-Z0-9_-]{2,12}$/.test(code.trim().toUpperCase())) {
-      setErrorMsg('Branch Code must be 2–12 characters using A-Z, 0-9, _ or -.');
-      return;
-    }
-    if ((address.trim() || `${city.trim()} Central Premises`).length < 5) {
-      setErrorMsg('Address must be at least 5 characters.');
-      return;
-    }
-
-    if (existingCodes.includes(code.toUpperCase().trim())) {
-      setErrorMsg(`Branch code "${code.toUpperCase()}" already exists! Codes must be globally unique across all libraries.`);
-      return;
-    }
-
-    if (isLimitReached) {
-      setErrorMsg(`Cannot create branch: Library ${parentLib?.name} has reached its plan quota (${parentLib?.maxBranchesAllowed} branches). Upgrade plan first.`);
-      return;
-    }
-
-    const resolvedPhone = phone.trim().length >= 10 ? phone.trim() : '+91 98765 00000';
-    const rawManagerPhone = managerPhone.trim();
-    if (rawManagerPhone.length > 0 && rawManagerPhone !== '+91' && rawManagerPhone.length < 10) {
-      setErrorMsg('Manager Phone must be at least 10 characters.');
-      return;
-    }
-    const resolvedManagerPhone = rawManagerPhone.length >= 10 ? rawManagerPhone : resolvedPhone;
-
-    const res = await onSubmit({
-      libraryId,
-      libraryName: parentLib?.name || 'Central Library',
-      code: code.toUpperCase().trim(),
-      name: name.trim(),
-      city: city.trim(),
-      state: state.trim(),
-      address: address.trim() || `${city.trim()} Central Premises`,
-      pinCode: pinCode.trim() || '201301',
-      phone: resolvedPhone,
-      email: email.trim() || `branch.${code.toLowerCase()}@libraryos.io`,
-      managerName: managerName.trim(),
-      managerEmail: managerEmail.trim() || `manager.${code.toLowerCase()}@libraryos.io`,
-      managerPhone: resolvedManagerPhone,
-      adminName: 'Organization Admin',
-      adminEmail: 'admin@libraryos.io',
-      openingDate: new Date().toISOString().split('T')[0],
-      workingHours,
-      weeklyHolidays,
-      capacity,
-      activeMembers: 0,
-      physicalBooks: 0,
-      outstandingBooks: 0,
-      memberDues: 0,
-      cashBalance: 5000,
-      plan: 'Pro',
-      allowedModules: {
-        attendance: true,
-        seats_matrix: true,
-        lockers: true,
-        daily_settlement: true,
-        expenses: true,
-      },
-    });
-
-    if (!res.success) {
-      setErrorMsg(res.error || 'Failed to create branch');
-    } else {
-      onClose();
-    }
-  };
 
   const modalContent = (
     <div

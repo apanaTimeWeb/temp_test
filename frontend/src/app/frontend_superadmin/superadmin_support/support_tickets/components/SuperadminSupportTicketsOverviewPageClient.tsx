@@ -83,7 +83,9 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load support tickets');
+        toast.error(err instanceof Error ? err.message : 'Failed to load support tickets', {
+          id: 'superadmin:support_tickets:load-error',
+        });
       }
     });
     return () => { active = false; };
@@ -135,7 +137,9 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
           showToast(`Updated support ticket ${updated.id}`);
         })
         .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to update ticket');
+          toast.error(err instanceof Error ? err.message : 'Failed to update ticket', {
+            id: 'superadmin:support_tickets:update-error',
+          });
         });
     },
     [showToast]
@@ -223,7 +227,9 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
                 showToast(`Support Ticket ${savedTicket.id} created successfully for ${savedTicket.tenant}`);
               })
               .catch((err) => {
-                toast.error(err instanceof Error ? err.message : 'Failed to create support ticket');
+                toast.error(err instanceof Error ? err.message : 'Failed to create support ticket', {
+                  id: 'superadmin:support_tickets:create-error',
+                });
               });
           }}
         />

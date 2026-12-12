@@ -1,7 +1,10 @@
 // mocks/fixtures/superadmin_analytics_platform_reports.fixtures.ts
 // Fixtures with 3-tier scale support for Superadmin Platform Reports
 
-import type { PlatformReportsOverviewData, PlatformReportTableRecord } from '../../types/SuperadminAnalyticsPlatformReportsTypes';
+import type {
+  PlatformReportsOverviewData,
+  PlatformReportTableRecord,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
 
 const CITIES = ['Mumbai', 'Delhi', 'Bengaluru', 'Pune', 'Hyderabad', 'Jaipur', 'Ahmedabad', 'Lucknow', 'Indore', 'Kolkata'];
 const STATES = ['Maharashtra', 'Delhi NCR', 'Karnataka', 'Maharashtra', 'Telangana', 'Rajasthan', 'Gujarat', 'Uttar Pradesh', 'Madhya Pradesh', 'West Bengal'];

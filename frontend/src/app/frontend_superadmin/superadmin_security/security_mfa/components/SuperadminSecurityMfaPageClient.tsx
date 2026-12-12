@@ -82,7 +82,11 @@ export default function SuperadminSecurityMfaPageClient() {
       enforcedForLibraryAdmin: Boolean((next as unknown as Record<string, unknown>).requireForAdmins ?? false),
       allowedMethods: [allowedMethod],
       graceLogins: 1,
-    }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Operation failed', {
+        id: 'superadmin:security_mfa:update-error',
+      });
+    });
   };
 
   const handleToggleMfa = (enabled: boolean) => {

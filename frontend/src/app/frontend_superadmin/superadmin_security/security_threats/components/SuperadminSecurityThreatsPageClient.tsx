@@ -30,11 +30,13 @@ export default function SuperadminSecurityThreatsPageClient() {
     void fetchSecurityThreats().then((res) => {
       const items = extractSuperadminArray(res);
       if (active && items) {
-        setSecurityRows(items as any);
+        setSecurityRows(items as (typeof SUPERADMIN_SECURITY_FAILED_LOGINS)[number][]);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load security threats');
+        toast.error(err instanceof Error ? err.message : 'Failed to load security threats', {
+          id: 'superadmin:security_threats:load-error',
+        });
       }
     });
     return () => { active = false; };

@@ -30,7 +30,7 @@ export function useSuperadminLibrariesOverview() {
       const res = await fetchLibrariesDirectory();
       const items = extractSuperadminArray(res);
       if (items) {
-        setLibraries(items as any);
+        setLibraries(items as SuperadminLibrariesLibrary[]);
         return;
       }
       setLibraries([]);

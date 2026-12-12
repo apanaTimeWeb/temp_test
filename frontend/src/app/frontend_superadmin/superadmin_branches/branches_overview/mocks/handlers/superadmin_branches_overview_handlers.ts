@@ -1,5 +1,5 @@
 // RESPONSIBILITY: MSW request handlers mocking Superadmin Branch Management endpoints.
-import { MOCK_SUPERADMIN_BRANCHES_FIXTURES } from '../fixtures/superadmin_branches_overview_fixtures';
+import { MOCK_SUPERADMIN_BRANCHES_FIXTURES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/mocks/fixtures/superadmin_branches_overview_fixtures';
 
 export const superadminBranchesOverviewHandlers = [
   {

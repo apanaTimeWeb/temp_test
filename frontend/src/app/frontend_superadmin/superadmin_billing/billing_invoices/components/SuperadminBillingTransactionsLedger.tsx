@@ -30,7 +30,7 @@ export default function SuperadminBillingTransactionsLedger() {
       })
       .catch((err) => {
         if (!isFrontendDemoModeEnabled()) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load transactions ledger');
+          toast.error(err instanceof Error ? err.message : 'Failed to load transactions ledger', { id: 'superadmin:billing_invoices:txn-load-error' });
         }
       });
     return () => { active = false; };

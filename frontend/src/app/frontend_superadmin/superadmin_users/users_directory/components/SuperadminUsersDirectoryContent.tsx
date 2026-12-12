@@ -2,7 +2,9 @@
 /** Data-Flow: owning users-directory page -> active tab, typed user/session rows, columns and permission data -> feature-local semantic tables and localized role labels; this content component does not persist user or session changes. */
 import SuperadminUsersDirectorySemanticTable from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectorySemanticTable';
 import { CheckCircle, X } from 'lucide-react';
+import Link from 'next/link';
 import type { SuperadminUsersContentProps, SuperadminUserData } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
+import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_users/users_directory/config/superadmin_users_directory.url_config';
 import { useTranslations } from 'next-intl';
 /**
  * Renders the `superadmin_users` view owned by `SuperadminUsersDirectoryContent`.
@@ -43,12 +45,12 @@ export default function SuperadminUsersDirectoryContent({ activeTab, users, user
               <h3 className="text-base font-bold text-text-primary">{t("COPY.ROLE_BASED_ACCESS_CONTROL_RBAC_MATRIX")}</h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">{t("COPY.DEFINE_WHICH_ROLES_HAVE_ACCESS_TO_SPECIFIC_SAAS_MODULES")}</p>
             </div>
-            <a
-              href="/superadmin/superadmin_users/users_roles_permissions"
+            <Link
+              href={SUPERADMIN_NAVIGATION_ROUTES.users_roles_permissions}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-indigo-500/25 motion-safe:transition-all cursor-pointer shrink-0"
             >
               Open Full Roles Matrix →
-            </a>
+            </Link>
           </div>
           
           <div className="w-full border border-border/80 rounded-2xl overflow-x-auto bg-white/40 dark:bg-slate-900/40">

@@ -1,4 +1,4 @@
-import { EXTENDED_NOTIFICATION_RECORDS } from "./SuperadminCommunicationNotificationCenterExtendedMockFixtures";
+import { EXTENDED_NOTIFICATION_RECORDS } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/mocks/fixtures/SuperadminCommunicationNotificationCenterExtendedMockFixtures';
 // RESPONSIBILITY: Comprehensive realistic mock fixtures for Superadmin Notification & Communication Center.
 // FLOW: Mocks/tests -> mocks/fixtures/SuperadminCommunicationNotificationCenterNotificationMockFixtures.ts -> handlers/harness.
 
@@ -204,7 +204,7 @@ export const MOCK_NOTIFICATION_RECORDS: NotificationRecord[] = [
 ];
 
 
-export { MOCK_USAGE_ANALYTICS } from './SuperadminCommunicationNotificationCenterUsageMockFixtures';
+export { MOCK_USAGE_ANALYTICS } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/mocks/fixtures/SuperadminCommunicationNotificationCenterUsageMockFixtures';
 /** Retained legacy fixture for backward compatibility */
 export const SUPERADMIN_COMMUNICATION_SAMPLE_NOTIFICATIONS: SuperadminCommunicationNotification[] = [
   { id: 'sample-notification-1', category: 'Finance', icon: '💰', titleKey: 'NOTIFICATION_SAMPLE_TITLE_SUBSCRIPTIONS', descriptionKey: 'NOTIFICATION_SAMPLE_DESC_SUBSCRIPTIONS', timeKey: 'NOTIFICATION_TIME_2H_AGO', priority: 'High', link: '/superadmin/superadmin_subscriptions/subscriptions_overview', read: false },

@@ -9,7 +9,7 @@ import type {
   TenantOption,
   BranchOption,
   ExportManagementOverview,
-} from '../../types/superadmin_data_export_management.types';
+} from '@/app/frontend_superadmin/superadmin_data/data_export_management/types/superadmin_data_export_management.types';
 
 export const MOCK_EXPORT_OVERVIEW: ExportManagementOverview = {
   activeJobsCount: 1,

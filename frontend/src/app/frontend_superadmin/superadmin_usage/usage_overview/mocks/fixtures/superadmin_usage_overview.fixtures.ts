@@ -1,5 +1,5 @@
 // mocks/fixtures/superadmin_usage_overview.fixtures.ts
-import type { LibraryUsageRecord, SystemUsageAggregates } from '../../types/SuperadminUsageOverviewTypes';
+import type { LibraryUsageRecord, SystemUsageAggregates } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/types/SuperadminUsageOverviewTypes';
 
 export const MOCK_LIBRARY_USAGE_LIST: LibraryUsageRecord[] = [
   {

@@ -85,7 +85,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
   const nextStep = () => {
-    void saveOnboardingStep({ libraryId, step, branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) }, shifts: shifts.shifts, seats, plans: plans.plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+    void saveOnboardingStep({ libraryId, step, branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) }, shifts: shifts.shifts, seats, plans: plans.plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin-onboarding-save-step-error' }); });
     setStep(s => Math.min(STEPS.length, s + 1));
   };
   const prevStep = () => setStep(s => Math.max(1, s - 1));

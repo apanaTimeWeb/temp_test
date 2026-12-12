@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for users roles permissions using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_users/users_roles_permissions/tests/SuperadminUsersRolesPermissionsDisplayValue.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { displayValue } from '../utils/SuperadminUsersRolesPermissionsDisplayValue';
+import { displayValue } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/utils/SuperadminUsersRolesPermissionsDisplayValue';
 
 describe('SuperadminUsersRolesPermissionsDisplayValue contract', () => {
   it('uses an en dash for null, undefined, and empty string', () => {

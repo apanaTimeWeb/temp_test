@@ -43,7 +43,7 @@ export function useSuperadminUserAccountsSecurity(
       lock: nextLocked,
       reason: reason || 'Security precaution',
     }).catch((err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to sync account lock with server');
+      toast.error(err instanceof Error ? err.message : 'Failed to sync account lock with server', { id: 'superadmin:superadmin_users:roles_permissions:lock_error' });
     });
   }, [userAccounts]);
 
@@ -100,7 +100,7 @@ export function useSuperadminUserAccountsSecurity(
       durationHours: Math.max(1, Math.min(168, durationDays * 24)),
       reason: note || 'Temporary administrative elevation',
     }).catch((err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to grant temporary elevation on server');
+      toast.error(err instanceof Error ? err.message : 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
     });
   }, []);
 

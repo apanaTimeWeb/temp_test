@@ -4,9 +4,13 @@
  * Password and MFA policies, Default notification templates, File upload restrictions,
  * Global maintenance mode, Data retention policy, Default subscription/grace-period rules.
  */
-import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_SETTINGS_SCHEMA } from '../schemas/SuperadminSettingsGeneralSchema';
-import { SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS } from '../mocks/fixtures/SuperadminSettingsGeneralPreviewDefaults';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/runtimeFeatures', () => ({
+  isFrontendDemoModeEnabled: () => true,
+}));
+import { SUPERADMIN_SETTINGS_SCHEMA } from '@/app/frontend_superadmin/superadmin_settings/settings_general/schemas/SuperadminSettingsGeneralSchema';
+import { SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS } from '@/app/frontend_superadmin/superadmin_settings/settings_general/mocks/fixtures/SuperadminSettingsGeneralPreviewDefaults';
 import {
   SETTINGS_SECTION_PILLS,
   AVAILABLE_CURRENCIES,
@@ -15,12 +19,12 @@ import {
   MFA_ENFORCEMENT_OPTIONS,
   BACKUP_SCHEDULE_OPTIONS,
   POPULAR_FILE_EXTENSIONS,
-} from '../constants/SuperadminSettingsGeneralConstants';
+} from '@/app/frontend_superadmin/superadmin_settings/settings_general/constants/SuperadminSettingsGeneralConstants';
 import {
   fetchSuperadminSettingsGeneral,
   updateSuperadminSettingsGeneral,
   resetSuperadminSettingsGeneral,
-} from '../api/superadmin_settings_general.api';
+} from '@/app/frontend_superadmin/superadmin_settings/settings_general/api/superadmin_settings_general.api';
 
 describe('Global Settings 11 Domains Comprehensive Contract', () => {
   describe('1. Platform Name, Logo, Favicon & Contact Defaults', () => {

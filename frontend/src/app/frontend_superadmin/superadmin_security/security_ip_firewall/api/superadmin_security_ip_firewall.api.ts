@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define the typed API/query boundary for security ip firewall.
 // FLOW: Feature caller -> superadmin_security/security_ip_firewall/api/superadmin_security_ip_firewall.api.ts -> apiFetch -> backend controller.
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { SUPERADMIN_SECURITY_IP_FIREWALL_API } from '../config/superadmin_security_ip_firewall.url_config';
+import { SUPERADMIN_SECURITY_IP_FIREWALL_API } from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/config/superadmin_security_ip_firewall.url_config';
 
 export const SUPERADMIN_SECURITY_IP_FIREWALL_API_CONTRACT_STATUS = {
   status: 'VERIFIED',

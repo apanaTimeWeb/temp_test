@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_AUDIT_LOGS_CANONICAL_SCENARIOS } from '../mocks/scenarios/SuperadminAuditLogsOverviewaudit_logs.MockScenarios';
+import { SUPERADMIN_AUDIT_LOGS_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/mocks/scenarios/SuperadminAuditLogsOverviewaudit_logs.MockScenarios';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

@@ -6,9 +6,14 @@
 
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import { SuperadminDataRestoreOperationsHarness } from './harness/SuperadminDataRestoreOperationsHarness';
-import { SuperadminDataRestoreOperationsMain } from '../components/SuperadminDataRestoreOperationsMain';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('@/lib/runtimeFeatures', () => ({
+  isFrontendDemoModeEnabled: () => true,
+}));
+
+import { SuperadminDataRestoreOperationsHarness } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/tests/harness/SuperadminDataRestoreOperationsHarness';
+import { SuperadminDataRestoreOperationsMain } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsMain';
 
 describe('SuperadminDataRestoreOperations Integration Tests', () => {
   it('renders Multi-Tenant Isolation Assurance banner with zero-bleed law', async () => {

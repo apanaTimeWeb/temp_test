@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for settings branding using declared fixtures/contracts.
 // FLOW: Test runner -> superadmin_settings/settings_branding/tests/SuperadminSettingsBrandingPreviewOnlyApiContract.test.ts -> assertions.
-import { SUPERADMINSYSTEMBRANDING_API_CONTRACT_STATUS as contractStatus0 } from '../api/superadmin_settings_branding.api';
-import { SUPERADMIN_SETTINGS_BRANDING_API } from '../config/superadmin_settings_branding.url_config';
+import { SUPERADMINSYSTEMBRANDING_API_CONTRACT_STATUS as contractStatus0 } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/api/superadmin_settings_branding.api';
+import { SUPERADMIN_SETTINGS_BRANDING_API } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/config/superadmin_settings_branding.url_config';
 import { describe, expect, it } from 'vitest';
 
 describe('superadmin_settings/settings_branding live API contract', () => {

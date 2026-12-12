@@ -26,6 +26,11 @@ export const SUPERADMIN_SETTINGS_GENERAL_ROUTES = {
   SUPERADMIN_SETTINGS_GENERAL_WORKFLOW_URLS,
   root: '/superadmin/superadmin_settings/settings_general' as const,
   branding: '/superadmin/superadmin_settings/settings_branding' as const,
+  libraryConfiguration: '/superadmin/superadmin_settings/settings_library_configuration' as const,
+  dataArchiveRetention: '/superadmin/superadmin_data/data_archive_retention' as const,
+  systemHealthOverview: '/superadmin/superadmin_system/system_health_overview' as const,
+  securityPasswordPolicy: '/superadmin/superadmin_security/security_password_policy' as const,
+  plansPricingCatalog: '/superadmin/superadmin_plans/plans_pricing_catalog' as const,
 } as const;
 
 /** Canonical API endpoint constants for settings general. */

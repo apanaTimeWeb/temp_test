@@ -3,10 +3,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { SuperadminIntegrationsOverviewMain } from '../components/SuperadminIntegrationsOverviewMain';
-import { useSuperadminIntegrationsOverviewStore } from '../state/useSuperadminIntegrationsOverviewStore';
-import { setupIntegrationsOverviewMockServer } from './harness/bootstrap';
-import SuperadminIntegrationsOverviewHarness from './harness/SuperadminIntegrationsOverviewHarness';
+import { SuperadminIntegrationsOverviewMain } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/components/SuperadminIntegrationsOverviewMain';
+import { useSuperadminIntegrationsOverviewStore } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/state/useSuperadminIntegrationsOverviewStore';
+import { setupIntegrationsOverviewMockServer } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/tests/harness/bootstrap';
+import SuperadminIntegrationsOverviewHarness from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/tests/harness/SuperadminIntegrationsOverviewHarness';
 
 // Mock Next.js navigation hooks
 vi.mock('next/navigation', () => {

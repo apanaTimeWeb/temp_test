@@ -19,8 +19,10 @@ import {
   INITIAL_ROLES,
 } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/constants/SuperadminRolesPermissionsData';
 import {
-  createEmptyPermissionMatrix,
-} from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/constants/SuperadminRolesPermissionsMetadata';
+  buildClonedRoleDefinition,
+  buildNewRoleDefinition,
+  normalizeRolesResponse,
+} from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/utils/SuperadminRolesPermissionsHelpers';
 import { useSuperadminUserAccountsSecurity } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/hooks/useSuperadminUserAccountsSecurity';
 
 export function useSuperadminRolesPermissions() {
@@ -34,31 +36,13 @@ export function useSuperadminRolesPermissions() {
     let active = true;
     void fetchRolesAndPermissions().then((res) => {
       const items = extractSuperadminArray(res);
-      if (active && items) {
-        const normalized = items.map((raw) => {
-          const r = raw as Record<string, unknown>;
-          return {
-            ...r,
-            id: String(r.id ?? r.roleKey ?? ''),
-          };
-        });
-        setRoles(normalized as any);
-      }
+      if (active && items) setRoles(normalizeRolesResponse(items));
     }).catch(() => undefined);
     return () => { active = false; };
   }, []);
 
-  const {
-    userAccounts,
-    toggleAccountLock,
-    triggerPasswordReset,
-    resetMfa,
-    revokeSession,
-    revokeAllSessions,
-    grantTemporaryPermission,
-  } = useSuperadminUserAccountsSecurity();
+  const security = useSuperadminUserAccountsSecurity();
 
-  // 1. Create New Role
   const createRole = useCallback((data: {
     name: string;
     roleCategory: RoleCategory;
@@ -66,30 +50,10 @@ export function useSuperadminRolesPermissions() {
     scope: RoleDefinition['scope'];
     baseTemplateRoleId?: string;
   }): { success: boolean; error?: string; role?: RoleDefinition } => {
-    const isDuplicate = roles.some((r) => r.name.trim().toLowerCase() === data.name.trim().toLowerCase());
-    if (isDuplicate) {
+    if (roles.some((r) => r.name.trim().toLowerCase() === data.name.trim().toLowerCase())) {
       return { success: false, error: `Role with name "${data.name}" already exists.` };
     }
-
-    let initialPermissions = createEmptyPermissionMatrix();
-    if (data.baseTemplateRoleId) {
-      const template = roles.find((r) => r.id === data.baseTemplateRoleId);
-      if (template) initialPermissions = JSON.parse(JSON.stringify(template.permissions));
-    }
-
-    const newRole: RoleDefinition = {
-      id: data.name.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_'),
-      name: data.name.trim(),
-      roleCategory: data.roleCategory,
-      description: data.description.trim(),
-      scope: data.scope,
-      userCount: 0,
-      isSystemRole: false,
-      temporaryExpiryAllowed: true,
-      permissions: initialPermissions,
-      updatedAt: new Date().toISOString().slice(0, 10),
-    };
-
+    const newRole = buildNewRoleDefinition(roles, data);
     setRoles((prev) => [...prev, newRole]);
     void createRoleApi({
       name: newRole.name.slice(0, 50),
@@ -97,32 +61,18 @@ export function useSuperadminRolesPermissions() {
       ...(data.baseTemplateRoleId ? { baseRoleKey: data.baseTemplateRoleId } : {}),
     }).catch((err) => {
       setRoles((prev) => prev.filter((r) => r.id !== newRole.id));
-      toast.error(err instanceof Error ? err.message : 'Failed to create role on server');
+      toast.error(err instanceof Error ? err.message : 'Failed to create role on server', { id: 'superadmin:superadmin_users:roles_permissions:create_error' });
     });
     return { success: true, role: newRole };
   }, [roles]);
 
-  // 2. Duplicate Role (1-click clone)
   const duplicateRole = useCallback((sourceRoleId: string, newRoleName: string): { success: boolean; error?: string; role?: RoleDefinition } => {
     const source = roles.find((r) => r.id === sourceRoleId);
     if (!source) return { success: false, error: 'Source role not found.' };
-
-    const name = newRoleName.trim();
-    if (roles.some((r) => r.name.toLowerCase() === name.toLowerCase())) {
-      return { success: false, error: `Role "${name}" already exists. Choose a different name.` };
+    if (roles.some((r) => r.name.toLowerCase() === newRoleName.trim().toLowerCase())) {
+      return { success: false, error: `Role "${newRoleName.trim()}" already exists. Choose a different name.` };
     }
-
-    const cloned: RoleDefinition = {
-      ...source,
-      id: name.toUpperCase().replace(/[^A-Z0-9]+/g, '_'),
-      name,
-      description: `Cloned from ${source.name}. ${source.description}`,
-      isSystemRole: false,
-      userCount: 0,
-      permissions: JSON.parse(JSON.stringify(source.permissions)),
-      updatedAt: new Date().toISOString().slice(0, 10),
-    };
-
+    const cloned = buildClonedRoleDefinition(source, newRoleName);
     setRoles((prev) => [...prev, cloned]);
     void createRoleApi({
       name: cloned.name.slice(0, 50),
@@ -130,23 +80,20 @@ export function useSuperadminRolesPermissions() {
       baseRoleKey: sourceRoleId,
     }).catch((err) => {
       setRoles((prev) => prev.filter((r) => r.id !== cloned.id));
-      toast.error(err instanceof Error ? err.message : 'Failed to duplicate role on server');
+      toast.error(err instanceof Error ? err.message : 'Failed to duplicate role on server', { id: 'superadmin:superadmin_users:roles_permissions:duplicate_error' });
     });
     return { success: true, role: cloned };
   }, [roles]);
 
-  // 3. Update Permissions Matrix
   const updateRolePermissions = useCallback((roleId: string, updatedPermissions: ModulePermissionMatrix) => {
-    setRoles((prev) => prev.map((r) => {
-      if (r.id !== roleId) return r;
-      return { ...r, permissions: updatedPermissions, updatedAt: new Date().toISOString().slice(0, 10) };
-    }));
+    setRoles((prev) => prev.map((r) => (
+      r.id === roleId ? { ...r, permissions: updatedPermissions, updatedAt: new Date().toISOString().slice(0, 10) } : r
+    )));
     void updateRoleMatrix({ roleKey: roleId, permissions: updatedPermissions }).catch((err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to save role permissions');
+      toast.error(err instanceof Error ? err.message : 'Failed to save role permissions', { id: 'superadmin:superadmin_users:roles_permissions:matrix_error' });
     });
   }, []);
 
-  // 4. Delete Custom Role
   const deleteCustomRole = useCallback((roleId: string): { success: boolean; error?: string } => {
     const target = roles.find((r) => r.id === roleId);
     if (!target) return { success: false, error: 'Role not found.' };
@@ -155,26 +102,23 @@ export function useSuperadminRolesPermissions() {
 
     setRoles((prev) => prev.filter((r) => r.id !== roleId));
     void deleteRoleApi(roleId).catch((err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete role on server');
+      toast.error(err instanceof Error ? err.message : 'Failed to delete role on server', { id: 'superadmin:superadmin_users:roles_permissions:delete_error' });
     });
     return { success: true };
   }, [roles]);
 
-  // Filtered Roles
-  const filteredRoles = useMemo(() => {
-    return roles.filter((r) => {
-      const matchCat = roleCategoryFilter === 'all' || r.roleCategory === roleCategoryFilter;
-      const matchSearch = !searchQuery.trim() ||
-        r.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.description.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchCat && matchSearch;
-    });
-  }, [roles, roleCategoryFilter, searchQuery]);
+  const filteredRoles = useMemo(() => roles.filter((r) => {
+    const matchCat = roleCategoryFilter === 'all' || r.roleCategory === roleCategoryFilter;
+    const matchSearch = !searchQuery.trim()
+      || r.name.toLowerCase().includes(searchQuery.toLowerCase())
+      || r.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchCat && matchSearch;
+  }), [roles, roleCategoryFilter, searchQuery]);
 
   return {
     roles,
     filteredRoles,
-    userAccounts,
+    userAccounts: security.userAccounts,
     roleCategoryFilter,
     setRoleCategoryFilter,
     searchQuery,
@@ -183,11 +127,11 @@ export function useSuperadminRolesPermissions() {
     duplicateRole,
     updateRolePermissions,
     deleteCustomRole,
-    toggleAccountLock,
-    triggerPasswordReset,
-    resetMfa,
-    revokeSession,
-    revokeAllSessions,
-    grantTemporaryPermission,
+    toggleAccountLock: security.toggleAccountLock,
+    triggerPasswordReset: security.triggerPasswordReset,
+    resetMfa: security.resetMfa,
+    revokeSession: security.revokeSession,
+    revokeAllSessions: security.revokeAllSessions,
+    grantTemporaryPermission: security.grantTemporaryPermission,
   };
 }
