@@ -42,6 +42,14 @@ export function AdminShiftsManagementPage() {
             : [];
         const mapped: AdminShiftsShift[] = rows.map((raw) => {
           const r = raw as Record<string, unknown>;
+          const resolvedRupees =
+            r.monthlyFeeMinor !== undefined
+              ? Math.round(Number(r.monthlyFeeMinor) / 100)
+              : r.feeMinor !== undefined
+                ? Math.round(Number(r.feeMinor) / 100)
+                : typeof r.feeRupees === 'number'
+                  ? r.feeRupees
+                  : undefined;
           return {
             id: String(r.id ?? ''),
             name: String(r.name ?? 'Shift'),
@@ -49,9 +57,10 @@ export function AdminShiftsManagementPage() {
             endTime: String(r.endTime ?? '12:00'),
             capacity: Number(r.capacity ?? 0),
             occupancy: Number(r.occupancy ?? 0),
-            active: r.active !== false,
-            branchName: r.branchName ? String(r.branchName) : selectedBranch?.name,
-            feeRupees: r.feeMinor !== undefined ? Math.round(Number(r.feeMinor) / 100) : typeof r.feeRupees === 'number' ? r.feeRupees : undefined,
+            active: r.active !== false && String(r.status ?? 'ACTIVE').toUpperCase() !== 'INACTIVE',
+            branchName: String(r.branchName ?? branches.find((b) => b.id === r.branchId)?.name ?? selectedBranch?.name ?? ''),
+            feeRupees: resolvedRupees,
+            ...(resolvedRupees !== undefined ? { monthlyPrice: resolvedRupees } : {}),
           };
         });
         setShifts(mapped);

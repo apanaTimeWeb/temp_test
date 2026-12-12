@@ -37,7 +37,7 @@ export function AdminSeatsManagementPage() {
   const t = useTranslations('ADMIN_SEATS');
   const isDemoMode = isFrontendDemoModeEnabled();
   const [liveSeats, setLiveSeats] = useState<Seat[]>([]);
-  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const { branches, selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
   useEffect(() => {
     if (isDemoMode) return;
@@ -57,8 +57,8 @@ export function AdminSeatsManagementPage() {
             st === 'BROKEN' ? 'Broken' : st === 'MAINTENANCE' || r.isActive === false ? 'Maintenance' : 'Working';
           return {
             id: String(r.id ?? ''),
-            seatNo: String(r.seatNumber ?? r.seatNo ?? '—'),
-            branch: String(r.branchName ?? selectedBranch?.name ?? 'Main Branch'),
+            seatNo: String(r.seatCode ?? r.seatNumber ?? r.seatNo ?? '—'),
+            branch: String(r.branchName ?? branches.find((b) => b.id === r.branchId)?.name ?? selectedBranch?.name ?? '—'),
             status: seatStatus,
             assignedTo: String(r.student ?? r.assignedTo ?? '—'),
             shift: String(r.shift ?? '—'),
