@@ -70,7 +70,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
     if (seatRows.length !== seatIds.length) {
       throw new ManagerGroupAdmissionNotFoundException('One or more selected seats do not exist in this branch');
     }
-    const unavailable = seatRows.find((s) => s.status !== 'AVAILABLE');
+    const unavailable = seatRows.find((s) => s.status !== 'FREE');
     if (unavailable) {
       throw new ManagerGroupAdmissionConflictException(`Seat ${unavailable.id} is not available`);
     }

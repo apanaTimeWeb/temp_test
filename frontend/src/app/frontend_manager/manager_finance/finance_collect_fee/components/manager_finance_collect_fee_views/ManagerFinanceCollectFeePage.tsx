@@ -213,7 +213,6 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
     <>
       {unsavedConfirmDialog}
       <div className="space-y-6" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
-        <p className="sr-only" data-testid="manager-finance-collect-contract-warning" role="status">{tManagerUi('read_only_preview_payment_collection_receipt_issuance_an_ea2152')}</p>
         <ManagerFinanceCollectFeeHeader title={tManagerUi('collect_fee') || 'Collect Fee'} />
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 fin-collect-fee-grid">
