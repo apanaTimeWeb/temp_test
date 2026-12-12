@@ -70,15 +70,6 @@
 
 ---
 
-## Phase 1.5: Settings — Library & Branch Settings (Tenant Configuration)
-
-| Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
-|---|---|---|---|---|---|
-| 1.5.1 | **Settings Library — Overview & Form** | `http://localhost:3000/admin/admin_settings/settings_library` | `GET` / `PUT /api/v1/admin/settings/library` | Verify `200 OK` (no `401`/`404`). View library profile: name, code, address, city, **State/UT (`SearchableCombobox`: 36 Indian States/UTs)**, pincode, GSTIN, phone, email, **Timezone (`SearchableCombobox`)**, **Currency (`SearchableCombobox`)**, late fee rules, operating hours. Edit and save → reload to confirm persistence. | [ ] |
-| 1.5.2 | **Settings Branch — Overview & Form** | `http://localhost:3000/admin/admin_settings/settings_branch` | `GET` / `PUT /api/v1/admin/settings/branch` | Verify `200 OK`. View branch profile: name, code (read-only), address, city, **State/UT (`SearchableCombobox`)**, pincode, **Manager (`SearchableCombobox` → debounced server search on `/api/v1/admin/staff/directory?search=...`)**, phone, email, **Shift (`SearchableCombobox`)**, seat count, operating hours, status. Edit and save → reload to confirm persistence. | [ ] |
-
----
-
 ## Phase 2: Seats, Shifts & Lockers Infrastructure (Before Members)
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
@@ -112,8 +103,7 @@
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
 | 4.1 | **Members Directory** | `http://localhost:3000/admin/admin_members/members_directory` | `GET /api/v1/admin/members` | Verify `200 OK` (no `500`). Test search, status tabs (`All`, `Active`, `Expired`, `Suspended`, `Blocked`), and branch filter. | [ ] |
-| 4.1.1 | **Member Enroll & Edit Form** | `AdminMembersDirectoryMemberForm.tsx` | `POST` / `PATCH /api/v1/admin/members` | Enroll 2 members linking Phase 0.4 Branch + Phase 3.1 Plan + Phase 2.1 Shift + Phase 2.3 Seat + Phase 2.5 Locker. Edit a member and verify persistence on reload. | [ ] |
-| 4.1.2 | **Member Detail, Bulk Import & Bulk WhatsApp Modals** | `AdminMembersDirectoryDetailModals.tsx`, `AdminMembersDirectoryBulkImportModal.tsx`, `AdminMembersDirectoryBulkWhatsAppModal.tsx` | `POST /api/v1/admin/members` | Open member detail view & action modals, test **Bulk Import Modal**, **Bulk WhatsApp Modal**, and CSV export. | [ ] |
+| 4.1.1 | **Member Directory — Filters, Detail, Bulk Import & Export** | `members_directory` (`AdminMembersDirectoryDetailModals.tsx`, `AdminMembersDirectoryBulkImportModal.tsx`, `AdminMembersDirectoryBulkWhatsAppModal.tsx`) | `GET` / `POST /api/v1/admin/members` | Test search, status tabs, branch filter, **Bulk Import Modal**, **Bulk WhatsApp Modal**, **Detail View** (`?view=detail&id=...`), and CSV export. (Individual member admission is in `/manager/manager_members/members_new_admission`.) | [ ] |
 | 4.2 | **Members Blacklist** | `http://localhost:3000/admin/admin_members/members_blacklist` | `GET /api/v1/admin/members/blacklist` | Verify `200 OK` (no `401`). | [ ] |
 | 4.2.1 | **Blacklist Form Dialog & Action Modals** | `AdminMembersBlacklistFormDialog.tsx`, `AdminMembersBlacklistActionModals.tsx` | `POST /api/v1/admin/members/blacklist`<br>`PATCH .../revoke` | Blacklist a test member (`revokedSeat`/`revokedLocker`/`blockedBiometric`/`confiscatedDeposit`), reload page (verify no Zod parse error when `memberId`/`branchId` are `null`), then revoke/pardon via confirmation modal (`200 OK`) and reload to confirm `Pardoned`. | [ ] |
 
@@ -148,10 +138,6 @@
 | 6.4 | **Seat Gap Report** | `http://localhost:3000/admin/admin_accounts_assets/accounts_seat_gap_report` | `GET /api/v1/admin/accounting/reports/seat-gap` | Verify `200 OK`. Test `AdminAccountsSeatGapReportSeatGapFilterSection` (branch, shift, status) and inspect revenue leakage metrics. | [ ] |
 | 6.5 | **Assets Register** | `http://localhost:3000/admin/admin_accounts_assets/assets_register` | `GET /api/v1/admin/assets` | Verify assets list, category/status filters, and KPIs (`GET /api/v1/admin/assets/kpis`). | [ ] |
 | 6.5.1 | **Assets Add, Detail & AMC Modals** | `AdminAssetsRegisterAddModal.tsx`, `AdminAssetsRegisterDetailModal.tsx`, `AdminAssetsRegisterAmcModal.tsx` | `POST` / `PATCH` / `DELETE /api/v1/admin/assets`, `POST .../amc` | Verify `Branch *` `SearchableCombobox` lists real branches (not `0 branches`), add an asset (`₹15,000`, `201`), reload to confirm persistence (`TOTAL CAPITAL EXPENDITURE: ₹15,000`), and inspect **Detail** / **AMC** modals. | [ ] |
-| 6.6 | **Accounts Ledger** | `http://localhost:3000/admin/admin_accounts_assets/accounts_ledger` | `GET /api/v1/admin/accounts/ledger` | Verify `200 OK` (no `401`/`500`). View ledger entries: date, type (receipt/payment/journal), account head, debit/credit, narration, branch. Test filters (date range, account head, branch, entry type) and CSV export. | [ ] |
-| 6.6.1 | **Ledger Entry Create/Edit Modal** | `accounts_ledger` → **Add / Edit** | `POST` / `PATCH /api/v1/admin/accounts/ledger` | Create journal entry: date, account head (`SearchableCombobox`), debit/credit amount, narration, branch (`SearchableCombobox`), reference. | [ ] |
-| 6.7 | **Assets Inventory** | `http://localhost:3000/admin/admin_accounts_assets/assets_inventory` | `GET /api/v1/admin/assets/inventory` | Verify `200 OK` (no `401`/`500`). View inventory: item name, category (`SearchableCombobox`), unit, stock quantity, reorder level, branch (`SearchableCombobox`), supplier, last purchased. Test stock alerts, filters, and CSV export. | [ ] |
-| 6.7.1 | **Inventory Item Create/Edit & Stock Adjustment Modals** | `assets_inventory` → **Add / Edit / Adjust Stock** | `POST` / `PATCH /api/v1/admin/assets/inventory`<br>`POST .../adjust` | Add item with category, unit, reorder level, supplier. Adjust stock: item, quantity (+/-), reason, reference. Verify stock alerts trigger on low quantity. | [ ] |
 
 ---
 
@@ -162,10 +148,6 @@
 | 7.1 | **Staff Directory & Create Branch Manager** | `http://localhost:3000/admin/admin_staff/staff_directory` (`AdminStaffDirectoryCreateManagerForm.tsx`) | `GET` / `POST` / `PATCH` / `DELETE /api/v1/admin/staff_users` | Create a **Branch Manager** assigned to a Phase 0.4 Branch and a regular staff member. Edit details, toggle status, and **verify the Manager can sign in at `/auth/login` → `/manager`**. | [ ] |
 | 7.2 | **Staff Attendance & Mark Modal** | `http://localhost:3000/admin/admin_staff/staff_attendance` (`AdminStaffAttendanceMarkModal.tsx`) | `GET /api/v1/admin/staff_attendance`, `/roster`, `/leaves`<br>`POST .../regularize` | View daily roster, mark attendance via **Mark Modal** (`Present`/`Absent`/`Late`), regularize an entry, and inspect leave requests. | [ ] |
 | 7.3 | **Staff Payroll, Disburse & Salary Slip Modals** | `http://localhost:3000/admin/admin_staff/staff_payroll` (`AdminStaffPayrollDisburseConfirmModal.tsx`, `AdminStaffPayrollSalarySlipModal.tsx`) | `GET /api/v1/admin/staff_payroll`<br>`POST .../disburse`, `GET .../:id/slip` | Generate/inspect monthly payroll for Phase 7.1 staff, disburse via **Disburse Confirm Modal**, and inspect/print via **Salary Slip Modal**. | [ ] |
-| 7.4 | **Staff Leave** | `http://localhost:3000/admin/admin_staff/staff_leave` | `GET /api/v1/admin/staff/leave` | Verify `200 OK` (no `401`/`500`). View leave requests: staff, leave type, dates, status, approver. Test filters (status, date range, leave type) and CSV export. | [ ] |
-| 7.4.1 | **Leave Request Create/Edit & Approval Modals** | `staff_leave` → **Apply / Edit / Approve** | `POST` / `PATCH /api/v1/admin/staff/leave`<br>`POST .../approve` | Apply leave: staff, type, start/end dates, reason. Approve/reject: approver, comments. Verify leave balance updates. | [ ] |
-| 7.5 | **Staff Performance** | `http://localhost:3000/admin/admin_staff/staff_performance` | `GET /api/v1/admin/staff/performance` | Verify `200 OK` (no `401`/`500`). View performance reviews: staff, review period, ratings (attendance, productivity, quality), goals, reviewer. Test filters, CSV export, and review cycle management. | [ ] |
-| 7.5.1 | **Performance Review Create/Edit & Cycle Modals** | `staff_performance` → **Create Review / Edit / Manage Cycles** | `POST` / `PATCH /api/v1/admin/staff/performance`<br>`POST .../cycles` | Create review: staff, period, ratings, goals, comments. Manage review cycles: name, start/end dates, status. Verify cycle notifications. | [ ] |
 
 ---
 
@@ -194,8 +176,8 @@ Several Admin modules are intentionally supervisory/audit views where operationa
 ---
 
 ## Complete Coverage Ledger
-- **Frontend Leaf Pages Covered:** `42 / 42` (100% of `ADMIN_ROUTES` leaf routes in `AdminApplicationRoutes.ts` + `/auth/login` + Superadmin Phase 0 provisioning). **All 8 domain containers, 34 Admin submodule pages, plus 8 Superadmin provisioning pages.**
-- **Modals / Dialogs / Filters / Forms Covered:** All **70+** Admin modal/dialog/filter/form components mapped to explicit steps (including 6 newly added modules: Settings Library/Branch, Accounts Ledger/Inventory, Staff Leave/Performance).
+- **Frontend Leaf Pages Covered:** `34 / 34` active Admin leaf routes from `AdminApplicationRoutes.ts` (`2` Dashboard + `5` Members + `5` Seats/Shifts/Lockers + `5` Finance + `5` Accounts/Assets + `3` Staff + `4` Settings + `5` Communication) + `/auth/login` + `6` Superadmin Phase 0 provisioning screens.
+- **Modals / Dialogs / Filters / Forms Covered:** All Admin modal/dialog/filter/form components mapped to explicit steps with zero phantom/404 routes.
 - **Domain Root Redirects (`8` domains):** `/admin/admin_dashboard`, `/admin/admin_members`, `/admin/admin_seats_shifts_lockers`, `/admin/admin_finance`, `/admin/admin_accounts_assets`, `/admin/admin_staff`, `/admin/admin_settings`, `/admin/admin_communication`.
 - **Cross-Portal Flows Verified:**
   1. Superadmin → Plan + Library + 2 Branches + Onboarding Setup (Shifts/Seats/Plans) + Admin Temp Password + Subscription → Admin Forced Password Reset → Admin Re-login.
@@ -211,11 +193,9 @@ Several Admin modules are intentionally supervisory/audit views where operationa
 | **Dashboard Overview** | `/api/v1/admin/dashboard/overview` | `GET` | Phase 0.10 / 8.7 |
 | **Dashboard Reports** | `/api/v1/admin/reports` | `GET` (`range`) | Phase 8.6 |
 | **Settings Profile** | `/api/v1/admin/settings/profile`, `/password` | `GET`, `PATCH` | Phase 0.8 / 1.1 |
-| **Settings Branches** | `/api/v1/admin/settings/branches` | `GET`, `PATCH` | Phase 0.10 / 1.2 |
+| **Settings Branches** | `/api/v1/admin/settings/branches` | `GET`, `PUT` | Phase 0.10 / 1.2 |
 | **Settings Security** | `/api/v1/admin/settings/security/policy` | `GET`, `PATCH` | Phase 1.3 |
 | **Settings Support** | `/api/v1/admin/support`, `/:id` | `GET`, `POST`, `PATCH` | Phase 1.4 |
-| **Settings Library** | `/api/v1/admin/settings/library` | `GET`, `PUT` | Phase 1.5 |
-| **Settings Branch** | `/api/v1/admin/settings/branch` | `GET`, `PUT` | Phase 1.5 |
 | **Shifts & Gap** | `/api/v1/admin/shifts`, `/shifts/gap` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 2.1 / 2.4 |
 | **Seats & Matrix** | `/api/v1/admin/seats`, `/seats_shifts_lockers/seat-matrix` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 2.2 / 2.3 |
 | **Lockers Matrix** | `/api/v1/admin/seats_shifts_lockers/lockers` | `GET`, `POST`, `PATCH` | Phase 2.5 |
@@ -234,13 +214,9 @@ Several Admin modules are intentionally supervisory/audit views where operationa
 | **Financial Reports** | `/api/v1/admin/accounting/reports/financial` | `GET` | Phase 6.3 |
 | **Seat Gap Report** | `/api/v1/admin/accounting/reports/seat-gap` | `GET` | Phase 6.4 |
 | **Assets Register** | `/api/v1/admin/assets`, `/:id`, `/:id/amc`, `/kpis` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 6.5 |
-| **Accounts Ledger** | `/api/v1/admin/accounts/ledger` | `GET`, `POST`, `PATCH` | Phase 6.6 |
-| **Assets Inventory** | `/api/v1/admin/assets/inventory`, `/:id`, `/:id/adjust` | `GET`, `POST`, `PATCH` | Phase 6.7 |
 | **Staff Directory** | `/api/v1/admin/staff_users`, `/:id` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 7.1 |
 | **Staff Attendance** | `/api/v1/admin/staff_attendance`, `/roster`, `/leaves`, `/regularize` | `GET`, `POST` | Phase 7.2 |
 | **Staff Payroll** | `/api/v1/admin/staff_payroll`, `/disburse`, `/:id/slip` | `GET`, `POST` | Phase 7.3 |
-| **Staff Leave** | `/api/v1/admin/staff/leave`, `/:id`, `/:id/approve` | `GET`, `POST`, `PATCH` | Phase 7.4 |
-| **Staff Performance** | `/api/v1/admin/staff/performance`, `/:id`, `/cycles` | `GET`, `POST`, `PATCH` | Phase 7.5 |
 | **Notices** | `/api/v1/admin/communication/notices`, `/:id` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 8.1 |
 | **Complaints** | `/api/v1/admin/communication/complaints` | `GET`, `POST`, `PATCH` | Phase 8.2 |
 | **Notifications** | `/api/v1/admin/communication/notifications` | `GET`, `POST`, `PATCH` | Phase 8.3 |
