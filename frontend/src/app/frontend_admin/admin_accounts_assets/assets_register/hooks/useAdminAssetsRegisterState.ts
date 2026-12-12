@@ -1,19 +1,46 @@
 // hooks/useAdminAssetsRegisterState.ts
 'use client';
+import { fetchAdminAssets } from '@/app/frontend_admin/admin_accounts_assets/assets_register/api/admin_assets_register.api';
 import { ADMIN_ASSET_REGISTER_FIXTURES } from '@/app/frontend_admin/admin_accounts_assets/assets_register/config/admin_assets_register.demo_data';
 import type {
 AdminAssetRecord
 } from '@/app/frontend_admin/admin_accounts_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { isExpiringSoon } from '@/app/frontend_admin/admin_accounts_assets/assets_register/utils/AdminAssetsRegisterFormatters';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useCallback,useMemo,useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 export type AssetTabFilter = 'ALL' | 'WARRANTY_ALERT' | 'ACTIVE_AMC' | 'NEEDS_SERVICE';
 
 export function useAdminAssetsRegisterState(
-  initialRecords: AdminAssetRecord[] = isFrontendDemoModeEnabled() ? ADMIN_ASSET_REGISTER_FIXTURES : []
+  initialRecords?: AdminAssetRecord[]
 ) {
-  const [records, setRecords] = useState<AdminAssetRecord[]>(initialRecords);
+  const isDemo = isFrontendDemoModeEnabled();
+  const [records, setRecords] = useState<AdminAssetRecord[]>(() =>
+    initialRecords ?? (isDemo ? ADMIN_ASSET_REGISTER_FIXTURES : []),
+  );
+
+  // Effect contract: load live asset register when not in demo mode; cleanup prevents stale updates.
+  useEffect(() => {
+    if (isDemo || initialRecords !== undefined) return;
+    let active = true;
+    void fetchAdminAssets()
+      .then((liveRecords) => {
+        if (active && Array.isArray(liveRecords)) {
+          setRecords(liveRecords);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load asset register', {
+            id: 'admin-assets-register-load-error',
+          });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialRecords, isDemo]);
   const [tabFilter, setTabFilter] = useState<AssetTabFilter>('ALL');
   const [branchFilter, setBranchFilter] = useState<string>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
@@ -67,6 +94,7 @@ export function useAdminAssetsRegisterState(
   }, []);
 
   return {
+    isDemo,
     records,
     setRecords,
     filteredRecords,

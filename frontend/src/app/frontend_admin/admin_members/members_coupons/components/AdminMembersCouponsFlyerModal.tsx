@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Printable Coupon Flyers & Vouchers modal for marketing campaigns.
 
 import type { AdminCouponsCoupon } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
-import { printCouponFlyersHtml } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsExports';
+import { printCouponFlyersHtml } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsPrintHtml';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';

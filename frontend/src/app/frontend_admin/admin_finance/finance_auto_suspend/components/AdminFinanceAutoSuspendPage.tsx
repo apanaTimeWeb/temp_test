@@ -1,22 +1,11 @@
 'use client';
 
-import {
-  executeAdminAutoSuspend,
-  fetchAdminAutoSuspendRulesEnvelope,
-  fetchAdminSuspendedMembers,
-  restoreAdminSuspendedMember,
-  upsertAdminAutoSuspendRules,
-} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.api';
 import { AdminFinanceAutoSuspendKioskModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKioskModal';
 import { AdminFinanceAutoSuspendKpiGrid } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKpiGrid';
 import { AdminFinanceAutoSuspendTable } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendTable';
 import { AdminFinanceAutoSuspendWhatsAppModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendWhatsAppModal';
-import {
-  ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG,
-  ADMIN_FINANCE_DEMO_SUSPENDED_STUDENTS,
-} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/config/admin_finance_auto_suspend.demo_data';
+import { useAdminFinanceAutoSuspendData } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/hooks/useAdminFinanceAutoSuspendData';
 import type {
-  AdminFinanceAutoSuspendConfig,
   AdminFinanceAutoSuspendSuspendedStudent,
   SuspendSortField,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
@@ -28,7 +17,7 @@ import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Ban, Download, Printer, QrCode, RotateCcw, Search, ShieldAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 const SHIFT_LABELS: Record<string, string> = { Morning: 'Morning', Afternoon: 'Afternoon', Evening: 'Evening', Night: 'Night', 'Full Day': 'Full Day' };
@@ -37,87 +26,19 @@ export function AdminFinanceAutoSuspendPage() {
   useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
   const isDemoMode = isFrontendDemoModeEnabled();
   const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
+  const fallbackBranchId = branches && branches.length > 0 ? branches[0]?.id : undefined;
 
-  const [config, setConfig] = useState<AdminFinanceAutoSuspendConfig>(() =>
-    isDemoMode
-      ? { ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG }
-      : { ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG, currentlySuspended: 0, manualRestores: 0 }
-  );
-  const [suspended, setSuspended] = useState<AdminFinanceAutoSuspendSuspendedStudent[]>(() =>
-    isDemoMode ? [...ADMIN_FINANCE_DEMO_SUSPENDED_STUDENTS] : []
-  );
-  const [memberUuidMap, setMemberUuidMap] = useState<Record<number, string>>({});
+  const {
+    config,
+    suspended,
+    remindedStudents,
+    handleRestoreStudent,
+    handleToggleGraceDays,
+    handleRunAutoSuspend,
+    handleWhatsAppSentSuccess,
+  } = useAdminFinanceAutoSuspendData(isDemoMode, selectedBranchId, selectedBranch?.name, fallbackBranchId);
 
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminAutoSuspendRulesEnvelope(selectedBranchId)
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const firstRule = Array.isArray(res.data)
-          ? (res.data[0] as Record<string, unknown> | undefined)
-          : (res.data as Record<string, unknown>);
-        if (!firstRule || typeof firstRule !== 'object') return;
-        setConfig((prev) => ({
-          ...prev,
-          daysBeforeSuspend:
-            typeof firstRule.overdueGraceDays === 'number'
-              ? firstRule.overdueGraceDays
-              : typeof firstRule.graceDays === 'number'
-                ? firstRule.graceDays
-                : typeof firstRule.daysBeforeSuspend === 'number'
-                  ? firstRule.daysBeforeSuspend
-                  : prev.daysBeforeSuspend,
-        }));
-      })
-      .catch(() => undefined);
-
-    void fetchAdminSuspendedMembers(selectedBranchId)
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const uuidMap: Record<number, string> = {};
-        const suspendedRows: AdminFinanceAutoSuspendSuspendedStudent[] = rows
-          .filter((raw) => String((raw as Record<string, unknown>).status ?? '').toUpperCase() === 'SUSPENDED')
-          .map((raw, idx) => {
-            const r = raw as Record<string, unknown>;
-            const numericId = typeof r.id === 'number' ? r.id : idx + 1;
-            if (r.id !== undefined) uuidMap[numericId] = String(r.id);
-            const seatStr = r.seatNumber ? String(r.seatNumber) : '—';
-            const shiftStr = String(r.shiftName ?? r.shift ?? 'Morning');
-            return {
-              id: numericId,
-              studentId: numericId,
-              studentName: String(r.fullName ?? r.name ?? 'Member'),
-              smartId: String(r.smartId ?? r.memberCode ?? r.id ?? '—'),
-              phone: String(r.phone ?? ''),
-              seat: seatStr,
-              shift: (shiftStr === 'Morning' || shiftStr === 'Afternoon' || shiftStr === 'Evening' || shiftStr === 'Night' || shiftStr === 'Full Day'
-                ? shiftStr
-                : 'Morning'),
-              branch: String(r.branchName ?? selectedBranch?.name ?? 'Main Branch'),
-              duesAmount: Number(r.duesAmount ?? r.dueAmount ?? 0),
-              daysOverdue: Number(r.daysOverdue ?? r.overdueDays ?? 0),
-              suspendedSince: String(r.updatedAt ?? r.createdAt ?? '').slice(0, 10) || '—',
-              planName: String(r.planName ?? 'Standard'),
-            };
-          });
-        setMemberUuidMap(uuidMap);
-        setSuspended(suspendedRows);
-        setConfig((prev) => ({ ...prev, currentlySuspended: suspendedRows.length }));
-      })
-      .catch(() => undefined);
-
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
-  const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);
   const [kioskInitialStudent, setKioskInitialStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
 
@@ -128,38 +49,6 @@ export function AdminFinanceAutoSuspendPage() {
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-
-  const handleRestoreStudent = (student: AdminFinanceAutoSuspendSuspendedStudent) => {
-    if (!isDemoMode) {
-      const memberUuid = memberUuidMap[student.id];
-      if (!memberUuid) {
-        toast.error('Unable to resolve member ID for restore.', { id: 'admin-auto-suspend-restore-error' });
-        return;
-      }
-      void restoreAdminSuspendedMember(memberUuid)
-        .then((res) => {
-          if (!res.success) {
-            toast.error(res.message || 'Failed to restore student access.', { id: 'admin-auto-suspend-restore-error' });
-            return;
-          }
-          setSuspended((prev) => prev.filter((item) => item.id !== student.id));
-          setConfig((prev) => ({ ...prev, currentlySuspended: Math.max(0, prev.currentlySuspended - 1), manualRestores: prev.manualRestores + 1 }));
-          toast.success(`Student ${student.studentName} (${student.smartId}) seat access has been restored and dues cleared!`, { id: 'admin-auto-suspend-restore' });
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to restore student access.', { id: 'admin-auto-suspend-restore-error' });
-        });
-      return;
-    }
-    setSuspended((prev) => prev.filter((item) => item.id !== student.id));
-    setConfig((prev) => ({ ...prev, currentlySuspended: Math.max(0, prev.currentlySuspended - 1), manualRestores: prev.manualRestores + 1 }));
-    toast.success(`Student ${student.studentName} (${student.smartId}) seat access has been restored and dues cleared!`, { id: 'admin-auto-suspend-restore' });
-  };
-
-  const handleWhatsAppSentSuccess = (studentId: number) => {
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setRemindedStudents((prev) => ({ ...prev, [studentId]: timeStr }));
-  };
 
   const handlePrint = () => {
     if (typeof window !== 'undefined') window.print();
@@ -260,42 +149,14 @@ export function AdminFinanceAutoSuspendPage() {
             <>
               <button
                 type="button"
-                onClick={() => {
-                  const nextDays = config.daysBeforeSuspend === 7 ? 3 : 7;
-                  const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
-                  void upsertAdminAutoSuspendRules({
-                    ...(targetBranchId ? { branchId: targetBranchId } : {}),
-                    overdueGraceDays: nextDays,
-                    enabled: true,
-                  })
-                    .then(() => {
-                      setConfig((prev) => ({ ...prev, daysBeforeSuspend: nextDays }));
-                      toast.success(`Grace period updated to ${nextDays} days.`, { id: 'admin-auto-suspend-rule-save' });
-                    })
-                    .catch((err) => {
-                      toast.error(err instanceof Error ? err.message : 'Failed to update rule', { id: 'admin-auto-suspend-rule-error' });
-                    });
-                }}
+                onClick={handleToggleGraceDays}
                 className="rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary hover:opacity-90"
               >
                 Toggle Grace ({config.daysBeforeSuspend === 7 ? '3d' : '7d'})
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
-                  if (!targetBranchId) {
-                    toast.error('Select a branch to run auto-suspend.', { id: 'admin-auto-suspend-run-error' });
-                    return;
-                  }
-                  void executeAdminAutoSuspend(targetBranchId)
-                    .then(() => {
-                      toast.success('Auto-suspend check executed for branch.', { id: 'admin-auto-suspend-run-success' });
-                    })
-                    .catch((err) => {
-                      toast.error(err instanceof Error ? err.message : 'Failed to execute auto-suspend', { id: 'admin-auto-suspend-run-error' });
-                    });
-                }}
+                onClick={handleRunAutoSuspend}
                 className="rounded-xl bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90"
               >
                 Run Auto-Suspend

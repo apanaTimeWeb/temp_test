@@ -11,8 +11,8 @@ import AdminAccountsExpensesKpiSection from '@/app/frontend_admin/admin_accounts
 import AdminAccountsExpensesRejectionModal from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/components/AdminAccountsExpensesRejectionModal';
 import AdminAccountsExpensesTableSection from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/components/AdminAccountsExpensesTableSection';
 import AdminAccountsExpenseVoucherModal from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/components/AdminAccountsExpenseVoucherModal';
-import { ADMIN_ACCOUNTING_EXPENSE_FIXTURES } from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/config/admin_accounts_expenses.demo_data';
 import { ADMIN_ACCOUNTS_EXPENSES_ROUTES } from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/config/admin_accounts_expenses.url_config';
+import { useAdminAccountsExpensesData } from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/hooks/useAdminAccountsExpensesData';
 import type { AdminAccountingExpense } from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
 import type {
   AdminAccountsExpensesRouteView,
@@ -25,82 +25,18 @@ import {
   filterAdminExpenses,
   getExpenseTimeRangeLabel,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/utils/adminAccountsExpensesExports';
-import {
-  createAdminExpense,
-  fetchAdminExpenses,
-  updateAdminExpenseApproval,
-} from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/api/admin_accounts_expenses.api';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Calendar } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { useMemo, useState } from 'react';
 
 export { AdminAccountingDeleteConfirmationDialog };
 
 export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccountsExpensesRouteView }) {
   const router = useRouter();
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { branches, selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
-  const [expenses, setExpenses] = useState<AdminAccountingExpense[]>(() =>
-    isDemoMode ? [...ADMIN_ACCOUNTING_EXPENSE_FIXTURES] : []
-  );
-  const [backendIdsByRowId, setBackendIdsByRowId] = useState<Record<number, string>>({});
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminExpenses(selectedBranchId)
-      .then((res) => {
-        if (!active || !res || typeof res !== 'object') return;
-        const rEnv = res as { success?: boolean; data?: unknown };
-        if (!rEnv.success) return;
-        const rows = Array.isArray(rEnv.data)
-          ? rEnv.data
-          : rEnv.data && typeof rEnv.data === 'object' && Array.isArray((rEnv.data as { items?: unknown }).items)
-            ? ((rEnv.data as { items: unknown[] }).items)
-            : [];
-        const idMap: Record<number, string> = {};
-        const mapped: AdminAccountingExpense[] = rows.map((raw, idx) => {
-          const r = raw as Record<string, unknown>;
-          const rowId = typeof r.id === 'number' ? r.id : idx + 1;
-          if (r.id !== undefined) idMap[rowId] = String(r.id);
-          const rawMode = String(r.mode ?? r.paymentMethod ?? 'cash').toLowerCase();
-          const mode: AdminAccountingExpense['mode'] =
-            rawMode === 'upi' || rawMode === 'card' || rawMode === 'bank' ? rawMode : 'cash';
-          const rawStatus = String(r.status ?? 'PENDING_APPROVAL').toUpperCase();
-          const status: AdminAccountingExpense['status'] =
-            rawStatus === 'APPROVED' || rawStatus === 'REJECTED' ? rawStatus : 'PENDING_APPROVAL';
-          return {
-            id: rowId,
-            date: String(r.expenseDate ?? r.date ?? '').slice(0, 10),
-            category: String(r.categoryName ?? r.category ?? 'Miscellaneous') as AdminAccountingExpense['category'],
-            description: String(r.description ?? r.title ?? 'Expense'),
-            amount: r.amountMinor !== undefined ? Number(r.amountMinor) : Number(r.amount ?? 0),
-            paidBy: String(r.paidBy ?? r.createdBy ?? 'Admin'),
-            mode,
-            notes: String(r.notes ?? ''),
-            status,
-            branchName: String(r.branchName ?? branches.find((b) => b.id === r.branchId)?.name ?? selectedBranch?.name ?? '—'),
-            isPettyCashRequest: Boolean(r.isPettyCashRequest ?? false),
-            approvedBy: r.approvedBy ? String(r.approvedBy) : undefined,
-            approvedAt: r.approvedAt ? String(r.approvedAt) : undefined,
-          };
-        });
-        setBackendIdsByRowId(idMap);
-        setExpenses(mapped);
-      })
-      .catch(() => {
-        if (active) setExpenses([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
+  const { expenses, isDemoMode, selectedBranch, isAllBranches, handleAddExpense, handleDelete, handleApproveExpense, handleRejectExpense } =
+    useAdminAccountsExpensesData();
   const [catFilter, setCatFilter] = useState<AdminAccountsExpensesCategoryFilter>('all');
   const [statusFilter, setStatusFilter] = useState<AdminAccountsExpensesStatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -118,82 +54,6 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
   );
 
   const timeRangeLabel = useMemo(() => getExpenseTimeRangeLabel(timeRange), [timeRange]);
-
-  const handleAddExpense = async (newExpense: AdminAccountingExpense) => {
-    setExpenses((current) => [...current, newExpense]);
-    if (isDemoMode) return;
-    const matchedBranch = branches.find((b) => b.name === newExpense.branchName);
-    const branchId = matchedBranch?.id ?? (selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : selectedBranch?.id) ?? branches[0]?.id;
-    const idempotencyKey = createIdempotencyKey();
-    try {
-      const modeMap: Record<string, 'CASH' | 'UPI' | 'CARD' | 'BANK'> = {
-        cash: 'CASH',
-        upi: 'UPI',
-        card: 'CARD',
-        bank: 'BANK',
-      };
-      const res = await createAdminExpense({
-        ...(branchId ? { branchId } : {}),
-        expenseDate: newExpense.date,
-        categoryName: newExpense.category,
-        description: newExpense.description,
-        amountMinor: Math.max(1, Math.round(newExpense.amount)),
-        paidBy: newExpense.paidBy,
-        mode: modeMap[newExpense.mode] ?? 'CASH',
-        notes: newExpense.notes || undefined,
-        isPettyCashRequest: Boolean(newExpense.isPettyCashRequest),
-      });
-      if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
-        const createdId = String((res.data as Record<string, unknown>).id);
-        setBackendIdsByRowId((prev) => ({ ...prev, [newExpense.id]: createdId }));
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save expense to server');
-    }
-  };
-
-  const handleDelete = (id: number) => {
-    if (!isDemoMode) {
-      toast.error(t('DELETE_BLOCKED'), { id: 'admin-accounts-expenses-delete-blocked' });
-      return;
-    }
-    setExpenses((current) => current.filter((expense) => expense.id !== id));
-    toast.info(t('DEMO_DELETED'), { id: 'admin-accounts-expenses-demo-deleted' });
-  };
-
-  const handleApproveExpense = async (expenseId: number) => {
-    const backendId = backendIdsByRowId[expenseId] ?? String(expenseId);
-    if (!isDemoMode) {
-      try {
-        await updateAdminExpenseApproval(backendId, { status: 'APPROVED' });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to approve expense');
-        return;
-      }
-    }
-    setExpenses((current) =>
-      current.map((e) => (e.id === expenseId ? { ...e, status: 'APPROVED', approvedBy: isDemoMode ? 'Admin (Demo)' : 'Admin', approvedAt: new Date().toISOString() } : e))
-    );
-    setPendingApprove(null);
-    toast.success('Expense request approved and petty cash release authorized.', { id: `admin-expense-approved-${expenseId}` });
-  };
-
-  const handleRejectExpense = async (expenseId: number, reason: string) => {
-    const backendId = backendIdsByRowId[expenseId] ?? String(expenseId);
-    if (!isDemoMode) {
-      try {
-        await updateAdminExpenseApproval(backendId, { status: 'REJECTED', rejectionReason: reason });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to reject expense');
-        return;
-      }
-    }
-    setExpenses((current) =>
-      current.map((e) => (e.id === expenseId ? { ...e, status: 'REJECTED', rejectionReason: reason, approvedBy: isDemoMode ? 'Admin (Demo)' : 'Admin', approvedAt: new Date().toISOString() } : e))
-    );
-    setPendingReject(null);
-    toast.info('Expense request rejected. Manager notified.', { id: `admin-expense-rejected-${expenseId}` });
-  };
 
   if (view === 'add') {
     return (
@@ -277,13 +137,13 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => { if (pendingDelete) handleDelete(pendingDelete.id); setPendingDelete(null); }}
       />
-      <AdminAccountsExpensesApprovalModal expense={pendingApprove} open={pendingApprove !== null} onConfirm={handleApproveExpense} onCancel={() => setPendingApprove(null)} />
-      <AdminAccountsExpensesRejectionModal expense={pendingReject} open={pendingReject !== null} onConfirm={handleRejectExpense} onCancel={() => setPendingReject(null)} />
+      <AdminAccountsExpensesApprovalModal expense={pendingApprove} open={pendingApprove !== null} onConfirm={(id) => { void handleApproveExpense(id, () => setPendingApprove(null)); }} onCancel={() => setPendingApprove(null)} />
+      <AdminAccountsExpensesRejectionModal expense={pendingReject} open={pendingReject !== null} onConfirm={(id, reason) => { void handleRejectExpense(id, reason, () => setPendingReject(null)); }} onCancel={() => setPendingReject(null)} />
       <AdminAccountsExpenseVoucherModal
         expense={viewingVoucher}
         isOpen={viewingVoucher !== null}
         onClose={() => setViewingVoucher(null)}
-        onApprove={(exp) => { handleApproveExpense(exp.id); setViewingVoucher(null); }}
+        onApprove={(exp) => { void handleApproveExpense(exp.id, () => setViewingVoucher(null)); }}
         onReject={(exp) => { setViewingVoucher(null); setPendingReject(exp); }}
       />
     </div>

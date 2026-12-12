@@ -2,10 +2,8 @@
 
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
 import { formatAdminFinanceApiAmount, formatDate } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
-import {
-  buildRefundDetailPrintHtml,
-  buildRefundNotificationMessage,
-} from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsExports';
+import { buildRefundDetailPrintHtml } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsPrintHtml';
+import { buildRefundNotificationMessage } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsScope';
 import {
   buildWhatsAppLink,
   downloadRefundVoucherPdf,

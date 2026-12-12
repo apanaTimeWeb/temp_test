@@ -6,7 +6,7 @@ import { AdminMembersDirectoryDetailOperationsTabs } from '@/app/frontend_admin/
 import { AdminMembersDirectoryDetailPaymentTab } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailPaymentTab';
 import { AdminMembersDirectoryDetailProfileTab } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailProfileTab';
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
-import { formatAdminMembersDate } from '@/app/frontend_admin/admin_members/members_directory/utils/AdminMembersDirectoryExportUtils';
+import { formatAdminMembersDate } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
 import {
   WAIVER_CATEGORY_LABELS,
   buildInitialMemberPayments,

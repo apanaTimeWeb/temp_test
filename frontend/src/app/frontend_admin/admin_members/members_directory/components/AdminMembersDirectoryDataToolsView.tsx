@@ -10,12 +10,12 @@ import type {
   AdminMembersDirectoryDataToolsViewProps,
   AdminMembersExportStatusFilter,
 } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
+import { printAdminMembersRoster } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryRosterPrint';
 import {
   downloadAdminMembersDemoCsv,
   downloadAdminMembersDemoExcel,
   formatAdminMembersDate,
-  printAdminMembersRoster,
-} from '@/app/frontend_admin/admin_members/members_directory/utils/AdminMembersDirectoryExportUtils';
+} from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { DownloadCloud, FileSpreadsheet, FileText, Filter, Printer, Search } from 'lucide-react';

@@ -56,21 +56,27 @@ export async function fetchAdminCoupons(): Promise<AdminCouponsCoupon[]> {
   return mapAdminCouponsApiRecords(payload);
 }
 
-export async function createAdminCoupon(payload: {
-  code: string;
-  discountType: 'FLAT' | 'PERCENT';
-  discountValue: number;
-  maxUses?: number;
-  validUntil?: string;
-  branchApplicability?: string;
-}): Promise<AdminCouponsCoupon> {
+export async function createAdminCoupon(
+  payload: {
+    code: string;
+    discountType: 'FLAT' | 'PERCENT';
+    discountValue: number;
+    maxUses?: number;
+    validUntil?: string;
+    branchApplicability?: string;
+  },
+  idempotencyKey?: string
+): Promise<AdminCouponsCoupon> {
   const endpoint = ADMIN_MEMBERS_COUPONS_API.LIST;
   if (!endpoint) throw new AdminCouponsApiContractMissingError();
-  const res = await apiFetch<{ success?: boolean; data?: AdminCouponsApiRecord }>(endpoint, {
+  const res = await apiFetch<{ success?: boolean; data?: AdminCouponsApiRecord; message?: string }>(endpoint, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to create coupon');
+  }
   const record = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as unknown as AdminCouponsApiRecord);
   return mapAdminCouponsApiRecords([record])[0];
 }
@@ -78,25 +84,32 @@ export async function createAdminCoupon(payload: {
 export async function updateAdminCoupon(
   id: string,
   payload: { status?: 'ACTIVE' | 'EXPIRED' | 'DISABLED'; maxUses?: number; validUntil?: string },
+  idempotencyKey?: string
 ): Promise<AdminCouponsCoupon> {
   const detailFn = ADMIN_MEMBERS_COUPONS_API.DETAIL;
   if (!detailFn) throw new AdminCouponsApiContractMissingError();
-  const res = await apiFetch<{ success?: boolean; data?: AdminCouponsApiRecord }>(detailFn(id), {
+  const res = await apiFetch<{ success?: boolean; data?: AdminCouponsApiRecord; message?: string }>(detailFn(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to update coupon');
+  }
   const record = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as unknown as AdminCouponsApiRecord);
   return mapAdminCouponsApiRecords([record])[0];
 }
 
-export async function deleteAdminCoupon(id: string): Promise<void> {
+export async function deleteAdminCoupon(id: string, idempotencyKey?: string): Promise<void> {
   const detailFn = ADMIN_MEMBERS_COUPONS_API.DETAIL;
   if (!detailFn) throw new AdminCouponsApiContractMissingError();
-  await apiFetch(detailFn(id), {
+  const res = await apiFetch<{ success?: boolean; message?: string }>(detailFn(id), {
     method: 'DELETE',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to delete coupon');
+  }
 }
 
 /** Feature-scoped TanStack Query keys for admin_coupons. Keep server-state cache ownership inside this feature. */

@@ -8,6 +8,7 @@ import type {
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 export type TabFilter = 'ALL' | SettlementStatus;
 
@@ -26,8 +27,13 @@ export function useAdminAccountsDailySettlementState(
       .then((rows) => {
         if (active) setRecords(rows);
       })
-      .catch(() => {
-        if (active) setRecords([]);
+      .catch((err) => {
+        if (active) {
+          setRecords([]);
+          toast.error(err instanceof Error ? err.message : 'Failed to load daily settlements', {
+            id: 'admin-daily-settlement-load-error',
+          });
+        }
       });
     return () => {
       active = false;

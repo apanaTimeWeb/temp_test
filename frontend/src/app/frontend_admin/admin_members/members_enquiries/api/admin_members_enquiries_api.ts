@@ -59,7 +59,9 @@ function mapRowToEnquiry(row: Record<string, unknown>): Enquiry {
 export async function fetchAdminEnquiries(branchId?: string): Promise<Enquiry[]> {
   const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.LIST}${qs}`, { method: 'GET' });
-  if (!res.success) return [];
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to load enquiries');
+  }
   return extractArray(res.data).map(mapRowToEnquiry);
 }
 
@@ -80,19 +82,22 @@ export async function fetchAdminEnquiryById(id: string): Promise<AdminEnquiriesE
   };
 }
 
-export async function createAdminEnquiry(payload: {
-  branchId: string;
-  name: string;
-  phone: string;
-  preferredShift?: string;
-  source?: string;
-  handledBy?: string;
-  notes?: string;
-  enquiryDate?: string;
-}): Promise<Enquiry> {
+export async function createAdminEnquiry(
+  payload: {
+    branchId: string;
+    name: string;
+    phone: string;
+    preferredShift?: string;
+    source?: string;
+    handledBy?: string;
+    notes?: string;
+    enquiryDate?: string;
+  },
+  idempotencyKey?: string
+): Promise<Enquiry> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.LIST, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
@@ -101,10 +106,10 @@ export async function createAdminEnquiry(payload: {
   return mapRowToEnquiry(res.data);
 }
 
-export async function updateAdminEnquiryStatus(id: string, status: EnquiryStatus): Promise<Enquiry> {
+export async function updateAdminEnquiryStatus(id: string, status: EnquiryStatus, idempotencyKey?: string): Promise<Enquiry> {
   const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_ENQUIRIES_API.DETAIL(id)}/status`, {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({ status: mapUiStatusToBackend(status) }),
   });
   if (!res.success || !res.data) {
@@ -116,10 +121,11 @@ export async function updateAdminEnquiryStatus(id: string, status: EnquiryStatus
 export async function addAdminEnquiryFollowUp(
   id: string,
   payload: { followUpDate: string; remark: string; byStaff: string },
+  idempotencyKey?: string
 ): Promise<void> {
   const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_ENQUIRIES_API.DETAIL(id)}/follow-ups`, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
   if (!res.success) {
@@ -128,8 +134,10 @@ export async function addAdminEnquiryFollowUp(
 }
 
 export async function fetchAdminEnquiryStaffOptions(): Promise<Array<{ id: string; name: string }>> {
-  const res = await apiFetch<unknown>('/api/v1/admin/staff_users', { method: 'GET' });
-  if (!res.success || !res.data) return [];
+  const res = await apiFetch<unknown>(ADMIN_MEMBERS_ENQUIRIES_API.STAFF_USERS, { method: 'GET' });
+  if (!res.success || !res.data) {
+    throw new Error(res.message || 'Failed to load staff options');
+  }
   const rows = Array.isArray(res.data)
     ? res.data
     : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)

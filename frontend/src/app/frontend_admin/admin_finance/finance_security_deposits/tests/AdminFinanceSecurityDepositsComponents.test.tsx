@@ -1,9 +1,9 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { AdminFinanceSecurityDepositsKpis } from '../components/AdminFinanceSecurityDepositsKpis';
-import { AdminFinanceSecurityDepositsRefundModal } from '../components/AdminFinanceSecurityDepositsRefundModal';
-import { AdminFinanceSecurityDepositsTable } from '../components/AdminFinanceSecurityDepositsTable';
-import type { AdminFinanceSecurityDeposit } from '../types/AdminFinanceSecurityDepositsTypes';
+import { AdminFinanceSecurityDepositsKpis } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsKpis';
+import { AdminFinanceSecurityDepositsRefundModal } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsRefundModal';
+import { AdminFinanceSecurityDepositsTable } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsTable';
+import type { AdminFinanceSecurityDeposit } from '@/app/frontend_admin/admin_finance/finance_security_deposits/types/AdminFinanceSecurityDepositsTypes';
 
 describe('AdminFinanceSecurityDeposits Components', () => {
   const sampleDeposits: AdminFinanceSecurityDeposit[] = [

@@ -92,8 +92,8 @@ describe('AdminCommunicationNotices Emergency Broadcast & Network-Wide Alerts Su
     expect(titleInput.value).toContain('Library Network Closed for Scheduled Holiday');
 
     // Target branch should be All Branches
-    const branchSelect = screen.getByLabelText(/Target Audience \/ Branch/i) as HTMLSelectElement;
-    expect(branchSelect.value).toBe('All Branches');
+    const branchSelect = screen.getByLabelText(/Target Audience \/ Branch/i);
+    expect(branchSelect.textContent).toContain('All Branches');
 
     // Submit emergency broadcast
     const submitBtn = screen.getByTestId('admin_communication-page-control-007');

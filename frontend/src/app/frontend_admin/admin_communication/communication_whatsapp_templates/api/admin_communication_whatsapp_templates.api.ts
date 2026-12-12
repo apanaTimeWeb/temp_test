@@ -1,23 +1,25 @@
+import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/config/admin_communication_whatsapp_templates.url_config';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 
-const WHATSAPP_TEMPLATES_BASE = '/api/v1/admin/communication/whatsapp/templates';
-
 export async function fetchAdminWhatsappTemplates() {
-  return apiFetch<unknown>(WHATSAPP_TEMPLATES_BASE, { method: 'GET' });
+  return apiFetch<unknown>(ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API.LIST, { method: 'GET' });
 }
 
-export async function createAdminWhatsappTemplate(body: {
-  templateKey: string;
-  title: string;
-  category: string;
-  icon: string;
-  triggerEvent?: string;
-  body: string;
-  dispatchMode: string;
-}) {
-  return apiFetch<Record<string, unknown>>(WHATSAPP_TEMPLATES_BASE, {
+export async function createAdminWhatsappTemplate(
+  body: {
+    templateKey: string;
+    title: string;
+    category: string;
+    icon: string;
+    triggerEvent?: string;
+    body: string;
+    dispatchMode: string;
+  },
+  idempotencyKey?: string,
+) {
+  return apiFetch<Record<string, unknown>>(ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API.CREATE, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }
@@ -30,10 +32,11 @@ export async function updateAdminWhatsappTemplate(
     triggerEvent?: string;
     body: string;
   },
+  idempotencyKey?: string,
 ) {
-  return apiFetch<Record<string, unknown>>(`${WHATSAPP_TEMPLATES_BASE}/${encodeURIComponent(id)}`, {
+  return apiFetch<Record<string, unknown>>(ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API.UPDATE(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

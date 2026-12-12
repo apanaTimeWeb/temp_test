@@ -8,10 +8,6 @@ import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES } from '@/app/frontend_
 import useAdminCommunicationWhatsappTemplateState from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/hooks/useAdminCommunicationWhatsappTemplatesWhatsappTemplateState';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
 import { isAdminCommunicationPhoneNumberValid } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/AdminCommunicationWhatsappTemplatesWhatsappPhoneUtils';
-import {
-  createAdminWhatsappTemplate,
-  updateAdminWhatsappTemplate,
-} from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.api';
 import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBrandConfig';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { CheckCircle2, MessageSquare, Plus, Search, ShieldCheck } from 'lucide-react';
@@ -23,7 +19,6 @@ export function AdminCommunicationWhatsappTemplatesPage() {
   const isDemoMode = isFrontendDemoModeEnabled();
   const {
     templates,
-    setTemplates,
     activeId,
     setActiveId,
     showTest,
@@ -33,6 +28,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     toast,
     setToast,
     toastTimeoutRef,
+    saveTemplate,
   } = useAdminCommunicationWhatsappTemplateState();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
@@ -118,89 +114,11 @@ export function AdminCommunicationWhatsappTemplatesPage() {
       showToast('Template title and body are required');
       return;
     }
-    if (!isDemoMode) {
-      if (editingTemplate) {
-        void updateAdminWhatsappTemplate(editingTemplate.id, {
-          title: formTitle.trim(),
-          category: formCategory.trim() || 'General',
-          triggerEvent: formTrigger.trim() || undefined,
-          body: formBody.trim(),
-        })
-          .then((res) => {
-            if (!res.success) {
-              showToast(res.message || 'Failed to update template');
-              return;
-            }
-            setTemplates((prev) =>
-              prev.map((tmpl) =>
-                tmpl.id === editingTemplate.id
-                  ? { ...tmpl, customTitle: formTitle.trim(), category: formCategory.trim() || 'General', triggerEvent: formTrigger.trim(), body: formBody.trim() }
-                  : tmpl
-              )
-            );
-            showToast(`Template "${formTitle}" updated successfully`);
-            setShowEditModal(false);
-          })
-          .catch(() => showToast('Failed to update template'));
-      } else {
-        const templateKey = formTitle.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || `tmpl_${Date.now()}`;
-        void createAdminWhatsappTemplate({
-          templateKey,
-          title: formTitle.trim(),
-          category: formCategory.trim() || 'General',
-          icon: '💬',
-          triggerEvent: formTrigger.trim() || undefined,
-          body: formBody.trim(),
-          dispatchMode: 'MANUAL_FREE_WEB',
-        })
-          .then((res) => {
-            if (!res.success) {
-              showToast(res.message || 'Failed to create template');
-              return;
-            }
-            const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String((res.data as Record<string, unknown>).id) : `custom_${Date.now()}`;
-            const newTmpl: AdminCommunicationWhatsappTemplate = {
-              id: createdId as AdminCommunicationWhatsappTemplate['id'],
-              labelKey: 'WHATSAPP_TEMPLATE_NOTICE',
-              customTitle: formTitle.trim(),
-              icon: '💬',
-              category: formCategory.trim() || 'General',
-              triggerEvent: formTrigger.trim(),
-              dispatchMode: 'manual_free_web',
-              body: formBody.trim(),
-            };
-            setTemplates((prev) => [newTmpl, ...prev]);
-            showToast(`Template "${formTitle}" created successfully`);
-            setShowEditModal(false);
-          })
-          .catch(() => showToast('Failed to create template'));
-      }
-      return;
-    }
-    if (editingTemplate) {
-      setTemplates((prev) =>
-        prev.map((tmpl) =>
-          tmpl.id === editingTemplate.id
-            ? { ...tmpl, customTitle: formTitle.trim(), category: formCategory.trim() || 'General', triggerEvent: formTrigger.trim(), body: formBody.trim() }
-            : tmpl
-        )
-      );
-      showToast(`Template "${formTitle}" updated successfully`);
-    } else {
-      const newTmpl: AdminCommunicationWhatsappTemplate = {
-        id: `custom_${Date.now()}`,
-        labelKey: 'WHATSAPP_TEMPLATE_NOTICE',
-        customTitle: formTitle.trim(),
-        icon: '💬',
-        category: formCategory.trim() || 'General',
-        triggerEvent: formTrigger.trim(),
-        dispatchMode: 'manual_free_web',
-        body: formBody.trim(),
-      };
-      setTemplates((prev) => [newTmpl, ...prev]);
-      showToast(`Template "${formTitle}" created successfully`);
-    }
-    setShowEditModal(false);
+    saveTemplate(
+      { editingTemplate, title: formTitle, category: formCategory, trigger: formTrigger, body: formBody },
+      showToast,
+      () => setShowEditModal(false),
+    );
   };
 
   const categories = useMemo(() => {

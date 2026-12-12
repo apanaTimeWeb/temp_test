@@ -1,8 +1,9 @@
+import { ADMIN_FINANCE_REFERRALS_API } from '@/app/frontend_admin/admin_finance/finance_referrals/config/admin_finance_referrals.url_config';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 
 export async function fetchAdminReferrals(branchId?: string) {
   const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return apiFetch<unknown>(`/api/v1/admin/finance/referrals${qs}`, { method: 'GET' });
+  return apiFetch<unknown>(`${ADMIN_FINANCE_REFERRALS_API.LIST}${qs}`, { method: 'GET' });
 }
 
 export async function issueAdminReferralVoucher(
@@ -14,10 +15,11 @@ export async function issueAdminReferralVoucher(
     authorizedBy: string;
     notes?: string;
   },
+  idempotencyKey?: string
 ) {
-  return apiFetch<unknown>(`/api/v1/admin/finance/referrals/${encodeURIComponent(referralId)}/vouchers`, {
+  return apiFetch<unknown>(ADMIN_FINANCE_REFERRALS_API.ISSUE_VOUCHER(referralId), {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

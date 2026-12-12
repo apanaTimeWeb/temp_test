@@ -1,3 +1,4 @@
+import { ADMIN_ACCOUNTS_FINANCIAL_REPORTS_API } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/config/admin_accounts_financial_reports.url_config';
 import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminFinancialReports(params?: {
@@ -12,7 +13,7 @@ export async function fetchAdminFinancialReports(params?: {
     qs.set('endDate', params.endDate);
   }
   const url = qs.toString()
-    ? `/api/v1/admin/accounting/reports/financial?${qs.toString()}`
-    : '/api/v1/admin/accounting/reports/financial';
+    ? `${ADMIN_ACCOUNTS_FINANCIAL_REPORTS_API.FINANCIAL}?${qs.toString()}`
+    : ADMIN_ACCOUNTS_FINANCIAL_REPORTS_API.FINANCIAL;
   return apiFetch<Record<string, unknown>>(url, { method: 'GET' });
 }

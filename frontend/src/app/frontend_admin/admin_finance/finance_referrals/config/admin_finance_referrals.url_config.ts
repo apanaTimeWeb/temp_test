@@ -1,0 +1,9 @@
+export const ADMIN_FINANCE_REFERRALS_ROUTES = {
+  ROOT: '/admin/finance/referrals',
+} as const;
+
+export const ADMIN_FINANCE_REFERRALS_API = {
+  LIST: '/api/v1/admin/finance/referrals',
+  ISSUE_VOUCHER: (referralId: string) =>
+    `/api/v1/admin/finance/referrals/${encodeURIComponent(referralId)}/vouchers`,
+} as const;

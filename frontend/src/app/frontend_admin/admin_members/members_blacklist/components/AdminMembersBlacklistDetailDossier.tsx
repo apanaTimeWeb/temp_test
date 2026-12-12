@@ -4,8 +4,8 @@ import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/me
 import {
   formatAdminBlacklistDate,
   openBlacklistWhatsAppNotice,
-  printDisciplinaryMemoHtml,
-} from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistExports';
+} from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistCsvExcel';
+import { printDisciplinaryMemoHtml } from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistPrintHtml';
 import { AlertTriangle, Lock, MessageSquare, Printer, RotateCcw, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 

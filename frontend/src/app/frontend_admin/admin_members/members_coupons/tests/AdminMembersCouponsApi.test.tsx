@@ -1,7 +1,6 @@
-import { AdminCouponsApiContractMissingError,fetchAdminCoupons,resolveAdminCouponsStatus } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api';
+import { fetchAdminCoupons, resolveAdminCouponsStatus } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api';
 import AdminCouponsOverviewSection from '@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsOverviewSection';
 import { ADMIN_COUPONS_API_LIST } from '@/app/frontend_admin/admin_members/members_coupons/config/admin_members_coupons.url_config';
-import { ADMIN_COUPONS_MSW_HANDLERS } from '@/app/frontend_admin/admin_members/members_coupons/mocks/scenarios/admin_members_coupons.scenarios';
 import type { AdminCouponsCoupon } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import { AdminCouponsApiRecordSchema } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import type { DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
@@ -9,7 +8,7 @@ import { apiFetch } from '@/app/frontend_admin/lib/api';
 import { fireEvent,render,screen } from '@testing-library/react';
 import { afterEach,describe,expect,it,vi } from 'vitest';
 
-vi.mock('@/app/frontend_admin/lib/api', () => ({ apiFetch: vi.fn() }));
+vi.mock('@/app/frontend_admin/lib/api', () => ({ apiFetch: vi.fn(), createIdempotencyKey: vi.fn(() => 'idem-test') }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn() }),
@@ -22,11 +21,23 @@ const EMPTY_COLUMNS: readonly DataGridColumn<AdminCouponsCoupon>[] = [];
 afterEach(() => vi.clearAllMocks());
 
 describe('fetchAdminCoupons API contract boundary', () => {
-  it('fails closed before transport when the backend endpoint/DTO contract is missing', async () => {
-    await expect(fetchAdminCoupons()).rejects.toBeInstanceOf(AdminCouponsApiContractMissingError);
-    expect(ADMIN_COUPONS_API_LIST).toBeNull();
-    expect(ADMIN_COUPONS_MSW_HANDLERS).toHaveLength(0);
-    expect(apiFetch).not.toHaveBeenCalled();
+  it('calls the configured coupons endpoint and validates records', async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-1',
+      data: [{ id: 'c-1', code: 'SAVE10', discountType: 'PERCENT', discountValue: 10, status: 'ACTIVE' }],
+    });
+    const coupons = await fetchAdminCoupons();
+    expect(ADMIN_COUPONS_API_LIST).toBe('/api/v1/admin/members/coupons');
+    expect(apiFetch).toHaveBeenCalledWith(ADMIN_COUPONS_API_LIST);
+    expect(coupons).toHaveLength(1);
+    expect(coupons[0]?.code).toBe('SAVE10');
+  });
+
+  it('rejects malformed envelopes via Zod schema validation', async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce(undefined);
+    await expect(fetchAdminCoupons()).rejects.toThrow();
   });
 
   it('maps only known coupon lifecycle states and keeps unknown values fail-closed', () => {

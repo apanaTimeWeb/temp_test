@@ -46,10 +46,11 @@ export async function fetchAdminFinanceRefunds() {
 export async function updateAdminFinanceRefundStatus(
   id: string,
   payload: { status: 'APPROVED' | 'PROCESSED' | 'REJECTED'; rejectionReason?: string },
+  idempotencyKey?: string
 ) {
-  return apiFetch<unknown>(`${ADMIN_FINANCE_REFUNDS_API.LIST}/${encodeURIComponent(id)}/status`, {
+  return apiFetch<unknown>(ADMIN_FINANCE_REFUNDS_API.UPDATE_STATUS(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
 }

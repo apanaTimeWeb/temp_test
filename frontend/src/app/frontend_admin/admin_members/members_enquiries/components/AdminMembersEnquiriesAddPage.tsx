@@ -1,10 +1,8 @@
 'use client';
 // Responsibility: AdminEnquiriesAddPage component owned by admin_enquiries; responsibility folder: admin_enquiries_components_views.
 
-import { createAdminEnquiry, fetchAdminEnquiryStaffOptions } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
-import { ADMIN_MEMBERS_ENQUIRIES_DEMO_STAFF } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.demo_data';
 import { ADMIN_ENQUIRIES_ENQUIRY_SOURCE_OPTIONS, ADMIN_ENQUIRIES_URLS } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
-import { addEnquiry } from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesPage';
+import { useAdminMembersEnquiriesAddHook } from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesAddHook';
 import useAdminMembersEnquiriesUnsavedChangesGuard from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesUnsavedChangesGuard';
 import {
   createAdminEnquiriesAddEnquirySchema,
@@ -41,18 +39,7 @@ export function AdminEnquiriesAddPage() {
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
   const firstFieldRef = useRef<HTMLInputElement | null>(null);
   const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveStaff, setLiveStaff] = useState<Array<{ id: string; name: string }>>([]);
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminEnquiryStaffOptions()
-      .then((items) => {
-        if (active) setLiveStaff(items);
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, [isDemoMode]);
-  const staffList = isDemoMode ? ADMIN_MEMBERS_ENQUIRIES_DEMO_STAFF : liveStaff;
+  const { staffList, submitEnquiry } = useAdminMembersEnquiriesAddHook(isDemoMode);
 
   const branchOptions: ComboboxOption[] = useMemo(
     () => branches.map((b) => ({ value: b.name, label: b.name, subLabel: b.city ? `${b.code} · ${b.city}` : b.code })),
@@ -85,53 +72,25 @@ export function AdminEnquiriesAddPage() {
   useAdminMembersEnquiriesUnsavedChangesGuard(isDirty, isSubmitting, handleBlockedNavigation);
 
   const onSubmit = async (formData: AddEnquiryFormData) => {
-    if (!isDemoMode) {
-      const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
-      if (!targetBranchId) {
-        toast.error(t('LEAD_SAVE_FAILED'), { id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-save-error' });
-        return;
-      }
-      try {
-        await createAdminEnquiry({
-          branchId: targetBranchId,
-          name: formData.name.trim(),
-          phone: formData.phone.trim(),
-          preferredShift: formData.preferredShift || 'Morning',
-          source: formData.source || undefined,
-          handledBy: formData.handledBy || 'Admin',
-          notes: formData.notes?.trim() || undefined,
-          enquiryDate: new Date().toISOString().slice(0, 10),
-        });
+    const targetBranchId = selectedBranch?.id ?? (branches && branches.length > 0 ? branches[0]?.id : undefined);
+    try {
+      const ok = await submitEnquiry(formData, targetBranchId, selectedBranch?.name, t('LEAD_SAVE_FAILED'));
+      if (!ok) return;
+      if (!isDemoMode) {
         toast.success(t('DEMO_SAVE_NOTICE'), {
           id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-toast-74-2',
           className: 'border border-success bg-success-bg text-success-text shadow-toast',
         });
-        router.push(ADMIN_ENQUIRIES_URLS.ENQUIRIES);
-      } catch {
-        toast.error(t('LEAD_SAVE_FAILED'), { id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-save-error' });
+      } else {
+        toast.info(t('DEMO_SAVE_NOTICE'), {
+          id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-toast-74-2',
+          className: 'border border-success bg-success-bg text-success-text shadow-toast',
+        });
       }
-      return;
-    }
-    try {
-      addEnquiry({
-        name: formData.name,
-        phone: formData.phone,
-        shift: formData.preferredShift || 'Morning',
-        status: 'New',
-        source: formData.source || undefined,
-        notes: formData.notes?.trim() || undefined,
-        handledBy: formData.handledBy || 'Admin',
-        preferredBranch: formData.preferredBranch || selectedBranch?.name || 'Downtown Central',
-      });
+      router.push(ADMIN_ENQUIRIES_URLS.ENQUIRIES);
     } catch {
       toast.error(t('LEAD_SAVE_FAILED'), { id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-save-error' });
-      return;
     }
-    toast.info(t('DEMO_SAVE_NOTICE'), {
-      id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-toast-74-2',
-      className: 'border border-success bg-success-bg text-success-text shadow-toast',
-    });
-    router.push(ADMIN_ENQUIRIES_URLS.ENQUIRIES);
   };
 
   const handleClose = useCallback(() => {

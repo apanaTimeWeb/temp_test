@@ -1,8 +1,8 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { AdminFinanceAutoSuspendKioskModal } from '../components/AdminFinanceAutoSuspendKioskModal';
-import { AdminFinanceAutoSuspendTable } from '../components/AdminFinanceAutoSuspendTable';
-import type { AdminFinanceAutoSuspendSuspendedStudent } from '../types/AdminFinanceAutoSuspendTypes';
+import { AdminFinanceAutoSuspendKioskModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKioskModal';
+import { AdminFinanceAutoSuspendTable } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendTable';
+import type { AdminFinanceAutoSuspendSuspendedStudent } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
 
 describe('AdminFinanceAutoSuspend Components', () => {
   const sampleDefaulters: AdminFinanceAutoSuspendSuspendedStudent[] = [

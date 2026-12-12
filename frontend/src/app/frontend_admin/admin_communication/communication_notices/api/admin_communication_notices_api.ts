@@ -8,25 +8,28 @@ export async function fetchAdminCommunicationNotices() {
   return parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationNoticeListSchema);
 }
 
-export async function createAdminCommunicationNotice(body: {
-  branchId: string;
-  title: string;
-  message: string;
-  validTill: string;
-  priority?: 'STANDARD' | 'IMPORTANT' | 'URGENT';
-  channels?: string[];
-}) {
+export async function createAdminCommunicationNotice(
+  body: {
+    branchId: string;
+    title: string;
+    message: string;
+    validTill: string;
+    priority?: 'STANDARD' | 'IMPORTANT' | 'URGENT';
+    channels?: string[];
+  },
+  idempotencyKey?: string,
+) {
   return apiFetch<unknown>(ADMIN_COMMUNICATION_URLS.NOTICES, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }
 
-export async function deleteAdminCommunicationNotice(id: string) {
+export async function deleteAdminCommunicationNotice(id: string, idempotencyKey?: string) {
   return apiFetch<unknown>(`${ADMIN_COMMUNICATION_URLS.NOTICES}/${encodeURIComponent(id)}`, {
     method: 'DELETE',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
 }
 

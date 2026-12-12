@@ -6,10 +6,10 @@ export async function fetchAdminWhatsappLogs(branchId?: string) {
   return apiFetch<unknown>(`${ADMIN_COMMUNICATION_WHATSAPP_LOGS_API.LIST}${qs}`, { method: 'GET' });
 }
 
-export async function retryAdminWhatsappLog(id: string) {
+export async function retryAdminWhatsappLog(id: string, idempotencyKey?: string) {
   return apiFetch<unknown>(ADMIN_COMMUNICATION_WHATSAPP_LOGS_API.UPDATE_STATUS(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({ status: 'SENT' }),
   });
 }

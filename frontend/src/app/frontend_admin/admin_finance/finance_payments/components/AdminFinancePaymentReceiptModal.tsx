@@ -4,7 +4,7 @@ import type { AdminFinancePayment } from '@/app/frontend_admin/admin_finance/fin
 import {
   buildPaymentThermalReceiptHtml,
   openFinanceMailtoClient,
-} from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsExports';
+} from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsSpreadsheetAndReceipt';
 import { formatAdminFinanceApiAmount, formatDate } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
 import { formatAdminFinancePaymentsInr } from '@/app/frontend_admin/admin_finance/finance_payments/utils/formatAdminFinancePaymentsInr';
 import {

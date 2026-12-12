@@ -8,8 +8,8 @@ import {
   exportCouponsExcel,
   formatAdminCouponsDate,
   formatAdminCouponsDiscount,
-  printCouponsRosterHtml,
-} from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsExports';
+} from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsCsvExcel';
+import { printCouponsRosterHtml } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsPrintHtml';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import AdminEmptyState from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveEmptyState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';

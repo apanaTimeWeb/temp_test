@@ -6,17 +6,19 @@ import { AdminFinanceRefundDisburseModal, type RefundDisbursementPayload } from 
 import { AdminFinanceRefundsKpiGrid } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsKpiGrid';
 import { AdminFinanceRefundsTable } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsTable';
 import { AdminFinanceRefundsTimeHorizonBar, type AdminFinanceRefundsTimeHorizon } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsTimeHorizonBar';
-import { updateAdminFinanceRefundStatus } from '@/app/frontend_admin/admin_finance/finance_refunds/api/admin_finance_refunds_api';
+import { useAdminFinanceRefundMutations } from '@/app/frontend_admin/admin_finance/finance_refunds/hooks/useAdminFinanceRefundMutations';
 import useAdminFinanceRefundsQuery, { FALLBACK_REFUNDS } from '@/app/frontend_admin/admin_finance/finance_refunds/hooks/useAdminFinanceRefundsQuery';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
 import {
   exportAdminFinanceRefundsCsv,
   exportAdminFinanceRefundsExcel,
+} from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsCsvExcel';
+import {
   filterRefundsByScope,
   getRefundTimeRangeLabel,
   mapAdminFinanceRefund,
-} from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsExports';
+} from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsScope';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { Download, FileSpreadsheet, RotateCcw, Search } from 'lucide-react';
@@ -33,8 +35,6 @@ export function AdminFinanceRefundsPage() {
     { validValues: ['all', 'pending', 'approved', 'rejected', 'processed'] }
   );
   const [search, setSearch] = useState('');
-  const [statusOverrides, setStatusOverrides] = useState<Record<string, AdminFinanceRefund['status']>>({});
-  const [refundDetailsOverrides, setRefundDetailsOverrides] = useState<Record<string, Partial<AdminFinanceRefund>>>({});
   const [detailModalRefund, setDetailModalRefund] = useState<AdminFinanceRefund | null>(null);
   const [disburseModalRefund, setDisburseModalRefund] = useState<AdminFinanceRefund | null>(null);
 
@@ -45,6 +45,13 @@ export function AdminFinanceRefundsPage() {
 
   const isDemoMode = isFrontendDemoModeEnabled();
   const refundsQuery = useAdminFinanceRefundsQuery();
+  const {
+    statusOverrides,
+    refundDetailsOverrides,
+    handleApproveRefund,
+    handleRejectRefund,
+    handleConfirmDisburse: mutateConfirmDisburse,
+  } = useAdminFinanceRefundMutations(isDemoMode);
   const rawRefundsData = useMemo(
     () => (isDemoMode ? (refundsQuery.data && refundsQuery.data.length > 0 ? refundsQuery.data : FALLBACK_REFUNDS) : (refundsQuery.data ?? [])),
     [isDemoMode, refundsQuery.data]
@@ -80,78 +87,22 @@ export function AdminFinanceRefundsPage() {
   const approvedCount = useMemo(() => timeFilteredRefunds.filter((r) => r.status === 'approved').length, [timeFilteredRefunds]);
   const rejectedCount = useMemo(() => timeFilteredRefunds.filter((r) => r.status === 'rejected').length, [timeFilteredRefunds]);
 
-  const handleApproveRefund = (refund: AdminFinanceRefund) => {
-    const idStr = String(refund.id);
-    if (!isDemoMode) {
-      void updateAdminFinanceRefundStatus(idStr, { status: 'APPROVED' })
-        .then(() => {
-          setStatusOverrides((prev) => ({ ...prev, [idStr]: 'approved' }));
-          void refundsQuery.refetch();
-          toast.success(`Refund approved for ${refund.studentName}`, { id: 'refund-approve-success' });
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to approve refund', { id: 'refund-approve-error' });
-        });
-      return;
-    }
-    setStatusOverrides((prev) => ({ ...prev, [idStr]: 'approved' }));
-    toast.success(`Refund approved for ${refund.studentName}`, { id: 'refund-approve-success' });
-  };
-
-  const handleRejectRefund = (refund: AdminFinanceRefund) => {
-    const idStr = String(refund.id);
-    if (!isDemoMode) {
-      void updateAdminFinanceRefundStatus(idStr, { status: 'REJECTED', rejectionReason: 'Rejected by admin' })
-        .then(() => {
-          setStatusOverrides((prev) => ({ ...prev, [idStr]: 'rejected' }));
-          void refundsQuery.refetch();
-          toast.info(`Refund request rejected for ${refund.studentName}`, { id: 'refund-reject-info' });
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to reject refund', { id: 'refund-reject-error' });
-        });
-      return;
-    }
-    setStatusOverrides((prev) => ({ ...prev, [idStr]: 'rejected' }));
-    toast.info(`Refund request rejected for ${refund.studentName}`, { id: 'refund-reject-info' });
-  };
-
   const handleConfirmDisburse = (refundId: string | number, payload: RefundDisbursementPayload) => {
     const idStr = String(refundId);
-    if (!isDemoMode) {
-      void updateAdminFinanceRefundStatus(idStr, { status: 'PROCESSED' })
-        .then(() => {
-          void refundsQuery.refetch();
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to disburse refund', { id: 'refund-disburse-error' });
+    mutateConfirmDisburse(refundId, payload, () => {
+      const target = allRefunds.find((r) => String(r.id) === idStr);
+      if (target) {
+        setDetailModalRefund({
+          ...target,
+          status: 'processed',
+          paymentMethod: payload.paymentMethod,
+          transactionUtr: payload.transactionUtr,
+          beneficiaryAccount: payload.beneficiaryAccount,
+          receiptNumber: payload.receiptNumber,
+          disbursedAt: payload.disbursedAt,
         });
-    }
-    setStatusOverrides((prev) => ({ ...prev, [idStr]: 'processed' }));
-    setRefundDetailsOverrides((prev) => ({
-      ...prev,
-      [idStr]: {
-        status: 'processed',
-        paymentMethod: payload.paymentMethod,
-        transactionUtr: payload.transactionUtr,
-        beneficiaryAccount: payload.beneficiaryAccount,
-        receiptNumber: payload.receiptNumber,
-        disbursedAt: payload.disbursedAt,
-      },
-    }));
-
-    const target = allRefunds.find((r) => String(r.id) === idStr);
-    if (target) {
-      setDetailModalRefund({
-        ...target,
-        status: 'processed',
-        paymentMethod: payload.paymentMethod,
-        transactionUtr: payload.transactionUtr,
-        beneficiaryAccount: payload.beneficiaryAccount,
-        receiptNumber: payload.receiptNumber,
-        disbursedAt: payload.disbursedAt,
-      });
-    }
+      }
+    });
   };
 
   return (

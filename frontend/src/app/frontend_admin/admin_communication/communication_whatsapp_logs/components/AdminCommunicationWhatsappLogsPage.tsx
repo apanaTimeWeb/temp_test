@@ -4,7 +4,7 @@ import AdminCommunicationWhatsappLogsFilterBar from '@/app/frontend_admin/admin_
 import AdminCommunicationWhatsappLogsKpis from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/components/AdminCommunicationWhatsappLogsKpis';
 import { buildAdminCommunicationWhatsappLogColumns } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/components/AdminCommunicationWhatsappLogsTableColumns';
 import AdminCommunicationWhatsappLogsViewModal from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/components/AdminCommunicationWhatsappLogsViewModal';
-import { ADMIN_COMMUNICATION_WHATSAPP_LOGS_DEMO_DATA } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/config/admin_communication_whatsapp_logs.demo_data';
+import { useAdminCommunicationWhatsappLogsData } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/hooks/useAdminCommunicationWhatsappLogsData';
 import type { AdminCommunicationWhatsappLog } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/types/AdminCommunicationWhatsappLogsTypes';
 import {
   exportWhatsappLogsToCsv,
@@ -16,22 +16,14 @@ import {
   parseWhatsappLogStatusFilter,
   parseWhatsappLogTypeFilter,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/AdminCommunicationWhatsappLogsFilterUtils';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
-import {
-  fetchAdminWhatsappLogs,
-  retryAdminWhatsappLog,
-} from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.api';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { CheckCircle2, Download, FileSpreadsheet, MessageSquare, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export function AdminCommunicationWhatsappLogsPage() {
   const t = useTranslations('ADMIN_COMMUNICATION');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { selectedBranch, isAllBranches } = useAdminBranch();
 
   const [typeFilter, setTypeFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('typeFilter', 'All');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('statusFilter', 'All');
@@ -45,53 +37,24 @@ export function AdminCommunicationWhatsappLogsPage() {
   const [toast, setToast] = useState<string>('');
   const toastTimeoutRef = useRef<number | null>(null);
   const [viewLog, setViewLog] = useState<AdminCommunicationWhatsappLog | null>(null);
-  const [logs, setLogs] = useState<AdminCommunicationWhatsappLog[]>(() =>
-    isDemoMode ? ADMIN_COMMUNICATION_WHATSAPP_LOGS_DEMO_DATA : []
-  );
 
   useEffect(() => () => { if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current); }, []);
 
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminWhatsappLogs(selectedBranch?.id)
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const mapped: AdminCommunicationWhatsappLog[] = rows.map((raw) => {
-          const r = raw as Record<string, unknown>;
-          const st = String(r.status ?? 'SENT').trim().toUpperCase();
-          const status: AdminCommunicationWhatsappLog['status'] =
-            st === 'DELIVERED' || st === 'READ' ? 'Delivered' : st === 'FAILED' ? 'Failed' : 'Sent';
-          const modeRaw = String(r.dispatchMode ?? '').trim().toLowerCase();
-          const sentAt = String(r.sentAt ?? r.createdAt ?? '').slice(0, 16).replace('T', ' ');
-          const msgText = String(r.messagePreview ?? r.message ?? '');
-          return {
-            id: String(r.id ?? ''),
-            student: String(r.studentName ?? r.recipientName ?? 'Member'),
-            phone: String(r.phone ?? ''),
-            type: (String(r.messageType ?? r.type ?? 'Notice')) as AdminCommunicationWhatsappLog['type'],
-            messagePreview: msgText,
-            message: msgText,
-            dateTime: sentAt,
-            status,
-            sentAt,
-            error: typeof r.errorMessage === 'string' ? r.errorMessage : '',
-            dispatchMode: modeRaw.includes('auto') ? 'auto_api_single' : 'manual_free_web',
-            branch: typeof r.branchName === 'string' ? r.branchName : selectedBranch?.name,
-          };
-        });
-        setLogs(mapped);
-      })
-      .catch(() => {
-        if (active) setLogs([]);
-      });
-    return () => { active = false; };
-  }, [isDemoMode, selectedBranch]);
+  const showToast = useCallback((msg: string) => {
+    if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current);
+    setToast(msg);
+    toastTimeoutRef.current = window.setTimeout(() => {
+      setToast('');
+      toastTimeoutRef.current = null;
+    }, 3000);
+  }, []);
+
+  const handleRetrySuccess = useCallback((id: string) => {
+    setViewLog((prev) => (prev?.id === id ? { ...prev, status: 'Sent', error: '' } : prev));
+  }, []);
+
+  const { isDemoMode, logs, selectedBranch, isAllBranches, handleRetry } =
+    useAdminCommunicationWhatsappLogsData(showToast, handleRetrySuccess);
 
   const urlTablePage0 = Math.max(0, parseInt(urlTablePage || '0', 10) || 0);
   const setUrlTablePage0 = useCallback((p: number) => setUrlTablePage(String(p)), [setUrlTablePage]);
@@ -103,15 +66,6 @@ export function AdminCommunicationWhatsappLogsPage() {
     }, 250);
     return () => clearTimeout(handler);
   }, [searchInput, setSearch, setUrlTablePage0]);
-
-  const showToast = useCallback((msg: string) => {
-    if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current);
-    setToast(msg);
-    toastTimeoutRef.current = window.setTimeout(() => {
-      setToast('');
-      toastTimeoutRef.current = null;
-    }, 3000);
-  }, []);
 
   const branchFilteredLogs = useMemo(() => {
     if (isAllBranches || !selectedBranch) return logs;
@@ -131,28 +85,6 @@ export function AdminCommunicationWhatsappLogsPage() {
     }),
     [branchFilteredLogs, typeFilter, statusFilter, dispatchModeFilter, search, dateFrom, dateTo]
   );
-
-  const handleRetry = useCallback((id: string) => {
-    if (!isDemoMode) {
-      void retryAdminWhatsappLog(id)
-        .then((res) => {
-          if (!res.success) {
-            showToast(res.message || 'Failed to retry WhatsApp delivery.');
-            return;
-          }
-          setLogs((prev) => prev.map((l) => (l.id === id ? { ...l, status: 'Sent', error: '' } : l)));
-          setViewLog((prev) => (prev?.id === id ? { ...prev, status: 'Sent', error: '' } : prev));
-          showToast(`WhatsApp message #${id} re-queued for delivery.`);
-        })
-        .catch(() => {
-          showToast('Failed to retry WhatsApp delivery.');
-        });
-      return;
-    }
-    setLogs((prev) => prev.map((l) => (l.id === id ? { ...l, status: 'Sent', error: '' } : l)));
-    setViewLog((prev) => (prev?.id === id ? { ...prev, status: 'Sent', error: '' } : prev));
-    showToast(`WhatsApp message #${id} re-queued for delivery.`);
-  }, [isDemoMode, showToast]);
 
   const copyToClipboard = (text: string) => {
     if (navigator?.clipboard?.writeText) {

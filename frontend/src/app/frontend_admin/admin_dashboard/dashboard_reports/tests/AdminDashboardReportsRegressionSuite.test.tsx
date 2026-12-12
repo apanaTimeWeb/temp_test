@@ -823,11 +823,11 @@ suite2_describe('Original suite: AdminDashboardReportsAnalyticsToolbar.test.tsx'
       suite2_expect(onExportCsv).toHaveBeenCalledOnce();
     });
 
-    suite2_it('disables data-dependent controls outside demo mode', () => {
+    suite2_it('keeps data-dependent controls enabled in live backend mode', () => {
       renderReportsToolbar({ isDemoMode: false });
-      suite2_expect((suite2_screen.getByRole('tab', { name: 'Last 3 months' }) as HTMLButtonElement).disabled).toBe(true);
-      suite2_expect((suite2_screen.getByRole('combobox', { name: 'Filter by branch' }) as HTMLSelectElement).disabled).toBe(true);
-      suite2_expect((suite2_screen.getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement).disabled).toBe(true);
+      suite2_expect((suite2_screen.getByRole('tab', { name: 'Last 3 months' }) as HTMLButtonElement).disabled).toBe(false);
+      suite2_expect((suite2_screen.getByRole('combobox', { name: 'Filter by branch' }) as HTMLSelectElement).disabled).toBe(false);
+      suite2_expect((suite2_screen.getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement).disabled).toBe(false);
     });
   });
 });

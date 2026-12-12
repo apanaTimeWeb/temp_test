@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReferralPayoutVoucher } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
-import { buildReferralVoucherPrintHtml } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsExports';
+import { buildReferralVoucherPrintHtml } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsPrintHtml';
 import { formatAdminFinanceReferralsInr } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/formatAdminFinanceReferralsInr';
 import { buildWhatsAppLink } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsWhatsapp';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';

@@ -25,7 +25,11 @@ export const ADMIN_ENQUIRIES_URLS = { ROOT: ADMIN_ENQUIRIES_ROOT, LIST: ADMIN_EN
 export const ADMIN_MEMBERS_ENQUIRIES_ROUTES = { ROOT: ADMIN_ENQUIRIES_ROOT, ADD: ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ADD, DETAIL: ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ID } as const;
 
 /** Canonical API contract. Null values remain unavailable when no endpoint is verified. */
-export const ADMIN_MEMBERS_ENQUIRIES_API = { LIST: ADMIN_ENQUIRIES_API_LIST, DETAIL: ADMIN_ENQUIRIES_API_DETAIL } as const;
+export const ADMIN_MEMBERS_ENQUIRIES_API = {
+  LIST: ADMIN_ENQUIRIES_API_LIST,
+  DETAIL: ADMIN_ENQUIRIES_API_DETAIL,
+  STAFF_USERS: '/api/v1/admin/staff_users',
+} as const;
 
 /** Compatibility constant retained for existing route consumers; its value is unchanged. */
 export const ADMIN_MEMBERS_ENQUIRIES_CANONICAL_ROUTE = '/admin/admin_members/members_enquiries' as const;

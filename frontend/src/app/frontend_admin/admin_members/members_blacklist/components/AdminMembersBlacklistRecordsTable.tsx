@@ -5,8 +5,8 @@ import type { AdminBlacklistRecordsTableProps } from '@/app/frontend_admin/admin
 import {
   exportBlacklistCsv,
   exportBlacklistExcel,
-  printBlacklistRosterHtml,
-} from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistExports';
+} from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistCsvExcel';
+import { printBlacklistRosterHtml } from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistPrintHtml';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { Download, FileSpreadsheet, Printer, Search } from 'lucide-react';

@@ -2,7 +2,7 @@
 
 import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
-import { formatAdminPlansPrice } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansExports';
+import { formatAdminPlansPrice } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
 import { Building2, CheckCircle, Pencil, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 

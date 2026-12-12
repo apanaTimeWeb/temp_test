@@ -15,6 +15,32 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+function buildDemoBlacklistRecord(values: AdminBlacklistFormSchemaType, adminName: string): AdminBlacklistRecord {
+  const today = format(new Date(), 'yyyy-MM-dd');
+  return {
+    id: `demo-blacklist-${Date.now()}`,
+    name: values.name.trim(),
+    phone: values.phone.trim(),
+    reason: values.reason.trim(),
+    blacklistedBy: adminName,
+    blacklistedOn: today,
+    previousSeat: values.previousSeat?.trim() || '—',
+    status: ADMIN_BLACKLIST_STATUS_VALUES[0],
+    branch: values.branch || 'Downtown Central',
+    category: values.category || 'INDISCIPLINE_MISCONDUCT',
+    banScope: values.banScope || 'NETWORK_WIDE',
+    banDuration: values.banDuration || 'PERMANENT',
+    revokedSeat: values.revokeSeat ?? true,
+    revokedLocker: values.revokeLocker ?? true,
+    blockedBiometric: values.blockBiometric ?? true,
+    confiscatedDeposit: values.confiscateDeposit ?? false,
+    incidentDate: values.incidentDate || today,
+    incidentLocation: values.incidentLocation || 'Reading Hall',
+    firRefNo: values.firRefNo || undefined,
+    incidentNotes: values.incidentNotes || values.reason.trim(),
+  };
+}
+
 /** Owns blacklist server-state orchestration and explicitly demo-only mutations. */
 export default function useAdminMembersBlacklistState() {
   const t = useTranslations('ADMIN_BLACKLIST');
@@ -27,7 +53,7 @@ export default function useAdminMembersBlacklistState() {
   const [selectedRecord, setSelectedRecord] = useState<AdminBlacklistRecord | null>(null);
   const recordsQuery = useQuery({
     queryKey: ADMIN_BLACKLIST_QUERY_KEYS.list({ mode: isDemoMode ? 'demo' : 'live' }),
-    queryFn: () => isDemoMode ? Promise.resolve([...ADMIN_BLACKLIST_DEMO_FIXTURES]) : fetchAdminBlacklist(),
+    queryFn: () => (isDemoMode ? Promise.resolve([...ADMIN_BLACKLIST_DEMO_FIXTURES]) : fetchAdminBlacklist()),
     initialData: isDemoMode ? [...ADMIN_BLACKLIST_DEMO_FIXTURES] : undefined,
   });
   const records = isDemoMode ? demoRecordsOverride ?? recordsQuery.data ?? [] : recordsQuery.data ?? [];
@@ -64,28 +90,7 @@ export default function useAdminMembersBlacklistState() {
         });
       return;
     }
-    const newRecord: AdminBlacklistRecord = {
-      id: `demo-blacklist-${Date.now()}`,
-      name: values.name.trim(),
-      phone: values.phone.trim(),
-      reason: values.reason.trim(),
-      blacklistedBy: t('DEMO_ADMIN_NAME'),
-      blacklistedOn: format(new Date(), 'yyyy-MM-dd'),
-      previousSeat: values.previousSeat?.trim() || '—',
-      status: ADMIN_BLACKLIST_STATUS_VALUES[0],
-      branch: values.branch || 'Downtown Central',
-      category: values.category || 'INDISCIPLINE_MISCONDUCT',
-      banScope: values.banScope || 'NETWORK_WIDE',
-      banDuration: values.banDuration || 'PERMANENT',
-      revokedSeat: values.revokeSeat ?? true,
-      revokedLocker: values.revokeLocker ?? true,
-      blockedBiometric: values.blockBiometric ?? true,
-      confiscatedDeposit: values.confiscateDeposit ?? false,
-      incidentDate: values.incidentDate || format(new Date(), 'yyyy-MM-dd'),
-      incidentLocation: values.incidentLocation || 'Reading Hall',
-      firRefNo: values.firRefNo || undefined,
-      incidentNotes: values.incidentNotes || values.reason.trim(),
-    };
+    const newRecord = buildDemoBlacklistRecord(values, t('DEMO_ADMIN_NAME'));
     setDemoRecordsOverride([newRecord, ...records]);
     const scopeMsg = newRecord.banScope === 'NETWORK_WIDE' ? 'Network-Wide Ban Enforced across all branches' : 'Branch Ban Enforced';
     toast.success(`Student blacklisted successfully. ${scopeMsg}. Active seat revoked.`, { id: 'admin-blacklist-submit' });
@@ -106,30 +111,9 @@ export default function useAdminMembersBlacklistState() {
       return;
     }
     const today = format(new Date(), 'yyyy-MM-dd');
-    setDemoRecordsOverride(
-      records.map((r) =>
-        r.id === id
-          ? {
-              ...r,
-              status: 'Pardoned',
-              pardonReason: reason,
-              pardonDate: today,
-              pardonedBy: 'Chief Admin',
-            }
-          : r
-      )
-    );
-    setSelectedRecord((cur) =>
-      cur?.id === id
-        ? {
-            ...cur,
-            status: 'Pardoned',
-            pardonReason: reason,
-            pardonDate: today,
-            pardonedBy: 'Chief Admin',
-          }
-        : cur
-    );
+    const patch = { status: 'Pardoned' as const, pardonReason: reason, pardonDate: today, pardonedBy: 'Chief Admin' };
+    setDemoRecordsOverride(records.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+    setSelectedRecord((cur) => (cur?.id === id ? { ...cur, ...patch } : cur));
     toast.success(`Ban revoked for student. Member access reinstated.`, { id: `admin-blacklist-pardon-${id}` });
   };
 
@@ -151,7 +135,7 @@ export default function useAdminMembersBlacklistState() {
       return;
     }
     setDemoRecordsOverride(records.filter((record) => record.id !== removeId));
-    setSelectedRecord((current) => current?.id === removeId ? null : current);
+    setSelectedRecord((current) => (current?.id === removeId ? null : current));
     toast.info(t('DEMO_REMOVED'), { id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-56-4' });
     setRemoveId(null);
   };

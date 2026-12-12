@@ -8,10 +8,7 @@ import { AdminCommunicationComplaintsKpiGrid } from '@/app/frontend_admin/admin_
 import { AdminCommunicationComplaintsTable } from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintsTable';
 import { ADMIN_COMMUNICATION_DEMO_COMPLAINTS } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.demo_data';
 import { ADMIN_COMMUNICATION_COMPLAINT_STATUS, getAdminCommunicationComplaintStatus } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.url_config';
-import {
-  createAdminCommunicationComplaint,
-  updateAdminCommunicationComplaintStatus,
-} from '@/app/frontend_admin/admin_communication/communication_complaints/api/admin_communication_complaints_api';
+import { useAdminCommunicationComplaintsMutations } from '@/app/frontend_admin/admin_communication/communication_complaints/hooks/useAdminCommunicationComplaintsMutations';
 import useAdminCommunicationComplaintsQuery from '@/app/frontend_admin/admin_communication/communication_complaints/hooks/useAdminCommunicationComplaintsQuery';
 import { createAdminCommunicationComplaintSchema, type AdminCommunicationComplaintFormValues } from '@/app/frontend_admin/admin_communication/communication_complaints/schemas/AdminCommunicationComplaintsSchema';
 import type { CStatus, Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
@@ -52,6 +49,7 @@ export function AdminCommunicationComplaintsPage() {
   const isDemoMode = isFrontendDemoModeEnabled();
   const [tab, setTab] = useState<CStatus | 'All'>('All');
   const complaintsQuery = useAdminCommunicationComplaintsQuery(!isDemoMode);
+  const { createComplaint, updateComplaintStatus } = useAdminCommunicationComplaintsMutations();
 
   const apiComplaints = useMemo<Complaint[]>(() => (complaintsQuery.data ?? []).map((c) => ({
     id: String(c.id),
@@ -137,7 +135,7 @@ export function AdminCommunicationComplaintsPage() {
         return;
       }
       try {
-        await createAdminCommunicationComplaint({
+        await createComplaint({
           branchId: targetBranchId,
           subject: values.title.trim(),
           description: values.description.trim(),
@@ -174,7 +172,7 @@ export function AdminCommunicationComplaintsPage() {
   const markInProgress = async (id: string) => {
     if (!isDemoMode) {
       try {
-        await updateAdminCommunicationComplaintStatus(id, { status: 'IN_PROGRESS' });
+        await updateComplaintStatus({ id, body: { status: 'IN_PROGRESS' } });
         await complaintsQuery.refetch();
         showToast(t('COMPLAINT_DEMO_STATUS_UPDATED'));
       } catch (err) {
@@ -190,9 +188,12 @@ export function AdminCommunicationComplaintsPage() {
     if (!resolveItem || !resolveNote.trim()) return;
     if (!isDemoMode) {
       try {
-        await updateAdminCommunicationComplaintStatus(resolveItem.id, {
-          status: 'RESOLVED',
-          resolvedNote: resolveNote.trim(),
+        await updateComplaintStatus({
+          id: resolveItem.id,
+          body: {
+            status: 'RESOLVED',
+            resolvedNote: resolveNote.trim(),
+          },
         });
         await complaintsQuery.refetch();
         showToast(t('COMPLAINT_DEMO_RESOLVED', { title: resolveItem.title }));

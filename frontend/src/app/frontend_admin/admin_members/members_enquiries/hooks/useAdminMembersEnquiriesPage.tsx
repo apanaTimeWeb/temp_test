@@ -9,7 +9,8 @@ import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_a
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { format } from 'date-fns';
 import { useRouter } from 'next/navigation';
-import { useEffect,useMemo,useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 /** @description Owns CRM enquiry pipeline view/search/filter state and derives filtered records for the view layer. @dependencies Module-owned enquiry storage and CRM domain types. @edge-case Empty storage produces an empty pipeline; search is case-insensitive; phone search ignores punctuation. */
 const INITIAL_ENQUIRIES: Enquiry[] = [
@@ -65,8 +66,11 @@ export default function useAdminEnquiriesPage() {
         .then((rows) => {
           if (active) setEnquiries(rows);
         })
-        .catch(() => {
-          if (active) setEnquiries([]);
+        .catch((err) => {
+          if (active) {
+            setEnquiries([]);
+            toast.error(err instanceof Error ? err.message : 'Failed to load enquiries', { id: 'admin-enquiries-load-error' });
+          }
         });
       return () => {
         active = false;

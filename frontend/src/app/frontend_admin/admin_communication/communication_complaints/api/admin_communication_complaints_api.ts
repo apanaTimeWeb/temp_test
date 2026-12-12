@@ -8,20 +8,23 @@ export async function fetchAdminCommunicationComplaints() {
   return parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationComplaintListSchema);
 }
 
-export async function createAdminCommunicationComplaint(body: {
-  branchId: string;
-  subject: string;
-  description: string;
-  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-  anonymous?: boolean;
-  memberId?: string;
-  category?: string;
-  seatNumber?: string;
-  studentPhone?: string;
-}) {
+export async function createAdminCommunicationComplaint(
+  body: {
+    branchId: string;
+    subject: string;
+    description: string;
+    priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+    anonymous?: boolean;
+    memberId?: string;
+    category?: string;
+    seatNumber?: string;
+    studentPhone?: string;
+  },
+  idempotencyKey?: string,
+) {
   return apiFetch<unknown>(ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }
@@ -34,10 +37,11 @@ export async function updateAdminCommunicationComplaintStatus(
     resolvedBy?: string;
     resolvedNote?: string;
   },
+  idempotencyKey?: string,
 ) {
   return apiFetch<unknown>(`${ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS}/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

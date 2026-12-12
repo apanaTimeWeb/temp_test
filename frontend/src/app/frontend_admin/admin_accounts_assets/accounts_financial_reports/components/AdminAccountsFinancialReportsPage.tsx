@@ -2,14 +2,9 @@
 // RESPONSIBILITY: AdminAccountsFinancialReportsPage component owned by admin_accounting; responsibility folder: admin_accounting_components_views.
 
 import { AdminAccountsFinancialReportsDashboard } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/components/AdminAccountsFinancialReportsDashboard';
-import {
-  ADMIN_ACCOUNTS_FINANCIAL_REPORTS_CATEGORY_FIXTURES,
-  ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES,
-} from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/config/admin_accounts_financial_reports.demo_data';
+import { useAdminAccountsFinancialReportsData } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/hooks/useAdminAccountsFinancialReportsData';
 import type {
-  AdminAccountingFinancialReportCategoryRow,
   AdminAccountingFinancialReportPeriod,
-  AdminAccountingFinancialReportPeriodRow,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/types/AdminAccountsFinancialReportsTypes';
 import {
   downloadFinancialReportPdf,
@@ -17,12 +12,9 @@ import {
   exportFinancialReportExcel,
   printFinancialReport,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/utils/AdminAccountsFinancialReportsExporter';
-import { fetchAdminFinancialReports } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/api/admin_accounts_financial_reports.api';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { BarChart3, Calendar, Download, FileSpreadsheet, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export function AdminAccountsFinancialReportsPage() {
@@ -30,82 +22,7 @@ export function AdminAccountsFinancialReportsPage() {
   const [period, setPeriod] = useState<AdminAccountingFinancialReportPeriod>('monthly');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { selectedBranchId } = useAdminBranch();
-  const [liveMonthlyRows, setLiveMonthlyRows] = useState<AdminAccountingFinancialReportPeriodRow[]>([]);
-  const [liveCategories, setLiveCategories] = useState<AdminAccountingFinancialReportCategoryRow[]>([]);
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminFinancialReports({
-      branchId: selectedBranchId,
-      ...(period === 'custom' && customStartDate && customEndDate
-        ? { startDate: customStartDate, endDate: customEndDate }
-        : {}),
-    })
-      .then((res) => {
-        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
-        const d = res.data;
-        const mRows = Array.isArray(d.monthly)
-          ? (d.monthly as Array<Record<string, unknown>>).map((m) => ({
-              month: String(m.month ?? ''),
-              incomeMinor: Number(m.incomeMinor ?? 0),
-              expenseMinor: Number(m.expenseMinor ?? 0),
-            }))
-          : [];
-        const cRows = Array.isArray(d.expenseByCategory)
-          ? (d.expenseByCategory as Array<Record<string, unknown>>).map((c) => ({
-              category: String(c.category ?? 'Miscellaneous'),
-              amountMinor: Number(c.amountMinor ?? 0),
-              pct: Number(c.pct ?? 0),
-            }))
-          : [];
-        setLiveMonthlyRows(mRows);
-        setLiveCategories(cRows);
-      })
-      .catch(() => {
-        if (active) {
-          setLiveMonthlyRows([]);
-          setLiveCategories([]);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [customEndDate, customStartDate, isDemoMode, period, selectedBranchId]);
-
-  const sourceMonthly = isDemoMode ? ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES : liveMonthlyRows;
-  const sourceCategories = isDemoMode ? ADMIN_ACCOUNTS_FINANCIAL_REPORTS_CATEGORY_FIXTURES : liveCategories;
-
-  const rows = useMemo(() => {
-    if (period === 'monthly') return sourceMonthly;
-    if (period === 'quarterly') {
-      const groups = [
-        { month: 'Oct–Dec', source: sourceMonthly.slice(0, 3) },
-        { month: 'Jan–Mar', source: sourceMonthly.slice(3, 6) },
-        { month: 'Apr', source: sourceMonthly.slice(6) },
-      ];
-      return groups.map((group) => ({
-        month: group.month,
-        incomeMinor: group.source.reduce((sum, item) => sum + item.incomeMinor, 0),
-        expenseMinor: group.source.reduce((sum, item) => sum + item.expenseMinor, 0),
-      }));
-    }
-    if (period === 'custom') {
-      const label = customStartDate && customEndDate ? `${customStartDate.slice(5)} ~ ${customEndDate.slice(5)}` : 'Custom Window';
-      return [{
-        month: label,
-        incomeMinor: Math.round(sourceMonthly.reduce((sum, item) => sum + item.incomeMinor, 0) * (isDemoMode ? 0.45 : 1)),
-        expenseMinor: Math.round(sourceMonthly.reduce((sum, item) => sum + item.expenseMinor, 0) * (isDemoMode ? 0.45 : 1)),
-      }];
-    }
-    return [{
-      month: 'Period Total',
-      incomeMinor: sourceMonthly.reduce((sum, item) => sum + item.incomeMinor, 0),
-      expenseMinor: sourceMonthly.reduce((sum, item) => sum + item.expenseMinor, 0),
-    }];
-  }, [period, customStartDate, customEndDate, isDemoMode, sourceMonthly]);
+  const { isDemoMode, rows, sourceMonthly, sourceCategories } = useAdminAccountsFinancialReportsData(period, customStartDate, customEndDate);
 
   const totalIncomeMinor = rows.reduce((sum, row) => sum + row.incomeMinor, 0);
   const totalExpenseMinor = rows.reduce((sum, row) => sum + row.expenseMinor, 0);

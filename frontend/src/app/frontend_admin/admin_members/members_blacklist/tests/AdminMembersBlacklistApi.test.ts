@@ -1,19 +1,33 @@
-import { AdminBlacklistApiContractMissingError,fetchAdminBlacklist,nonBlankAdminBlacklistDisplayValue } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api';
+import { fetchAdminBlacklist, nonBlankAdminBlacklistDisplayValue } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api';
 import { ADMIN_BLACKLIST_API_LIST } from '@/app/frontend_admin/admin_members/members_blacklist/config/admin_members_blacklist.url_config';
-import { ADMIN_BLACKLIST_MSW_HANDLERS } from '@/app/frontend_admin/admin_members/members_blacklist/mocks/scenarios/admin_members_blacklist.scenarios';
 import { apiFetch } from '@/app/frontend_admin/lib/api';
-import { afterEach,describe,expect,it,vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/app/frontend_admin/lib/api', () => ({ apiFetch: vi.fn() }));
+vi.mock('@/app/frontend_admin/lib/api', () => ({
+  apiFetch: vi.fn(),
+  createIdempotencyKey: vi.fn(() => 'idem-test-key'),
+}));
 
 describe('fetchAdminBlacklist API contract boundary', () => {
   afterEach(() => vi.clearAllMocks());
 
-  it('fails closed before transport until a verified endpoint and DTO contract are supplied', async () => {
-    await expect(fetchAdminBlacklist()).rejects.toBeInstanceOf(AdminBlacklistApiContractMissingError);
-    expect(ADMIN_BLACKLIST_API_LIST).toBeNull();
-    expect(ADMIN_BLACKLIST_MSW_HANDLERS).toHaveLength(0);
-    expect(apiFetch).not.toHaveBeenCalled();
+  it('calls the configured blacklist endpoint and maps valid records', async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-1',
+      data: [{ id: 'bl-1', studentName: 'Rohan', phone: '9876543210', reason: 'Noise', blacklistedBy: 'Admin', status: 'BLACKLISTED' }],
+    });
+    const records = await fetchAdminBlacklist();
+    expect(ADMIN_BLACKLIST_API_LIST).toBe('/api/v1/admin/members/blacklist');
+    expect(apiFetch).toHaveBeenCalledWith(ADMIN_BLACKLIST_API_LIST);
+    expect(records).toHaveLength(1);
+    expect(records[0]?.name).toBe('Rohan');
+  });
+
+  it('rejects malformed envelopes via Zod schema validation', async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce(undefined);
+    await expect(fetchAdminBlacklist()).rejects.toThrow();
   });
 });
 

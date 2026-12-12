@@ -9,14 +9,11 @@ AdminAccountsSeatGapReportTimeHorizonBar,
 type AdminAccountsSeatGapTimeHorizon,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/components/AdminAccountsSeatGapReportTimeHorizonBar';
 import { ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS, ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/config/admin_accounts_seat_gap_report.url_config';
-import { ADMIN_ACCOUNTING_SEAT_GAP_FIXTURES } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/config/admin_accounts_seat_gap_report.demo_data';
+import { useAdminAccountsSeatGapReportData } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/hooks/useAdminAccountsSeatGapReportData';
 import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
 import { buildAdminAccountsSeatGapReportCsv,downloadAdminAccountingCsv } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportExportUtils';
 import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportFormatCurrency';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { fetchAdminSeatGapReport } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/api/admin_accounts_seat_gap_report.api';
 import type { DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { TrendingUp } from 'lucide-react';
 import { useLocale,useTranslations } from 'next-intl';
 import { usePathname,useRouter,useSearchParams } from 'next/navigation';
@@ -29,7 +26,6 @@ import { toast } from 'sonner';
 export function AdminAccountsSeatGapReportPage() {
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -46,8 +42,7 @@ export function AdminAccountsSeatGapReportPage() {
       : 'all'
   );
   const [search, setSearch] = useState('');
-  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
-  const [liveRows, setLiveRows] = useState<AdminAccountingSeatGapRow[]>([]);
+  const { isDemoMode, sourceRows, selectedBranch, isAllBranches } = useAdminAccountsSeatGapReportData();
 
   // Global Time Horizon State
   const [timeRange, setTimeRange] = useState<AdminAccountsSeatGapTimeHorizon>('this_month');
@@ -92,42 +87,6 @@ export function AdminAccountsSeatGapReportPage() {
     else params.set(key, value);
     router.replace(`${pathname}${params.size ? `?${params.toString()}` : ''}`, { scroll: false });
   };
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminSeatGapReport(selectedBranchId)
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const rows = Array.isArray(res.data.rows) ? (res.data.rows as Array<Record<string, unknown>>) : [];
-        const mapped: AdminAccountingSeatGapRow[] = rows.map((r) => {
-          const lastOcc = String(r.lastOccupiedDate ?? '').slice(0, 10) || '—';
-          const revLossMinor = Number(r.revenueLossMinor ?? 0);
-          return {
-            seatNo: String(r.seatCode ?? r.seatId ?? '—'),
-            floor: String(r.floorLabel ?? 'Ground Floor'),
-            shift: String(r.shiftName ?? 'Morning') as AdminAccountingSeatGapRow['shift'],
-            lastOccupied: lastOcc,
-            lastOccupiedDate: lastOcc,
-            gapDays: Number(r.gapDays ?? 0),
-            dailyRateMinor: Number(r.estimatedDailyRateMinor ?? 0),
-            revenueLoss: Math.round(revLossMinor / 100),
-            revenueLossMinor: revLossMinor,
-            status: r.status === 'maintenance' ? 'maintenance' : 'vacant',
-            branchName: r.branchName ? String(r.branchName) : undefined,
-          };
-        });
-        setLiveRows(mapped);
-      })
-      .catch(() => {
-        if (active) setLiveRows([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, selectedBranchId]);
-
-  const sourceRows = useMemo(() => (isDemoMode ? ADMIN_ACCOUNTING_SEAT_GAP_FIXTURES : liveRows), [isDemoMode, liveRows]);
 
   const horizonMultiplier = useMemo(() => {
     switch (timeRange) {

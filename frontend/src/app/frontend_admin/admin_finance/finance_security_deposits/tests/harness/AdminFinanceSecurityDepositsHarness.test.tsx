@@ -1,7 +1,7 @@
 import { render,screen } from '@testing-library/react';
 import { describe,expect,it } from 'vitest';
-import { AdminFinanceSecurityDepositsHarness } from './AdminFinanceSecurityDepositsHarness';
-import { AdminFinanceSecurityDepositsScenarios } from './bootstrap';
+import { AdminFinanceSecurityDepositsHarness } from '@/app/frontend_admin/admin_finance/finance_security_deposits/tests/harness/AdminFinanceSecurityDepositsHarness';
+import { AdminFinanceSecurityDepositsScenarios } from '@/app/frontend_admin/admin_finance/finance_security_deposits/tests/harness/bootstrap';
 
 describe('admin_finance_security_deposits local scenario harness', () => {
   it.each(AdminFinanceSecurityDepositsScenarios)(

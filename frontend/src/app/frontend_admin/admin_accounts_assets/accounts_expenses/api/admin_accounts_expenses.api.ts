@@ -6,20 +6,23 @@ export async function fetchAdminExpenses(branchId?: string) {
   return apiFetch<unknown>(`${ADMIN_ACCOUNTS_EXPENSES_API.LIST}${qs}`, { method: 'GET' });
 }
 
-export async function createAdminExpense(body: {
-  branchId?: string;
-  expenseDate: string;
-  categoryName: string;
-  description: string;
-  amountMinor: number;
-  paidBy: string;
-  mode: 'CASH' | 'UPI' | 'CARD' | 'BANK';
-  notes?: string;
-  isPettyCashRequest?: boolean;
-}) {
+export async function createAdminExpense(
+  body: {
+    branchId?: string;
+    expenseDate: string;
+    categoryName: string;
+    description: string;
+    amountMinor: number;
+    paidBy: string;
+    mode: 'CASH' | 'UPI' | 'CARD' | 'BANK';
+    notes?: string;
+    isPettyCashRequest?: boolean;
+  },
+  idempotencyKey?: string,
+) {
   return apiFetch<Record<string, unknown>>(ADMIN_ACCOUNTS_EXPENSES_API.CREATE, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }
@@ -27,10 +30,11 @@ export async function createAdminExpense(body: {
 export async function updateAdminExpenseApproval(
   id: string,
   body: { status: 'APPROVED' | 'REJECTED'; rejectionReason?: string },
+  idempotencyKey?: string,
 ) {
   return apiFetch<unknown>(`${ADMIN_ACCOUNTS_EXPENSES_API.LIST}/${encodeURIComponent(id)}/approval`, {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
 }

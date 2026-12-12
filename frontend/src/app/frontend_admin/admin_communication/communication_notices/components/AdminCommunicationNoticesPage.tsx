@@ -8,15 +8,12 @@ import { AdminCommunicationNoticesConfirmDialogs } from '@/app/frontend_admin/ad
 import { AdminCommunicationNoticesEmergencyBanner } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesEmergencyBanner';
 import { AdminCommunicationNoticesKpiGrid } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesKpiGrid';
 import { ADMIN_COMMUNICATION_NOTICE_DEMO_DATA } from '@/app/frontend_admin/admin_communication/communication_notices/config/admin_communication_notices.demo_data';
-import {
-  createAdminCommunicationNotice,
-  deleteAdminCommunicationNotice,
-} from '@/app/frontend_admin/admin_communication/communication_notices/api/admin_communication_notices_api';
+import { useAdminCommunicationNoticesMutations } from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesMutations';
 import useAdminCommunicationNoticesQuery from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesQuery';
 import useAdminCommunicationNoticesUnsavedChangesGuard from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesUnsavedChangesGuard';
 import { createAdminCommunicationNoticeSchema, type AdminCommunicationNoticeFormValues } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
 import type { Notice } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
-import { getAdminCommunicationNoticeStatus } from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
+import { getAdminCommunicationNoticeStatus, mapApiNoticesToUi } from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
@@ -48,28 +45,8 @@ export function AdminCommunicationNoticesPage() {
   const { branches, selectedBranch, isAllBranches } = useAdminBranch();
 
   const noticesQuery = useAdminCommunicationNoticesQuery(!isDemoMode);
-  const apiNotices = useMemo<Notice[]>(
-    () => (noticesQuery.data ?? []).map((n) => {
-      const normalizedChannels = (n.channels ?? [])
-        .map((ch) => ch.toLowerCase())
-        .filter((ch): ch is 'whatsapp' | 'email' | 'sms' => ch === 'whatsapp' || ch === 'email' || ch === 'sms');
-      const isEmerg = n.priority === 'URGENT';
-      return {
-        id: String(n.id),
-        title: n.title,
-        message: n.message,
-        postedBy: 'Admin',
-        postedDate: n.createdAt.slice(0, 10),
-        validTill: n.validTill.slice(0, 10),
-        targetBranch: n.branchName ?? 'All Branches',
-        channels: normalizedChannels.length > 0 ? normalizedChannels : undefined,
-        priority: isEmerg ? 'EMERGENCY' : n.priority === 'IMPORTANT' ? 'URGENT' : 'STANDARD',
-        isEmergency: isEmerg,
-        status: getAdminCommunicationNoticeStatus(n.validTill),
-      };
-    }),
-    [noticesQuery.data]
-  );
+  const { createNotice, deleteNotice } = useAdminCommunicationNoticesMutations();
+  const apiNotices = useMemo<Notice[]>(() => mapApiNoticesToUi(noticesQuery.data ?? []), [noticesQuery.data]);
   const [demoNotices, setDemoNotices] = useState<Notice[]>(() =>
     isDemoMode
       ? ADMIN_COMMUNICATION_NOTICE_DEMO_DATA.map((notice) => ({
@@ -192,7 +169,7 @@ export function AdminCommunicationNoticesPage() {
           showToast(t('NOTICE_CREATE_BLOCKED_TOAST'));
           return;
         }
-        await createAdminCommunicationNotice({
+        await createNotice({
           branchId: targetBranchId,
           title: values.title.trim(),
           message: values.message.trim(),
@@ -231,7 +208,7 @@ export function AdminCommunicationNoticesPage() {
     if (!deleteItem) return;
     if (!isDemoMode) {
       try {
-        await deleteAdminCommunicationNotice(deleteItem.id);
+        await deleteNotice(deleteItem.id);
         await noticesQuery.refetch();
         showToast(t('NOTICE_DEMO_DELETED', { title: deleteItem.title }));
         setDeleteItem(null);

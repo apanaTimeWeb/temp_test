@@ -67,23 +67,29 @@ export async function fetchAdminPlans(): Promise<AdminPlansPlan[]> {
   return payload.map((plan) => mapApiPlanRecord(plan as Record<string, unknown>));
 }
 
-export async function createAdminPlan(payload: {
-  name: string;
-  priceMinor: number;
-  durationLabel: string;
-  durationDays: number;
-  features?: string[];
-  shiftRatesMinor?: Record<string, number>;
-  multiShiftDiscount?: string;
-  branchApplicability?: string;
-}): Promise<AdminPlansPlan> {
+export async function createAdminPlan(
+  payload: {
+    name: string;
+    priceMinor: number;
+    durationLabel: string;
+    durationDays: number;
+    features?: string[];
+    shiftRatesMinor?: Record<string, number>;
+    multiShiftDiscount?: string;
+    branchApplicability?: string;
+  },
+  idempotencyKey?: string
+): Promise<AdminPlansPlan> {
   const endpoint = ADMIN_MEMBERS_PLANS_API.LIST;
   if (!endpoint) throw new AdminPlansApiContractMissingError();
-  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown> }>(endpoint, {
+  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(endpoint, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to create plan');
+  }
   const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
   return mapApiPlanRecord(data);
 }
@@ -101,25 +107,32 @@ export async function updateAdminPlan(
     branchApplicability?: string;
     status?: 'ACTIVE' | 'INACTIVE';
   },
+  idempotencyKey?: string
 ): Promise<AdminPlansPlan> {
   const detailFn = ADMIN_MEMBERS_PLANS_API.DETAIL;
   if (!detailFn) throw new AdminPlansApiContractMissingError();
-  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown> }>(detailFn(id), {
+  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(detailFn(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to update plan');
+  }
   const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
   return mapApiPlanRecord(data);
 }
 
-export async function deleteAdminPlan(id: string): Promise<void> {
+export async function deleteAdminPlan(id: string, idempotencyKey?: string): Promise<void> {
   const detailFn = ADMIN_MEMBERS_PLANS_API.DETAIL;
   if (!detailFn) throw new AdminPlansApiContractMissingError();
-  await apiFetch(detailFn(id), {
+  const res = await apiFetch<{ success?: boolean; message?: string }>(detailFn(id), {
     method: 'DELETE',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to delete plan');
+  }
 }
 
 /** Feature-scoped TanStack Query keys for admin_plans. Keep server-state cache ownership inside this feature. */

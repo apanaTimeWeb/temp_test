@@ -52,22 +52,27 @@ export function mapDirectoryDomainToMember(row: Record<string, unknown>): AdminM
 export async function fetchAdminMembersDirectory(branchId?: string): Promise<AdminMembersMember[]> {
   const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_API_LIST}${qs}`, { method: 'GET' });
-  if (!res.success) return [];
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to load members directory');
+  }
   return extractArray(res.data).map(mapDirectoryDomainToMember);
 }
 
-export async function createAdminDirectoryMember(payload: {
-  branchId: string;
-  name: string;
-  email: string;
-  phone: string;
-  joinDate: string;
-  expiryDate: string;
-  category?: string;
-}): Promise<AdminMembersMember | null> {
+export async function createAdminDirectoryMember(
+  payload: {
+    branchId: string;
+    name: string;
+    email: string;
+    phone: string;
+    joinDate: string;
+    expiryDate: string;
+    category?: string;
+  },
+  idempotencyKey?: string
+): Promise<AdminMembersMember | null> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_API_LIST, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
@@ -79,10 +84,11 @@ export async function createAdminDirectoryMember(payload: {
 export async function updateAdminDirectoryMember(
   id: string,
   payload: { name?: string; phone?: string; category?: string },
+  idempotencyKey?: string
 ): Promise<AdminMembersMember | null> {
   const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}`, {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
@@ -91,10 +97,10 @@ export async function updateAdminDirectoryMember(
   return mapDirectoryDomainToMember(res.data);
 }
 
-export async function deleteAdminDirectoryMember(id: string): Promise<void> {
+export async function deleteAdminDirectoryMember(id: string, idempotencyKey?: string): Promise<void> {
   const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}`, {
     method: 'DELETE',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
   if (!res.success) {
     throw new Error(res.message || 'Failed to delete member');

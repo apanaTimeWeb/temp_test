@@ -1,27 +1,25 @@
 'use client';
 
-import { ADMIN_PLANS_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans.query_keys';
-import { createAdminPlan, deleteAdminPlan, updateAdminPlan } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
+import { ADMIN_MEMBERS_PLANS_DEMO_PLANS } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.demo_data';
 import AdminPlansDeleteDialog from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansDeleteDialog';
 import AdminPlansFormDialog from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansFormDialog';
 import { AdminMembersPlansKpiGrid } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansKpiGrid';
 import { AdminMembersPlansPlanCard } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansPlanCard';
 import { AdminMembersPlansPricingRuleSettings } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansPricingRuleSettings';
 import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
-import { useAdminPlans } from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansMain';
+import { useAdminPlans, useAdminPlansMutations } from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansMain';
 import type { AdminPlansFormValues, AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import type { AdminPlansEmptyStateProps } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
+import { printPlansCatalogHtml } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansPrintHtml';
 import {
   exportPlansCsv,
   exportPlansExcel,
   formatAdminPlansPrice,
-  printPlansCatalogHtml,
   removeAdminPlansDemoPlan,
   upsertAdminPlansDemoPlan,
-} from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansExports';
+} from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useQueryClient } from '@tanstack/react-query';
 import { Download, FileSpreadsheet, Plus, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
@@ -29,69 +27,14 @@ import { toast } from 'sonner';
 
 export { formatAdminPlansPrice, upsertAdminPlansDemoPlan, removeAdminPlansDemoPlan };
 
-const DEFAULT_DEMO_PLANS: AdminPlansPlan[] = [
-  {
-    id: 'demo-plan-1',
-    name: 'Full Day Dedicated Desk',
-    price: 6500,
-    currencyCode: 'INR',
-    amountUnit: 'major',
-    duration: 'Monthly',
-    durationDays: 30,
-    features: ['Reserved personal desk & ergonomic chair', 'High-speed Wi-Fi & power socket', 'Free tea/coffee & locker included'],
-    status: 'Active',
-    subscribers: 28,
-    branchApplicability: 'Downtown Central',
-  },
-  {
-    id: 'demo-plan-2',
-    name: 'Flexi Shift Half Day',
-    price: 3800,
-    currencyCode: 'INR',
-    amountUnit: 'major',
-    duration: 'Monthly',
-    durationDays: 30,
-    features: ['6-hour flexible access morning or evening', 'High-speed Wi-Fi & silent zone', 'Cafeteria access'],
-    status: 'Active',
-    subscribers: 42,
-    branchApplicability: 'All Branches',
-  },
-  {
-    id: 'demo-plan-3',
-    name: 'Night Owl Special',
-    price: 3200,
-    currencyCode: 'INR',
-    amountUnit: 'major',
-    duration: 'Monthly',
-    durationDays: 30,
-    features: ['10 PM to 6 AM uninterrupted access', 'Dedicated charging slot', 'Security & CCTV guarded'],
-    status: 'Active',
-    subscribers: 15,
-    branchApplicability: 'Westside Branch',
-  },
-  {
-    id: 'demo-plan-4',
-    name: 'Weekend Warrior Pass',
-    price: 1800,
-    currencyCode: 'INR',
-    amountUnit: 'major',
-    duration: 'Monthly',
-    durationDays: 30,
-    features: ['Saturday & Sunday unlimited access', 'High-speed Wi-Fi', 'Discussion room credits'],
-    status: 'Active',
-    subscribers: 19,
-    branchApplicability: 'North Hub',
-  },
-];
-
 export default function AdminPlansPage() {
   const t = useTranslations('ADMIN_PLANS');
   const locale = useLocale();
   const isDemoMode = isFrontendDemoModeEnabled();
-  const queryClient = useQueryClient();
   const { selectedBranch, isAllBranches } = useAdminBranch();
   const plansQuery = useAdminPlans(!isDemoMode);
-  const [demoPlans, setDemoPlans] = useState<AdminPlansPlan[]>(() => (isDemoMode ? [...DEFAULT_DEMO_PLANS] : []));
+  const { createMutation, updateMutation, deleteMutation } = useAdminPlansMutations();
+  const [demoPlans, setDemoPlans] = useState<AdminPlansPlan[]>(() => (isDemoMode ? [...ADMIN_MEMBERS_PLANS_DEMO_PLANS] : []));
   const plans: AdminPlansPlan[] = isDemoMode ? demoPlans : plansQuery.data ?? [];
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Inactive'>('all');
@@ -152,17 +95,18 @@ export default function AdminPlansPage() {
         branchApplicability: values.branchApplicability || 'All Branches',
       };
 
-      const op = editing && editingId ? updateAdminPlan(editingId, payload) : createAdminPlan(payload);
-      void op
-        .then((saved) => {
-          void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
+      const callbacks = {
+        onSuccess: (saved: AdminPlansPlan) => {
           toast.success(t(editing ? 'DEMO_PLAN_UPDATED' : 'DEMO_PLAN_CREATED', { name: saved.name }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-48-2' });
           setShowForm(false);
           setEditingId(null);
-        })
-        .catch((err) => {
+        },
+        onError: (err: unknown) => {
           toast.error(err instanceof Error ? err.message : t('PERSISTENCE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1' });
-        });
+        },
+      };
+      if (editing && editingId) updateMutation.mutate({ id: editingId, payload }, callbacks);
+      else createMutation.mutate(payload, callbacks);
       return;
     }
     const nextPlan: AdminPlansPlan = {
@@ -195,16 +139,16 @@ export default function AdminPlansPage() {
     if (!isDemoMode) {
       const targetId = deleteId;
       const targetName = planToDelete?.name ?? '';
-      void deleteAdminPlan(targetId)
-        .then(() => {
-          void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
+      deleteMutation.mutate(targetId, {
+        onSuccess: () => {
           toast.success(t('DEMO_PLAN_DELETED', { name: targetName }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-55-4' });
           setDeleteId(null);
-        })
-        .catch((err) => {
+        },
+        onError: (err) => {
           toast.error(err instanceof Error ? err.message : t('DELETE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-53-3' });
           setDeleteId(null);
-        });
+        },
+      });
       return;
     }
     setDemoPlans((current) => removeAdminPlansDemoPlan(current, deleteId));

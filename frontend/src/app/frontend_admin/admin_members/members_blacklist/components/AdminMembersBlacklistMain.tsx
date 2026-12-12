@@ -13,7 +13,7 @@ import {
   exportBlacklistCsv,
   exportBlacklistExcel,
   formatAdminBlacklistDate,
-} from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistExports';
+} from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistCsvExcel';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { type DataGridCellParams, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { AlertOctagon, Download, FileSpreadsheet, X } from 'lucide-react';

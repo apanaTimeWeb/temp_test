@@ -79,26 +79,32 @@ export async function createAdminBlacklistEntry(payload: {
   blockedBiometric?: boolean;
   confiscatedDeposit?: boolean;
   incidentNotes?: string;
-}): Promise<AdminBlacklistRecord> {
+}, idempotencyKey?: string): Promise<AdminBlacklistRecord> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
   if (!endpoint) throw new AdminBlacklistApiContractMissingError();
   const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(endpoint, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(payload),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to create blacklist entry');
+  }
   const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
   return mapBlacklistRecord(data);
 }
 
-export async function revokeAdminBlacklistEntry(id: string, pardonReason?: string): Promise<void> {
+export async function revokeAdminBlacklistEntry(id: string, pardonReason?: string, idempotencyKey?: string): Promise<void> {
   const detailFn = ADMIN_MEMBERS_BLACKLIST_API.DETAIL;
   if (!detailFn) throw new AdminBlacklistApiContractMissingError();
-  await apiFetch(`${detailFn(id)}/revoke`, {
+  const res = await apiFetch<{ success?: boolean; message?: string }>(`${detailFn(id)}/revoke`, {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify({ pardonReason: pardonReason?.trim() || 'Administrative pardon' }),
   });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to revoke blacklist entry');
+  }
 }
 
 /** Feature-scoped TanStack Query keys for admin_blacklist. Keep server-state cache ownership inside this feature. */

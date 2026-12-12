@@ -1,21 +1,13 @@
 'use client';
 
 import { AdminCommunicationNotificationCenterKpis } from '@/app/frontend_admin/admin_communication/communication_notification_center/components/AdminCommunicationNotificationCenterKpis';
-import { ADMIN_COMMUNICATION_NOTIFICATION_DEMO_DATA } from '@/app/frontend_admin/admin_communication/communication_notification_center/config/admin_communication_notification_center.demo_data';
 import { ADMIN_COMMUNICATION_NOTIFICATION_CATEGORIES } from '@/app/frontend_admin/admin_communication/communication_notification_center/config/admin_communication_notification_center.url_config';
-import type { AdminCommunicationNotification, AdminCommunicationNotificationCategory } from '@/app/frontend_admin/admin_communication/communication_notification_center/types/AdminCommunicationNotificationCenterTypes';
+import { useAdminCommunicationNotificationCenterData } from '@/app/frontend_admin/admin_communication/communication_notification_center/hooks/useAdminCommunicationNotificationCenterData';
+import type { AdminCommunicationNotificationCategory } from '@/app/frontend_admin/admin_communication/communication_notification_center/types/AdminCommunicationNotificationCenterTypes';
 import {
   countUnreadAdminCommunicationNotifications,
   filterAdminCommunicationNotifications,
-  markAdminCommunicationNotificationsRead,
 } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
-import {
-  fetchAdminNotifications,
-  markAdminNotificationRead,
-  markAllAdminNotificationsRead,
-} from '@/app/frontend_admin/admin_communication/communication_notification_center/api/admin_communication_notification_center.api';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   Armchair,
   Bell,
@@ -29,7 +21,7 @@ import {
   Search,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const CATEGORY_ICON_CONFIG = {
   Finance: { box: 'border-success bg-success-bg text-success-text', Icon: IndianRupee },
@@ -53,58 +45,10 @@ function CategoryBadgeIcon({ category }: { category: string }) {
 
 export function AdminCommunicationNotificationCenterPage() {
   const t = useTranslations('ADMIN_COMMUNICATION');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [cat, setCat] = useState<AdminCommunicationNotificationCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [notifs, setNotifs] = useState<AdminCommunicationNotification[]>(() =>
-    isDemoMode ? ADMIN_COMMUNICATION_NOTIFICATION_DEMO_DATA : []
-  );
-  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminNotifications(selectedBranchId)
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const mapped: AdminCommunicationNotification[] = rows.map((raw) => {
-          const r = raw as Record<string, unknown>;
-          const catRaw = String(r.category ?? 'Operations');
-          const category =
-            catRaw === 'Finance' || catRaw === 'CRM' || catRaw === 'Operations' || catRaw === 'Attendance'
-              ? catRaw
-              : 'Operations';
-          const prio = String(r.priority ?? 'MEDIUM').toUpperCase();
-          return {
-            id: String(r.id ?? ''),
-            category,
-            icon: String(r.icon ?? 'bell'),
-            titleKey: 'SAMPLE_SUBSCRIPTIONS_EXPIRE_TITLE',
-            descriptionKey: 'SAMPLE_SUBSCRIPTIONS_EXPIRE_DESCRIPTION',
-            timeKey: 'TIME_TWO_HOURS_AGO',
-            titleText: String(r.title ?? 'Notification'),
-            descriptionText: String(r.message ?? ''),
-            timeText: String(r.createdAt ?? '').slice(0, 10) || '—',
-            priority: prio === 'HIGH' || prio === 'URGENT' ? 'High' : 'Medium',
-            link: String(r.actionLink ?? '/admin/admin_dashboard/dashboard_overview'),
-            read: Boolean(r.isRead),
-            branch: r.branchName ? String(r.branchName) : undefined,
-          };
-        });
-        setNotifs(mapped);
-      })
-      .catch(() => {
-        if (active) setNotifs([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, selectedBranchId]);
+  const { notifs, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead } =
+    useAdminCommunicationNotificationCenterData();
 
   const branchFiltered = notifs.filter((n) =>
     isAllBranches || !selectedBranch || !n.branch || n.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(n.branch.toLowerCase())
@@ -124,19 +68,6 @@ export function AdminCommunicationNotificationCenterPage() {
 
   const unread = countUnreadAdminCommunicationNotifications(branchFiltered);
   const highPriorityCount = branchFiltered.filter((n) => n.priority === 'High').length;
-  const markAllRead = () => {
-    if (!isDemoMode) {
-      void markAllAdminNotificationsRead(selectedBranchId).catch(() => undefined);
-    }
-    setNotifs((previous) => markAdminCommunicationNotificationsRead(previous));
-  };
-  const toggleNotificationRead = (id: string) => {
-    const target = notifs.find((n) => n.id === id);
-    if (!isDemoMode && target && !target.read) {
-      void markAdminNotificationRead(id).catch(() => undefined);
-    }
-    setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, read: !n.read } : n)));
-  };
 
   const getCategoryCount = (categoryId: AdminCommunicationNotificationCategory) => {
     if (categoryId === 'All') return branchFiltered.length;
