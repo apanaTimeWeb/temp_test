@@ -75,7 +75,10 @@ export class AdminSeatsManagementService {
   ): Promise<ApiSuccess<AdminSeatsManagementDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const { page: safePage, limit: safeLimit } = parseNumberedPage(page, limit ?? 50);
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({
+      ...(page !== undefined ? { page } : {}),
+      limit: limit ?? 50,
+    });
     const ds = this.assertDb();
     try {
       const { items, total } = await this.readRepository.listByLibraryId(

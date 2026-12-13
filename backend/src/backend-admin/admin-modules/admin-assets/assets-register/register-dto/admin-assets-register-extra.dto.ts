@@ -75,4 +75,8 @@ export class AdminAssetsRegisterListQueryDto extends PaginationQueryDto {
   @IsString()
   @MaxLength(32)
   amcStatus?: string;
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }

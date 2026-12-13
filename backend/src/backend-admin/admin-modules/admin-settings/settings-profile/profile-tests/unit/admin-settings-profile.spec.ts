@@ -68,14 +68,14 @@ describe('AdminSettingsProfile unit suite', () => {
     const mapper = new AdminSettingsProfileMapper();
     const salt = randomBytes(16).toString('hex');
     const hash = `${salt}:${scryptSync('OldPass123', salt, 64).toString('hex')}`;
-    let updatedHash: string | null = null;
+    const capture = { updatedHash: '' };
 
     const readRepo = {
       findUserForPasswordChange: async () => ({ id: USER_ID, email: 'admin@takshila.org', password_hash: hash }),
     } as unknown as AdminSettingsProfileReadRepository;
     const writeRepo = {
       updateUserPassword: async (_m: EntityManager, _u: string, _e: string, nextHash: string) => {
-        updatedHash = nextHash;
+        capture.updatedHash = nextHash;
       },
     } as unknown as AdminSettingsProfileWriteRepository;
     const ds = {
@@ -97,6 +97,6 @@ describe('AdminSettingsProfile unit suite', () => {
     });
     assert.equal(ok.data.updated, true);
     assert.equal(ok.data.mustChangePassword, false);
-    assert.ok(updatedHash && updatedHash.includes(':'));
+    assert.ok(capture.updatedHash.includes(':'));
   });
 });

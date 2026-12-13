@@ -66,7 +66,7 @@ export class AdminMembersCouponsService {
     search?: string,
   ): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const { page: safePage, limit: safeLimit } = parseNumberedPage(page, limit);
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
       const { items, total } = await this.repository.listByLibraryId(

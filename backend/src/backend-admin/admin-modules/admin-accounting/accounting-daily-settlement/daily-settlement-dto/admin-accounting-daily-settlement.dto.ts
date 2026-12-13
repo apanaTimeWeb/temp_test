@@ -139,4 +139,8 @@ export class AdminAccountingDailySettlementListQueryDto extends PaginationQueryD
   @IsOptional()
   @IsDateString()
   declare endDate?: string;
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }

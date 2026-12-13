@@ -66,7 +66,7 @@ export class AdminFinanceSecurityDepositsService {
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const { page: safePage, limit: safeLimit } = parseNumberedPage(page, limit);
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
       const { items, total } = await this.repository.listByLibraryId(

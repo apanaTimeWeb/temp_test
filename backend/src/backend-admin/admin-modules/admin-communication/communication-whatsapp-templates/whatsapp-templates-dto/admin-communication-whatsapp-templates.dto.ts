@@ -105,4 +105,9 @@ export class AdminCommunicationWhatsappTemplatesListQueryDto extends PaginationQ
   @IsString()
   @MaxLength(16)
   format?: string;
+  @ApiPropertyOptional({ example: '' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
 }

@@ -78,4 +78,9 @@ export class AdminCommunicationNotificationCenterListQueryDto extends Pagination
   @IsString()
   @MaxLength(16)
   format?: string;
+  @ApiPropertyOptional({ example: '' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
 }

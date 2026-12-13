@@ -109,4 +109,8 @@ export class AdminCommunicationComplaintsListQueryDto extends PaginationQueryDto
   @IsOptional()
   @IsIn(['true', 'false'])
   escalated?: 'true' | 'false';
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }

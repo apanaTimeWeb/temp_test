@@ -23,4 +23,9 @@ export class AdminMembersDirectoryListQueryDto extends PaginationQueryDto {
   @IsString()
   @MaxLength(16)
   declare format?: string;
+  @ApiPropertyOptional({ example: '' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
 }
