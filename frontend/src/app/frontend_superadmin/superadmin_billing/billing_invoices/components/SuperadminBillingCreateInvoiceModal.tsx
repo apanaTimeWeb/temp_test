@@ -163,7 +163,7 @@ export default function SuperadminBillingCreateInvoiceModal({
               <PlusCircle size={20} className="text-primary" />
               <div>
                 <h2 className="text-base sm:text-lg font-bold text-primary">Create Platform Tax Invoice</h2>
-                <p className="text-[11px] text-secondary">Generate GST-compliant SaaS invoice with automated tax calculations</p>
+                <p className="text-xs text-text-secondary">Generate GST-compliant SaaS invoice with automated tax calculations</p>
               </div>
             </div>
             <button type="button" onClick={onClose} className="text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer">

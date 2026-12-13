@@ -15,3 +15,16 @@ export type ManagerFinanceSecurityDepositsRouteQueryProps = {
 export type ManagerFinanceSecurityDepositsPageProps = {
   searchParams?: Promise<ManagerFinanceSecurityDepositsSearchParams>;
 };
+
+export type ManagerFinanceSecurityDepositsSampleDeposit = {
+  id: number;
+  studentName: string;
+  smartId: string;
+  depositAmount: number;
+  collectedBy: string;
+  collectedDate: string;
+  deductionAmount: number;
+  deductionReason?: string;
+  status: 'held' | 'refunded' | 'forfeited';
+  refundedDate?: string;
+};

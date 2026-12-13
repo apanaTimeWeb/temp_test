@@ -25,7 +25,6 @@ import { toast } from 'sonner';
 interface AdminMembersDirectoryMemberDetailCardProps {
   member: AdminMembersMember;
   detailTab: string;
-  isDemoMode: boolean;
   onEdit?: (member: AdminMembersMember) => void;
   onSelectTab?: (tab: string) => void;
 }

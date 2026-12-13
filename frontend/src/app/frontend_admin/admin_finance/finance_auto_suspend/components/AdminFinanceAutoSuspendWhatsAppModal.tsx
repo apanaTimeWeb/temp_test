@@ -120,7 +120,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
               <MessageCircle size={13} aria-hidden="true" />
               <span>Message Template</span>
             </label>
-            <span className="text-[11px] text-text-secondary">Editable preview</span>
+            <span className="text-micro text-text-secondary">Editable preview</span>
           </div>
           <textarea
             maxLength={1000}

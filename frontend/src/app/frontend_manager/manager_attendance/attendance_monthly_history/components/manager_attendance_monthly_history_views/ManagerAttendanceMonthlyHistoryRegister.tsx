@@ -100,7 +100,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead className="whitespace-nowrap">
-              <tr className="bg-muted text-secondary uppercase tracking-wider text-[11px] border-b border-border">
+              <tr className="bg-muted text-secondary uppercase tracking-wider text-micro border-b border-border">
                 <th className="py-3 px-4 font-semibold">Student Name &amp; ID</th>
                 <th className="py-3 px-4 font-semibold">Shift &amp; Seat</th>
                 <th className="py-3 px-4 font-semibold min-w-[160px]">Monthly Attendance %</th>
@@ -137,7 +137,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
                             <span className="font-bold text-primary block leading-tight group-hover:text-primary motion-safe:transition-colors">
                               {item.studentName}
                             </span>
-                            <span className="font-mono text-[11px] text-secondary mt-0.5 block">
+                            <span className="font-mono text-micro text-secondary mt-0.5 block">
                               {item.smartId}
                             </span>
                           </div>
@@ -146,10 +146,10 @@ export function ManagerAttendanceMonthlyHistoryRegister({
 
                       <td className="py-3 px-4">
                         <div className="space-y-0.5">
-                          <span className="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-primary-subtle text-primary border border-border">
+                          <span className="inline-block px-2 py-0.5 rounded text-micro font-semibold bg-primary-subtle text-primary border border-border">
                             {item.shift} Shift
                           </span>
-                          <span className="block text-[11px] text-secondary font-mono">{item.seat}</span>
+                          <span className="block text-micro text-secondary font-mono">{item.seat}</span>
                         </div>
                       </td>
 
@@ -167,7 +167,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
                             >
                               {item.attendanceRate}%
                             </span>
-                            <span className="text-[11px] text-secondary">
+                            <span className="text-micro text-secondary">
                               {item.presentDays}/{item.totalWorkingDays} days
                             </span>
                           </div>

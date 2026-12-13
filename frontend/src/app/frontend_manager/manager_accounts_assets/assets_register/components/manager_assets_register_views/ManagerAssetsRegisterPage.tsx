@@ -11,22 +11,20 @@ import {
   type AssetSortField,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_views/ManagerAssetsRegisterTable';
 import { ManagerAssetsRegisterToolbar } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_views/ManagerAssetsRegisterToolbar';
-import { type ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterDemoRepository';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import { useManagerAssetsRegisterData } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterData';
 import { useManagerAssetsCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterFormattingHook';
 import type { ManagerAssetsRegisterMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterMainTypes';
 import { exportAssetsRegisterCsv } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterExportHelpers';
 import { Download, Plus, Printer } from 'lucide-react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsRegisterMainProps) {
   const tManagerUi = useTranslations('manager.manager_assets.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerAssetsCurrency = useManagerAssetsCurrencyFormatter();
-  const { assets, confirmAddAsset, toggleAssetStatus, removeAsset } = useManagerAssetsRegisterData(isDemoMode);
+  const { assets, confirmAddAsset, toggleAssetStatus, removeAsset } = useManagerAssetsRegisterData();
   const [statusFilter, setStatusFilter] = useState('all');
   const [catFilter, setCatFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');

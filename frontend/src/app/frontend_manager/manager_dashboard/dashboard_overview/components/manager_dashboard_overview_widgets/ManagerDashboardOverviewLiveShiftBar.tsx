@@ -31,12 +31,12 @@ export function ManagerDashboardOverviewLiveShiftBar({
               <span className="text-xs font-bold uppercase tracking-wider text-primary">
                 Current Shift
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-success-bg text-success border border-border">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success border border-border">
                 <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 Live Active
               </span>
               {timeRangeLabel && (
-                <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
+                <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
                   [{timeRangeLabel}]
                 </span>
               )}
@@ -58,18 +58,18 @@ export function ManagerDashboardOverviewLiveShiftBar({
           <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface-highlight border border-border shadow-xs">
             <div className="relative">
               <Users size={18} className="text-primary shrink-0" />
-              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-ping" />
-              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500" />
+              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-success motion-safe:animate-ping" />
+              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-success" />
             </div>
             <div className="text-xs">
               <div className="flex items-center gap-1 font-bold text-foreground">
                 <span className="text-sm font-extrabold text-primary">{activeOccupancy}</span>
                 <span className="text-muted-foreground font-normal">/ {totalCapacity}</span>
-                <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 ml-1">
+                <span className="text-micro font-semibold text-success ml-1">
                   ({occupancyPercentage}% Occupied)
                 </span>
               </div>
-              <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+              <p className="text-micro text-muted-foreground flex items-center gap-1">
                 <span className="font-semibold text-foreground">Live In Hall</span>
                 <span>• Floor 1: 24 · Floor 2: 14</span>
               </p>
@@ -89,7 +89,7 @@ export function ManagerDashboardOverviewLiveShiftBar({
                   <span>{overstayCount} Overstay Alerts</span>
                   <ArrowRight size={12} className="text-warning group-hover:translate-x-0.5 motion-safe:transition-transform" />
                 </div>
-                <p className="text-[10px] text-muted-foreground">Past morning cutoff</p>
+                <p className="text-micro text-muted-foreground">Past morning cutoff</p>
               </div>
             </Link>
           ) : (

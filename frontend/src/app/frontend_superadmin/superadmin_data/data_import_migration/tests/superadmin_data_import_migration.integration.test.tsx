@@ -9,9 +9,22 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('@/lib/runtimeFeatures', () => ({
-  isFrontendDemoModeEnabled: () => true,
-}));
+import {
+  MOCK_IMPORT_OVERVIEW,
+  MOCK_IMPORT_BATCHES,
+  MOCK_PREFLIGHT_RESULT,
+} from '@/app/frontend_superadmin/superadmin_data/data_import_migration/mocks/fixtures/superadmin_data_import_migration.fixtures';
+
+vi.mock(
+  '@/app/frontend_superadmin/superadmin_data/data_import_migration/api/superadmin_data_import_migration.api',
+  () => ({
+    fetchImportOverview: vi.fn().mockResolvedValue(MOCK_IMPORT_OVERVIEW),
+    fetchImportBatches: vi.fn().mockResolvedValue(MOCK_IMPORT_BATCHES),
+    runPreflightValidation: vi.fn().mockResolvedValue(MOCK_PREFLIGHT_RESULT),
+    commitImportBatch: vi.fn().mockResolvedValue(MOCK_IMPORT_BATCHES[0]),
+    rollbackImportBatch: vi.fn().mockResolvedValue({ success: true, batchId: 'batch-1' }),
+  })
+);
 
 import { SuperadminDataImportMigrationHarness } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/tests/harness/SuperadminDataImportMigrationHarness';
 import { SuperadminDataImportMigrationMain } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/components/SuperadminDataImportMigrationMain';

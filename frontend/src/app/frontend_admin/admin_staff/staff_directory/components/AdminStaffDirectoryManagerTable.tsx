@@ -81,7 +81,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
   const renderStatusActionButtons = (manager: AdminStaffDirectoryManager, compact = false) => {
     if (!onUpdateStatus) return null;
     const base = compact
-      ? 'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold motion-safe:transition-colors'
+      ? 'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-micro font-semibold motion-safe:transition-colors'
       : 'inline-flex min-h-10 px-2.5 items-center gap-1 rounded-md border text-xs font-semibold';
     if (manager.status === 'Active') {
       return (

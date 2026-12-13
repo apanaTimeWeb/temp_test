@@ -3,17 +3,15 @@
 import '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css';
 import { ManagerCommunicationNotificationCenterAlertCard } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterAlertCard';
 import { useManagerMyNotificationsData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { CheckCheck, CheckCircle2, Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 
 export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [selectedNotificationId, setSelectedNotificationId] = useState<string | null>(isDemoMode ? 'notif-1' : null);
-  const { notificationList, toggleRead, markAllRead, dismissNotification } = useManagerMyNotificationsData(isDemoMode);
+  const [selectedNotificationId, setSelectedNotificationId] = useState<string | null>(null);
+  const { notificationList, toggleRead, markAllRead, dismissNotification } = useManagerMyNotificationsData();
 
   const unreadCount = notificationList.filter((n) => !n.isRead).length;
 
@@ -41,11 +39,11 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   });
 
   const CATEGORY_CHIPS = [
-    { id: 'all', label: 'All Alerts', count: notificationList.length, activeClass: 'mnc-chip--indigo-sm', badgeBorderClass: 'border-indigo-500' },
-    { id: 'unread', label: 'Unread', count: unreadCount, activeClass: 'mnc-chip--indigo', badgeBorderClass: 'border-indigo-500' },
-    { id: 'admissions', label: 'Admissions', activeClass: 'mnc-chip--emerald', badgeBorderClass: 'border-emerald-500' },
-    { id: 'maintenance', label: 'Maintenance', activeClass: 'mnc-chip--amber', badgeBorderClass: 'border-amber-500' },
-    { id: 'security', label: 'Security', activeClass: 'mnc-chip--rose', badgeBorderClass: 'border-rose-500' },
+    { id: 'all', label: 'All Alerts', count: notificationList.length, activeClass: 'mnc-chip--indigo-sm', badgeBorderClass: 'border-primary' },
+    { id: 'unread', label: 'Unread', count: unreadCount, activeClass: 'mnc-chip--indigo', badgeBorderClass: 'border-primary' },
+    { id: 'admissions', label: 'Admissions', activeClass: 'mnc-chip--emerald', badgeBorderClass: 'border-success' },
+    { id: 'maintenance', label: 'Maintenance', activeClass: 'mnc-chip--amber', badgeBorderClass: 'border-warning' },
+    { id: 'security', label: 'Security', activeClass: 'mnc-chip--rose', badgeBorderClass: 'border-danger' },
   ];
 
   return (
@@ -55,7 +53,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
           <h2 className="text-lg sm:text-xl font-bold text-primary flex items-center gap-2">
             <span>{tManagerUi('my_system_notifications')}</span>
             {unreadCount > 0 && (
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 motion-safe:animate-pulse">
+              <span className="text-micro font-extrabold uppercase px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 motion-safe:animate-pulse">
                 {unreadCount} New
               </span>
             )}
@@ -70,7 +68,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 motion-safe:transition-all cursor-pointer"
             >
               <CheckCheck size={14} />
               <span>Mark all as read</span>
@@ -97,7 +95,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
               <span>{cat.label}</span>
               {typeof cat.count === 'number' && (
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full border ${isSelected ? `bg-white/40 dark:bg-slate-900/40 text-slate-900 dark:text-white ${cat.badgeBorderClass}` : 'bg-surface border-border text-secondary'
+                  className={`text-micro px-1.5 py-0.2 rounded-full border ${isSelected ? `bg-card/60 text-primary ${cat.badgeBorderClass}` : 'bg-surface border-border text-secondary'
                     }`}
                 >
                   {cat.count}
@@ -111,7 +109,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
       <div className="space-y-3">
         {filteredNotifications.length === 0 ? (
           <div className="p-8 text-center rounded-2xl border border-dashed border-border bg-card">
-            <CheckCircle2 size={32} className="mx-auto text-emerald-600 dark:text-emerald-400 mb-2 opacity-80" />
+            <CheckCircle2 size={32} className="mx-auto text-success mb-2 opacity-80" />
             <h4 className="text-sm font-bold text-primary">No notifications found</h4>
             <p className="text-xs text-secondary mt-1">You are all caught up on system broadcasts.</p>
           </div>

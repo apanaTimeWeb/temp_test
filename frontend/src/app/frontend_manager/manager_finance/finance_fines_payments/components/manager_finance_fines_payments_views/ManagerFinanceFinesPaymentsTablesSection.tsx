@@ -94,12 +94,12 @@ export default function ManagerFinanceFinesPaymentsTablesSection({
   const isPending = activeTab === 'pending';
   const badgeTone = isPendingTab
     ? isPending
-      ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
-      : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+      ? 'bg-danger-bg text-danger border-danger/20'
+      : 'bg-warning-bg text-warning border-warning/20'
     : isPaidTab
-      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-      : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20';
-  const dotTone = isPendingTab ? (isPending ? 'bg-rose-500' : 'bg-amber-500') : isPaidTab ? 'bg-emerald-500' : 'bg-blue-500';
+      ? 'bg-success-bg text-success border-success/20'
+      : 'bg-info-bg text-info border-info/20';
+  const dotTone = isPendingTab ? (isPending ? 'bg-danger' : 'bg-warning') : isPaidTab ? 'bg-success' : 'bg-info';
   const subtitle = isPendingTab
     ? `Filter, inspect, and export ${isPending ? 'pending' : 'partially paid'} student fine records.`
     : isPaidTab

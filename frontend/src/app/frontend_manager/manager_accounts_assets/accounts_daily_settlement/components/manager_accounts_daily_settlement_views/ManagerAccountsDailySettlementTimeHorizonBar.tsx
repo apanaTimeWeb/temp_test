@@ -44,7 +44,7 @@ export function ManagerAccountsDailySettlementTimeHorizonBar({
           <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
             Settlement Audit Date
           </span>
-          <span className="text-[11px] font-semibold text-primary">
+          <span className="text-micro font-semibold text-primary">
             Filtering drawer logs for:{' '}
             <strong className="text-indigo-600 dark:text-indigo-400">
               {timeHorizon === 'custom' ? settlementDate : horizonOptions.find((h) => h.id === timeHorizon)?.label || 'All Dates'}

@@ -50,16 +50,14 @@ export function getTimeHorizonLabel(
 export function buildFinesDashboardKpis(
   base: FinesDashboardAmounts,
   timeHorizon: ManagerFinanceTimeHorizon,
-  isDemoMode: boolean,
   formatCurrency: (n: number) => string,
 ): DashboardKpiItem[] {
-  const factor = !isDemoMode ? 1 : timeHorizon === 'today' ? 1 : timeHorizon === 'this_week' ? 5.2 : timeHorizon === 'all' ? 28 : 22;
   const sub = timeHorizon === 'today' ? 'Collected today' : timeHorizon === 'this_week' ? 'Collected this week' : timeHorizon === 'all' ? 'All-time collections' : 'Collected this month';
   return [
-    { id: 'todaysCollection', labelKey: 'todays_collection', value: formatCurrency(Math.round(base.todaysCollection * factor)), subtitle: sub, icon: IndianRupee, color: 'text-success', bg: 'bg-success-bg border-border', targetTab: 'receipts', filterType: 'all' },
+    { id: 'todaysCollection', labelKey: 'todays_collection', value: formatCurrency(Math.round(base.todaysCollection)), subtitle: sub, icon: IndianRupee, color: 'text-success', bg: 'bg-success-bg border-border', targetTab: 'receipts', filterType: 'all' },
     { id: 'totalPending', labelKey: 'total_pending_fines', value: formatCurrency(base.totalPendingFines), subtitle: 'Pending dues', icon: AlertCircle, color: 'text-danger', bg: 'bg-danger-bg border-border', targetTab: 'pending', filterType: 'all' },
     { id: 'overdueFines', labelKey: 'overdue_fines_kpi', value: formatCurrency(base.overdueFines), subtitle: 'Requires immediate follow-up', icon: Clock, color: 'text-warning', bg: 'bg-warning-bg border-border', targetTab: 'pending', filterType: 'all' },
     { id: 'lostBookCharges', labelKey: 'lost_book_charges_kpi', value: formatCurrency(base.lostBookCharges), subtitle: 'Replacement penalties', icon: FileText, color: 'text-info', bg: 'bg-info-bg border-border', targetTab: 'pending', filterType: 'Lost Book Charge' },
-    { id: 'damageCharges', labelKey: 'damage_charges_kpi', value: formatCurrency(base.damageCharges), subtitle: 'Property restitution', icon: AlertTriangle, color: 'text-purple', bg: 'bg-purple-bg border-border', targetTab: 'pending', filterType: 'Damage Charge' },
+    { id: 'damageCharges', labelKey: 'damage_charges_kpi', value: formatCurrency(base.damageCharges), subtitle: 'Property restitution', icon: AlertTriangle, color: 'text-accent', bg: 'bg-accent-subtle border-border', targetTab: 'pending', filterType: 'Damage Charge' },
   ];
 }

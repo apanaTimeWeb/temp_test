@@ -53,35 +53,35 @@ export function SuperadminFeaturesToggleSwitch({
       disabled={disabled}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      className={`relative inline-flex items-center shrink-0 rounded-full select-none cursor-pointer motion-safe:transition-colors motion-safe:duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-[#0a0d24] sa-toggle-switch--${size} ${
+      className={`relative inline-flex items-center shrink-0 rounded-full select-none cursor-pointer motion-safe:transition-colors motion-safe:duration-200 focus:outline-hidden focus:ring-2 focus:ring-focus-ring sa-toggle-switch--${size} ${
         checked ? 'sa-toggle-switch--checked' : ''
       } ${
         disabled
-          ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700'
+          ? 'opacity-40 cursor-not-allowed bg-surface border border-border'
           : checked
-          ? 'bg-white dark:bg-[#16a34a] hover:bg-slate-100 dark:hover:bg-[#15803d] border border-emerald-400/40 shadow-md shadow-emerald-500/25 active:scale-95'
-          : 'bg-slate-700 hover:bg-slate-600 border border-slate-600/80 shadow-inner active:scale-95'
+          ? 'bg-success border border-border shadow-card motion-safe:active:scale-95'
+          : 'bg-surface-hover border border-border shadow-inner motion-safe:active:scale-95'
       } ${className}`}
     >
       {/* Background Labels */}
       {checked ? (
         <span
-          className={`sa-toggle-switch-label-on--${size} absolute font-black tracking-wider text-slate-900 dark:text-white select-none pointer-events-none uppercase leading-none drop-shadow-xs`}
+          className={`sa-toggle-switch-label-on--${size} absolute font-black tracking-wider text-on-primary select-none pointer-events-none uppercase leading-none`}
         >
           {labelOn}
         </span>
       ) : (
         <span
-          className={`sa-toggle-switch-label-off--${size} absolute font-black tracking-wider text-slate-800 dark:text-slate-200 select-none pointer-events-none uppercase leading-none`}
+          className={`sa-toggle-switch-label-off--${size} absolute font-black tracking-wider text-text-secondary select-none pointer-events-none uppercase leading-none`}
         >
           {labelOff}
         </span>
       )}
 
-      {/* Solid Pure White Circular Knob */}
+      {/* Solid Circular Knob */}
       <span
         aria-hidden="true"
-        className={`sa-toggle-switch-knob sa-toggle-switch-knob--${size} pointer-events-none inline-block rounded-full bg-white shadow-md shadow-black/40 shrink-0`}
+        className={`sa-toggle-switch-knob sa-toggle-switch-knob--${size} pointer-events-none inline-block rounded-full bg-card shadow-card shrink-0`}
       />
     </button>
   );

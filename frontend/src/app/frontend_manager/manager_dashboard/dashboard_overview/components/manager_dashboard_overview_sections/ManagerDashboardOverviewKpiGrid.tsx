@@ -110,10 +110,10 @@ export function ManagerDashboardOverviewKpiGrid({
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                       tone === 'up'
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                        ? 'bg-success/20 text-success border border-success/30'
                         : tone === 'down'
-                        ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30'
-                        : 'bg-slate-700/40 text-slate-700 dark:text-slate-300 border border-slate-600/40'
+                        ? 'bg-danger/20 text-danger border border-danger/30'
+                        : 'bg-surface-highlight text-secondary border border-border'
                     }`}
                   >
                     {tone === 'up' && <TrendingUp size={11} />}
@@ -122,7 +122,7 @@ export function ManagerDashboardOverviewKpiGrid({
                   </span>
                   <ChevronRight
                     size={15}
-                    className="text-slate-600 dark:text-slate-400 opacity-50 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 motion-safe:transition-all shrink-0"
+                    className="text-secondary opacity-50 group-hover:text-primary group-hover:translate-x-0.5 motion-safe:transition-all shrink-0"
                   />
                 </div>
               </div>
@@ -132,7 +132,7 @@ export function ManagerDashboardOverviewKpiGrid({
                   <p className={`mgr-kpi-value text-3xl font-extrabold tracking-tight font-sans ${theme.valColor}`}>
                     {kpi.value}
                   </p>
-                  <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${theme.badge}`}>
+                  <span className={`text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${theme.badge}`}>
                     [{periodBadgeLabel}]
                   </span>
                 </div>
@@ -142,19 +142,19 @@ export function ManagerDashboardOverviewKpiGrid({
               </div>
             </div>
 
-            <div className="mt-3 pt-3 border-t border-white/10 relative z-10">
+            <div className="mt-3 pt-3 border-t border-border/50 relative z-10">
               {isSeats ? (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-700 dark:text-slate-300">
+                  <div className="flex items-center justify-between text-micro text-secondary">
                     <span>Occupancy</span>
-                    <span className="font-semibold text-slate-900 dark:text-white">75%</span>
+                    <span className="font-semibold text-primary">75%</span>
                   </div>
-                  <div className="w-full bg-slate-100/80 dark:bg-slate-800/80 rounded-full h-1.5 overflow-hidden">
+                  <div className="w-full bg-surface-highlight rounded-full h-1.5 overflow-hidden">
                     <div className={`h-full rounded-full bg-gradient-to-r motion-safe:transition-all motion-safe:duration-xslow w-3/4 ${theme.progress}`} />
                   </div>
                 </div>
               ) : (
-                <p className="text-[11px] text-text-secondary flex items-center justify-between">
+                <p className="text-micro text-text-secondary flex items-center justify-between">
                   <span>{getManagerDashboardKpiSubtitle(kpi.title, timeRange)}</span>
                   <span className={`${theme.accent} font-medium group-hover:underline`}>View →</span>
                 </p>

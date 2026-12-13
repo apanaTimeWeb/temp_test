@@ -20,7 +20,7 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
         </button>
 
         <div className="flex items-center gap-3 pb-4 border-b border-border">
-          <div className="p-2.5 rounded-xl bg-info-bg border border-info-border text-info">
+          <div className="p-2.5 rounded-xl bg-info-bg border border-border text-info-text">
             <BarChart2 size={22} />
           </div>
           <div>
@@ -31,48 +31,48 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
 
         <div className="my-5 space-y-3.5">
           {/* Revenue */}
-          <div className="p-3.5 rounded-xl border border-warning-border bg-warning-bg flex items-center justify-between">
+          <div className="p-3.5 rounded-xl border border-border bg-warning-bg flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <IndianRupee size={16} className="text-warning" />
               <div>
                 <p className="text-xs font-semibold text-foreground">Monthly Member Subscriptions</p>
-                <p className="text-[11px] text-secondary">Estimated current run rate</p>
+                <p className="text-xs text-secondary">Estimated current run rate</p>
               </div>
             </div>
-            <span className="text-sm font-bold text-warning">₹{Number(estMonthlyRev ?? 0).toLocaleString()}</span>
+            <span className="text-sm font-bold text-warning-text">₹{Number(estMonthlyRev ?? 0).toLocaleString()}</span>
           </div>
 
           {/* Seat Occupancy */}
-          <div className="p-3.5 rounded-xl border border-info-border bg-info-bg flex items-center justify-between">
+          <div className="p-3.5 rounded-xl border border-border bg-info-bg flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Armchair size={16} className="text-info" />
+              <Armchair size={16} className="text-info-text" />
               <div>
                 <p className="text-xs font-semibold text-foreground">Real-Time Seat Occupancy</p>
-                <p className="text-[11px] text-secondary">{branch.activeMembers} of {branch.capacity} seats occupied</p>
+                <p className="text-xs text-secondary">{branch.activeMembers} of {branch.capacity} seats occupied</p>
               </div>
             </div>
-            <span className="text-sm font-bold text-info">{occupancyPercent}%</span>
+            <span className="text-sm font-bold text-info-text">{occupancyPercent}%</span>
           </div>
 
           {/* Active Members */}
-          <div className="p-3.5 rounded-xl border border-success-border bg-success-bg flex items-center justify-between">
+          <div className="p-3.5 rounded-xl border border-border bg-success-bg flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Users size={16} className="text-success" />
+              <Users size={16} className="text-success-text" />
               <div>
                 <p className="text-xs font-semibold text-foreground">Active Enrolled Students</p>
-                <p className="text-[11px] text-secondary">Checked-in & registered members</p>
+                <p className="text-xs text-secondary">Checked-in & registered members</p>
               </div>
             </div>
-            <span className="text-sm font-bold text-success">{branch.activeMembers}</span>
+            <span className="text-sm font-bold text-success-text">{branch.activeMembers}</span>
           </div>
 
           {/* Configured Study Units */}
           <div className="p-3.5 rounded-xl border border-border bg-card flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Armchair size={16} className="text-primary" />
+              <Armchair size={16} className="text-primary-text" />
               <div>
                 <p className="text-xs font-semibold text-foreground">Study Desks & Operational Units</p>
-                <p className="text-[11px] text-muted">Configured study hall infrastructure</p>
+                <p className="text-xs text-muted">Configured study hall infrastructure</p>
               </div>
             </div>
             <span className="text-sm font-bold text-primary">{branch.capacity} seats</span>

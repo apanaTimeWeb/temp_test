@@ -4,7 +4,7 @@ import {
   ManagerLockersManagementStudentDropdown,
   type LockerAssignableStudent,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementStudentDropdown';
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.demo_data';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { DoorClosed, Key, ShieldCheck, UserPlus, X } from 'lucide-react';
 import React, { useState } from 'react';
@@ -62,7 +62,7 @@ export function ManagerLockersManagementAssignModal({
                 <h2 id="ss-locker-assign-title" className="text-base font-bold text-primary">
                   Allot Locker #{locker.lockerId}
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-success-subtle text-success">
+                <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-success-subtle text-success">
                   Available
                 </span>
               </div>
@@ -83,21 +83,21 @@ export function ManagerLockersManagementAssignModal({
 
         <div className="grid grid-cols-3 gap-2.5 p-3 rounded-xl bg-surface border border-border text-xs">
           <div className="space-y-0.5">
-            <span className="text-[10px] text-secondary uppercase font-semibold">Locker Desk</span>
+            <span className="text-micro text-secondary uppercase font-semibold">Locker Desk</span>
             <div className="font-mono font-bold text-primary flex items-center gap-1">
               <DoorClosed size={13} className="text-primary" />
               <span>{locker.lockerId}</span>
             </div>
           </div>
           <div className="space-y-0.5">
-            <span className="text-[10px] text-secondary uppercase font-semibold">Key Tag</span>
+            <span className="text-micro text-secondary uppercase font-semibold">Key Tag</span>
             <div className="font-mono font-bold text-primary flex items-center gap-1">
               <Key size={13} className="text-primary" />
               <span>KEY-{locker.lockerId}</span>
             </div>
           </div>
           <div className="space-y-0.5">
-            <span className="text-[10px] text-secondary uppercase font-semibold">Deposit</span>
+            <span className="text-micro text-secondary uppercase font-semibold">Deposit</span>
             <div className="font-bold text-success flex items-center gap-1">
               <ShieldCheck size={13} className="text-success" />
               <span>{formatManagerLockerInr(500, true)}</span>
@@ -113,7 +113,7 @@ export function ManagerLockersManagementAssignModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-surface border border-border text-xs">
             <div className="space-y-1">
-              <label htmlFor="assign-key-number" className="text-[11px] font-bold text-secondary uppercase tracking-wider block">
+              <label htmlFor="assign-key-number" className="text-micro font-bold text-secondary uppercase tracking-wider block">
                 Physical Key Number
               </label>
               <div className="relative">
@@ -130,11 +130,11 @@ export function ManagerLockersManagementAssignModal({
                   required
                 />
               </div>
-              <p className="text-[10px] text-secondary">Numbered tag physically stamped on brass key.</p>
+              <p className="text-micro text-secondary">Numbered tag physically stamped on brass key.</p>
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="assign-expiry-date" className="text-[11px] font-bold text-secondary uppercase tracking-wider block">
+              <label htmlFor="assign-expiry-date" className="text-micro font-bold text-secondary uppercase tracking-wider block">
                 Linked Plan Expiry Date
               </label>
               <input
@@ -147,7 +147,7 @@ export function ManagerLockersManagementAssignModal({
                 className="w-full h-9 px-2.5 rounded-lg border border-border bg-card text-primary text-xs focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                 required
               />
-              <p className="text-[10px] text-secondary">Auto-links locker tenure with student seat plan.</p>
+              <p className="text-micro text-secondary">Auto-links locker tenure with student seat plan.</p>
             </div>
           </div>
 

@@ -85,7 +85,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-success text-white flex items-center justify-center shadow-sm">
               <MessageSquare size={20} />
             </div>
             <div>
@@ -93,7 +93,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
                 <h2 id="bulk-id-card-title" className="text-base font-bold text-foreground">
                   Bulk ID Card WhatsApp Dispatch
                 </h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-white">
                   {students.length} Students in Queue
                 </span>
               </div>
@@ -126,7 +126,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
             </div>
             <div className="w-32 bg-surface-highlight rounded-full h-2.5 overflow-hidden border border-border">
               <div
-                className={`bg-emerald-600 h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-slow mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPct)))}`}
+                className={`bg-success h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-slow mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPct)))}`}
               />
             </div>
           </div>
@@ -174,7 +174,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
 
                   <div className="shrink-0">
                     {isOpened ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-white shadow-sm">
                         <CheckCircle2 size={13} />
                         <span>Opened</span>
                       </span>
@@ -183,7 +183,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
                         type="button"
                         onClick={() => handleSendSingle(student)}
                         data-testid="manager-id-card-bulk-send-btn"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
                         title={`Send ID Card to ${student.name}`}
                       >
                         <Send size={12} />
@@ -200,7 +200,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-surface">
           <div className="flex items-center gap-1.5 text-xs text-secondary">
-            <ShieldCheck size={14} className="text-emerald-600" />
+            <ShieldCheck size={14} className="text-success" />
             <span>Anti-spam click-to-chat protected</span>
           </div>
 
@@ -226,7 +226,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
               <button
                 type="button"
                 onClick={onComplete}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
               >
                 All Done & Clear Selection
               </button>

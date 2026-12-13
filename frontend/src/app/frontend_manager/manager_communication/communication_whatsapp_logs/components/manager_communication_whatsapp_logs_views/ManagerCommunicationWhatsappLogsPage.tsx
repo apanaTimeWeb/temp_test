@@ -1,7 +1,6 @@
 'use client';
 
 import { Download, Printer, RotateCw, ShieldCheck } from 'lucide-react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -12,14 +11,15 @@ import ManagerCommunicationWhatsappLogsNativeTable from '@/app/frontend_manager/
 import { ManagerCommunicationWhatsappLogsFilterBar } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsFilterBar';
 import { ManagerCommunicationWhatsappLogsKpis } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsKpis';
 import { buildLogColumns } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsTableColumns';
-import { type WaLog } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/hooks/ManagerCommunicationWhatsappLogsDemoRepository';
 import { useManagerCommunicationWhatsappLogsData } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/hooks/useManagerCommunicationWhatsappLogsData';
-import type { ManagerCommunicationWhatsappLogsRouteQueryProps } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsComponentTypes';
+import type {
+  ManagerCommunicationWhatsappLogsRouteQueryProps,
+  WaLog,
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsComponentTypes';
 
 export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: ManagerCommunicationWhatsappLogsRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_whatsapp_logs.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { logs: sourceLogs, refreshLogs } = useManagerCommunicationWhatsappLogsData(isDemoMode);
+  const { logs: sourceLogs, refreshLogs } = useManagerCommunicationWhatsappLogsData();
 
   const [typeFilter, setTypeFilter] = useState('All');
   const [channelFilter, setChannelFilter] = useState('All');
@@ -121,7 +121,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
             <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
               {tManagerUi('whatsapp_logs')}
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/25">
               <ShieldCheck size={13} /> Provider Cost Protection Active
             </span>
           </div>
@@ -201,7 +201,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
         typeLabel={viewLog?.type ? viewLog.type.replace('_', ' ').toUpperCase() : 'WHATSAPP'}
         statusLabel={viewLog?.status || 'Sent'}
         typeClassName="bg-primary-subtle text-primary border-border"
-        statusClassName="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+        statusClassName="bg-success/10 text-success border-success/25"
         onClose={() => setViewLog(null)}
         labels={{
           close: 'Close',

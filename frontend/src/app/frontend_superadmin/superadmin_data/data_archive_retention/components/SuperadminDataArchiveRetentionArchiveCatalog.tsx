@@ -55,13 +55,13 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
     return records.slice(page * pageSize, (page + 1) * pageSize);
   }, [records, page, pageSize]);
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-      <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
+      <div className="p-4 sm:p-5 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-base font-semibold text-text-primary">
             Cold Storage Data Archive Catalog (Feature 7)
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             Search, unarchive, or apply statutory legal holds on cold-archived library records.
           </p>
         </div>
@@ -69,9 +69,10 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
         <div className="flex flex-wrap items-center gap-3">
           {/* Entity Filter */}
           <select
+            aria-label="Filter archived records by entity type"
             value={filterEntityType}
             onChange={(e) => { onFilterEntityTypeChange(e.target.value); setPage(0); }}
-            className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500"
+            className="px-3 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary focus:ring-2 focus:ring-focus-ring"
           >
             <option value="ALL">All Archived Types</option>
             <option value="CLOSED_PATRONS">Closed Patrons</option>
@@ -81,9 +82,10 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
 
           {/* Storage Tier Filter */}
           <select
+            aria-label="Filter archived records by storage tier"
             value={filterTier}
             onChange={(e) => { onFilterTierChange(e.target.value); setPage(0); }}
-            className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500"
+            className="px-3 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary focus:ring-2 focus:ring-focus-ring"
           >
             <option value="ALL">All Storage Tiers</option>
             <option value="COLD_GLACIER_VAULT">Cold Glacier Vault</option>
@@ -95,7 +97,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead className="whitespace-nowrap">
-            <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <tr className="border-b border-border bg-surface text-xs font-semibold text-text-secondary uppercase tracking-wider">
               <th className="py-3 px-4">Archive Record ID</th>
               <th className="py-3 px-4">Tenant Scope</th>
               <th className="py-3 px-4">Entity & Summary</th>
@@ -106,20 +108,20 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+          <tbody className="divide-y divide-border text-xs">
             {paginatedRecords.map((item) => (
               <tr
                 key={item.id}
-                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 motion-safe:transition-colors"
+                className="hover:bg-surface-hover motion-safe:transition-colors"
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
-                    <Archive className="w-4 h-4 text-teal-500 shrink-0" />
+                    <Archive className="w-4 h-4 text-info-text shrink-0" />
                     <div>
-                      <span className="font-semibold text-slate-900 dark:text-white font-mono text-[11px]">
+                      <span className="font-semibold text-text-primary font-mono text-xs">
                         {item.recordIdentifier}
                       </span>
-                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block font-mono">
+                      <span className="text-xs text-text-secondary block font-mono">
                         Orig: {formatTimestamp(item.originalCreatedAt)}
                       </span>
                     </div>
@@ -127,46 +129,46 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
                 </td>
 
                 <td className="py-3 px-4">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                    <Building className="w-3 h-3 text-teal-500" />
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-surface text-text-primary border border-border">
+                    <Building className="w-3 h-3 text-info-text" />
                     {item.tenantName}
                   </span>
                 </td>
 
                 <td className="py-3 px-4">
                   <div className="space-y-0.5 max-w-xs">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200 text-[11px]">
+                    <span className="font-semibold text-text-primary text-xs">
                       {item.entityType}
                     </span>
-                    <p className="text-slate-500 dark:text-slate-400 text-[11px] truncate">
+                    <p className="text-text-secondary text-xs truncate">
                       {item.summary}
                     </p>
                   </div>
                 </td>
 
-                <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                <td className="py-3 px-4 font-mono text-xs text-text-secondary">
                   <span className="inline-flex items-center gap-1">
-                    <HardDrive className="w-3 h-3 text-slate-600 dark:text-slate-400" />
+                    <HardDrive className="w-3 h-3 text-text-secondary" />
                     {item.storageTier}
                   </span>
                 </td>
 
-                <td className="py-3 px-4 font-mono text-slate-700 dark:text-slate-300">
+                <td className="py-3 px-4 font-mono text-text-primary">
                   {formatBytes(item.sizeBytes)}
                 </td>
 
-                <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                <td className="py-3 px-4 text-text-secondary">
                   {formatTimestamp(item.archivedAt)}
                 </td>
 
                 <td className="py-3 px-4">
                   {item.isLegalHold ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-border">
                       <Lock className="w-3 h-3" />
                       Legal Hold Active
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-surface text-text-secondary border border-border">
                       Standard
                     </span>
                   )}
@@ -178,7 +180,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
                       type="button"
                       onClick={() => onToggleLegalHold(item.id)}
                       disabled={isTogglingHold}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg motion-safe:transition-colors"
+                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors cursor-pointer"
                     >
                       <Shield className="w-3 h-3" />
                       {item.isLegalHold ? 'Release Hold' : 'Apply Hold'}
@@ -188,7 +190,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
                       onClick={() => onUnarchive(item.id)}
                       disabled={isUnarchiving || item.isLegalHold}
                       title={item.isLegalHold ? 'Cannot unarchive while under legal hold' : 'Restore record to hot database'}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-teal-700 hover:text-teal-800 dark:text-teal-300 dark:hover:text-teal-200 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/30 rounded-lg disabled:opacity-40 motion-safe:transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-info-text bg-info-bg hover:opacity-90 border border-border rounded-lg disabled:opacity-40 motion-safe:transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
                       Unarchive

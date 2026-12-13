@@ -1,12 +1,11 @@
 'use client';
 
 import { fetchManagerSubscriptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
-import { MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/ManagerFinanceSubscriptionsDemoRepository';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-export type SubscriptionListRecord = (typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS)[number];
+export type { SubscriptionListRecord };
 
 function parseSubscriptionsPayload(data: unknown): SubscriptionListRecord[] {
   if (Array.isArray(data)) {
@@ -18,15 +17,11 @@ function parseSubscriptionsPayload(data: unknown): SubscriptionListRecord[] {
   return [];
 }
 
-/** Manages live subscriptions list fetching and demo-vs-live data separation. */
+/** Manages live subscriptions list fetching. */
 export function useManagerFinanceSubscriptionsData() {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [rows, setRows] = useState<SubscriptionListRecord[]>(() =>
-    isDemoMode ? MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS : [],
-  );
+  const [rows, setRows] = useState<SubscriptionListRecord[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchManagerSubscriptions()
       .then((res) => {
@@ -47,7 +42,7 @@ export function useManagerFinanceSubscriptionsData() {
     return () => {
       active = false;
     };
-  }, [isDemoMode]);
+  }, []);
 
   return {
     rows,

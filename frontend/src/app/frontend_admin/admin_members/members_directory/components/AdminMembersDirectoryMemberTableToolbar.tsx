@@ -132,7 +132,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
           )}
         </div>
 
-        <span className="text-[11px] font-medium text-text-secondary shrink-0">{matchedCount} of {totalCount} records</span>
+        <span className="text-micro font-medium text-text-secondary shrink-0">{matchedCount} of {totalCount} records</span>
       </div>
     </div>
   );

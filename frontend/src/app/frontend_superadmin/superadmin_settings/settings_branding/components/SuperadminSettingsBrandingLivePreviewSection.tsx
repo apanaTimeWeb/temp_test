@@ -34,7 +34,7 @@ export default function SuperadminSettingsBrandingLivePreviewSection({
               <CardTitle>{tCopy('COPY.LIVE_PREVIEW')}</CardTitle>
               <CardDescription>{tCopy('COPY.SEE_HOW_YOUR_BRANDING_LOOKS_ACROSS_DIFFERENT_PARTS_OF_THE_APP')}</CardDescription>
             </div>
-            <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/25 backdrop-blur-md shadow-lg self-start sm:self-auto shrink-0">
+            <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-surface border border-border shadow-card self-start sm:self-auto shrink-0">
               {(['all', 'sidebar', 'login', 'idcard'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -42,8 +42,8 @@ export default function SuperadminSettingsBrandingLivePreviewSection({
                   onClick={() => setActivePreviewTab(tab)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer capitalize ${
                     activePreviewTab === tab
-                      ? 'bg-gradient-to-r from-purple-500/25 to-indigo-500/25 text-purple-700 dark:text-purple-200 border border-purple-500/40 shadow-sm font-bold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-text-primary hover:bg-slate-100 dark:hover:bg-slate-800/50'
+                      ? 'bg-primary-subtle text-primary-text border border-border-focus shadow-sm font-bold'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                 >
                   {tab === 'all' ? 'All Views' : tab === 'idcard' ? 'Smart ID' : tab}

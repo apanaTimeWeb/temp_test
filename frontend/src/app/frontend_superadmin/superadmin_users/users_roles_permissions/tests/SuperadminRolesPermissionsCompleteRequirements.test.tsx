@@ -1,9 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, renderHook, act } from '@testing-library/react';
 
-vi.mock('@/lib/runtimeFeatures', () => ({
-  isFrontendDemoModeEnabled: () => true,
-}));
+vi.mock('@/app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api')>();
+  return {
+    ...actual,
+    fetchRolesAndPermissions: vi.fn().mockResolvedValue({ success: true, data: [] }),
+  };
+});
 import { useSuperadminRolesPermissions } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/hooks/useSuperadminRolesPermissions';
 import SuperadminRolesOverviewHeader from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminRolesOverviewHeader';
 import SuperadminRolesKpiCards from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminRolesKpiCards';
@@ -17,7 +21,7 @@ import { INITIAL_USER_SECURITY_ACCOUNTS } from '@/app/frontend_superadmin/supera
 describe('Module 04: Admin, Manager aur Staff Permission Management', () => {
   describe('useSuperadminRolesPermissions Hook', () => {
     it('initializes with all 10 roles across platform internal and tenant levels', () => {
-      const { result } = renderHook(() => useSuperadminRolesPermissions());
+      const { result } = renderHook(() => useSuperadminRolesPermissions({ roles: INITIAL_ROLES, userAccounts: INITIAL_USER_SECURITY_ACCOUNTS }));
       expect(result.current.roles.length).toBe(10);
 
       const roleNames = result.current.roles.map((r) => r.name);
@@ -34,7 +38,7 @@ describe('Module 04: Admin, Manager aur Staff Permission Management', () => {
     });
 
     it('enforces duplicate role name check when creating a new role', () => {
-      const { result } = renderHook(() => useSuperadminRolesPermissions());
+      const { result } = renderHook(() => useSuperadminRolesPermissions({ roles: INITIAL_ROLES, userAccounts: INITIAL_USER_SECURITY_ACCOUNTS }));
       act(() => {
         const res = result.current.createRole({
           name: 'SuperAdmin',
@@ -48,7 +52,7 @@ describe('Module 04: Admin, Manager aur Staff Permission Management', () => {
     });
 
     it('duplicates an existing role preserving its permissions matrix', () => {
-      const { result } = renderHook(() => useSuperadminRolesPermissions());
+      const { result } = renderHook(() => useSuperadminRolesPermissions({ roles: INITIAL_ROLES, userAccounts: INITIAL_USER_SECURITY_ACCOUNTS }));
       const branchManager = result.current.roles.find((r) => r.name === 'Branch Manager')!;
 
       act(() => {
@@ -65,7 +69,7 @@ describe('Module 04: Admin, Manager aur Staff Permission Management', () => {
     });
 
     it('updates module action-level permissions for a role', () => {
-      const { result } = renderHook(() => useSuperadminRolesPermissions());
+      const { result } = renderHook(() => useSuperadminRolesPermissions({ roles: INITIAL_ROLES, userAccounts: INITIAL_USER_SECURITY_ACCOUNTS }));
       const targetRole = result.current.roles[0];
       const updatedMatrix = JSON.parse(JSON.stringify(targetRole.permissions));
       updatedMatrix.finance_billing.create = false;
@@ -79,7 +83,7 @@ describe('Module 04: Admin, Manager aur Staff Permission Management', () => {
     });
 
     it('locks user account and terminates all active sessions', () => {
-      const { result } = renderHook(() => useSuperadminRolesPermissions());
+      const { result } = renderHook(() => useSuperadminRolesPermissions({ roles: INITIAL_ROLES, userAccounts: INITIAL_USER_SECURITY_ACCOUNTS }));
       const activeUser = result.current.userAccounts.find((u) => !u.isLocked && u.activeSessions.length > 0)!;
 
       act(() => {
@@ -93,7 +97,7 @@ describe('Module 04: Admin, Manager aur Staff Permission Management', () => {
     });
 
     it('revokes an individual active session and all sessions', () => {
-      const { result } = renderHook(() => useSuperadminRolesPermissions());
+      const { result } = renderHook(() => useSuperadminRolesPermissions({ roles: INITIAL_ROLES, userAccounts: INITIAL_USER_SECURITY_ACCOUNTS }));
       const targetUser = result.current.userAccounts.find((u) => u.activeSessions.length >= 2)!;
       const sessionToRevoke = targetUser.activeSessions[0].sessionId;
 
@@ -113,7 +117,7 @@ describe('Module 04: Admin, Manager aur Staff Permission Management', () => {
     });
 
     it('grants temporary elevated permissions with expiry calculation', () => {
-      const { result } = renderHook(() => useSuperadminRolesPermissions());
+      const { result } = renderHook(() => useSuperadminRolesPermissions({ roles: INITIAL_ROLES, userAccounts: INITIAL_USER_SECURITY_ACCOUNTS }));
       const user = result.current.userAccounts[0];
 
       act(() => {

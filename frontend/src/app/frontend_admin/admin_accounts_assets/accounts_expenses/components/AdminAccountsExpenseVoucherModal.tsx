@@ -96,12 +96,12 @@ export function AdminAccountsExpenseVoucherModal({
                 {formatAdminAccountingCurrency(expense.amount, 'en')}
               </div>
               <div className="flex items-center gap-2 mt-2">
-                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-[11px] font-medium text-text-secondary">
+                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">
                   <CreditCard className="h-3 w-3" aria-hidden="true" />
                   Mode: <strong className="uppercase">{expense.mode}</strong>
                 </span>
                 {expense.isPettyCashRequest && (
-                  <span className="rounded bg-warning-bg border border-warning px-2 py-0.5 text-[11px] font-semibold text-warning-text">
+                  <span className="rounded bg-warning-bg border border-warning px-2 py-0.5 text-xs font-semibold text-warning-text">
                     Petty Cash
                   </span>
                 )}

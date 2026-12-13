@@ -149,7 +149,7 @@ export function AdminLockersMatrixSettingsModal({
                 className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
                 required
               />
-              <span className="text-[10px] text-text-secondary">Added to student&apos;s monthly desk subscription</span>
+              <span className="text-micro text-text-secondary">Added to student&apos;s monthly desk subscription</span>
             </div>
 
             <div className="space-y-1.5">
@@ -167,7 +167,7 @@ export function AdminLockersMatrixSettingsModal({
                 className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
                 required
               />
-              <span className="text-[10px] text-text-secondary">Returned upon locker key surrender at exit</span>
+              <span className="text-micro text-text-secondary">Returned upon locker key surrender at exit</span>
             </div>
 
             <div className="space-y-1.5">
@@ -185,7 +185,7 @@ export function AdminLockersMatrixSettingsModal({
                 className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
                 required
               />
-              <span className="text-[10px] text-text-secondary">Deducted if key is damaged or mislaid</span>
+              <span className="text-micro text-text-secondary">Deducted if key is damaged or mislaid</span>
             </div>
 
             <div className="space-y-1.5">
@@ -203,7 +203,7 @@ export function AdminLockersMatrixSettingsModal({
                 className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
                 required
               />
-              <span className="text-[10px] text-text-secondary">Charged per day after membership expiry</span>
+              <span className="text-micro text-text-secondary">Charged per day after membership expiry</span>
             </div>
           </div>
 
@@ -215,7 +215,7 @@ export function AdminLockersMatrixSettingsModal({
               <span>{t('firstAllotmentDueLabel')}</span>
               <strong className="text-success-text font-mono text-sm">{formatAdminLockersMatrixCurrency(monthlyRent + securityDeposit, locale)}</strong>
             </div>
-            <div className="text-[11px] text-text-secondary">
+            <div className="text-micro text-text-secondary">
               {t('cautionMoneyTrackedNote', { amount: formatAdminLockersMatrixCurrency(securityDeposit, locale) })}
             </div>
           </div>

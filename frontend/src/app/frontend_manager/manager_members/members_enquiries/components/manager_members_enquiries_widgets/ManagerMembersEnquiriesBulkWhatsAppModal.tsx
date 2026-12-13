@@ -83,13 +83,13 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
       aria-labelledby="bulk-whatsapp-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
     >
-      <div className="fixed inset-0 bg-black opacity-60 backdrop-blur-xs" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 bg-overlay backdrop-blur-xs" onClick={onClose} aria-hidden="true" />
       <div className="relative z-10 bg-card border border-border rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base">
         {/* Header */}
-        <div className="px-6 py-4 bg-emerald-600 text-white flex items-center justify-between">
+        <div className="px-6 py-4 bg-success text-primary-foreground flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-surface-highlight text-foreground flex items-center justify-center font-bold">
-              <MessageCircle size={22} className="text-emerald-600" />
+              <MessageCircle size={22} className="text-success" />
             </div>
             <div>
               <h2 id="bulk-whatsapp-modal-title" className="font-extrabold text-base sm:text-lg leading-tight">
@@ -104,7 +104,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-surface-hover motion-safe:transition-colors text-slate-900 dark:text-white cursor-pointer"
+            className="p-1.5 rounded-xl hover:bg-surface-hover motion-safe:transition-colors text-primary-foreground cursor-pointer"
             title="Close dialog"
           >
             <X size={20} />
@@ -136,7 +136,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
                   key={tmpl.id}
                   type="button"
                   onClick={() => setTemplate(tmpl.text)}
-                  className="px-2 py-0.5 rounded-md border border-border bg-card hover:border-primary text-[11px] font-semibold text-foreground motion-safe:transition-colors cursor-pointer"
+                  className="px-2 py-0.5 rounded-md border border-border bg-card hover:border-primary text-micro font-semibold text-foreground motion-safe:transition-colors cursor-pointer"
                 >
                   {tmpl.label}
                 </button>
@@ -182,7 +182,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
               <button
                 type="button"
                 onClick={handleResetProgress}
-                className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 cursor-pointer"
+                className="text-micro text-muted-foreground hover:text-foreground flex items-center gap-1 cursor-pointer"
                 title="Reset queue checklist"
               >
                 <RotateCcw size={11} />
@@ -227,13 +227,13 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
               <button
                 type="button"
                 onClick={handleAllDone}
-                className="px-5 py-2 text-xs font-extrabold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-xs motion-safe:transition-transform active:scale-95 cursor-pointer"
+                className="px-5 py-2 text-xs font-extrabold rounded-xl bg-success hover:opacity-90 text-primary-foreground flex items-center gap-1.5 shadow-xs motion-safe:transition-transform active:scale-95 cursor-pointer"
               >
                 <CheckCircle size={15} />
                 <span>All Done & Clear Selection</span>
               </button>
             ) : (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-micro text-muted-foreground">
                 Click each lead above to launch their WhatsApp chat.
               </p>
             )}

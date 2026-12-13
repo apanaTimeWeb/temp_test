@@ -102,21 +102,17 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-success text-primary-foreground flex items-center justify-center shadow-sm">
               <MessageSquare size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="bulk-members-whatsapp-title" className="text-base font-bold text-foreground">
-                  Bulk WhatsApp Dispatch Queue
-                </h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white">
+                <h2 id="bulk-members-whatsapp-title" className="text-base font-bold text-foreground">Bulk WhatsApp Dispatch Queue</h2>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-primary-foreground">
                   {members.length} Members in Queue
                 </span>
               </div>
-              <p className="text-xs text-secondary mt-0.5">
-                Safe semi-automated click-to-chat queue (avoids popup blockers & spam flags)
-              </p>
+              <p className="text-xs text-secondary mt-0.5">Safe semi-automated click-to-chat queue (avoids popup blockers &amp; spam flags)</p>
             </div>
           </div>
           <button
@@ -142,9 +138,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
               </span>
             </div>
             <div className="w-32 bg-surface-highlight rounded-full h-2.5 overflow-hidden border border-border">
-              <div
-                className={`bg-emerald-600 h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-slow mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPct)))}`}
-              />
+              <div className={`bg-success h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-slow mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPct)))}`} />
             </div>
           </div>
 
@@ -205,7 +199,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
 
                   <div>
                     {isOpened ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-primary-foreground shadow-sm">
                         <CheckCircle2 size={13} />
                         <span>Opened</span>
                       </span>
@@ -213,7 +207,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                       <button
                         type="button"
                         onClick={() => handleSendSingle(m)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-primary-foreground shadow-sm motion-safe:transition-colors cursor-pointer"
                       >
                         <Send size={12} />
                         <span>Send WhatsApp</span>
@@ -229,16 +223,12 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-surface">
           <div className="flex items-center gap-1.5 text-xs text-secondary">
-            <ShieldCheck size={14} className="text-emerald-600" />
+            <ShieldCheck size={14} className="text-success" />
             <span>Anti-spam click-to-chat protected</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-secondary hover:text-foreground hover:bg-surface-hover motion-safe:transition-colors"
-            >
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-semibold text-secondary hover:text-foreground hover:bg-surface-hover motion-safe:transition-colors">
               Close
             </button>
             {isComplete && (
@@ -249,7 +239,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                   onComplete();
                   toast.success(`Cleared selection of ${count} members.`, { id: 'manager-members-bulk-wa-clear' });
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-primary-foreground shadow-sm motion-safe:transition-colors cursor-pointer"
               >
                 All Done & Clear Selection
               </button>

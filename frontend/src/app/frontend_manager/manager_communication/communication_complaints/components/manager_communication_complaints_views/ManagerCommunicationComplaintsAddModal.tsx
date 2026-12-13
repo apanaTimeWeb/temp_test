@@ -4,15 +4,12 @@ import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 import { useManagerComplaintMembersOptions } from '@/app/frontend_manager/manager_communication/communication_complaints/hooks/useManagerCommunicationComplaintsComplaints';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { Armchair, MessageSquarePlus, X } from 'lucide-react';
+import { MessageSquarePlus, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import {
-  MANAGER_COMPLAINT_CATEGORIES as CATEGORIES,
-  MANAGER_COMPLAINT_QUICK_LOCATION_TAGS as QUICK_LOCATION_TAGS,
-} from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
+import { ManagerCommunicationComplaintsLocationPriorityFields } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsLocationPriorityFields';
+import { MANAGER_COMPLAINT_CATEGORIES as CATEGORIES } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 
 export interface ManagerCommunicationComplaintsAddModalProps {
   isOpen: boolean;
@@ -29,10 +26,9 @@ export default function ManagerCommunicationComplaintsAddModal({
   const [isSubmitting] = useState(false);
   const [studentName, setStudentName] = useState('');
   const [seatNumber, setSeatNumber] = useState('');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const membersSource = useManagerComplaintMembersOptions(isOpen, isDemoMode);
+  const membersSource = useManagerComplaintMembersOptions(isOpen);
   const [seatTag, setSeatTag] = useState('');
-  const [studentPhone, setStudentPhone] = useState(isDemoMode ? '9876543210' : '');
+  const [studentPhone, setStudentPhone] = useState('');
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -135,7 +131,7 @@ export default function ManagerCommunicationComplaintsAddModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-primary block mb-1">Student Identifier *</label>
               <input
@@ -161,74 +157,12 @@ export default function ManagerCommunicationComplaintsAddModal({
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
-                <Armchair size={13} className="text-amber-600 dark:text-amber-400" />
-                <span>Seat / Hall / Cabin Location Tag *</span>
-              </label>
-              <span className="text-[10px] text-amber-700 dark:text-amber-200">e.g. Seat S-14 (Hall A)</span>
-            </div>
-            <input
-              maxLength={100}
-              type="text"
-              required
-              className="mgr-input text-xs font-semibold border-amber-500/30 focus:border-amber-400"
-              placeholder="e.g. Seat S-14 (Hall A) or Discussion Room"
-              value={seatTag}
-              onChange={(e) => setSeatTag(e.target.value)}
-            />
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
-              <span className="text-[10px] text-secondary self-center mr-1">Quick Tag:</span>
-              {QUICK_LOCATION_TAGS.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setSeatTag(tag)}
-                  className={`text-[10px] px-2 py-0.5 rounded-md border font-mono motion-safe:transition-colors cursor-pointer ${
-                    seatTag === tag
-                      ? 'bg-amber-500/25 text-amber-700 dark:text-amber-200 border-amber-500/50 font-bold'
-                      : 'bg-card text-secondary border-border hover:border-amber-500/30 hover:text-primary'
-                  }`}
-                >
-                  + {tag}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="font-semibold text-primary block">Priority Level</label>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => setPriority('Normal')}
-                className={`p-2.5 rounded-xl border text-left cursor-pointer motion-safe:transition-all flex items-center gap-2 ${
-                  priority === 'Normal'
-                    ? 'font-bold bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-200 shadow-sm'
-                    : 'bg-card border-border text-secondary hover:border-border-focus hover:text-primary'
-                }`}
-                aria-pressed={priority === 'Normal'}
-              >
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                <span className="font-bold text-xs">Normal Priority</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setPriority('Urgent')}
-                className={`p-2.5 rounded-xl border text-left cursor-pointer motion-safe:transition-all flex items-center gap-2 ${
-                  priority === 'Urgent'
-                    ? 'font-bold bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-200 shadow-sm'
-                    : 'bg-card border-border text-secondary hover:border-border-focus hover:text-primary'
-                }`}
-                aria-pressed={priority === 'Urgent'}
-              >
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 motion-safe:animate-pulse" />
-                <span className="font-bold text-xs">Urgent Priority</span>
-              </button>
-            </div>
-          </div>
+          <ManagerCommunicationComplaintsLocationPriorityFields
+            seatTag={seatTag}
+            onSeatTagChange={setSeatTag}
+            priority={priority}
+            onPriorityChange={setPriority}
+          />
 
           <div className="space-y-1">
             <label className="font-semibold text-primary block">Issue Category *</label>

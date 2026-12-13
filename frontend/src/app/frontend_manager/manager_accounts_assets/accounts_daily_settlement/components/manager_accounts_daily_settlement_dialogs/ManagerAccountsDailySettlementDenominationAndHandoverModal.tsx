@@ -2,7 +2,7 @@
 
 import { ManagerAccountsDailySettlementDenominationCounterTab } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementDenominationCounterTab';
 import { ManagerAccountsDailySettlementHandoverReceiptTab } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementHandoverReceiptTab';
-import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementDemoRepository';
+import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import {
   buildWhatsAppHandoverSummary,
   closingBalanceToMajorRupees,
@@ -174,7 +174,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
                 <h2 id="denomination-modal-title" className="text-base font-bold text-primary">
                   Currency Denomination Counter & Owner Handover
                 </h2>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="text-micro px-2 py-0.5 rounded-full font-bold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   {entry?.shift || 'Daily Shift'}
                 </span>
               </div>
@@ -218,7 +218,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
             <button
               type="button"
               onClick={handleCopyWhatsApp}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-micro font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 motion-safe:transition-all cursor-pointer"
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
               <span>{copied ? 'Copied' : 'WhatsApp Summary'}</span>

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.demo_data';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { ChevronDown, RotateCcw, Search, X } from 'lucide-react';
 
 interface ManagerLockersManagementToolbarProps {
@@ -39,21 +39,21 @@ export function ManagerLockersManagementToolbar({
             id: 'Free',
             label: tManagerUi('free'),
             count: lockers.filter((l) => l.status === 'Free').length,
-            activeClass: 'bg-emerald-600 text-white ring-1 ring-emerald-600 shadow-xs hover:bg-emerald-700',
-            activeBadge: 'bg-white/25 text-slate-900 dark:text-white',
-            inactiveClass: 'bg-surface border border-border text-secondary hover:text-emerald-600 hover:border-emerald-500/40 hover:bg-emerald-500/5',
-            inactiveBadge: 'bg-emerald-500/10 text-emerald-600',
-            dotColor: 'bg-emerald-500',
+            activeClass: 'bg-success text-white ring-1 ring-success shadow-xs hover:opacity-90',
+            activeBadge: 'bg-white/25 text-white',
+            inactiveClass: 'bg-surface border border-border text-secondary hover:text-success hover:border-success-border hover:bg-success-bg',
+            inactiveBadge: 'bg-success-bg text-success',
+            dotColor: 'bg-success',
           },
           {
             id: 'Occupied',
             label: tManagerUi('occupied'),
             count: lockers.filter((l) => l.status === 'Occupied').length,
-            activeClass: 'bg-rose-600 text-white ring-1 ring-rose-600 shadow-xs hover:bg-rose-700',
-            activeBadge: 'bg-white/25 text-slate-900 dark:text-white',
-            inactiveClass: 'bg-surface border border-border text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/5',
-            inactiveBadge: 'bg-rose-500/10 text-rose-600',
-            dotColor: 'bg-rose-500',
+            activeClass: 'bg-danger text-white ring-1 ring-danger shadow-xs hover:opacity-90',
+            activeBadge: 'bg-white/25 text-white',
+            inactiveClass: 'bg-surface border border-border text-secondary hover:text-danger hover:border-danger-border hover:bg-danger-bg',
+            inactiveBadge: 'bg-danger-bg text-danger',
+            dotColor: 'bg-danger',
           },
           {
             id: 'Expired',
@@ -64,21 +64,21 @@ export function ManagerLockersManagementToolbar({
                 (((l.status as string) === 'Occupied' || (l.status as string) === 'Expired') &&
                   Boolean(l.expiryDate && new Date(l.expiryDate) < new Date()))
             ).length,
-            activeClass: 'bg-amber-600 text-white ring-1 ring-amber-600 shadow-xs hover:bg-amber-700',
-            activeBadge: 'bg-white/25 text-slate-900 dark:text-white',
-            inactiveClass: 'bg-surface border border-border text-secondary hover:text-amber-500 hover:border-amber-500/40 hover:bg-amber-500/5',
-            inactiveBadge: 'bg-amber-500/10 text-amber-500',
-            dotColor: 'bg-amber-500',
+            activeClass: 'bg-warning text-white ring-1 ring-warning shadow-xs hover:opacity-90',
+            activeBadge: 'bg-white/25 text-white',
+            inactiveClass: 'bg-surface border border-border text-secondary hover:text-warning hover:border-warning-border hover:bg-warning-bg',
+            inactiveBadge: 'bg-warning-bg text-warning',
+            dotColor: 'bg-warning',
           },
           {
             id: 'Maintenance',
             label: tManagerUi('maintenance'),
             count: lockers.filter((l) => l.status === 'Maintenance').length,
-            activeClass: 'bg-amber-600 text-white ring-1 ring-amber-600 shadow-xs hover:bg-amber-700',
-            activeBadge: 'bg-white/25 text-slate-900 dark:text-white',
-            inactiveClass: 'bg-surface border border-border text-secondary hover:text-amber-600 hover:border-amber-500/40 hover:bg-amber-500/5',
-            inactiveBadge: 'bg-amber-500/10 text-amber-600',
-            dotColor: 'bg-amber-500',
+            activeClass: 'bg-warning text-white ring-1 ring-warning shadow-xs hover:opacity-90',
+            activeBadge: 'bg-white/25 text-white',
+            inactiveClass: 'bg-surface border border-border text-secondary hover:text-warning hover:border-warning-border hover:bg-warning-bg',
+            inactiveBadge: 'bg-warning-bg text-warning',
+            dotColor: 'bg-warning',
           },
         ] as const).map((tab) => {
           const isActive = statusFilter === tab.id;
@@ -96,7 +96,7 @@ export function ManagerLockersManagementToolbar({
               )}
               <span>{tab.label}</span>
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isActive ? tab.activeBadge : tab.inactiveBadge
+                className={`px-1.5 py-0.5 rounded-full text-micro font-bold ${isActive ? tab.activeBadge : tab.inactiveBadge
                   }`}
               >
                 {tab.count}

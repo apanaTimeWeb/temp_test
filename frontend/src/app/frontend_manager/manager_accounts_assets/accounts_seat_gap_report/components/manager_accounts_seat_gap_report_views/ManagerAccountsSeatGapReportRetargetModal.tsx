@@ -2,22 +2,19 @@
 
 import '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_styles/ManagerAccountsSeatGapReportStyles.css';
 import { ManagerAccountsSeatGapReportRetargetSelectors } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportRetargetSelectors';
-import {
-  DEMO_INQUIRY_LEADS,
-  type MatchingLead,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/config/manager_accounts_seat_gap_report.demo_data';
-import type { GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportDemoRepository';
+import type {
+  GapRow,
+  MatchingLead,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import {
   buildRetargetWhatsAppMessage,
   formatSeatGapMinorInr,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { useManagerSeatGapRetargetLeads } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportData';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Check, Clock, Copy, Megaphone, Send, Target, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-export { DEMO_INQUIRY_LEADS };
 export type { MatchingLead };
 
 export interface ManagerAccountsSeatGapReportRetargetModalProps {
@@ -33,8 +30,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
   onClose,
   onOfferSent,
 }: ManagerAccountsSeatGapReportRetargetModalProps) {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const leadsSource = useManagerSeatGapRetargetLeads(isOpen, isDemoMode);
+  const leadsSource = useManagerSeatGapRetargetLeads(isOpen);
   const [selectedOfferType, setSelectedOfferType] = useState<string>('early_bird');
   const [selectedLeadId, setSelectedLeadId] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
@@ -130,7 +126,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 id="retarget-modal-title" className="text-base font-bold text-primary">Seat Retargeting: Match Inquiries & Send Offer</h2>
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <span className="text-micro px-2.5 py-0.5 rounded-full font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                   {seat.seatNo} • {seat.shift}
                 </span>
               </div>
@@ -151,7 +147,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
               Revenue Lost: <strong className="text-rose-700 dark:text-rose-200">{formatSeatGapMinorInr(seat.revenueLoss)}</strong>
             </span>
           </div>
-          <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold bg-amber-500/20 px-2 py-0.5 rounded-md">
+          <span className="text-micro text-amber-600 dark:text-amber-400 font-semibold bg-amber-500/20 px-2 py-0.5 rounded-md">
             🎯 {matchingLeads.length} Matching Student Leads Found
           </span>
         </div>
@@ -176,7 +172,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             <div className="p-3.5 rounded-xl sgr-wa-preview-box border text-text-primary font-sans shadow-sm">
               <div className="max-w-md ml-auto sgr-wa-bubble p-3 rounded-xl rounded-tr-xs space-y-1 text-xs">
                 <p className="whitespace-pre-wrap leading-relaxed select-text font-normal">{generatedMessage}</p>
-                <div className="text-right text-[10px] text-emerald-700 dark:text-emerald-200 opacity-75 pt-0.5">Today, 10:45 AM • Double Tick</div>
+                <div className="text-right text-micro text-emerald-700 dark:text-emerald-200 opacity-75 pt-0.5">Today, 10:45 AM • Double Tick</div>
               </div>
             </div>
           </div>

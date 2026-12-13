@@ -5,18 +5,16 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { fetchActiveSubscribers } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.api';
-import { SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/mocks/fixtures/SuperadminSubscriptionsActiveSubscribersMockFixtures';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
 
 /**
  * @description Manages active subscribers fetching, multi-filter state, and bulk messaging dialog state.
  */
 export function useSuperadminSubscriptionsActiveSubscribers() {
-  const [subs, setSubs] = useState<SuperadminSubscriptionRecord[]>(() =>
-    isFrontendDemoModeEnabled() ? SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS : [],
-  );
+  const [subs, setSubs] = useState<SuperadminSubscriptionRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [planFilter, setPlanFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -25,9 +23,11 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setErrorMessage(null);
     void fetchActiveSubscribers()
       .then((res) => {
-        if (!res.success && !isFrontendDemoModeEnabled()) {
+        if (!res.success) {
           throw new Error(res.message || 'Failed to load active subscribers');
         }
         const items = extractSuperadminArray(res);
@@ -36,11 +36,12 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
         }
       })
       .catch((err) => {
-        if (!isFrontendDemoModeEnabled()) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load active subscribers', {
-            id: 'superadmin-active-subscribers-load-error',
-          });
-        }
+        const msg = err instanceof Error ? err.message : 'Failed to load active subscribers';
+        if (active) setErrorMessage(msg);
+        toast.error(msg, { id: 'superadmin-active-subscribers-load-error' });
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -79,9 +80,22 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
   }, [subs, searchQuery, planFilter, statusFilter, cycleFilter]);
 
   return {
-    subs, filteredSubs, searchQuery, setSearchQuery,
-    planFilter, setPlanFilter, statusFilter, setStatusFilter,
-    cycleFilter, setCycleFilter, isBulkWhatsAppOpen, setIsBulkWhatsAppOpen,
-    hasActiveFilters, resetFilters, showToast,
+    subs,
+    loading,
+    errorMessage,
+    filteredSubs,
+    searchQuery,
+    setSearchQuery,
+    planFilter,
+    setPlanFilter,
+    statusFilter,
+    setStatusFilter,
+    cycleFilter,
+    setCycleFilter,
+    isBulkWhatsAppOpen,
+    setIsBulkWhatsAppOpen,
+    hasActiveFilters,
+    resetFilters,
+    showToast,
   };
 }

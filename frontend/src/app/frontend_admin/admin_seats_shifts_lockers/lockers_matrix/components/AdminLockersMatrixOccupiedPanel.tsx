@@ -63,7 +63,7 @@ export function AdminLockersMatrixOccupiedPanel({
         </div>
         <div className="flex-1 min-w-0">
           <h4 className="font-bold text-sm text-text-primary truncate">{displayValue(locker.student, 'Assigned Student')}</h4>
-          <p className="font-mono text-[11px] text-primary mt-0.5">ID: {displayValue(locker.smartId, 'SL-DT-1000')}</p>
+          <p className="font-mono text-micro text-primary mt-0.5">ID: {displayValue(locker.smartId, 'SL-DT-1000')}</p>
         </div>
         <div className="text-right">
           <span className="inline-flex items-center gap-0.5 rounded-md border border-success bg-success-bg px-2 py-0.5 text-xs font-bold text-success-text">
@@ -74,19 +74,19 @@ export function AdminLockersMatrixOccupiedPanel({
 
       <div className="grid grid-cols-2 gap-2.5 text-xs">
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">Contact Phone</span>
+          <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Contact Phone</span>
           <p className="mt-1 font-mono font-medium text-text-primary">{displayValue(locker.phone, '—')}</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">Library Shift</span>
+          <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Library Shift</span>
           <p className="mt-1 font-medium text-text-primary">{displayValue(locker.shift, 'Full Day Dedicated')}</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">Allotted By</span>
+          <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Allotted By</span>
           <p className="mt-1 font-medium text-text-secondary">{displayValue(locker.allottedByManager, 'Branch Desk Manager')}</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">Key Tag &amp; Expiry</span>
+          <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Key Tag &amp; Expiry</span>
           <p className="mt-1 font-mono text-success-text font-semibold">{displayValue(locker.expiry, 'Active (Valid)')}</p>
         </div>
       </div>

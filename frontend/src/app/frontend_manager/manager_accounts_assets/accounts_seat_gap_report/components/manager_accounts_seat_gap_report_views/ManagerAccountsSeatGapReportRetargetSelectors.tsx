@@ -1,6 +1,6 @@
 'use client';
 
-import type { MatchingLead } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/config/manager_accounts_seat_gap_report.demo_data';
+import type { MatchingLead } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import { formatSeatGapInrRupees } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { CheckCircle2, Gift, Megaphone, Percent, Tag } from 'lucide-react';
 
@@ -48,7 +48,7 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-xs text-primary">{lead.name}</span>
                     <span
-                      className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase ${
+                      className={`text-micro px-1.5 py-0.2 rounded font-bold uppercase ${
                         lead.intent === 'Hot'
                           ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400'
                           : lead.intent === 'Trial'
@@ -59,8 +59,8 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
                       {lead.intent}
                     </span>
                   </div>
-                  <p className="text-[10px] text-secondary">{lead.phone} • Inquired: {lead.inquiryDate}</p>
-                  <p className="text-[10px] text-purple-700 dark:text-purple-300 opacity-80">Prefers: {lead.preferredShift} ({lead.budget})</p>
+                  <p className="text-micro text-secondary">{lead.phone} • Inquired: {lead.inquiryDate}</p>
+                  <p className="text-micro text-purple-700 dark:text-purple-300 opacity-80">Prefers: {lead.preferredShift} ({lead.budget})</p>
                 </div>
                 {isSelected && <CheckCircle2 size={16} className="text-purple-600 dark:text-purple-400 shrink-0" />}
               </button>
@@ -88,7 +88,7 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
               >
                 <Icon size={16} className="mx-auto mb-1" />
                 <p className="text-xs leading-tight font-semibold">{offer.label}</p>
-                <p className="text-[10px] opacity-75 mt-0.5">{offer.desc}</p>
+                <p className="text-micro opacity-75 mt-0.5">{offer.desc}</p>
               </button>
             );
           })}

@@ -202,7 +202,7 @@ export function AdminNavigationSidebar({
                   <span className="text-text-primary font-extrabold tracking-tight">Library</span>
                   <span className="text-primary font-black ml-0.5">OS</span>
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary leading-none mt-1">
+                <span className="text-micro font-bold uppercase tracking-wider text-primary leading-none mt-1">
                   {t('ADMINISTRATOR') ?? 'Admin'}
                 </span>
               </div>

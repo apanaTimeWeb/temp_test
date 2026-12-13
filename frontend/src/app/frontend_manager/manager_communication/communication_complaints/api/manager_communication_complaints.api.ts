@@ -1,4 +1,3 @@
-import { MANAGER_COMPLAINTS_DEMO_API_FIXTURES } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.demo_data';
 import {
   MANAGER_COMMUNICATION_COMPLAINTS_API,
   MANAGER_COMMUNICATION_COMPLAINTS_URL,
@@ -7,7 +6,6 @@ import { managerComplaintsComplaintResponseListSchema } from '@/app/frontend_man
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { normalizeArrayEnvelope } from '@/lib/apiSchema';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 export async function updateManagerComplaintStatus(
   complaintId: string,
@@ -39,18 +37,12 @@ function toValidatedCalendarDate(value: string): string {
 }
 
 export async function fetchManagerCommunicationComplaints(): Promise<ManagerCommunicationComplaintsComplaint[]> {
-  let data: unknown;
-  try {
-    const response = await apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_URL);
-    if (!response.success) {
-      throw new Error(response.message || 'Unable to load complaints.');
-    }
-    const normalized = normalizeArrayEnvelope(response) as { data: unknown };
-    data = normalized.data;
-  } catch (err) {
-    if (!isFrontendDemoModeEnabled()) throw err;
-    data = MANAGER_COMPLAINTS_DEMO_API_FIXTURES;
+  const response = await apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_URL);
+  if (!response.success) {
+    throw new Error(response.message || 'Unable to load complaints.');
   }
+  const normalized = normalizeArrayEnvelope(response) as { data: unknown };
+  const data = normalized.data;
 
   const rawItems = Array.isArray(data) ? data : [];
   const statusMap: Record<string, 'open' | 'in_progress' | 'resolved'> = {

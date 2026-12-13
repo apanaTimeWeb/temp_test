@@ -9,3 +9,24 @@ export type ManagerAccountsSeatGapReportPageProps = {
 };
 
 export type ManagerAccountsSeatGapReportCategoryTone = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'purple';
+
+export type GapRow = {
+  seatNo: string;
+  shift: string;
+  floor: string;
+  lastOccupied: string;
+  gapDays: number;
+  revenueLoss: number;
+  status: 'vacant' | 'maintenance';
+};
+
+export interface MatchingLead {
+  id: string;
+  name: string;
+  phone: string;
+  inquiryDate: string;
+  preferredShift: string;
+  preferredFloor: string;
+  budget: string;
+  intent: 'Hot' | 'Warm' | 'Trial';
+}

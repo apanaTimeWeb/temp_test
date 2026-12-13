@@ -224,7 +224,7 @@ export default function AdminMembersEnquiriesImportModal({
                     <p className="text-sm font-semibold text-text-primary">Click or drag & drop Leads CSV file here</p>
                     <p className="text-xs text-text-secondary mt-1">Accepts CSV files with student prospect names, mobile numbers, and lead channel</p>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] text-text-secondary">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-micro text-text-secondary">
                     <span>UTF-8 Comma-Separated (.csv)</span>
                     <span>•</span>
                     <span>Instant CRM Pipeline Ingestion</span>

@@ -1,20 +1,19 @@
 'use client';
+// DATA FLOW: AdminMembersEnquiriesAddPage -> useAdminMembersEnquiriesAddHook -> admin_members_enquiries_api -> backend.
 
 import {
   createAdminEnquiry,
   fetchAdminEnquiryStaffOptions,
 } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
-import { ADMIN_MEMBERS_ENQUIRIES_DEMO_STAFF } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.demo_data';
-import { addEnquiry } from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesPage';
 import type { AddEnquiryFormData } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-export function useAdminMembersEnquiriesAddHook(isDemoMode: boolean) {
+export function useAdminMembersEnquiriesAddHook() {
   const [liveStaff, setLiveStaff] = useState<Array<{ id: string; name: string }>>([]);
 
+  // Effect contract: fetch live staff options on mount; cleanup prevents stale state updates.
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchAdminEnquiryStaffOptions()
       .then((items) => {
@@ -26,46 +25,33 @@ export function useAdminMembersEnquiriesAddHook(isDemoMode: boolean) {
         }
       });
     return () => { active = false; };
-  }, [isDemoMode]);
+  }, []);
 
   const submitEnquiry = async (
     formData: AddEnquiryFormData,
     targetBranchId: string | undefined,
-    selectedBranchName: string | undefined,
+    _selectedBranchName: string | undefined,
     failLabel: string
   ): Promise<boolean> => {
-    if (!isDemoMode) {
-      if (!targetBranchId) {
-        toast.error(failLabel, { id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-save-error' });
-        return false;
-      }
-      await createAdminEnquiry({
-        branchId: targetBranchId,
-        name: formData.name.trim(),
-        phone: formData.phone.trim(),
-        preferredShift: formData.preferredShift || 'Morning',
-        source: formData.source || undefined,
-        handledBy: formData.handledBy || 'Admin',
-        notes: formData.notes?.trim() || undefined,
-        enquiryDate: new Date().toISOString().slice(0, 10),
-      });
-      return true;
+    if (!targetBranchId) {
+      toast.error(failLabel, { id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-save-error' });
+      return false;
     }
-    addEnquiry({
-      name: formData.name,
-      phone: formData.phone,
-      shift: formData.preferredShift || 'Morning',
-      status: 'New',
+    await createAdminEnquiry({
+      branchId: targetBranchId,
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      preferredShift: formData.preferredShift || 'Morning',
       source: formData.source || undefined,
-      notes: formData.notes?.trim() || undefined,
       handledBy: formData.handledBy || 'Admin',
-      preferredBranch: formData.preferredBranch || selectedBranchName || 'Downtown Central',
+      notes: formData.notes?.trim() || undefined,
+      enquiryDate: new Date().toISOString().slice(0, 10),
     });
     return true;
   };
 
   return {
-    staffList: isDemoMode ? ADMIN_MEMBERS_ENQUIRIES_DEMO_STAFF : liveStaff,
+    staffList: liveStaff,
     submitEnquiry,
   };
 }

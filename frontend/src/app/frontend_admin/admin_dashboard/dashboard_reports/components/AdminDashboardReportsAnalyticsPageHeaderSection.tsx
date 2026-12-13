@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: Owns the analytics page header, clean date-range tabs, branch filter, and streamlined export controls matching Manager layout.
 
-import { ADMIN_DASHBOARD_REPORTS_ANALYTICS_RANGE_LABEL_KEYS,ADMIN_DASHBOARD_REPORTS_ANALYTICS_RANGE_OPTIONS } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/config/admin_dashboard_reports.url_config';
+import { ADMIN_DASHBOARD_REPORTS_ANALYTICS_RANGE_LABEL_KEYS,ADMIN_DASHBOARD_REPORTS_ANALYTICS_RANGE_OPTIONS } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/constants/admin_dashboard_reports.constants';
 import type { AdminDashboardReportsAnalyticsPageHeaderSectionProps } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes';
 import { Calendar,Download,Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -29,7 +29,7 @@ export default function AdminDashboardReportsAnalyticsPageHeaderSection(props: A
     <section aria-label={t('PAGE_TITLE')} className="space-y-4">
       {/* Accessible status contract for automated test runners - visually hidden so no clutter shows on UI */}
       <div role="status" className="sr-only">
-        <span>{props.isDemoMode ? t('DEMO_BANNER') : t('LIVE_UNAVAILABLE_BANNER')}</span>
+        <span>{t('LIVE_UNAVAILABLE_BANNER')}</span>
       </div>
 
       {/* Clean Executive Header Card */}

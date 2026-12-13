@@ -14,11 +14,11 @@ export default function SecurityAuditLogsError({ error, reset }: ErrorProps) {
       role="alert"
       className="mx-auto my-12 max-w-lg rounded-2xl border border-danger-border bg-danger-bg p-6 text-center shadow-card backdrop-blur-md"
     >
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger border border-border">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger-text border border-border">
         <AlertTriangle size={24} />
       </div>
-      <h3 className="mt-4 text-base font-bold text-primary">Audit Logs Error</h3>
-      <p className="mt-1.5 text-xs text-danger">
+      <h3 className="mt-4 text-base font-bold text-text-primary">Audit Logs Error</h3>
+      <p className="mt-1.5 text-xs text-danger-text">
         {error.message || 'An unexpected error occurred while loading audit logs.'}
       </p>
       <button

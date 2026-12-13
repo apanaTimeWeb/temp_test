@@ -163,9 +163,7 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
       ]);
       setReplyText('');
       setOperationMessage('');
-      toast.success('Internal confidential note added to ticket history', {
-        id: 'superadmin:support_tickets:internal-note-added',
-      });
+      toast.success('Internal confidential note added to ticket history', { id: 'superadmin:support_tickets:internal-note-added' });
     } else {
       setMessages((prev) => [
         ...prev,
@@ -173,9 +171,7 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
       ]);
       setReplyText('');
       setOperationMessage('');
-      toast.success(`Public reply dispatched to ${tkt.tenant}`, {
-        id: 'superadmin:support_tickets:public-reply-sent',
-      });
+      toast.success(`Public reply dispatched to ${tkt.tenant}`, { id: 'superadmin:support_tickets:public-reply-sent' });
     }
   };
 
@@ -209,7 +205,7 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="superadmin-support-ticket-detail-title"
-        className="sa-detail-panel-dvh bg-white dark:bg-[#0a0e27] border border-indigo-500/30 rounded-2xl shadow-2xl shadow-black/95 w-full max-w-5xl flex flex-col my-auto overflow-hidden text-slate-900 dark:text-slate-100 motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="sa-detail-panel-dvh bg-card border border-border rounded-2xl shadow-card w-full max-w-5xl flex flex-col my-auto overflow-hidden text-text-primary motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         onClick={(e) => e.stopPropagation()}
         data-testid="superadmin-superadmin-support-tickets-overview-detail-panel-div-line-73"
       >

@@ -42,11 +42,13 @@ describe('group admission workflow ownership contract', () => {
     expect(existsSync(join(moduleRoot, 'hooks/useManagerMembersGroupAdmissionAdmission.ts'))).toBe(false);
   });
 
-  it('persists group admission state through dedicated storage helpers', () => {
+  it('routes group admission state through live backend API calls without demo-mode fallback', () => {
     const groupPage = readSource('components/manager_members_group_admission_views/ManagerMembersGroupAdmissionGroupPage.tsx');
     const hookSource = readSource('hooks/useManagerMembersGroupAdmissionData.ts');
-    expect(hookSource).toContain('loadStoredGroupAdmissions');
-    expect(groupPage).toContain('persistGroupAdmissions');
+    expect(hookSource).toContain('fetchManagerGroupAdmissionBatches');
+    expect(hookSource).toContain('createManagerGroupAdmissionBatch');
+    expect(hookSource).not.toContain('isFrontendDemoModeEnabled');
+    expect(groupPage).toContain('submitManualBatch');
   });
 });
 

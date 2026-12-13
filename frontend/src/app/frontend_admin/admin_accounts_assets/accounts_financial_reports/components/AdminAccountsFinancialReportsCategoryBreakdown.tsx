@@ -1,10 +1,8 @@
 'use client';
 // RESPONSIBILITY: AdminAccountsFinancialReportsCategoryBreakdown component owned by admin_accounting; responsibility folder: admin_accounts_financial_reports.
 
-import { ADMIN_ACCOUNTS_FINANCIAL_REPORTS_CATEGORY_FIXTURES } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/config/admin_accounts_financial_reports.demo_data';
 import type { AdminAccountingFinancialReportCategoryRow } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/types/AdminAccountsFinancialReportsTypes';
 import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/utils/AdminAccountsFinancialReportsFormatCurrency';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 
 const CATEGORY_TRANSLATION_KEY: Record<string, string> = {
@@ -30,7 +28,7 @@ export function AdminAccountsFinancialReportsCategoryBreakdown({
 }) {
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
-  const sourceCategories = categories ?? (isFrontendDemoModeEnabled() ? ADMIN_ACCOUNTS_FINANCIAL_REPORTS_CATEGORY_FIXTURES : []);
+  const sourceCategories = categories ?? [];
   return (
     <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card p-6" aria-labelledby="accounting-category-breakdown-title">
       <h2 id="accounting-category-breakdown-title" className="text-badge font-semibold uppercase tracking-[0.08em] text-text-secondary mb-4">

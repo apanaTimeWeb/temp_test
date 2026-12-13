@@ -5,14 +5,11 @@
 import AdminSupportTicketsPanel from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportTicketsPanel';
 import { ADMIN_SUPPORT_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
 import useAdminSupportTabState from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportTabState';
-import { ADMIN_SUPPORT_ANNOUNCEMENT_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.demo_data';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { BellRing, Headphones, Info, LifeBuoy, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export default function AdminSupportPage() {
   const t = useTranslations('ADMIN_SUPPORT');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [activeTab, setActiveTab] = useAdminSupportTabState();
 
   const renderUnavailableState = (section: 'tickets' | 'announcements') => {
@@ -58,12 +55,12 @@ export default function AdminSupportPage() {
           </p>
         </div>
         <span className="self-start sm:self-auto text-micro font-mono font-semibold px-2.5 py-1 rounded-full bg-surface-highlight border border-border text-text-secondary">
-          {ADMIN_SUPPORT_ANNOUNCEMENT_FIXTURES.length} Active Bulletins
+          0 Active Bulletins
         </span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {ADMIN_SUPPORT_ANNOUNCEMENT_FIXTURES.map((announcement) => (
+        {([] as readonly { titleKey: string; dateKey: string; contentKey: string }[]).map((announcement) => (
           <article
             key={announcement.titleKey}
             className="flex flex-col justify-between rounded-xl border border-border bg-surface-highlight p-4 motion-safe:transition-colors hover:border-border-focus hover:bg-surface-hover space-y-3"
@@ -90,12 +87,6 @@ export default function AdminSupportPage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      {isDemoMode && (
-        <p role="status" className="sr-only">
-          {t('DEMO_PREVIEW_NOTICE')}
-        </p>
-      )}
-
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 rounded-full border border-border-focus bg-primary-subtle px-3 py-1 text-micro font-semibold text-primary">
@@ -159,8 +150,7 @@ export default function AdminSupportPage() {
 
       <div className="min-w-0" aria-live="polite">
         {activeTab === 'tickets' && <AdminSupportTicketsPanel />}
-        {activeTab === 'announcements' &&
-          (isDemoMode ? announcementsPanel : renderUnavailableState('announcements'))}
+        {activeTab === 'announcements' && renderUnavailableState('announcements')}
       </div>
     </div>
   );

@@ -39,7 +39,7 @@ export function ManagerAttendanceDailyKpis({
             <div className="p-2.5 rounded-xl border border-indigo-500/40 bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <Users size={18} />
             </div>
-            <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+            <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
               Enrolled Roster
             </span>
           </div>
@@ -64,7 +64,7 @@ export function ManagerAttendanceDailyKpis({
             <div className="p-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <UserCheck size={18} />
             </div>
-            <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+            <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
               Active Present
             </span>
           </div>
@@ -89,7 +89,7 @@ export function ManagerAttendanceDailyKpis({
             <div className="p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/20 text-rose-600 dark:text-rose-400 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <UserX size={18} />
             </div>
-            <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300">
+            <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300">
               Critical Absentees
             </span>
           </div>
@@ -114,7 +114,7 @@ export function ManagerAttendanceDailyKpis({
             <div className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/20 text-amber-600 dark:text-amber-400 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <Clock size={18} />
             </div>
-            <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300">
+            <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300">
               Delayed Check-in
             </span>
           </div>
@@ -147,7 +147,7 @@ export function ManagerAttendanceDailyKpis({
             }`}>
               <AlertTriangle size={18} />
             </div>
-            <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${
+            <span className={`text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${
               overstayCount > 0
                 ? 'border-rose-500/40 bg-rose-500/20 text-rose-700 dark:text-rose-300 motion-safe:animate-pulse'
                 : 'border-purple-500/30 bg-purple-500/15 text-purple-700 dark:text-purple-300'

@@ -17,58 +17,58 @@ const getReportTheme = (icon: string) => {
   switch (icon) {
     case 'Users':
       return {
-        cardBg: 'mgr-reports-kpi-surface--indigo border-indigo-500/40 shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/40 hover:border-indigo-400/60 hover:shadow-indigo-950/60',
-        iconBox: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-600 dark:text-indigo-400',
-        badge: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/40',
-        valColor: 'text-slate-900 dark:text-white',
-        titleColor: 'text-indigo-700 dark:text-indigo-300',
-        strokeClass: 'text-indigo-600 dark:text-indigo-400',
-        accent: 'text-indigo-600 dark:text-indigo-400',
-        glow: 'bg-indigo-500/20 group-hover:bg-indigo-500/30',
+        cardBg: 'mgr-reports-kpi-surface--indigo border-primary/40 shadow-lg hover:border-primary/60',
+        iconBox: 'bg-primary/20 border-primary/40 text-primary',
+        badge: 'bg-primary/20 text-primary border-primary/40',
+        valColor: 'text-primary',
+        titleColor: 'text-primary',
+        strokeClass: 'text-primary',
+        accent: 'text-primary',
+        glow: 'bg-primary/20 group-hover:bg-primary/30',
       };
     case 'CalendarCheck':
       return {
-        cardBg: 'mgr-reports-kpi-surface--emerald border-emerald-500/40 shadow-lg shadow-slate-200/60 dark:shadow-emerald-950/40 hover:border-emerald-400/60 hover:shadow-emerald-950/60',
-        iconBox: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-600 dark:text-emerald-400',
-        badge: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40',
-        valColor: 'text-emerald-600 dark:text-emerald-400',
-        titleColor: 'text-emerald-700 dark:text-emerald-300',
-        strokeClass: 'text-emerald-600 dark:text-emerald-400',
-        accent: 'text-emerald-600 dark:text-emerald-400',
-        glow: 'bg-emerald-500/20 group-hover:bg-emerald-500/30',
+        cardBg: 'mgr-reports-kpi-surface--emerald border-success/40 shadow-lg hover:border-success/60',
+        iconBox: 'bg-success/20 border-success/40 text-success',
+        badge: 'bg-success/20 text-success border-success/40',
+        valColor: 'text-success',
+        titleColor: 'text-success',
+        strokeClass: 'text-success',
+        accent: 'text-success',
+        glow: 'bg-success/20 group-hover:bg-success/30',
       };
     case 'UserPlus':
       return {
-        cardBg: 'mgr-reports-kpi-surface--cyan border-cyan-500/40 shadow-lg shadow-slate-200/60 dark:shadow-cyan-950/40 hover:border-cyan-400/60 hover:shadow-cyan-950/60',
-        iconBox: 'bg-cyan-500/20 border-cyan-500/40 text-cyan-600 dark:text-cyan-400',
-        badge: 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/40',
-        valColor: 'text-cyan-600 dark:text-cyan-400',
-        titleColor: 'text-cyan-700 dark:text-cyan-300',
-        strokeClass: 'text-cyan-600 dark:text-cyan-400',
-        accent: 'text-cyan-600 dark:text-cyan-400',
-        glow: 'bg-cyan-500/20 group-hover:bg-cyan-500/30',
+        cardBg: 'mgr-reports-kpi-surface--cyan border-info/40 shadow-lg hover:border-info/60',
+        iconBox: 'bg-info/20 border-info/40 text-info',
+        badge: 'bg-info/20 text-info border-info/40',
+        valColor: 'text-info',
+        titleColor: 'text-info',
+        strokeClass: 'text-info',
+        accent: 'text-info',
+        glow: 'bg-info/20 group-hover:bg-info/30',
       };
     case 'Phone':
       return {
-        cardBg: 'mgr-reports-kpi-surface--amber border-amber-500/40 shadow-lg shadow-slate-200/60 dark:shadow-amber-950/40 hover:border-amber-400/60 hover:shadow-amber-950/60',
-        iconBox: 'bg-amber-500/20 border-amber-500/40 text-amber-600 dark:text-amber-400',
-        badge: 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40',
-        valColor: 'text-amber-600 dark:text-amber-400',
-        titleColor: 'text-amber-700 dark:text-amber-300',
-        strokeClass: 'text-amber-600 dark:text-amber-400',
-        accent: 'text-amber-600 dark:text-amber-400',
-        glow: 'bg-amber-500/20 group-hover:bg-amber-500/30',
+        cardBg: 'mgr-reports-kpi-surface--amber border-warning/40 shadow-lg hover:border-warning/60',
+        iconBox: 'bg-warning/20 border-warning/40 text-warning',
+        badge: 'bg-warning/20 text-warning border-warning/40',
+        valColor: 'text-warning',
+        titleColor: 'text-warning',
+        strokeClass: 'text-warning',
+        accent: 'text-warning',
+        glow: 'bg-warning/20 group-hover:bg-warning/30',
       };
     default:
       return {
-        cardBg: 'mgr-reports-kpi-surface--indigo border-indigo-500/40 shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/40 hover:border-indigo-400/60 hover:shadow-indigo-950/60',
-        iconBox: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-600 dark:text-indigo-400',
-        badge: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/40',
-        valColor: 'text-slate-900 dark:text-white',
-        titleColor: 'text-indigo-700 dark:text-indigo-300',
-        strokeClass: 'text-indigo-600 dark:text-indigo-400',
-        accent: 'text-indigo-600 dark:text-indigo-400',
-        glow: 'bg-indigo-500/20 group-hover:bg-indigo-500/30',
+        cardBg: 'mgr-reports-kpi-surface--indigo border-primary/40 shadow-lg hover:border-primary/60',
+        iconBox: 'bg-primary/20 border-primary/40 text-primary',
+        badge: 'bg-primary/20 text-primary border-primary/40',
+        valColor: 'text-primary',
+        titleColor: 'text-primary',
+        strokeClass: 'text-primary',
+        accent: 'text-primary',
+        glow: 'bg-primary/20 group-hover:bg-primary/30',
       };
   }
 };
@@ -123,10 +123,10 @@ export function ManagerDashboardReportsKpiGrid({
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                       tone === 'up'
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                        ? 'bg-success/15 text-success border border-success/30'
                         : tone === 'down'
-                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
-                        : 'bg-slate-700/40 text-slate-700 dark:text-slate-300 border border-slate-600/40'
+                        ? 'bg-danger/15 text-danger border border-danger/30'
+                        : 'bg-surface-highlight text-secondary border border-border'
                     }`}
                   >
                     {tone === 'up' && <TrendingUp size={11} strokeWidth={2.5} />}
@@ -141,7 +141,7 @@ export function ManagerDashboardReportsKpiGrid({
                   <p className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-sans tabular-nums ${theme.valColor}`}>
                     {card.value}
                   </p>
-                  <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${theme.badge}`}>
+                  <span className={`text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${theme.badge}`}>
                     [{dateRange}]
                   </span>
                 </div>
@@ -151,7 +151,7 @@ export function ManagerDashboardReportsKpiGrid({
               </div>
             </div>
 
-            <div className="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 relative z-10">
+            <div className="mt-3.5 pt-3 border-t border-border/50 flex items-center justify-between text-micro text-secondary relative z-10">
               <span>Verified {dateRange} Metric</span>
               <span className={`${theme.accent} font-medium`}>Synced</span>
             </div>

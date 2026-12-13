@@ -66,7 +66,7 @@ export function ManagerMembersGroupAdmissionCardView({
                 />
               </div>
               {row.name.length > 0 && row.name.trim().length < 2 && (
-                <p className="text-[11px] text-danger mt-1">Min 2 letters required</p>
+                <p className="text-micro text-danger mt-1">Min 2 letters required</p>
               )}
             </div>
 
@@ -88,10 +88,10 @@ export function ManagerMembersGroupAdmissionCardView({
                 />
               </div>
               {row.phone.length > 0 && !/^[6-9]/.test(row.phone) && (
-                <p className="text-[11px] text-danger mt-1">Must start with 6, 7, 8, or 9</p>
+                <p className="text-micro text-danger mt-1">Must start with 6, 7, 8, or 9</p>
               )}
               {row.phone.length > 0 && /^[6-9]/.test(row.phone) && row.phone.length < 10 && (
-                <p className="text-[11px] text-danger mt-1">
+                <p className="text-micro text-danger mt-1">
                   {10 - row.phone.length} more digit(s) needed (10 total)
                 </p>
               )}
@@ -165,7 +165,7 @@ export function ManagerMembersGroupAdmissionCardView({
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-medium text-secondary">Assigned Seat *</label>
                 {index > 0 && isAdjacentSeat(row.seatPreference, manualRows[index - 1]?.seatPreference || '') && (
-                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.2 rounded">
+                  <span className="text-micro font-bold text-success bg-success-bg border border-success-border px-1.5 py-0.2 rounded">
                     Adjacent Pair
                   </span>
                 )}

@@ -42,28 +42,28 @@ export default function SuperadminLibrariesOnboardingSetupSkipModal({ onClose, o
   }, [onClose]);
 
   return (
-    <div className="sa-wizard-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div ref={modalRef} className="sa-wizard-modal relative w-full max-w-lg rounded-2xl border border-indigo-500/25 bg-card/95 backdrop-blur-xl p-6 shadow-2xl shadow-black/50 space-y-5 animate-in fade-in-0 zoom-in-95 text-center sm:text-left" role="dialog" aria-modal="true" aria-labelledby="setup-skip-modal-title" tabIndex={-1}>
+    <div className="sa-wizard-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div ref={modalRef} className="sa-wizard-modal relative w-full max-w-lg rounded-2xl border border-border bg-card backdrop-blur-xl p-4 sm:p-6 shadow-dialog space-y-5 animate-in fade-in-0 zoom-in-95 text-center sm:text-left" role="dialog" aria-modal="true" aria-labelledby="setup-skip-modal-title" tabIndex={-1}>
         <div className="flex items-center justify-between">
-          <div className="sa-wizard-modal-icon flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
-            <AlertTriangle size={24} className="text-amber-600 dark:text-amber-400" />
+          <div className="sa-wizard-modal-icon flex h-12 w-12 items-center justify-center rounded-2xl bg-warning-bg border border-border text-warning-text">
+            <AlertTriangle size={24} className="text-warning-text" />
           </div>
-          <button type="button" onClick={onClose} className="sa-wizard-modal-close p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" aria-label={tCopy("COPY.CLOSE_SKIP_SETUP_DIALOG")} data-testid="superadmin-setup-wizard-setup-wizard-skip-close-skip-setup-dialog-3"><X size={16} /></button>
+          <button type="button" onClick={onClose} className="sa-wizard-modal-close p-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors cursor-pointer" aria-label={tCopy("COPY.CLOSE_SKIP_SETUP_DIALOG")} data-testid="superadmin-setup-wizard-setup-wizard-skip-close-skip-setup-dialog-3"><X size={16} /></button>
         </div>
 
         <div>
           <h3 id="setup-skip-modal-title" className="sa-wizard-modal-title text-xl font-bold text-text-primary">{tCopy("COPY.SKIP_LIBRARY_SETUP")}</h3>
-          <p className="sa-wizard-modal-desc text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1">{tCopy("COPY.YOUR_LIBRARY_WILL_HAVE")} <strong className="text-amber-700 dark:text-amber-300">{tCopy("COPY.NO_SHIFTS_NO_SEATS_AND_NO_FEE_PLANS")}</strong> {tCopy("COPY.CONFIGURED")}</p>
-          <p className="sa-wizard-modal-desc text-xs text-slate-600 dark:text-slate-400 mt-1">{tCopy("COPY.YOU_CAN_COMPLETE_SETUP_ANYTIME_FROM")} <span className="sa-wizard-modal-desc-link text-indigo-600 dark:text-indigo-400 font-medium">{tCopy("COPY.DASHBOARD_SETTINGS_SETUP_WIZARD")}</span>.</p>
+          <p className="sa-wizard-modal-desc text-xs sm:text-sm text-text-secondary mt-1">{tCopy("COPY.YOUR_LIBRARY_WILL_HAVE")} <strong className="text-warning-text">{tCopy("COPY.NO_SHIFTS_NO_SEATS_AND_NO_FEE_PLANS")}</strong> {tCopy("COPY.CONFIGURED")}</p>
+          <p className="sa-wizard-modal-desc text-xs text-text-secondary mt-1">{tCopy("COPY.YOU_CAN_COMPLETE_SETUP_ANYTIME_FROM")} <span className="sa-wizard-modal-desc-link text-primary-text font-medium">{tCopy("COPY.DASHBOARD_SETTINGS_SETUP_WIZARD")}</span>.</p>
         </div>
 
-        <div className="sa-wizard-modal-consequences space-y-2 rounded-xl border border-border/80 bg-background/60 p-3.5">
+        <div className="sa-wizard-modal-consequences space-y-2 rounded-xl border border-border bg-surface p-3.5">
           {[
             { icon: '⚠️', text: tCopy('COPY.SKIP_CONSEQUENCE_NO_SEATS_OR_SHIFTS') },
             { icon: '⚠️', text: tCopy('COPY.SKIP_CONSEQUENCE_FEE_PLAN_REQUIRED') },
             { icon: '✅', text: tCopy('COPY.SKIP_CONSEQUENCE_DASHBOARD_REMAINS_AVAILABLE') },
           ].map(({ icon, text }) => (
-            <div key={text} className="sa-wizard-consequence-chip flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
+            <div key={text} className="sa-wizard-consequence-chip flex items-center gap-2.5 text-xs text-text-primary">
               <span className="sa-wizard-consequence-icon shrink-0">{icon}</span>
               <span>{text}</span>
             </div>
@@ -75,7 +75,7 @@ export default function SuperadminLibrariesOnboardingSetupSkipModal({ onClose, o
             id="skip-cancel-btn"
             type="button"
             onClick={onClose}
-            className="sa-btn-ghost flex-1 inline-flex items-center justify-center font-semibold rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 py-2.5 text-sm motion-safe:transition-all cursor-pointer"
+            className="sa-btn-ghost flex-1 inline-flex items-center justify-center font-semibold rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover py-2.5 text-sm motion-safe:transition-all cursor-pointer"
             data-testid="superadmin-setup-wizard-setup-wizard-skip-skip-cancel-btn-1">
             {tCopy("COPY.CONTINUE_SETUP")}
           </button>
@@ -83,7 +83,7 @@ export default function SuperadminLibrariesOnboardingSetupSkipModal({ onClose, o
             id="skip-confirm-btn"
             type="button"
             onClick={onConfirm}
-            className="sa-wizard-modal-go-btn flex-1 inline-flex items-center justify-center gap-2 font-semibold rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white shadow-md shadow-indigo-500/25 py-2.5 text-sm motion-safe:transition-all cursor-pointer"
+            className="sa-wizard-modal-go-btn flex-1 inline-flex items-center justify-center gap-2 font-semibold rounded-xl bg-primary hover:bg-primary-hover text-on-primary shadow-card py-2.5 text-sm motion-safe:transition-all cursor-pointer"
             data-testid="superadmin-setup-wizard-setup-wizard-skip-skip-confirm-btn-2">
             <LayoutDashboard size={15} /> {tCopy("COPY.GO_TO_DASHBOARD")}
           </button>

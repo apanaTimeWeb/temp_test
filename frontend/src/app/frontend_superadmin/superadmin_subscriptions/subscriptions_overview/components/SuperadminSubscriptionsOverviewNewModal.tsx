@@ -66,7 +66,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto" onClick={onClose}>
       <div
-        className="w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0c0f28] p-5 sm:p-6 shadow-2xl space-y-4"
+        className="w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-card p-5 sm:p-6 shadow-2xl space-y-4"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
@@ -74,16 +74,16 @@ export default function SuperadminSubscriptionsOverviewNewModal({
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
           <div className="flex items-center gap-2">
             <PlusCircle size={20} className="text-indigo-600 dark:text-indigo-400" />
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">Provision SaaS Subscription</h2>
+            <h2 className="text-base sm:text-lg font-bold text-text-primary">Provision SaaS Subscription</h2>
           </div>
-          <button type="button" onClick={onClose} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1">
+          <button type="button" onClick={onClose} className="text-text-secondary hover:text-text-primary p-1">
             <X size={18} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
               Library / Organization Name *
             </label>
             <input maxLength={100}
@@ -92,12 +92,12 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               placeholder="e.g. Apex Central Library"
               value={tenantName}
               onChange={(e) => setTenantName(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-indigo-500"
+              className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-2 text-text-primary focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="block font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
               Admin Billing Email *
             </label>
             <input maxLength={254}
@@ -106,13 +106,13 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               placeholder="e.g. billing@apexlib.org"
               value={adminEmail}
               onChange={(e) => setAdminEmail(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-indigo-500"
+              className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-2 text-text-primary focus:border-indigo-500"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Select SaaS Plan</label>
+              <label className="block font-semibold text-text-primary mb-1">Select SaaS Plan</label>
               <SearchableCombobox
                 options={[
                   { value: 'Free Tier', label: 'Free Community Tier (₹0/mo)' },
@@ -135,50 +135,50 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Allowed Branches</label>
+              <label className="block font-semibold text-text-primary mb-1">Allowed Branches</label>
               <input
                 type="number"
                 min={1}
                 value={branchesCount}
                 onChange={(e) => setBranchesCount(Number(e.target.value))}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100"
+                className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-2 text-text-primary"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Billing Cadence</label>
+              <label className="block font-semibold text-text-primary mb-1">Billing Cadence</label>
               <select
                 value={cycle}
                 onChange={(e) => setCycle(e.target.value as 'Monthly' | 'Yearly')}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-slate-900 dark:text-slate-100"
+                className="w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-2 text-text-primary"
               >
                 <option value="Monthly">Monthly</option>
                 <option value="Yearly">Yearly (Save ~17%)</option>
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Monthly Price (₹)</label>
+              <label className="block font-semibold text-text-primary mb-1">Monthly Price (₹)</label>
               <input
                 type="number"
                 min={0}
                 value={customPrice}
                 onChange={(e) => setCustomPrice(Number(e.target.value))}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100"
+                className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-2 text-text-primary"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Coupon / Promo Code</label>
+              <label className="block font-semibold text-text-primary mb-1">Coupon / Promo Code</label>
               <input maxLength={30}
                 type="text"
                 placeholder="e.g. LAUNCH50"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 uppercase"
+                className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-2 text-text-primary uppercase"
               />
             </div>
             <div className="flex items-center pt-5">
@@ -198,7 +198,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-border/80 bg-card/80 px-4 py-2 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="rounded-xl border border-border/80 bg-card/80 px-4 py-2 font-semibold text-text-primary hover:bg-surface-hover"
             >
               Cancel
             </button>

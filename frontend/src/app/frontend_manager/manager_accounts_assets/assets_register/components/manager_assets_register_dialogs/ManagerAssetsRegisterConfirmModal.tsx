@@ -1,7 +1,7 @@
 'use client';
 
 import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
-import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterDemoRepository';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import { CheckCircle2,ShieldCheck,X } from 'lucide-react';
 import { useEffect,useRef } from 'react';
 
@@ -80,7 +80,7 @@ export function ManagerAssetsRegisterConfirmModal({
             Are you sure you want to register{' '}
             <strong className="text-primary font-semibold">{assetData.name}</strong> into the branch asset register?
           </p>
-          <div className="p-3 rounded-xl bg-surface-highlight/70 border border-border text-[11px] space-y-1">
+          <div className="p-3 rounded-xl bg-surface-highlight/70 border border-border text-micro space-y-1">
             <p>
               <span className="text-secondary font-medium">Location:</span>{' '}
               <span className="text-primary font-semibold">{assetData.location}</span>

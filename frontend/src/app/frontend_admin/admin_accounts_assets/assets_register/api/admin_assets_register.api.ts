@@ -98,8 +98,8 @@ export async function fetchAdminAssetsKpis(): Promise<AdminAssetsRegisterKpiSumm
 }
 
 /** Adds a new asset to central register */
-export async function createAdminAsset(payload: CreateAssetPayload): Promise<AdminAssetRecord> {
-  const idempotencyKey = createIdempotencyKey();
+export async function createAdminAsset(payload: CreateAssetPayload, idempotencyKey?: string): Promise<AdminAssetRecord> {
+  const resolvedKey = idempotencyKey ?? createIdempotencyKey();
   const { branchName: _branchName, purchaseCost, purchaseCostPaise, warrantyExpiryDate, ...rest } = payload as CreateAssetPayload & {
     branchName?: string;
     purchaseCost?: number;
@@ -113,10 +113,10 @@ export async function createAdminAsset(payload: CreateAssetPayload): Promise<Adm
   };
   const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.create, {
     method: 'POST',
-    idempotencyKey,
+    idempotencyKey: resolvedKey,
     headers: {
       'Content-Type': 'application/json',
-      'Idempotency-Key': idempotencyKey,
+      'Idempotency-Key': resolvedKey,
     },
     body: JSON.stringify(dtoBody),
   });
@@ -124,15 +124,15 @@ export async function createAdminAsset(payload: CreateAssetPayload): Promise<Adm
 }
 
 /** Updates AMC warranty contract and scheduled maintenance lifecycle */
-export async function updateAdminAssetAmc(payload: UpdateAmcPayload): Promise<AdminAssetRecord> {
-  const idempotencyKey = createIdempotencyKey();
+export async function updateAdminAssetAmc(payload: UpdateAmcPayload, idempotencyKey?: string): Promise<AdminAssetRecord> {
+  const resolvedKey = idempotencyKey ?? createIdempotencyKey();
   const { assetId, notes: _notes, ...dtoBody } = payload as UpdateAmcPayload & { notes?: string };
   const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.updateAmc(assetId), {
     method: 'PATCH',
-    idempotencyKey,
+    idempotencyKey: resolvedKey,
     headers: {
       'Content-Type': 'application/json',
-      'Idempotency-Key': idempotencyKey,
+      'Idempotency-Key': resolvedKey,
     },
     body: JSON.stringify(dtoBody),
   });

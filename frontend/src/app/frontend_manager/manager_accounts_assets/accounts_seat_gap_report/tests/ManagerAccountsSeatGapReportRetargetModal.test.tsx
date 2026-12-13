@@ -1,10 +1,8 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
-import {
-  DEMO_INQUIRY_LEADS,
-  ManagerAccountsSeatGapReportRetargetModal,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportRetargetModal';
-import type { GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportDemoRepository';
+import { ManagerAccountsSeatGapReportRetargetModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportRetargetModal';
+import { DEMO_INQUIRY_LEADS } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/mocks/manager_accounts_seat_gap_report_fixtures/ManagerAccountsSeatGapReportDemoRepository';
+import type { GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 
 vi.mock('@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api', () => ({
   fetchManagerSeatGapReport: vi.fn(async () => ({ success: true, message: 'OK', requestId: 'req-gap-0', data: [] })),

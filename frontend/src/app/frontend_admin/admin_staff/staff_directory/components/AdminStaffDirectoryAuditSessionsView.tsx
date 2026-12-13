@@ -1,18 +1,22 @@
 'use client';
 // Responsibility: AdminStaffDirectoryAuditSessionsView component owned by admin_staff_directory.
 
-import { ADMIN_STAFF_DIRECTORY_SESSION_DEMO_DATA } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.demo_data';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowDown,ArrowUp,ArrowUpDown,Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo,useState } from 'react';
 
 type SessionSortField = 'managerName' | 'operatingSystem' | 'ipAddress' | 'timeKey';
 
+interface StaffSessionItem {
+  managerName: string;
+  operatingSystem: string;
+  ipAddress: string;
+  timeKey: string;
+}
+
 export function AdminStaffDirectoryAuditSessionsView() {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [sessionSortField, setSessionSortField] = useState<SessionSortField | null>(null);
   const [sessionSortDirection, setSessionSortDirection] = useState<'asc' | 'desc'>('asc');
   const [sessionSearchQuery, setSessionSearchQuery] = useState('');
@@ -30,7 +34,7 @@ export function AdminStaffDirectoryAuditSessionsView() {
   };
 
   const filteredSessions = useMemo(() => {
-    const source = isDemoMode ? ADMIN_STAFF_DIRECTORY_SESSION_DEMO_DATA : [];
+    const source: readonly StaffSessionItem[] = [];
     if (!sessionSearchQuery.trim()) return source;
     const q = sessionSearchQuery.toLowerCase().trim();
     return source.filter(
@@ -39,7 +43,7 @@ export function AdminStaffDirectoryAuditSessionsView() {
         s.operatingSystem.toLowerCase().includes(q) ||
         s.ipAddress.toLowerCase().includes(q)
     );
-  }, [sessionSearchQuery, isDemoMode]);
+  }, [sessionSearchQuery]);
 
   const sortedSessions = useMemo(() => {
     if (!sessionSortField) return filteredSessions;

@@ -1,0 +1,129 @@
+'use client';
+
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import { Calendar, CheckCircle, Eye, MessageCircle, User, XCircle } from 'lucide-react';
+import {
+  formatManagerEnquiriesDisplayDate,
+  maskManagerEnquiriesPhone,
+} from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
+import type { ManagerMembersEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
+
+interface ManagerMembersEnquiriesDesktopRowProps {
+  enq: ManagerMembersEnquiriesEnquiry;
+  srNo: number;
+  locale: string;
+  tManagerUi: (key: string) => string;
+  shiftBadge: ReactNode;
+  statusBadge: ReactNode;
+  onOpenDetails: (id: string) => void;
+  onKeyDown: (e: KeyboardEvent<HTMLTableRowElement>, id: string) => void;
+  onSendWhatsApp: (e: MouseEvent, enq: ManagerMembersEnquiriesEnquiry) => void;
+  onQuickConvert: (e: MouseEvent, enq: ManagerMembersEnquiriesEnquiry) => void;
+  onMarkLost: (enq: ManagerMembersEnquiriesEnquiry) => void;
+}
+
+export function ManagerMembersEnquiriesDesktopRow({
+  enq,
+  srNo,
+  locale,
+  tManagerUi,
+  shiftBadge,
+  statusBadge,
+  onOpenDetails,
+  onKeyDown,
+  onSendWhatsApp,
+  onQuickConvert,
+  onMarkLost,
+}: ManagerMembersEnquiriesDesktopRowProps) {
+  return (
+    <tr
+      onClick={() => onOpenDetails(enq.id)}
+      onKeyDown={(e) => onKeyDown(e, enq.id)}
+      tabIndex={0}
+      role="link"
+      aria-label={`${tManagerUi('view_details')}: ${enq.name}`}
+      className="menq-table-body-row border-b last:border-0 h-14 cursor-pointer motion-safe:transition-colors text-text-primary"
+    >
+      <td className="p-3.5 text-text-muted font-semibold text-xs">{srNo}</td>
+      <td className="p-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-full bg-primary-subtle border border-primary/30 flex items-center justify-center text-xs font-bold text-primary shrink-0">
+            {enq.avatar}
+          </div>
+          <span className="font-semibold text-text-primary">{enq.name}</span>
+        </div>
+      </td>
+      <td className="p-3.5 font-mono text-sm text-text-secondary">{maskManagerEnquiriesPhone(enq.phone)}</td>
+      <td className="p-3.5">{shiftBadge}</td>
+      <td className="p-3.5">{statusBadge}</td>
+      <td className="p-3.5 text-text-secondary text-xs">
+        <div className="inline-flex items-center gap-1.5">
+          <User size={13} className="text-primary" />
+          <span>{enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy}</span>
+        </div>
+      </td>
+      <td className="p-3.5 text-text-secondary text-xs">
+        <div className="inline-flex items-center gap-1.5">
+          <Calendar size={13} className="text-text-muted" />
+          <span>
+            {formatManagerEnquiriesDisplayDate(enq.addedDate, locale, {
+              today: tManagerUi('today'),
+              yesterday: tManagerUi('yesterday'),
+            })}
+          </span>
+        </div>
+      </td>
+      <td className="p-3.5">
+        <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-bg text-success border border-success-border hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
+            aria-label={`WhatsApp ${enq.name}`}
+            title={`WhatsApp chat with ${enq.name}`}
+            onClick={(e) => onSendWhatsApp(e, enq)}
+          >
+            <MessageCircle size={15} />
+          </button>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-info-bg text-info border border-info-border hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
+            aria-label={tManagerUi('view_details')}
+            title={tManagerUi('view_details')}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenDetails(enq.id);
+            }}
+          >
+            <Eye size={14} />
+          </button>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary border border-primary/40 hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
+            aria-label={tManagerUi('convert_to_admission')}
+            title={tManagerUi('convert_to_admission')}
+            onClick={(e) => onQuickConvert(e, enq)}
+          >
+            <CheckCircle size={14} />
+          </button>
+          <button
+            type="button"
+            className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-danger-bg text-danger border border-danger-border motion-safe:transition-all shadow-sm ${
+              enq.status === 'Lost'
+                ? 'opacity-40 cursor-not-allowed'
+                : 'hover:opacity-90 hover:scale-105 active:scale-95 cursor-pointer opacity-80 hover:opacity-100'
+            }`}
+            title={enq.status === 'Lost' ? tManagerUi('already_marked_lost') : 'Mark Enquiry as Lost'}
+            aria-label={enq.status === 'Lost' ? tManagerUi('already_marked_lost') : 'Mark Enquiry as Lost'}
+            disabled={enq.status === 'Lost'}
+            onClick={(e) => {
+              e.stopPropagation();
+              onMarkLost(enq);
+            }}
+          >
+            <XCircle size={14} />
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+}

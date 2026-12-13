@@ -38,120 +38,76 @@ async function assertMutationSuccess<T>(promise: Promise<ApiResponse<T>>): Promi
 export function useSuperadminIntegrationsOverviewMutations() {
   const queryClient = useQueryClient();
 
-  const toggleGateway = useMutation({
-    mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
-      assertMutationSuccess(toggleIntegrationGateway(id, enabled, createIdempotencyKey())),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.gateways() });
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary() });
-      toast.success(res.message, { id: 'toggle-gw-success' });
-    },
-    onError: (err: Error) => toast.error(err.message, { id: 'toggle-gw-error' }),
-  });
-
-  const updateGateway = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: GatewayUpdatePayload }) =>
-      assertMutationSuccess(updateIntegrationGateway(id, payload, createIdempotencyKey())),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.gateways() });
-      toast.success(res.message, { id: 'update-gw-success' });
-    },
-    onError: (err: Error) => toast.error(err.message, { id: 'update-gw-error' }),
-  });
-
-  const testPing = useMutation({
-    mutationFn: (id: string) => assertMutationSuccess(testIntegrationGatewayPing(id, createIdempotencyKey())),
-    onSuccess: (res) => toast.success(res.message, { id: 'test-ping-success' }),
-    onError: (err: Error) => toast.error(err.message, { id: 'test-ping-error' }),
-  });
-
-  const createWebhook = useMutation({
-    mutationFn: (payload: WebhookCreatePayload) => assertMutationSuccess(createWebhookEndpoint(payload, createIdempotencyKey())),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhooks() });
-      toast.success(res.message, { id: 'create-wh-success' });
-    },
-    onError: (err: Error) => toast.error(err.message, { id: 'create-wh-error' }),
-  });
-
-  const deleteWebhook = useMutation({
-    mutationFn: (id: string) => assertMutationSuccess(deleteWebhookEndpoint(id, createIdempotencyKey())),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhooks() });
-      toast.success(res.message, { id: 'delete-wh-success' });
-    },
-    onError: (err: Error) => toast.error(err.message, { id: 'delete-wh-error' }),
-  });
-
-  const retryWebhook = useMutation({
-    mutationFn: (deliveryId: string) => assertMutationSuccess(triggerWebhookRetry(deliveryId, createIdempotencyKey())),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhookRetries() });
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary() });
-      toast.success(res.message, { id: 'retry-wh-success' });
-    },
-    onError: (err: Error) => toast.error(err.message, { id: 'retry-wh-error' }),
-  });
-
-  const generateKey = useMutation({
-    mutationFn: (payload: ApiKeyCreatePayload) => assertMutationSuccess(createApiKey(payload, createIdempotencyKey())),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.apiKeys() });
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary() });
-      toast.success(res.message, { id: 'create-key-success' });
-    },
-    onError: (err: Error) => toast.error(err.message, { id: 'create-key-error' }),
-  });
-
-  const rotateKey = useMutation({
-    mutationFn: (keyId: string) => assertMutationSuccess(rotateApiKey(keyId, createIdempotencyKey())),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.apiKeys() });
-      toast.success(res.message, { id: 'rotate-key-success' });
-    },
-    onError: (err: Error) => toast.error(err.message, { id: 'rotate-key-error' }),
-  });
-
-  const revokeKey = useMutation({
-    mutationFn: (keyId: string) => assertMutationSuccess(revokeApiKey(keyId, createIdempotencyKey())),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.apiKeys() });
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary() });
-      toast.success(res.message, { id: 'revoke-key-success' });
-    },
-    onError: (err: Error) => toast.error(err.message, { id: 'revoke-key-error' }),
-  });
-
-  const saveRateLimits = useMutation({
-    mutationFn: (payload: RateLimitPolicy) => assertMutationSuccess(updateRateLimits(payload, createIdempotencyKey())),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.rateLimits() });
-      toast.success(res.message, { id: 'rate-limits-success' });
-    },
-    onError: (err: Error) => toast.error(err.message, { id: 'rate-limits-error' }),
-  });
-
-  const toggleEntitlement = useMutation({
-    mutationFn: ({ planId, providerKey, enabled }: { planId: string; providerKey: string; enabled: boolean }) =>
-      assertMutationSuccess(updatePlanEntitlement(planId, providerKey, enabled, createIdempotencyKey())),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.entitlements() });
-      toast.success(res.message, { id: 'entitlement-success' });
-    },
-    onError: (err: Error) => toast.error(err.message, { id: 'entitlement-error' }),
-  });
+  const createToastMutation = <TArgs, TData>(
+    fn: (args: TArgs) => Promise<ApiResponse<TData>>,
+    invalidateKeys: readonly (readonly unknown[])[],
+    toastId: string,
+  ) =>
+    useMutation({
+      mutationFn: (args: TArgs) => assertMutationSuccess(fn(args)),
+      onSuccess: (res) => {
+        invalidateKeys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+        toast.success(res.message, { id: `${toastId}-success` });
+      },
+      onError: (err: Error) => toast.error(err.message, { id: `${toastId}-error` }),
+    });
 
   return {
-    toggleGateway,
-    updateGateway,
-    testPing,
-    createWebhook,
-    deleteWebhook,
-    retryWebhook,
-    generateKey,
-    rotateKey,
-    revokeKey,
-    saveRateLimits,
-    toggleEntitlement,
+    toggleGateway: createToastMutation(
+      ({ id, enabled }: { id: string; enabled: boolean }) => toggleIntegrationGateway(id, enabled, createIdempotencyKey()),
+      [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.gateways(), SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary()],
+      'toggle-gw',
+    ),
+    updateGateway: createToastMutation(
+      ({ id, payload }: { id: string; payload: GatewayUpdatePayload }) => updateIntegrationGateway(id, payload, createIdempotencyKey()),
+      [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.gateways()],
+      'update-gw',
+    ),
+    testPing: createToastMutation(
+      (id: string) => testIntegrationGatewayPing(id, createIdempotencyKey()),
+      [],
+      'test-ping',
+    ),
+    createWebhook: createToastMutation(
+      (payload: WebhookCreatePayload) => createWebhookEndpoint(payload, createIdempotencyKey()),
+      [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhooks()],
+      'create-wh',
+    ),
+    deleteWebhook: createToastMutation(
+      (id: string) => deleteWebhookEndpoint(id, createIdempotencyKey()),
+      [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhooks()],
+      'delete-wh',
+    ),
+    retryWebhook: createToastMutation(
+      (deliveryId: string) => triggerWebhookRetry(deliveryId, createIdempotencyKey()),
+      [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhookRetries(), SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary()],
+      'retry-wh',
+    ),
+    generateKey: createToastMutation(
+      (payload: ApiKeyCreatePayload) => createApiKey(payload, createIdempotencyKey()),
+      [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.apiKeys(), SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary()],
+      'create-key',
+    ),
+    rotateKey: createToastMutation(
+      (keyId: string) => rotateApiKey(keyId, createIdempotencyKey()),
+      [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.apiKeys()],
+      'rotate-key',
+    ),
+    revokeKey: createToastMutation(
+      (keyId: string) => revokeApiKey(keyId, createIdempotencyKey()),
+      [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.apiKeys(), SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.summary()],
+      'revoke-key',
+    ),
+    saveRateLimits: createToastMutation(
+      (payload: RateLimitPolicy) => updateRateLimits(payload, createIdempotencyKey()),
+      [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.rateLimits()],
+      'rate-limits',
+    ),
+    toggleEntitlement: createToastMutation(
+      ({ planId, providerKey, enabled }: { planId: string; providerKey: string; enabled: boolean }) =>
+        updatePlanEntitlement(planId, providerKey, enabled, createIdempotencyKey()),
+      [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.entitlements()],
+      'entitlement',
+    ),
   };
 }

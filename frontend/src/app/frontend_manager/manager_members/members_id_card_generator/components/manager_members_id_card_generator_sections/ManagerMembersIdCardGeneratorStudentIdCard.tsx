@@ -1,13 +1,13 @@
 'use client';
 // RESPONSIBILITY: Render the members id card generator student id card component with premium frontend card UI, clean barcode layout, and back side support.
 import { ManagerMembersIdCardGeneratorBarcodeStripes, ManagerMembersIdCardGeneratorQrSvg } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorQrSvgs';
+import { ManagerMembersIdCardGeneratorSideToggle } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorSideToggle';
 import { ManagerMembersIdCardGeneratorStudentIdCardBack } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCardBack';
 import type {
   IdCardData,
   IdCardSide,
   ManagerMembersIdCardGeneratorStudentIdCardProps,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorComponentTypes';
-import { CreditCard, RotateCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -202,67 +202,17 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
 
   return (
     <div className="flex flex-col items-center w-full overflow-x-auto">
-      {/* Side Toggle Control */}
-      <div className="flex flex-wrap items-center justify-center gap-1 p-1 rounded-xl bg-surface border border-border mb-3 no-print w-full sm:w-auto">
-        <button
-          type="button"
-          onClick={() => handleSideSelect('front')}
-          data-testid="id-card-side-front-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'front'
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'text-secondary hover:text-foreground'
-            }`}
-        >
-          <CreditCard size={13} />
-          <span>Front Side</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => handleSideSelect('back')}
-          data-testid="id-card-side-back-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'back'
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'text-secondary hover:text-foreground'
-            }`}
-        >
-          <RotateCw size={13} />
-          <span>Back Side</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => handleSideSelect('both')}
-          data-testid="id-card-side-both-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'both'
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'text-secondary hover:text-foreground'
-            }`}
-        >
-          <span>Both Sides</span>
-        </button>
-      </div>
-
-      {/* Render Cards according to currentSide */}
+      <ManagerMembersIdCardGeneratorSideToggle currentSide={currentSide} onSelect={handleSideSelect} />
       {currentSide === 'front' && (
         <div className="flex flex-col items-center">
-          <div className="side-label no-print">
-            <span className="dot" />
-            Front Side
-          </div>
-          <div className={`mgr-idcard-wrap ${scale === '100' ? 'mgr-scale-100' : scale === '150' ? 'mgr-scale-150' : 'mgr-scale-133'}`}>
-            {renderFrontCard()}
-          </div>
+          <div className="side-label no-print"><span className="dot" />Front Side</div>
+          <div className={`mgr-idcard-wrap ${scale === '100' ? 'mgr-scale-100' : scale === '150' ? 'mgr-scale-150' : 'mgr-scale-133'}`}>{renderFrontCard()}</div>
         </div>
       )}
-
       {currentSide === 'back' && (
         <div className="flex flex-col items-center">
-          <div className="side-label no-print">
-            <span className="dot" />
-            Back Side
-          </div>
-          <div className={`mgr-idcard-wrap ${scale === '100' ? 'mgr-scale-100' : scale === '150' ? 'mgr-scale-150' : 'mgr-scale-133'}`}>
-            <ManagerMembersIdCardGeneratorStudentIdCardBack data={data} />
-          </div>
+          <div className="side-label no-print"><span className="dot" />Back Side</div>
+          <div className={`mgr-idcard-wrap ${scale === '100' ? 'mgr-scale-100' : scale === '150' ? 'mgr-scale-150' : 'mgr-scale-133'}`}><ManagerMembersIdCardGeneratorStudentIdCardBack data={data} /></div>
         </div>
       )}
 
@@ -272,7 +222,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
             <div className="side-label no-print">
               <span className="dot" />
               <span>Front Side</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">
+              <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">
                 85.60 × 53.98 mm
               </span>
             </div>
@@ -284,7 +234,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
             <div className="side-label no-print">
               <span className="dot dot--emerald" />
               <span>Back Side</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">
+              <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">
                 85.60 × 53.98 mm
               </span>
             </div>

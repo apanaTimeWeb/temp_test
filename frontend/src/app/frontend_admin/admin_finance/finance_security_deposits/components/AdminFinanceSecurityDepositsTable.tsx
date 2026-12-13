@@ -163,11 +163,11 @@ export function AdminFinanceSecurityDepositsTable({
                         <div>
                           <div className="font-bold text-text-primary flex items-center gap-2">
                             <span>{d.studentName}</span>
-                            <span className="font-mono text-[11px] font-semibold text-text-secondary">
+                            <span className="font-mono text-micro font-semibold text-text-secondary">
                               ({d.smartId})
                             </span>
                           </div>
-                          {d.phone && <div className="text-[11px] text-text-secondary mt-0.5">+91 {d.phone}</div>}
+                          {d.phone && <div className="text-micro text-text-secondary mt-0.5">+91 {d.phone}</div>}
                         </div>
                       </div>
                     </td>
@@ -178,7 +178,7 @@ export function AdminFinanceSecurityDepositsTable({
                           <Armchair size={12} className="text-text-secondary" aria-hidden="true" />
                           <span>Seat {d.seat || 'N/A'}</span>
                         </div>
-                        <div className="text-[11px] text-text-secondary flex items-center gap-1">
+                        <div className="text-micro text-text-secondary flex items-center gap-1">
                           <Building size={11} aria-hidden="true" />
                           <span>{d.branch || 'Downtown Central'}</span>
                         </div>
@@ -221,7 +221,7 @@ export function AdminFinanceSecurityDepositsTable({
                           </span>
                           {d.deductionReason && (
                             <div
-                              className="text-[10px] text-text-secondary truncate max-w-[140px] ml-auto"
+                              className="text-micro text-text-secondary truncate max-w-[140px] ml-auto"
                               title={d.deductionReason}
                             >
                               {d.deductionReason}
@@ -237,14 +237,14 @@ export function AdminFinanceSecurityDepositsTable({
                       {d.status === 'refunded' ? (
                         <div>
                           <div className="font-semibold text-success-text">Disbursed</div>
-                          <div className="text-[11px] text-text-secondary">{d.refundedDate || 'Completed'}</div>
+                          <div className="text-micro text-text-secondary">{d.refundedDate || 'Completed'}</div>
                         </div>
                       ) : d.status === 'held' ? (
                         <div className="text-text-secondary">
                           Net: <strong className="text-text-primary font-bold">{formatAdminFinanceSecurityDepositsCurrency(netRefundable)}</strong>
                         </div>
                       ) : (
-                        <span className="text-text-secondary text-[11px]">Retained</span>
+                        <span className="text-text-secondary text-micro">Retained</span>
                       )}
                     </td>
 
@@ -271,7 +271,7 @@ export function AdminFinanceSecurityDepositsTable({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-text-secondary text-[11px] italic">Settled</span>
+                        <span className="text-text-secondary text-micro italic">Settled</span>
                       )}
                     </td>
                   </tr>

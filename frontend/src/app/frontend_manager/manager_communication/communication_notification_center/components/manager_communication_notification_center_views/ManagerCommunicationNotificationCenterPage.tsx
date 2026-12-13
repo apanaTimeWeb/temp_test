@@ -25,7 +25,7 @@ export default function ManagerCommunicationNotificationCenterPage({
       icon: Bell,
       badge: '3',
       activeClass: 'mnc-tab--indigo',
-      activeIcon: 'text-indigo-600 dark:text-indigo-400',
+      activeIcon: 'text-primary',
       badgeActiveClass: 'mnc-tab-badge--indigo',
     },
     {
@@ -34,7 +34,7 @@ export default function ManagerCommunicationNotificationCenterPage({
       icon: Send,
       badge: 'Compose',
       activeClass: 'mnc-tab--emerald',
-      activeIcon: 'text-emerald-600 dark:text-emerald-400',
+      activeIcon: 'text-success',
       badgeActiveClass: 'mnc-tab-badge--emerald',
     },
     {
@@ -43,7 +43,7 @@ export default function ManagerCommunicationNotificationCenterPage({
       icon: History,
       badge: 'Logs',
       activeClass: 'mnc-tab--cyan',
-      activeIcon: 'text-cyan-600 dark:text-cyan-400',
+      activeIcon: 'text-info',
       badgeActiveClass: 'mnc-tab-badge--cyan',
     },
   ];
@@ -105,7 +105,7 @@ export default function ManagerCommunicationNotificationCenterPage({
               <span>{tManagerUi(tab.labelKey)}</span>
               {tab.badge && (
                 <span
-                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full border motion-safe:transition-colors ${
+                  className={`text-micro font-bold px-1.5 py-0.5 rounded-full border motion-safe:transition-colors ${
                     isActive
                       ? tab.badgeActiveClass
                       : 'bg-surface border-border text-secondary group-hover:text-primary'

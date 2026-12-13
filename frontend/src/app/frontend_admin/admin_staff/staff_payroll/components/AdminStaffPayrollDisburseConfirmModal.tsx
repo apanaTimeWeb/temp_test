@@ -107,7 +107,7 @@ export function AdminStaffPayrollDisburseConfirmModal({
               <div>
                 <p className="text-sm font-bold text-text-primary">{record.staffName}</p>
                 <p className="text-xs text-text-secondary">{record.role} · {record.branchName}</p>
-                <p className="mt-1 text-[11px] text-text-disabled">
+                <p className="mt-1 text-micro text-text-disabled">
                   Bank: {record.bankDetails.bankName} ({record.bankDetails.accountNoMasked})
                 </p>
               </div>

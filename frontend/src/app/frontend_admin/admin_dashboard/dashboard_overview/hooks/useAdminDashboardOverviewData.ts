@@ -5,13 +5,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { fetchAdminDashboardOverview } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.api';
 import type { AdminDashboardTimeRange } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboard';
-import {
-  ADMIN_DASHBOARD_BRANCH_METRICS,
-  getAdminDashboardTimeMultiplier,
-} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
+import { getAdminDashboardTimeMultiplier } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
 import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 export interface AdminDashboardRemoteOverview {
   activeMembers?: number;
@@ -36,7 +32,6 @@ export function useAdminDashboardOverviewData(
 ) {
   const t = useTranslations('ADMIN_DASHBOARD');
   const locale = useLocale();
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { selectedBranchId, branches } = useAdminBranch();
   const [isSyncing, setIsSyncing] = useState(false);
   const [remoteOverview, setRemoteOverview] = useState<AdminDashboardRemoteOverview | null>(null);
@@ -49,9 +44,7 @@ export function useAdminDashboardOverviewData(
       .then((res) => {
         if (!active) return;
         if (!res.success) {
-          if (!isDemoMode) {
-            toast.error(res.message || 'Failed to load dashboard overview', { id: 'admin-dashboard-load-overview' });
-          }
+          toast.error(res.message || 'Failed to load dashboard overview', { id: 'admin-dashboard-load-overview' });
           return;
         }
         if (res.data && typeof res.data === 'object') {
@@ -59,7 +52,7 @@ export function useAdminDashboardOverviewData(
         }
       })
       .catch((err) => {
-        if (active && !isDemoMode) {
+        if (active) {
           toast.error(err instanceof Error ? err.message : 'Failed to load dashboard overview', {
             id: 'admin-dashboard-load-overview',
           });
@@ -69,7 +62,7 @@ export function useAdminDashboardOverviewData(
       active = false;
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     };
-  }, [isDemoMode, selectedBranchId]);
+  }, [selectedBranchId]);
 
   const rawMetrics = useMemo(() => {
     const emptyBase = {
@@ -83,7 +76,7 @@ export function useAdminDashboardOverviewData(
       revenueNum: 0,
       revenueSub: t('REALIZED_CUSTOM_UNSET_SUB'),
     };
-    const base = isDemoMode ? (ADMIN_DASHBOARD_BRANCH_METRICS[selectedBranchId] ?? ADMIN_DASHBOARD_BRANCH_METRICS.all) : emptyBase;
+    const base = emptyBase;
     if (!remoteOverview) return base;
     const revMajor =
       remoteOverview.monthlyRevenueMinor !== undefined ? Math.round(Number(remoteOverview.monthlyRevenueMinor) / 100) : base.revenueNum;
@@ -101,7 +94,7 @@ export function useAdminDashboardOverviewData(
       revenueNum: Number.isFinite(revMajor) ? revMajor : base.revenueNum,
       revenue: Number.isFinite(revMajor) ? formatAdminDashboardCurrency(revMajor, locale) : base.revenue,
     };
-  }, [branches.length, isDemoMode, locale, remoteOverview, selectedBranchId, t]);
+  }, [branches.length, locale, remoteOverview, selectedBranchId, t]);
 
   const handleSyncOverview = () => {
     if (syncTimerRef.current) clearTimeout(syncTimerRef.current);

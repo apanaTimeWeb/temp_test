@@ -28,7 +28,7 @@ export function ManagerDashboardOverviewOperationalAlerts({
                   Floor & Ops Attention
                 </h2>
                 {timeRangeLabel && (
-                  <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
+                  <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
                     [{timeRangeLabel}]
                   </span>
                 )}
@@ -59,11 +59,11 @@ export function ManagerDashboardOverviewOperationalAlerts({
                     <span className="text-xs font-bold text-foreground">
                       {dropoutRiskCount} Consecutive Absentees
                     </span>
-                    <span className="text-[10px] font-semibold bg-danger-bg text-danger px-1.5 py-0.2 rounded border border-border">
+                    <span className="text-micro font-semibold bg-danger-bg text-danger px-1.5 py-0.2 rounded border border-border">
                       Dropout Risk
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <p className="text-micro text-muted-foreground mt-0.5">
                     Absent for 3+ consecutive days. Call member to resolve issues.
                   </p>
                 </div>
@@ -87,11 +87,11 @@ export function ManagerDashboardOverviewOperationalAlerts({
                     <span className="text-xs font-bold text-foreground">
                       {facilityTicketsCount} Facility & Noise Ticket
                     </span>
-                    <span className="text-[10px] font-semibold bg-warning-bg text-warning-text px-1.5 py-0.2 rounded border border-border">
+                    <span className="text-micro font-semibold bg-warning-bg text-warning-text px-1.5 py-0.2 rounded border border-border">
                       Pending Ops
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <p className="text-micro text-muted-foreground mt-0.5">
                     AC servicing due (Zone B) • 2 noise discipline complaints.
                   </p>
                 </div>
@@ -115,11 +115,11 @@ export function ManagerDashboardOverviewOperationalAlerts({
                     <span className="text-xs font-bold text-foreground">
                       {hotLeadsCount} Hot Walk-in Enquiries
                     </span>
-                    <span className="text-[10px] font-semibold bg-info-bg text-info px-1.5 py-0.2 rounded border border-border">
+                    <span className="text-micro font-semibold bg-info-bg text-info px-1.5 py-0.2 rounded border border-border">
                       Fast Follow-up
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <p className="text-micro text-muted-foreground mt-0.5">
                     Walked in today for trial seat demo. Callback due within 2h.
                   </p>
                 </div>

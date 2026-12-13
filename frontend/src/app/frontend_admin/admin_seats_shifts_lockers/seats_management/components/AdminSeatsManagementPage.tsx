@@ -16,7 +16,6 @@ import { matchesAdminSeatsFilter } from '@/app/frontend_admin/admin_seats_shifts
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Armchair, ChevronDown, Download, FileSpreadsheet, Printer, Search, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -33,10 +32,8 @@ export function AdminSeatsManagementPage() {
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-seats-admin-seats-seat-management-page-1-page', 0);
 
   const t = useTranslations('ADMIN_SEATS');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { branches, selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const { seats, handleToggleMaintenance } = useAdminSeatsManagementData(
-    isDemoMode,
     selectedBranchId,
     selectedBranch?.name,
     branches ?? []

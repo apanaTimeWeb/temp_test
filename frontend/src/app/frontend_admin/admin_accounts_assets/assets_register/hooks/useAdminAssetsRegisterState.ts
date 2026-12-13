@@ -1,12 +1,8 @@
 // hooks/useAdminAssetsRegisterState.ts
 'use client';
 import { fetchAdminAssets } from '@/app/frontend_admin/admin_accounts_assets/assets_register/api/admin_assets_register.api';
-import { ADMIN_ASSET_REGISTER_FIXTURES } from '@/app/frontend_admin/admin_accounts_assets/assets_register/config/admin_assets_register.demo_data';
-import type {
-AdminAssetRecord
-} from '@/app/frontend_admin/admin_accounts_assets/assets_register/types/AdminAssetsRegisterTypes';
+import type { AdminAssetRecord } from '@/app/frontend_admin/admin_accounts_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { isExpiringSoon } from '@/app/frontend_admin/admin_accounts_assets/assets_register/utils/AdminAssetsRegisterFormatters';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -15,32 +11,41 @@ export type AssetTabFilter = 'ALL' | 'WARRANTY_ALERT' | 'ACTIVE_AMC' | 'NEEDS_SE
 export function useAdminAssetsRegisterState(
   initialRecords?: AdminAssetRecord[]
 ) {
-  const isDemo = isFrontendDemoModeEnabled();
-  const [records, setRecords] = useState<AdminAssetRecord[]>(() =>
-    initialRecords ?? (isDemo ? ADMIN_ASSET_REGISTER_FIXTURES : []),
-  );
+  const [records, setRecords] = useState<AdminAssetRecord[]>(() => initialRecords ?? []);
+  const [isLoading, setIsLoading] = useState(initialRecords === undefined);
+  const [isError, setIsError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Effect contract: load live asset register when not in demo mode; cleanup prevents stale updates.
+  const loadAssets = useCallback(async (isMounted?: () => boolean) => {
+    setIsLoading(true);
+    setIsError(false);
+    setErrorMessage(null);
+    try {
+      const liveRecords = await fetchAdminAssets();
+      if (isMounted && !isMounted()) return;
+      if (Array.isArray(liveRecords)) {
+        setRecords(liveRecords);
+      }
+    } catch (err) {
+      if (isMounted && !isMounted()) return;
+      const msg = err instanceof Error ? err.message : 'Failed to load asset register';
+      setIsError(true);
+      setErrorMessage(msg);
+      toast.error(msg, { id: 'admin-assets-register-load-error' });
+    } finally {
+      if (!isMounted || isMounted()) setIsLoading(false);
+    }
+  }, []);
+
+  // Effect contract: load live asset register on mount; cleanup prevents stale updates.
   useEffect(() => {
-    if (isDemo || initialRecords !== undefined) return;
+    if (initialRecords !== undefined) return;
     let active = true;
-    void fetchAdminAssets()
-      .then((liveRecords) => {
-        if (active && Array.isArray(liveRecords)) {
-          setRecords(liveRecords);
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load asset register', {
-            id: 'admin-assets-register-load-error',
-          });
-        }
-      });
+    void loadAssets(() => active);
     return () => {
       active = false;
     };
-  }, [initialRecords, isDemo]);
+  }, [initialRecords, loadAssets]);
   const [tabFilter, setTabFilter] = useState<AssetTabFilter>('ALL');
   const [branchFilter, setBranchFilter] = useState<string>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
@@ -94,9 +99,12 @@ export function useAdminAssetsRegisterState(
   }, []);
 
   return {
-    isDemo,
     records,
     setRecords,
+    isLoading,
+    isError,
+    errorMessage,
+    refetch: () => loadAssets(),
     filteredRecords,
     tabFilter,
     setTabFilter,

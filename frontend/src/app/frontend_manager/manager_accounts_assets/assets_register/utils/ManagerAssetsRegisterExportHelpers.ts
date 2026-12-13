@@ -1,4 +1,4 @@
-import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterDemoRepository';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 
 const INR_FIXED_TWO = new Intl.NumberFormat('en-IN', {
   minimumFractionDigits: 2,

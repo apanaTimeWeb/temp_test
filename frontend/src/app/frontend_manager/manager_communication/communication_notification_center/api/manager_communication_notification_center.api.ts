@@ -18,3 +18,7 @@ export async function clearAllManagerNotifications(idempotencyKey?: string) {
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
 }
+
+export async function fetchManagerNotificationMembers() {
+  return apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MEMBERS_DIRECTORY, { method: 'GET' });
+}

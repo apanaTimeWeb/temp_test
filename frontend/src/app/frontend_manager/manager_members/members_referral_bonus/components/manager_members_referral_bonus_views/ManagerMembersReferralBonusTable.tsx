@@ -231,42 +231,15 @@ export function ManagerMembersReferralBonusTable({
             </span>
             <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-4 w-full sm:w-auto">
               <div className="flex items-center gap-1.5">
-                <label htmlFor="referrals-rows-per-page" className="text-xs text-secondary whitespace-nowrap">
-                  Rows per page:
-                </label>
-                <select
-                  id="referrals-rows-per-page"
-                  value={pageSize}
-                  onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                  className="rounded-lg border border-border bg-input px-2 h-8 text-xs text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-                >
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                  <option value={50}>50</option>
+                <label htmlFor="referrals-rows-per-page" className="text-xs text-secondary whitespace-nowrap">Rows per page:</label>
+                <select id="referrals-rows-per-page" value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))} className="rounded-lg border border-border bg-input px-2 h-8 text-xs text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary">
+                  <option value={10}>10</option><option value={25}>25</option><option value={50}>50</option>
                 </select>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={effectivePage === 0}
-                  onClick={() => onPageChange(effectivePage - 1)}
-                  className="mgr-btn mgr-btn-secondary h-8 px-3 text-xs disabled:opacity-40 inline-flex items-center gap-1.5"
-                >
-                  <ChevronLeft size={15} className="shrink-0 text-primary" />
-                  <span>Previous</span>
-                </button>
-                <span className="text-xs whitespace-nowrap px-1">
-                  Page <strong className="text-primary">{effectivePage + 1}</strong> of <strong className="text-primary">{pageCount}</strong>
-                </span>
-                <button
-                  type="button"
-                  disabled={effectivePage >= pageCount - 1}
-                  onClick={() => onPageChange(effectivePage + 1)}
-                  className="mgr-btn mgr-btn-secondary h-8 px-3 text-xs disabled:opacity-40 inline-flex items-center gap-1.5"
-                >
-                  <span>Next</span>
-                  <ChevronRight size={15} className="shrink-0 text-primary" />
-                </button>
+                <button type="button" disabled={effectivePage === 0} onClick={() => onPageChange(effectivePage - 1)} className="mgr-btn mgr-btn-secondary h-8 px-3 text-xs disabled:opacity-40 inline-flex items-center gap-1.5"><ChevronLeft size={15} className="shrink-0 text-primary" /><span>Previous</span></button>
+                <span className="text-xs whitespace-nowrap px-1">Page <strong className="text-primary">{effectivePage + 1}</strong> of <strong className="text-primary">{pageCount}</strong></span>
+                <button type="button" disabled={effectivePage >= pageCount - 1} onClick={() => onPageChange(effectivePage + 1)} className="mgr-btn mgr-btn-secondary h-8 px-3 text-xs disabled:opacity-40 inline-flex items-center gap-1.5"><span>Next</span><ChevronRight size={15} className="shrink-0 text-primary" /></button>
               </div>
             </div>
           </div>

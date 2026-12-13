@@ -9,7 +9,6 @@ import { RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminMembersBlacklistActionModalsProps {
-  isDemoMode: boolean;
   removeId: string | null;
   onCloseRemove: () => void;
   onConfirmRemove: () => void;
@@ -21,7 +20,6 @@ interface AdminMembersBlacklistActionModalsProps {
 }
 
 export function AdminMembersBlacklistActionModals({
-  isDemoMode,
   removeId,
   onCloseRemove,
   onConfirmRemove,
@@ -39,7 +37,7 @@ export function AdminMembersBlacklistActionModals({
         <DialogContent className="rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog">
           <DialogTitle className="text-base font-bold text-text-primary tracking-tight">{t('REMOVE_TITLE')}</DialogTitle>
           <DialogDescription className="mt-2 text-xs text-text-secondary">
-            {t(isDemoMode ? 'REMOVE_DEMO_DESCRIPTION' : 'REMOVE_DESCRIPTION')}
+            {t('REMOVE_DESCRIPTION')}
           </DialogDescription>
           <div className="mt-6 flex justify-end gap-2.5">
             <button

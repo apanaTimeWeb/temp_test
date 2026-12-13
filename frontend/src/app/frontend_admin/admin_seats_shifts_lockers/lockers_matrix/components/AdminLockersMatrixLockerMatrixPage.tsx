@@ -11,7 +11,6 @@ import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/adm
 import { printLockersMatrixRoster } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/utils/adminLockersMatrixPrintHtml';
 import { exportLockersMatrixCsv, exportLockersMatrixExcel } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/utils/adminLockersMatrixSpreadsheet';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Download, FileSpreadsheet, KeyRound, LayoutGrid, List, Printer, Search, Settings, ShieldAlert } from 'lucide-react';
 import { formatAdminLockersMatrixCurrency } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/utils/formatAdminLockersMatrixCurrency';
 import { useLocale, useTranslations } from 'next-intl';
@@ -26,8 +25,7 @@ const LEGEND_ITEMS: Array<{ label: string; dot: string }> = [
 export function AdminLockersLockerMatrixPage() {
   const t = useTranslations('ADMIN_LOCKERS');
   const locale = useLocale();
-  const isDemo = isFrontendDemoModeEnabled();
-  const { allocateLocker, vacateLocker, setMaintenanceStatus } = useAdminLockersMatrixMutations(isDemo);
+  const { allocateLocker, vacateLocker, setMaintenanceStatus } = useAdminLockersMatrixMutations();
 
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
@@ -102,7 +100,7 @@ export function AdminLockersLockerMatrixPage() {
     <div className="min-w-0 space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+          <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-micro font-semibold text-primary">
             Locker Asset Custody &amp; Allocation
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2 mt-1">
@@ -191,7 +189,7 @@ export function AdminLockersLockerMatrixPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-surface-highlight p-3 text-xs text-text-secondary">
-        <span className="font-semibold uppercase tracking-wider text-text-secondary text-[11px]">Legend:</span>
+        <span className="font-semibold uppercase tracking-wider text-text-secondary text-micro">Legend:</span>
         {LEGEND_ITEMS.map((item) => (
           <div key={item.label} className="inline-flex items-center gap-2">
             <span className={`h-2.5 w-2.5 rounded-full ${item.dot}`} aria-hidden="true" />

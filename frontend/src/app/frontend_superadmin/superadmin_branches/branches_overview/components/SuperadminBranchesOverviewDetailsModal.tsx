@@ -24,12 +24,12 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
 
   return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-4xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-foreground max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 motion-safe:duration-200 ease-out">
+      <div className="relative w-full max-w-4xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-foreground max-h-[90vh] overflow-hidden flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out">
         <button type="button" onClick={onClose} className="absolute top-4 right-4 text-muted hover:text-foreground">
           <X size={18} />
         </button>
@@ -49,22 +49,22 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
 
         <div className="my-4 space-y-4 max-h-[70vh] overflow-y-auto pr-1">
           {/* Status and Physical Asset Summary */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 rounded-xl border border-border bg-card">
-              <p className="text-[11px] text-muted uppercase font-semibold">Status</p>
-              <p className="text-sm font-bold capitalize mt-1 text-success">{branch.status}</p>
+              <p className="text-xs text-text-secondary uppercase font-semibold">Status</p>
+              <p className="text-sm font-bold capitalize mt-1 text-success-text">{branch.status}</p>
             </div>
             <div className="p-3 rounded-xl border border-border bg-card">
-              <p className="text-[11px] text-muted uppercase font-semibold">Seat Capacity</p>
-              <p className="text-sm font-bold text-warning mt-1 flex items-center gap-1"><Armchair size={14} />{branch.capacity} seats</p>
+              <p className="text-xs text-text-secondary uppercase font-semibold">Seat Capacity</p>
+              <p className="text-sm font-bold text-warning-text mt-1 flex items-center gap-1"><Armchair size={14} />{branch.capacity} seats</p>
             </div>
             <div className="p-3 rounded-xl border border-border bg-card">
-              <p className="text-[11px] text-muted uppercase font-semibold">Operating Shifts</p>
-              <p className="text-sm font-bold text-info mt-1 flex items-center gap-1"><Clock size={14} />{branch.workingHours ? 'Configured' : 'Full Day'}</p>
+              <p className="text-xs text-text-secondary uppercase font-semibold">Operating Shifts</p>
+              <p className="text-sm font-bold text-info-text mt-1 flex items-center gap-1"><Clock size={14} />{branch.workingHours ? 'Configured' : 'Full Day'}</p>
             </div>
             <div className="p-3 rounded-xl border border-border bg-card">
-              <p className="text-[11px] text-muted uppercase font-semibold">Petty Cash</p>
-              <p className="text-sm font-bold text-success mt-1 flex items-center gap-1"><Wallet size={14} />₹{Number(branch.cashBalance ?? 0).toLocaleString()}</p>
+              <p className="text-xs text-text-secondary uppercase font-semibold">Petty Cash</p>
+              <p className="text-sm font-bold text-success-text mt-1 flex items-center gap-1"><Wallet size={14} />₹{Number(branch.cashBalance ?? 0).toLocaleString()}</p>
             </div>
           </div>
 
@@ -72,9 +72,9 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
           <div className="p-4 rounded-xl border border-border bg-card space-y-2 text-xs">
             <p className="text-xs font-bold text-primary flex items-center gap-1.5"><MapPin size={13} /> Location & Address</p>
             <p className="text-foreground">{branch.address}, {branch.city}, {branch.state} - {branch.pinCode}</p>
-            <div className="flex items-center gap-4 text-secondary pt-1">
-              <span className="flex items-center gap-1"><Phone size={12} />{branch.phone}</span>
-              <span className="flex items-center gap-1"><Mail size={12} />{branch.email}</span>
+            <div className="flex flex-wrap items-center gap-4 text-text-secondary pt-1">
+              <span className="flex items-center gap-1"><Phone size={12} />{branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : '—'}</span>
+              <span className="flex items-center gap-1"><Mail size={12} />{branch.email || '—'}</span>
             </div>
           </div>
 
@@ -83,14 +83,14 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
             <div className="p-3.5 rounded-xl border border-border bg-card">
               <p className="font-bold text-info mb-1">Branch Manager</p>
               <p className="font-semibold text-foreground">{branch.managerName}</p>
-              <p className="text-secondary mt-0.5">{branch.managerEmail} • {branch.managerPhone}</p>
-              <p className="text-[10px] text-muted mt-1">Has operational desk access strictly to this branch.</p>
+              <p className="text-text-secondary mt-0.5">{branch.managerEmail || '—'} • {branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : '—'}</p>
+              <p className="text-xs text-text-secondary mt-1">Has operational desk access strictly to this branch.</p>
             </div>
             <div className="p-3.5 rounded-xl border border-border bg-card">
               <p className="font-bold text-primary mb-1">Authorized Library Admin</p>
               <p className="font-semibold text-foreground">{branch.adminName}</p>
               <p className="text-secondary mt-0.5">{branch.adminEmail}</p>
-              <p className="text-[10px] text-muted mt-1">Supervises all branches under {branch.libraryName}.</p>
+              <p className="text-xs text-text-secondary mt-1">Supervises all branches under {branch.libraryName}.</p>
             </div>
           </div>
 
@@ -111,7 +111,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
                 <span
                   key={key}
                   className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize ${
-                    enabled ? 'bg-success-bg text-success border-success-border' : 'bg-surface text-muted border-border'
+                    enabled ? 'bg-success-bg text-success-text border-border' : 'bg-surface text-text-secondary border-border'
                   }`}
                 >
                   {key.replace('_', ' ')}

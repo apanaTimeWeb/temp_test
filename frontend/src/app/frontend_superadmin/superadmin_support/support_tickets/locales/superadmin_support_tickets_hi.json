@@ -118,7 +118,8 @@
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "RETRY": "पुनः प्रयास करें"
     }
   },
   "SUPERADMIN_COMMUNICATION": {

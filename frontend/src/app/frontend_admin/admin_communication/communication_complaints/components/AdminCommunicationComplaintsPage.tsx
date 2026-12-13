@@ -6,7 +6,6 @@ import { AdminCommunicationComplaintsBranchBar } from '@/app/frontend_admin/admi
 import AdminCommunicationComplaintAddModal from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintsComplaintAddModal';
 import { AdminCommunicationComplaintsKpiGrid } from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintsKpiGrid';
 import { AdminCommunicationComplaintsTable } from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintsTable';
-import { ADMIN_COMMUNICATION_DEMO_COMPLAINTS } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.demo_data';
 import { ADMIN_COMMUNICATION_COMPLAINT_STATUS, getAdminCommunicationComplaintStatus } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.url_config';
 import { useAdminCommunicationComplaintsMutations } from '@/app/frontend_admin/admin_communication/communication_complaints/hooks/useAdminCommunicationComplaintsMutations';
 import useAdminCommunicationComplaintsQuery from '@/app/frontend_admin/admin_communication/communication_complaints/hooks/useAdminCommunicationComplaintsQuery';
@@ -18,11 +17,10 @@ import {
   printComplaintsReport,
 } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsExports';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format, isValid, parseISO } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
-import { MessageSquare, Plus } from 'lucide-react';
+import { AlertTriangle, MessageSquare, Plus, RefreshCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -46,12 +44,11 @@ export function AdminCommunicationComplaintsPage() {
     return isValid(parsed) ? format(parsed, 'PP', { locale: dateFnsLocale }) : '—';
   };
 
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [tab, setTab] = useState<CStatus | 'All'>('All');
-  const complaintsQuery = useAdminCommunicationComplaintsQuery(!isDemoMode);
+  const complaintsQuery = useAdminCommunicationComplaintsQuery(true);
   const { createComplaint, updateComplaintStatus } = useAdminCommunicationComplaintsMutations();
 
-  const apiComplaints = useMemo<Complaint[]>(() => (complaintsQuery.data ?? []).map((c) => ({
+  const complaints = useMemo<Complaint[]>(() => (complaintsQuery.data ?? []).map((c) => ({
     id: String(c.id),
     title: c.subject,
     student: c.anonymous ? t('COMPLAINT_ANONYMOUS') : (c.studentPhone ?? '—'),
@@ -66,20 +63,14 @@ export function AdminCommunicationComplaintsPage() {
     studentPhone: c.studentPhone ?? undefined,
     isEscalatedToHq: Boolean(c.isEscalatedToHq),
   })), [complaintsQuery.data, t]);
-
-  const [demoComplaints, setDemoComplaints] = useState<Complaint[]>(() =>
-    isDemoMode ? [...ADMIN_COMMUNICATION_DEMO_COMPLAINTS] : []
-  );
-
-  const complaints = isDemoMode ? demoComplaints : apiComplaints;
   const [showAdd, setShowAdd] = useState(false);
   const [viewItem, setViewItem] = useState<Complaint | null>(null);
   const [resolveItem, setResolveItem] = useState<Complaint | null>(null);
   const [resolveNote, setResolveNote] = useState('');
   const [search, setSearch] = useState('');
 
-  const isLoading = !isDemoMode && complaintsQuery.isPending;
-  const errorMessage = !isDemoMode && complaintsQuery.isError ? t('COMPLAINT_UNKNOWN_ERROR') : null;
+  const isLoading = complaintsQuery.isPending;
+  const errorMessage = complaintsQuery.isError ? t('COMPLAINT_UNKNOWN_ERROR') : null;
   const [toast, setToast] = useState('');
   const toastTimeoutRef = useRef<number | null>(null);
   useEffect(() => () => { if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current); }, []);
@@ -128,87 +119,54 @@ export function AdminCommunicationComplaintsPage() {
   }, [tab, branchFiltered, search]);
 
   const handleAdd = async (values: AdminCommunicationComplaintFormValues) => {
-    if (!isDemoMode) {
-      const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
-      if (!targetBranchId) {
-        showToast(t('COMPLAINT_SUBMISSION_BLOCKED'));
-        return;
-      }
-      try {
-        await createComplaint({
-          branchId: targetBranchId,
-          subject: values.title.trim(),
-          description: values.description.trim(),
-          anonymous: values.anonymous,
-        });
-        await complaintsQuery.refetch();
-        setShowAdd(false);
-        complaintForm.reset({ student: '', anonymous: false, title: '', description: '' });
-        showToast(t('COMPLAINT_DEMO_CREATED', { title: values.title.trim() }));
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : t('COMPLAINT_SUBMISSION_BLOCKED'));
-      }
+    const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
+    if (!targetBranchId) {
+      showToast(t('COMPLAINT_SUBMISSION_BLOCKED'));
       return;
     }
-    const complaint: Complaint = {
-      id: `CMP-DEMO-${Date.now()}`,
-      title: values.title.trim(),
-      student: values.anonymous ? t('COMPLAINT_ANONYMOUS') : values.student.trim() || t('COMPLAINT_UNKNOWN_STUDENT'),
-      description: values.description.trim(),
-      status: ADMIN_COMMUNICATION_COMPLAINT_STATUS.OPEN,
-      date: format(new Date(), 'yyyy-MM-dd'),
-      branchName: selectedBranch?.name ?? 'Downtown Central',
-      isEscalatedToHq: true,
-      resolvedBy: '—',
-      resolvedDate: '—',
-      resolvedNote: '',
-    };
-    setDemoComplaints((current) => [complaint, ...current]);
-    setShowAdd(false);
-    complaintForm.reset({ student: '', anonymous: false, title: '', description: '' });
-    showToast(t('COMPLAINT_DEMO_CREATED', { title: complaint.title }));
+    try {
+      await createComplaint({
+        branchId: targetBranchId,
+        subject: values.title.trim(),
+        description: values.description.trim(),
+        anonymous: values.anonymous,
+      });
+      await complaintsQuery.refetch();
+      setShowAdd(false);
+      complaintForm.reset({ student: '', anonymous: false, title: '', description: '' });
+      showToast(t('COMPLAINT_DEMO_CREATED', { title: values.title.trim() }));
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : t('COMPLAINT_SUBMISSION_BLOCKED'));
+    }
   };
 
   const markInProgress = async (id: string) => {
-    if (!isDemoMode) {
-      try {
-        await updateComplaintStatus({ id, body: { status: 'IN_PROGRESS' } });
-        await complaintsQuery.refetch();
-        showToast(t('COMPLAINT_DEMO_STATUS_UPDATED'));
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : t('COMPLAINT_STATUS_UPDATE_BLOCKED'));
-      }
-      return;
+    try {
+      await updateComplaintStatus({ id, body: { status: 'IN_PROGRESS' } });
+      await complaintsQuery.refetch();
+      showToast(t('COMPLAINT_DEMO_STATUS_UPDATED'));
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : t('COMPLAINT_STATUS_UPDATE_BLOCKED'));
     }
-    setDemoComplaints((current) => current.map((complaint) => complaint.id === id ? { ...complaint, status: ADMIN_COMMUNICATION_COMPLAINT_STATUS.IN_PROGRESS } : complaint));
-    showToast(t('COMPLAINT_DEMO_STATUS_UPDATED'));
   };
 
   const handleResolve = async () => {
     if (!resolveItem || !resolveNote.trim()) return;
-    if (!isDemoMode) {
-      try {
-        await updateComplaintStatus({
-          id: resolveItem.id,
-          body: {
-            status: 'RESOLVED',
-            resolvedNote: resolveNote.trim(),
-          },
-        });
-        await complaintsQuery.refetch();
-        showToast(t('COMPLAINT_DEMO_RESOLVED', { title: resolveItem.title }));
-        setResolveItem(null);
-        setResolveNote('');
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : t('COMPLAINT_RESOLUTION_BLOCKED'));
-      }
-      return;
+    try {
+      await updateComplaintStatus({
+        id: resolveItem.id,
+        body: {
+          status: 'RESOLVED',
+          resolvedNote: resolveNote.trim(),
+        },
+      });
+      await complaintsQuery.refetch();
+      showToast(t('COMPLAINT_DEMO_RESOLVED', { title: resolveItem.title }));
+      setResolveItem(null);
+      setResolveNote('');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : t('COMPLAINT_RESOLUTION_BLOCKED'));
     }
-    const resolvedDate = format(new Date(), 'yyyy-MM-dd');
-    setDemoComplaints((current) => current.map((complaint) => complaint.id === resolveItem.id ? { ...complaint, status: ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED, resolvedBy: t('DEMO_AUTHOR'), resolvedDate, resolvedNote: resolveNote.trim() } : complaint));
-    showToast(t('COMPLAINT_DEMO_RESOLVED', { title: resolveItem.title }));
-    setResolveItem(null);
-    setResolveNote('');
   };
 
   const statusBadge = (s: CStatus) => {
@@ -220,16 +178,34 @@ export function AdminCommunicationComplaintsPage() {
 
   return (
     <div className="min-h-screen bg-page p-6 md:p-8">
-      <p role="status" className="sr-only">{isDemoMode ? t('COMPLAINT_DEMO_BANNER') : t('COMPLAINT_ADD_API_UNAVAILABLE')}</p>
+      {errorMessage && (
+        <div
+          role="alert"
+          className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => { void complaintsQuery.refetch(); }}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
       {toast && <div className="fixed bottom-6 right-6 z-50 rounded-xl border border-border bg-card px-4 py-3 text-ui font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">{toast}</div>}
 
-      {showAdd && <AdminCommunicationComplaintAddModal form={complaintForm} onClose={() => setShowAdd(false)} onSubmit={handleAdd} isDemoMode={isDemoMode} />}
+      {showAdd && <AdminCommunicationComplaintAddModal form={complaintForm} onClose={() => setShowAdd(false)} onSubmit={handleAdd} isDemoMode={false} />}
 
       <AdminCommunicationComplaintDetailModal
         viewItem={viewItem}
         resolveItem={resolveItem}
         resolveNote={resolveNote}
-        isDemoMode={isDemoMode}
+        isDemoMode={false}
         onCloseView={() => setViewItem(null)}
         onCloseResolve={() => setResolveItem(null)}
         onChangeResolveNote={setResolveNote}
@@ -279,7 +255,7 @@ export function AdminCommunicationComplaintsPage() {
           isLoading={isLoading}
           errorMessage={errorMessage}
           tab={tab}
-          isDemoMode={isDemoMode}
+          isDemoMode={false}
           onView={setViewItem}
           onMarkInProgress={markInProgress}
           onResolve={setResolveItem}

@@ -92,7 +92,7 @@ export function AdminCommunicationComplaintsBranchBar({
               >
                 <Icon size={13} className={isSelected ? 'text-on-primary' : 'text-text-secondary'} aria-hidden="true" />
                 <span>{label}</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isSelected ? 'bg-card text-primary' : badgeColor}`}>
+                <span className={`px-1.5 py-0.2 rounded-full text-xs font-bold ${isSelected ? 'bg-card text-primary' : badgeColor}`}>
                   {count}
                 </span>
               </button>

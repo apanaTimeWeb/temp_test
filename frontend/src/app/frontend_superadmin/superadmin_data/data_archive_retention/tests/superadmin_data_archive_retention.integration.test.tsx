@@ -9,9 +9,17 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('@/lib/runtimeFeatures', () => ({
-  isFrontendDemoModeEnabled: () => true,
-}));
+vi.mock('@/app/frontend_superadmin/superadmin_data/data_archive_retention/api/superadmin_data_archive_retention.api', async () => {
+  const fixtures = await import('@/app/frontend_superadmin/superadmin_data/data_archive_retention/mocks/fixtures/superadmin_data_archive_retention.fixtures');
+  return {
+    fetchArchiveOverview: vi.fn(async () => fixtures.MOCK_ARCHIVE_OVERVIEW),
+    fetchRetentionRules: vi.fn(async () => fixtures.MOCK_RETENTION_RULES),
+    fetchArchivedRecords: vi.fn(async () => fixtures.MOCK_ARCHIVED_RECORDS),
+    updateRetentionRule: vi.fn(),
+    unarchiveRecord: vi.fn(),
+    toggleLegalHold: vi.fn(),
+  };
+});
 
 import { SuperadminDataArchiveRetentionHarness } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/tests/harness/SuperadminDataArchiveRetentionHarness';
 import { SuperadminDataArchiveRetentionMain } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/components/SuperadminDataArchiveRetentionMain';

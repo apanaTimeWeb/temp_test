@@ -4,7 +4,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import type { ApiResponse } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchApiKeys,
   fetchIntegrationGateways,
@@ -19,7 +18,7 @@ import { SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS } from '@/app/frontend_superadmin
 
 async function assertSuccess<T>(promise: Promise<ApiResponse<T>>): Promise<ApiResponse<T>> {
   const res = await promise;
-  if (!res.success && !isFrontendDemoModeEnabled()) {
+  if (!res.success) {
     throw new Error(res.message || 'Failed to load integration data');
   }
   return res;

@@ -109,14 +109,17 @@ export async function fetchDailySettlementKpis(): Promise<DailySettlementKpiSumm
 }
 
 /** Approves a manager cash handover with verified cash amount */
-export async function approveDailySettlement(payload: ApproveSettlementPayload): Promise<DailySettlementRecord> {
-  const idempotencyKey = createIdempotencyKey();
+export async function approveDailySettlement(
+  payload: ApproveSettlementPayload,
+  idempotencyKey?: string,
+): Promise<DailySettlementRecord> {
+  const resolvedKey = idempotencyKey ?? createIdempotencyKey();
   const response = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.approve(payload.settlementId), {
     method: 'PATCH',
-    idempotencyKey,
+    idempotencyKey: resolvedKey,
     headers: {
       'Content-Type': 'application/json',
-      'Idempotency-Key': idempotencyKey,
+      'Idempotency-Key': resolvedKey,
     },
     body: JSON.stringify({
       verifiedCashAmount: payload.verifiedCashAmount,
@@ -127,14 +130,17 @@ export async function approveDailySettlement(payload: ApproveSettlementPayload):
 }
 
 /** Flags a discrepancy on a manager handover requiring audit/reconciliation */
-export async function flagSettlementDiscrepancy(payload: FlagDiscrepancyPayload): Promise<DailySettlementRecord> {
-  const idempotencyKey = createIdempotencyKey();
+export async function flagSettlementDiscrepancy(
+  payload: FlagDiscrepancyPayload,
+  idempotencyKey?: string,
+): Promise<DailySettlementRecord> {
+  const resolvedKey = idempotencyKey ?? createIdempotencyKey();
   const response = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.flagDiscrepancy(payload.settlementId), {
     method: 'PATCH',
-    idempotencyKey,
+    idempotencyKey: resolvedKey,
     headers: {
       'Content-Type': 'application/json',
-      'Idempotency-Key': idempotencyKey,
+      'Idempotency-Key': resolvedKey,
     },
     body: JSON.stringify({
       discrepancyReason: payload.discrepancyReason,

@@ -15,7 +15,7 @@ import {
   exportAdminAssetsExcel,
 } from '@/app/frontend_admin/admin_accounts_assets/assets_register/utils/adminAssetsRegisterExports';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { Building, FileSpreadsheet, PlusCircle, RotateCcw, Search, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Building, FileSpreadsheet, PlusCircle, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -23,8 +23,11 @@ export function AdminAssetsRegisterPage() {
   const t = useTranslations('ADMIN_ASSETS_REGISTER');
 
   const {
-    isDemo,
     records,
+    isLoading,
+    isError,
+    errorMessage,
+    refetch,
     filteredRecords,
     tabFilter,
     setTabFilter,
@@ -74,11 +77,28 @@ export function AdminAssetsRegisterPage() {
 
   return (
     <div className="space-y-6">
-      {isDemo && (
-        <div role="status" className="sr-only">
-          <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{t('LIVE_UNAVAILABLE')}</span>
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage || 'Failed to load asset register.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
         </div>
+      )}
+
+      {isLoading && records.length === 0 && (
+        <div role="status" aria-label="Loading asset register" className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

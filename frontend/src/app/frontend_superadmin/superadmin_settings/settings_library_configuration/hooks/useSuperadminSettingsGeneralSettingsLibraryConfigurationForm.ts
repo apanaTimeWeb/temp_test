@@ -1,10 +1,11 @@
 // RESPONSIBILITY: Manage form state, live backend load/save, and unsaved-changes guard for settings library configuration.
 // DATA FLOW: SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient -> useSuperadminSettingsGeneralSettingsLibraryConfigurationForm -> API -> backend controller.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import {
   fetchLibraryConfigurationSettings,
@@ -14,9 +15,8 @@ import {
   SuperadminSettingsGeneralSettingsLibraryConfigurationSchema,
   type SuperadminSystemSettingsFormValues,
 } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/schemas/SuperadminSettingsGeneralSettingsLibraryConfigurationSchema';
-import { SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/mocks/fixtures/SuperadminSettingsLibraryConfigurationPreviewDefaults';
+import { INITIAL_LIBRARY_CONFIGURATION_VALUES } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/constants/SuperadminSettingsGeneralSettingsLibraryConfigurationStaticConstants';
 import { useSuperadminSettingsGeneralSettingsLibraryConfigurationUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationUnsavedChangesGuard';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 function readToken(token: string): string {
   if (typeof window === 'undefined') return '';
@@ -27,6 +27,7 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
   const [saved, setSaved] = useState(false);
   const [saveNotice, setSaveNotice] = useState('');
+  const saveKeyRef = useRef<string | null>(null);
 
   const {
     watch,
@@ -36,7 +37,7 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
     formState: { errors, isDirty },
   } = useForm<SuperadminSystemSettingsFormValues>({
     resolver: zodResolver(SuperadminSettingsGeneralSettingsLibraryConfigurationSchema),
-    defaultValues: SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS,
+    defaultValues: INITIAL_LIBRARY_CONFIGURATION_VALUES,
   });
 
   useSuperadminSettingsGeneralSettingsLibraryConfigurationUnsavedChangesGuard(
@@ -55,23 +56,21 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
       .then((res) => {
         if (!active) return;
         if (!res.success) {
-          if (!isFrontendDemoModeEnabled()) {
-            toast.error(res.message || 'Failed to load library configuration', {
-              id: 'superadmin:settings_library_configuration:load-error',
-            });
-          }
+          toast.error(res.message || 'Failed to load library configuration', {
+            id: 'superadmin:settings_library_configuration:load-error',
+          });
           return;
         }
         const payloadObj = extractSuperadminObject(res);
         if (payloadObj) {
           reset({
-            ...SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS,
+            ...INITIAL_LIBRARY_CONFIGURATION_VALUES,
             ...(payloadObj as Partial<SuperadminSystemSettingsFormValues>),
           });
         }
       })
       .catch((err) => {
-        if (active && !isFrontendDemoModeEnabled()) {
+        if (active) {
           toast.error(err instanceof Error ? err.message : 'Failed to load library configuration', {
             id: 'superadmin:settings_library_configuration:load-error',
           });
@@ -84,7 +83,9 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
 
   const handleSave = handleSubmit((data) => {
     const { updatedAt: _u, ...cleanPayload } = data as unknown as Record<string, unknown>;
-    void updateLibraryConfigurationSettings(cleanPayload)
+    const key = saveKeyRef.current ?? createIdempotencyKey();
+    saveKeyRef.current = key;
+    void updateLibraryConfigurationSettings(cleanPayload, key)
       .then((res) => {
         if (!res.success) {
           toast.error(res.message || 'Operation failed', {
@@ -92,6 +93,8 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
           });
           return;
         }
+        saveKeyRef.current = null;
+        reset(data);
         setSaved(true);
         setSaveNotice('Library configuration settings saved successfully.');
         toast.success('Library configuration saved.', {

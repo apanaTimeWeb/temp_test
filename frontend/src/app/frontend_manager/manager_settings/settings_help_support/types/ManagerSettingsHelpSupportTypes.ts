@@ -4,6 +4,24 @@ export type ManagerSettingsHelpSupportTabName = 'Help Center' | 'Documentation' 
 export type ManagerSettingsHelpSupportTicketTab = 'My Tickets' | 'Create Ticket';
 export type ManagerSettingsHelpSupportDocumentationCategory = 'All' | 'Student Management';
 
+export interface ManagerSettingsHelpSupportTicket {
+  id: string;
+  subject: string;
+  category: string;
+  priority: 'High' | 'Medium' | 'Low';
+  status: 'Open' | 'Closed';
+  date: string;
+}
+
+export interface ManagerSettingsHelpSupportAnnouncement {
+  id: string;
+  tagKey: string;
+  colorClass: string;
+  date: string;
+  titleKey: string;
+  descriptionKey: string;
+}
+
 export interface ManagerSettingsHelpSupportTab { name: ManagerSettingsHelpSupportTabName; icon: LucideIcon; color: string; bg: string; }
 export interface ManagerSettingsHelpSupportTabsProps { tabs: readonly ManagerSettingsHelpSupportTab[]; activeTab: string; onSelect: (tabName: ManagerSettingsHelpSupportTabName) => void; }
 export interface ManagerSettingsHelpSupportToastProps { message: string; }

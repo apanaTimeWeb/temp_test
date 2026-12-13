@@ -13,30 +13,30 @@ export default function SuperadminDashboardOverviewRecentBranchesTable({
   branches,
 }: SuperadminDashboardOverviewRecentBranchesTableProps) {
   return (
-    <div className="rounded-2xl border border-cyan-500/25 bg-white dark:bg-[#081b24]/90 shadow-md overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
       {/* Table Header */}
-      <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-cyan-500/20">
+      <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-border">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30">
-            <GitBranch size={18} className="text-cyan-600 dark:text-cyan-400" />
+          <div className="p-2 rounded-xl bg-info-bg border border-border">
+            <GitBranch size={18} className="text-info-text" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Recently Created Branches</h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">Operational branches registered across all libraries</p>
+            <h2 className="text-base sm:text-lg font-bold text-text-primary">Recently Created Branches</h2>
+            <p className="text-xs text-text-secondary">Operational branches registered across all libraries</p>
           </div>
         </div>
 
         <Link
           href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BRANCHES}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-cyan-500/30 bg-cyan-500/15 text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:text-white hover:bg-cyan-600/30 hover:border-cyan-400 motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-info-bg text-xs font-semibold text-info-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-sm motion-safe:active:scale-95 cursor-pointer"
         >
           <span>View All Branches</span>
-          <ArrowUpRight size={13} className="text-cyan-600 dark:text-cyan-400" />
+          <ArrowUpRight size={13} />
         </Link>
       </div>
 
       {/* Responsive Cards / Table Grid */}
-      <div className="p-4 sm:p-6 divide-y divide-cyan-500/10">
+      <div className="p-4 sm:p-6 divide-y divide-border">
         {branches.map((branch) => (
           <div
             key={branch.id}
@@ -45,47 +45,47 @@ export default function SuperadminDashboardOverviewRecentBranchesTable({
             {/* Left: Branch & Library Info */}
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-slate-900 dark:text-white text-sm group-hover:text-cyan-300 motion-safe:transition-colors">
+                <span className="font-bold text-text-primary text-sm group-hover:text-info-text motion-safe:transition-colors">
                   {branch.branchName}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border border-border ${
                     branch.status === 'active'
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                      ? 'bg-success-bg text-success-text'
+                      : 'bg-warning-bg text-warning-text'
                   }`}
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${branch.status === 'active' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${branch.status === 'active' ? 'bg-success' : 'bg-warning'}`} />
                   {branch.status === 'active' ? 'Active' : 'Setup Pending'}
                 </span>
               </div>
 
-              <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 flex-wrap">
-                <span className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
-                  <Building size={12} className="text-slate-600 dark:text-slate-400" />
+              <div className="flex items-center gap-3 text-xs text-text-secondary flex-wrap">
+                <span className="flex items-center gap-1 text-text-secondary">
+                  <Building size={12} className="text-text-secondary" />
                   {branch.libraryName}
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
-                  <MapPin size={12} className="text-slate-600 dark:text-slate-400" />
+                  <MapPin size={12} className="text-text-secondary" />
                   {branch.city}
                 </span>
                 <span>•</span>
-                <span className="flex items-center gap-1 text-cyan-700 dark:text-cyan-300 font-medium">
+                <span className="flex items-center gap-1 text-info-text font-medium">
                   <Users size={12} />
                   {branch.seats} Seats
                 </span>
                 <span>•</span>
-                <span>Manager: <strong className="text-slate-700 dark:text-slate-300">{branch.manager}</strong></span>
+                <span>Manager: <strong className="text-text-primary">{branch.manager}</strong></span>
               </div>
             </div>
 
             {/* Right: Meta & Actions */}
             <div className="flex items-center gap-3 self-end md:self-center shrink-0">
-              <span className="text-xs text-slate-600 dark:text-slate-400">{branch.createdAt}</span>
+              <span className="text-xs text-text-secondary">{branch.createdAt}</span>
               <Link
                 href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BRANCHES}
-                className="inline-flex min-h-8 px-3 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:text-white hover:bg-cyan-600/30 motion-safe:transition-all"
+                className="inline-flex min-h-8 px-3 items-center justify-center rounded-lg border border-border bg-info-bg text-xs font-semibold text-info-text hover:text-on-primary hover:bg-primary motion-safe:transition-all"
               >
                 <span>Manage</span>
               </Link>

@@ -39,7 +39,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
         </button>
 
         <div className="flex items-center gap-3 pb-4 border-b border-border">
-          <div className="p-2.5 rounded-xl bg-info-bg border border-info-border text-info">
+          <div className="p-2.5 rounded-xl bg-info-bg border border-border text-info-text">
             <UserCheck size={22} />
           </div>
           <div>
@@ -51,7 +51,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
         <div className="my-4 p-3 rounded-xl border border-border bg-card text-xs text-secondary">
           <p className="text-muted">Current Manager:</p>
           <p className="font-semibold text-foreground mt-0.5">{branch.managerName} ({branch.managerEmail})</p>
-          <p className="text-[11px] text-muted mt-1">Branch Manager role grants access strictly to this branch desk only.</p>
+          <p className="text-xs text-text-secondary mt-1">Branch Manager role grants access strictly to this branch desk only.</p>
         </div>
 
         {error && <p className="text-xs text-danger mb-3" role="alert">{error}</p>}

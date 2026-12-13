@@ -46,13 +46,13 @@ export default function SuperadminBranchesOverviewCreateModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="relative w-full max-w-4xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-foreground max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="relative w-full max-w-4xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-foreground max-h-[90vh] overflow-hidden flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
@@ -73,7 +73,7 @@ export default function SuperadminBranchesOverviewCreateModal({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-bold text-foreground">Create New Branch (SuperAdmin Only)</h2>
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-success-bg text-success border border-success-border">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-success-bg text-success-text border border-border">
                 PROVISIONING
               </span>
             </div>
@@ -82,7 +82,7 @@ export default function SuperadminBranchesOverviewCreateModal({
         </div>
 
         {errorMsg && (
-          <div className="mt-3 p-3 rounded-xl border border-danger-border bg-danger-bg flex items-center gap-2 text-xs text-danger" role="alert">
+          <div className="mt-3 p-3 rounded-xl border border-border bg-danger-bg flex items-center gap-2 text-xs text-danger-text" role="alert">
             <AlertCircle size={15} />
             <span>{errorMsg}</span>
           </div>

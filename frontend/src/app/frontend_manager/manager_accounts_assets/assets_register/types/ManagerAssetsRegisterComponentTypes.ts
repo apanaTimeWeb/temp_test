@@ -9,3 +9,14 @@ export type ManagerAssetsRegisterPageProps = {
 };
 
 export type ManagerAssetsRegisterCategoryTone = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'purple';
+
+export type ManagerAssetsRegisterAsset = {
+  id: number;
+  name: string;
+  category: string;
+  purchaseDate: string;
+  purchaseValue: number;
+  currentValue: number;
+  location: string;
+  status: 'active' | 'maintenance' | 'disposed';
+};

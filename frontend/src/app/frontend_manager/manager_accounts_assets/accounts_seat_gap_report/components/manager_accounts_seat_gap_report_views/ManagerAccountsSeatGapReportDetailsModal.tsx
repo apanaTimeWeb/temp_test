@@ -1,6 +1,6 @@
 'use client';
 
-import type { GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportDemoRepository';
+import type { GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import { formatSeatGapDailyRate } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { AlertTriangle, Calendar, CheckCircle2, Clock, IndianRupee, Layers, Printer, Target, Wrench, X } from 'lucide-react';
 import { useEffect } from 'react';
@@ -63,10 +63,10 @@ export function ManagerAccountsSeatGapReportDetailsModal({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
+                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
                   SEAT {seat.seatNo}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-secondary uppercase font-semibold">
+                <span className="text-micro px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-secondary uppercase font-semibold">
                   {seat.shift} Shift
                 </span>
               </div>
@@ -110,14 +110,14 @@ export function ManagerAccountsSeatGapReportDetailsModal({
         {/* Metrics Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Calendar size={12} className="text-primary" /> Last Occupied Date
             </span>
             <p className="font-semibold text-primary">{seat.lastOccupied}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Clock size={12} className="text-amber-500" /> Total Gap Duration
             </span>
             <p className={`font-semibold ${isCritical ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'}`}>
@@ -126,7 +126,7 @@ export function ManagerAccountsSeatGapReportDetailsModal({
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <IndianRupee size={12} className="text-rose-600 dark:text-rose-400" /> Estimated Revenue Loss
             </span>
             <p className="font-semibold text-rose-600 dark:text-rose-400 text-sm">
@@ -135,7 +135,7 @@ export function ManagerAccountsSeatGapReportDetailsModal({
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Layers size={12} className="text-primary" /> Branch Location
             </span>
             <p className="font-semibold text-primary">Floor {seat.floor} · {seat.shift} Shift</p>
@@ -147,7 +147,7 @@ export function ManagerAccountsSeatGapReportDetailsModal({
           <span className="text-xs font-semibold text-primary flex items-center gap-1.5">
             <CheckCircle2 size={13} /> Allocation Recommendation
           </span>
-          <p className="text-[11px] text-secondary leading-relaxed">
+          <p className="text-micro text-secondary leading-relaxed">
             Prioritize this seat for upcoming member admissions or temporary trial passes to recover estimated daily revenue of {formatSeatGapDailyRate()}.
           </p>
         </div>

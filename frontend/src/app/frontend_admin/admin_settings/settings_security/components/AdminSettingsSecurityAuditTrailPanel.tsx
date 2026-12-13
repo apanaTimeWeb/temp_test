@@ -1,8 +1,6 @@
 // components/AdminSettingsSecurityAuditTrailPanel.tsx
 'use client';
-import { ADMIN_SECURITY_ANTI_FRAUD_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.demo_data';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
 AlertTriangle,
 ArrowDown,
@@ -16,10 +14,25 @@ ShieldAlert
 import { useTranslations } from 'next-intl';
 import { useEffect,useMemo,useState } from 'react';
 
+interface SecurityAuditLogItem {
+  id: string;
+  timestamp: string;
+  severity: 'HIGH_RISK' | 'MEDIUM_WARNING' | 'LOW_INFO';
+  entityType: string;
+  actionTitle: string;
+  targetEntity: string;
+  oldValue: string;
+  newValue: string;
+  managerName: string;
+  managerRole: string;
+  branchName: string;
+  ipAddress: string;
+  justificationNotes: string;
+}
+
 export function AdminSettingsSecurityAuditTrailPanel() {
   const t = useTranslations('ADMIN_SECURITY');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const auditSource = isDemoMode ? ADMIN_SECURITY_ANTI_FRAUD_FIXTURES : [];
+  const auditSource: readonly SecurityAuditLogItem[] = [];
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [entityFilter, setEntityFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -249,7 +262,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
                   {/* Justification & IP */}
                   <td className="px-3.5 py-3">
                     <p className="text-xs text-foreground max-w-xs">{log.justificationNotes}</p>
-                    <p className="font-mono text-[11px] text-muted-foreground mt-0.5">IP: {log.ipAddress}</p>
+                    <p className="font-mono text-micro text-muted-foreground mt-0.5">IP: {log.ipAddress}</p>
                   </td>
                 </tr>
               ))}

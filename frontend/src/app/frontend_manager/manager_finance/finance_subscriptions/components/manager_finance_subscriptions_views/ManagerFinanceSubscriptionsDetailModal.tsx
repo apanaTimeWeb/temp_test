@@ -1,6 +1,6 @@
 'use client';
 
-import type { MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/ManagerFinanceSubscriptionsDemoRepository';
+import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { AlertCircle,ArrowUpRight,Clock,RefreshCw,X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect } from 'react';
@@ -13,9 +13,9 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export interface ManagerFinanceSubscriptionsDetailModalProps {
-  subscription: (typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS)[0] | null;
+  subscription: SubscriptionListRecord | null;
   onClose: () => void;
-  onRenewClick?: (sub: (typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS)[0]) => void;
+  onRenewClick?: (sub: SubscriptionListRecord) => void;
   formatDate: (date: string) => string;
   formatCurrency: (amount: number) => string;
 }
@@ -53,7 +53,7 @@ export default function ManagerFinanceSubscriptionsDetailModal({
 
         {/* Due Warning Banner if student has pending dues */}
         {subscription.due > 0 && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div className="p-3 rounded-xl bg-danger-bg border border-danger/20 text-danger text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <AlertCircle size={16} className="shrink-0" />
               <span>
@@ -62,7 +62,7 @@ export default function ManagerFinanceSubscriptionsDetailModal({
             </div>
             <Link
               href="/frontend_manager/manager_finance/finance_collect_fee"
-              className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400 underline hover:no-underline shrink-0"
+              className="inline-flex items-center gap-1 font-semibold text-danger underline hover:no-underline shrink-0"
             >
               Collect Fee <ArrowUpRight size={13} />
             </Link>
@@ -71,14 +71,14 @@ export default function ManagerFinanceSubscriptionsDetailModal({
 
         {/* Expiry Warning Banner if plan expired or expiring within 7 days */}
         {subscription.status === 'expired' ? (
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning/20 text-warning text-xs flex items-center gap-2">
             <Clock size={16} className="shrink-0" />
             <span>
               <strong>Plan Expired:</strong> Expired {Math.abs(subscription.daysLeft)} days ago ({formatDate(subscription.endDate)}).
             </span>
           </div>
         ) : subscription.daysLeft <= 7 ? (
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning/20 text-warning text-xs flex items-center gap-2">
             <Clock size={16} className="shrink-0" />
             <span>
               <strong>Expiring Soon:</strong> Only {subscription.daysLeft} days remaining on this subscription cycle.
@@ -131,7 +131,7 @@ export default function ManagerFinanceSubscriptionsDetailModal({
                 onClose();
                 onRenewClick(target);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer motion-safe:transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-primary-foreground shadow-xs cursor-pointer motion-safe:transition-colors"
             >
               <RefreshCw size={13} /> Renew This Plan
             </button>

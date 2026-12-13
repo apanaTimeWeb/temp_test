@@ -1,11 +1,9 @@
 'use client';
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { ManagerFinanceCollectFeeEmptyState } from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_empty_states/ManagerFinanceCollectFeeEmptyState';
 import ManagerFinanceCollectFeeCollectionTypeCard from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeeCollectionTypeCard';
 import ManagerFinanceCollectFeeCompositeCard from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeeCompositeCard';
-import ManagerFinanceCollectFeeDiscountsSection from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeeDiscountsSection';
 import ManagerFinanceCollectFeeHeader from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeeHeader';
-import ManagerFinanceCollectFeePaymentInputs from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeePaymentInputs';
+import { ManagerFinanceCollectFeePaymentDetailsCard } from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeePaymentDetailsCard';
 import ManagerFinanceCollectFeePostPaymentModal from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeePostPaymentModal';
 import { ManagerFinanceCollectFeeReceiptPreview } from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeeReceiptPreview';
 import ManagerFinanceCollectFeeStudentInfo from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeeStudentInfo';
@@ -20,7 +18,7 @@ import type { ManagerFinanceCollectFeeMode } from '@/app/frontend_manager/manage
 import { computeCollectionReconciliation, INITIAL_COMPOSITE_ITEMS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeReconciliation';
 import { calculateBillingCycleInfo, formatCollectFeeInr, getAvailableBillingMonths, paiseToRupees } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, IndianRupee, Search } from 'lucide-react';
+import { AlertTriangle, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
@@ -38,17 +36,13 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   const availableMonths = useMemo(() => getAvailableBillingMonths(6), []);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState(search);
-  const submitTimerRef = useRef<number | null>(null);
   const blurTimerRef = useRef<number | null>(null);
-  useEffect(() => () => {
-    if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current);
-    if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current);
-  }, []);
+  useEffect(() => () => { if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current); }, []);
   useEffect(() => { const timeout = setTimeout(() => setDebouncedSearch(search), 300); return () => clearTimeout(timeout); }, [search]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [activeStudentIndex, setActiveStudentIndex] = useState(-1);
   const [selectedStudent, setSelectedStudent] = useState<CollectFeeStudentRecord | null>(null);
-  const { isDemoMode, students: liveStudents, submitCollection } = useManagerFinanceCollectFeeData(debouncedSearch, todayDateStr);
+  const { students: liveStudents, submitCollection } = useManagerFinanceCollectFeeData(debouncedSearch, todayDateStr);
 
   const { register, watch, setValue, reset, handleSubmit, formState } = useForm<ManagerFinanceCollectFeeDraft>({
     resolver: zodResolver(managerFinanceCollectFeeDraftSchema),
@@ -140,33 +134,21 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
     const confirmed = await confirm(`Confirm fee collection: Collect ${formatCollectFeeInr(total)} (${purposeName}) from ${studentName}? This will record the payment and verify receipt.`, tManagerUi('cancel') || 'Cancel', `${tManagerUi('collect_fee') || 'Collect Fee'} (${formatCollectFeeInr(total)})`);
     if (!confirmed) return;
     setIsSubmitting(true);
-    if (!isDemoMode) {
-      const ok = await submitCollection({
-        memberId: String(selectedStudent.id),
-        amountMinor: toMinorUnits(total),
-        lateFeeMinor: lateFee ? toMinorUnits(Number(lateFee)) : undefined,
-        mode: mode === 'bank' ? 'BANK_TRANSFER' : mode.toUpperCase(),
-        txnId: txnId.trim() || undefined,
-        receivedBy: collectedBy || undefined,
-        remark: remark?.trim() || undefined,
-      });
-      setIsSubmitting(false);
-      if (!ok) return;
-      toast.success(`${tManagerUi('collect_fee')}: ${formatCollectFeeInr(total)} (${purposeName}) for ${studentName} recorded successfully!`, { id: 'manager-finance-collect-fee-success' });
-      const activeLineItems = compositeEnabled ? compositeItems.filter((i) => i.enabled).map((i) => ({ id: i.id, label: i.label, amount: i.amount })) : [{ id: 'primary', label: activeCollectionOption.label, amount: total }];
-      setLastPaidReceipt({ receiptNumber, studentName, smartId: selectedStudent?.smartId || '', phone: selectedStudent?.phone || '', totalAmount: total, paymentMode: mode, txnId, billingPeriod: billingCycleInfo.coverageLabel, lineItems: activeLineItems });
-      setIsPostPaymentModalOpen(true);
-      return;
-    }
-    if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current);
-    submitTimerRef.current = window.setTimeout(() => {
-      submitTimerRef.current = null;
-      setIsSubmitting(false);
-      toast.success(`${tManagerUi('collect_fee')}: ${formatCollectFeeInr(total)} (${purposeName}) for ${studentName} recorded successfully!`, { id: 'manager-finance-collect-fee-success' });
-      const activeLineItems = compositeEnabled ? compositeItems.filter((i) => i.enabled).map((i) => ({ id: i.id, label: i.label, amount: i.amount })) : [{ id: 'primary', label: activeCollectionOption.label, amount: total }];
-      setLastPaidReceipt({ receiptNumber, studentName, smartId: selectedStudent?.smartId || '', phone: selectedStudent?.phone || '', totalAmount: total, paymentMode: mode, txnId, billingPeriod: billingCycleInfo.coverageLabel, lineItems: activeLineItems });
-      setIsPostPaymentModalOpen(true);
-    }, 250);
+    const ok = await submitCollection({
+      memberId: String(selectedStudent.id),
+      amountMinor: toMinorUnits(total),
+      lateFeeMinor: lateFee ? toMinorUnits(Number(lateFee)) : undefined,
+      mode: mode === 'bank' ? 'BANK_TRANSFER' : mode.toUpperCase(),
+      txnId: txnId.trim() || undefined,
+      receivedBy: collectedBy || undefined,
+      remark: remark?.trim() || undefined,
+    });
+    setIsSubmitting(false);
+    if (!ok) return;
+    toast.success(`${tManagerUi('collect_fee')}: ${formatCollectFeeInr(total)} (${purposeName}) for ${studentName} recorded successfully!`, { id: 'manager-finance-collect-fee-success' });
+    const activeLineItems = compositeEnabled ? compositeItems.filter((i) => i.enabled).map((i) => ({ id: i.id, label: i.label, amount: i.amount })) : [{ id: 'primary', label: activeCollectionOption.label, amount: total }];
+    setLastPaidReceipt({ receiptNumber, studentName, smartId: selectedStudent?.smartId || '', phone: selectedStudent?.phone || '', totalAmount: total, paymentMode: mode, txnId, billingPeriod: billingCycleInfo.coverageLabel, lineItems: activeLineItems });
+    setIsPostPaymentModalOpen(true);
   });
 
   return (
@@ -174,7 +156,6 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
       {unsavedConfirmDialog}
       <div className="space-y-6" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
         <ManagerFinanceCollectFeeHeader title={tManagerUi('collect_fee') || 'Collect Fee'} />
-
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 fin-collect-fee-grid">
           <div className="lg:col-span-3 space-y-4">
             <div className="fin-card p-6 space-y-3">
@@ -223,8 +204,19 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
               onUpdateAmount={(id, amt) => setCompositeItems((prev) => { const next = prev.map((i) => i.id === id ? { ...i, amount: amt } : i); setDraftValue('amount', String(next.filter((i) => i.enabled).reduce((s, i) => s + i.amount, 0))); return next; })}
             />
 
-            <div className="fin-card p-6 space-y-4">
-              <div className="flex items-center justify-between"><p className="fin-section-label">{tManagerUi('payment_details')}</p><span className="text-xs text-secondary font-medium">Mode: <strong className="text-text-primary">{activeCollectionOption.label}</strong></span></div>
+            <ManagerFinanceCollectFeePaymentDetailsCard
+              activeCollectionLabel={activeCollectionOption.label} mode={mode} modeLabels={modeLabels} paymentDate={paymentDate} todayDateStr={todayDateStr} isFuturePaymentDate={isFuturePaymentDate}
+              amount={amount} isAmountInvalid={isAmountInvalid} amountError={formState.errors.amount ? tManagerUi(formState.errors.amount.message ?? 'enter_valid_amount') : undefined}
+              selectedStudent={selectedStudent} studentDueMajor={studentDueMajor} studentDuePaise={studentDuePaise} targetReconciliationAmount={targetReconciliationAmount}
+              total={total} isPartialPayment={isPartialPayment} isFullPayment={isFullPayment} isAdvancePayment={isAdvancePayment} remainingDuePaise={remainingDuePaise}
+              collectionType={(collectionType || 'monthly') as ManagerFinanceCollectionType} txnId={txnId} isTxnIdMissing={isTxnIdMissing}
+              txnIdError={formState.errors.txnId || isTxnIdMissing ? tManagerUi(formState.errors.txnId?.message ?? 'transaction_reference_required') : undefined}
+              isSubmitted={formState.isSubmitted} collectedBy={collectedBy} couponCode={couponCode} couponStatus={couponStatus} lateFee={lateFee} lateFeeOverride={lateFeeOverride} remark={remark}
+              isSubmitting={isSubmitting} isSubmitDisabled={isSubmitDisabled} formatCurrency={formatCurrency} toMinorUnits={toMinorUnits}
+              onPaymentDateChange={(v) => setDraftValue('paymentDate', v)} onAmountChange={(v) => setDraftValue('amount', v)} onTxnIdChange={(v) => setDraftValue('txnId', v)} onCollectedByChange={setCollectedBy}
+              onCouponCodeChange={(val) => { setDraftValue('couponCode', val); setCouponStatus('idle'); setCouponDiscount(0); }} onApplyCoupon={() => { if (couponCode.trim()) { setCouponDiscount(0); setCouponStatus('unavailable'); } }}
+              onLateFeeChange={(val) => setDraftValue('lateFee', val)} onLateFeeOverrideChange={setLateFeeOverride} onRemarkChange={(val) => setDraftValue('remark', val)} onCollect={handleCollect}
+            >
               <div>
                 <p className="fin-label" id="manager-collect-fee-payment-mode-label">{tManagerUi('payment_mode_23b35c')} <span className="fin-text-danger">*</span></p>
                 <div className="flex gap-2 mt-1 flex-wrap" role="group" aria-labelledby="manager-collect-fee-payment-mode-label">
@@ -233,34 +225,8 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
                   ))}
                 </div>
               </div>
-              <ManagerFinanceCollectFeePaymentInputs
-                paymentDate={paymentDate} todayDateStr={todayDateStr} isFuturePaymentDate={isFuturePaymentDate} amount={amount} isAmountInvalid={isAmountInvalid}
-                amountError={formState.errors.amount ? tManagerUi(formState.errors.amount.message ?? 'enter_valid_amount') : undefined}
-                selectedStudent={selectedStudent} studentDueMajor={studentDueMajor} studentDuePaise={studentDuePaise} targetReconciliationAmount={targetReconciliationAmount}
-                total={total} isPartialPayment={isPartialPayment} isFullPayment={isFullPayment} isAdvancePayment={isAdvancePayment} remainingDuePaise={remainingDuePaise}
-                collectionType={collectionType || 'monthly'} mode={mode} txnId={txnId} isTxnIdMissing={isTxnIdMissing}
-                txnIdError={formState.errors.txnId || isTxnIdMissing ? tManagerUi(formState.errors.txnId?.message ?? 'transaction_reference_required') : undefined}
-                isSubmitted={formState.isSubmitted} collectedBy={collectedBy} formatCurrency={formatCurrency} toMinorUnits={toMinorUnits}
-                onPaymentDateChange={(v) => setDraftValue('paymentDate', v)} onAmountChange={(v) => setDraftValue('amount', v)} onTxnIdChange={(v) => setDraftValue('txnId', v)} onCollectedByChange={setCollectedBy}
-                labels={{ amountLabel: tManagerUi('amount_43dc85'), transactionId: tManagerUi('transaction_id'), collectedBy: tManagerUi('collected_by_898bb0') || 'Collected By' }}
-              />
-              <ManagerFinanceCollectFeeDiscountsSection
-                couponCode={couponCode} onCouponCodeChange={(val) => { setDraftValue('couponCode', val); setCouponStatus('idle'); setCouponDiscount(0); }}
-                couponStatus={couponStatus} onApplyCoupon={() => { if (couponCode.trim()) { setCouponDiscount(0); setCouponStatus('unavailable'); } }}
-                lateFee={lateFee} onLateFeeChange={(val) => setDraftValue('lateFee', val)} lateFeeOverride={lateFeeOverride} onLateFeeOverrideChange={setLateFeeOverride}
-                remark={remark} onRemarkChange={(val) => setDraftValue('remark', val)} couponCodeLabel={tManagerUi('coupon_code')} enterCouponCodePlaceholder={tManagerUi('enter_coupon_code')}
-                applyLabel={tManagerUi('apply')} couponValidationUnavailableText={tManagerUi('coupon_validation_unavailable_no_discount_has_been_appli_0e35b5')}
-                lateFeeLabel={tManagerUi('late_fee')} overrideLabel={tManagerUi('override')} remarkOptionalLabel={tManagerUi('remark_optional')} anyNotesPlaceholder={tManagerUi('any_notes')}
-              />
-              <div className="pt-3 border-t border-border mt-4">
-                <button type="button" onClick={handleCollect} disabled={isSubmitDisabled} className="fin-btn fin-btn-primary w-full py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                  {isSubmitting ? <ButtonLoader icon="hand-coins" /> : <IndianRupee size={16} />}
-                  <span>{isSubmitting ? 'Recording Fee Collection...' : `Collect ${activeCollectionOption.label} (${formatCurrency(toMinorUnits(total))}) & Print Receipt`}</span>
-                </button>
-              </div>
-            </div>
+            </ManagerFinanceCollectFeePaymentDetailsCard>
           </div>
-
           <ManagerFinanceCollectFeeReceiptPreview
             selectedStudent={selectedStudent} mode={mode} modeLabels={modeLabels} amount={amount} total={total} collectedBy={collectedBy}
             feeCategory={activeCategory.name} collectionTypeLabel={activeCollectionOption.label}
@@ -272,7 +238,6 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
           />
         </div>
       </div>
-
       <ManagerFinanceCollectFeePostPaymentModal
         isOpen={isPostPaymentModalOpen} onClose={() => { setIsPostPaymentModalOpen(false); resetForm(); }}
         receiptNumber={lastPaidReceipt?.receiptNumber || receiptNumber} studentName={lastPaidReceipt?.studentName || ''}

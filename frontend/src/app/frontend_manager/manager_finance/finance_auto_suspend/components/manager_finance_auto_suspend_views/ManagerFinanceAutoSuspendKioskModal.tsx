@@ -70,7 +70,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       data-testid="gate-qr-kiosk-modal"
@@ -78,7 +78,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+            <div className="p-2 rounded-xl bg-danger/10 text-danger">
               <QrCode size={18} />
             </div>
             <div>
@@ -160,22 +160,22 @@ export default function ManagerFinanceAutoSuspendKioskModal({
           {scanResult === 'denied' && (
             <div
               data-testid="kiosk-access-denied-screen"
-              className="p-8 flex flex-col items-center justify-center text-center space-y-4 bg-rose-600 text-white motion-safe:animate-pulse"
+              className="p-8 flex flex-col items-center justify-center text-center space-y-4 bg-danger text-primary-foreground motion-safe:animate-pulse"
             >
-              <div className="w-20 h-20 rounded-full bg-white/20 border-4 border-white flex items-center justify-center text-slate-900 dark:text-white shadow-lg">
+              <div className="w-20 h-20 rounded-full bg-card/20 border-4 border-primary-foreground flex items-center justify-center text-primary-foreground shadow-lg">
                 <AlertOctagon size={48} className="stroke-[2.5]" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl font-black tracking-wider uppercase text-slate-900 dark:text-white drop-shadow">
+                <h3 className="text-2xl font-black tracking-wider uppercase text-primary-foreground drop-shadow">
                   ACCESS DENIED - CONTACT DESK
                 </h3>
-                <p className="text-xs font-semibold text-rose-700 dark:text-rose-100">
+                <p className="text-xs font-semibold text-primary-foreground/90">
                   Account Suspended: Overdue Fee Policy Triggered
                 </p>
               </div>
 
               {scannedStudent && (
-                <div className="w-full bg-black/30 rounded-xl p-3 space-y-1 text-xs text-left text-white border border-white/20">
+                <div className="w-full bg-overlay-backdrop/50 rounded-xl p-3 space-y-1 text-xs text-left text-primary-foreground border border-primary-foreground/20">
                   <div className="flex justify-between">
                     <span>Student:</span>
                     <span className="font-bold">{scannedStudent.studentName} ({scannedStudent.smartId})</span>
@@ -188,16 +188,16 @@ export default function ManagerFinanceAutoSuspendKioskModal({
                     <span>Overdue Period:</span>
                     <span className="font-bold">{scannedStudent.daysOverdue} Days Past Due</span>
                   </div>
-                  <div className="flex justify-between items-center pt-1 border-t border-white/20">
+                  <div className="flex justify-between items-center pt-1 border-t border-primary-foreground/20">
                     <span>Gate Hardware Lock:</span>
-                    <span className="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                    <span className="font-bold text-warning flex items-center gap-1">
                       <Lock size={12} /> Turnstile Flap Barred (100% Synced)
                     </span>
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white bg-white/20 px-3 py-1.5 rounded-full">
+              <div className="flex items-center gap-2 text-xs font-bold text-primary-foreground bg-card/20 px-3 py-1.5 rounded-full">
                 <Volume2 size={14} className="motion-safe:animate-bounce" />
                 <span>Audio Alert Buzzer Ringing At Entrance</span>
               </div>
@@ -207,20 +207,20 @@ export default function ManagerFinanceAutoSuspendKioskModal({
           {scanResult === 'granted' && (
             <div
               data-testid="kiosk-access-granted-screen"
-              className="p-8 flex flex-col items-center justify-center text-center space-y-4 bg-emerald-600 text-white"
+              className="p-8 flex flex-col items-center justify-center text-center space-y-4 bg-success text-primary-foreground"
             >
-              <div className="w-20 h-20 rounded-full bg-white/20 border-4 border-white flex items-center justify-center text-slate-900 dark:text-white shadow-lg">
+              <div className="w-20 h-20 rounded-full bg-card/20 border-4 border-primary-foreground flex items-center justify-center text-primary-foreground shadow-lg">
                 <CheckCircle2 size={48} className="stroke-[2.5]" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl font-black tracking-wider uppercase text-slate-900 dark:text-white">
+                <h3 className="text-2xl font-black tracking-wider uppercase text-primary-foreground">
                   ACCESS GRANTED - WELCOME
                 </h3>
-                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-100">
+                <p className="text-xs font-semibold text-primary-foreground/90">
                   Membership Active • Turnstile Unlocked
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white bg-white/20 px-3 py-1.5 rounded-full">
+              <div className="flex items-center gap-2 text-xs font-bold text-primary-foreground bg-card/20 px-3 py-1.5 rounded-full">
                 <Unlock size={14} />
                 <span>Turnstile Gate Flap Opened</span>
               </div>

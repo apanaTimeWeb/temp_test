@@ -8,7 +8,6 @@ import {
 import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionSuccessBanner';
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
 import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -28,7 +27,6 @@ const EMPTY_OPTIONS: LiveAdmissionOptionsState = {
 
 /** Manages live branch options loading and idempotent new-admission submission. */
 export function useManagerMembersNewAdmissionLiveData() {
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [liveBranchId, setLiveBranchId] = useState<string>('');
   const [liveOptions, setLiveOptions] = useState<LiveAdmissionOptionsState>(EMPTY_OPTIONS);
 
@@ -66,11 +64,10 @@ export function useManagerMembersNewAdmissionLiveData() {
   }, []);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void loadOptions(() => active);
     return () => { active = false; };
-  }, [isDemoMode, loadOptions]);
+  }, [loadOptions]);
 
   const submitLiveAdmission = useCallback(
     async (
@@ -128,5 +125,5 @@ export function useManagerMembersNewAdmissionLiveData() {
     [liveBranchId, liveOptions, loadOptions],
   );
 
-  return { isDemoMode, liveOptions, submitLiveAdmission };
+  return { liveOptions, submitLiveAdmission };
 }

@@ -1,11 +1,10 @@
-import { MANAGER_HELP_SUPPORT_SAMPLE_TICKETS } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/ManagerSettingsHelpSupportDemoRepository';
-import { MANAGER_HELP_SUPPORT_SAMPLE_TICKETS as FIXTURE_SOURCE } from '@/app/frontend_manager/manager_settings/settings_help_support/mocks/manager_settings_help_support_fixtures/ManagerSettingsHelpSupportSampleFixtures';
-import { describe,expect,it } from 'vitest';
+import { MANAGER_HELP_SUPPORT_TABS } from '@/app/frontend_manager/manager_settings/settings_help_support/constants/ManagerSettingsHelpSupportConstants';
+import { MANAGER_HELP_SUPPORT_SAMPLE_TICKETS } from '@/app/frontend_manager/manager_settings/settings_help_support/mocks/manager_settings_help_support_fixtures/ManagerSettingsHelpSupportSampleFixtures';
+import { describe, expect, it } from 'vitest';
 
-describe('ManagerSettingsHelpSupportDemoRepository', () => {
-  it('returns a defensive sample snapshot rather than aliasing fixture objects', () => {
-    expect(MANAGER_HELP_SUPPORT_SAMPLE_TICKETS).not.toBe(FIXTURE_SOURCE);
-    expect(MANAGER_HELP_SUPPORT_SAMPLE_TICKETS[0]).not.toBe(FIXTURE_SOURCE[0]);
-    expect(MANAGER_HELP_SUPPORT_SAMPLE_TICKETS[0]).toEqual(FIXTURE_SOURCE[0]);
+describe('ManagerSettingsHelpSupportConstants & Fixtures', () => {
+  it('exposes valid help support tabs and test fixtures', () => {
+    expect(MANAGER_HELP_SUPPORT_TABS.length).toBeGreaterThanOrEqual(2);
+    expect(MANAGER_HELP_SUPPORT_SAMPLE_TICKETS[0]?.id).toBe('TCK-001');
   });
 });

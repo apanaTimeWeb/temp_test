@@ -29,7 +29,7 @@ export function ManagerAccountsExpensesPaymentModeSelector({
           <label className="text-xs font-semibold text-secondary">
             Expense Fund Source <span className="text-destructive">*</span>
           </label>
-          <span className="text-[11px] text-secondary">Separates counter cash float from bank</span>
+          <span className="text-micro text-secondary">Separates counter cash float from bank</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -49,7 +49,7 @@ export function ManagerAccountsExpensesPaymentModeSelector({
             </div>
             <div>
               <p className="font-bold">Petty Cash Float</p>
-              <p className="text-[10px] opacity-80">Counter cash drawer spend</p>
+              <p className="text-micro opacity-80">Counter cash drawer spend</p>
             </div>
           </button>
 
@@ -70,7 +70,7 @@ export function ManagerAccountsExpensesPaymentModeSelector({
             </div>
             <div>
               <p className="font-bold">Bank / Owner Account</p>
-              <p className="text-[10px] opacity-80">Direct bank/UPI/Owner outflow</p>
+              <p className="text-micro opacity-80">Direct bank/UPI/Owner outflow</p>
             </div>
           </button>
         </div>

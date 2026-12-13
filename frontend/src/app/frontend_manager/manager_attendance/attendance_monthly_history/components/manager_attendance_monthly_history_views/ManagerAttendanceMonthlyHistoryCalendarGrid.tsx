@@ -19,25 +19,25 @@ function statusBadge(status: AttendanceMonthlyHistoryMonthStatus) {
   switch (status) {
     case 'present':
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-micro font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
           <CheckCircle2 size={10} /> Present
         </span>
       );
     case 'absent':
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-micro font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
           <XCircle size={10} /> Absent
         </span>
       );
     case 'late':
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-micro font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
           <Clock size={10} /> Late
         </span>
       );
     case 'holiday':
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-500/10 text-slate-500 border border-border">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-micro font-medium bg-slate-500/10 text-slate-500 border border-border">
           Sunday / Off
         </span>
       );
@@ -73,10 +73,10 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-primary">Day {log.dayNumber}</span>
-                  <span className="text-[10px] uppercase font-semibold text-secondary">{log.dayOfWeek}</span>
+                  <span className="text-micro uppercase font-semibold text-secondary">{log.dayOfWeek}</span>
                 </div>
                 <div className="my-0.5">{statusBadge(log.status)}</div>
-                <div className="text-[10px] font-mono text-secondary pt-1 border-t border-border/50 flex items-center justify-between">
+                <div className="text-micro font-mono text-secondary pt-1 border-t border-border/50 flex items-center justify-between">
                   <span>{log.inTime !== '—' ? `${log.inTime}` : 'No Punch'}</span>
                   {log.studyHours > 0 && <span className="font-semibold text-primary">{log.studyHours}h</span>}
                 </div>
@@ -92,7 +92,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
     <div className="w-full border border-border rounded-xl bg-card overflow-x-auto">
       <table className="w-full text-left text-xs border-collapse">
         <thead className="whitespace-nowrap">
-          <tr className="bg-muted text-secondary uppercase tracking-wider text-[11px] border-b border-border">
+          <tr className="bg-muted text-secondary uppercase tracking-wider text-micro border-b border-border">
             <th className="py-2.5 px-3 font-semibold">Date & Day</th>
             <th className="py-2.5 px-3 font-semibold">Status</th>
             <th className="py-2.5 px-3 font-semibold">In Time</th>
@@ -111,7 +111,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
               <td className="py-2.5 px-3 font-mono text-primary">{log.inTime}</td>
               <td className="py-2.5 px-3 font-mono text-primary">{log.outTime}</td>
               <td className="py-2.5 px-3 font-mono text-primary">{log.studyHours > 0 ? `${log.studyHours} hrs` : '—'}</td>
-              <td className="py-2.5 px-3 text-secondary text-[11px]">{log.verificationMethod}</td>
+              <td className="py-2.5 px-3 text-secondary text-micro">{log.verificationMethod}</td>
             </tr>
           ))}
         </tbody>

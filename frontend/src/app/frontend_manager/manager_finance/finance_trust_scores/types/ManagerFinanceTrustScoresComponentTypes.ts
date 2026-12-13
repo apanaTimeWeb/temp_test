@@ -15,3 +15,15 @@ export type ManagerFinanceTrustScoresRouteQueryProps = {
 export type ManagerFinanceTrustScoresPageProps = {
   searchParams?: Promise<ManagerFinanceTrustScoresSearchParams>;
 };
+
+export type TrustScoreStudentRecord = {
+  rank: number;
+  studentName: string;
+  smartId: string;
+  shift: string;
+  trustScore: number;
+  totalPromises: number;
+  timesChanged: number;
+  fulfilledCount: number;
+  badge: string;
+};

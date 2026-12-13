@@ -44,88 +44,88 @@ export default function SuperadminLibrariesImpersonateModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="impersonate-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
     >
-      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-gradient-to-b from-white dark:from-[#0c0f2f] to-slate-50 dark:to-[#07091c] p-6 shadow-2xl text-slate-800 dark:text-slate-200">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-dialog text-text-primary">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close impersonation dialog"
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          className="absolute top-4 right-4 p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           <X size={18} />
         </button>
 
-        <div className="flex items-center gap-3 mb-4 border-b border-indigo-500/20 pb-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+        <div className="flex items-center gap-3 mb-4 border-b border-border pb-3">
+          <div className="w-10 h-10 rounded-xl bg-primary-subtle border border-border flex items-center justify-center text-primary-text shrink-0">
             <UserCheck size={20} />
           </div>
           <div>
-            <h3 id="impersonate-modal-title" className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 id="impersonate-modal-title" className="text-base font-bold text-text-primary">
               Login as Library Admin (Impersonation Mode)
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">Secure Read/Write Administrative Delegation Session</p>
+            <p className="text-xs text-text-secondary">Secure Read/Write Administrative Delegation Session</p>
           </div>
         </div>
 
         <form onSubmit={handleLaunch} className="space-y-4 text-xs">
           {/* Target Facility Overview */}
-          <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-indigo-500/10 space-y-2 text-slate-700 dark:text-slate-300">
-            <div className="flex justify-between items-center">
-              <span className="text-slate-600 dark:text-slate-400">Target Facility:</span>
-              <span className="font-bold text-slate-900 dark:text-white">{library.name} ({library.id})</span>
+          <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2 text-text-secondary">
+            <div className="flex justify-between items-center gap-2">
+              <span className="text-text-secondary">Target Facility:</span>
+              <span className="font-bold text-text-primary text-right">{library.name} ({library.id})</span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-slate-600 dark:text-slate-400">Primary Administrator:</span>
-              <span className="font-semibold text-indigo-700 dark:text-indigo-300">{library.owner}</span>
+            <div className="flex justify-between items-center gap-2">
+              <span className="text-text-secondary">Primary Administrator:</span>
+              <span className="font-semibold text-primary-text text-right">{library.owner}</span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-slate-600 dark:text-slate-400">Admin Email:</span>
-              <span className="font-mono text-slate-800 dark:text-slate-200">{library.email || 'admin@library.org'}</span>
+            <div className="flex justify-between items-center gap-2">
+              <span className="text-text-secondary">Admin Email:</span>
+              <span className="font-mono text-text-primary text-right break-all">{library.email || 'admin@library.org'}</span>
             </div>
           </div>
 
           {/* Security & Compliance Notice */}
-          <div className="flex items-start gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+          <div className="flex items-start gap-2.5 p-3 rounded-xl border border-border bg-warning-bg text-warning-text">
             <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-            <div className="text-[11px] leading-relaxed">
+            <div className="text-xs leading-relaxed">
               <strong>Audit Policy:</strong> Impersonation sessions are cryptographically signed. All modifications will be attributed to your SuperAdmin credential in the immutable audit trail.
             </div>
           </div>
 
           <div>
-            <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Support Reason (Mandatory for SOC-2 Compliance)</label>
+            <label className="block text-text-secondary mb-1 font-medium">Support Reason (Mandatory for SOC-2 Compliance)</label>
             <input maxLength={250}
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-indigo-500/25 bg-white dark:bg-[#060818] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-400"
+              className="w-full px-3 py-2 rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring"
               required
             />
           </div>
 
           <div>
-            <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Linked Support Ticket Reference</label>
+            <label className="block text-text-secondary mb-1 font-medium">Linked Support Ticket Reference</label>
             <input maxLength={100}
               type="text"
               value={ticketRef}
               onChange={(e) => setTicketRef(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-indigo-500/25 bg-white dark:bg-[#060818] text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
+              className="w-full px-3 py-2 rounded-xl border border-border bg-input text-text-primary font-mono focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring"
               required
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-indigo-500/20">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-border">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-500 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/60 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card cursor-pointer"
             >
               <ExternalLink size={14} />
               <span>Launch Impersonated Admin Session</span>

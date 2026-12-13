@@ -123,7 +123,7 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
               <label htmlFor="enquiry-whatsapp-template" className="text-xs font-semibold text-text-primary">
                 Message Content
               </label>
-              <span className="text-[11px] text-text-secondary">
+              <span className="text-micro text-text-secondary">
                 Tip: Use <code className="text-primary font-bold">{'{name}'}</code> to personalize
               </span>
             </div>
@@ -172,7 +172,7 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
                 return (
                   <div key={enq.id} className={`flex items-center justify-between p-3 text-xs motion-safe:transition-colors ${isOpened ? 'bg-surface-zebra' : 'hover:bg-surface-hover'}`}>
                     <div className="flex items-center gap-3">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-subtle text-primary font-bold text-[11px]">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-subtle text-primary font-bold text-micro">
                         {enq.name?.charAt(0) || 'E'}
                       </div>
                       <div>
@@ -182,7 +182,7 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
                     </div>
                     <div className="flex items-center gap-2">
                       {isOpened ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-text bg-success-bg px-2.5 py-1 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-micro font-semibold text-success-text bg-success-bg px-2.5 py-1 rounded-full">
                           <CheckCircle2 size={13} aria-hidden="true" /> Opened
                         </span>
                       ) : (

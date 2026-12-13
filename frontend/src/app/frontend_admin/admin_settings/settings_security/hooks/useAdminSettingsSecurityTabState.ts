@@ -1,7 +1,6 @@
 'use client';
 // DATA FLOW: settings_security route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
 import { fetchAdminSecurityPolicy } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api';
-import { ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.demo_data';
 import type { AdminSecurityTab } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -26,11 +25,19 @@ export default function useAdminSecurityTabState() {
   return [activeTab, setActiveTab] as const;
 }
 
-export function useAdminSecurityPolicySessions(isDemoMode: boolean) {
-  const [activeSessions, setActiveSessions] = useState(() => (isDemoMode ? [...ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES] : []));
+export interface AdminSecurityActiveSession {
+  id: string;
+  nameKey: string;
+  roleKey: string;
+  deviceKey: string;
+  ip: string;
+  current: boolean;
+}
+
+export function useAdminSecurityPolicySessions() {
+  const [activeSessions, setActiveSessions] = useState<readonly AdminSecurityActiveSession[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchAdminSecurityPolicy()
       .then((res) => {
@@ -40,7 +47,7 @@ export function useAdminSecurityPolicySessions(isDemoMode: boolean) {
           return;
         }
         if (res.data && typeof res.data === 'object') {
-          const remote = res.data as { activeSessions?: typeof ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES };
+          const remote = res.data as { activeSessions?: readonly AdminSecurityActiveSession[] };
           if (Array.isArray(remote.activeSessions) && remote.activeSessions.length > 0) {
             setActiveSessions(remote.activeSessions);
           }
@@ -52,7 +59,7 @@ export function useAdminSecurityPolicySessions(isDemoMode: boolean) {
         }
       });
     return () => { active = false; };
-  }, [isDemoMode]);
+  }, []);
 
   return [activeSessions, setActiveSessions] as const;
 }

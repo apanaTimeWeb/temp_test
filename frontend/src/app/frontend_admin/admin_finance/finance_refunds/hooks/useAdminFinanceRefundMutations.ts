@@ -13,7 +13,7 @@ interface UpdateRefundVars {
   payload: { status: 'APPROVED' | 'PROCESSED' | 'REJECTED'; rejectionReason?: string };
 }
 
-export function useAdminFinanceRefundMutations(isDemoMode: boolean) {
+export function useAdminFinanceRefundMutations() {
   const queryClient = useQueryClient();
   const [statusOverrides, setStatusOverrides] = useState<Record<string, AdminFinanceRefund['status']>>({});
   const [refundDetailsOverrides, setRefundDetailsOverrides] = useState<Record<string, Partial<AdminFinanceRefund>>>({});
@@ -27,11 +27,6 @@ export function useAdminFinanceRefundMutations(isDemoMode: boolean) {
 
   const handleApproveRefund = (refund: AdminFinanceRefund) => {
     const idStr = String(refund.id);
-    if (isDemoMode) {
-      setStatusOverrides((prev) => ({ ...prev, [idStr]: 'approved' }));
-      toast.success(`Refund approved for ${refund.studentName}`, { id: 'refund-approve-success' });
-      return;
-    }
     statusMutation.mutate(
       { idStr, payload: { status: 'APPROVED' } },
       {
@@ -48,11 +43,6 @@ export function useAdminFinanceRefundMutations(isDemoMode: boolean) {
 
   const handleRejectRefund = (refund: AdminFinanceRefund) => {
     const idStr = String(refund.id);
-    if (isDemoMode) {
-      setStatusOverrides((prev) => ({ ...prev, [idStr]: 'rejected' }));
-      toast.info(`Refund request rejected for ${refund.studentName}`, { id: 'refund-reject-info' });
-      return;
-    }
     statusMutation.mutate(
       { idStr, payload: { status: 'REJECTED', rejectionReason: 'Rejected by admin' } },
       {
@@ -88,10 +78,6 @@ export function useAdminFinanceRefundMutations(isDemoMode: boolean) {
       }));
       onConfirmed?.();
     };
-    if (isDemoMode) {
-      applyDisbursed();
-      return;
-    }
     statusMutation.mutate(
       { idStr, payload: { status: 'PROCESSED' } },
       {

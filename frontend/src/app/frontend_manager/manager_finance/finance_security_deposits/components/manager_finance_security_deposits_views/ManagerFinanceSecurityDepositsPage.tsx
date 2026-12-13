@@ -8,11 +8,13 @@ import ManagerFinanceSecurityDepositsTable from '@/app/frontend_manager/manager_
 import ManagerFinanceSecurityDepositsTimeHorizonBar, {
   type ManagerDepositsTimeHorizon,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsTimeHorizonBar';
-import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/ManagerFinanceSecurityDepositsDemoRepository';
 import { useManagerSecurityDepositsFormatting } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/ManagerFinanceSecurityDepositsFormattingHook';
 import { useManagerFinanceSecurityDepositsData } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/useManagerFinanceSecurityDepositsData';
 import { useManagerSecurityDepositsUrlFilters } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/useManagerFinanceSecurityDepositsUrlFilters';
-import type { ManagerFinanceSecurityDepositsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
+import type {
+  ManagerFinanceSecurityDepositsRouteQueryProps,
+  ManagerFinanceSecurityDepositsSampleDeposit,
+} from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import {
   exportSecurityDepositsCsv,
   formatDepositInr,

@@ -12,7 +12,6 @@ import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogD
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -25,7 +24,6 @@ import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobo
 export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }: AdminAccountsExpensesAddPageProps) {
   const router = useRouter();
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSE_ADD');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { branches, selectedBranch } = useAdminBranch();
   const defaultBranchName = selectedBranch?.name ?? branches[0]?.name ?? '';
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
@@ -162,7 +160,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
               <span className="text-base leading-none">🛡️</span>
               <div className="space-y-0.5">
                 <p className="font-semibold text-warning-text">High-Value Expense Governance (&gt; {formatAdminAccountingCurrency(200000)})</p>
-                <p className="text-[11px] text-warning-text">
+                <p className="text-xs text-warning-text">
                   Amounts over {formatAdminAccountingCurrency(200000)} (such as electricity bills, major repairs, furniture) are placed in <strong>Pending Approval</strong> and require Admin sign-off before payout.
                 </p>
               </div>

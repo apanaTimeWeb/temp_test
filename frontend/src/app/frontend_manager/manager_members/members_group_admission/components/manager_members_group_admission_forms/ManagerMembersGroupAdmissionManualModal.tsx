@@ -8,6 +8,7 @@ import {
   autoAllocateAdjacentSeats,
 } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
 import { GROUP_SHIFT_OPTIONS, getGroupPlanOptions } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
+import { validateGroupManualRows } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionValidation';
 import { CheckCircle2, LayoutList, Plus, SlidersHorizontal, Users, Users2, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -116,60 +117,10 @@ export function ManagerMembersGroupAdmissionManualModal({
   };
 
   const handleConfirm = () => {
-    if (manualRows.length === 0) {
-      toast.error('At least one student application is required.', { id: 'group-manual-empty' });
+    const err = validateGroupManualRows(manualRows);
+    if (err) {
+      toast.error(err.message, { id: err.id });
       return;
-    }
-
-    const seenPhones = new Set<string>();
-
-    for (let i = 0; i < manualRows.length; i++) {
-      const row = manualRows[i];
-      if (!row) continue;
-      const rowNum = i + 1;
-      const trimmedName = row.name.trim();
-
-      if (!trimmedName || trimmedName.length < 2) {
-        toast.error(`Student #${rowNum}: Please enter a valid full name (minimum 2 letters).`, { id: 'group-manual-bad-name' });
-        return;
-      }
-
-      const phone = row.phone.trim();
-      if (!phone || phone.length !== 10 || !/^[6-9]\d{9}$/.test(phone)) {
-        toast.error(
-          `Student #${rowNum} (${trimmedName}): Mobile number must be exactly 10 digits starting with 6, 7, 8, or 9.`,
-          { id: 'group-manual-bad-phone' }
-        );
-        return;
-      }
-
-      if (seenPhones.has(phone)) {
-        toast.error(
-          `Duplicate mobile number detected: Student #${rowNum} has the same phone number (${phone}) as another student in this batch.`,
-          { id: 'group-manual-dup-phone' }
-        );
-        return;
-      }
-      seenPhones.add(phone);
-
-      const guardianPhone = row.guardianPhone.trim();
-      if (guardianPhone.length > 0) {
-        if (guardianPhone.length !== 10 || !/^[6-9]\d{9}$/.test(guardianPhone)) {
-          toast.error(
-            `Student #${rowNum} (${trimmedName}): Guardian phone must be a valid 10-digit number starting with 6, 7, 8, or 9.`,
-            { id: 'group-manual-bad-guardian-phone' }
-          );
-          return;
-        }
-
-        if (guardianPhone === phone) {
-          toast.error(
-            `Student #${rowNum} (${trimmedName}): Guardian phone cannot be the same as the student's mobile number.`,
-            { id: 'group-manual-same-guardian-phone' }
-          );
-          return;
-        }
-      }
     }
 
     onConfirm(batchName.trim() || 'Co-Study Group Batch', manualRows);

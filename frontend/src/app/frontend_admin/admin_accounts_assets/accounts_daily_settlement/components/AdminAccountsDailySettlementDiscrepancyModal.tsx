@@ -229,7 +229,7 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
                         <CardIcon className={`h-3.5 w-3.5 ${card.iconClass}`} aria-hidden="true" />
                         <span>{card.title}</span>
                       </div>
-                      <p className="text-[11px] text-text-secondary leading-tight">
+                      <p className="text-xs text-text-secondary leading-tight">
                         {card.desc(record.managerName)}
                       </p>
                     </div>

@@ -1,8 +1,18 @@
 /** Module-local component props and UI/state types extracted from component files. */
-import type { MANAGER_ACCOUNTING_PAYMENT_MODES } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
-import type { ManagerAccountsExpensesExpenseSample } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/ManagerAccountsExpensesDemoRepository';
+import type { MANAGER_ACCOUNTING_PAYMENT_MODES, ManagerAccountsExpensesPaymentMode } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import type { ManagerAccountsExpensesSearchParams } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesMainTypes';
 import type { ReactNode } from 'react';
+
+export type ManagerAccountsExpensesExpenseSample = {
+  id: number;
+  date: string;
+  category: string;
+  description: string;
+  amount: number;
+  paidBy: string;
+  mode: ManagerAccountsExpensesPaymentMode;
+  source?: 'petty_cash' | 'bank_direct';
+};
 
 export type ManagerAccountsExpensesExpenseCategoryFilterProps = {
   categories: readonly string[];

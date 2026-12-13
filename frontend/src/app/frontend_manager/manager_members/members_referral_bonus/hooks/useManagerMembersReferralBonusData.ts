@@ -5,11 +5,8 @@ import {
   createManagerReferralBonus,
   fetchManagerReferralBonuses,
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
-import { getInitialDemoReferrals } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.demo_data';
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { writeBrowserStorageItem } from '@/lib/browserStorage';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -19,29 +16,13 @@ function parseArrayPayload(data: unknown): unknown[] {
   return [];
 }
 
-/** Manages live referral bonus records, demo-vs-live separation, and approve/create mutations. */
+/** Manages live referral bonus records and approve/create mutations. */
 export function useManagerMembersReferralBonusData() {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [records, setRecords] = useState<ReferralRow[]>(() =>
-    isDemoMode ? getInitialDemoReferrals() : [],
-  );
+  const [records, setRecords] = useState<ReferralRow[]>([]);
 
-  const updateRecords = useCallback(
-    (updater: (prev: ReferralRow[]) => ReferralRow[]) => {
-      setRecords((prev) => {
-        const next = updater(prev);
-        if (isDemoMode) {
-          try {
-            writeBrowserStorageItem('manager_members_referral_records', JSON.stringify(next));
-          } catch {
-            // Safe storage fallback
-          }
-        }
-        return next;
-      });
-    },
-    [isDemoMode],
-  );
+  const updateRecords = useCallback((updater: (prev: ReferralRow[]) => ReferralRow[]) => {
+    setRecords((prev) => updater(prev));
+  }, []);
 
   const loadReferrals = useCallback(async (isActive?: () => boolean) => {
     try {
@@ -60,36 +41,32 @@ export function useManagerMembersReferralBonusData() {
   }, []);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void loadReferrals(() => active);
     return () => { active = false; };
-  }, [isDemoMode, loadReferrals]);
+  }, [loadReferrals]);
 
   const approveReferral = useCallback(
     async (id: string): Promise<boolean> => {
-      if (!isDemoMode) {
-        try {
-          const res = await approveManagerReferralBonus(id, createIdempotencyKey());
-          if (!res.success) {
-            toast.error(res.message || 'Failed to approve referral', { id: 'referral-approve-error' });
-            return false;
-          }
-        } catch (err) {
-          toast.error(err instanceof Error ? err.message : 'Failed to approve referral', { id: 'referral-approve-error' });
+      try {
+        const res = await approveManagerReferralBonus(id, createIdempotencyKey());
+        if (!res.success) {
+          toast.error(res.message || 'Failed to approve referral', { id: 'referral-approve-error' });
           return false;
         }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to approve referral', { id: 'referral-approve-error' });
+        return false;
       }
       updateRecords((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'Credited' } : r)));
-      if (!isDemoMode) void loadReferrals();
+      void loadReferrals();
       return true;
     },
-    [isDemoMode, loadReferrals, updateRecords],
+    [loadReferrals, updateRecords],
   );
 
   const createReferral = useCallback(
     async (newRow: ReferralRow): Promise<{ ok: boolean; createdId?: string }> => {
-      if (isDemoMode) return { ok: true, createdId: newRow.id };
       try {
         const res = await createManagerReferralBonus(
           {
@@ -112,8 +89,8 @@ export function useManagerMembersReferralBonusData() {
         return { ok: false };
       }
     },
-    [isDemoMode, loadReferrals, updateRecords],
+    [loadReferrals, updateRecords],
   );
 
-  return { isDemoMode, records, updateRecords, setRecords, approveReferral, createReferral };
+  return { records, updateRecords, setRecords, approveReferral, createReferral };
 }

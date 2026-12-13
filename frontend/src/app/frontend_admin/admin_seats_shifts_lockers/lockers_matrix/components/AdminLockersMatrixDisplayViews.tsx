@@ -60,7 +60,7 @@ export function AdminLockersMatrixDisplayViews({
                       <User size={11} className="text-primary shrink-0" aria-hidden="true" />
                       <span className="truncate">{locker.student}</span>
                     </p>
-                    <p className="text-[10px] text-text-secondary font-mono mt-0.5 truncate">{locker.smartId ?? 'SL-DT'}</p>
+                    <p className="text-micro text-text-secondary font-mono mt-0.5 truncate">{locker.smartId ?? 'SL-DT'}</p>
                   </div>
                 ) : isFree ? (
                   <div>
@@ -68,7 +68,7 @@ export function AdminLockersMatrixDisplayViews({
                       <Unlock size={11} aria-hidden="true" />
                       <span>Vacant</span>
                     </p>
-                    <p className="text-[10px] text-text-secondary mt-0.5">Click to allocate</p>
+                    <p className="text-micro text-text-secondary mt-0.5">Click to allocate</p>
                   </div>
                 ) : (
                   <div>
@@ -76,12 +76,12 @@ export function AdminLockersMatrixDisplayViews({
                       <Wrench size={11} aria-hidden="true" />
                       <span>Maintenance</span>
                     </p>
-                    <p className="text-[10px] text-text-secondary mt-0.5">Service required</p>
+                    <p className="text-micro text-text-secondary mt-0.5">Service required</p>
                   </div>
                 )}
               </div>
 
-              <div className="mt-3 pt-2 border-t border-border flex items-center justify-between text-[10px] text-text-secondary font-mono">
+              <div className="mt-3 pt-2 border-t border-border flex items-center justify-between text-micro text-text-secondary font-mono">
                 <span className="truncate">{locker.branchName?.split(' ')[0] ?? 'Branch'}</span>
                 <span className="font-bold text-text-primary">
                   {isOccupied ? '🔒 In Use' : isFree ? '🔓 Ready' : '🛠️ Fix'}
@@ -116,7 +116,7 @@ export function AdminLockersMatrixDisplayViews({
               </td>
               <td className="p-3 text-text-secondary font-medium">{locker.branchName ?? selectedBranchName ?? 'Downtown Central'}</td>
               <td className="p-3">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${ADMIN_LOCKER_MATRIX_STATUS_CLASS[locker.status] ?? ''}`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-micro font-semibold border ${ADMIN_LOCKER_MATRIX_STATUS_CLASS[locker.status] ?? ''}`}>
                   {locker.status === 'free' ? 'Available Free' : locker.status === 'occupied' ? 'Occupied' : locker.status === 'maintenance' ? 'Maintenance' : 'Unknown'}
                 </span>
               </td>

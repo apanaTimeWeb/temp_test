@@ -6,7 +6,6 @@ import { useAdminShiftsGapData } from '@/app/frontend_admin/admin_seats_shifts_l
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/utils/formatAdminShiftsGapCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { AlertCircle, CheckCircle2, Clock, Filter, TrendingUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -20,9 +19,8 @@ function fmtH(h: number) {
 export function AdminShiftsShiftGapPage() {
   const t = useTranslations('ADMIN_SHIFTS');
   const locale = useLocale();
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { selectedBranchId } = useAdminBranch();
-  const sourceGaps = useAdminShiftsGapData(isDemoMode, selectedBranchId);
+  const sourceGaps = useAdminShiftsGapData(selectedBranchId);
   const [shiftFilter, setShiftFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('shiftFilter', 'All', {
     validValues: ['All', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'],
   });
@@ -46,7 +44,7 @@ export function AdminShiftsShiftGapPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-micro font-semibold text-primary">
               Seat Capacity Optimization
             </span>
           </div>
@@ -107,7 +105,7 @@ export function AdminShiftsShiftGapPage() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-bold text-text-primary">{shift.name} Shift</h2>
-                    <span className="inline-flex items-center gap-1 rounded-md border border-info bg-info-bg px-2 py-0.5 text-[11px] font-semibold text-info-text">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-info bg-info-bg px-2 py-0.5 text-micro font-semibold text-info-text">
                       <Clock size={11} aria-hidden="true" />
                       {shift.booked.length > 0 ? `${fmtH(shift.booked[0].startH)} – ${fmtH(shift.booked[shift.booked.length - 1].endH)}` : 'Standard Hours'}
                     </span>
@@ -121,7 +119,7 @@ export function AdminShiftsShiftGapPage() {
 
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary block">
+                    <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary block">
                       Occupancy vs Gap
                     </span>
                     <span className="text-base font-extrabold text-success-text font-mono">
@@ -129,7 +127,7 @@ export function AdminShiftsShiftGapPage() {
                     </span>
                   </div>
                   <div className="text-right pl-3 border-l border-border">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary block">
+                    <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary block">
                       Gap Leakage
                     </span>
                     <span className="text-base font-extrabold text-danger-text font-mono">
@@ -140,7 +138,7 @@ export function AdminShiftsShiftGapPage() {
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-text-secondary font-medium">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-micro text-text-secondary font-medium">
                   <span className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-success-text" />
                     <strong>Booked Desks:</strong> {shift.occupied} ({utilPct}%)
@@ -164,7 +162,7 @@ export function AdminShiftsShiftGapPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                 <div className="min-w-0 rounded-xl border border-border bg-surface-highlight p-3 space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <span className="text-micro font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
                     <CheckCircle2 size={13} className="text-success-text" aria-hidden="true" />
                     Active Student Batches
                   </span>
@@ -175,7 +173,7 @@ export function AdminShiftsShiftGapPage() {
                         className="flex flex-wrap items-center justify-between gap-1 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1.5 text-xs"
                       >
                         <span className="font-semibold text-text-primary">{b.label}</span>
-                        <span className="font-mono text-[11px] text-primary">
+                        <span className="font-mono text-micro text-primary">
                           {fmtH(b.startH)} – {fmtH(b.endH)}
                         </span>
                       </div>
@@ -184,7 +182,7 @@ export function AdminShiftsShiftGapPage() {
                 </div>
 
                 <div className="min-w-0 rounded-xl border border-border bg-surface-highlight p-3 space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-warning-text flex items-center gap-1.5">
+                  <span className="text-micro font-bold uppercase tracking-wider text-warning-text flex items-center gap-1.5">
                     <AlertCircle size={13} className="text-warning-text" aria-hidden="true" />
                     Detected Gap Windows &amp; Opportunity
                   </span>
@@ -200,7 +198,7 @@ export function AdminShiftsShiftGapPage() {
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
                               data-testid="admin_shifts-page-state-003"
-                              className="rounded-md border border-warning bg-card px-1.5 py-0.5 text-[10px] font-bold text-warning-text"
+                              className="rounded-md border border-warning bg-card px-1.5 py-0.5 text-micro font-bold text-warning-text"
                             >
                               Gap Window
                             </span>

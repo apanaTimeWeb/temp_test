@@ -80,7 +80,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
             </div>
             <p className="fin-receipt-brand">{tManagerUi('library_os')}</p>
             <p className="fin-receipt-title">{tManagerUi('payment_receipt') || 'Fee Payment Receipt'}</p>
-            <p className="text-[11px] text-secondary mt-0.5">Official Student Fee Voucher</p>
+            <p className="text-micro text-secondary mt-0.5">Official Student Fee Voucher</p>
             <p className="sr-only" data-testid="manager-finance-receipt-preview-disclaimer" role="status">
               {tManagerUi('receipt_preview_not_proof_of_payment')}
             </p>
@@ -110,8 +110,8 @@ export function ManagerFinanceCollectFeeReceiptPreview({
               ))}
             </div>
             {lineItems && lineItems.length > 0 && (
-              <div className="space-y-1 py-2 my-2 border-y border-dashed border-border/80 text-[11px]">
-                <p className="font-bold text-secondary uppercase tracking-wider text-[10px]">Itemized Items</p>
+              <div className="space-y-1 py-2 my-2 border-y border-dashed border-border/80 text-micro">
+                <p className="font-bold text-secondary uppercase tracking-wider text-micro">Itemized Items</p>
                 {lineItems.map((item) => (
                   <div key={item.id} className="flex justify-between items-center text-secondary">
                     <span>{item.label}</span>
@@ -125,11 +125,11 @@ export function ManagerFinanceCollectFeeReceiptPreview({
               <p className="fin-receipt-total-amount">{total > 0 ? formatCurrency(toMinorUnits(total)) : formatCurrency(0)}</p>
             </div>
             {balanceRemaining !== undefined && balanceRemaining > 0 ? (
-              <div className="bg-amber-500/10 border border-amber-500/30 rounded px-2.5 py-1.5 my-2 text-center text-xs text-amber-700 dark:text-amber-400 font-medium">
+              <div className="bg-warning/10 border border-warning/30 rounded px-2.5 py-1.5 my-2 text-center text-xs text-warning font-medium">
                 Partial Payment · Balance Due: {formatCurrency(balanceRemaining)}
               </div>
             ) : selectedStudent && total > 0 ? (
-              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded px-2.5 py-1.5 my-2 text-center text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+              <div className="bg-success/10 border border-success/30 rounded px-2.5 py-1.5 my-2 text-center text-xs text-success font-medium">
                 ✓ Full Paid for Billing Period
               </div>
             ) : null}
@@ -172,7 +172,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
             <button
               type="button"
               onClick={handleSendReceiptWhatsApp}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-success hover:bg-success/90 text-primary-foreground shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
               title="Send Fee Receipt via WhatsApp"
             >
               <MessageSquare size={15} />

@@ -58,7 +58,7 @@ export type { AdminStaffDirectoryViewSIDEBARNAVIGATIONSectionProps };
 /** Route-level composition only; list, audit, form and selected-manager detail visual sections are independently owned. */
 export function AdminStaffDirectoryViewSIDEBARNAVIGATIONSectionMAINLISTVIEWSSection({ model }: AdminStaffDirectoryViewSIDEBARNAVIGATIONSectionMAINLISTVIEWSSectionProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
-  const { activeTab, viewingManager, managerDetailTab, setManagerDetailTab, dummyManagers, isDemoMode, handleAddManager, openManagerDetails } = model;
+  const { activeTab, viewingManager, managerDetailTab, setManagerDetailTab, dummyManagers, handleAddManager, openManagerDetails } = model;
   const listTab = activeTab === 'all' || activeTab === 'staff' || activeTab === 'active' || activeTab === 'suspended' || activeTab === 'deactivated' ? activeTab : null;
   const auditTab = activeTab === 'sessions' || activeTab === 'history' || activeTab === 'activity' ? activeTab : null;
 
@@ -68,11 +68,11 @@ export function AdminStaffDirectoryViewSIDEBARNAVIGATIONSectionMAINLISTVIEWSSect
 
       {!viewingManager && activeTab === 'add' && <AdminStaffDirectoryCreateManagerForm onCreate={handleAddManager} canCreate={true} />}
 
-      {!viewingManager && auditTab && (isDemoMode
-        ? <AdminStaffDirectoryAuditSection tab={auditTab} />
-        : <section className="admin-card p-5" role="status"><h2 className="text-lg font-semibold text-text-primary">{t('AUDIT_UNAVAILABLE_TITLE')}</h2><p className="mt-2 text-text-secondary">{t('AUDIT_UNAVAILABLE_DESCRIPTION')}</p></section>)}
+      {!viewingManager && auditTab && (
+        <section className="admin-card p-5" role="status"><h2 className="text-lg font-semibold text-text-primary">{t('AUDIT_UNAVAILABLE_TITLE')}</h2><p className="mt-2 text-text-secondary">{t('AUDIT_UNAVAILABLE_DESCRIPTION')}</p></section>
+      )}
 
-      {!isDemoMode && viewingManager && managerDetailTab !== 'overview' && <div className="admin-card mt-4 p-4 text-warning-text" role="status">{t('DETAIL_HISTORY_BLOCKED')}</div>}
+      {viewingManager && managerDetailTab !== 'overview' && <div className="admin-card mt-4 p-4 text-warning-text" role="status">{t('DETAIL_HISTORY_BLOCKED')}</div>}
       {viewingManager && <AdminStaffDirectoryDetailLogsSection model={model} onBack={() => setManagerDetailTab('overview')} />}
     </div>
   );

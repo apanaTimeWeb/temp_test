@@ -7,12 +7,10 @@ import { useAdminSettingsBranchesData } from '@/app/frontend_admin/admin_setting
 import type { AdminBranchSortField, AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Building2, Search } from 'lucide-react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useMemo, useState } from 'react';
 
 export default function AdminSettingsBranchesPanel() {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { branches, saveBranchEdit, toggleBranchStatus } = useAdminSettingsBranchesData(isDemoMode);
+  const { branches, saveBranchEdit, toggleBranchStatus } = useAdminSettingsBranchesData();
   const [search, setSearch] = useState('');
   const [sortField, setSortField] = useState<AdminBranchSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');

@@ -1,13 +1,11 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { SUPERADMIN_SYSTEM_HEALTH_NETWORK_KPIS } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/mocks/fixtures/SuperadminSystemHealthOverviewMockFixtures';
 import {
   SUPERADMIN_SYSTEM_HEALTH_NETWORK_ICONS,
   SUPERADMIN_SYSTEM_HEALTH_KPI_THEMES as KPI_THEMES,
 } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/constants/SuperadminSystemHealthOverviewConstants';
 import { useTranslations } from 'next-intl';
 import { ArrowUpRight, Zap } from 'lucide-react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 interface NetworkMetricsProps {
   refreshTrigger?: number;
@@ -86,7 +84,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
                   <span>{card.trend}</span>
                 </span>
               </div>
-              <p className="relative text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+              <p className="relative text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
                 {card.label}
               </p>
               <div className="relative flex items-baseline gap-1.5 mb-3">
@@ -95,7 +93,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
                 </span>
                 <span className={`text-xs font-medium ${theme.unitColor}`}>{card.unit}</span>
               </div>
-              <div className="relative h-1.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800/70 overflow-hidden">
+              <div className="relative h-1.5 w-full rounded-full bg-surface overflow-hidden">
                 <div className={`h-full rounded-full bg-gradient-to-r ${theme.progressBar} sa-w-${Math.max(4, Math.min(100, Math.round(card.progress)))}`} />
               </div>
             </div>
@@ -132,7 +130,10 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
     return [60, 65, 70, 72, 75, 78, 80, 82, 84, 85];
   };
 
-  const metricsList = isFrontendDemoModeEnabled() ? SUPERADMIN_SYSTEM_HEALTH_NETWORK_KPIS : [];
+  const metricsList: Array<{ id: keyof typeof SUPERADMIN_SYSTEM_HEALTH_NETWORK_ICONS; labelKey: string; value: string; unit: string; trendKey: string }> =
+    Array.isArray(remoteHealth?.networkKpis)
+      ? (remoteHealth.networkKpis as Array<{ id: keyof typeof SUPERADMIN_SYSTEM_HEALTH_NETWORK_ICONS; labelKey: string; value: string; unit: string; trendKey: string }>)
+      : [];
 
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" aria-label={t('COPY.SAMPLE_NETWORK_METRICS')}>
@@ -171,7 +172,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
             </div>
 
             {/* Label */}
-            <p className="relative text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+            <p className="relative text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
               {t(kpi.labelKey)}
             </p>
 
@@ -184,33 +185,33 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
             </div>
 
             {/* Subtitle / Details */}
-            <div className="relative flex items-center justify-between text-[11px] mt-2.5 mb-2 font-mono">
+            <div className="relative flex items-center justify-between text-xs mt-2.5 mb-2 font-mono">
               {kpi.id === 'requests' && (
                 <>
-                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center font-medium">
+                  <span className="text-success-text flex items-center font-medium">
                     <ArrowUpRight size={12} className="mr-0.5" /> +4.2% peak
                   </span>
-                  <span className="text-emerald-700 dark:text-emerald-200/70">Max: 2,410</span>
+                  <span className="text-text-secondary">Max: 2,410</span>
                 </>
               )}
               {kpi.id === 'latency' && (
                 <>
-                  <span className="text-amber-600 dark:text-amber-400 font-medium">P50: 16ms</span>
-                  <span className="text-amber-700 dark:text-amber-200/70">P99: 78ms</span>
+                  <span className="text-warning-text font-medium">P50: 16ms</span>
+                  <span className="text-text-secondary">P99: 78ms</span>
                 </>
               )}
               {kpi.id === 'errors' && (
                 <>
-                  <span className="text-rose-600 dark:text-rose-400 font-medium">0 critical</span>
-                  <span className="text-rose-700 dark:text-rose-200/70">99.9% budget</span>
+                  <span className="text-danger-text font-medium">0 critical</span>
+                  <span className="text-text-secondary">99.9% budget</span>
                 </>
               )}
               {kpi.id === 'websockets' && (
                 <>
-                  <span className="text-cyan-600 dark:text-cyan-400 font-medium flex items-center gap-1">
+                  <span className="text-info-text font-medium flex items-center gap-1">
                     <Zap size={11} /> 14.8 MB/s I/O
                   </span>
-                  <span className="text-cyan-700 dark:text-cyan-200/70">0 drops</span>
+                  <span className="text-text-secondary">0 drops</span>
                 </>
               )}
             </div>
@@ -226,7 +227,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
             </div>
 
             {/* Progress Accent */}
-            <div className="relative mt-2.5 h-1 w-full overflow-hidden rounded-full bg-slate-100/80 dark:bg-slate-800/80">
+            <div className="relative mt-2.5 h-1 w-full overflow-hidden rounded-full bg-surface">
               <div
                 className={`h-full sa-w-${kpi.id === 'errors' ? 98 : Math.max(0, Math.min(100, Math.round(75 + (jitter % 10))))} bg-gradient-to-r ${theme.progressBar} motion-safe:transition-all motion-safe:duration-500`}
               />

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Render the attendance absentee report columns component within the components feature. It does not own backend persistence or cross-feature business logic.
 // RESPONSIBILITY: Render the attendance absentee report columns component within the components feature. It does not own backend persistence or cross-feature business logic.
 import type { NativeCellParams,NativeColumn } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_table_parts/ManagerAttendanceAbsenteeReportNativeTable';
-import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/ManagerAttendanceAbsenteeReportDemoRepository';
+import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 import type { ManagerAttendanceAbsenteeReportAbsenteeColumnLabels } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 import { formatManagerAbsenteeReportCalendarDate } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportDateFormatting';
 import { Eye,Mail,MessageSquare,Phone } from 'lucide-react';
@@ -32,10 +32,10 @@ export function createManagerAbsenteeReportAbsenteeColumns(
         if (params.data?.excused) {
           return (
             <div className="flex flex-col gap-0.5 mt-1.5">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 w-fit">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-micro font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 w-fit">
                 Excused Leave
               </span>
-              <span className="text-[10px] text-secondary truncate max-w-[130px]" title={params.data.leaveReason}>
+              <span className="text-micro text-secondary truncate max-w-[130px]" title={params.data.leaveReason}>
                 {params.data.leaveReason || 'Approved'} ({params.value} {labels.days})
               </span>
             </div>
@@ -91,7 +91,7 @@ export function createManagerAbsenteeReportAbsenteeColumns(
             )}
 
             {item.notified ? (
-              <span className="eng-badge eng-badge--neutral text-[10px]">{labels.samplePreviouslyNotified}</span>
+              <span className="eng-badge eng-badge--neutral text-micro">{labels.samplePreviouslyNotified}</span>
             ) : (
               <button
                 type="button"

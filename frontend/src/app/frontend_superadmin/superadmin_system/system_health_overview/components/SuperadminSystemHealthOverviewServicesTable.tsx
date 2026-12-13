@@ -6,7 +6,6 @@ import SuperadminSystemHealthOverviewInspectModal from '@/app/frontend_superadmi
 import SuperadminSystemHealthOverviewRestartModal from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewRestartModal';
 import { SuperadminSystemHealthOverviewServicesTableRow } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTableRow';
 import { SuperadminSystemHealthOverviewServicesPagination } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesPagination';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 export interface ServiceNode {
   id: string;
@@ -20,17 +19,6 @@ export interface ServiceNode {
   uptime: string;
 }
 
-export const SAMPLE_SERVICE_NODES: ServiceNode[] = [
-  { id: 'srv-1', name: 'PostgreSQL Primary Cluster', category: 'Database', node: 'db-master-01 (ap-south-1a)', latency: '3.2ms', cpu: 42, memory: '12.4 GB / 32 GB', status: 'Healthy', uptime: '99.99%' },
-  { id: 'srv-2', name: 'Redis Sentinel Cache', category: 'Cache', node: 'redis-node-01 (ap-south-1a)', latency: '0.8ms', cpu: 18, memory: '4.1 GB / 8 GB', status: 'Healthy', uptime: '100%' },
-  { id: 'srv-3', name: 'Auth Gateway & Session Validator', category: 'Security', node: 'auth-edge-01 (global)', latency: '18ms', cpu: 34, memory: '1.8 GB / 4 GB', status: 'Healthy', uptime: '99.98%' },
-  { id: 'srv-4', name: 'Background Job Worker Pool', category: 'Compute', node: 'worker-pool-a (ap-south-1b)', latency: '45ms', cpu: 78, memory: '7.2 GB / 16 GB', status: 'Healthy', uptime: '99.95%' },
-  { id: 'srv-5', name: 'WhatsApp Business Graph Bridge', category: 'Integration', node: 'comm-gw-01 (ap-south-1a)', latency: '110ms', cpu: 22, memory: '1.2 GB / 2 GB', status: 'Healthy', uptime: '99.90%' },
-  { id: 'srv-6', name: 'Media Asset CDN & Transcoder', category: 'Storage', node: 'storage-cdn-02 (global)', latency: '24ms', cpu: 68, memory: '11.8 GB / 16 GB', status: 'Healthy', uptime: '99.85%' },
-  { id: 'srv-7', name: 'Full-text Search Indexer', category: 'Search', node: 'es-cluster-01 (ap-south-1b)', latency: '12ms', cpu: 29, memory: '6.5 GB / 16 GB', status: 'Healthy', uptime: '99.99%' },
-  { id: 'srv-8', name: 'Telemetry Log Aggregator', category: 'Observability', node: 'prom-loki-01 (ap-south-1a)', latency: '32ms', cpu: 15, memory: '3.1 GB / 8 GB', status: 'Idle', uptime: '99.99%' },
-];
-
 const CATEGORIES = ['All', 'Database', 'Cache', 'Security', 'Compute', 'Integration', 'Storage', 'Search', 'Observability'] as const;
 
 export default function SuperadminSystemHealthOverviewServicesTable({
@@ -38,16 +26,10 @@ export default function SuperadminSystemHealthOverviewServicesTable({
 }: {
   remoteServices?: ServiceNode[];
 }) {
-  const [services, setServices] = useState<ServiceNode[]>(() =>
-    remoteServices && remoteServices.length > 0
-      ? remoteServices
-      : isFrontendDemoModeEnabled()
-        ? SAMPLE_SERVICE_NODES
-        : [],
-  );
+  const [services, setServices] = useState<ServiceNode[]>(() => remoteServices ?? []);
 
   useEffect(() => {
-    if (remoteServices && remoteServices.length > 0) {
+    if (remoteServices) {
       setServices(remoteServices);
     }
   }, [remoteServices]);
@@ -153,18 +135,18 @@ export default function SuperadminSystemHealthOverviewServicesTable({
 
   return (
     <>
-      <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-b from-white dark:from-[#0b0e24] via-white dark:via-slate-900/90 to-slate-50 dark:to-[#080b1a] shadow-xl overflow-hidden mb-6">
-        <div className="flex flex-col gap-4 p-5 sm:p-6 border-b border-border/80 bg-white/50 dark:bg-slate-900/50">
+      <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden mb-6">
+        <div className="flex flex-col gap-4 p-5 sm:p-6 border-b border-border bg-surface">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-text-primary flex items-center gap-2.5">
-                <Server size={20} className="text-emerald-600 dark:text-emerald-400" />
+              <h2 className="text-base font-bold text-text-primary flex items-center gap-2.5 flex-wrap">
+                <Server size={20} className="text-success-text" />
                 <span>Core Microservices & Server Telemetry</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg border border-success-border text-success-text">
                   {services.filter((s) => s.status === 'Healthy').length}/{services.length} Healthy
                 </span>
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-text-secondary mt-0.5">
                 Real-time heartbeat probes, memory allocation & latency benchmarks across AWS ap-south-1 nodes
               </p>
             </div>
@@ -173,7 +155,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
               type="button"
               onClick={handlePingAll}
               disabled={pingAllActive}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50"
             >
               <RefreshCw size={13} className={pingAllActive ? 'motion-safe:animate-spin' : ''} />
               <span>{pingAllActive ? 'Pinging All Nodes...' : 'Ping All Services'}</span>
@@ -194,19 +176,19 @@ export default function SuperadminSystemHealthOverviewServicesTable({
                   }}
                   className={`px-3 py-1.5 rounded-xl font-medium whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                     active
-                      ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 shadow-sm'
-                      : 'border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40 text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                      ? 'bg-success-bg border border-success-border text-success-text shadow-sm'
+                      : 'border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                 >
-                  {cat} <span className="text-[10px] opacity-70 ml-1">({count})</span>
+                  {cat} <span className="text-xs opacity-70 ml-1">({count})</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-border/40">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-border">
             <div className="relative flex-1 sm:max-w-xs">
-              <Search size={14} className="text-slate-600 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search size={14} className="text-text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input maxLength={100}
                 type="search"
                 value={search}
@@ -215,12 +197,12 @@ export default function SuperadminSystemHealthOverviewServicesTable({
                   setPage(0);
                 }}
                 placeholder="Search service, cluster node, or tag..."
-                className="w-full rounded-xl border border-emerald-500/25 bg-white/80 dark:bg-slate-900/80 pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-emerald-400 focus:outline-none motion-safe:transition-colors"
+                className="w-full rounded-xl border border-border bg-input pl-9 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none motion-safe:transition-colors"
               />
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+              <div className="flex items-center gap-1.5 text-xs text-text-secondary">
                 <Filter size={13} />
                 <span>Status:</span>
               </div>
@@ -230,7 +212,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
                   setStatusFilter(e.target.value);
                   setPage(0);
                 }}
-                className="rounded-xl border border-emerald-500/25 bg-white/80 dark:bg-slate-900/80 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-400 focus:outline-none cursor-pointer"
+                className="rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer"
               >
                 <option value="All">All Statuses ({services.length})</option>
                 <option value="Healthy">Healthy ({services.filter((s) => s.status === 'Healthy').length})</option>
@@ -243,7 +225,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
 
         <div className="overflow-x-auto w-full">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-border/80 whitespace-nowrap">
+            <thead className="bg-surface text-text-secondary uppercase tracking-wider font-semibold border-b border-border whitespace-nowrap">
               <tr>
                 <th className="px-5 py-3.5">Service Name & Layer</th>
                 <th className="px-5 py-3.5">Cluster Instance</th>
@@ -254,12 +236,12 @@ export default function SuperadminSystemHealthOverviewServicesTable({
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/40 text-slate-800 dark:text-slate-200">
+            <tbody className="divide-y divide-border text-text-primary">
               {paginatedNodes.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-slate-600 dark:text-slate-400">
-                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No services match the active filter</p>
-                    <p className="text-xs text-slate-500 mt-1">Try resetting your search query or category filter</p>
+                  <td colSpan={7} className="px-5 py-12 text-center text-text-secondary">
+                    <p className="text-sm font-semibold text-text-primary">No services match the active filter</p>
+                    <p className="text-xs text-text-secondary mt-1">Try resetting your search query or category filter</p>
                   </td>
                 </tr>
               ) : (

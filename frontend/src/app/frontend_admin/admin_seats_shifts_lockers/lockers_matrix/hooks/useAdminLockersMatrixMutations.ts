@@ -9,9 +9,9 @@ import { toast } from 'sonner';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
 
-export function useAdminLockersMatrixMutations(isDemo: boolean) {
+export function useAdminLockersMatrixMutations() {
   const queryClient = useQueryClient();
-  const queryKey = useMemo(() => ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list({ resource: 'locker-matrix', demo: isDemo }), [isDemo]);
+  const queryKey = useMemo(() => ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list({ resource: 'locker-matrix' }), []);
 
   const mutation = useMutation({
     mutationFn: ({ uuid, patch }: { uuid: string; patch: Parameters<typeof updateAdminLockerMatrix>[1] }) =>
@@ -49,20 +49,20 @@ export function useAdminLockersMatrixMutations(isDemo: boolean) {
       toast.success(`Locker #${targetId} successfully allocated to ${allocData.student}. Key tag issued.`, { id: 'admin-lockers-allocate' });
       onDone();
     };
-    if (!isDemo && selectedLocker.uuid && UUID_PATTERN.test(selectedLocker.uuid)) {
-      mutation.mutate(
-        {
-          uuid: selectedLocker.uuid,
-          patch: { status: 'OCCUPIED', allottedByManager: 'Admin Operations', allottedDate: today, expiryDate: allocData.expiry || '2026-06-30' },
-        },
-        {
-          onSuccess: applyLocal,
-          onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to allocate locker', { id: 'admin-lockers-allocate-error' }),
-        }
-      );
+    if (!selectedLocker.uuid || !UUID_PATTERN.test(selectedLocker.uuid)) {
+      toast.error('Unable to resolve locker ID for allocation.', { id: 'admin-lockers-allocate-error' });
       return;
     }
-    applyLocal();
+    mutation.mutate(
+      {
+        uuid: selectedLocker.uuid,
+        patch: { status: 'OCCUPIED', allottedByManager: 'Admin Operations', allottedDate: today, expiryDate: allocData.expiry || '2026-06-30' },
+      },
+      {
+        onSuccess: applyLocal,
+        onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to allocate locker', { id: 'admin-lockers-allocate-error' }),
+      }
+    );
   };
 
   const vacateLocker = (selectedLocker: AdminLockersLockerMatrixViewModel, onDone: () => void) => {
@@ -78,17 +78,17 @@ export function useAdminLockersMatrixMutations(isDemo: boolean) {
       toast.success(`Locker #${targetId} vacated and returned to free pool.`, { id: 'admin-lockers-vacate' });
       onDone();
     };
-    if (!isDemo && selectedLocker.uuid && UUID_PATTERN.test(selectedLocker.uuid)) {
-      mutation.mutate(
-        { uuid: selectedLocker.uuid, patch: { status: 'FREE' } },
-        {
-          onSuccess: applyLocal,
-          onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to vacate locker', { id: 'admin-lockers-vacate-error' }),
-        }
-      );
+    if (!selectedLocker.uuid || !UUID_PATTERN.test(selectedLocker.uuid)) {
+      toast.error('Unable to resolve locker ID to vacate.', { id: 'admin-lockers-vacate-error' });
       return;
     }
-    applyLocal();
+    mutation.mutate(
+      { uuid: selectedLocker.uuid, patch: { status: 'FREE' } },
+      {
+        onSuccess: applyLocal,
+        onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to vacate locker', { id: 'admin-lockers-vacate-error' }),
+      }
+    );
   };
 
   const setMaintenanceStatus = (selectedLocker: AdminLockersLockerMatrixViewModel, isMaintenance: boolean, onDone: () => void) => {
@@ -103,17 +103,17 @@ export function useAdminLockersMatrixMutations(isDemo: boolean) {
       );
       onDone();
     };
-    if (!isDemo && selectedLocker.uuid && UUID_PATTERN.test(selectedLocker.uuid)) {
-      mutation.mutate(
-        { uuid: selectedLocker.uuid, patch: { status: isMaintenance ? 'MAINTENANCE' : 'FREE' } },
-        {
-          onSuccess: applyLocal,
-          onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to update locker maintenance status', { id: 'admin-lockers-maintenance-error' }),
-        }
-      );
+    if (!selectedLocker.uuid || !UUID_PATTERN.test(selectedLocker.uuid)) {
+      toast.error('Unable to resolve locker ID for maintenance update.', { id: 'admin-lockers-maintenance-error' });
       return;
     }
-    applyLocal();
+    mutation.mutate(
+      { uuid: selectedLocker.uuid, patch: { status: isMaintenance ? 'MAINTENANCE' : 'FREE' } },
+      {
+        onSuccess: applyLocal,
+        onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to update locker maintenance status', { id: 'admin-lockers-maintenance-error' }),
+      }
+    );
   };
 
   return { allocateLocker, vacateLocker, setMaintenanceStatus };

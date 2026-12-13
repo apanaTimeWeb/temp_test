@@ -33,7 +33,7 @@ export function ManagerAssetsMaintenanceTableRow({
         <div className="flex flex-col">
           <span className="font-semibold text-primary text-xs">{l.assetName}</span>
           {l.priority && (
-            <span className={`inline-flex items-center gap-1 w-fit mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase border ${priorityBadge.bg} ${priorityBadge.text} ${priorityBadge.border}`}>
+            <span className={`inline-flex items-center gap-1 w-fit mt-1 px-1.5 py-0.5 rounded text-micro font-semibold uppercase border ${priorityBadge.bg} ${priorityBadge.text} ${priorityBadge.border}`}>
               {l.priority === 'emergency' ? <AlertTriangle size={9} /> : <Clock size={9} />}
               {l.priority}
             </span>
@@ -44,7 +44,7 @@ export function ManagerAssetsMaintenanceTableRow({
       <td className="py-3 px-4 max-w-[220px]">
         <div className="flex flex-col">
           <span className="text-xs text-primary font-medium line-clamp-1" title={l.issue}>{l.issue}</span>
-          {l.type && <span className="text-[10px] text-secondary capitalize mt-0.5">{l.type} maintenance</span>}
+          {l.type && <span className="text-micro text-secondary capitalize mt-0.5">{l.type} maintenance</span>}
         </div>
       </td>
 
@@ -62,7 +62,7 @@ export function ManagerAssetsMaintenanceTableRow({
 
       <td className="py-3 px-4 text-right font-semibold text-xs whitespace-nowrap">
         <span className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">{formatCurrency(l.cost)}</span>
-        {l.cost > 0 && <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block">✓ Auto-Expense</span>}
+        {l.cost > 0 && <span className="text-micro text-emerald-600 dark:text-emerald-400 font-medium block">✓ Auto-Expense</span>}
       </td>
 
       <td className="py-3 px-4 whitespace-nowrap">

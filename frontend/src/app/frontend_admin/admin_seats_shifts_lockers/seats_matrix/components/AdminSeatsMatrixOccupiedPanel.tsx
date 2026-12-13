@@ -32,7 +32,7 @@ export function AdminSeatsMatrixOccupiedPanel({
             <p className="font-mono text-xs text-text-secondary mt-0.5">{selectedSeat.smartId || 'No ID'}</p>
           </div>
           {selectedSeat.status === 'expiring' && (
-            <span className="rounded-full bg-warning-bg border border-warning px-2.5 py-0.5 text-[10px] font-bold text-warning-text uppercase">
+            <span className="rounded-full bg-warning-bg border border-warning px-2.5 py-0.5 text-micro font-bold text-warning-text uppercase">
               Expiring Soon
             </span>
           )}
@@ -40,11 +40,11 @@ export function AdminSeatsMatrixOccupiedPanel({
 
         <div className="grid grid-cols-2 gap-2.5 text-xs">
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-[10px] font-semibold uppercase text-text-secondary">Branch</p>
+            <p className="text-micro font-semibold uppercase text-text-secondary">Branch</p>
             <p className="mt-1 font-semibold text-text-primary">{selectedSeat.branchName || 'Downtown Central'}</p>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-[10px] font-semibold uppercase text-text-secondary">Shift Timing</p>
+            <p className="text-micro font-semibold uppercase text-text-secondary">Shift Timing</p>
             <select
               aria-label="Shift Timing"
               value={selectedSeat.shift || 'Full Day'}
@@ -55,19 +55,19 @@ export function AdminSeatsMatrixOccupiedPanel({
             </select>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-[10px] font-semibold uppercase text-text-secondary">Mobile Phone</p>
+            <p className="text-micro font-semibold uppercase text-text-secondary">Mobile Phone</p>
             <p className="mt-1 font-mono font-semibold text-text-primary">{selectedSeat.phone || '9876543210'}</p>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-[10px] font-semibold uppercase text-text-secondary">Locker Assigned</p>
+            <p className="text-micro font-semibold uppercase text-text-secondary">Locker Assigned</p>
             <p className="mt-1 font-mono font-semibold text-text-primary">{selectedSeat.locker || 'None'}</p>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-[10px] font-semibold uppercase text-text-secondary">Plan</p>
+            <p className="text-micro font-semibold uppercase text-text-secondary">Plan</p>
             <p className="mt-1 font-semibold text-text-primary truncate">{selectedSeat.plan || 'Full Day Dedicated Desk'}</p>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-[10px] font-semibold uppercase text-text-secondary">Expires</p>
+            <p className="text-micro font-semibold uppercase text-text-secondary">Expires</p>
             <p className="mt-1 font-semibold text-text-primary">{selectedSeat.expiry || 'Active'}</p>
           </div>
         </div>

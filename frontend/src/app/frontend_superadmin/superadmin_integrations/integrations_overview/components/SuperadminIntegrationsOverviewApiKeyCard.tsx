@@ -1,4 +1,4 @@
-﻿// components/SuperadminIntegrationsOverviewApiKeyCard.tsx
+// components/SuperadminIntegrationsOverviewApiKeyCard.tsx
 // RESPONSIBILITY: Display single API key details, status badge, IP allowlist, and rotate/revoke actions.
 // DATA FLOW: ApiKeyItem -> SuperadminIntegrationsOverviewApiKeyCard -> rotate/revoke callbacks.
 'use client';
@@ -45,15 +45,15 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
   };
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-xl border border-indigo-500/20 bg-slate-50/70 dark:bg-slate-950/70 p-4 text-xs shadow-inner">
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-xs">
       <div className="space-y-1.5 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-semibold text-text-primary text-xs">{apiKeyItem.name}</span>
           <span
-            className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold flex items-center gap-1 border ${
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold flex items-center gap-1 border border-border ${
               apiKeyItem.status === 'active'
-                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                ? 'bg-success-bg text-success-text'
+                : 'bg-danger-bg text-danger-text'
             }`}
           >
             {apiKeyItem.status === 'active' ? (
@@ -64,41 +64,42 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
               'Revoked'
             )}
           </span>
-          <span className="text-[11px] text-slate-600 dark:text-slate-400">Scope: {apiKeyItem.roleScope}</span>
-          <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">
+          <span className="text-xs text-text-secondary">Scope: {apiKeyItem.roleScope}</span>
+          <span className="text-xs text-text-secondary font-mono">
             Limit: {apiKeyItem.rateLimitRpm} RPM
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-mono text-purple-700 dark:text-purple-300">
-          <Key size={12} className="text-slate-600 dark:text-slate-400 shrink-0" />
+        <div className="flex items-center gap-2 text-xs font-mono text-purple-text">
+          <Key size={12} className="text-text-secondary shrink-0" />
           <span className="font-semibold">{apiKeyItem.maskedKey}</span>
           <button
             type="button"
             onClick={() => onCopy(apiKeyItem.maskedKey, apiKeyItem.id)}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer motion-safe:transition-colors p-0.5"
+            aria-label="Copy key prefix"
+            className="text-text-secondary hover:text-text-primary cursor-pointer motion-safe:transition-colors p-0.5"
             title="Copy Key Prefix"
           >
             <Copy size={11} />
           </button>
           {copiedId === apiKeyItem.id && (
-            <span className="text-emerald-600 dark:text-emerald-400 font-sans text-[10px] font-semibold">Copied!</span>
+            <span className="text-success-text font-sans text-xs font-semibold">Copied!</span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-[10px] text-slate-600 dark:text-slate-400 pt-0.5 flex-wrap">
+        <div className="flex items-center gap-2 text-xs text-text-secondary pt-0.5 flex-wrap">
           <span>Last used: {apiKeyItem.lastUsedAt}</span>
-          <span>â€¢</span>
+          <span>•</span>
           <div className="flex items-center gap-1 flex-wrap">
-            <Lock size={10} className="text-indigo-600 dark:text-indigo-400" />
+            <Lock size={10} className="text-info-text" />
             <span>IP Allowlist:</span>
             {apiKeyItem.ipAllowlist.length === 0 ? (
-              <span className="font-mono text-amber-700 dark:text-amber-300">0.0.0.0/0 (Open)</span>
+              <span className="font-mono text-warning-text">0.0.0.0/0 (Open)</span>
             ) : (
               apiKeyItem.ipAllowlist.map((ip) => (
                 <span
                   key={ip}
-                  className="rounded bg-white dark:bg-slate-900 border border-indigo-500/20 px-1.5 py-0.2 font-mono text-slate-700 dark:text-slate-300"
+                  className="rounded bg-card border border-border px-1.5 py-0.5 font-mono text-text-primary"
                 >
                   {ip}
                 </span>
@@ -108,18 +109,18 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0 pt-2 lg:pt-0">
+      <div className="flex flex-wrap items-center gap-2 shrink-0 pt-2 lg:pt-0">
         <button
           type="button"
           onClick={handleRotateClick}
-          className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer motion-safe:transition-colors shadow-xs"
+          className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors shadow-card"
         >
           <RotateCcw size={11} /> Rotate Secret
         </button>
         <button
           type="button"
           onClick={handleRevokeClick}
-          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 px-2.5 py-1 text-[11px] font-medium hover:bg-rose-500/20 cursor-pointer motion-safe:transition-colors shadow-xs"
+          className="inline-flex items-center gap-1 rounded-xl border border-border bg-danger-bg text-danger-text px-2.5 py-1 text-xs font-medium hover:opacity-90 cursor-pointer motion-safe:transition-opacity shadow-card"
         >
           <Trash2 size={11} /> Revoke
         </button>

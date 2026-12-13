@@ -202,14 +202,14 @@ export default function ManagerNavigationSidebar({
               onClick={mobileOpen ? onMobileClose : undefined}
             >
               <span className="mgr-sidebar-brand-mark" aria-hidden="true">
-                <BookOpen size={18} strokeWidth={2.2} className="mgr-nav-brand-icon-shadow text-slate-900 dark:text-white motion-safe:transition-transform motion-safe:duration-slow group-hover:scale-110" />
+                <BookOpen size={18} strokeWidth={2.2} className="mgr-nav-brand-icon-shadow text-text-primary motion-safe:transition-transform motion-safe:duration-slow group-hover:scale-110" />
               </span>
               <div className="flex flex-col min-w-0 justify-center">
                 <span className="mgr-sidebar-brand-name flex items-center leading-none">
-                  <span className="text-[var(--color-text-primary)] font-extrabold tracking-tight">Library</span>
-                  <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent font-black ml-0.5">OS</span>
+                  <span className="text-text-primary font-extrabold tracking-tight">Library</span>
+                  <span className="text-primary font-black ml-0.5">OS</span>
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 leading-none mt-1">
+                <span className="text-micro font-bold uppercase tracking-wider text-primary leading-none mt-1">
                   Manager
                 </span>
               </div>
@@ -217,58 +217,21 @@ export default function ManagerNavigationSidebar({
           )}
         </div>
 
-        <ManagerNavigationSidebarSearch
-          collapsed={collapsed}
-          mobileOpen={mobileOpen}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          searchInputRef={searchInputRef}
-          onToggle={onToggle}
-        />
+        <ManagerNavigationSidebarSearch collapsed={collapsed} mobileOpen={mobileOpen} searchQuery={searchQuery} setSearchQuery={setSearchQuery} searchInputRef={searchInputRef} onToggle={onToggle} />
 
-        <nav
-          className="mgr-sidebar-nav"
-          data-testid="manager-navigation"
-          aria-label={tManagerUi('manager_navigation')}
-        >
+        <nav className="mgr-sidebar-nav" data-testid="manager-navigation" aria-label={tManagerUi('manager_navigation')}>
           {filteredSections.length === 0 ? (
             <div className="mgr-nav-search-empty" role="status" data-testid="manager-nav-search-empty">
               <Search size={24} className="mgr-nav-search-empty-icon" aria-hidden="true" />
-              <p className="mgr-nav-search-empty-title">
-                {tManagerUi('no_matching_modules') ?? 'No matching modules'}
-              </p>
-              <p className="mgr-nav-search-empty-sub">
-                {tManagerUi('no_results_for') ?? 'No results for'} &ldquo;{searchQuery}&rdquo;
-              </p>
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="mgr-nav-search-empty-btn"
-                data-testid="manager-nav-search-empty-clear"
-              >
-                {tManagerUi('clear_search') ?? 'Clear search'}
-              </button>
+              <p className="mgr-nav-search-empty-title">{tManagerUi('no_matching_modules') ?? 'No matching modules'}</p>
+              <p className="mgr-nav-search-empty-sub">{tManagerUi('no_results_for') ?? 'No results for'} &ldquo;{searchQuery}&rdquo;</p>
+              <button type="button" onClick={() => setSearchQuery('')} className="mgr-nav-search-empty-btn" data-testid="manager-nav-search-empty-clear">{tManagerUi('clear_search') ?? 'Clear search'}</button>
             </div>
           ) : (
             filteredSections.map((section) => {
-              const expanded = isSearching
-                ? true
-                : collapsed && !mobileOpen
-                ? true
-                : section.key === 'primary' || expandedGroups.includes(section.key);
-
+              const expanded = isSearching ? true : collapsed && !mobileOpen ? true : section.key === 'primary' || expandedGroups.includes(section.key);
               return (
-                <ManagerNavigationSidebarNavSection
-                  key={section.key}
-                  section={section}
-                  expanded={expanded}
-                  collapsed={collapsed}
-                  mobileOpen={mobileOpen}
-                  isActive={isActive}
-                  getNavLabel={getNavLabel}
-                  onToggleGroup={toggleGroup}
-                  onLinkClick={handleLinkClick}
-                />
+                <ManagerNavigationSidebarNavSection key={section.key} section={section} expanded={expanded} collapsed={collapsed} mobileOpen={mobileOpen} isActive={isActive} getNavLabel={getNavLabel} onToggleGroup={toggleGroup} onLinkClick={handleLinkClick} />
               );
             })
           )}

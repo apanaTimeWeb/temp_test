@@ -90,7 +90,7 @@ export default function ManagerFinanceFinesPaymentsReceiptModal({
             </div>
             <div className="flex justify-between text-secondary">
               <span>Late Fee:</span>
-              <span className={receipt.lateFee > 0 ? 'text-amber-600 font-bold' : ''}>{formatCurrency(receipt.lateFee)}</span>
+              <span className={receipt.lateFee > 0 ? 'text-warning font-bold' : ''}>{formatCurrency(receipt.lateFee)}</span>
             </div>
             <div className="border-t border-border pt-2 flex justify-between font-bold text-base text-primary">
               <span>Total Paid:</span>
@@ -111,21 +111,21 @@ export default function ManagerFinanceFinesPaymentsReceiptModal({
               <button
                 type="button"
                 onClick={() => onShareWhatsApp(receipt)}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-success hover:opacity-90 text-primary-foreground text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
               >
                 <MessageSquare size={14} /> WhatsApp
               </button>
               <button
                 type="button"
                 onClick={() => onShareEmail(receipt)}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-accent hover:opacity-90 text-primary-foreground text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
               >
                 <Mail size={14} /> Email
               </button>
               <button
                 type="button"
                 onClick={() => onShareSms(receipt)}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-info hover:opacity-90 text-primary-foreground text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
               >
                 <Smartphone size={14} /> SMS
               </button>

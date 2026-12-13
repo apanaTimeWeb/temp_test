@@ -30,8 +30,8 @@ export default function ManagerFinanceSubscriptionsHeader({
       <div>
         <div className="flex items-center gap-3">
           <h1 className="fin-page-title">{title}</h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success/20">
+            <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
             Active Registry
           </span>
         </div>
@@ -42,7 +42,7 @@ export default function ManagerFinanceSubscriptionsHeader({
       <div className="flex gap-2.5 flex-wrap items-center">
         <button
           type="button"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer motion-safe:transition-all active:scale-[0.98]"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-primary-foreground shadow-xs cursor-pointer motion-safe:transition-all active:scale-[0.98]"
           onClick={onQuickRenew}
           title="Renew Student Subscription Plan"
         >
@@ -79,7 +79,7 @@ export default function ManagerFinanceSubscriptionsHeader({
         <div className="flex items-center gap-1.5 pl-3 border-l border-border">
           <button
             type="button"
-            className="fin-sub-wa-icon p-2 rounded-xl border border-border bg-card hover:bg-emerald-500/10 motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="fin-sub-wa-icon p-2 rounded-xl border border-border bg-card hover:bg-success-bg motion-safe:transition-colors cursor-pointer shadow-xs"
             onClick={onWhatsApp}
             title="Send WhatsApp Notice"
           >
@@ -95,7 +95,7 @@ export default function ManagerFinanceSubscriptionsHeader({
           </button>
           <button
             type="button"
-            className="p-2 rounded-xl border border-border bg-card hover:bg-purple-500/10 text-purple-600 dark:text-purple-400 motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="p-2 rounded-xl border border-border bg-card hover:bg-accent-subtle text-accent motion-safe:transition-colors cursor-pointer shadow-xs"
             onClick={onEmail}
             title="Dispatch Email Statement"
           >

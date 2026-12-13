@@ -124,9 +124,9 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                       </div>
                       <div className="min-w-0">
                         <p className="font-bold text-text-primary text-sm leading-snug">{asset.name}</p>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                           <span className="font-mono px-2 py-0.5 rounded-md border border-border-focus bg-primary-subtle text-primary font-semibold">{asset.assetCode}</span>
-                          {asset.serialNumber && <span className="font-mono text-text-secondary text-[10px]">SN: {asset.serialNumber}</span>}
+                          {asset.serialNumber && <span className="font-mono text-text-secondary text-xs">SN: {asset.serialNumber}</span>}
                         </div>
                       </div>
                     </div>
@@ -136,7 +136,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                       <Building2 size={14} className="text-success-text shrink-0" aria-hidden="true" />
                       <span className="font-bold text-text-primary text-xs">{asset.branchName}</span>
                     </div>
-                    <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-text-secondary">
+                    <div className="mt-1 inline-flex items-center gap-1 text-xs text-text-secondary">
                       <MapPin size={11} className="text-text-secondary shrink-0" aria-hidden="true" />
                       <span className="truncate max-w-[160px]" title={asset.locationWithinBranch}>{asset.locationWithinBranch}</span>
                     </div>
@@ -149,8 +149,8 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                   </td>
                   <td className="px-4 py-3.5 text-right whitespace-nowrap">
                     <p className="font-mono font-bold text-text-primary text-sm">{formatPaiseToRupees(asset.purchaseCost)}</p>
-                    <p className="text-[11px] text-text-secondary mt-0.5">{formatAssetDate(asset.purchaseDate)}</p>
-                    {asset.currentBookValue && <p className="text-[10px] text-text-secondary mt-0.5">Book: {formatPaiseToRupees(asset.currentBookValue)}</p>}
+                    <p className="text-xs text-text-secondary mt-0.5">{formatAssetDate(asset.purchaseDate)}</p>
+                    {asset.currentBookValue && <p className="text-xs text-text-secondary mt-0.5">Book: {formatPaiseToRupees(asset.currentBookValue)}</p>}
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap min-w-[140px]">
                     <div className="flex items-center gap-1.5">
@@ -159,14 +159,14 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                     </div>
                     <div className="mt-1">
                       {expiringSoon ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-warning bg-warning-bg px-2 py-0.5 text-[10px] font-bold text-warning-text">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-warning bg-warning-bg px-2 py-0.5 text-xs font-bold text-warning-text">
                           <Clock className="h-3 w-3" aria-hidden="true" />
                           Expires in {daysLeft}d
                         </span>
                       ) : daysLeft !== null && daysLeft < 0 ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.5 text-[10px] font-semibold text-danger-text">Expired</span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.5 text-xs font-semibold text-danger-text">Expired</span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.5 text-[10px] font-semibold text-success-text">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.5 text-xs font-semibold text-success-text">
                           <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                           Valid
                         </span>
@@ -196,7 +196,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap min-w-[160px]">
                     <p className="font-bold text-text-primary text-xs">{asset.vendorName}</p>
-                    <span className="mt-1 block text-[11px] font-mono text-text-secondary">{asset.vendorContact}</span>
+                    <span className="mt-1 block text-xs font-mono text-text-secondary">{asset.vendorContact}</span>
                   </td>
                   <td className="px-4 py-3.5 text-center whitespace-nowrap">
                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold border ${STATUS_BADGE[asset.status] ?? 'border-border bg-surface-highlight text-text-secondary'}`}>

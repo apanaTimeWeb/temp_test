@@ -17,7 +17,7 @@ import type { DynamicPlanOption } from '@/app/frontend_manager/manager_members/m
 import { useManagerMembersNewAdmissionLiveData } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
 import { calculateAdmissionFee, getLibraryPricingConfig, type LibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerMembersNewAdmissionAdmissionForm() {
@@ -27,16 +27,14 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
   const [admittedStudent, setAdmittedStudent] = useState<AdmittedStudentInfo | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const submitTimerRef = useRef<number | null>(null);
 
-  useEffect(() => () => { if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current); }, []);
   const [pricingConfig, setPricingConfig] = useState<LibraryPricingConfig>(() => getLibraryPricingConfig());
   const { register, watch, setValue, reset, formState: { errors, isDirty, isValid } } = form;
   const router = useRouter();
   useManagerMembersNewAdmissionUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi, replayAnchorOnConfirm: true });
 
   const [conversionOrigin, setConversionOrigin] = useState<{ enquiryId: string; name: string } | null>(null);
-  const { isDemoMode, liveOptions, submitLiveAdmission } = useManagerMembersNewAdmissionLiveData();
+  const { liveOptions, submitLiveAdmission } = useManagerMembersNewAdmissionLiveData();
 
   useEffect(() => {
     const parsed = consumeEnquiryConversionPrefill();
@@ -154,71 +152,25 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     const secDepositNum = Number(values.securityDeposit) || 0;
     const expectedDueDate = values.promiseDueDate || new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
 
-    if (!isDemoMode) {
-      const studentData = await submitLiveAdmission(values, {
-        selectedShifts,
-        finalPayable,
-        amountPaidNum,
-        balanceDue,
-        isPartial,
-        expectedDueDate,
-        secDepositNum,
-        enquiryId: conversionOrigin?.enquiryId,
-      });
-      setIsSubmitting(false);
-      if (!studentData) return;
-      setAdmittedStudent(studentData);
-      setDraftFeedback(
-        isPartial
-          ? `Admission registered successfully for ${values.fullName}! Token Advance: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)}.`
-          : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`
-      );
-      toast.success(`Admission registered for ${values.fullName} (${studentData.smartId})`, { id: 'new-admission-success' });
-      return;
-    }
-
-    if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current);
-    submitTimerRef.current = window.setTimeout(() => {
-      submitTimerRef.current = null;
-      setIsSubmitting(false);
-      // BUG-02: Structured, collision-free Smart ID format
-      const generatedSmartId = `LIB-${Date.now().toString().slice(-4)}`;
-
-      const studentData: AdmittedStudentInfo = {
-        fullName: values.fullName,
-        phone: values.phone,
-        smartId: generatedSmartId,
-        seat: values.seat || 'General Study',
-        shift: values.shift,
-        plan: values.plan,
-        paymentMode: values.paymentMode,
-        amountPaid: values.amountPaid,
-        totalPayable: String(finalPayable),
-        balanceDue: String(balanceDue),
-        isPartialPayment: isPartial,
-        promiseDueDate: isPartial ? expectedDueDate : undefined,
-        securityDeposit: secDepositNum > 0 ? String(secDepositNum) : undefined,
-      };
-
-      persistCompletedAdmission({
-        studentData,
-        generatedSmartId,
-        finalPayable,
-        amountPaidNum,
-        balanceDue,
-        isPartial,
-        secDepositNum,
-        expectedDueDate,
-        promiseRemarks: values.promiseRemarks,
-        referredBy: values.referredBy,
-      });
-
-      setAdmittedStudent(studentData);
-      const feedbackText = isPartial
-        ? `Admission registered successfully for ${values.fullName}! Token Advance: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)} (Auto-created Payment Promise scheduled for ${expectedDueDate}).`
-        : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`;
-      setDraftFeedback(feedbackText);
-    }, 500);
+    const studentData = await submitLiveAdmission(values, {
+      selectedShifts,
+      finalPayable,
+      amountPaidNum,
+      balanceDue,
+      isPartial,
+      expectedDueDate,
+      secDepositNum,
+      enquiryId: conversionOrigin?.enquiryId,
+    });
+    setIsSubmitting(false);
+    if (!studentData) return;
+    setAdmittedStudent(studentData);
+    setDraftFeedback(
+      isPartial
+        ? `Admission registered successfully for ${values.fullName}! Token Advance: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)}.`
+        : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`
+    );
+    toast.success(`Admission registered for ${values.fullName} (${studentData.smartId})`, { id: 'new-admission-success' });
   });
 
   return (

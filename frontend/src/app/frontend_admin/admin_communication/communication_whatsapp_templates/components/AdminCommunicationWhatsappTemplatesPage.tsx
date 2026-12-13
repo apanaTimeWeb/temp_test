@@ -9,16 +9,18 @@ import useAdminCommunicationWhatsappTemplateState from '@/app/frontend_admin/adm
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
 import { isAdminCommunicationPhoneNumberValid } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/AdminCommunicationWhatsappTemplatesWhatsappPhoneUtils';
 import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBrandConfig';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { CheckCircle2, MessageSquare, Plus, Search, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, MessageSquare, Plus, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
 export function AdminCommunicationWhatsappTemplatesPage() {
   const t = useTranslations('ADMIN_COMMUNICATION');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const {
     templates,
+    isLoading,
+    isError,
+    errorMessage,
+    refetch,
     activeId,
     setActiveId,
     showTest,
@@ -144,6 +146,29 @@ export function AdminCommunicationWhatsappTemplatesPage() {
 
   return (
     <div className="min-w-0 space-y-6">
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage || 'Failed to load WhatsApp templates.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
+      {isLoading && templates.length === 0 && (
+        <div role="status" aria-label="Loading WhatsApp templates" className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
+      )}
       {toast && (
         <div
           className="fixed bottom-6 right-6 z-50 rounded-xl border border-success bg-card px-4 py-3 text-xs font-bold text-text-primary shadow-toast flex items-center gap-2"

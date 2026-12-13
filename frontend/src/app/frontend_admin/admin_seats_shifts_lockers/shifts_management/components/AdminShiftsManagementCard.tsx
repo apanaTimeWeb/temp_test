@@ -55,13 +55,13 @@ export function AdminShiftsManagementCard({
             <h2 className="text-base font-bold text-text-primary">{shift.name}</h2>
             <div className="flex items-center gap-1.5 mt-1">
               {shift.branchName && (
-                <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${branchBadgeClass}`}>
+                <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-micro font-semibold ${branchBadgeClass}`}>
                   <Building2 size={11} className="shrink-0" aria-hidden="true" />
                   <span>{shift.branchName}</span>
                 </span>
               )}
               {overnight && (
-                <span className="inline-flex items-center gap-0.5 rounded-md border border-purple-text bg-purple-bg px-1.5 py-0.5 text-[10px] font-semibold text-purple-text">
+                <span className="inline-flex items-center gap-0.5 rounded-md border border-purple-text bg-purple-bg px-1.5 py-0.5 text-micro font-semibold text-purple-text">
                   <Moon size={10} aria-hidden="true" /> Overnight
                 </span>
               )}
@@ -83,7 +83,7 @@ export function AdminShiftsManagementCard({
               <Clock size={13} className="text-primary" aria-hidden="true" />
               <span>{shift.startTime} → {shift.endTime}</span>
             </p>
-            <p className="text-[11px] text-text-secondary font-mono mt-0.5">{duration} Hours Duration</p>
+            <p className="text-micro text-text-secondary font-mono mt-0.5">{duration} Hours Duration</p>
           </div>
           <span className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-bold text-primary shadow-card">
             <IndianRupee size={12} aria-hidden="true" />

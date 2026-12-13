@@ -39,7 +39,7 @@ export function buildRenewalColumns({
         const row = p.data as { isSeatReleased?: boolean };
         if (row?.isSeatReleased) {
           return (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-secondary">
+            <span className="inline-flex items-center gap-1 text-micro font-bold text-secondary">
               ✓ Seat Vacated
             </span>
           );
@@ -51,7 +51,7 @@ export function buildRenewalColumns({
               <span className="fin-text-danger font-semibold">
                 {tManagerUi('days_ago_count', { count: Math.abs(daysLeft) })}
               </span>
-              <span className={`text-[10px] font-bold ${isOverduePastGrace ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'}`}>
+              <span className={`text-micro font-bold ${isOverduePastGrace ? 'text-danger' : 'text-warning'}`}>
                 {isOverduePastGrace ? 'Release Timer: Overdue' : `Grace: ${3 + daysLeft}d left`}
               </span>
             </div>
@@ -87,7 +87,7 @@ export function buildRenewalColumns({
             <button
               type="button"
               onClick={() => onRenewStudent(row.id, row.studentName)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded bg-success hover:opacity-90 text-primary-foreground shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
               title={`Renew subscription for ${row.studentName}`}
             >
               <RotateCcw size={12} /> Renew
@@ -98,14 +98,14 @@ export function buildRenewalColumns({
               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border border-border bg-card hover:bg-surface-hover text-secondary motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               title={`Send reminder to ${row.studentName}`}
             >
-              <Send size={12} className="text-amber-500" /> Remind
+              <Send size={12} className="text-warning" /> Remind
             </button>
             {isEligibleForRelease && onReleaseSeat && (
               <button
                 type="button"
                 data-testid={`release-seat-btn-${row.id}`}
                 onClick={() => onReleaseSeat(row.id, row.studentName)}
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded bg-danger-bg text-danger hover:opacity-90 border border-danger/20 motion-safe:transition-colors cursor-pointer"
                 title={`Release seat for ${row.studentName} due to grace period expiration`}
               >
                 <UserX size={12} /> Release Seat

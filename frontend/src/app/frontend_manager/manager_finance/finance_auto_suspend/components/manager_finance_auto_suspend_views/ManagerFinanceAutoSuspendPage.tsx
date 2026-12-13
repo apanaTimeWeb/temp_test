@@ -142,10 +142,10 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <Ban size={18} className="text-rose-600" />
+              <Ban size={18} className="text-danger" />
               <h2 className="text-xl font-bold text-primary tracking-tight">{tManagerUi('suspended_students')}</h2>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger/10 text-danger border border-danger/20">
+                <span className="w-1.5 h-1.5 rounded-full bg-danger" />
                 {filtered.length} Active Suspensions
               </span>
             </div>
@@ -162,30 +162,14 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
           hasActiveFilters={Boolean(searchQuery.trim() !== '' || shiftFilter !== 'all' || overdueFilter !== 'all')}
           filteredCount={filtered.length}
           totalCount={suspended.length}
-          onSearchChange={(val) => {
-            setSearchQuery(val);
-            setPage(0);
-          }}
-          onShiftChange={(val) => {
-            setShiftFilter(val);
-            setPage(0);
-          }}
-          onOverdueChange={(val) => {
-            setOverdueFilter(val);
-            setPage(0);
-          }}
-          onResetFilters={() => {
-            setSearchQuery('');
-            setShiftFilter('all');
-            setOverdueFilter('all');
-            setPage(0);
-          }}
+          onSearchChange={(val) => { setSearchQuery(val); setPage(0); }}
+          onShiftChange={(val) => { setShiftFilter(val); setPage(0); }}
+          onOverdueChange={(val) => { setOverdueFilter(val); setPage(0); }}
+          onResetFilters={() => { setSearchQuery(''); setShiftFilter('all'); setOverdueFilter('all'); setPage(0); }}
           onBulkWhatsApp={() => {
             if (filtered.length === 0) return;
             dispatchBulkSuspendedWhatsApp(filtered);
-            toast.success(`Dispatched WhatsApp suspension notices to ${filtered.length} suspended students`, {
-              id: 'autosuspend-bulk-wa-success',
-            });
+            toast.success(`Dispatched WhatsApp suspension notices to ${filtered.length} suspended students`, { id: 'autosuspend-bulk-wa-success' });
           }}
         />
 
@@ -202,23 +186,13 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
             pageCount={pageCount}
             sortField={sortField}
             sortDirection={sortDirection}
-            onToggleSort={(field) => {
-              setPage(0);
-              setSortDirection((prev) => (sortField === field ? (prev === 'asc' ? 'desc' : 'asc') : 'asc'));
-              setSortField(field);
-            }}
-            onPageSizeChange={(sz) => {
-              setPageSize(sz);
-              setPage(0);
-            }}
+            onToggleSort={(field) => { setPage(0); setSortDirection((prev) => (sortField === field ? (prev === 'asc' ? 'desc' : 'asc') : 'asc')); setSortField(field); }}
+            onPageSizeChange={(sz) => { setPageSize(sz); setPage(0); }}
             onPrevPage={() => setPage((c) => Math.max(0, c - 1))}
             onNextPage={() => setPage((c) => Math.min(pageCount - 1, c + 1))}
             onSendReminder={setSelectedWhatsAppStudent}
             onRestoreStudent={handleRestoreStudent}
-            onTestKioskScan={(s) => {
-              setKioskInitialStudent(s);
-              setIsKioskModalOpen(true);
-            }}
+            onTestKioskScan={(s) => { setKioskInitialStudent(s); setIsKioskModalOpen(true); }}
             remindedStudents={remindedStudents}
             shiftLabels={shiftLabels}
             labels={{

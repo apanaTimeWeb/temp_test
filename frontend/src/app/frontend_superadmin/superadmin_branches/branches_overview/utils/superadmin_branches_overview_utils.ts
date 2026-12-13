@@ -88,3 +88,30 @@ export function downloadSuperadminBranchesCsv(branches: readonly SuperadminBranc
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Builds normalized backend payload for creating a branch. */
+export function buildBranchCreatePayload(
+  data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>,
+): Omit<SuperadminBranchRecord, 'id' | 'createdAt'> {
+  const allowedModuleList = Object.entries(data.allowedModules ?? {})
+    .filter(([, enabled]) => Boolean(enabled))
+    .map(([key]) => key);
+  return {
+    name: data.name.trim(),
+    code: data.code.trim().toUpperCase(),
+    libraryId: data.libraryId,
+    city: data.city.trim(),
+    ...(data.state?.trim() ? { state: data.state.trim() } : {}),
+    address: data.address.trim(),
+    capacity: Math.max(1, Number(data.capacity) || 1),
+    shifts: Number((data as unknown as Record<string, unknown>).shifts) || 2,
+    managerName: data.managerName.trim(),
+    managerPhone: data.managerPhone.trim(),
+    managerEmail: data.managerEmail.trim(),
+    openingDate: data.openingDate,
+    workingHours: data.workingHours,
+    weeklyHolidays: data.weeklyHolidays,
+    status: 'active' as const,
+    allowedModules: allowedModuleList.length > 0 ? allowedModuleList : ['catalog', 'circulation', 'seats', 'fees'],
+  } as unknown as Omit<SuperadminBranchRecord, 'id' | 'createdAt'>;
+}

@@ -5,16 +5,9 @@ import {
   fetchManagerAlumniActiveMembers,
   fetchManagerAlumniRecords,
 } from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
-import {
-  MANAGER_MEMBERS_ALUMNI_DEMO_RECORDS,
-  MANAGER_MEMBERS_ALUMNI_DEMO_STUDENTS,
-  type AlumniDemoStudentOption,
-} from '@/app/frontend_manager/manager_members/members_alumni/config/manager_members_alumni.demo_data';
-import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
-import { readStoredJsonList } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
+import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 function parseArrayPayload(data: unknown): unknown[] {
@@ -25,12 +18,9 @@ function parseArrayPayload(data: unknown): unknown[] {
   return [];
 }
 
-/** Manages live alumni records, demo-vs-live separation, and alumni creation mutations. */
+/** Manages live alumni records and alumni creation mutations. */
 export function useManagerMembersAlumniData() {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [records, setRecords] = useState<MembersAlumniRow[]>(() =>
-    isDemoMode ? MANAGER_MEMBERS_ALUMNI_DEMO_RECORDS : [],
-  );
+  const [records, setRecords] = useState<MembersAlumniRow[]>([]);
 
   const loadAlumniRecords = useCallback(async (isActive?: () => boolean) => {
     try {
@@ -51,17 +41,15 @@ export function useManagerMembersAlumniData() {
   }, []);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void loadAlumniRecords(() => active);
     return () => {
       active = false;
     };
-  }, [isDemoMode, loadAlumniRecords]);
+  }, [loadAlumniRecords]);
 
   const createAlumni = useCallback(
     async (newRecord: MembersAlumniRow): Promise<{ ok: boolean; record?: MembersAlumniRow; error?: string }> => {
-      if (isDemoMode) return { ok: true, record: newRecord };
       try {
         const res = await createManagerAlumniRecord(
           {
@@ -90,19 +78,18 @@ export function useManagerMembersAlumniData() {
         return { ok: false, error: msg };
       }
     },
-    [isDemoMode, loadAlumniRecords],
+    [loadAlumniRecords],
   );
 
-  return { isDemoMode, records, setRecords, createAlumni };
+  return { records, setRecords, createAlumni };
 }
 
 /** Manages active student options for the Add Alumni modal without cross-submodule imports. */
 export function useManagerMembersAlumniActiveMembers(isOpen: boolean) {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveStudents, setLiveStudents] = useState<AlumniDemoStudentOption[]>([]);
+  const [liveStudents, setLiveStudents] = useState<AlumniStudentOption[]>([]);
 
   useEffect(() => {
-    if (!isOpen || isDemoMode) return;
+    if (!isOpen) return;
     let active = true;
     void fetchManagerAlumniActiveMembers()
       .then((res) => {
@@ -135,10 +122,7 @@ export function useManagerMembersAlumniActiveMembers(isOpen: boolean) {
     return () => {
       active = false;
     };
-  }, [isOpen, isDemoMode]);
+  }, [isOpen]);
 
-  return useMemo<AlumniDemoStudentOption[]>(
-    () => (isDemoMode ? (readStoredJsonList<AlumniDemoStudentOption>('manager_member_records') ?? MANAGER_MEMBERS_ALUMNI_DEMO_STUDENTS) : liveStudents),
-    [isDemoMode, liveStudents],
-  );
+  return liveStudents;
 }

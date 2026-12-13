@@ -65,27 +65,27 @@ export default function SuperadminSupportTicketsDetailHeader({
   return (
     <>
       {/* Header - Compact & Sleek Top Bar (Fixed) */}
-      <div className="p-3.5 sm:p-4 border-b border-indigo-500/20 bg-gradient-to-r from-white dark:from-[#11173d] via-white dark:via-[#0d1330] to-slate-50 dark:to-[#0a0e27] shrink-0 space-y-2">
+      <div className="p-3.5 sm:p-4 border-b border-border bg-card shrink-0 space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded-lg border border-indigo-500/30 shadow-xs">
+            <span className="font-mono text-xs font-bold text-primary-text bg-primary-subtle px-2 py-0.5 rounded-lg border border-primary-border shadow-xs">
               {tkt.id}
             </span>
 
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border shadow-xs ${
                 status === 'Resolved'
-                  ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30'
+                  ? 'text-success-text bg-success-bg border-success-border'
                   : status === 'Escalated'
-                  ? 'text-red-700 dark:text-red-300 bg-red-500/20 border-red-500/40 motion-safe:animate-pulse'
+                  ? 'text-danger-text bg-danger-bg border-danger-border motion-safe:animate-pulse'
                   : status === 'Reopened'
-                  ? 'text-purple-700 dark:text-purple-300 bg-purple-500/20 border-purple-500/40'
+                  ? 'text-info-text bg-info-bg border-info-border'
                   : status === 'Open'
-                  ? 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border-rose-500/30'
-                  : 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30'
+                  ? 'text-danger-text bg-danger-bg border-danger-border'
+                  : 'text-warning-text bg-warning-bg border-warning-border'
               }`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${status === 'Resolved' ? 'bg-emerald-400' : status === 'Escalated' ? 'bg-red-400' : status === 'Open' ? 'bg-rose-400' : 'bg-amber-400 motion-safe:animate-pulse'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${status === 'Resolved' ? 'bg-success-text' : status === 'Escalated' ? 'bg-danger-text' : status === 'Open' ? 'bg-danger-text' : 'bg-warning-text motion-safe:animate-pulse'}`} />
               {status}
             </span>
 
@@ -93,14 +93,12 @@ export default function SuperadminSupportTicketsDetailHeader({
               aria-label={t('COPY.PRIORITY')}
               value={priority}
               onChange={(e) => setPriority(e.target.value as SuperadminSupportTicketPriority)}
-              className={`text-xs font-bold px-2 py-0.5 rounded-full border shadow-xs bg-white dark:bg-slate-900 cursor-pointer outline-none ${
-                priority === 'Urgent'
-                  ? 'text-red-700 dark:text-red-300 border-red-500/40'
-                  : priority === 'High'
-                  ? 'text-rose-700 dark:text-rose-300 border-rose-500/30'
+              className={`text-xs font-bold px-2 py-0.5 rounded-full border shadow-xs bg-input cursor-pointer outline-none ${
+                priority === 'Urgent' || priority === 'High'
+                  ? 'text-danger-text border-danger-border'
                   : priority === 'Medium'
-                  ? 'text-amber-700 dark:text-amber-300 border-amber-500/30'
-                  : 'text-slate-700 dark:text-slate-300 border-slate-300/80 dark:border-slate-700/80'
+                  ? 'text-warning-text border-warning-border'
+                  : 'text-text-secondary border-border'
               }`}
             >
               <option value="Urgent">Urgent Priority</option>
@@ -109,17 +107,17 @@ export default function SuperadminSupportTicketsDetailHeader({
               <option value="Low">Low Priority</option>
             </select>
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-medium text-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-primary-subtle border border-primary-border text-primary-text font-medium text-xs">
               <SuperadminSupportTicketsCategoryIcon category={tkt.category} />
               <span>{tkt.category}</span>
             </span>
 
             <span
               className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border shadow-xs ${
-                tkt.slaBreach ? 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border-rose-500/30 motion-safe:animate-pulse' : 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25'
+                tkt.slaBreach ? 'text-danger-text bg-danger-bg border-danger-border motion-safe:animate-pulse' : 'text-success-text bg-success-bg border-success-border'
               }`}
             >
-              <Timer size={12} className={tkt.slaBreach ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'} />
+              <Timer size={12} className={tkt.slaBreach ? 'text-danger-text' : 'text-success-text'} />
               <span>{tkt.slaBreach ? 'SLA Breached' : `SLA: ${tkt.slaTargetHours || 4}h (${tkt.slaRemaining || 'On Track'})`}</span>
             </span>
           </div>
@@ -129,10 +127,10 @@ export default function SuperadminSupportTicketsDetailHeader({
               <button
                 type="button"
                 onClick={onOpenEscalate}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-danger-border bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
                 title={t('COPY.ESCALATE_TICKET')}
               >
-                <Zap size={12} className="text-red-600 dark:text-red-400" />
+                <Zap size={12} className="text-danger-text" />
                 <span className="hidden sm:inline">{t('COPY.ESCALATE_TICKET')}</span>
               </button>
             )}
@@ -141,20 +139,20 @@ export default function SuperadminSupportTicketsDetailHeader({
               <button
                 type="button"
                 onClick={onOpenReopen}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-purple-500/40 bg-purple-500/15 hover:bg-purple-500/25 text-purple-700 dark:text-purple-300 text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-info-border bg-info-bg hover:bg-surface-hover text-info-text text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
                 title={t('COPY.REOPEN_TICKET')}
               >
-                <RotateCcw size={12} className="text-purple-600 dark:text-purple-400" />
+                <RotateCcw size={12} className="text-info-text" />
                 <span>{t('COPY.REOPEN_TICKET')}</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={onOpenResolve}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
                 title={t('COPY.RESOLVE_TICKET')}
               >
-                <CheckCircle2 size={12} className="text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 size={12} className="text-success-text" />
                 <span>{t('COPY.RESOLVE_TICKET')}</span>
               </button>
             )}
@@ -162,7 +160,7 @@ export default function SuperadminSupportTicketsDetailHeader({
             <button
               type="button"
               aria-label={t('COPY.CLOSE_TICKET_DETAILS')}
-              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 motion-safe:transition-colors cursor-pointer"
+              className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               onClick={onClose}
               data-testid="superadmin-support-tickets-support-tickets-detail-close-ticket-details-1"
             >
@@ -176,15 +174,15 @@ export default function SuperadminSupportTicketsDetailHeader({
           <h2 id="superadmin-support-ticket-detail-title" className="text-base sm:text-lg font-bold text-text-primary tracking-tight leading-snug truncate" title={tkt.subject}>
             {tkt.subject}
           </h2>
-          <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 shrink-0">
-            <span className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
-              <Building2 size={12} className="text-indigo-600 dark:text-indigo-400" />
+          <div className="flex items-center gap-3 text-xs text-text-secondary shrink-0">
+            <span className="flex items-center gap-1 font-medium text-text-primary">
+              <Building2 size={12} className="text-primary-text" />
               <strong>{tkt.tenant}</strong>
-              {tkt.contact && <span className="text-slate-600 dark:text-slate-400">({tkt.contact})</span>}
+              {tkt.contact && <span className="text-text-secondary">({tkt.contact})</span>}
             </span>
-            <span className="text-slate-600">•</span>
-            <span className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
-              <Clock size={12} className="text-indigo-600 dark:text-indigo-400" />
+            <span className="text-text-secondary">•</span>
+            <span className="flex items-center gap-1 text-text-secondary">
+              <Clock size={12} className="text-primary-text" />
               <span>{t('COPY.OPENED')} {tkt.age} {t('COPY.AGO')}</span>
             </span>
           </div>
@@ -192,11 +190,11 @@ export default function SuperadminSupportTicketsDetailHeader({
       </div>
 
       {/* Quick Controls & Privacy Shield Toolbar */}
-      <div className="px-3.5 sm:px-4 py-2 bg-white dark:bg-[#080c21] border-b border-indigo-500/20 shrink-0">
+      <div className="px-3.5 sm:px-4 py-2 bg-surface border-b border-border shrink-0">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 items-center">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-bold shrink-0 flex items-center gap-1">
-              <User size={12} className="text-indigo-600 dark:text-indigo-400" />
+            <span className="text-xs uppercase tracking-wider text-text-secondary font-bold shrink-0 flex items-center gap-1">
+              <User size={12} className="text-primary-text" />
               <span>{t('COPY.ASSIGNEE')}:</span>
             </span>
             <div className="flex-1 min-w-0">
@@ -218,13 +216,13 @@ export default function SuperadminSupportTicketsDetailHeader({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-bold shrink-0 flex items-center gap-1">
-              <Clock size={12} className="text-emerald-600 dark:text-emerald-400" />
+            <span className="text-xs uppercase tracking-wider text-text-secondary font-bold shrink-0 flex items-center gap-1">
+              <Clock size={12} className="text-success-text" />
               <span>{t('COPY.UPDATE_STATUS')}:</span>
             </span>
             <select
               aria-label={t('COPY.TICKET_STATUS_LOCAL_PREVIEW_ONLY')}
-              className="flex-1 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0f2c] px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 outline-none hover:border-indigo-400 focus:border-indigo-400 motion-safe:transition-colors cursor-pointer shadow-xs"
+              className="flex-1 rounded-xl border border-border bg-input px-2.5 py-1 text-xs font-semibold text-text-primary outline-none hover:border-border-focus focus:border-border-focus motion-safe:transition-colors cursor-pointer shadow-xs"
               value={status}
               onChange={(e) => setStatus(e.target.value as SuperadminSupportTicketStatus)}
               data-testid="superadmin-support-tickets-support-tickets-detail-ticket-status-local-preview-only-3"
@@ -241,21 +239,21 @@ export default function SuperadminSupportTicketsDetailHeader({
           <div className="flex items-center justify-between sm:justify-start lg:justify-end gap-2">
             <div className="flex items-center gap-1.5">
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border ${
                   timeLimitedAccess.hasActiveAccess
-                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-indigo-500/20 border-indigo-500/30 text-indigo-700 dark:text-indigo-300'
+                    ? 'bg-success-bg border-success-border text-success-text'
+                    : 'bg-primary-subtle border-primary-border text-primary-text'
                 }`}
                 title={timeLimitedAccess.hasActiveAccess ? `Elevated Access Active (${timeLimitedAccess.expiresAt})` : 'Zero-Trust Shield Enforced'}
               >
-                <ShieldCheck size={11} className={timeLimitedAccess.hasActiveAccess ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'} />
+                <ShieldCheck size={11} className={timeLimitedAccess.hasActiveAccess ? 'text-success-text' : 'text-primary-text'} />
                 <span>{timeLimitedAccess.hasActiveAccess ? 'Elevated Active' : 'Privacy Shield'}</span>
               </span>
               {timeLimitedAccess.hasActiveAccess ? (
                 <button
                   type="button"
                   onClick={onRevokeAccess}
-                  className="p-1 rounded-lg border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 text-[11px] font-bold cursor-pointer"
+                  className="p-1 rounded-lg border border-danger-border bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-bold cursor-pointer"
                   title={t('COPY.REVOKE_ACCESS')}
                 >
                   <Lock size={11} />
@@ -264,17 +262,17 @@ export default function SuperadminSupportTicketsDetailHeader({
                 <button
                   type="button"
                   onClick={onOpenGrantAccess}
-                  className="p-1 rounded-lg border border-indigo-500/40 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-200 text-[11px] font-bold cursor-pointer"
+                  className="p-1 rounded-lg border border-primary-border bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-bold cursor-pointer"
                   title={t('COPY.TIME_LIMITED_ACCESS')}
                 >
-                  <Key size={11} className="text-indigo-600 dark:text-indigo-400" />
+                  <Key size={11} className="text-primary-text" />
                 </button>
               )}
             </div>
 
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 px-3 py-1 text-xs font-bold text-white shadow-md shadow-slate-200/60 dark:shadow-indigo-950/40 motion-safe:transition-all cursor-pointer active:scale-[0.97] shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 px-3 py-1 text-xs font-bold text-on-primary shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.97] shrink-0"
               onClick={onSavePreview}
               data-testid="superadmin-support-tickets-support-tickets-detail-apply-local-preview-changes-4"
             >

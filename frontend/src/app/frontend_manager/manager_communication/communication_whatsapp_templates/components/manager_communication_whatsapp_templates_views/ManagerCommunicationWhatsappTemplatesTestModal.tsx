@@ -3,7 +3,7 @@
 import { Send, Smartphone, X } from 'lucide-react';
 import React, { useRef } from 'react';
 import { useManagerWhatsappTemplatesDialogFocus } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/hooks/ManagerCommunicationWhatsappTemplatesDialogFocus';
-import type { Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/hooks/ManagerCommunicationWhatsappTemplatesDemoRepository';
+import type { Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
 
 interface ManagerCommunicationWhatsappTemplatesTestModalProps {
   isOpen: boolean;
@@ -35,7 +35,7 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4"
       onClick={onClose}
     >
       <div
@@ -49,14 +49,14 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
       >
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+            <div className="w-8 h-8 rounded-lg bg-success/10 text-success flex items-center justify-center border border-success/20">
               <Smartphone size={16} />
             </div>
             <div>
               <h2 id="manager-wa-test-title" className="text-base font-bold text-primary">
                 {tManagerUi('send_test_message')}
               </h2>
-              <p className="text-[11px] text-secondary">
+              <p className="text-micro text-secondary">
                 {templateLabel}
               </p>
             </div>
@@ -93,7 +93,7 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
         </div>
 
         <div className="p-3.5 rounded-xl bg-surface-highlight border border-border text-xs text-secondary space-y-1">
-          <span className="font-semibold text-primary block text-[11px] uppercase tracking-wider">
+          <span className="font-semibold text-primary block text-micro uppercase tracking-wider">
             Message Preview:
           </span>
           <p className="line-clamp-3 text-xs leading-relaxed italic text-secondary">
@@ -112,7 +112,7 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
           <button
             type="button"
             onClick={onSendTest}
-            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer motion-safe:transition-colors w-full sm:w-auto"
+            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-5 rounded-xl bg-success hover:bg-success/90 text-primary-foreground shadow-md cursor-pointer motion-safe:transition-colors w-full sm:w-auto"
           >
             <Send size={14} />
             <span>{tManagerUi('send_test')}</span>

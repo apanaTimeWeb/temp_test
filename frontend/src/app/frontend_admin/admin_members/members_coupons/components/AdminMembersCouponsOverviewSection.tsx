@@ -29,7 +29,6 @@ function parseStatusFilter(value: string): CouponStatusFilter {
 
 /** Header, metrics, and results are one cohesive screen section; error/loading/empty states remain mutually exclusive. */
 export default function AdminCouponsOverviewSection({
-  isDemoMode,
   onCreateCoupon,
   onValidateDraft,
   coupons,
@@ -236,7 +235,7 @@ export default function AdminCouponsOverviewSection({
               type="button"
               className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
               aria-describedby="admin-coupons-mutation-note"
-              title={isDemoMode ? t('DEMO_MODE_NOTICE') : t('CREATE_COUPON')}
+              title={t('CREATE_COUPON')}
               onClick={onCreateCoupon}
             >
               <Plus size={16} strokeWidth={2} aria-hidden="true" />
@@ -252,12 +251,6 @@ export default function AdminCouponsOverviewSection({
           </div>
         </div>
       </div>
-
-      {isDemoMode && (
-        <div id="admin-coupons-mutation-note" role="status" className="sr-only">
-          <span>{t('DEMO_MODE_NOTICE')}</span>
-        </div>
-      )}
 
       <section aria-label={t('KPI_SECTION_LABEL')} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {metrics.map((metric) => (
@@ -280,7 +273,7 @@ export default function AdminCouponsOverviewSection({
               </div>
             </div>
             <div className="relative z-10 mt-3.5 pt-2.5 border-t border-border flex items-center gap-1.5">
-              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-card ${metric.badgeBg}`}>
+              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-micro font-bold shadow-card ${metric.badgeBg}`}>
                 {metric.trend}
               </span>
             </div>

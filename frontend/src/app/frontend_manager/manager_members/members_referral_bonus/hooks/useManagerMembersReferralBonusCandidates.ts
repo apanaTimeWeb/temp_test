@@ -1,18 +1,15 @@
 'use client';
 
 import { fetchManagerReferralBonusMembers } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
-import { MANAGER_REFERRAL_DEMO_CANDIDATES } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.demo_data';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 /** Manages candidate student options for the Add Referral modal without cross-submodule imports. */
 export function useManagerMembersReferralBonusCandidates(isOpen: boolean) {
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [liveCandidates, setLiveCandidates] = useState<Array<{ id: string; name: string; phone: string; seat?: string; status: string }>>([]);
 
   useEffect(() => {
-    if (!isOpen || isDemoMode) return;
+    if (!isOpen) return;
     let active = true;
     void fetchManagerReferralBonusMembers()
       .then((res) => {
@@ -45,7 +42,7 @@ export function useManagerMembersReferralBonusCandidates(isOpen: boolean) {
         toast.error(err instanceof Error ? err.message : 'Failed to load member candidates', { id: 'referral-candidates-error' });
       });
     return () => { active = false; };
-  }, [isOpen, isDemoMode]);
+  }, [isOpen]);
 
-  return useMemo(() => (isDemoMode ? MANAGER_REFERRAL_DEMO_CANDIDATES : liveCandidates), [isDemoMode, liveCandidates]);
+  return liveCandidates;
 }

@@ -2,20 +2,14 @@
 // DATA FLOW: communication_whatsapp_templates page -> this hook -> whatsapp_templates.api -> backend; surfaces fetch errors cleanly.
 
 import { fetchManagerWhatsappTemplates } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/api/manager_communication_whatsapp_templates.api';
-import {
-  MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_TEMPLATES,
-  type Template,
-} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/hooks/ManagerCommunicationWhatsappTemplatesDemoRepository';
+import type { Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-export function useManagerCommunicationWhatsappTemplatesData(isDemoMode: boolean) {
-  const [templates, setTemplates] = useState<Template[]>(() =>
-    isDemoMode ? MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_TEMPLATES : [],
-  );
+export function useManagerCommunicationWhatsappTemplatesData() {
+  const [templates, setTemplates] = useState<Template[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchManagerWhatsappTemplates()
       .then((res) => {
@@ -44,7 +38,7 @@ export function useManagerCommunicationWhatsappTemplatesData(isDemoMode: boolean
     return () => {
       active = false;
     };
-  }, [isDemoMode]);
+  }, []);
 
   return { templates, setTemplates };
 }

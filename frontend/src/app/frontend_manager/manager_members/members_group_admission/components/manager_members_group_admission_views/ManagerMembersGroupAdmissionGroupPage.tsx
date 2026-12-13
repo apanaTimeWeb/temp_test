@@ -24,7 +24,7 @@ import { toast } from 'sonner';
 
 export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: ManagerMembersGroupAdmissionGroupPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_group_admission.ui');
-  const { isDemoMode, recentGroups, setRecentGroups, submitManualBatch } = useManagerMembersGroupAdmissionData();
+  const { recentGroups, setRecentGroups, submitManualBatch } = useManagerMembersGroupAdmissionData();
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -96,27 +96,8 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
   };
 
   const handleManualConfirm = async (confirmedBatchName: string, students: GroupStudentEntry[]) => {
-    if (!isDemoMode) {
-      const ok = await submitManualBatch(confirmedBatchName, students);
-      if (ok) setShowManualModal(false);
-      return;
-    }
-
-    const newBatch: RecentGroupAdmission = {
-      batchId: `GRP-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`,
-      batchName: confirmedBatchName,
-      date: new Date().toISOString().slice(0, 10),
-      count: students.length,
-      shift: students[0]?.shift || 'Morning',
-      status: 'Active',
-    };
-    setRecentGroups((prev) => {
-      const updated = [newBatch, ...prev];
-      persistGroupAdmissions(updated, newBatch);
-      return updated;
-    });
-    setShowManualModal(false);
-    toast.success(`Group admission registered successfully! Enrolled ${students.length} members in batch ${newBatch.batchId}.`, { id: 'group-manual-confirm' });
+    const ok = await submitManualBatch(confirmedBatchName, students);
+    if (ok) setShowManualModal(false);
   };
 
   return (

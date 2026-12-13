@@ -1,9 +1,8 @@
 'use client';
 
 import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDialogFocus';
-import { MANAGER_PAYMENT_PROMISE_STUDENT_CANDIDATES } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDemoRepository';
 import { managerFinancePaymentPromiseAddSchema } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesSchema';
-import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
+import type { ManagerFinancePaymentPromiseCandidate, ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { AlertCircle,CheckCircle,IndianRupee,Plus,X } from 'lucide-react';
 import React,{ useEffect,useMemo,useRef,useState } from 'react';
@@ -12,18 +11,19 @@ export interface ManagerFinancePaymentPromisesAddModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAddPromise: (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => void;
+  studentCandidates?: ManagerFinancePaymentPromiseCandidate[];
 }
 
 export function ManagerFinancePaymentPromisesAddModal({
   isOpen,
   onClose,
   onAddPromise,
+  studentCandidates = [],
 }: ManagerFinancePaymentPromisesAddModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [studentName, setStudentName] = useState('');
   const [smartId, setSmartId] = useState('');
-  const [_phone, setPhone] = useState('');
   const [amount, setAmount] = useState('1500');
   const [expectedDate, setExpectedDate] = useState(() => {
     const nextWeek = new Date();
@@ -42,13 +42,13 @@ export function ManagerFinancePaymentPromisesAddModal({
   }, [isOpen]);
 
   const studentOptions: ComboboxOption[] = useMemo(() => {
-    return MANAGER_PAYMENT_PROMISE_STUDENT_CANDIDATES.map((s) => ({
+    return studentCandidates.map((s) => ({
       value: s.id,
       label: `${s.name} (${s.id})`,
-      subLabel: s.seat ? `Seat ${s.seat} · ${s.phone}` : s.phone,
+      subLabel: s.seat ? `Seat ${s.seat}${s.phone ? ` · ${s.phone}` : ''}` : s.phone,
       badge: s.status,
     }));
-  }, []);
+  }, [studentCandidates]);
 
   if (!isOpen) return null;
 
@@ -57,15 +57,13 @@ export function ManagerFinancePaymentPromisesAddModal({
       setSelectedStudentId('');
       setStudentName('');
       setSmartId('');
-      setPhone('');
       return;
     }
-    const student = MANAGER_PAYMENT_PROMISE_STUDENT_CANDIDATES.find((s) => s.id === val);
+    const student = studentCandidates.find((s) => s.id === val);
     if (student) {
       setSelectedStudentId(student.id);
       setStudentName(student.name);
       setSmartId(student.id);
-      setPhone(student.phone);
       setFieldErrors((prev) => ({ ...prev, student: undefined }));
     }
   };
@@ -111,7 +109,6 @@ export function ManagerFinancePaymentPromisesAddModal({
     setSelectedStudentId('');
     setStudentName('');
     setSmartId('');
-    setPhone('');
     setRemarks('');
     setFieldErrors({});
     onClose();
@@ -250,7 +247,7 @@ export function ManagerFinancePaymentPromisesAddModal({
             <button
               type="submit"
               disabled={!studentName.trim() || !amount.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-white shadow-xs motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-primary-foreground shadow-xs motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
             >
               <CheckCircle size={14} /> Record Commitment
             </button>

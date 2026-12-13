@@ -32,13 +32,13 @@ export function SuperadminDataArchiveRetentionRulesTable({
     return rules.slice(page * pageSize, (page + 1) * pageSize);
   }, [rules, page, pageSize]);
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-      <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+    <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
+      <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-base font-semibold text-text-primary">
             Data Retention & Auto-Purge Policies (Feature 8)
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             Configure how long closed records, circulation logs, and audits are preserved before archival or purge.
           </p>
         </div>
@@ -47,7 +47,7 @@ export function SuperadminDataArchiveRetentionRulesTable({
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead className="whitespace-nowrap">
-            <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <tr className="border-b border-border bg-surface text-xs font-semibold text-text-secondary uppercase tracking-wider">
               <th className="py-3 px-4">Entity Category</th>
               <th className="py-3 px-4">Retention Duration</th>
               <th className="py-3 px-4">Post-Retention Action</th>
@@ -57,20 +57,20 @@ export function SuperadminDataArchiveRetentionRulesTable({
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+          <tbody className="divide-y divide-border text-xs">
             {paginatedRules.map((rule) => (
               <tr
                 key={rule.id}
-                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 motion-safe:transition-colors"
+                className="hover:bg-surface-hover motion-safe:transition-colors"
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                    <Clock className="w-4 h-4 text-info-text shrink-0" />
                     <div>
-                      <span className="font-semibold text-slate-900 dark:text-white font-mono text-[11px]">
+                      <span className="font-semibold text-text-primary font-mono text-xs">
                         {rule.entityType}
                       </span>
-                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block max-w-xs truncate">
+                      <span className="text-xs text-text-secondary block max-w-xs truncate">
                         {rule.description}
                       </span>
                     </div>
@@ -78,34 +78,34 @@ export function SuperadminDataArchiveRetentionRulesTable({
                 </td>
 
                 <td className="py-3 px-4">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-surface text-text-primary border border-border">
                     {formatDaysToYearsOrDays(rule.retentionPeriodDays)}
                   </span>
                 </td>
 
                 <td className="py-3 px-4">
                   {rule.postRetentionAction === 'ARCHIVE_TO_COLD_STORAGE' ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 dark:text-teal-300">
-                      <HardDrive className="w-3.5 h-3.5 text-teal-500" />
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-info-text">
+                      <HardDrive className="w-3.5 h-3.5 text-info-text" />
                       Cold Storage Vault
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300">
-                      <AlertOctagon className="w-3.5 h-3.5 text-rose-500" />
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-danger-text">
+                      <AlertOctagon className="w-3.5 h-3.5 text-danger-text" />
                       Hard Purge (Delete)
                     </span>
                   )}
                 </td>
 
-                <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                <td className="py-3 px-4 font-mono text-xs text-text-secondary">
                   {rule.targetStorageTier}
                 </td>
 
                 <td className="py-3 px-4">
-                  <span className="text-slate-600 dark:text-slate-400 text-[11px]">
+                  <span className="text-text-secondary text-xs">
                     {rule.autoPurgeSchedule}
                   </span>
-                  <span className="text-[10px] text-slate-600 dark:text-slate-400 block">
+                  <span className="text-xs text-text-secondary block">
                     Last Run: {formatTimestamp(rule.lastRunAt)}
                   </span>
                 </td>
@@ -113,16 +113,16 @@ export function SuperadminDataArchiveRetentionRulesTable({
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold border border-border ${
                         rule.isEnabled
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                          ? 'bg-success-bg text-success-text'
+                          : 'bg-surface text-text-secondary'
                       }`}
                     >
                       {rule.isEnabled ? 'Active' : 'Disabled'}
                     </span>
                     {rule.legalHoldCount > 0 && (
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs font-semibold bg-warning-bg text-warning-text border border-border">
                         <ShieldAlert className="w-3 h-3" />
                         {rule.legalHoldCount} Holds
                       </span>
@@ -134,9 +134,9 @@ export function SuperadminDataArchiveRetentionRulesTable({
                   <button
                     type="button"
                     onClick={() => onEditRule(rule)}
-                    className="group inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:text-white bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 hover:border-rose-400/50 rounded-xl motion-safe:transition-all motion-safe:duration-300 shadow-xs active:scale-[0.97] cursor-pointer"
+                    className="group inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-danger-text hover:text-on-danger bg-danger-bg hover:bg-danger border border-border rounded-xl motion-safe:transition-all motion-safe:duration-300 shadow-xs motion-safe:active:scale-[0.97] cursor-pointer"
                   >
-                    <span className="p-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300 group-hover:rotate-45 motion-safe:transition-transform motion-safe:duration-300">
+                    <span className="p-0.5 rounded-md bg-card text-danger-text motion-safe:group-hover:rotate-45 motion-safe:transition-transform motion-safe:duration-300">
                       <Settings className="w-3 h-3" />
                     </span>
                     <span>Configure</span>

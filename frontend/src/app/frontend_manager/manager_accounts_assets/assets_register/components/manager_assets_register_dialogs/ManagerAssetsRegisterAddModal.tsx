@@ -8,7 +8,7 @@ import {
   type StatusType,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterOptionSelectors';
 import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
-import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterDemoRepository';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import {
   managerAssetsRegisterAssetFormSchema,
   type ManagerAssetsRegisterAssetFormData,
@@ -139,7 +139,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
               {...register('name')}
             />
             {errors.name && (
-              <p id="asset-name-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">{errors.name.message}</p>
+              <p id="asset-name-error" role="alert" className="text-danger text-micro mt-1 font-medium">{errors.name.message}</p>
             )}
           </div>
 
@@ -165,7 +165,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
                 />
               </div>
               {errors.purchaseValue && (
-                <p id="asset-value-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">{errors.purchaseValue.message}</p>
+                <p id="asset-value-error" role="alert" className="text-danger text-micro mt-1 font-medium">{errors.purchaseValue.message}</p>
               )}
             </div>
 
@@ -181,7 +181,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
                 {...register('purchaseDate')}
               />
               {errors.purchaseDate && (
-                <p id="asset-date-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">{errors.purchaseDate.message}</p>
+                <p id="asset-date-error" role="alert" className="text-danger text-micro mt-1 font-medium">{errors.purchaseDate.message}</p>
               )}
             </div>
           </div>
@@ -199,7 +199,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
               {...register('location')}
             />
             {errors.location && (
-              <p id="asset-location-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">{errors.location.message}</p>
+              <p id="asset-location-error" role="alert" className="text-danger text-micro mt-1 font-medium">{errors.location.message}</p>
             )}
           </div>
 

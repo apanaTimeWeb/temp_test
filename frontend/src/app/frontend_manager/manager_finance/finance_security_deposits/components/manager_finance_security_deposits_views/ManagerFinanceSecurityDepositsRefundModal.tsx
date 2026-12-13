@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/ManagerFinanceSecurityDepositsDemoRepository';
+import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { formatDepositInr, getDepositCurrencySymbol } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { AlertTriangle, CheckCircle, ShieldCheck, Undo2, X } from 'lucide-react';
 import React,{ useState } from 'react';
@@ -59,7 +59,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       data-testid="manager-finance-exit-clearance-modal"
@@ -105,77 +105,41 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
           <div className="p-3.5 bg-surface rounded-xl border border-border space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-indigo-600 dark:text-indigo-400" />
+                <ShieldCheck size={14} className="text-primary" />
                 <span>Mandatory Exit Clearance Checklist</span>
               </span>
               <button
                 type="button"
                 onClick={handleVerifyAll}
-                className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+                className="text-micro font-semibold text-primary hover:underline cursor-pointer"
               >
                 Verify All
               </button>
             </div>
 
             <div className="space-y-2 text-xs">
-              <label className="flex items-center gap-2 cursor-pointer text-primary select-none">
-                <input
-                  type="checkbox"
-                  data-testid="checklist-locker-key"
-                  checked={checklist.lockerKeyReturned}
-                  onChange={() => toggleCheck('lockerKeyReturned')}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5"
-                />
-                <span>Locker key surrendered & verified (or not allotted)</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-primary select-none">
-                <input
-                  type="checkbox"
-                  data-testid="checklist-id-card"
-                  checked={checklist.idCardReturned}
-                  onChange={() => toggleCheck('idCardReturned')}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5"
-                />
-                <span>Physical ID / RFID access card returned to desk</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-primary select-none">
-                <input
-                  type="checkbox"
-                  data-testid="checklist-desk-inspected"
-                  checked={checklist.deskInspected}
-                  onChange={() => toggleCheck('deskInspected')}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5"
-                />
-                <span>Seat & study cubicle inspected (No physical/furniture damage)</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-primary select-none">
-                <input
-                  type="checkbox"
-                  data-testid="checklist-assets-returned"
-                  checked={checklist.assetsReturned}
-                  onChange={() => toggleCheck('assetsReturned')}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5"
-                />
-                <span>Library study books & materials returned</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-primary select-none">
-                <input
-                  type="checkbox"
-                  data-testid="checklist-dues-cleared"
-                  checked={checklist.duesCleared}
-                  onChange={() => toggleCheck('duesCleared')}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5"
-                />
-                <span>All subscription dues and pending fines cleared</span>
-              </label>
+              {([
+                ['lockerKeyReturned', 'checklist-locker-key', 'Locker key surrendered & verified (or not allotted)'],
+                ['idCardReturned', 'checklist-id-card', 'Physical ID / RFID access card returned to desk'],
+                ['deskInspected', 'checklist-desk-inspected', 'Seat & study cubicle inspected (No physical/furniture damage)'],
+                ['assetsReturned', 'checklist-assets-returned', 'Library study books & materials returned'],
+                ['duesCleared', 'checklist-dues-cleared', 'All subscription dues and pending fines cleared'],
+              ] as const).map(([key, testId, label]) => (
+                <label key={key} className="flex items-center gap-2 cursor-pointer text-primary select-none">
+                  <input
+                    type="checkbox"
+                    data-testid={testId}
+                    checked={checklist[key]}
+                    onChange={() => toggleCheck(key)}
+                    className="rounded text-primary focus:ring-primary w-3.5 h-3.5"
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
             </div>
 
             {!allCleared && (
-              <p className="text-[11px] text-amber-500 bg-amber-500/10 border border-amber-500/20 p-2 rounded-lg flex items-center gap-1.5" role="alert">
+              <p className="text-micro text-warning bg-warning-bg border border-warning/20 p-2 rounded-lg flex items-center gap-1.5" role="alert">
                 <AlertTriangle size={13} className="shrink-0" />
                 <span>All 5 checklist items must be physically verified before refund can be released.</span>
               </p>

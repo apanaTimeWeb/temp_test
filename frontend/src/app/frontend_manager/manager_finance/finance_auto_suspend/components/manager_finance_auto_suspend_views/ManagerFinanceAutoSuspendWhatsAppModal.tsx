@@ -68,7 +68,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="whatsapp-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in"
       onClick={onClose}
     >
       <div
@@ -78,7 +78,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="p-2.5 rounded-xl bg-success/10 text-success border border-success/20">
               <MessageCircle size={22} />
             </div>
             <div>
@@ -108,7 +108,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
               <span className="font-bold text-sm text-primary">{student.studentName}</span>
               <span className="text-xs font-mono text-secondary">({student.smartId})</span>
             </div>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-danger/10 text-danger border border-danger/20">
               {student.daysOverdue} Days Overdue
             </span>
           </div>
@@ -119,7 +119,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
               <span>Seat: <strong className="text-primary">{student.seat}</strong> ({student.shift})</span>
             </span>
             <span className="flex items-center gap-1">
-              <AlertCircle size={13} className="text-amber-500" />
+              <AlertCircle size={13} className="text-warning" />
               <span>Suspended: <strong className="text-primary">{student.suspendedSince}</strong></span>
             </span>
           </div>
@@ -152,7 +152,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
             <label htmlFor="wa-student-message" className="block text-xs font-semibold text-secondary uppercase tracking-wider">
               Reminder Message Preview
             </label>
-            <span className="text-[11px] text-secondary">
+            <span className="text-micro text-secondary">
               {message.length} chars
             </span>
           </div>
@@ -186,7 +186,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
           <button
             type="button"
             onClick={handleSendWhatsApp}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer motion-safe:transition-all active:scale-95"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-success hover:bg-success/90 text-primary-foreground shadow-sm cursor-pointer motion-safe:transition-all active:scale-95"
             title="Open WhatsApp with message"
           >
             <Send size={13} />

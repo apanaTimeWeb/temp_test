@@ -2,17 +2,13 @@ import {
   fetchManagerHelpSupportAnnouncements,
   fetchManagerHelpSupportTickets,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.api';
-import {
-  MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS,
-  MANAGER_HELP_SUPPORT_SAMPLE_DOCUMENTATION_ARTICLES,
-  MANAGER_HELP_SUPPORT_SAMPLE_TICKETS,
-} from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/ManagerSettingsHelpSupportDemoRepository';
 import type {
+  ManagerSettingsHelpSupportAnnouncement,
   ManagerSettingsHelpSupportDocumentationCategory,
   ManagerSettingsHelpSupportTabName,
+  ManagerSettingsHelpSupportTicket,
   ManagerSettingsHelpSupportTicketTab,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -26,13 +22,12 @@ function extractRows<T>(data: unknown): T[] {
 
 /** Keeps help-center tab, ticket tab, and documentation filter state inside the owning module. */
 export function useManagerHelpSupportPageState() {
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [activeTab, setActiveTab] = useState<ManagerSettingsHelpSupportTabName>('Support Tickets');
   const [ticketTab, setTicketTab] = useState<ManagerSettingsHelpSupportTicketTab>('My Tickets');
   const [documentationQuery, setDocumentationQuery] = useState('');
   const [debouncedDocumentationQuery, setDebouncedDocumentationQuery] = useState(documentationQuery);
-  const [liveTickets, setLiveTickets] = useState<typeof MANAGER_HELP_SUPPORT_SAMPLE_TICKETS>([]);
-  const [liveAnnouncements, setLiveAnnouncements] = useState<typeof MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS>([]);
+  const [liveTickets, setLiveTickets] = useState<ManagerSettingsHelpSupportTicket[]>([]);
+  const [liveAnnouncements, setLiveAnnouncements] = useState<ManagerSettingsHelpSupportAnnouncement[]>([]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedDocumentationQuery(documentationQuery), 300);
@@ -40,7 +35,6 @@ export function useManagerHelpSupportPageState() {
   }, [documentationQuery]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void Promise.all([
       fetchManagerHelpSupportTickets().catch((err: unknown) => {
@@ -71,7 +65,7 @@ export function useManagerHelpSupportPageState() {
     return () => {
       active = false;
     };
-  }, [isDemoMode]);
+  }, []);
 
   const [documentationCategory, setDocumentationCategory] = useState<ManagerSettingsHelpSupportDocumentationCategory>('All');
 
@@ -85,8 +79,7 @@ export function useManagerHelpSupportPageState() {
     debouncedDocumentationQuery,
     documentationCategory,
     setDocumentationCategory,
-    myTickets: isDemoMode ? MANAGER_HELP_SUPPORT_SAMPLE_TICKETS.map((ticket) => ({ ...ticket })) : liveTickets,
-    documentationArticles: MANAGER_HELP_SUPPORT_SAMPLE_DOCUMENTATION_ARTICLES.map((article) => ({ ...article })),
-    announcements: isDemoMode ? MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS.map((announcement) => ({ ...announcement })) : liveAnnouncements,
+    myTickets: liveTickets,
+    announcements: liveAnnouncements,
   };
 }

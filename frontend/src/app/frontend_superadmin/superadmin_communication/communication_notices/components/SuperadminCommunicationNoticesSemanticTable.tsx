@@ -45,11 +45,11 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
 
   return (
     <div className={`overflow-x-auto w-full ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
-      <div className="flex justify-end border-b border-border p-3 bg-white/40 dark:bg-slate-900/40">
-        <label className="flex items-center gap-2 text-sm text-secondary">
+      <div className="flex flex-col sm:flex-row sm:justify-end border-b border-border p-3 bg-surface">
+        <label className="flex flex-col sm:flex-row sm:items-center gap-2 text-sm text-text-secondary">
           <span>{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
           <div className="relative">
-            <Search size={14} className="text-slate-600 dark:text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search size={14} className="text-text-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input maxLength={100}
               type="search"
               value={filterText}
@@ -57,7 +57,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
                 setFilterText(event.currentTarget.value);
                 setPage(0);
               }}
-              className="min-w-48 rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-primary focus:border-sky-500 focus:outline-none"
+              className="w-full sm:min-w-48 rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none"
               data-testid="superadmin-communication-communication-semantic-table-field-1"
             />
           </div>
@@ -66,7 +66,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
 
       <div className="w-full overflow-x-auto">
         <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-        <thead className="bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 whitespace-nowrap">
+        <thead className="bg-surface text-text-secondary whitespace-nowrap">
           <tr>
             {columns.map((column, index) => {
               const field = column.field ?? `column-${index}`;
@@ -76,12 +76,12 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
                 <th
                   key={field}
                   scope="col"
-                  className={`border-b border-border px-4 py-3 font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 ${getColumnWidthClass(column.width, column.minWidth, field)}`}
+                  className={`border-b border-border px-4 py-3 font-semibold text-xs uppercase tracking-wider text-text-secondary ${getColumnWidthClass(column.width, column.minWidth, field)}`}
                 >
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-left font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 hover:text-sky-300 motion-safe:transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-left font-semibold text-xs uppercase tracking-wider text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer"
                       onClick={() => {
                         setSort((current) =>
                           current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' }
@@ -93,9 +93,9 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
                     >
                       <span>{column.headerName ?? field}</span>
                       {isSorted ? (
-                        sort.direction === 'asc' ? <ArrowUp size={13} className="text-sky-600 dark:text-sky-400" /> : <ArrowDown size={13} className="text-sky-600 dark:text-sky-400" />
+                        sort.direction === 'asc' ? <ArrowUp size={13} className="text-primary-text" /> : <ArrowDown size={13} className="text-primary-text" />
                       ) : (
-                        <ArrowUpDown size={12} className="text-slate-500 hover:text-sky-400" />
+                        <ArrowUpDown size={12} className="text-text-secondary hover:text-primary-text" />
                       )}
                     </button>
                   ) : (
@@ -117,7 +117,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
             visibleRows.map((row) => (
               <tr
                 key={getRowId ? getRowId({ data: row }) : stableRowKey(row)}
-                className={`border-b border-border/40 last:border-b-0 hover:bg-sky-500/5 motion-safe:transition-colors ${Object.entries(rowClassRules ?? {})
+                className={`border-b border-border last:border-b-0 hover:bg-surface-hover motion-safe:transition-colors ${Object.entries(rowClassRules ?? {})
                   .filter(([, matches]) => matches({ data: row }))
                   .map(([className]) => className)
                   .join(' ')}`}
@@ -148,7 +148,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
       </div>
 
       {pagination && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/80 bg-white/40 dark:bg-slate-900/40 text-xs sm:text-sm text-secondary">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border bg-surface text-xs sm:text-sm text-text-secondary">
           <span>
             {sortedRows.length === 0
               ? tCopy('COPY.TABLE_ROWS_ZERO')
@@ -161,7 +161,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-info-bg text-info-text hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
               disabled={page === 0}
               onClick={() => setPage((current) => Math.max(0, current - 1))}
               data-testid="superadmin-communication-communication-semantic-table-table-previous-3"
@@ -172,23 +172,23 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
 
             {/* Page number buttons */}
             <div className="flex items-center gap-1">
-              {Array.from({ length: Math.min(5, pageCount) }).map((_, idx) => (
+              {Array.from({ length: Math.min(5, pageCount) }, (_, idx) => idx).map((pageIndex) => (
                 <button
-                  key={idx}
+                  key={`page-${pageIndex + 1}`}
                   type="button"
-                  onClick={() => setPage(idx)}
+                  onClick={() => setPage(pageIndex)}
                   className={`w-7 h-7 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
-                    page === idx ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                    page === pageIndex ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                 >
-                  {idx + 1}
+                  {pageIndex + 1}
                 </button>
               ))}
             </div>
 
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-info-bg text-info-text hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
               disabled={page + 1 >= pageCount}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
               data-testid="superadmin-communication-communication-semantic-table-table-next-4"

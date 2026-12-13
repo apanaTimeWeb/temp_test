@@ -19,7 +19,6 @@ import {
   getTimeHorizonLabel,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsExports';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Download, Printer, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -27,11 +26,9 @@ import { toast } from 'sonner';
 
 export function AdminFinanceSecurityDepositsPage() {
   useTranslations('ADMIN_FINANCE_SECURITY_DEPOSITS');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
   const { depositsList, confirmRefund, confirmDeduction } = useAdminFinanceSecurityDepositsData(
-    isDemoMode,
     selectedBranchId,
     selectedBranch?.name
   );

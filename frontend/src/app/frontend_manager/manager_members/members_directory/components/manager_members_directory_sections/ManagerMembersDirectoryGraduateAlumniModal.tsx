@@ -93,7 +93,7 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
       <div className="w-full max-w-xl rounded-2xl border border-border bg-card p-6 shadow-dialog space-y-5 max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center"><GraduationCap size={22} /></div>
+            <div className="w-10 h-10 rounded-xl bg-accent-subtle text-accent flex items-center justify-center"><GraduationCap size={22} /></div>
             <div>
               <h3 id="graduate-alumni-title" className="text-base font-bold text-primary">Graduate Member to Alumni</h3>
               <p className="text-xs text-secondary">Transition student to the alumni network and record their success</p>
@@ -110,10 +110,10 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
             <span className="text-secondary">ID: {member.id} · Phone: {member.phone}</span>
           </div>
           <div className="text-right">
-            <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-subtle text-primary mb-0.5">
+            <span className="inline-block px-2 py-0.5 rounded-full text-micro font-semibold bg-primary-subtle text-primary mb-0.5">
               {member.seat ? `Seat ${member.seat}` : 'General / No Seat'}
             </span>
-            <span className="text-secondary block text-[11px]">{member.type} Plan</span>
+            <span className="text-secondary block text-micro">{member.type} Plan</span>
           </div>
         </div>
 
@@ -165,15 +165,15 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
           </div>
 
           {member.seat && (
-            <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-between gap-3">
+            <div className="p-3 rounded-xl bg-accent-subtle border border-accent/20 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Armchair size={16} className="text-purple-600 shrink-0" />
+                <Armchair size={16} className="text-accent shrink-0" />
                 <div>
                   <span className="text-xs font-semibold text-primary block">Vacate Assigned Seat {member.seat} {member.locker ? `& Locker ${member.locker}` : ''}</span>
-                  <span className="text-[11px] text-secondary block">Frees up the desk in the Seat Matrix for new admissions</span>
+                  <span className="text-micro text-secondary block">Frees up the desk in the Seat Matrix for new admissions</span>
                 </div>
               </div>
-              <input type="checkbox" id="release-seat-checkbox" checked={releaseSeat} onChange={(e) => setReleaseSeat(e.target.checked)} className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 cursor-pointer" />
+              <input type="checkbox" id="release-seat-checkbox" checked={releaseSeat} onChange={(e) => setReleaseSeat(e.target.checked)} className="w-4 h-4 rounded text-accent focus:ring-accent cursor-pointer" />
             </div>
           )}
 
@@ -186,7 +186,7 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
             <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer">Cancel</button>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer">
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-accent hover:opacity-90 text-primary-foreground shadow-sm motion-safe:transition-colors cursor-pointer">
               <Check size={14} />
               <span>Graduate to Alumni</span>
             </button>

@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: Owns the primary income/expense and occupancy charts for the selected report dataset.
 
-import { ADMIN_DASHBOARD_REPORTS_ANALYTICS_KPI_LABEL_KEYS,ADMIN_DASHBOARD_REPORTS_ANALYTICS_KPI_SUB_KEYS,ADMIN_DASHBOARD_REPORTS_ANALYTICS_KPI_TREND_KEYS,ADMIN_DASHBOARD_REPORTS_ANALYTICS_OCCUPANCY_LABEL_KEYS,ADMIN_DASHBOARD_REPORTS_ANALYTICS_PERIOD_LABEL_KEYS } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/config/admin_dashboard_reports.url_config';
+import { ADMIN_DASHBOARD_REPORTS_ANALYTICS_KPI_LABEL_KEYS,ADMIN_DASHBOARD_REPORTS_ANALYTICS_KPI_SUB_KEYS,ADMIN_DASHBOARD_REPORTS_ANALYTICS_KPI_TREND_KEYS,ADMIN_DASHBOARD_REPORTS_ANALYTICS_OCCUPANCY_LABEL_KEYS,ADMIN_DASHBOARD_REPORTS_ANALYTICS_PERIOD_LABEL_KEYS } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/constants/admin_dashboard_reports.constants';
 import type { AdminDashboardReportsAnalyticsKpi,AdminDashboardReportsAnalyticsPrimaryChartsGridProps } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes';
 import { adminDashboardReportsAnalyticsFormatCurrency,adminDashboardReportsAnalyticsFormatNumber,resolveAdminReportsChartPalette } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsFormatters';
 import { displayValue } from '@/lib/display_value';

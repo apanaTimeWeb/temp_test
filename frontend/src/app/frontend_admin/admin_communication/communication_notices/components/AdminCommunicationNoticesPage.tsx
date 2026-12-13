@@ -7,17 +7,15 @@ import { buildAdminCommunicationNoticeColumns } from '@/app/frontend_admin/admin
 import { AdminCommunicationNoticesConfirmDialogs } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesConfirmDialogs';
 import { AdminCommunicationNoticesEmergencyBanner } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesEmergencyBanner';
 import { AdminCommunicationNoticesKpiGrid } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesKpiGrid';
-import { ADMIN_COMMUNICATION_NOTICE_DEMO_DATA } from '@/app/frontend_admin/admin_communication/communication_notices/config/admin_communication_notices.demo_data';
 import { useAdminCommunicationNoticesMutations } from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesMutations';
 import useAdminCommunicationNoticesQuery from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesQuery';
 import useAdminCommunicationNoticesUnsavedChangesGuard from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesUnsavedChangesGuard';
 import { createAdminCommunicationNoticeSchema, type AdminCommunicationNoticeFormValues } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
 import type { Notice } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
-import { getAdminCommunicationNoticeStatus, mapApiNoticesToUi } from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
+import { mapApiNoticesToUi } from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Plus, Radio } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -41,27 +39,11 @@ export function AdminCommunicationNoticesPage() {
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-communication-admin-communication-notices-page-1-page', 0);
   const t = useTranslations('ADMIN_COMMUNICATION');
   const router = useRouter();
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { branches, selectedBranch, isAllBranches } = useAdminBranch();
 
-  const noticesQuery = useAdminCommunicationNoticesQuery(!isDemoMode);
+  const noticesQuery = useAdminCommunicationNoticesQuery(true);
   const { createNotice, deleteNotice } = useAdminCommunicationNoticesMutations();
-  const apiNotices = useMemo<Notice[]>(() => mapApiNoticesToUi(noticesQuery.data ?? []), [noticesQuery.data]);
-  const [demoNotices, setDemoNotices] = useState<Notice[]>(() =>
-    isDemoMode
-      ? ADMIN_COMMUNICATION_NOTICE_DEMO_DATA.map((notice) => ({
-          id: String(notice.id),
-          title: notice.title,
-          message: notice.message,
-          postedBy: 'Demo session',
-          postedDate: notice.createdAt.slice(0, 10),
-          validTill: notice.validTill.slice(0, 10),
-          targetBranch: 'All Branches',
-          status: getAdminCommunicationNoticeStatus(notice.validTill),
-        }))
-      : []
-  );
-  const notices = isDemoMode ? demoNotices : apiNotices;
+  const notices = useMemo<Notice[]>(() => mapApiNoticesToUi(noticesQuery.data ?? []), [noticesQuery.data]);
 
   const [isEmergencyMode, setIsEmergencyMode] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
@@ -104,8 +86,8 @@ export function AdminCommunicationNoticesPage() {
     if (destination) router.push(destination);
   };
 
-  const isLoading = !isDemoMode && noticesQuery.isPending;
-  const errorMessage = !isDemoMode && noticesQuery.isError ? t('NOTICE_UNKNOWN_ERROR') : null;
+  const isLoading = noticesQuery.isPending;
+  const errorMessage = noticesQuery.isError ? t('NOTICE_UNKNOWN_ERROR') : null;
 
   const showToast = (message: string) => {
     if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current);
@@ -151,7 +133,6 @@ export function AdminCommunicationNoticesPage() {
   }, [noticeForm]);
 
   const handleSave = async (values: AdminCommunicationNoticeFormValues) => {
-    const postedDate = new Date().toISOString().slice(0, 10);
     const validTill = values.validTill;
     const targetBranch = values.targetBranch?.trim() || 'All Branches';
     const channels: Array<'whatsapp' | 'email' | 'sms'> = [];
@@ -161,65 +142,40 @@ export function AdminCommunicationNoticesPage() {
     const isEmerg = isEmergencyMode || values.isEmergency || values.priority === 'EMERGENCY';
     const priority = isEmerg ? 'EMERGENCY' : (values.priority || 'STANDARD');
 
-    if (!isDemoMode) {
-      try {
-        const matchedBranch = branches.find((b) => b.name.toLowerCase() === targetBranch.toLowerCase());
-        const targetBranchId = matchedBranch?.id ?? selectedBranch?.id ?? branches[0]?.id;
-        if (!targetBranchId) {
-          showToast(t('NOTICE_CREATE_BLOCKED_TOAST'));
-          return;
-        }
-        await createNotice({
-          branchId: targetBranchId,
-          title: values.title.trim(),
-          message: values.message.trim(),
-          validTill,
-          priority: isEmerg ? 'URGENT' : priority === 'URGENT' ? 'IMPORTANT' : 'STANDARD',
-          channels: channels.length > 0 ? channels.map((c) => c.toUpperCase()) : ['WHATSAPP'],
-        });
-        await noticesQuery.refetch();
-        showToast(t('NOTICE_DEMO_CREATED', { title: values.title.trim() }));
-        setShowAdd(false); setEditItem(null); setIsEmergencyMode(false);
-        noticeForm.reset(BLANK_NOTICE_DEFAULTS);
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : t('NOTICE_CREATE_BLOCKED_TOAST'));
+    try {
+      const matchedBranch = branches.find((b) => b.name.toLowerCase() === targetBranch.toLowerCase());
+      const targetBranchId = matchedBranch?.id ?? selectedBranch?.id ?? branches[0]?.id;
+      if (!targetBranchId) {
+        showToast(t('NOTICE_CREATE_BLOCKED_TOAST'));
+        return;
       }
-      return;
+      await createNotice({
+        branchId: targetBranchId,
+        title: values.title.trim(),
+        message: values.message.trim(),
+        validTill,
+        priority: isEmerg ? 'URGENT' : priority === 'URGENT' ? 'IMPORTANT' : 'STANDARD',
+        channels: channels.length > 0 ? channels.map((c) => c.toUpperCase()) : ['WHATSAPP'],
+      });
+      await noticesQuery.refetch();
+      showToast(t('NOTICE_DEMO_CREATED', { title: values.title.trim() }));
+      setShowAdd(false); setEditItem(null); setIsEmergencyMode(false);
+      noticeForm.reset(BLANK_NOTICE_DEFAULTS);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : t('NOTICE_CREATE_BLOCKED_TOAST'));
     }
-
-    if (editItem) {
-      setDemoNotices((current) => current.map((notice) => notice.id === editItem.id ? { ...notice, title: values.title.trim(), message: values.message.trim(), validTill, targetBranch, channels, priority, isEmergency: isEmerg, status: getAdminCommunicationNoticeStatus(validTill) } : notice));
-      showToast(t('NOTICE_DEMO_UPDATED', { title: values.title.trim() }));
-    } else {
-      const nextNotice: Notice = {
-        id: `NOTICE-DEMO-${Date.now()}`, title: values.title.trim(), message: values.message.trim(),
-        validTill, targetBranch, postedBy: t('DEMO_AUTHOR'), postedDate, channels, priority, isEmergency: isEmerg,
-        status: getAdminCommunicationNoticeStatus(validTill),
-      };
-      setDemoNotices((current) => [nextNotice, ...current]);
-      const channelText = channels.length > 0 ? ` & dispatched via ${channels.join(', ').toUpperCase()}` : '';
-      showToast(isEmerg ? `🚨 Emergency broadcast transmitted to ALL branches via ${channels.join(', ').toUpperCase()}!` : `${t('NOTICE_DEMO_CREATED', { title: nextNotice.title })}${channelText}`);
-    }
-    setShowAdd(false); setEditItem(null); setIsEmergencyMode(false);
-    noticeForm.reset(BLANK_NOTICE_DEFAULTS);
   };
 
   const handleDelete = async () => {
     if (!deleteItem) return;
-    if (!isDemoMode) {
-      try {
-        await deleteNotice(deleteItem.id);
-        await noticesQuery.refetch();
-        showToast(t('NOTICE_DEMO_DELETED', { title: deleteItem.title }));
-        setDeleteItem(null);
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : t('NOTICE_DELETE_BLOCKED_TOAST'));
-      }
-      return;
+    try {
+      await deleteNotice(deleteItem.id);
+      await noticesQuery.refetch();
+      showToast(t('NOTICE_DEMO_DELETED', { title: deleteItem.title }));
+      setDeleteItem(null);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : t('NOTICE_DELETE_BLOCKED_TOAST'));
     }
-    setDemoNotices((current) => current.filter((notice) => notice.id !== deleteItem.id));
-    showToast(t('NOTICE_DEMO_DELETED', { title: deleteItem.title }));
-    setDeleteItem(null);
   };
 
   const activeEmergencyNotice = useMemo(
@@ -238,8 +194,8 @@ export function AdminCommunicationNoticesPage() {
   }, [isAllBranches, selectedBranch, notices, search]);
 
   const colDefs = useMemo(
-    () => buildAdminCommunicationNoticeColumns({ t, isDemoMode, onEdit: openEdit, onBroadcast: setBroadcastItem, onDelete: setDeleteItem }),
-    [t, isDemoMode, openEdit]
+    () => buildAdminCommunicationNoticeColumns({ t, isDemoMode: false, onEdit: openEdit, onBroadcast: setBroadcastItem, onDelete: setDeleteItem }),
+    [t, openEdit]
   );
 
   return (
@@ -250,8 +206,8 @@ export function AdminCommunicationNoticesPage() {
         </div>
       )}
 
-      <AdminCommunicationNoticeModal showAdd={showAdd} showDiscardDialog={showDiscardDialog} editItem={editItem} noticeForm={noticeForm} isDemoMode={isDemoMode} branches={branches} isEmergencyMode={isEmergencyMode} onRequestClose={requestCloseForm} onDiscard={discardFormDraft} onStay={() => { setShowDiscardDialog(false); setPendingHref(null); }} onSave={handleSave} />
-      <AdminCommunicationNoticesConfirmDialogs deleteItem={deleteItem} broadcastItem={broadcastItem} isDemoMode={isDemoMode} onCloseDelete={() => setDeleteItem(null)} onConfirmDelete={handleDelete} onCloseBroadcast={() => setBroadcastItem(null)} onConfirmBroadcast={() => showToast(t('NOTICE_BROADCAST_BLOCKED_TOAST'))} />
+      <AdminCommunicationNoticeModal showAdd={showAdd} showDiscardDialog={showDiscardDialog} editItem={editItem} noticeForm={noticeForm} isDemoMode={false} branches={branches} isEmergencyMode={isEmergencyMode} onRequestClose={requestCloseForm} onDiscard={discardFormDraft} onStay={() => { setShowDiscardDialog(false); setPendingHref(null); }} onSave={handleSave} />
+      <AdminCommunicationNoticesConfirmDialogs deleteItem={deleteItem} broadcastItem={broadcastItem} isDemoMode={false} onCloseDelete={() => setDeleteItem(null)} onConfirmDelete={handleDelete} onCloseBroadcast={() => setBroadcastItem(null)} onConfirmBroadcast={() => showToast(t('NOTICE_BROADCAST_BLOCKED_TOAST'))} />
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2">

@@ -41,15 +41,20 @@ describe('Manager Members Alumni Audit Regression Tests', () => {
       __dirname,
       '../components/manager_members_alumni_views/ManagerMembersAlumniTable.tsx'
     );
+    const paginationPath = join(
+      __dirname,
+      '../components/manager_members_alumni_views/ManagerMembersAlumniPaginationBar.tsx'
+    );
     const content = readFileSync(tablePath, 'utf8');
+    const paginationContent = readFileSync(paginationPath, 'utf8');
     expect(content).toContain('data-testid="manager-alumni-search-input"');
     expect(content).toContain('data-testid="manager-alumni-year-filter"');
     expect(content).toContain('data-testid="manager-alumni-exam-filter"');
     expect(content).toContain('data-testid="manager-alumni-status-filter"');
     expect(content).toContain('data-testid="manager-alumni-reset-filters"');
     expect(content).toContain('data-testid="manager-alumni-table"');
-    expect(content).toContain('data-testid="manager-alumni-pagination-prev"');
-    expect(content).toContain('data-testid="manager-alumni-pagination-next"');
+    expect(paginationContent).toContain('data-testid="manager-alumni-pagination-prev"');
+    expect(paginationContent).toContain('data-testid="manager-alumni-pagination-next"');
   });
 
   it('D6: ensures AlumniClient computes KPI metrics dynamically from records', () => {

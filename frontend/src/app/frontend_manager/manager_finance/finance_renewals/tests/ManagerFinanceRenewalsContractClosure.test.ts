@@ -25,11 +25,11 @@ describe('Finance contract-dependent interaction closure — finance_renewals', 
     expect(api).not.toMatch(/['"]\/api\//);
   });
 
-  it('marks the canonical page as sample/contract limited and keeps mutations disabled', () => {
+  it('routes live renewals through hooks without inline API calls or dead unavailable buttons', () => {
     const pageSource = readSource('components/manager_finance_renewals_views/ManagerFinanceRenewalsPage.tsx');
     expect(pageSource).toMatch(/role="status"/);
-    expect(pageSource).toMatch(/sample|contract|unavailable/i);
-    expect(pageSource).toMatch(/<button[\s\S]*?disabled/);
+    expect(pageSource).toMatch(/useManagerFinanceRenewalsData/);
+    expect(pageSource).not.toContain('Renewal API Unavailable');
     expect(pageSource).not.toMatch(/onClick=\{\s*async\s*\(\)\s*=>\s*(?:apiFetch|fetch)\(/);
   });
 

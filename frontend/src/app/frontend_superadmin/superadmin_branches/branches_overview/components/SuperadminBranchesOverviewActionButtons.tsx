@@ -50,7 +50,7 @@ export default function SuperadminBranchesOverviewActionButtons({
         <button
           type="button"
           onClick={() => onEdit(branch)}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-success-border bg-success-bg text-success hover:bg-success-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-success-bg text-success-text hover:bg-success-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           title="Edit Branch Address & Details"
         >
           <Edit2 size={14} />
@@ -63,7 +63,7 @@ export default function SuperadminBranchesOverviewActionButtons({
           <button
             type="button"
             onClick={() => onSuspend(branch)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-danger-border bg-danger-bg text-danger hover:bg-danger-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-danger-bg text-danger-text hover:bg-danger-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
             title="Temporarily Suspend Branch (Siblings Unaffected)"
           >
             <ShieldAlert size={14} />
@@ -72,7 +72,7 @@ export default function SuperadminBranchesOverviewActionButtons({
           <button
             type="button"
             onClick={() => onActivate(branch.id)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-success-border bg-success-bg text-success hover:bg-success-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-success-bg text-success-text hover:bg-success-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
             title="Activate Branch"
           >
             <CheckCircle2 size={14} />
@@ -85,7 +85,7 @@ export default function SuperadminBranchesOverviewActionButtons({
         <button
           type="button"
           onClick={() => onCloseSafety(branch)}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-warning-border bg-warning-bg text-warning hover:bg-warning-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-warning-bg text-warning-text hover:bg-warning-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           title="Safe Close Branch (Pre-flight checks required)"
         >
           <XCircle size={14} />
@@ -97,7 +97,7 @@ export default function SuperadminBranchesOverviewActionButtons({
         <button
           type="button"
           onClick={() => onRestore(branch.id)}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-info-border bg-info-bg text-info hover:bg-info-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-info-bg text-info-text hover:bg-info-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           title="Restore Closed Branch"
         >
           <RotateCcw size={14} />
@@ -109,7 +109,7 @@ export default function SuperadminBranchesOverviewActionButtons({
         <button
           type="button"
           onClick={() => onTransferManager(branch)}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-info-border bg-info-bg text-info hover:bg-info-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-info-bg text-info-text hover:bg-info-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           title="Transfer Manager Assignment"
         >
           <UserCheck size={14} />
@@ -120,7 +120,7 @@ export default function SuperadminBranchesOverviewActionButtons({
       <button
         type="button"
         onClick={() => onViewActivity(branch)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-purple-border bg-purple-bg text-purple hover:bg-purple-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-purple-bg text-purple-text hover:opacity-90 motion-safe:transition-colors shadow-card motion-safe:active:scale-95 cursor-pointer shrink-0"
         title="View Branch Audit Trail"
       >
         <Clock size={14} />
@@ -130,7 +130,7 @@ export default function SuperadminBranchesOverviewActionButtons({
       <button
         type="button"
         onClick={() => onViewReports(branch)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-info-border bg-info-bg text-info hover:bg-info-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-info-bg text-info-text hover:bg-info-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
         title="Branch Performance Reports"
       >
         <BarChart2 size={14} />

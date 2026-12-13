@@ -11,7 +11,6 @@ import {
   buildSwappedSeatOverride,
   mapSeatForShiftTab,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -49,38 +48,36 @@ export function useManagerSeatsMatrix() {
   };
 
   const updateSeat = (seatId: string, updates: Partial<SeatData>) => {
-    if (!isFrontendDemoModeEnabled()) {
-      if (updates.status === 'free') {
-        void releaseManagerMatrixSeat(seatId)
-          .then((res) => {
-            if (!res.success) {
-              toast.error(res.error || `Failed to release seat ${seatId}`, { id: `seat-release-error-${seatId}` });
-              return;
-            }
-            return reconcileSeatMatrix(seatId);
-          })
-          .catch((err) => {
-            toast.error(err instanceof Error ? err.message : `Failed to release seat ${seatId}`, { id: `seat-release-error-${seatId}` });
-          });
-      } else if (updates.status === 'occupied' && updates.student) {
-        const target = allSeats.find((s) => s.id === seatId);
-        void allocateManagerMatrixSeat({
-          branchId: String((target as { branchId?: string } | undefined)?.branchId || '00000000-0000-4000-8000-000000000020'),
-          seatId,
-          memberId: String(updates.smartId || seatId),
-          shiftId: String((target as { shiftId?: string } | undefined)?.shiftId || seatId),
+    if (updates.status === 'free') {
+      void releaseManagerMatrixSeat(seatId)
+        .then((res) => {
+          if (!res.success) {
+            toast.error(res.error || `Failed to release seat ${seatId}`, { id: `seat-release-error-${seatId}` });
+            return;
+          }
+          return reconcileSeatMatrix(seatId);
         })
-          .then((res) => {
-            if (!res.success) {
-              toast.error(res.error || `Failed to allocate seat ${seatId}`, { id: `seat-alloc-error-${seatId}` });
-              return;
-            }
-            return reconcileSeatMatrix(seatId);
-          })
-          .catch((err) => {
-            toast.error(err instanceof Error ? err.message : `Failed to allocate seat ${seatId}`, { id: `seat-alloc-error-${seatId}` });
-          });
-      }
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : `Failed to release seat ${seatId}`, { id: `seat-release-error-${seatId}` });
+        });
+    } else if (updates.status === 'occupied' && updates.student) {
+      const target = allSeats.find((s) => s.id === seatId);
+      void allocateManagerMatrixSeat({
+        branchId: String((target as { branchId?: string } | undefined)?.branchId || '00000000-0000-4000-8000-000000000020'),
+        seatId,
+        memberId: String(updates.smartId || seatId),
+        shiftId: String((target as { shiftId?: string } | undefined)?.shiftId || seatId),
+      })
+        .then((res) => {
+          if (!res.success) {
+            toast.error(res.error || `Failed to allocate seat ${seatId}`, { id: `seat-alloc-error-${seatId}` });
+            return;
+          }
+          return reconcileSeatMatrix(seatId);
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : `Failed to allocate seat ${seatId}`, { id: `seat-alloc-error-${seatId}` });
+        });
     }
     setOverrides((prev) => ({ ...prev, [seatId]: { ...(prev[seatId] ?? {}), ...updates } }));
     if (selectedSeat && selectedSeat.id === seatId) {

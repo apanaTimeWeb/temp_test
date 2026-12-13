@@ -11,14 +11,13 @@ import ManagerAccountsDailySettlementTimeHorizonBar, {
   type ManagerDailySettlementTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementTimeHorizonBar';
 import { ManagerAccountsDailySettlementToolbar } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementToolbar';
-import { type Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementDemoRepository';
+import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import { useManagerAccountsDailySettlementData } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/useManagerAccountsDailySettlementData';
 import { useManagerDailySettlementCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementFormattingHook';
 import type { ManagerAccountsDailySettlementMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementMainTypes';
 import { formatInrRupees } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
 import { exportDailySettlementsCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementExport';
 import { useTranslations } from 'next-intl';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -31,12 +30,11 @@ function toLocalDateInputValue(date: Date): string {
 
 export default function ManagerAccountsDailySettlementPage({ view, id }: ManagerAccountsDailySettlementMainProps) {
   const tManagerUi = useTranslations('manager.manager_daily_settlement.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerDailySettlementCurrency = useManagerDailySettlementCurrencyFormatter();
 
   const [settlementDate, setSettlementDate] = useState(() => toLocalDateInputValue(new Date()));
   const [timeHorizon, setTimeHorizon] = useState<ManagerDailySettlementTimeHorizon>('today');
-  const { entries, confirmSettleShift, markEntrySettled } = useManagerAccountsDailySettlementData(settlementDate, isDemoMode);
+  const { entries, confirmSettleShift, markEntrySettled } = useManagerAccountsDailySettlementData(settlementDate);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [shiftFilter, setShiftFilter] = useState('all');

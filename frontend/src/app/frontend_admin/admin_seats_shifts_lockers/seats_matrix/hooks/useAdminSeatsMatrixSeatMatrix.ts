@@ -1,25 +1,17 @@
 'use client';
+// DATA FLOW: AdminSeatsMatrixPage -> useAdminSeatMatrixSeatMatrix -> admin_seats_matrix_api -> backend.
 
 import { ADMIN_SEAT_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/api/admin_seats_matrix.query_keys';
 import { fetchAdminSeatMatrixSeatMatrix } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/api/admin_seats_matrix_api';
-import { generateFallbackSeatMatrix } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/config/admin_seats_matrix.demo_data';
 import { ADMIN_SEAT_MATRIX_STATUS } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/config/admin_seats_matrix.url_config';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/types/AdminSeatsMatrixTypes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useQuery } from '@tanstack/react-query';
-
-export { generateFallbackSeatMatrix };
 
 /** Owns the seat-matrix server state and converts validated API rows into the view model. */
 export function useAdminSeatMatrixSeatMatrix() {
-  const isDemo = isFrontendDemoModeEnabled();
-
   return useQuery({
-    queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ resource: 'seat-matrix', demo: isDemo }),
+    queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ resource: 'seat-matrix' }),
     queryFn: async (): Promise<AdminSeatMatrixSeatMatrixViewModel[]> => {
-      if (isDemo) {
-        return generateFallbackSeatMatrix();
-      }
       const records = await fetchAdminSeatMatrixSeatMatrix();
       if (!records || records.length === 0) {
         return [];

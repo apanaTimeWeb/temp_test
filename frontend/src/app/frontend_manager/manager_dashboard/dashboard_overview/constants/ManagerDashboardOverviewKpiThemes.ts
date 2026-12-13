@@ -16,68 +16,68 @@ export interface ManagerDashboardKpiTheme {
 }
 
 const INDIGO_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--indigo border-indigo-500/40 shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/10 dark:shadow-indigo-950/40 hover:border-indigo-400/60 hover:shadow-indigo-950/20 dark:hover:shadow-indigo-950/60',
-  iconBox: 'bg-indigo-500/15 dark:bg-indigo-500/20 border-indigo-500/30 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-400',
-  badge: 'bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 dark:border-indigo-500/40',
-  valColor: 'text-slate-900 dark:text-white',
-  titleColor: 'text-indigo-700 dark:text-indigo-300',
-  strokeClass: 'text-indigo-500 dark:text-indigo-400',
-  textMuted: 'text-indigo-700/80 dark:text-indigo-200/70',
-  accent: 'text-indigo-700 dark:text-indigo-400',
-  progress: 'from-indigo-500 to-indigo-400',
-  glow: 'bg-indigo-500/15 dark:bg-indigo-500/20 group-hover:bg-indigo-500/25 dark:group-hover:bg-indigo-500/30',
+  cardBg: 'mgr-kpi-surface--indigo border-primary/40 shadow-lg hover:border-primary/60',
+  iconBox: 'bg-primary/15 border-primary/30 text-primary',
+  badge: 'bg-primary/15 text-primary border-primary/30',
+  valColor: 'text-primary',
+  titleColor: 'text-primary',
+  strokeClass: 'text-primary',
+  textMuted: 'text-secondary',
+  accent: 'text-primary',
+  progress: 'from-primary to-primary/80',
+  glow: 'bg-primary/15 group-hover:bg-primary/25',
 };
 
 const AMBER_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--amber border-amber-500/40 shadow-lg shadow-slate-200/60 dark:shadow-amber-950/10 dark:shadow-amber-950/40 hover:border-amber-400/60 hover:shadow-amber-950/20 dark:hover:shadow-amber-950/60',
-  iconBox: 'bg-amber-500/15 dark:bg-amber-500/20 border-amber-500/30 dark:border-amber-500/40 text-amber-700 dark:text-amber-400',
-  badge: 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/30 dark:border-amber-500/40',
-  valColor: 'text-amber-700 dark:text-amber-400',
-  titleColor: 'text-amber-800 dark:text-amber-300',
-  strokeClass: 'text-amber-500 dark:text-amber-400',
-  textMuted: 'text-amber-800/80 dark:text-amber-200/70',
-  accent: 'text-amber-700 dark:text-amber-400',
-  progress: 'from-amber-500 to-amber-400',
-  glow: 'bg-amber-500/15 dark:bg-amber-500/20 group-hover:bg-amber-500/25 dark:group-hover:bg-amber-500/30',
+  cardBg: 'mgr-kpi-surface--amber border-warning/40 shadow-lg hover:border-warning/60',
+  iconBox: 'bg-warning/15 border-warning/30 text-warning',
+  badge: 'bg-warning/15 text-warning border-warning/30',
+  valColor: 'text-warning',
+  titleColor: 'text-warning',
+  strokeClass: 'text-warning',
+  textMuted: 'text-secondary',
+  accent: 'text-warning',
+  progress: 'from-warning to-warning/80',
+  glow: 'bg-warning/15 group-hover:bg-warning/25',
 };
 
 const EMERALD_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--emerald border-emerald-500/40 shadow-lg shadow-slate-200/60 dark:shadow-emerald-950/10 dark:shadow-emerald-950/40 hover:border-emerald-400/60 hover:shadow-emerald-950/20 dark:hover:shadow-emerald-950/60',
-  iconBox: 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/30 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-400',
-  badge: 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 dark:border-emerald-500/40',
-  valColor: 'text-emerald-700 dark:text-emerald-400',
-  titleColor: 'text-emerald-800 dark:text-emerald-300',
-  strokeClass: 'text-emerald-500 dark:text-emerald-400',
-  textMuted: 'text-emerald-800/80 dark:text-emerald-200/70',
-  accent: 'text-emerald-700 dark:text-emerald-400',
-  progress: 'from-emerald-500 to-emerald-400',
-  glow: 'bg-emerald-500/15 dark:bg-emerald-500/20 group-hover:bg-emerald-500/25 dark:group-hover:bg-emerald-500/30',
+  cardBg: 'mgr-kpi-surface--emerald border-success/40 shadow-lg hover:border-success/60',
+  iconBox: 'bg-success/15 border-success/30 text-success',
+  badge: 'bg-success/15 text-success border-success/30',
+  valColor: 'text-success',
+  titleColor: 'text-success',
+  strokeClass: 'text-success',
+  textMuted: 'text-secondary',
+  accent: 'text-success',
+  progress: 'from-success to-success/80',
+  glow: 'bg-success/15 group-hover:bg-success/25',
 };
 
 const SKY_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--sky border-sky-500/40 shadow-lg shadow-slate-200/60 dark:shadow-sky-950/10 dark:shadow-sky-950/40 hover:border-sky-400/60 hover:shadow-sky-950/20 dark:hover:shadow-sky-950/60',
-  iconBox: 'bg-sky-500/15 dark:bg-sky-500/20 border-sky-500/30 dark:border-sky-500/40 text-sky-700 dark:text-sky-400',
-  badge: 'bg-sky-500/15 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-500/30 dark:border-sky-500/40',
-  valColor: 'text-sky-700 dark:text-sky-400',
-  titleColor: 'text-sky-800 dark:text-sky-300',
-  strokeClass: 'text-sky-500 dark:text-sky-400',
-  textMuted: 'text-sky-800/80 dark:text-cyan-200/70',
-  accent: 'text-sky-700 dark:text-sky-400',
-  progress: 'from-sky-500 to-sky-400',
-  glow: 'bg-sky-500/15 dark:bg-sky-500/20 group-hover:bg-sky-500/25 dark:group-hover:bg-sky-500/30',
+  cardBg: 'mgr-kpi-surface--sky border-info/40 shadow-lg hover:border-info/60',
+  iconBox: 'bg-info/15 border-info/30 text-info',
+  badge: 'bg-info/15 text-info border-info/30',
+  valColor: 'text-info',
+  titleColor: 'text-info',
+  strokeClass: 'text-info',
+  textMuted: 'text-secondary',
+  accent: 'text-info',
+  progress: 'from-info to-info/80',
+  glow: 'bg-info/15 group-hover:bg-info/25',
 };
 
 const PURPLE_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--purple border-purple-500/40 shadow-lg shadow-slate-200/60 dark:shadow-purple-950/10 dark:shadow-purple-950/40 hover:border-purple-400/60 hover:shadow-purple-950/20 dark:hover:shadow-purple-950/60',
-  iconBox: 'bg-purple-500/15 dark:bg-purple-500/20 border-purple-500/30 dark:border-purple-500/40 text-purple-700 dark:text-purple-400',
-  badge: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300 border-purple-500/30 dark:border-purple-500/40',
-  valColor: 'text-purple-700 dark:text-purple-300',
-  titleColor: 'text-purple-800 dark:text-purple-300',
-  strokeClass: 'text-purple-500 dark:text-purple-400',
-  textMuted: 'text-purple-800/80 dark:text-purple-200/70',
-  accent: 'text-purple-700 dark:text-purple-400',
-  progress: 'from-purple-500 to-purple-400',
-  glow: 'bg-purple-500/15 dark:bg-purple-500/20 group-hover:bg-purple-500/25 dark:group-hover:bg-purple-500/30',
+  cardBg: 'mgr-kpi-surface--purple border-accent/40 shadow-lg hover:border-accent/60',
+  iconBox: 'bg-accent/15 border-accent/30 text-accent',
+  badge: 'bg-accent/15 text-accent border-accent/30',
+  valColor: 'text-accent',
+  titleColor: 'text-accent',
+  strokeClass: 'text-accent',
+  textMuted: 'text-secondary',
+  accent: 'text-accent',
+  progress: 'from-accent to-accent/80',
+  glow: 'bg-accent/15 group-hover:bg-accent/25',
 };
 
 export function getManagerDashboardKpiRoute(title: string): string {
@@ -99,7 +99,7 @@ export function getManagerDashboardKpiRoute(title: string): string {
       return MANAGER_DASHBOARD_OVERVIEW_ROUTES.CRM_ENQUIRIES;
     case 'Occupied Seats':
     case 'Seats Occupied':
-      return '/frontend_manager/manager_seats_shifts_lockers/seats_matrix';
+      return MANAGER_DASHBOARD_OVERVIEW_ROUTES.SEATS_MATRIX;
     default:
       return MANAGER_DASHBOARD_OVERVIEW_ROUTES.STUDENTS;
   }

@@ -114,7 +114,7 @@ export default function SuperadminBranchesOverviewPageClient() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-5 right-5 z-40 rounded-xl border border-success-border bg-success-bg text-success px-4 py-3 shadow-card flex items-center gap-2 backdrop-blur-md animate-fade-in"
+          className="fixed top-5 right-5 z-40 rounded-xl border border-border bg-success-bg text-success-text px-4 py-3 shadow-card flex items-center gap-2 backdrop-blur-md motion-safe:animate-fade-in"
         >
           <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-ping" />
           <span className="text-sm font-semibold">{toastMessage}</span>
@@ -250,36 +250,14 @@ export default function SuperadminBranchesOverviewPageClient() {
         />
       )}
 
-      {detailsTarget && (
-        <SuperadminBranchesOverviewDetailsModal
-          branch={detailsTarget}
-          onClose={() => setDetailsTarget(null)}
-        />
-      )}
-
-      {activityTarget && (
-        <SuperadminBranchesOverviewActivityModal
-          branch={activityTarget}
-          logs={auditLogs}
-          onClose={() => setActivityTarget(null)}
-        />
-      )}
-
-      {reportsTarget && (
-        <SuperadminBranchesOverviewReportsModal
-          branch={reportsTarget}
-          onClose={() => setReportsTarget(null)}
-        />
-      )}
-
+      {detailsTarget && <SuperadminBranchesOverviewDetailsModal branch={detailsTarget} onClose={() => setDetailsTarget(null)} />}
+      {activityTarget && <SuperadminBranchesOverviewActivityModal branch={activityTarget} logs={auditLogs} onClose={() => setActivityTarget(null)} />}
+      {reportsTarget && <SuperadminBranchesOverviewReportsModal branch={reportsTarget} onClose={() => setReportsTarget(null)} />}
       {suspendTarget && (
         <SuperadminBranchesOverviewSuspendModal
           branch={suspendTarget}
           onClose={() => setSuspendTarget(null)}
-          onConfirm={(branchId, reason) => {
-            suspendBranch(branchId, reason);
-            showToast(`Branch "${suspendTarget.name}" suspended. Sibling branches remain operational.`);
-          }}
+          onConfirm={(branchId, reason) => { suspendBranch(branchId, reason); showToast(`Branch "${suspendTarget.name}" suspended. Sibling branches remain operational.`); }}
         />
       )}
     </div>

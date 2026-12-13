@@ -19,7 +19,7 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
         <div className="eng-att-name flex items-center gap-2">
           <span>{student.name}</span>
           {isOverstay && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-rose-600 text-white motion-safe:animate-pulse">
+            <span className="px-2 py-0.5 rounded-full text-micro font-extrabold uppercase bg-rose-600 text-white motion-safe:animate-pulse">
               Overstay Alert
             </span>
           )}
@@ -40,7 +40,7 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
               <button
                 type="button"
                 onClick={() => onViewHistory(student)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-500 hover:text-indigo-400 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer underline underline-offset-2 motion-safe:transition-colors ml-0.5"
+                className="inline-flex items-center gap-1 text-micro font-semibold text-indigo-500 hover:text-indigo-400 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer underline underline-offset-2 motion-safe:transition-colors ml-0.5"
                 title={`View ${student.name}'s month-wise attendance history & calendar`}
               >
                 <Calendar size={11} /> Monthly History
@@ -51,7 +51,7 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
               <span>·</span>
               <Link
                 href={MANAGER_ATTENDANCE_DAILY_ROUTES.memberMonthlyHistory(student.smartId)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-500 hover:text-indigo-400 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer underline underline-offset-2 motion-safe:transition-colors ml-0.5"
+                className="inline-flex items-center gap-1 text-micro font-semibold text-indigo-500 hover:text-indigo-400 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer underline underline-offset-2 motion-safe:transition-colors ml-0.5"
                 title={`View ${student.name}'s month-wise attendance history & calendar`}
               >
                 <Calendar size={11} /> Monthly History
@@ -95,7 +95,7 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
             <button
               type="button"
               onClick={() => onEvictOverstay(student)}
-              className="ml-auto px-2.5 py-1 text-[11px] font-bold rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-xs motion-safe:transition-all cursor-pointer whitespace-nowrap"
+              className="ml-auto px-2.5 py-1 text-micro font-bold rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-xs motion-safe:transition-all cursor-pointer whitespace-nowrap"
               title={`Notify ${student.name} to vacate seat for incoming shift`}
             >
               Evict / Vacate Seat

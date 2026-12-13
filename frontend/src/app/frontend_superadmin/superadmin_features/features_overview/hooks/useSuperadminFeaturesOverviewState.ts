@@ -2,11 +2,9 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { fetchPlatformModuleStates, updatePlatformToggle } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
-import type { PlatformModuleState, ModuleDefinition, TenantModuleOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
+import { fetchPlatformModuleStates, fetchFeatureTenants, updatePlatformToggle } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
+import type { PlatformModuleState, ModuleDefinition, TenantModuleOverride, FeatureTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
-import { INITIAL_PLATFORM_MODULE_STATES, MOCK_TENANTS_LIST, type MockTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/mocks/fixtures/superadmin_features_overview.fixtures';
 import { buildComputedFeatureModules, filterFeatureModules } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
 import { useSuperadminFeaturesOverrides } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverrides';
 
@@ -16,15 +14,14 @@ const DEFAULT_STATES = (): PlatformModuleState[] =>
   }));
 
 export function useSuperadminFeaturesOverviewState() {
-  const [platformStates, setPlatformStates] = useState<PlatformModuleState[]>(() =>
-    isFrontendDemoModeEnabled() ? INITIAL_PLATFORM_MODULE_STATES : DEFAULT_STATES(),
-  );
+  const [platformStates, setPlatformStates] = useState<PlatformModuleState[]>(DEFAULT_STATES);
+  const [tenantsList, setTenantsList] = useState<FeatureTenantOption[]>([]);
 
   useEffect(() => {
     let active = true;
     void fetchPlatformModuleStates()
       .then((res) => {
-        if (!res.success && !isFrontendDemoModeEnabled()) throw new Error(res.message || 'Failed to load feature states');
+        if (!res.success) throw new Error(res.message || 'Failed to load feature states');
         const items = extractSuperadminArray(res);
         if (active && items && items.length > 0) {
           const byId = new Map((items as PlatformModuleState[]).map((item) => [item.moduleId, item]));
@@ -34,9 +31,15 @@ export function useSuperadminFeaturesOverviewState() {
         }
       })
       .catch((err) => {
-        if (!isFrontendDemoModeEnabled()) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load feature states', { id: 'superadmin:features_overview:load-states-error' });
-        }
+        toast.error(err instanceof Error ? err.message : 'Failed to load feature states', { id: 'superadmin:features_overview:load-states-error' });
+      });
+    void fetchFeatureTenants()
+      .then((res) => {
+        if (!res.success) throw new Error(res.message || 'Failed to load tenant directory');
+        if (active && Array.isArray(res.data)) setTenantsList(res.data);
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to load tenant directory', { id: 'superadmin:features_overview:load-tenants-error' });
       });
     return () => { active = false; };
   }, []);
@@ -57,7 +60,7 @@ export function useSuperadminFeaturesOverviewState() {
     notifyTimerRef.current = window.setTimeout(() => setNotification(null), 3500);
   }, []);
 
-  const selectedTenant: MockTenantOption | undefined = useMemo(() => MOCK_TENANTS_LIST.find((t) => t.id === selectedTenantId), [selectedTenantId]);
+  const selectedTenant: FeatureTenantOption | undefined = useMemo(() => tenantsList.find((t) => t.id === selectedTenantId), [tenantsList, selectedTenantId]);
   const selectedBranch = useMemo(() => (!selectedTenant || selectedBranchId === 'all' ? undefined : selectedTenant.branches.find((b) => b.id === selectedBranchId)), [selectedTenant, selectedBranchId]);
 
   const togglePlatformDefault = useCallback((moduleId: string) => {
@@ -93,7 +96,7 @@ export function useSuperadminFeaturesOverviewState() {
   return {
     platformStates, overrides: overridesHook.overrides, selectedTenantId, selectedBranchId, selectedTenant, selectedBranch,
     categoryFilter, searchQuery, notification, isOverrideModalOpen, targetModule, computedModules, filteredModules,
-    tenantsList: MOCK_TENANTS_LIST,
+    tenantsList,
     setSelectedTenantId: useCallback((tId: string) => { setSelectedTenantId(tId); setSelectedBranchId('all'); }, []),
     setSelectedBranchId, setCategoryFilter, setSearchQuery, togglePlatformDefault, togglePlanEntitlement,
     toggleLibraryModule: overridesHook.toggleLibraryModule, resetModuleOverride: overridesHook.resetModuleOverride,

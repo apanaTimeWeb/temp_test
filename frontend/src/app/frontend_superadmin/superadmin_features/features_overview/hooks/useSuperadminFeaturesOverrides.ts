@@ -2,18 +2,16 @@
 import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { fetchTenantOverrides, saveTenantOverride, deleteTenantOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
-import type { PlatformModuleState, TenantModuleOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
+import type { PlatformModuleState, TenantModuleOverride, FeatureTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
-import { INITIAL_TENANT_OVERRIDES, type MockTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/mocks/fixtures/superadmin_features_overview.fixtures';
 import { computeEffectiveAccess } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
 import { filterOutOverride, createOneClickOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overrides_helpers';
 import { useSuperadminFeaturesBulkOverrides } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesBulkOverrides';
 
 interface UseOverridesProps {
   platformStates: PlatformModuleState[];
-  selectedTenant: MockTenantOption | undefined;
+  selectedTenant: FeatureTenantOption | undefined;
   selectedTenantId: string;
   selectedBranch: { id: string; name: string } | undefined;
   selectedBranchId: string;
@@ -24,22 +22,18 @@ interface UseOverridesProps {
 export function useSuperadminFeaturesOverrides({
   platformStates, selectedTenant, selectedTenantId, selectedBranch, selectedBranchId, togglePlatformDefault, showNotification,
 }: UseOverridesProps) {
-  const [overrides, setOverrides] = useState<TenantModuleOverride[]>(() =>
-    isFrontendDemoModeEnabled() ? INITIAL_TENANT_OVERRIDES : [],
-  );
+  const [overrides, setOverrides] = useState<TenantModuleOverride[]>([]);
 
   useEffect(() => {
     let active = true;
     void fetchTenantOverrides()
       .then((res) => {
-        if (!res.success && !isFrontendDemoModeEnabled()) throw new Error(res.message || 'Failed to load overrides');
+        if (!res.success) throw new Error(res.message || 'Failed to load overrides');
         const items = extractSuperadminArray<TenantModuleOverride>(res);
         if (active && items) setOverrides(items);
       })
       .catch((err) => {
-        if (!isFrontendDemoModeEnabled()) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load overrides', { id: 'superadmin:features_overview:load-overrides-error' });
-        }
+        toast.error(err instanceof Error ? err.message : 'Failed to load overrides', { id: 'superadmin:features_overview:load-overrides-error' });
       });
     return () => { active = false; };
   }, []);

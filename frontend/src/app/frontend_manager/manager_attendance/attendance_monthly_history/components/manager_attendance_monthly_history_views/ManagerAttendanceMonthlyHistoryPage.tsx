@@ -8,7 +8,6 @@ import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES } from '@/app/frontend_manage
 import { useManagerAttendanceMonthlyHistoryData } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/hooks/useManagerAttendanceMonthlyHistoryData';
 import type { ManagerAttendanceMonthlyHistoryMainProps } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryMainTypes';
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryTypes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -28,20 +27,9 @@ export default function ManagerAttendanceMonthlyHistoryPage({
   const resolvedMonth = month ?? searchParams?.get('month') ?? undefined;
   const resolvedView = view ?? searchParams?.get('view') ?? undefined;
 
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { students, initialDemoStudents } = useManagerAttendanceMonthlyHistoryData(resolvedMonth, isDemoMode);
+  const { students } = useManagerAttendanceMonthlyHistoryData(resolvedMonth);
 
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(() => {
-    if (!resolvedId && !resolvedSmartId) return null;
-    const source = isDemoMode ? initialDemoStudents : [];
-    return (
-      source.find(
-        (s) =>
-          (resolvedId && s.id === resolvedId) ||
-          (resolvedSmartId && s.smartId.toLowerCase() === resolvedSmartId.toLowerCase())
-      ) ?? null
-    );
-  });
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
 
   useEffect(() => {
     if (!resolvedId && !resolvedSmartId) return;

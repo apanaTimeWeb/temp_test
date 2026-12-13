@@ -53,74 +53,74 @@ export default function SuperadminBillingOutstandingRevenueReports() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 border-b border-indigo-500/20 pb-3 overflow-x-auto text-xs font-semibold">
-        <Link href={SUPERADMIN_BILLING_REVENUE_REPORTS_ROUTES.invoices} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-indigo-950/20 whitespace-nowrap">
+      <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto text-xs font-semibold">
+        <Link href={SUPERADMIN_BILLING_REVENUE_REPORTS_ROUTES.invoices} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover whitespace-nowrap motion-safe:transition-colors">
           <Receipt size={14} /> <span>Tax Invoices & Billing</span>
         </Link>
-        <Link href={SUPERADMIN_BILLING_REVENUE_REPORTS_ROUTES.transactions} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-indigo-950/20 whitespace-nowrap">
+        <Link href={SUPERADMIN_BILLING_REVENUE_REPORTS_ROUTES.transactions} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover whitespace-nowrap motion-safe:transition-colors">
           <CreditCard size={14} /> <span>Transactions & Ledger</span>
         </Link>
-        <Link href={SUPERADMIN_BILLING_REVENUE_REPORTS_ROUTES.root} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 text-white shadow-md whitespace-nowrap">
+        <Link href={SUPERADMIN_BILLING_REVENUE_REPORTS_ROUTES.root} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-on-primary shadow-card whitespace-nowrap">
           <BarChart3 size={14} /> <span>Outstanding & Revenue</span>
         </Link>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-indigo-500/25 bg-gradient-to-r from-indigo-50/60 dark:from-indigo-950/60 to-slate-50 dark:to-[#0c0f2b] backdrop-blur-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-card shadow-card">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="text-indigo-600 dark:text-indigo-400" size={20} />
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Outstanding Receivables & Revenue Reports</h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+          <div className="flex flex-wrap items-center gap-2">
+            <BarChart3 className="text-primary-text" size={20} />
+            <h1 className="text-lg font-bold text-text-primary tracking-tight">Outstanding Receivables & Revenue Reports</h1>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-border">
               <AlertTriangle size={11} /> Dunning Active
             </span>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-text-secondary">
             Aging analysis of overdue subscription dues, automated dunning dispatch, and monthly/annual collection breakdowns.
           </p>
         </div>
-        <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-300 hover:text-slate-900 dark:hover:text-white text-xs font-semibold cursor-pointer">
+        <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer self-start sm:self-auto shrink-0 motion-safe:transition-all">
           <Download size={14} /> Export Aging CSV
         </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl border border-emerald-500/20 bg-gradient-to-b from-white dark:from-[#06201a]/80 to-slate-50 dark:to-[#090d29]/95">
-          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">November Collections</div>
-          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">₹42,939</div>
-          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 flex items-center gap-1">
-            <TrendingUp size={12} className="text-emerald-600 dark:text-emerald-400" /> +14.2% MoM growth
+        <div className="p-4 rounded-2xl border border-border bg-card shadow-card">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">November Collections</div>
+          <div className="text-2xl font-extrabold text-success-text font-mono">₹42,939</div>
+          <div className="text-xs text-text-secondary mt-1 flex items-center gap-1">
+            <TrendingUp size={12} className="text-success-text" /> +14.2% MoM growth
           </div>
         </div>
-        <div className="p-4 rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0e1338]/80 to-slate-50 dark:to-[#090d29]/95">
-          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Annual FY26-27 Revenue</div>
-          <div className="text-2xl font-extrabold text-indigo-700 dark:text-indigo-300 font-mono">₹4,82,600</div>
-          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">₹73,616 GST Collected (18%)</div>
+        <div className="p-4 rounded-2xl border border-border bg-card shadow-card">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">Annual FY26-27 Revenue</div>
+          <div className="text-2xl font-extrabold text-primary-text font-mono">₹4,82,600</div>
+          <div className="text-xs text-text-secondary mt-1">₹73,616 GST Collected (18%)</div>
         </div>
-        <div className="p-4 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-white dark:from-[#241705]/80 to-slate-50 dark:to-[#090d29]/95">
-          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">0-30 Days Overdue</div>
-          <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">₹14,750</div>
-          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">2 Delinquent Libraries</div>
+        <div className="p-4 rounded-2xl border border-border bg-card shadow-card">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">0-30 Days Overdue</div>
+          <div className="text-2xl font-extrabold text-warning-text font-mono">₹14,750</div>
+          <div className="text-xs text-text-secondary mt-1">2 Delinquent Libraries</div>
         </div>
-        <div className="p-4 rounded-2xl border border-rose-500/20 bg-gradient-to-b from-white dark:from-[#220a14]/80 to-slate-50 dark:to-[#090d29]/95">
-          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">31-60+ Days Overdue</div>
-          <div className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 font-mono">₹5,900</div>
-          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 flex items-center gap-1 text-rose-700 dark:text-rose-300">
+        <div className="p-4 rounded-2xl border border-border bg-card shadow-card">
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">31-60+ Days Overdue</div>
+          <div className="text-2xl font-extrabold text-danger-text font-mono">₹5,900</div>
+          <div className="text-xs mt-1 flex items-center gap-1 text-danger-text">
             <ShieldAlert size={12} /> Eligible for Suspension
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#090d29]/95 overflow-hidden shadow-xl">
-        <div className="p-4 border-b border-indigo-500/20 bg-white dark:bg-[#06081a]/95 flex items-center justify-between">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
+        <div className="p-4 border-b border-border bg-surface-zebra flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <AlertOctagon size={16} className="text-rose-600 dark:text-rose-400" />
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Overdue Subscriptions & Automated Dunning Queue</h2>
+            <AlertOctagon size={16} className="text-danger-text shrink-0" />
+            <h2 className="text-sm font-bold text-text-primary">Overdue Subscriptions & Automated Dunning Queue</h2>
           </div>
-          <span className="text-xs text-slate-600 dark:text-slate-400">{records.length} Pending Collections</span>
+          <span className="text-xs text-text-secondary">{records.length} Pending Collections</span>
         </div>
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="border-b border-indigo-500/15 bg-white dark:bg-[#060818] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold text-[11px] whitespace-nowrap">
+            <thead className="border-b border-border bg-surface-zebra text-text-secondary uppercase tracking-wider font-semibold text-xs whitespace-nowrap">
               <tr>
                 <th className="p-3.5">Tenant Library</th>
                 <th className="p-3.5">Invoice ID</th>
@@ -130,31 +130,46 @@ export default function SuperadminBillingOutstandingRevenueReports() {
                 <th className="p-3.5 text-right">Dunning Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-indigo-500/10 text-slate-700 dark:text-slate-300">
-              {paginatedRecords.map((r) => (
-                <tr key={r.id} className="hover:bg-indigo-500/10 motion-safe:transition-colors">
-                  <td className="p-3.5 font-bold text-text-primary">{r.tenant}</td>
-                  <td className="p-3.5 font-mono text-indigo-700 dark:text-indigo-300">{r.invoiceId}</td>
-                  <td className="p-3.5">
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${r.daysOverdue > 30 ? 'border-rose-500/30 bg-rose-500/15 text-rose-400' : 'border-amber-500/30 bg-amber-500/15 text-amber-400'}`}>
-                      <Clock size={10} /> {r.daysOverdue} Days
-                    </span>
-                  </td>
-                  <td className="p-3.5 text-right font-mono font-bold text-rose-600 dark:text-rose-400">₹{r.amount.toLocaleString('en-IN')}</td>
-                  <td className="p-3.5">
-                    <div className="text-slate-800 dark:text-slate-200 font-medium">{r.contact}</div>
-                    <div className="text-[10px] text-slate-500">{r.phone}</div>
-                  </td>
-                  <td className="p-3.5 text-right space-x-2">
-                    <button type="button" onClick={() => handleSendReminder(r.tenant, r.phone)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25 text-[11px] font-semibold cursor-pointer" title="Dispatch WhatsApp Dunning Reminder">
-                      <Send size={11} /> Remind
-                    </button>
-                    <button type="button" onClick={() => applyLocalLateFee(r.id)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 text-[11px] font-semibold cursor-pointer" title="Apply Late Fee Penalty">
-                      +₹500 Fee
-                    </button>
+            <tbody className="divide-y divide-border text-text-primary">
+              {paginatedRecords.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="p-8 text-center text-xs text-text-secondary">
+                    No overdue tenant accounts found.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                paginatedRecords.map((r) => {
+                  const maskedPhone = r.phone && r.phone !== '—'
+                    ? r.phone.replace(/.(?=.{4})/g, '*')
+                    : '—';
+                  return (
+                    <tr key={r.id} className="hover:bg-surface-hover motion-safe:transition-colors">
+                      <td className="p-3.5 font-bold text-text-primary">{r.tenant || '—'}</td>
+                      <td className="p-3.5 font-mono text-primary-text">{r.invoiceId || '—'}</td>
+                      <td className="p-3.5">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${r.daysOverdue > 30 ? 'border-border bg-danger-bg text-danger-text' : 'border-border bg-warning-bg text-warning-text'}`}>
+                          <Clock size={10} /> {r.daysOverdue} Days
+                        </span>
+                      </td>
+                      <td className="p-3.5 text-right font-mono font-bold text-danger-text">₹{r.amount.toLocaleString('en-IN')}</td>
+                      <td className="p-3.5">
+                        <div className="text-text-primary font-medium">{r.contact || '—'}</div>
+                        <div className="text-xs text-text-secondary font-mono">{maskedPhone}</div>
+                      </td>
+                      <td className="p-3.5 text-right">
+                        <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+                          <button type="button" onClick={() => handleSendReminder(r.tenant, r.phone)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-colors" title="Dispatch WhatsApp Dunning Reminder">
+                            <Send size={11} /> Remind
+                          </button>
+                          <button type="button" onClick={() => applyLocalLateFee(r.id)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-warning-bg text-warning-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-colors" title="Apply Late Fee Penalty">
+                            +₹500 Fee
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>

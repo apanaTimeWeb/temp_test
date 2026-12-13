@@ -1,0 +1,50 @@
+'use client';
+// RESPONSIBILITY: Renders the live coupon voucher preview card inside the create/draft dialog.
+
+import { Building2 } from 'lucide-react';
+
+interface AdminMembersCouponsPreviewCardProps {
+  code: string;
+  type: 'Flat' | 'Percent';
+  discount: string | number;
+  branch: string;
+  maxUses: string | number;
+  expiry: string;
+}
+
+export function AdminMembersCouponsPreviewCard({
+  code,
+  type,
+  discount,
+  branch,
+  maxUses,
+  expiry,
+}: AdminMembersCouponsPreviewCardProps) {
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-dashed border-border-focus bg-primary-subtle p-4 shadow-card">
+      <div className="flex items-center justify-between gap-3 px-2">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-base font-extrabold tracking-widest text-primary">
+              {code ? code.toUpperCase() : 'COUPONCODE'}
+            </span>
+            <span className="rounded-full bg-card border border-border-focus px-2 py-0.5 text-micro font-bold text-primary uppercase">
+              {type === 'Percent' ? `${discount || 0}% OFF` : `₹${discount || 0} OFF`}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-micro text-text-secondary">
+            <span className="flex items-center gap-1">
+              <Building2 size={11} className="text-primary" aria-hidden="true" /> {branch}
+            </span>
+            <span>•</span>
+            <span>Max Uses: {maxUses || '—'}</span>
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-micro uppercase tracking-wider text-text-secondary">Expires</div>
+          <div className="text-xs font-semibold text-text-primary">{expiry || 'No Date'}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

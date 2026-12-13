@@ -172,7 +172,7 @@ export function AdminShiftsManagementEditModal({
               </span>
             </div>
             {isOvernight && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-purple-text bg-purple-bg px-2 py-0.5 text-[10px] font-semibold text-purple-text">
+              <span className="inline-flex items-center gap-1 rounded-full border border-purple-text bg-purple-bg px-2 py-0.5 text-micro font-semibold text-purple-text">
                 <Moon size={10} aria-hidden="true" /> Crosses Midnight
               </span>
             )}

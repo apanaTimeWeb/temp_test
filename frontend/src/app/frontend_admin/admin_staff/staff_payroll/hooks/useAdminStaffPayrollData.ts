@@ -2,19 +2,17 @@
 // DATA FLOW: staff_payroll hook -> this data hook -> staff_payroll.api -> backend; normalizes live records and reconciles financial disbursals authoritatively.
 
 import { disburseAdminStaffPayroll, fetchAdminStaffPayroll } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api';
-import { ADMIN_STAFF_PAYROLL_DEMO_DATA } from '@/app/frontend_admin/admin_staff/staff_payroll/config/admin_staff_payroll.demo_data';
 import type { DisburseSalaryInput, StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-export function useAdminStaffPayrollData(effectiveBranchId: string, isDemoMode: boolean) {
+export function useAdminStaffPayrollData(effectiveBranchId: string) {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
-  const [records, setRecords] = useState<StaffSalaryRecord[]>(() => (isDemoMode ? ADMIN_STAFF_PAYROLL_DEMO_DATA : []));
+  const [records, setRecords] = useState<StaffSalaryRecord[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchAdminStaffPayroll()
       .then((res) => {
@@ -29,7 +27,7 @@ export function useAdminStaffPayrollData(effectiveBranchId: string, isDemoMode: 
         toast.error(err instanceof Error ? err.message : 'Failed to load staff payroll.', { id: 'admin-staff-payroll-fetch-error' });
       });
     return () => { active = false; };
-  }, [effectiveBranchId, isDemoMode]);
+  }, [effectiveBranchId]);
 
   const disburseSingle = useCallback(async (input: DisburseSalaryInput) => {
     const target = records.find((r) => r.id === input.payrollId);
@@ -37,11 +35,6 @@ export function useAdminStaffPayrollData(effectiveBranchId: string, isDemoMode: 
       r.id === input.payrollId ? { ...r, status: 'DISBURSED', disbursedAt: new Date().toISOString(), paymentMethod: input.paymentMethod, transactionRef: input.transactionRef } : r
     )));
     const notifySuccess = () => toast.success(t('TOAST_DISBURSE_SUCCESS', { name: target?.staffName ?? 'Staff Member', amount: target?.netPayable.toLocaleString('en-IN') ?? '0' }), { id: 'admin-staff-payroll-disburse' });
-    if (isDemoMode) {
-      applyLocal();
-      notifySuccess();
-      return true;
-    }
     try {
       const res = await disburseAdminStaffPayroll(input);
       if (!res.success) {
@@ -55,7 +48,7 @@ export function useAdminStaffPayrollData(effectiveBranchId: string, isDemoMode: 
       toast.error(err instanceof Error ? err.message : 'Failed to disburse salary', { id: 'admin-staff-payroll-disburse-error' });
       return false;
     }
-  }, [isDemoMode, records, t]);
+  }, [records, t]);
 
   const disburseBulk = useCallback(async (selectedMonth: string) => {
     const pendingList = records.filter((r) => r.status !== 'DISBURSED' && (!selectedMonth || r.month === selectedMonth));
@@ -71,11 +64,6 @@ export function useAdminStaffPayrollData(effectiveBranchId: string, isDemoMode: 
         ? { ...r, status: 'DISBURSED' as const, disbursedAt: timestamp, paymentMethod: 'BANK_TRANSFER' as const, transactionRef: bulkRef }
         : r
     )));
-    if (isDemoMode) {
-      markBulkLocal();
-      toast.success(`Bulk disbursed ₹${totalDisbursedSum.toLocaleString('en-IN')} to ${pendingList.length} staff members`, { id: 'admin-staff-payroll-bulk-success' });
-      return;
-    }
     const results = await Promise.allSettled(
       pendingList.map(async (r) => ({ id: r.id, res: await disburseAdminStaffPayroll({ payrollId: r.id, paymentMethod: 'BANK_TRANSFER', transactionRef: bulkRef }) })),
     );
@@ -88,7 +76,7 @@ export function useAdminStaffPayrollData(effectiveBranchId: string, isDemoMode: 
     } else {
       toast.error('Failed to bulk disburse payroll.', { id: 'admin-staff-payroll-bulk-error' });
     }
-  }, [isDemoMode, records]);
+  }, [records]);
 
   return { records, disburseSingle, disburseBulk };
 }

@@ -68,7 +68,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
               </div>
               <div className="leading-tight">
                 <span className="font-semibold text-xs text-text-primary block">{parts[0] || ''}</span>
-                <span className="font-mono text-[11px] text-text-secondary block">{parts.slice(1).join(' ')}</span>
+                <span className="font-mono text-xs text-text-secondary block">{parts.slice(1).join(' ')}</span>
               </div>
             </div>
           </div>
@@ -91,9 +91,9 @@ export function buildAdminCommunicationWhatsappLogColumns(
               <div className="min-w-0">
                 <span className="font-bold text-xs text-text-primary truncate block">{p.data.student}</span>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="font-mono text-[11px] text-success-text font-medium">{p.data.phone}</span>
+                  <span className="font-mono text-xs text-success-text font-medium">{p.data.phone}</span>
                   {p.data.branch && (
-                    <span className="text-[10px] bg-surface border border-border px-1.5 py-0.5 rounded text-text-secondary truncate max-w-[90px]">
+                    <span className="text-xs bg-surface border border-border px-1.5 py-0.5 rounded text-text-secondary truncate max-w-[90px]">
                       {p.data.branch}
                     </span>
                   )}
@@ -136,12 +136,12 @@ export function buildAdminCommunicationWhatsappLogColumns(
         return (
           <div className="flex h-full items-center">
             {isAutoApi ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-info bg-info-bg px-2 py-0.5 text-[11px] font-semibold text-info-text">
+              <span className="inline-flex items-center gap-1 rounded-full border border-info bg-info-bg px-2 py-0.5 text-xs font-semibold text-info-text">
                 <Server size={11} className="text-info-text" />
                 Server API (1x Auto)
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.5 text-[11px] font-semibold text-success-text">
+              <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.5 text-xs font-semibold text-success-text">
                 <Smartphone size={11} className="text-success-text" />
                 WhatsApp Web (Free)
               </span>
@@ -186,7 +186,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
             >
               <span className={`h-1.5 w-1.5 rounded-full ${conf.dot}`} />
               <span>{t(ADMIN_COMMUNICATION_WHATSAPP_LOG_STATUS_LABEL[statusKey] ?? 'WHATSAPP_STATUS_UNKNOWN')}</span>
-              <span className="font-mono text-[10px] opacity-75">{conf.icon}</span>
+              <span className="font-mono text-xs opacity-75">{conf.icon}</span>
             </span>
           </div>
         );
@@ -202,7 +202,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
         if (err) {
           return (
             <div className="flex h-full items-center">
-              <span className="inline-flex items-center gap-1 rounded-md bg-danger-bg border border-danger px-2 py-0.5 text-[11px] font-semibold text-danger-text truncate max-w-[140px]" title={err}>
+              <span className="inline-flex items-center gap-1 rounded-md bg-danger-bg border border-danger px-2 py-0.5 text-xs font-semibold text-danger-text truncate max-w-[140px]" title={err}>
                 <AlertCircle size={11} className="shrink-0 text-danger-text" />
                 <span className="truncate">{err}</span>
               </span>

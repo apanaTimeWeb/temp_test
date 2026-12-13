@@ -8,12 +8,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, BookOpen, Send, KeyRound } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import {
-  PublicAuthPasswordRecoveryApiError,
-  getPublicAuthPasswordRecoveryApiErrorMessage,
-} from '@/app/public_auth/auth_password_recovery/api/PublicAuthPasswordRecoveryApi';
+  extractPublicAuthPasswordRecoveryValidationErrors,
+  resolvePublicAuthPasswordRecoveryErrorMessage,
+  usePublicAuthPasswordRecoveryMutation,
+} from '@/app/public_auth/auth_password_recovery/hooks/usePublicAuthPasswordRecoveryMutation';
 import { PUBLIC_AUTH_PASSWORD_RECOVERY_URLS } from '@/app/public_auth/auth_password_recovery/config/public_auth_password_recovery_url_config';
 import '@/app/public_auth/auth_password_recovery/components/PublicAuthPasswordRecoveryStyles.css';
-import { usePublicAuthPasswordRecoveryMutation } from '@/app/public_auth/auth_password_recovery/hooks/usePublicAuthPasswordRecoveryMutation';
 import { usePublicAuthPasswordRecoveryIdempotencyKey } from '@/app/public_auth/auth_password_recovery/hooks/usePublicAuthPasswordRecoveryIdempotencyKey';
 import { publicAuthPasswordRecoveryRequestFixture } from '@/app/public_auth/auth_password_recovery/mocks/fixtures/PublicAuthPasswordRecoveryFixtures';
 import {
@@ -64,7 +64,7 @@ export default function PublicAuthPasswordRecoveryPage() {
       setRequestAccepted(true);
     } catch (error) {
       const fieldMap: Record<string, keyof PublicAuthPasswordRecoveryFormData> = { identity: 'identity' };
-      const validationErrors = error instanceof PublicAuthPasswordRecoveryApiError ? error.validationErrors : [];
+      const validationErrors = extractPublicAuthPasswordRecoveryValidationErrors(error);
       let hasUnknownField = false;
       for (const validationError of validationErrors) {
         const field = fieldMap[validationError.field];
@@ -77,7 +77,7 @@ export default function PublicAuthPasswordRecoveryPage() {
       if (validationErrors.length === 0 || hasUnknownField) {
         setError('root.server', {
           type: 'server',
-          message: getPublicAuthPasswordRecoveryApiErrorMessage(error, {
+          message: resolvePublicAuthPasswordRecoveryErrorMessage(error, {
             configuration: t('errors.configuration'),
             connection: t('errors.connection'),
             requestFailed: t('errors.requestFailed'),
@@ -89,7 +89,7 @@ export default function PublicAuthPasswordRecoveryPage() {
   };
 
   return (
-    <main className="rec-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-slate-900 dark:text-white overflow-hidden">
+    <main className="rec-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-primary overflow-hidden">
       <div className="absolute inset-0 rec-dot-grid opacity-50" />
       <div className="rec-aurora-orb-1" />
       <div className="rec-aurora-orb-2" />
@@ -98,7 +98,7 @@ export default function PublicAuthPasswordRecoveryPage() {
         <Link
           data-testid="auth-forgot-back-to-login-link"
           href={PUBLIC_AUTH_PASSWORD_RECOVERY_URLS.LOGIN}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-indigo-500/20 bg-indigo-50/60 dark:bg-indigo-950/60 px-4 py-2 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/60 dark:hover:bg-indigo-900/60 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/20 bg-primary-subtle px-4 py-2 text-xs font-bold text-primary hover:opacity-90 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" /> {t('COMMON.backToLogin')}
         </Link>
@@ -106,12 +106,12 @@ export default function PublicAuthPasswordRecoveryPage() {
         <div className="flex flex-col items-center justify-center gap-2">
           <div className="flex items-center gap-3">
             <div className="relative w-11 h-11">
-              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-xl blur-md opacity-80" />
-              <div className="relative w-11 h-11 bg-gradient-to-br from-indigo-500 via-indigo-600 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg border border-white/20">
-                <BookOpen className="w-5 h-5 text-white" />
+              <div className="absolute inset-0 bg-primary rounded-xl blur-md opacity-40" />
+              <div className="relative w-11 h-11 bg-primary rounded-xl flex items-center justify-center shadow-lg border border-border">
+                <BookOpen className="w-5 h-5 text-primary-foreground" />
               </div>
             </div>
-            <span className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            <span className="text-2xl font-black tracking-tight text-primary">
               Library<span className="rec-gradient-text">OS</span>
             </span>
           </div>
@@ -121,13 +121,13 @@ export default function PublicAuthPasswordRecoveryPage() {
           {!requestAccepted ? (
             <>
               <header className="mb-6 space-y-3 text-center">
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-50/70 dark:from-indigo-950/70 to-violet-100/70 dark:to-violet-950/70 border border-indigo-500/30 mx-auto shadow-lg">
-                  <KeyRound size={22} className="text-indigo-600 dark:text-indigo-400" />
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-subtle border border-primary/30 mx-auto shadow-lg">
+                  <KeyRound size={22} className="text-primary" />
                 </div>
-                <h1 id="auth-forgot-title" className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+                <h1 id="auth-forgot-title" className="text-2xl font-black tracking-tight text-primary">
                   {t('FORGOT.title')}
                 </h1>
-                <p className="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">{t('FORGOT.description')}</p>
+                <p className="text-xs sm:text-sm leading-relaxed text-secondary">{t('FORGOT.description')}</p>
               </header>
 
               <form data-testid="auth-forgot-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
@@ -143,7 +143,7 @@ export default function PublicAuthPasswordRecoveryPage() {
                           shouldValidate: true,
                         })
                       }
-                      className="rounded-lg border border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/60 dark:hover:bg-indigo-900/60 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="rounded-lg border border-primary/30 bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {t('COMMON.demoFill')}
                     </button>
@@ -151,9 +151,9 @@ export default function PublicAuthPasswordRecoveryPage() {
                 )}
 
                 <div className="space-y-1.5">
-                  <label htmlFor="auth-forgot-identity" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  <label htmlFor="auth-forgot-identity" className="block text-xs font-bold text-primary uppercase tracking-wider">
                     {t('FORGOT.identityLabel')}
-                    <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">*</span>
+                    <span aria-hidden="true" className="ml-1 text-primary">*</span>
                     <span className="sr-only">{t('COMMON.required')}</span>
                   </label>
                   <input
@@ -171,16 +171,16 @@ export default function PublicAuthPasswordRecoveryPage() {
                     className={`rec-input-field min-h-11 w-full rounded-xl px-4 py-3 text-sm ${errors.identity ? 'rec-input-error' : ''}`}
                   />
                   {errors.identity ? (
-                    <p id="auth-forgot-identity-error" data-testid="auth-forgot-identity-validation-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
+                    <p id="auth-forgot-identity-error" data-testid="auth-forgot-identity-validation-error" className="text-xs text-danger font-medium flex items-center gap-1 mt-1" role="alert">
                       <span>⚠</span>{errors.identity.message}
                     </p>
                   ) : (
-                    <p id="auth-forgot-identity-help" className="text-xs text-slate-600 dark:text-slate-400">{t('FORGOT.helper')}</p>
+                    <p id="auth-forgot-identity-help" className="text-xs text-secondary">{t('FORGOT.helper')}</p>
                   )}
                 </div>
 
                 {errors.root?.server?.message && (
-                  <p data-testid="auth-forgot-server-error-state" className="rounded-xl border border-rose-500/30 bg-rose-50/60 dark:bg-rose-950/60 p-3 text-xs sm:text-sm text-rose-700 dark:text-rose-300 flex items-center gap-2" role="alert">
+                  <p data-testid="auth-forgot-server-error-state" className="rounded-xl border border-danger/30 bg-danger-bg p-3 text-xs sm:text-sm text-danger flex items-center gap-2" role="alert">
                     <span>⚠️</span>
                     <span>{errors.root.server.message}</span>
                   </p>
@@ -190,9 +190,9 @@ export default function PublicAuthPasswordRecoveryPage() {
                   data-testid="auth-forgot-submit"
                   type="submit"
                   disabled={isBusy}
-                  className="rec-shimmer-btn rec-glow-indigo flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black text-white hover:opacity-95 motion-safe:active:scale-95 motion-safe:transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shadow-lg mt-2"
+                  className="rec-shimmer-btn rec-glow-indigo flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black text-primary-foreground hover:opacity-95 motion-safe:active:scale-95 motion-safe:transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shadow-lg mt-2"
                 >
-                  {isBusy && <span className="h-4 w-4 motion-safe:animate-spin rounded-full border-2 border-white border-r-transparent" aria-hidden="true" />}
+                  {isBusy && <span className="h-4 w-4 motion-safe:animate-spin rounded-full border-2 border-primary-foreground border-r-transparent" aria-hidden="true" />}
                   <Send size={16} strokeWidth={2} aria-hidden="true" />
                   <span>{isBusy ? t('FORGOT.submitting') : t('FORGOT.submit')}</span>
                 </button>
@@ -200,19 +200,19 @@ export default function PublicAuthPasswordRecoveryPage() {
             </>
           ) : (
             <div data-testid="auth-forgot-accepted-state" className="space-y-4 text-center py-2" role="status" aria-live="polite">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/60 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 mx-auto text-xl font-black" aria-hidden="true">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-success-bg border border-success/30 text-success mx-auto text-xl font-black" aria-hidden="true">
                 ✓
               </span>
-              <h1 id="auth-forgot-title" className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 id="auth-forgot-title" className="text-2xl font-black text-primary tracking-tight">
                 {t('FORGOT.acceptedTitle')}
               </h1>
-              <p className="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">{confirmationMessage}</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">{t('FORGOT.securityNote')}</p>
+              <p className="text-xs sm:text-sm leading-relaxed text-primary">{confirmationMessage}</p>
+              <p className="text-xs text-secondary">{t('FORGOT.securityNote')}</p>
               <div className="pt-2">
                 <Link
                   data-testid="auth-forgot-continue-to-reset-link"
                   href={PUBLIC_AUTH_PASSWORD_RECOVERY_URLS.RESET_PASSWORD}
-                  className="rec-shimmer-btn rec-glow-indigo flex min-h-11 items-center justify-center rounded-xl px-4 py-3 font-bold text-sm text-white hover:opacity-95 motion-safe:transition-all"
+                  className="rec-shimmer-btn rec-glow-indigo flex min-h-11 items-center justify-center rounded-xl px-4 py-3 font-bold text-sm text-primary-foreground hover:opacity-95 motion-safe:transition-all"
                 >
                   {t('FORGOT.continueToReset')}
                 </Link>

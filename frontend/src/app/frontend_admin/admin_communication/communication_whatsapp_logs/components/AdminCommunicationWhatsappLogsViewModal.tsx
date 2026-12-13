@@ -60,7 +60,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
               <div className="mt-1 flex items-center gap-2 text-xs text-on-primary font-mono">
                 <span>+91 {viewLog.phone}</span>
                 {viewLog.branch && (
-                  <span className="rounded-full bg-card px-2 py-0.5 font-sans text-[10px] text-text-primary border border-border">
+                  <span className="rounded-full bg-card px-2 py-0.5 font-sans text-xs text-text-primary border border-border">
                     {viewLog.branch}
                   </span>
                 )}
@@ -80,7 +80,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
 
         <div className="relative min-h-[220px] max-h-[340px] overflow-y-auto bg-surface p-5 space-y-4">
           <div className="relative flex justify-center">
-            <span className="rounded-full bg-card px-3.5 py-1 text-[11px] font-medium text-text-secondary shadow-sm border border-border flex items-center gap-1.5">
+            <span className="rounded-full bg-card px-3.5 py-1 text-xs font-medium text-text-secondary shadow-sm border border-border flex items-center gap-1.5">
               <Calendar size={12} className="text-text-secondary" />
               <span>Dispatched on {viewLog.dateTime}</span>
             </span>
@@ -90,7 +90,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
             <div className="whitespace-pre-wrap text-xs leading-relaxed text-text-primary font-sans select-text">
               {viewLog.message}
             </div>
-            <div className="mt-2 flex items-center justify-end gap-1.5 text-[10px] font-mono text-success-text">
+            <div className="mt-2 flex items-center justify-end gap-1.5 text-xs font-mono text-success-text">
               <span>{viewLog.dateTime.split(' ').slice(-2).join(' ')}</span>
               {viewLog.status === 'Delivered' ? (
                 <span className="text-info-text font-bold flex items-center gap-0.5" title="Delivered">
@@ -116,18 +116,18 @@ export function AdminCommunicationWhatsappLogsViewModal({
         <div className="border-t border-border bg-card p-5 space-y-3.5">
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div className="rounded-xl border border-border bg-surface p-2.5">
-              <span className="text-[10px] uppercase font-semibold text-text-secondary block">Dispatch ID</span>
+              <span className="text-xs uppercase font-semibold text-text-secondary block">Dispatch ID</span>
               <span className="font-mono text-xs font-bold text-text-primary mt-0.5 block">#WA-LOG-00{viewLog.id}</span>
             </div>
             <div className="rounded-xl border border-border bg-surface p-2.5">
-              <span className="text-[10px] uppercase font-semibold text-text-secondary block">Template</span>
+              <span className="text-xs uppercase font-semibold text-text-secondary block">Template</span>
               <span className="text-xs font-bold text-info-text mt-0.5 flex items-center gap-1 truncate">
                 <span>{WHATSAPP_TYPE_ICONS[viewLog.type] || '📱'}</span>
                 <span className="truncate">{t(ADMIN_COMMUNICATION_WHATSAPP_LOG_TYPE_LABEL[viewLog.type] ?? 'WHATSAPP_TYPE_UNKNOWN')}</span>
               </span>
             </div>
             <div className="rounded-xl border border-border bg-surface p-2.5">
-              <span className="text-[10px] uppercase font-semibold text-text-secondary block">Dispatch Mode</span>
+              <span className="text-xs uppercase font-semibold text-text-secondary block">Dispatch Mode</span>
               <span className="text-xs font-bold mt-0.5 flex items-center gap-1 truncate">
                 {isAutoApi ? (
                   <span className="text-info-text flex items-center gap-1"><Server size={11} /> 1x Server API</span>
@@ -137,7 +137,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
               </span>
             </div>
             <div className="rounded-xl border border-border bg-surface p-2.5">
-              <span className="text-[10px] uppercase font-semibold text-text-secondary block">Status</span>
+              <span className="text-xs uppercase font-semibold text-text-secondary block">Status</span>
               <span className={`text-xs font-bold mt-0.5 block ${viewLog.status === 'Delivered' ? 'text-success-text' : viewLog.status === 'Failed' ? 'text-danger-text' : 'text-warning-text'}`}>
                 {viewLog.status}
               </span>
@@ -149,7 +149,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
               <AlertCircle size={16} className="text-danger-text shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold text-danger-text block">{t('WHATSAPP_ERROR_PREFIX')} {viewLog.error}</span>
-                <span className="text-[11px] text-text-secondary mt-0.5 block">
+                <span className="text-xs text-text-secondary mt-0.5 block">
                   The recipient number is not registered on WhatsApp. Verify the student mobile number at reception.
                 </span>
               </div>

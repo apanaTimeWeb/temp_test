@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterDemoRepository';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import { Archive, Calendar, CheckCircle2, Eye, MapPin, Trash2, Wrench } from 'lucide-react';
 
 interface ManagerAssetsRegisterTableRowProps {
@@ -36,12 +36,12 @@ export function ManagerAssetsRegisterTableRow({
       <td className="py-3 px-4">
         <div className="flex flex-col">
           <span className="font-semibold text-primary text-xs">{a.name}</span>
-          <span className="text-[10px] text-secondary font-mono">ID: #{String(a.id).slice(-4)}</span>
+          <span className="text-micro text-secondary font-mono">ID: #{String(a.id).slice(-4)}</span>
         </div>
       </td>
 
       <td className="py-3 px-4">
-        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border ${categoryColor}`}>
+        <span className={`inline-flex items-center px-2 py-0.5 rounded text-micro font-semibold border ${categoryColor}`}>
           {categoryLabel(a.category)}
         </span>
       </td>

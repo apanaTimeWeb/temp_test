@@ -20,14 +20,12 @@ import {
 } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsCsvExcel';
 import { printReferralsLeaderboard } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsPrintHtml';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Download, FileSpreadsheet, Printer, RotateCcw, Search, Users2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 export function AdminFinanceReferralsPage() {
   const t = useTranslations('ADMIN_FINANCE_REFERRALS');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
   const {
@@ -37,7 +35,7 @@ export function AdminFinanceReferralsPage() {
     setActiveVoucher,
     handleConfirmRedeem,
     handleViewVoucher,
-  } = useAdminFinanceReferralsData(isDemoMode, selectedBranchId, selectedBranch?.name);
+  } = useAdminFinanceReferralsData(selectedBranchId, selectedBranch?.name);
 
   const [redeemTarget, setRedeemTarget] = useState<AdminFinanceDemoReferrer | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);

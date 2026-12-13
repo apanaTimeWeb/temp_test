@@ -169,17 +169,17 @@ export function AdminCommunicationComplaintsTable({
                   <td className="py-4 px-4 font-mono text-text-secondary font-semibold">{String(globalIndex + 1).padStart(2, '0')}</td>
                   <td className="py-4 px-4 max-w-md">
                     <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md border border-border-focus bg-primary-subtle text-primary">{c.id}</span>
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border ${category.badgeClass}`}>
+                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md border border-border-focus bg-primary-subtle text-primary">{c.id}</span>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold border ${category.badgeClass}`}>
                         <CategoryIcon size={11} className="shrink-0" aria-hidden="true" />
                         <span>{category.label}</span>
                       </span>
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] border ${priority.badgeClass}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs border ${priority.badgeClass}`}>
                         <span className={`h-1.5 w-1.5 rounded-full ${priority.dotClass}`} />
                         <span>{priority.label}</span>
                       </span>
                       {c.isEscalatedToHq && (
-                        <span className="inline-flex items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 py-0.5 text-[10px] font-bold text-danger-text motion-safe:animate-pulse">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text motion-safe:animate-pulse">
                           <ShieldAlert size={11} className="shrink-0 text-danger-text" aria-hidden="true" />
                           HQ Escalated
                         </span>
@@ -196,12 +196,12 @@ export function AdminCommunicationComplaintsTable({
                   </td>
                   <td className="py-4 px-4 whitespace-nowrap">
                     <div className="flex items-center gap-2.5">
-                      <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-[11px] font-bold text-on-primary shadow-card shrink-0">
+                      <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-xs font-bold text-on-primary shadow-card shrink-0">
                         {initials}
                       </div>
                       <div>
                         <p className="font-bold text-xs text-text-primary leading-tight">{c.student}</p>
-                        <div className="flex items-center gap-1 text-[11px] text-text-secondary mt-0.5">
+                        <div className="flex items-center gap-1 text-xs text-text-secondary mt-0.5">
                           {c.seatNumber ? <span className="font-mono text-primary font-medium">{c.seatNumber}</span> : <span>Registered Member</span>}
                         </div>
                       </div>
@@ -216,7 +216,7 @@ export function AdminCommunicationComplaintsTable({
                   <td className="py-4 px-4 text-center whitespace-nowrap">{statusBadge(c.status)}</td>
                   <td className="py-4 px-4 whitespace-nowrap">
                     <div className="font-mono text-xs text-text-primary font-semibold">{formatComplaintDate(c.date)}</div>
-                    <div className="text-[10px] text-text-secondary flex items-center gap-1 mt-0.5">
+                    <div className="text-xs text-text-secondary flex items-center gap-1 mt-0.5">
                       <Clock size={10} className="text-text-secondary" aria-hidden="true" />
                       <span>Logged in library</span>
                     </div>

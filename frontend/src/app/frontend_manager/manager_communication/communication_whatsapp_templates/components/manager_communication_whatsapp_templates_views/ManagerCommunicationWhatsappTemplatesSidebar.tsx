@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronRight } from 'lucide-react';
-import type { Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/hooks/ManagerCommunicationWhatsappTemplatesDemoRepository';
+import type { Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
 
 export interface TemplateMeta {
   icon: React.ReactNode;
@@ -34,7 +34,7 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
         <span className="text-xs font-bold uppercase tracking-wider text-secondary">
           Trigger Conditions ({templates.length})
         </span>
-        <span className="text-[11px] text-secondary">Select to customize</span>
+        <span className="text-micro text-secondary">Select to customize</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
@@ -65,7 +65,7 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
                       {templateLabel(t)}
                     </span>
                   </div>
-                  <p className="text-[11px] text-secondary truncate mt-0.5">
+                  <p className="text-micro text-secondary truncate mt-0.5">
                     {config.conditionDesc}
                   </p>
                 </div>
@@ -73,7 +73,7 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
 
               <div className="flex items-center gap-1.5 shrink-0 ml-2">
                 <span
-                  className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${config.badge}`}
+                  className={`text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${config.badge}`}
                 >
                   {config.conditionTag}
                 </span>

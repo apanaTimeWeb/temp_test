@@ -25,7 +25,6 @@ export default function ManagerAttendanceQrScannerPage({
   const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
   const [unlockPin, setUnlockPin] = useState('');
   const {
-    isDemoMode,
     manualInput,
     setManualInput,
     isSoundEnabled,
@@ -66,7 +65,7 @@ export default function ManagerAttendanceQrScannerPage({
         <button
           type="button"
           onClick={() => setIsKioskMode(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer whitespace-nowrap self-start sm:self-auto"
+          className="mgr-btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer whitespace-nowrap self-start sm:self-auto"
           title="Launch Locked Kiosk Mode for Gate Tablet"
         >
           <Maximize2 size={15} />
@@ -92,7 +91,7 @@ export default function ManagerAttendanceQrScannerPage({
                 <UserCheck size={20} className="text-primary" />
                 <h2 className="text-base font-bold text-primary">Desk / Barcode Gate Check-In</h2>
               </div>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success border border-border">
+              <span className="text-micro font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success border border-border">
                 Live Reception Mode
               </span>
             </div>
@@ -166,7 +165,7 @@ export default function ManagerAttendanceQrScannerPage({
             <div className="mt-6 p-4 rounded-xl border border-border bg-surface-highlight space-y-2 motion-safe:animate-scale-up">
               <div className="flex items-center justify-between">
                 <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  className={`text-micro font-bold px-2 py-0.5 rounded-full ${
                     recentLog.action === 'CHECK_IN'
                       ? 'bg-success-bg text-success'
                       : 'bg-warning-bg text-warning-text'
@@ -178,7 +177,7 @@ export default function ManagerAttendanceQrScannerPage({
               </div>
               <p className="text-sm font-bold text-primary">{recentLog.studentName}</p>
               {recentLog.warningNote && (
-                <p className="text-[11px] font-semibold text-amber-500">{recentLog.warningNote}</p>
+                <p className="text-micro font-semibold text-warning">{recentLog.warningNote}</p>
               )}
               <div className="grid grid-cols-2 gap-2 text-xs text-secondary font-mono pt-1">
                 <span>Smart ID: <strong className="text-primary">{recentLog.smartId}</strong></span>

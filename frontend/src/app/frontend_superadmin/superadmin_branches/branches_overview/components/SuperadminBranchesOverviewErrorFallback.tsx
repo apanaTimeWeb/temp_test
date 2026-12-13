@@ -15,9 +15,9 @@ export default function SuperadminBranchesOverviewErrorFallback({
   return (
     <div
       role="alert"
-      className="mx-auto my-12 max-w-lg rounded-2xl border border-danger-border bg-danger-bg p-6 text-center backdrop-blur-md shadow-card"
+      className="mx-auto my-12 max-w-lg rounded-2xl border border-border bg-danger-bg p-6 text-center backdrop-blur-md shadow-card"
     >
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger border border-danger-border">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger-text border border-border">
         <AlertTriangle size={24} />
       </div>
       <h3 className="mt-4 text-base font-bold text-text-primary">Branch Overview Error</h3>

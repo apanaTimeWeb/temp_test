@@ -98,19 +98,19 @@ export default function AdminMembersEnquiriesDetailModal({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-xl border border-border bg-surface-highlight p-3">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={13} className="text-success-text" aria-hidden="true" /> Branch</span>
+              <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={13} className="text-success-text" aria-hidden="true" /> Branch</span>
               <p className="mt-1 text-sm font-semibold text-success-text truncate">{enquiry.preferredBranch || 'Downtown Hub'}</p>
             </div>
             <div className="rounded-xl border border-border bg-surface-highlight p-3">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Clock size={13} className="text-info-text" aria-hidden="true" /> Shift</span>
+              <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Clock size={13} className="text-info-text" aria-hidden="true" /> Shift</span>
               <p className="mt-1 text-sm font-semibold text-text-primary truncate">{enquiry.shift || 'Flexible / Any'}</p>
             </div>
             <div className="rounded-xl border border-border bg-surface-highlight p-3">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Tag size={13} className="text-primary" aria-hidden="true" /> Lead Source</span>
+              <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Tag size={13} className="text-primary" aria-hidden="true" /> Lead Source</span>
               <p className="mt-1 text-sm font-semibold text-text-primary truncate">{enquiry.source || 'Direct Walk-in'}</p>
             </div>
             <div className="rounded-xl border border-border bg-surface-highlight p-3">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><UserCheck size={13} className="text-warning-text" aria-hidden="true" /> Handled By</span>
+              <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><UserCheck size={13} className="text-warning-text" aria-hidden="true" /> Handled By</span>
               <p className="mt-1 text-sm font-semibold text-warning-text truncate">{enquiry.handledBy || 'Unassigned'}</p>
             </div>
           </div>
@@ -148,7 +148,7 @@ export default function AdminMembersEnquiriesDetailModal({
                 <div className="flex flex-col items-center justify-center py-8 text-center">
                   <Clock size={28} className="text-text-disabled mb-2" strokeWidth={1.5} aria-hidden="true" />
                   <p className="text-xs font-medium text-text-secondary">No follow-up notes recorded yet by branch manager.</p>
-                  <p className="text-[11px] text-text-secondary mt-0.5">Call remarks and progress updates will appear here once recorded.</p>
+                  <p className="text-micro text-text-secondary mt-0.5">Call remarks and progress updates will appear here once recorded.</p>
                 </div>
               ) : (
                 <div className="relative pl-5 space-y-3.5 before:absolute before:bottom-2 before:left-1.5 before:top-2 before:w-0.5 before:bg-border">
@@ -161,7 +161,7 @@ export default function AdminMembersEnquiriesDetailModal({
                             {formatAdminEnquiriesDate(fu.date, locale)}
                             {fu.time && <span className="text-text-secondary font-normal ml-1.5">({fu.time})</span>}
                           </span>
-                          <span className="text-[11px] font-medium text-primary bg-primary-subtle px-2 py-0.5 rounded border border-border-focus">
+                          <span className="text-micro font-medium text-primary bg-primary-subtle px-2 py-0.5 rounded border border-border-focus">
                             Logged by: {fu.by}
                           </span>
                         </div>
@@ -176,7 +176,7 @@ export default function AdminMembersEnquiriesDetailModal({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card p-4 px-6 text-xs text-text-secondary">
-          <div className="flex items-center gap-1.5 text-[11px] text-text-secondary">
+          <div className="flex items-center gap-1.5 text-micro text-text-secondary">
             <ShieldCheck size={14} className="text-primary shrink-0" aria-hidden="true" />
             <span>Admin Supervisory View • Student enquiries and admissions are managed at branch manager desks.</span>
           </div>

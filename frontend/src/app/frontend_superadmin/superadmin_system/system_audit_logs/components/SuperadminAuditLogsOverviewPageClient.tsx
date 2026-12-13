@@ -1,18 +1,15 @@
 'use client';
 /** Responsibility: renders the superadmin_audit overview route UI; the module Main remains a thin composition boundary. */
 import SuperadminAuditLogsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewSemanticTable';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { fetchSystemAuditLogs } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api';
+import { useSuperadminSystemAuditLogs } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/hooks/useSuperadminSystemAuditLogs';
+import SuperadminAuditLogsListSkeleton from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsListSkeleton';
 import { AlertCircle } from 'lucide-react';
 import SuperadminAuditLogsOverviewHeroHeader from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewHeroHeader';
 import SuperadminAuditLogsOverviewToolbar from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewToolbar';
-import { toast } from 'sonner';
 import { buildSuperadminAuditLogsSampleCsv } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/utils/SuperadminAuditLogsOverviewExportUtilities';
 import SuperadminAuditLogsOverviewDetailDrawer from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewDetailDrawer';
 import SuperadminAuditLogsOverviewKpiCards from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewKpiCards';
-import { SUPERADMIN_AUDIT_LOG_SAMPLE_FIXTURES } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/mocks/fixtures/SuperadminAuditLogsOverviewAuditLogSampleMockFixtures';
 import { useTranslations } from 'next-intl';
 import {
   SUPERADMIN_AUDIT_LOGS_OVERVIEW_PAGE_CLIENT_ACTION_OPTIONS,
@@ -22,33 +19,6 @@ import {
 import type { Log } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/types/SuperadminAuditLogsOverviewPageClientComponentTypes';
 import { useAuditLogsColumns } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewColumns';
 
-function mapBackendAuditLogToUi(raw: Record<string, unknown>): Log {
-  const rawAction = String(raw.action ?? 'Updated');
-  const upper = rawAction.toUpperCase();
-  const action: Log['action'] =
-    rawAction === 'Created' || rawAction === 'Updated' || rawAction === 'Deleted' || rawAction === 'Fee_Collected'
-      ? rawAction
-      : upper.includes('CREATE') || upper.includes('INSERT')
-        ? 'Created'
-        : upper.includes('DELETE') || upper.includes('REMOVE')
-          ? 'Deleted'
-          : upper.includes('FEE') || upper.includes('PAYMENT')
-            ? 'Fee_Collected'
-            : 'Updated';
-
-  return {
-    ...(raw as Partial<Log>),
-    id: String(raw.id ?? ''),
-    time: String(raw.time ?? raw.occurredAt ?? ''),
-    user: String(raw.user ?? raw.actorId ?? 'system'),
-    entity: String(raw.entity ?? 'Platform'),
-    target: String(raw.target ?? raw.id ?? ''),
-    action,
-    ip: String(raw.ip ?? '—'),
-    detail: String(raw.detail ?? `${rawAction} by ${String(raw.actorId ?? 'system')}`),
-  };
-}
-
 export default function SuperadminAuditLogsOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_AUDIT_LOGS');
   const [actionFilter, setActionFilter] = useState('All Actions');
@@ -57,76 +27,8 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   const [pageSize, setPageSize] = useState<number>(SUPERADMIN_AUDIT_LOGS_DEFAULT_PAGE_SIZE);
   const [urlReady, setUrlReady] = useState(false);
   const [selected, setSelected] = useState<Log | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [remoteAuditLogs, setRemoteAuditLogs] = useState<Log[]>(() =>
-    isFrontendDemoModeEnabled() ? SUPERADMIN_AUDIT_LOG_SAMPLE_FIXTURES : [],
-  );
   const previousFilterKeyRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    void fetchSystemAuditLogs().then((res) => {
-      if (!active) return;
-      if (!res.success) {
-        if (!isFrontendDemoModeEnabled()) {
-          toast.error(res.message || 'Failed to load system audit logs', {
-            id: 'superadmin:audit:load-error',
-          });
-        }
-        return;
-      }
-      const items = extractSuperadminArray(res);
-      if (items) {
-        setRemoteAuditLogs(items.map((item) => mapBackendAuditLogToUi((item ?? {}) as Record<string, unknown>)));
-      }
-    }).catch((err) => {
-      if (active && !isFrontendDemoModeEnabled()) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load system audit logs', {
-          id: 'superadmin:audit:load-error',
-        });
-      }
-    });
-    return () => { active = false; };
-  }, []);
-
-  const refreshTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (refreshTimerRef.current !== null) {
-        window.clearTimeout(refreshTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleRefresh = useCallback(() => {
-    setIsRefreshing(true);
-    void fetchSystemAuditLogs()
-      .then((res) => {
-        if (!res.success) {
-          toast.error(res.message || 'Failed to refresh audit logs', {
-            id: 'superadmin:audit:refresh-error',
-          });
-          return;
-        }
-        const items = extractSuperadminArray(res);
-        if (items) {
-          setRemoteAuditLogs(items.map((item) => mapBackendAuditLogToUi((item ?? {}) as Record<string, unknown>)));
-        }
-        toast.success('System audit log stream re-synchronized', {
-          id: 'superadmin:audit:refresh',
-        });
-      })
-      .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to refresh audit logs', {
-          id: 'superadmin:audit:refresh-error',
-        });
-      })
-      .finally(() => {
-        setIsRefreshing(false);
-      });
-
-  }, []);
+  const { logs: remoteAuditLogs, loading, error, isRefreshing, reload, refresh } = useSuperadminSystemAuditLogs();
 
   const handleResetFilters = useCallback(() => {
     setSearchTerm('');
@@ -224,13 +126,29 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     return { total, createdCount, deletedCount, uniqueActors };
   }, [remoteAuditLogs]);
 
+  if (loading && remoteAuditLogs.length === 0) {
+    return <SuperadminAuditLogsListSkeleton />;
+  }
+
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
+      {error && (
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={reload}
+            className="shrink-0 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+          >
+            {t('COPY.RETRY')}
+          </button>
+        </div>
+      )}
       {selected && <SuperadminAuditLogsOverviewDetailDrawer log={selected} onClose={closeSelected} />}
 
       {/* Notice Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-200 backdrop-blur-md" role="status">
-        <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+      <div className="flex items-start gap-3 rounded-2xl border border-warning-border bg-warning-bg p-4 text-sm text-warning-text" role="status">
+        <AlertCircle size={18} className="mt-0.5 shrink-0 text-warning-text" aria-hidden="true" />
         <p className="min-w-0 flex-1 leading-relaxed">
           {t('COPY.SAMPLE_AUDIT_DATA_ONLY_THIS_ARCHIVE_IS_NOT_CONNECTED_TO_A_LIVE_AUDIT_STREAM_THESE_ROWS_DO_NOT_VERIFY_REAL_OPERATIONS')}
         </p>
@@ -240,7 +158,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
 
       <SuperadminAuditLogsOverviewKpiCards stats={stats} />
 
-      <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0c0f2b] via-white dark:via-[#090b20] to-slate-50 dark:to-[#060818] shadow-2xl overflow-hidden backdrop-blur-xl">
+      <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
         <SuperadminAuditLogsOverviewToolbar
           t={t}
           searchTerm={searchTerm}
@@ -251,7 +169,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
           onResetFilters={handleResetFilters}
           filteredCount={filtered.length}
           isRefreshing={isRefreshing}
-          onRefresh={handleRefresh}
+          onRefresh={refresh}
           onExportCsv={handleExportSampleCsv}
           onPrint={handlePrint}
           pageSize={pageSize}

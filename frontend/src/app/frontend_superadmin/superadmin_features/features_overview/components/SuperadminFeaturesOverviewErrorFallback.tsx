@@ -13,12 +13,12 @@ export default function SuperadminFeaturesOverviewErrorFallback({
 }: ErrorFallbackProps) {
   return (
     <div className="p-8 rounded-2xl border border-border bg-danger-bg text-center max-w-lg mx-auto my-8 space-y-4" role="alert">
-      <div className="p-3 rounded-full bg-danger-bg text-danger border border-border inline-block">
+      <div className="p-3 rounded-full bg-danger-bg text-danger-text border border-border inline-block">
         <AlertTriangle size={28} />
       </div>
       <div>
-        <h3 className="text-base font-bold text-primary">Feature Governance Failed to Load</h3>
-        <p className="text-xs text-secondary mt-1">
+        <h3 className="text-base font-bold text-text-primary">Feature Governance Failed to Load</h3>
+        <p className="text-xs text-text-secondary mt-1">
           {error?.message || 'An unexpected error occurred while resolving module permissions and overrides.'}
         </p>
       </div>

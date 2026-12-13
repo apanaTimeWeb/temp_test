@@ -25,49 +25,15 @@ const ALUMNI_STORAGE_KEY = 'manager_alumni_records';
 
 export function ManagerMembersAlumniClient() {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
-  const { isDemoMode, records, setRecords, createAlumni } = useManagerMembersAlumniData();
+  const { records, setRecords, createAlumni } = useManagerMembersAlumniData();
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!isDemoMode) {
-      return () => {
-        if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-      };
-    }
-    const initialStored = readStoredJsonList<MembersAlumniRow>(ALUMNI_STORAGE_KEY);
-    if (initialStored) setRecords(initialStored);
-
-    const handleAlumniSync = () => {
-      const nextStored = readStoredJsonList<MembersAlumniRow>(ALUMNI_STORAGE_KEY);
-      if (nextStored) setRecords(nextStored);
-    };
-
-    const handleDepositRefunded = (e: Event) => {
-      const customDetail = (e as CustomEvent).detail;
-      const targetName = customDetail?.studentName?.toLowerCase();
-      if (!targetName) return;
-      setRecords((prev) => {
-        const next = prev.map((item) =>
-          item.name.toLowerCase() === targetName && item.depositSettlementStatus === 'Held'
-            ? { ...item, depositSettlementStatus: 'Refunded' as const, depositAmount: customDetail.amount || item.depositAmount }
-            : item,
-        );
-        writeStoredJsonList(ALUMNI_STORAGE_KEY, next);
-        return next;
-      });
-    };
-
-    window.addEventListener('manager_alumni_created', handleAlumniSync);
-    window.addEventListener('manager_security_deposit_refunded', handleDepositRefunded);
-    window.addEventListener('storage', handleAlumniSync);
     return () => {
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-      window.removeEventListener('manager_alumni_created', handleAlumniSync);
-      window.removeEventListener('manager_security_deposit_refunded', handleDepositRefunded);
-      window.removeEventListener('storage', handleAlumniSync);
     };
   }, []);
 
@@ -143,19 +109,11 @@ export function ManagerMembersAlumniClient() {
   };
 
   const handleAddAlumni = async (newRecord: MembersAlumniRow) => {
-    if (!isDemoMode) {
-      const result = await createAlumni(newRecord);
-      if (!result.ok) {
-        setToastMsg(result.error || 'Failed to archive alumni record.');
-        return;
-      }
-      setToastMsg(`Alumni record created for ${newRecord.name} (${newRecord.exam})`);
+    const result = await createAlumni(newRecord);
+    if (!result.ok) {
+      setToastMsg(result.error || 'Failed to archive alumni record.');
       return;
     }
-    const updated = [newRecord, ...records];
-    setRecords(updated);
-    writeStoredJsonList(ALUMNI_STORAGE_KEY, updated);
-    try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* fallback */ }
     setToastMsg(`Alumni record created for ${newRecord.name} (${newRecord.exam})`);
   };
 

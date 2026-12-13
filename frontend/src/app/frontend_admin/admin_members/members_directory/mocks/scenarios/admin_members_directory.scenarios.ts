@@ -6,7 +6,7 @@
  * descriptors/envelopes for a module-owned test adapter. They are not wired to production APIs.
  */
 /** Canonical five-state UI harness vocabulary; kept outside the test-only bootstrap so source types stay self-contained. */
-import { AdminMembersDirectoryScenarios, type AdminMembersDirectoryScenario } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.demo_data';
+import { AdminMembersDirectoryScenarios, type AdminMembersDirectoryScenario } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
 
 export { AdminMembersDirectoryScenarios, type AdminMembersDirectoryScenario };
 

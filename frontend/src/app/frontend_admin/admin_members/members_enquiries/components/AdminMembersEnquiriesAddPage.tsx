@@ -13,7 +13,6 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PhoneCall, Save, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -38,8 +37,7 @@ export function AdminEnquiriesAddPage() {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
   const firstFieldRef = useRef<HTMLInputElement | null>(null);
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { staffList, submitEnquiry } = useAdminMembersEnquiriesAddHook(isDemoMode);
+  const { staffList, submitEnquiry } = useAdminMembersEnquiriesAddHook();
 
   const branchOptions: ComboboxOption[] = useMemo(
     () => branches.map((b) => ({ value: b.name, label: b.name, subLabel: b.city ? `${b.code} · ${b.city}` : b.code })),
@@ -76,17 +74,10 @@ export function AdminEnquiriesAddPage() {
     try {
       const ok = await submitEnquiry(formData, targetBranchId, selectedBranch?.name, t('LEAD_SAVE_FAILED'));
       if (!ok) return;
-      if (!isDemoMode) {
-        toast.success(t('DEMO_SAVE_NOTICE'), {
-          id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-toast-74-2',
-          className: 'border border-success bg-success-bg text-success-text shadow-toast',
-        });
-      } else {
-        toast.info(t('DEMO_SAVE_NOTICE'), {
-          id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-toast-74-2',
-          className: 'border border-success bg-success-bg text-success-text shadow-toast',
-        });
-      }
+      toast.success(t('DEMO_SAVE_NOTICE'), {
+        id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-toast-74-2',
+        className: 'border border-success bg-success-bg text-success-text shadow-toast',
+      });
       router.push(ADMIN_ENQUIRIES_URLS.ENQUIRIES);
     } catch {
       toast.error(t('LEAD_SAVE_FAILED'), { id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-save-error' });

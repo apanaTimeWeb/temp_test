@@ -22,7 +22,6 @@ import {
   isExpenseInTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
 import { Plus, Printer, RefreshCw } from 'lucide-react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -39,9 +38,8 @@ const TIME_HORIZON_OPTIONS: Array<{ id: ManagerExpensesTimeHorizon; label: strin
 
 export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccountsExpensesMainProps) {
   const tManagerUi = useTranslations('manager.manager_expenses.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerExpensesCurrency = useManagerExpensesCurrencyFormatter();
-  const { expenses, addExpense, removeExpense } = useManagerAccountsExpensesData(isDemoMode);
+  const { expenses, addExpense, removeExpense } = useManagerAccountsExpensesData();
   const [catFilter, setCatFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');

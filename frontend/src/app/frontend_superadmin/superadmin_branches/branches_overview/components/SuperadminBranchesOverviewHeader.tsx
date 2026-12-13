@@ -20,15 +20,15 @@ export default function SuperadminBranchesOverviewHeader({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-success-bg text-success border border-success-border">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-border">
               <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               Multi-Branch Architecture
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-subtle text-primary border border-border">
-              <Armchair size={11} className="text-primary" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-border">
+              <Armchair size={11} className="text-primary-text" />
               Multi-Branch Infrastructure • Study Hall Operations
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-info-bg text-info border border-info-border">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-border">
               <ShieldCheck size={11} /> SuperAdmin Control
             </span>
           </div>

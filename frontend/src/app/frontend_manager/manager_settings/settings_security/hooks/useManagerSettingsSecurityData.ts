@@ -5,34 +5,27 @@ import {
   updateManagerSecuritySettings,
 } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
 import {
-  INITIAL_ACTIVE_SESSIONS,
-  INITIAL_LOGIN_HISTORY,
-  INITIAL_MANAGER_PROFILE,
-  INITIAL_TWO_FACTOR_CONFIG,
+  EMPTY_MANAGER_PROFILE,
+  EMPTY_TWO_FACTOR_CONFIG,
 } from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
 import type {
   ManagerActiveSession,
+  ManagerLoginHistoryEntry,
+  ManagerProfileInfo,
   ManagerTwoFactorConfig,
 } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import { readBrowserStorageItem } from '@/lib/browserStorage';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 /** DATA FLOW: ManagerSettingsSecurityMain -> useManagerSettingsSecurityData -> settings_security API. */
 export function useManagerSettingsSecurityData() {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [profile, setProfile] = useState(INITIAL_MANAGER_PROFILE);
-  const [twoFactor, setTwoFactor] = useState<ManagerTwoFactorConfig>(INITIAL_TWO_FACTOR_CONFIG);
-  const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>(() =>
-    isDemoMode ? INITIAL_ACTIVE_SESSIONS : []
-  );
-  const [loginHistory, setLoginHistory] = useState(() =>
-    isDemoMode ? INITIAL_LOGIN_HISTORY : []
-  );
+  const [profile, setProfile] = useState<ManagerProfileInfo>(EMPTY_MANAGER_PROFILE);
+  const [twoFactor, setTwoFactor] = useState<ManagerTwoFactorConfig>(EMPTY_TWO_FACTOR_CONFIG);
+  const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>([]);
+  const [loginHistory, setLoginHistory] = useState<ManagerLoginHistoryEntry[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     try {
       const stored = readBrowserStorageItem('user');
       if (stored.available && stored.value) {
@@ -60,22 +53,27 @@ export function useManagerSettingsSecurityData() {
     } catch {
       // safe fallback
     }
-  }, [isDemoMode]);
+  }, []);
 
   const applySecurityData = useCallback((d: Record<string, unknown>) => {
+    if (d.profile && typeof d.profile === 'object') {
+      setProfile((prev) => ({ ...prev, ...(d.profile as Partial<ManagerProfileInfo>) }));
+    }
     if (typeof d.mfaRequired === 'boolean') {
       setTwoFactor((prev) => ({ ...prev, enabled: Boolean(d.mfaRequired) }));
+    }
+    if (d.twoFactor && typeof d.twoFactor === 'object') {
+      setTwoFactor((prev) => ({ ...prev, ...(d.twoFactor as Partial<ManagerTwoFactorConfig>) }));
     }
     if (Array.isArray(d.activeSessions)) {
       setActiveSessions(d.activeSessions as ManagerActiveSession[]);
     }
     if (Array.isArray(d.loginHistory)) {
-      setLoginHistory(d.loginHistory as typeof INITIAL_LOGIN_HISTORY);
+      setLoginHistory(d.loginHistory as ManagerLoginHistoryEntry[]);
     }
   }, []);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchManagerSecuritySettings()
       .then((res) => {
@@ -96,11 +94,11 @@ export function useManagerSettingsSecurityData() {
     return () => {
       active = false;
     };
-  }, [isDemoMode, applySecurityData]);
+  }, [applySecurityData]);
 
   const updateTwoFactor = useCallback(
     async (next: ManagerTwoFactorConfig) => {
-      if (!isDemoMode && next.enabled !== twoFactor.enabled) {
+      if (next.enabled !== twoFactor.enabled) {
         try {
           const res = await updateManagerSecuritySettings({ mfaRequired: next.enabled });
           if (!res.success) {
@@ -119,7 +117,7 @@ export function useManagerSettingsSecurityData() {
       }
       setTwoFactor(next);
     },
-    [isDemoMode, twoFactor.enabled, applySecurityData],
+    [twoFactor.enabled, applySecurityData],
   );
 
   const revokeSession = useCallback((sessionId: string) => {

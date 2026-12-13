@@ -85,8 +85,8 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
               }}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-text-primary hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  ? 'bg-success-bg text-success-text border border-success-border shadow-xs'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
               }`}
               data-testid={`system-health-tab-${tab.id}`}
             >
@@ -118,7 +118,10 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
 
       {/* 4. API Integrations, Webhooks, Background Queues & Cron Jobs */}
       {(isVisible('queues') || isVisible('database')) && (
-        <SuperadminSystemHealthOverviewIntegrations />
+        <SuperadminSystemHealthOverviewIntegrations
+          remoteIntegrations={Array.isArray(remoteHealth?.integrations) ? remoteHealth.integrations : undefined}
+          remoteCronJobs={Array.isArray(remoteHealth?.cronJobs) ? remoteHealth.cronJobs : undefined}
+        />
       )}
 
       {/* 5. Security Alerts, Scheduled Maintenance, Storage & Webhook Ingress */}

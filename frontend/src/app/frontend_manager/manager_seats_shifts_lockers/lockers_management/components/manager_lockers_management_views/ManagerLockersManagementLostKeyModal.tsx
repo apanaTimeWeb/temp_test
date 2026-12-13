@@ -1,6 +1,6 @@
 'use client';
 // RESPONSIBILITY: Modal dialog for reporting lost locker keys and imposing fine/penalties, directly resolving situations where students leave seat but keep or lose the locker key.
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.demo_data';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr, getManagerLockerCurrencySymbol } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { AlertTriangle, KeyRound, X } from 'lucide-react';
 import React, { useState } from 'react';
@@ -48,7 +48,7 @@ export function ManagerLockersManagementLostKeyModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-danger-bg text-danger flex items-center justify-center shrink-0">
               <KeyRound size={20} />
             </div>
             <div>
@@ -71,11 +71,11 @@ export function ManagerLockersManagementLostKeyModal({
         </div>
 
         {/* Warning Banner */}
-        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-start gap-2.5">
-          <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <div className="p-3 rounded-xl bg-warning-bg border border-warning-border text-warning text-xs flex items-start gap-2.5">
+          <AlertTriangle size={16} className="text-warning shrink-0 mt-0.5" />
           <div>
             <p className="font-bold">Student Seat / Plan Ended without Key Return</p>
-            <p className="text-[11px] text-amber-700 dark:text-amber-200/90 mt-0.5">
+            <p className="text-micro text-warning mt-0.5">
               Physical key <strong>{keyTag}</strong> was not deposited by <strong>{locker.assignedTo}</strong> ({locker.studentId || 'LIB'}). A standard replacement fine will be levied.
             </p>
           </div>
@@ -84,20 +84,20 @@ export function ManagerLockersManagementLostKeyModal({
         {/* Locker & Student Summary Bento */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-xl bg-surface border border-border text-xs">
           <div>
-            <span className="text-[10px] text-secondary uppercase font-semibold block">Locker ID</span>
+            <span className="text-micro text-secondary uppercase font-semibold block">Locker ID</span>
             <span className="font-mono font-bold text-primary">{locker.lockerId}</span>
           </div>
           <div>
-            <span className="text-[10px] text-secondary uppercase font-semibold block">Key Number</span>
+            <span className="text-micro text-secondary uppercase font-semibold block">Key Number</span>
             <span className="font-mono font-bold text-primary">{keyTag}</span>
           </div>
           <div>
-            <span className="text-[10px] text-secondary uppercase font-semibold block">Assigned Student</span>
+            <span className="text-micro text-secondary uppercase font-semibold block">Assigned Student</span>
             <span className="font-bold text-primary truncate block">{locker.assignedTo}</span>
           </div>
           <div>
-            <span className="text-[10px] text-secondary uppercase font-semibold block">Escrow Deposit</span>
-            <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatManagerLockerInr(depositHeld, true)}</span>
+            <span className="text-micro text-secondary uppercase font-semibold block">Escrow Deposit</span>
+            <span className="font-bold text-success">{formatManagerLockerInr(depositHeld, true)}</span>
           </div>
         </div>
 
@@ -123,14 +123,14 @@ export function ManagerLockersManagementLostKeyModal({
                 required
               />
             </div>
-            <p className="text-[11px] text-secondary">
+            <p className="text-micro text-secondary">
               Standard replacement cylinder and duplicate master key cost is {formatManagerLockerInr(150)}.
             </p>
           </div>
 
           {/* Settlement Mode Selection */}
           <div className="p-3 rounded-xl border border-border bg-surface space-y-2 text-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-secondary block">
+            <span className="text-micro font-bold uppercase tracking-wider text-secondary block">
               Penalty Settlement Mode
             </span>
             <label className="flex items-start gap-2.5 cursor-pointer">
@@ -145,7 +145,7 @@ export function ManagerLockersManagementLostKeyModal({
                 <span className="font-bold text-primary block">
                   Deduct from Held Security Deposit ({formatManagerLockerInr(depositHeld)} held)
                 </span>
-                <span className="text-[11px] text-secondary">
+                <span className="text-micro text-secondary">
                   {formatManagerLockerInr(fineAmount)} penalty deducted directly. Net refund payable to student: <strong>{formatManagerLockerInr(netRefund, true)}</strong>.
                 </span>
               </div>
@@ -163,7 +163,7 @@ export function ManagerLockersManagementLostKeyModal({
                 <span className="font-bold text-primary block">
                   Add Lost Key Fine to Student&apos;s Pending Dues
                 </span>
-                <span className="text-[11px] text-secondary">
+                <span className="text-micro text-secondary">
                   Charge {formatManagerLockerInr(fineAmount)} penalty directly to student profile. Full deposit remains unaffected.
                 </span>
               </div>
@@ -198,7 +198,7 @@ export function ManagerLockersManagementLostKeyModal({
             <button
               type="submit"
               data-testid="manager-confirm-lost-key-fine-btn"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-danger text-white hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer"
             >
               <KeyRound size={14} />
               <span>Apply Fine & Confirm</span>

@@ -15,7 +15,8 @@ import SuperadminSubscriptionsBulkWhatsAppModal from '@/app/frontend_superadmin/
 
 import { useState, useMemo } from 'react';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
-import { Users, Package, Building2, ShieldCheck, MessageSquare, Mail } from 'lucide-react';
+import SuperadminSubscriptionsActiveSubscribersListSkeleton from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersListSkeleton';
+import { Users, Package, Building2, ShieldCheck, MessageSquare, Mail, AlertCircle } from 'lucide-react';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersFormatters';
 import { useSuperadminSubscriptionsActiveSubscribers } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/hooks/useSuperadminSubscriptionsActiveSubscribers';
 import {
@@ -41,6 +42,8 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
   const [activeTab] = useState('Active Subscribers');
   const {
     subs,
+    loading,
+    errorMessage,
     filteredSubs,
     searchQuery,
     setSearchQuery,
@@ -78,12 +81,12 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
       flex: 1.4,
       cellRenderer: (p: SemanticCellParams) => (
         <div className="flex items-center gap-2.5 py-1">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-400">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text">
             <Building2 size={15} />
           </div>
           <div className="min-w-0">
             <p className="font-semibold text-text-primary text-xs truncate">{String(p.value ?? '')}</p>
-            <p className="text-badge text-slate-600 dark:text-slate-400 truncate font-mono">{String(p.data?.email ?? '')}</p>
+            <p className="text-badge text-text-secondary truncate font-mono">{String(p.data?.email ?? '')}</p>
           </div>
         </div>
       ),
@@ -93,8 +96,8 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
       field: 'plan',
       flex: 1,
       cellRenderer: (p: SemanticCellParams) => (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-          <Package size={11} className="text-indigo-600 dark:text-indigo-400" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-border">
+          <Package size={11} />
           {String(p.value ?? '')}
         </span>
       ),
@@ -104,7 +107,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
       field: 'mrr',
       flex: 0.8,
       cellRenderer: (p: SemanticCellParams) => (
-        <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+        <span className="font-mono text-xs font-bold text-success-text">
           {formatSuperadminSubscriptionsMajorPreviewCurrency(Number(p.value ?? 0), 'INR', locale)}
         </span>
       ),
@@ -119,11 +122,11 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
         const isDue = val === 'Due Soon';
         return (
           <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-badge font-semibold border ${
-            isPaid ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400' :
-            isDue ? 'border-amber-500/30 bg-amber-500/15 text-amber-400' :
-            'border-rose-500/30 bg-rose-500/15 text-rose-400'
+            isPaid ? 'border-success/30 bg-success-bg text-success-text' :
+            isDue ? 'border-warning/30 bg-warning-bg text-warning-text' :
+            'border-danger/30 bg-danger-bg text-danger-text'
           }`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${isPaid ? 'bg-emerald-400' : isDue ? 'bg-amber-400' : 'bg-rose-400'}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${isPaid ? 'bg-success' : isDue ? 'bg-warning' : 'bg-danger'}`} />
             {val}
           </span>
         );
@@ -134,7 +137,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
       field: 'renewalDate',
       flex: 0.9,
       cellRenderer: (p: SemanticCellParams) => (
-        <span className="font-mono text-xs text-slate-700 dark:text-slate-300">
+        <span className="font-mono text-xs text-text-secondary">
           {String(p.value ?? '')}
         </span>
       ),
@@ -159,22 +162,22 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => showToast(`Opening WhatsApp Web for ${sub.tenant} (Zero API Cost)`)}
-              className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:text-white hover:bg-emerald-600/30 motion-safe:transition-all shadow-xs cursor-pointer"
+              className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-success/30 bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all shadow-xs cursor-pointer"
               title={`WhatsApp ${sub.tenant} (Free Web)`}
               aria-label={`WhatsApp ${sub.tenant}`}
               data-testid={`superadmin-subscriptions-active-subscribers-whatsapp-${testIdSuffix}`}
             >
-              <MessageSquare size={13} className="text-emerald-600 dark:text-emerald-400" />
+              <MessageSquare size={13} />
             </a>
 
             {sub.email && (
               <a
                 href={`mailto:${sub.email}?subject=${encodeURIComponent(`Smart Library SaaS Subscription Notice - ${sub.tenant}`)}&body=${encodeURIComponent(`Dear ${sub.billingContact || sub.tenant},\n\n`)}`}
-                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-purple-500/30 bg-purple-500/15 text-purple-700 dark:text-purple-300 hover:text-white hover:bg-purple-600/30 motion-safe:transition-all shadow-xs cursor-pointer"
+                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-border bg-purple-bg text-purple-text hover:bg-primary hover:text-on-primary motion-safe:transition-all shadow-xs cursor-pointer"
                 title={`Send email to ${sub.tenant} (Free Client)`}
                 aria-label={`Email ${sub.tenant}`}
               >
-                <Mail size={13} className="text-purple-600 dark:text-purple-400" />
+                <Mail size={13} />
               </a>
             )}
           </div>
@@ -183,13 +186,27 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
     },
   ], [t, locale, showToast]);
 
+  if (loading && subs.length === 0) {
+    return <SuperadminSubscriptionsActiveSubscribersListSkeleton />;
+  }
+
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
+      {errorMessage && (
+        <div
+          className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-bg p-4 text-sm text-danger-text"
+          role="alert"
+        >
+          <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+        </div>
+      )}
+
       {/* Hero Header Card */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-400 shadow-inner">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-primary-subtle text-primary-text">
               <Users className="h-6 w-6" />
             </div>
             <div>
@@ -197,16 +214,16 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {t('COPY.SAAS_SUBSCRIPTIONS')}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-badge font-semibold text-emerald-400">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success-bg px-2.5 py-0.5 text-badge font-semibold text-success-text">
+                  <span className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
                   Live Active Subscribers
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-badge font-semibold text-indigo-700 dark:text-indigo-300">
-                  <ShieldCheck size={12} className="text-indigo-600 dark:text-indigo-400" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-primary-subtle px-2.5 py-0.5 text-badge font-semibold text-primary-text">
+                  <ShieldCheck size={12} />
                   {subs.length} Active Records
                 </span>
               </div>
-              <p className="mt-1 text-xs sm:text-sm text-secondary">
+              <p className="mt-1 text-xs sm:text-sm text-text-secondary">
                 Detailed listing of all live library subscriber instances, active plans, MRR contributions and status.
               </p>
             </div>
@@ -215,8 +232,8 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
       </div>
 
       {/* Cost Protection Banner */}
-      <div className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs font-medium text-indigo-700 dark:text-indigo-300">
-        <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+      <div className="flex items-center gap-2 rounded-xl border border-border bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary-text">
+        <ShieldCheck className="h-4 w-4 shrink-0" />
         <span><strong>Provider Cost Protection Active:</strong> Zero API cost for subscriber contact. WhatsApp Web click-to-chat and native email client are used for follow-ups and renewal reminders.</span>
       </div>
 

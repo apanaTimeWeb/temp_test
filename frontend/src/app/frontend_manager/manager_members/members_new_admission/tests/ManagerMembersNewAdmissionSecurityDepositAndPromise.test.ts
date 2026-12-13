@@ -71,15 +71,16 @@ describe('Manager Members New Admission - Security Deposit & Partial Payment (To
   it('automatically registers Payment Promise and Security Deposit on admission submission', () => {
     const formSource =
       readSource('components/manager_members_new_admission_forms/ManagerMembersNewAdmissionAdmissionForm.tsx') +
+      readSource('hooks/useManagerMembersNewAdmissionLiveData.ts') +
       readSource('utils/ManagerMembersNewAdmissionStorageAndFormat.ts');
     // Checks that browserStorage and dispatch events are wired for auto-creation
     expect(formSource).toContain('manager_finance_payment_promises_records');
     expect(formSource).toContain('manager_payment_promise_created');
     expect(formSource).toContain('manager_finance_security_deposits_records');
     expect(formSource).toContain('manager_security_deposit_collected');
-    expect(formSource).toContain('isPartialPayment: isPartial');
-    expect(formSource).toContain('promiseDueDate: isPartial ? expectedDueDate : undefined');
-    expect(formSource).toContain('securityDeposit: secDepositNum > 0 ? String(secDepositNum) : undefined');
+    expect(formSource).toContain('isPartialPayment: params.isPartial');
+    expect(formSource).toContain('promiseDueDate: params.isPartial ? params.expectedDueDate : undefined');
+    expect(formSource).toContain('securityDeposit: params.secDepositNum > 0 ? String(params.secDepositNum) : undefined');
   });
 
   it('includes comprehensive fee breakdown, balance due, and security deposit in WhatsApp receipt', () => {

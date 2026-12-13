@@ -18,6 +18,18 @@ export const MANAGER_CRM_STATUS_BADGE: Record<ManagerMembersEnquiriesEnquiryStat
   Lost: 'crm-badge--danger',
 };
 
+export const MANAGER_CRM_SHIFT_OPTIONS = [
+  { id: 'shift_morning', name: 'Morning', time: '6 AM – 12 PM' },
+  { id: 'shift_afternoon', name: 'Afternoon', time: '12 PM – 5 PM' },
+  { id: 'shift_evening', name: 'Evening', time: '5 PM – 10 PM' },
+  { id: 'shift_night', name: 'Night', time: '10 PM – 6 AM' },
+  { id: 'shift_full_day', name: 'Full Day', time: '6 AM – 10 PM' },
+] as const;
+
+export const MANAGER_CRM_SOURCE_OPTIONS = [
+  'Walk-in', 'WhatsApp', 'Referral', 'Social Media', 'Phone Call', 'Google Ads', 'Instagram', 'Facebook', 'Other',
+] as const;
+
 export const MANAGER_CRM_DEFAULT_WHATSAPP_TEMPLATES = [
   {
     id: 'demo_pass',

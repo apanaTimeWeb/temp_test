@@ -44,7 +44,7 @@ export function ManagerDashboardOverviewSeatMatrix({
                   {tManagerUi('mini_seat_matrix_today_apos_s_shifts')}
                 </h2>
                 {timeRangeLabel && (
-                  <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
+                  <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
                     [{timeRangeLabel}]
                   </span>
                 )}
@@ -92,7 +92,7 @@ export function ManagerDashboardOverviewSeatMatrix({
                 aria-label={tManagerUi('open_students_filtered_by_seat_named', { seat: seat.id })}
               >
                 <span className="font-extrabold text-sm">{seat.id}</span>
-                <span className="text-[10px] font-medium uppercase tracking-wider opacity-80">
+                <span className="text-micro font-medium uppercase tracking-wider opacity-80">
                   {isAvailable ? 'Free' : isOccupied ? 'Occupied' : 'Expiring'}
                 </span>
               </button>

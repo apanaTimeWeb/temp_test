@@ -1,7 +1,26 @@
 // RESPONSIBILITY: Component interaction tests for SuperadminFeaturesOverviewPageClient.
 import React from 'react';
-import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  INITIAL_PLATFORM_MODULE_STATES,
+  INITIAL_TENANT_OVERRIDES,
+  MOCK_TENANTS_LIST,
+} from '@/app/frontend_superadmin/superadmin_features/features_overview/mocks/fixtures/superadmin_features_overview.fixtures';
+
+vi.mock(
+  '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api',
+  () => ({
+    fetchPlatformModuleStates: vi.fn().mockResolvedValue({ success: true, data: INITIAL_PLATFORM_MODULE_STATES }),
+    fetchTenantOverrides: vi.fn().mockResolvedValue({ success: true, data: INITIAL_TENANT_OVERRIDES }),
+    fetchFeatureTenants: vi.fn().mockResolvedValue({ success: true, data: MOCK_TENANTS_LIST }),
+    updatePlatformToggle: vi.fn().mockResolvedValue({ success: true, data: { moduleId: 'dashboard', field: 'platformDefault', value: false } }),
+    saveTenantOverride: vi.fn().mockResolvedValue({ success: true, data: {} }),
+    deleteTenantOverride: vi.fn().mockResolvedValue({ success: true, data: { id: 'ovr-1' } }),
+    simulateApiGuard: vi.fn().mockResolvedValue({ success: true, data: {} }),
+  }),
+);
+
 import SuperadminFeaturesOverviewPageClient from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewPageClient';
 
 describe('Superadmin Features Overview - Client Interactive Controls', () => {
@@ -65,10 +84,13 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
     expect(screen.getByText('Accounts')).toBeDefined();
   });
 
-  it('switches governance scope to a specific library and shows bulk actions', () => {
+  it('switches governance scope to a specific library and shows bulk actions', async () => {
     render(<SuperadminFeaturesOverviewPageClient />);
 
     fireEvent.click(screen.getByText(/Platform-Wide Defaults/i));
+    await waitFor(() => {
+      expect(screen.getByText(/Patna Central Reading Rooms/i)).toBeDefined();
+    });
     fireEvent.click(screen.getByText(/Patna Central Reading Rooms/i));
 
     // Bulk action buttons should now be available
@@ -109,10 +131,13 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
     expect(dashboardToggle.getAttribute('aria-checked')).toBe('true');
   });
 
-  it('toggles library module switch when scope is set to a library', () => {
+  it('toggles library module switch when scope is set to a library', async () => {
     render(<SuperadminFeaturesOverviewPageClient />);
 
     fireEvent.click(screen.getByText(/Platform-Wide Defaults/i));
+    await waitFor(() => {
+      expect(screen.getByText(/Patna Central Reading Rooms/i)).toBeDefined();
+    });
     fireEvent.click(screen.getByText(/Patna Central Reading Rooms/i));
 
     const lockersToggle = screen.getByLabelText('Toggle Locker Management for current library');

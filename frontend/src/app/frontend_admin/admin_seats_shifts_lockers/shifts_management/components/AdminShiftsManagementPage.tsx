@@ -10,7 +10,6 @@ import { useAdminShiftsManagementData } from '@/app/frontend_admin/admin_seats_s
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/types/AdminShiftsManagementTypes';
 import { serializeAdminShiftsCsv } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/utils/AdminShiftsManagementCsvUtils';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Clock, Download, Plus, Printer, Search, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -18,7 +17,6 @@ import { useMemo, useState } from 'react';
 /** Admin Shift overview and shift configuration. */
 export function AdminShiftsManagementPage() {
   const t = useTranslations('ADMIN_SHIFTS');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { branches, selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const fallbackBranchId = selectedBranch?.id ?? (branches && branches.length > 0 ? branches[0]?.id : undefined);
   const {
@@ -28,7 +26,7 @@ export function AdminShiftsManagementPage() {
     handleDeleteShift,
     handleSaveShift,
     handleAddShift: submitAddShift,
-  } = useAdminShiftsManagementData(isDemoMode, selectedBranchId, selectedBranch?.name, branches ?? []);
+  } = useAdminShiftsManagementData(selectedBranchId, selectedBranch?.name, branches ?? []);
   const handleAddShift = (newShift: AdminShiftsShift) => submitAddShift(newShift, fallbackBranchId);
 
   const [searchQuery, setSearchQuery] = useState('');

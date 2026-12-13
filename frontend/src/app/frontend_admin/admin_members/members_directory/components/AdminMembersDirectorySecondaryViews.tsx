@@ -80,8 +80,6 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
       </section>
     );
   }
-  if (!model.isDemoMode) return null;
-
   if (model.activeTab === 'categories') {
     const categories: readonly AdminMembersCategory[] = model.demoCategories;
     return (

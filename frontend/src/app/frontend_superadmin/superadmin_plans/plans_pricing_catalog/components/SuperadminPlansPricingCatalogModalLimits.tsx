@@ -8,6 +8,10 @@ interface SuperadminPlansPricingCatalogModalLimitsProps {
   t: (key: string) => string;
 }
 
+const LIMIT_INPUT_CLS =
+  'w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring';
+const LIMIT_LABEL_CLS = 'block text-xs font-semibold text-text-secondary mb-1';
+
 export default function SuperadminPlansPricingCatalogModalLimits({
   register,
   t,
@@ -15,49 +19,49 @@ export default function SuperadminPlansPricingCatalogModalLimits({
   return (
     <div className="space-y-3.5">
       {/* Branch, User & Member Limits */}
-      <div className="pt-2 border-t border-indigo-500/15">
-        <h4 className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-2.5">Capacity & Entitlements</h4>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="pt-2 border-t border-border">
+        <h4 className="text-xs font-bold text-primary-text uppercase tracking-wider mb-2.5">Capacity & Entitlements</h4>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1" htmlFor="subscription-plan-branches">
+            <label className={LIMIT_LABEL_CLS} htmlFor="subscription-plan-branches">
               {t('COPY.MAX_BRANCHES')}
             </label>
             <input maxLength={30}
               id="subscription-plan-branches"
               type="number"
               min={1}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
+              className={LIMIT_INPUT_CLS}
               {...register('branches', { valueAsNumber: true })}
               data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-branches-8"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Max Admins</label>
+            <label className={LIMIT_LABEL_CLS}>Max Admins</label>
             <input maxLength={100}
               type="number"
               min={1}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
+              className={LIMIT_INPUT_CLS}
               {...register('adminUsers', { valueAsNumber: true })}
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Max Staff</label>
+            <label className={LIMIT_LABEL_CLS}>Max Staff</label>
             <input maxLength={100}
               type="number"
               min={1}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
+              className={LIMIT_INPUT_CLS}
               {...register('staffUsers', { valueAsNumber: true })}
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1" htmlFor="subscription-plan-members">
+            <label className={LIMIT_LABEL_CLS} htmlFor="subscription-plan-members">
               {t('COPY.MAX_MEMBERS')}
             </label>
             <input maxLength={30}
               id="subscription-plan-members"
               type="number"
               min={1}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
+              className={LIMIT_INPUT_CLS}
               {...register('members', { valueAsNumber: true })}
               data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-members-9"
             />
@@ -68,29 +72,29 @@ export default function SuperadminPlansPricingCatalogModalLimits({
       {/* Storage & Messaging */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Storage Limit</label>
+          <label className={LIMIT_LABEL_CLS}>Storage Limit</label>
           <input maxLength={100}
             type="text"
             placeholder="e.g. 25 GB"
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
+            className={LIMIT_INPUT_CLS}
             {...register('storage')}
           />
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">SMS Credits / mo</label>
+          <label className={LIMIT_LABEL_CLS}>SMS Credits / mo</label>
           <input maxLength={100}
             type="number"
             min={0}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
+            className={LIMIT_INPUT_CLS}
             {...register('smsCredits', { valueAsNumber: true })}
           />
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">WhatsApp Credits / mo</label>
+          <label className={LIMIT_LABEL_CLS}>WhatsApp Credits / mo</label>
           <input maxLength={100}
             type="number"
             min={0}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
+            className={LIMIT_INPUT_CLS}
             {...register('whatsappCredits', { valueAsNumber: true })}
           />
         </div>

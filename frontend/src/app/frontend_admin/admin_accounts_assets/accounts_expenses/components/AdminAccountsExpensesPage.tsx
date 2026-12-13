@@ -25,7 +25,7 @@ import {
   filterAdminExpenses,
   getExpenseTimeRangeLabel,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/utils/adminAccountsExpensesExports';
-import { Calendar } from 'lucide-react';
+import { AlertTriangle, Calendar, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -35,7 +35,7 @@ export { AdminAccountingDeleteConfirmationDialog };
 export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccountsExpensesRouteView }) {
   const router = useRouter();
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
-  const { expenses, isDemoMode, selectedBranch, isAllBranches, handleAddExpense, handleDelete, handleApproveExpense, handleRejectExpense } =
+  const { expenses, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches, handleAddExpense, handleDelete, handleApproveExpense, handleRejectExpense } =
     useAdminAccountsExpensesData();
   const [catFilter, setCatFilter] = useState<AdminAccountsExpensesCategoryFilter>('all');
   const [statusFilter, setStatusFilter] = useState<AdminAccountsExpensesStatusFilter>('all');
@@ -68,6 +68,29 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
 
   return (
     <div className="space-y-6 pb-10">
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage || 'Failed to load expenses.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
+      {isLoading && expenses.length === 0 && (
+        <div role="status" aria-label="Loading expenses" className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
+      )}
 
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -126,7 +149,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
         onRequestApprove={setPendingApprove}
         onRequestReject={setPendingReject}
         onViewVoucher={setViewingVoucher}
-        canMutate={isDemoMode}
+        canMutate={true}
       />
       <AdminAccountingDeleteConfirmationDialog
         open={pendingDelete !== null}
@@ -135,7 +158,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
         confirmLabel={t('DELETE')}
         cancelLabel={t('CANCEL')}
         onCancel={() => setPendingDelete(null)}
-        onConfirm={() => { if (pendingDelete) handleDelete(pendingDelete.id); setPendingDelete(null); }}
+        onConfirm={() => { if (pendingDelete) handleDelete(); setPendingDelete(null); }}
       />
       <AdminAccountsExpensesApprovalModal expense={pendingApprove} open={pendingApprove !== null} onConfirm={(id) => { void handleApproveExpense(id, () => setPendingApprove(null)); }} onCancel={() => setPendingApprove(null)} />
       <AdminAccountsExpensesRejectionModal expense={pendingReject} open={pendingReject !== null} onConfirm={(id, reason) => { void handleRejectExpense(id, reason, () => setPendingReject(null)); }} onCancel={() => setPendingReject(null)} />

@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { toast } from 'sonner';
 
 export interface SubscriptionRecord {
-  id: number;
+  id: number | string;
   studentName: string;
   smartId: string;
   plan: string;
@@ -41,7 +41,7 @@ export interface ManagerFinanceSubscriptionsUpgradeModalProps {
   isOpen: boolean;
   onClose: () => void;
   subscription: SubscriptionRecord | null;
-  onConfirmUpgrade: (id: number, newPlanName: string, newShift: string, netPayable: number) => void;
+  onConfirmUpgrade: (id: number | string, newPlanName: string, newShift: string, netPayable: number) => void;
 }
 
 export default function ManagerFinanceSubscriptionsUpgradeModal({
@@ -83,7 +83,7 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upgrade-plan-title"
@@ -151,8 +151,8 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
                       <span className="text-xs font-bold text-primary">{tier.shift}</span>
                       <span className="text-xs font-bold text-primary">{formatSubscriptionInr(tier.monthlyRate)}/mo</span>
                     </div>
-                    <p className="text-[11px] text-secondary mt-0.5">{tier.hours} Hours Daily</p>
-                    {isSameShift && <span className="text-[10px] text-secondary font-medium">(Current Plan)</span>}
+                    <p className="text-micro text-secondary mt-0.5">{tier.hours} Hours Daily</p>
+                    {isSameShift && <span className="text-micro text-secondary font-medium">(Current Plan)</span>}
                   </button>
                 );
               })}
@@ -169,7 +169,7 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
                 <span>
                   Unused credit of current plan ({remainingDays} days @ {formatSubscriptionInr(currentDailyRate, 1)}/day):
                 </span>
-                <span className="font-medium text-emerald-600 dark:text-emerald-400">- {formatSubscriptionInr(unusedCredit)}</span>
+                <span className="font-medium text-success">- {formatSubscriptionInr(unusedCredit)}</span>
               </div>
               <div className="flex justify-between text-secondary">
                 <span>
@@ -179,7 +179,7 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
               </div>
               <div className="flex justify-between items-center pt-2 border-t border-border text-sm font-black text-primary">
                 <span>Net Upgrade Amount Payable:</span>
-                <span className="text-base text-emerald-600 dark:text-emerald-400">{formatSubscriptionInr(netProRataPayable)}</span>
+                <span className="text-base text-success">{formatSubscriptionInr(netProRataPayable)}</span>
               </div>
             </div>
           </div>

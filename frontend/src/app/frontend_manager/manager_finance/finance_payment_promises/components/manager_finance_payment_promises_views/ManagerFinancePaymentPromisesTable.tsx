@@ -1,6 +1,7 @@
 'use client';
 
 import { ManagerFinancePaymentPromisesEmptyState } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_empty_states/ManagerFinancePaymentPromisesEmptyState';
+import { ManagerFinancePaymentPromisesDesktopRowActions } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesDesktopRowActions';
 import { ManagerFinancePaymentPromisesPagination } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesPagination';
 import { MANAGER_FINANCE_PAYMENT_PROMISE_STATUS_BADGE } from '@/app/frontend_manager/manager_finance/finance_payment_promises/constants/ManagerFinancePaymentPromisesPaymentPromiseConstants';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
@@ -163,7 +164,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 <tr key={p.id} className="hover:bg-muted/40 motion-safe:transition-colors">
                   <td className="py-3 px-4">
                     <div className="font-semibold text-primary">{p.studentName}</div>
-                    <div className="text-[11px] font-mono text-secondary">{p.smartId}</div>
+                    <div className="text-micro font-mono text-secondary">{p.smartId}</div>
                   </td>
                   <td className="py-3 px-4 text-right font-mono font-bold text-primary">
                     {formatCurrency(p.promisedAmount)}
@@ -203,59 +204,15 @@ export default function ManagerFinancePaymentPromisesTable({
                     </span>
                   </td>
                   <td className="py-3 px-4">
-                    {p.status !== 'fulfilled' ? (
-                      <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                        {onCollectAmount && (
-                          <button
-                            type="button"
-                            data-testid={`collect-amount-btn-${p.id}`}
-                            onClick={() => onCollectAmount(p)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-on-primary hover:opacity-90 shadow-xs motion-safe:transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
-                            title={`Open Fee Counter pre-filled with ${p.studentName} and ${formatPromiseInr(getPromiseMajorUnits(p.promisedAmount))}`}
-                          >
-                            <IndianRupee size={11} /> Collect
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => onMarkPaid(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
-                          title="Mark payment promise as cleared"
-                        >
-                          <CheckCircle size={11} /> Mark Paid
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onOpenEdit(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
-                          title="Edit promise amount or expected date"
-                        >
-                          <Edit3 size={11} /> Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onOpenView(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
-                          title="View commitment details"
-                        >
-                          <Eye size={11} /> View
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-end gap-2">
-                        <span className="fin-cell-subtext text-success font-medium">
-                          ✓ {labels.paidOn} {p.fulfilledDate ? formatDate(p.fulfilledDate) : '—'}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onOpenView(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
-                          title="View commitment details"
-                        >
-                          <Eye size={11} /> View
-                        </button>
-                      </div>
-                    )}
+                    <ManagerFinancePaymentPromisesDesktopRowActions
+                      promise={p}
+                      paidOnLabel={labels.paidOn}
+                      formatDate={formatDate}
+                      onMarkPaid={onMarkPaid}
+                      onCollectAmount={onCollectAmount}
+                      onOpenEdit={onOpenEdit}
+                      onOpenView={onOpenView}
+                    />
                   </td>
                 </tr>
               ))

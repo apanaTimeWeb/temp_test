@@ -1,4 +1,5 @@
 'use client';
+// DATA FLOW: AdminFinanceAutoSuspendPage -> useAdminFinanceAutoSuspendData -> admin_finance_auto_suspend.api -> backend.
 
 import {
   executeAdminAutoSuspend,
@@ -7,71 +8,32 @@ import {
   restoreAdminSuspendedMember,
   upsertAdminAutoSuspendRules,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.api';
-import {
-  ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG,
-  ADMIN_FINANCE_DEMO_SUSPENDED_STUDENTS,
-} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/config/admin_finance_auto_suspend.demo_data';
 import type {
   AdminFinanceAutoSuspendConfig,
   AdminFinanceAutoSuspendSuspendedStudent,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
+import {
+  ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG,
+  hasFailureEnvelope,
+  mapSuspendedMemberRow,
+} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendMapper';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-const VALID_SHIFTS = new Set(['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day']);
-
-function hasFailureEnvelope(res: unknown): string | null {
-  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-    const msg = (res as { message?: unknown }).message;
-    return typeof msg === 'string' && msg ? msg : 'Request failed';
-  }
-  return null;
-}
-
-function mapSuspendedRow(
-  r: Record<string, unknown>,
-  idx: number,
-  selectedBranchName: string | undefined,
-  uuidMap: Record<number, string>
-): AdminFinanceAutoSuspendSuspendedStudent {
-  const numericId = typeof r.id === 'number' ? r.id : idx + 1;
-  if (r.id !== undefined) uuidMap[numericId] = String(r.id);
-  const shiftStr = String(r.shiftName ?? r.shift ?? 'Morning');
-  return {
-    id: numericId,
-    studentId: numericId,
-    studentName: String(r.fullName ?? r.name ?? 'Member'),
-    smartId: String(r.smartId ?? r.memberCode ?? r.id ?? '—'),
-    phone: String(r.phone ?? ''),
-    seat: r.seatNumber ? String(r.seatNumber) : '—',
-    shift: VALID_SHIFTS.has(shiftStr) ? (shiftStr as AdminFinanceAutoSuspendSuspendedStudent['shift']) : 'Morning',
-    branch: String(r.branchName ?? selectedBranchName ?? 'Main Branch'),
-    duesAmount: Number(r.duesAmount ?? r.dueAmount ?? 0),
-    daysOverdue: Number(r.daysOverdue ?? r.overdueDays ?? 0),
-    suspendedSince: String(r.updatedAt ?? r.createdAt ?? '').slice(0, 10) || '—',
-    planName: String(r.planName ?? 'Standard'),
-  };
-}
-
 export function useAdminFinanceAutoSuspendData(
-  isDemoMode: boolean,
   selectedBranchId: string | undefined,
   selectedBranchName: string | undefined,
   fallbackBranchId: string | undefined
 ) {
-  const [config, setConfig] = useState<AdminFinanceAutoSuspendConfig>(() =>
-    isDemoMode
-      ? { ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG }
-      : { ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG, currentlySuspended: 0, manualRestores: 0 }
-  );
-  const [suspended, setSuspended] = useState<AdminFinanceAutoSuspendSuspendedStudent[]>(() =>
-    isDemoMode ? [...ADMIN_FINANCE_DEMO_SUSPENDED_STUDENTS] : []
-  );
+  const [config, setConfig] = useState<AdminFinanceAutoSuspendConfig>(() => ({
+    ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG,
+  }));
+  const [suspended, setSuspended] = useState<AdminFinanceAutoSuspendSuspendedStudent[]>([]);
   const [memberUuidMap, setMemberUuidMap] = useState<Record<number, string>>({});
   const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
 
+  // Effect contract: fetch live rules and suspended members on branch change; cleanup prevents stale updates.
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
 
     void fetchAdminAutoSuspendRulesEnvelope(selectedBranchId)
@@ -101,7 +63,7 @@ export function useAdminFinanceAutoSuspendData(
         const uuidMap: Record<number, string> = {};
         const suspendedRows = rows
           .filter((raw) => String((raw as Record<string, unknown>).status ?? '').toUpperCase() === 'SUSPENDED')
-          .map((raw, idx) => mapSuspendedRow(raw as Record<string, unknown>, idx, selectedBranchName, uuidMap));
+          .map((raw, idx) => mapSuspendedMemberRow(raw as Record<string, unknown>, idx, selectedBranchName, uuidMap));
         setMemberUuidMap(uuidMap);
         setSuspended(suspendedRows);
         setConfig((prev) => ({ ...prev, currentlySuspended: suspendedRows.length }));
@@ -111,21 +73,17 @@ export function useAdminFinanceAutoSuspendData(
       });
 
     return () => { active = false; };
-  }, [isDemoMode, selectedBranchName, selectedBranchId]);
+  }, [selectedBranchName, selectedBranchId]);
 
   const handleRestoreStudent = (student: AdminFinanceAutoSuspendSuspendedStudent) => {
-    const applyRestore = () => {
-      setSuspended((prev) => prev.filter((item) => item.id !== student.id));
-      setConfig((prev) => ({ ...prev, currentlySuspended: Math.max(0, prev.currentlySuspended - 1), manualRestores: prev.manualRestores + 1 }));
-      toast.success(`Student ${student.studentName} (${student.smartId}) seat access has been restored and dues cleared!`, { id: 'admin-auto-suspend-restore' });
-    };
-    if (isDemoMode) { applyRestore(); return; }
     const memberUuid = memberUuidMap[student.id];
     if (!memberUuid) { toast.error('Unable to resolve member ID for restore.', { id: 'admin-auto-suspend-restore-error' }); return; }
     void restoreAdminSuspendedMember(memberUuid)
       .then((res) => {
         if (!res.success) { toast.error(res.message || 'Failed to restore student access.', { id: 'admin-auto-suspend-restore-error' }); return; }
-        applyRestore();
+        setSuspended((prev) => prev.filter((item) => item.id !== student.id));
+        setConfig((prev) => ({ ...prev, currentlySuspended: Math.max(0, prev.currentlySuspended - 1), manualRestores: prev.manualRestores + 1 }));
+        toast.success(`Student ${student.studentName} (${student.smartId}) seat access has been restored and dues cleared!`, { id: 'admin-auto-suspend-restore' });
       })
       .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to restore student access.', { id: 'admin-auto-suspend-restore-error' }));
   };

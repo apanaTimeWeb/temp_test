@@ -37,31 +37,30 @@ export function SuperadminAnalyticsUsageReportsMain() {
       data-testid="superadmin-analytics-usage-reports-main"
     >
       {/* ── Top Header Toolbar ── */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50 dark:from-slate-900/90 via-white dark:via-[#0d1338]/90 to-slate-100 dark:to-slate-900/90 border border-emerald-500/25 p-5 sm:p-7 shadow-2xl backdrop-blur-md">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-500/10 blur-3xl" />
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-card border border-border p-5 sm:p-7 shadow-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-semibold mb-2 shadow-xs">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success-bg border border-border text-success-text text-xs font-semibold mb-2 shadow-card">
               <Gauge size={13} aria-hidden="true" />
               <span>Resource Telemetry & Metering</span>
             </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-text-primary tracking-tight">
               Platform Usage & Consumption Reports
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-text-secondary max-w-2xl leading-relaxed">
               Members, staff, branches, cloud storage, API ingress, and SMS/WhatsApp consumption
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center shrink-0">
             <button
               type="button"
               onClick={() => refetch()}
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/80 border border-indigo-500/25 hover:border-emerald-500/50 hover:bg-emerald-500/10 text-slate-800 dark:text-slate-200 text-xs font-semibold motion-safe:transition-all shadow-sm cursor-pointer disabled:opacity-50 active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-input border border-border hover:border-border-focus hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50 motion-safe:active:scale-95"
               title="Refresh usage telemetry"
             >
-              <RefreshCw size={13} className={isPending ? 'motion-safe:animate-spin text-emerald-600 dark:text-emerald-400' : 'text-emerald-600 dark:text-emerald-400'} />
+              <RefreshCw size={13} className={isPending ? 'motion-safe:animate-spin text-success-text' : 'text-success-text'} />
               <span>Refresh</span>
             </button>
 
@@ -69,7 +68,7 @@ export function SuperadminAnalyticsUsageReportsMain() {
               type="button"
               onClick={() => setIsExportModalOpen(true)}
               data-testid="usage-reports-open-export-btn"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-slate-950 motion-safe:transition-all cursor-pointer shadow-lg shadow-emerald-500/20 active:scale-95"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
             >
               <Download size={14} />
               <span>Export & Print</span>
@@ -80,12 +79,12 @@ export function SuperadminAnalyticsUsageReportsMain() {
 
       {/* ── Error Banner ── */}
       {isError && (
-        <div className="p-4 rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive text-xs flex items-center justify-between">
+        <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
           <span>Failed to load usage telemetry: {error?.message || 'Server error'}</span>
           <button
             type="button"
             onClick={() => refetch()}
-            className="font-bold underline hover:no-underline cursor-pointer"
+            className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto"
           >
             Retry Query
           </button>

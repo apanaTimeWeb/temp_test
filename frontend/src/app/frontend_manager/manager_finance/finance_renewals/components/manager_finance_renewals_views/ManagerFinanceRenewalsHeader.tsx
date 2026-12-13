@@ -45,8 +45,8 @@ export default function ManagerFinanceRenewalsHeader({
       <div>
         <div className="flex items-center gap-3">
           <h1 className="fin-page-title">{renewalsTitle}</h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success/20">
+            <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
             Active Renewal Desk
           </span>
         </div>
@@ -103,7 +103,7 @@ export default function ManagerFinanceRenewalsHeader({
             type="button"
             onClick={onWhatsAppAll}
             disabled={!hasVisibleRows}
-            className="p-2 rounded-xl border border-border bg-card hover:bg-emerald-500/10 fin-renewals-wa-icon motion-safe:transition-colors cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="p-2 rounded-xl border border-border bg-card hover:bg-success-bg fin-renewals-wa-icon motion-safe:transition-colors cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
             title="Send WhatsApp to All (WhatsApp All)"
             aria-label="Send WhatsApp to All"
           >
@@ -113,7 +113,7 @@ export default function ManagerFinanceRenewalsHeader({
             type="button"
             onClick={onEmailAll}
             disabled={!hasVisibleRows}
-            className="p-2 rounded-xl border border-border bg-card hover:bg-purple-500/10 text-purple-600 dark:text-purple-400 motion-safe:transition-colors cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="p-2 rounded-xl border border-border bg-card hover:bg-accent-subtle text-accent motion-safe:transition-colors cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
             title="Send Email to All (Email All)"
             aria-label="Send Email to All"
           >
@@ -123,7 +123,7 @@ export default function ManagerFinanceRenewalsHeader({
             type="button"
             onClick={onRemindAll}
             disabled={!hasVisibleRows}
-            className="p-2 rounded-xl border border-border bg-card hover:bg-amber-500/10 text-amber-500 dark:text-amber-400 motion-safe:transition-colors cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="p-2 rounded-xl border border-border bg-card hover:bg-warning-bg text-warning motion-safe:transition-colors cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
             title="Send SMS to All (SMS All)"
             aria-label="Send SMS to All"
           >

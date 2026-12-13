@@ -4,13 +4,12 @@ import {
   lookupManagerCollectFeeStudents,
   submitManagerCollectFee,
 } from '@/app/frontend_manager/manager_finance/finance_collect_fee/api/manager_finance_collect_fee.api';
-import { MANAGER_FINANCE_COLLECT_FEE_STUDENTS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/ManagerFinanceCollectFeeDemoRepository';
+import type { ManagerFinanceCollectFeeStudent } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-export type CollectFeeStudentRecord = (typeof MANAGER_FINANCE_COLLECT_FEE_STUDENTS)[number];
+export type CollectFeeStudentRecord = ManagerFinanceCollectFeeStudent;
 
 export interface CollectFeeSubmitPayload {
   memberId: string;
@@ -28,7 +27,7 @@ function mapStudentRows(raw: Array<Record<string, unknown>>, fallbackDate: strin
     name: String(row.name ?? row.fullName ?? row.studentName ?? ''),
     smartId: String(row.smartId ?? ''),
     phone: String(row.phone ?? ''),
-    status: String(row.status ?? 'active').toLowerCase() as 'active',
+    status: String(row.status ?? 'active').toLowerCase() as CollectFeeStudentRecord['status'],
     dueAmount: Number(row.dueAmountMinor ?? row.dueAmount ?? 0),
     plan: String(row.plan ?? row.planName ?? 'Regular Seat Plan'),
     shift: String(row.shift ?? row.shiftName ?? 'General'),
@@ -37,12 +36,9 @@ function mapStudentRows(raw: Array<Record<string, unknown>>, fallbackDate: strin
   }));
 }
 
-/** Manages student lookup, demo-vs-live data isolation, and idempotent fee collection submissions. */
+/** Manages live student lookup and idempotent fee collection submissions. */
 export function useManagerFinanceCollectFeeData(debouncedSearch: string, todayDateStr: string) {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveStudents, setLiveStudents] = useState<CollectFeeStudentRecord[]>(() =>
-    isDemoMode ? MANAGER_FINANCE_COLLECT_FEE_STUDENTS : [],
-  );
+  const [liveStudents, setLiveStudents] = useState<CollectFeeStudentRecord[]>([]);
 
   const refreshLookup = useCallback(
     async (query: string, isActive?: () => boolean) => {
@@ -73,17 +69,15 @@ export function useManagerFinanceCollectFeeData(debouncedSearch: string, todayDa
   );
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void refreshLookup(debouncedSearch, () => active);
     return () => {
       active = false;
     };
-  }, [isDemoMode, debouncedSearch, refreshLookup]);
+  }, [debouncedSearch, refreshLookup]);
 
   const submitCollection = useCallback(
     async (payload: CollectFeeSubmitPayload): Promise<boolean> => {
-      if (isDemoMode) return true;
       try {
         const res = await submitManagerCollectFee(payload, createIdempotencyKey());
         if (!res.success) {
@@ -99,11 +93,10 @@ export function useManagerFinanceCollectFeeData(debouncedSearch: string, todayDa
         return false;
       }
     },
-    [isDemoMode, debouncedSearch, refreshLookup],
+    [debouncedSearch, refreshLookup],
   );
 
   return {
-    isDemoMode,
     students: liveStudents,
     submitCollection,
   };

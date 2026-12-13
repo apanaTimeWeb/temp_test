@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.demo_data';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { AlertTriangle, CheckCircle2, DoorClosed, User } from 'lucide-react';
 
@@ -31,23 +31,23 @@ export function ManagerLockersManagementGridView({
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-border text-xs">
         <div className="flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-1.5 font-medium text-secondary">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-success" />
             <span>Available (Free)</span>
           </div>
           <div className="flex items-center gap-1.5 font-medium text-secondary">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-danger" />
             <span>Occupied (Click for Student Detail)</span>
           </div>
-          <div className="flex items-center gap-1.5 font-medium text-amber-600 dark:text-amber-400">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 motion-safe:animate-pulse" />
+          <div className="flex items-center gap-1.5 font-medium text-warning">
+            <span className="w-2.5 h-2.5 rounded-full bg-warning motion-safe:animate-pulse" />
             <span>Plan Expired / Overdue</span>
           </div>
           <div className="flex items-center gap-1.5 font-medium text-secondary">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-warning" />
             <span>Under Maintenance</span>
           </div>
         </div>
-        <span className="text-[11px] font-mono font-medium text-secondary">
+        <span className="text-micro font-mono font-medium text-secondary">
           Total: {lockers.length} Lockers
         </span>
       </div>
@@ -86,12 +86,12 @@ export function ManagerLockersManagementGridView({
               }}
               className={`group relative flex flex-col justify-between p-3.5 rounded-2xl border motion-safe:transition-all cursor-pointer select-none text-left focus:outline-none focus:ring-2 focus:ring-primary ${
                 isExpired
-                  ? 'bg-card border-amber-500/50 hover:border-amber-500 hover:bg-amber-500/10 shadow-xs ring-1 ring-amber-500/30'
+                  ? 'bg-card border-warning-border hover:border-warning hover:bg-warning-bg shadow-xs ring-1 ring-warning/30'
                   : isOccupied
-                  ? 'bg-card border-rose-500/30 hover:border-rose-500 hover:bg-rose-500/5 shadow-xs hover:shadow-md'
+                  ? 'bg-card border-danger-border hover:border-danger hover:bg-danger-bg shadow-xs hover:shadow-md'
                   : isFree
-                  ? 'bg-card border-emerald-500/30 hover:border-emerald-500 hover:bg-emerald-500/5 shadow-xs'
-                  : 'bg-card border-amber-500/30 hover:border-amber-500 hover:bg-amber-500/5 opacity-80'
+                  ? 'bg-card border-success-border hover:border-success hover:bg-success-bg shadow-xs'
+                  : 'bg-card border-warning-border hover:border-warning hover:bg-warning-bg opacity-80'
               }`}
             >
               {/* Locker Top: ID & Status Badge */}
@@ -100,12 +100,12 @@ export function ManagerLockersManagementGridView({
                   <div
                     className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono font-bold text-xs ${
                       isExpired
-                        ? 'bg-amber-500/15 text-amber-500'
+                        ? 'bg-warning-bg text-warning'
                         : isOccupied
-                        ? 'bg-rose-500/10 text-rose-600'
+                        ? 'bg-danger-bg text-danger'
                         : isFree
-                        ? 'bg-emerald-500/10 text-emerald-600'
-                        : 'bg-amber-500/10 text-amber-600'
+                        ? 'bg-success-bg text-success'
+                        : 'bg-warning-bg text-warning'
                     }`}
                   >
                     <DoorClosed size={14} />
@@ -114,7 +114,7 @@ export function ManagerLockersManagementGridView({
                     <span className="font-mono font-bold text-sm text-primary block leading-none">
                       {locker.lockerId}
                     </span>
-                    <span className="font-mono text-[10px] text-secondary">
+                    <span className="font-mono text-micro text-secondary">
                       {locker.keyNumber || `KEY-${locker.lockerId}`}
                     </span>
                   </div>
@@ -122,7 +122,7 @@ export function ManagerLockersManagementGridView({
 
                 <span
                   className={`w-2 h-2 rounded-full shrink-0 mt-1 ${
-                    isExpired ? 'bg-amber-500 motion-safe:animate-pulse' : isOccupied ? 'bg-rose-500' : isFree ? 'bg-emerald-500' : 'bg-amber-500'
+                    isExpired ? 'bg-warning motion-safe:animate-pulse' : isOccupied ? 'bg-danger' : isFree ? 'bg-success' : 'bg-warning'
                   }`}
                   title={isExpired ? 'Plan Expired' : locker.status}
                 />
@@ -132,63 +132,63 @@ export function ManagerLockersManagementGridView({
               <div className="space-y-1">
                 {isExpired ? (
                   <>
-                    <div className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 truncate">
-                      <User size={12} className="shrink-0 text-amber-600 dark:text-amber-400" />
+                    <div className="flex items-center gap-1 text-xs font-bold text-warning truncate">
+                      <User size={12} className="shrink-0 text-warning" />
                       <span className="truncate">{locker.assignedTo}</span>
                     </div>
-                    <div className="text-[10px] font-semibold text-amber-500 truncate">
+                    <div className="text-micro font-semibold text-warning truncate">
                       ⚠️ Plan Ended {locker.expiryDate}
                     </div>
                     {locker.lostKeyReported && (
-                      <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400">
+                      <div className="text-micro font-bold text-danger">
                         🚨 Key Lost (-{formatManagerLockerInr(locker.lostKeyFine || 150)})
                       </div>
                     )}
-                    <div className="pt-1.5 text-[10px] font-bold text-amber-600 dark:text-amber-400 group-hover:underline flex items-center gap-1">
+                    <div className="pt-1.5 text-micro font-bold text-warning group-hover:underline flex items-center gap-1">
                       <span>Action required</span>
                       <span aria-hidden="true">→</span>
                     </div>
                   </>
                 ) : isOccupied ? (
                   <>
-                    <div className="flex items-center gap-1 text-xs font-semibold text-rose-600 truncate">
-                      <User size={12} className="shrink-0 text-rose-600" />
+                    <div className="flex items-center gap-1 text-xs font-semibold text-danger truncate">
+                      <User size={12} className="shrink-0 text-danger" />
                       <span className="truncate">{locker.assignedTo}</span>
                     </div>
-                    <div className="text-[10px] text-secondary font-mono truncate">
+                    <div className="text-micro text-secondary font-mono truncate">
                       {locker.studentId && locker.studentId !== '—' ? locker.studentId : 'Assigned'}
                     </div>
                     {locker.lostKeyReported && (
-                      <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400">
+                      <div className="text-micro font-bold text-danger">
                         🚨 Key Lost (-{formatManagerLockerInr(locker.lostKeyFine || 150)})
                       </div>
                     )}
-                    <div className="pt-1.5 text-[10px] font-medium text-rose-600 group-hover:underline flex items-center gap-1">
+                    <div className="pt-1.5 text-micro font-medium text-danger group-hover:underline flex items-center gap-1">
                       <span>View details</span>
                       <span aria-hidden="true">→</span>
                     </div>
                   </>
                 ) : isFree ? (
                   <>
-                    <div className="flex items-center gap-1 text-xs font-medium text-emerald-600">
+                    <div className="flex items-center gap-1 text-xs font-medium text-success">
                       <CheckCircle2 size={12} className="shrink-0" />
                       <span>Available</span>
                     </div>
-                    <div className="text-[10px] text-secondary font-mono">
+                    <div className="text-micro text-secondary font-mono">
                       Key: #{locker.lockerId}
                     </div>
-                    <div className="pt-1.5 text-[10px] font-medium text-emerald-600 group-hover:underline flex items-center gap-1">
+                    <div className="pt-1.5 text-micro font-medium text-success group-hover:underline flex items-center gap-1">
                       <span>Allot Locker</span>
                       <span aria-hidden="true">+</span>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="flex items-center gap-1 text-xs font-medium text-amber-600">
+                    <div className="flex items-center gap-1 text-xs font-medium text-warning">
                       <AlertTriangle size={12} className="shrink-0" />
                       <span>Maintenance</span>
                     </div>
-                    <div className="text-[10px] text-secondary">Service required</div>
+                    <div className="text-micro text-secondary">Service required</div>
                   </>
                 )}
               </div>

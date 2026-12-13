@@ -22,7 +22,12 @@ describe('Finance sample-fixture ownership and disabled actions — finance_paym
     const fixtureSource = readSource('mocks/manager_finance_payment_promises_fixtures/ManagerFinancePaymentPromisesComponentSampleFixtures.ts');
     expect(fixtureSource).toMatch(/Component-level Finance preview records|static layout fixtures|SAMPLE_/i);
     const pageSource = readSource('components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesPage.tsx');
+    const hookSource = readSource('hooks/useManagerFinancePaymentPromisesData.ts');
     expect(pageSource).toMatch(/useManagerFinancePaymentPromisesData/);
+    expect(pageSource).not.toMatch(/MANAGER_FINANCE_PAYMENT_PROMISE_SAMPLE_|DemoRepository/);
+    expect(hookSource).not.toMatch(/MANAGER_FINANCE_PAYMENT_PROMISE_SAMPLE_|DemoRepository|isFrontendDemoModeEnabled/);
+    expect(existsSync(join(moduleRoot, 'config/manager_finance_payment_promises.demo_data.ts'))).toBe(false);
+    expect(existsSync(join(moduleRoot, 'hooks/ManagerFinancePaymentPromisesDemoRepository.ts'))).toBe(false);
     expect(pageSource).toMatch(/role="status"/);
     expect(pageSource).not.toMatch(/\{\s*id\s*:\s*['"][A-Z0-9-]+['"]/);
     const moduleImports = [...pageSource.matchAll(/from ['"]([^'"]+)['"]/g)].map((match) => match[1]);

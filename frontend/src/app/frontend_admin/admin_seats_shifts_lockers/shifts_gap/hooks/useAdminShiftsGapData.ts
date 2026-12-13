@@ -1,7 +1,6 @@
 'use client';
 
 import { fetchAdminShiftsGap } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/api/admin_shifts_gap.api';
-import { ADMIN_SHIFTS_DEMO_SHIFT_GAPS } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/config/admin_shifts_gap.demo_data';
 import type { AdminShiftsShiftGapFixture } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/types/AdminShiftsGapTypes';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -29,11 +28,10 @@ function mapShiftGapRow(raw: unknown): AdminShiftsShiftGapFixture {
   };
 }
 
-export function useAdminShiftsGapData(isDemoMode: boolean, selectedBranchId: string | undefined) {
+export function useAdminShiftsGapData(selectedBranchId: string | undefined) {
   const [liveShiftGaps, setLiveShiftGaps] = useState<AdminShiftsShiftGapFixture[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchAdminShiftsGap(selectedBranchId)
       .then((res) => {
@@ -53,7 +51,7 @@ export function useAdminShiftsGapData(isDemoMode: boolean, selectedBranchId: str
         }
       });
     return () => { active = false; };
-  }, [isDemoMode, selectedBranchId]);
+  }, [selectedBranchId]);
 
-  return isDemoMode ? ADMIN_SHIFTS_DEMO_SHIFT_GAPS : liveShiftGaps;
+  return liveShiftGaps;
 }

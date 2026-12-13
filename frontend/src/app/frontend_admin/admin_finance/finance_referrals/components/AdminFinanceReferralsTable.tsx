@@ -179,7 +179,7 @@ export function AdminFinanceReferralsTable({
                           <span>Redeem</span>
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-[11px] font-medium text-text-secondary">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-micro font-medium text-text-secondary">
                           <CheckCircle2 size={11} className="text-success-text" aria-hidden="true" /> Settled
                         </span>
                       )}

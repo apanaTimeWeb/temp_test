@@ -116,17 +116,17 @@ export function ManagerMembersIdCardGeneratorStudentIdCardBack({
         {/* Main 2-column Content Grid */}
         <div className="grid grid-cols-2 gap-2 flex-1 my-0.5 items-stretch">
           {/* Column 1: Library Rules & Emergency Desk */}
-          <div className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-zinc-800/80 border border-white/10 flex flex-col justify-between">
+          <div className="p-1.5 rounded-lg bg-surface border border-border-default flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-1.5 mb-1 pb-1 border-b border-white/10">
-                <FileText size={10} className="text-sky-600 dark:text-sky-400 shrink-0" />
-                <span className="text-[7.5px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 mb-1 pb-1 border-b border-border-default">
+                <FileText size={10} className="text-info shrink-0" />
+                <span className="text-[7.5px] font-bold text-text-primary uppercase tracking-wider">
                   General Library Rules &amp; Code of Conduct
                 </span>
               </div>
-              <ol className="space-y-0.5 text-[6.5px] text-slate-700 dark:text-slate-300 leading-snug pl-3 list-decimal font-medium">
+              <ol className="space-y-0.5 text-[6.5px] text-text-secondary leading-snug pl-3 list-decimal font-medium">
                 {rules.slice(0, 5).map((rule) => (
-                  <li key={rule} className="marker:text-sky-400 marker:font-bold">
+                  <li key={rule} className="marker:text-info marker:font-bold">
                     {rule}
                   </li>
                 ))}
@@ -134,25 +134,25 @@ export function ManagerMembersIdCardGeneratorStudentIdCardBack({
             </div>
 
             {/* Emergency & Support Contacts */}
-            <div className="pt-1 mt-1 border-t border-white/10">
-              <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 mb-0.5">
+            <div className="pt-1 mt-1 border-t border-border-default">
+              <div className="flex items-center gap-1 text-success mb-0.5">
                 <Phone size={8} />
-                <span className="text-[6.5px] font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">Emergency Desk</span>
+                <span className="text-[6.5px] font-extrabold uppercase tracking-wider text-text-primary">Emergency Desk</span>
               </div>
-              <div className="flex items-center justify-between text-[6px] text-slate-700 dark:text-slate-300">
-                <span>Desk: <strong className="text-slate-800 dark:text-slate-200">{helpdeskPhone}</strong></span>
-                <span>Emg: <strong className="text-rose-700 dark:text-rose-300">{emergencyPhone}</strong></span>
+              <div className="flex items-center justify-between text-micro text-text-secondary">
+                <span>Desk: <strong className="text-text-primary">{helpdeskPhone}</strong></span>
+                <span>Emg: <strong className="text-danger">{emergencyPhone}</strong></span>
               </div>
             </div>
           </div>
 
           {/* Column 2: Prominent Dedicated Wi-Fi Hotspot Pass */}
-          <div className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-zinc-800/80 border border-sky-500/30 flex flex-col items-center justify-between text-center relative overflow-hidden">
-            <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-sky-400 to-transparent" />
+          <div className="p-1.5 rounded-lg bg-surface border border-info-border flex flex-col items-center justify-between text-center relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-0.5 bg-info" />
             
-            <div className="flex items-center gap-1 text-sky-600 dark:text-sky-400 mb-0.5">
+            <div className="flex items-center gap-1 text-info mb-0.5">
               <Wifi size={10} />
-              <span className="text-[7.5px] font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">Study Wi-Fi</span>
+              <span className="text-[7.5px] font-extrabold uppercase tracking-wider text-text-primary">Study Wi-Fi</span>
             </div>
 
             {/* Prominent High-Contrast Wi-Fi QR */}
@@ -161,8 +161,8 @@ export function ManagerMembersIdCardGeneratorStudentIdCardBack({
             </div>
 
             <div className="leading-tight">
-              <div className="text-[7px] font-bold text-sky-700 dark:text-sky-300 tracking-wide">Scan to Connect</div>
-              <div className="text-[5.5px] text-slate-600 dark:text-slate-400">High-Speed Student 5G</div>
+              <div className="text-micro font-bold text-info tracking-wide">Scan to Connect</div>
+              <div className="text-[5.5px] text-text-muted">High-Speed Student 5G</div>
             </div>
 
             {/* Accessibility & test assertion hidden nodes */}
@@ -172,21 +172,21 @@ export function ManagerMembersIdCardGeneratorStudentIdCardBack({
         </div>
 
         {/* Section 3: Official Seal & Authorized Signatory */}
-        <div className="pt-1 border-t border-white/10 flex items-center justify-between gap-2 text-slate-600 dark:text-slate-400">
+        <div className="pt-1 border-t border-border-default flex items-center justify-between gap-2 text-text-muted">
           <div className="flex items-center gap-1.5">
-            <div className="w-5 h-5 rounded-full border border-emerald-500/40 bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-sm">
+            <div className="w-5 h-5 rounded-full border border-success-border bg-success-bg flex items-center justify-center text-success shrink-0 shadow-sm">
               <ShieldCheck size={11} />
             </div>
             <div className="leading-tight">
-              <div className="text-[7px] font-extrabold uppercase text-emerald-700 dark:text-emerald-300">Official Seal</div>
-              <div className="text-[5.5px] text-slate-600 dark:text-slate-400">Study Lib OS Verified</div>
+              <div className="text-micro font-extrabold uppercase text-success">Official Seal</div>
+              <div className="text-[5.5px] text-text-muted">Study Lib OS Verified</div>
             </div>
           </div>
 
           <div className="text-right leading-tight">
-            <div className="w-16 border-b border-dashed border-slate-500 mb-0.5 ml-auto" />
-            <div className="text-[7px] font-bold uppercase text-slate-700 dark:text-slate-300 tracking-wider">Authorized Signatory</div>
-            <div className="text-[5.5px] text-slate-500 font-mono">#{data.smartId} · Seat {data.seat}</div>
+            <div className="w-16 border-b border-dashed border-border-default mb-0.5 ml-auto" />
+            <div className="text-micro font-bold uppercase text-text-secondary tracking-wider">Authorized Signatory</div>
+            <div className="text-[5.5px] text-text-muted font-mono">#{data.smartId} · Seat {data.seat}</div>
           </div>
         </div>
       </div>

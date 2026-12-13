@@ -36,13 +36,17 @@ describe('Manager Members Directory - Freeze / Leave & Collect Fee Enhancements'
     const profileSource = readSource(
       'components/manager_members_directory_sections/ManagerMembersDirectoryProfileSection.tsx'
     );
+    const bannerSource = readSource(
+      'components/manager_members_directory_sections/ManagerMembersDirectoryProfileFrozenBanner.tsx'
+    );
     expect(profileSource).toContain('handleCollectFee');
     expect(profileSource).toContain('manager_pending_fee_collection');
     expect(profileSource).toContain('/frontend_manager/manager_finance/finance_collect_fee');
     expect(profileSource).toContain('Collect Fee');
     expect(profileSource).toContain('Freeze / Apply Leave');
     expect(profileSource).toContain('Resume Membership');
-    expect(profileSource).toContain('Membership Currently Paused / Frozen');
+    expect(profileSource).toContain('ManagerMembersDirectoryProfileFrozenBanner');
+    expect(bannerSource).toContain('Membership Currently Paused / Frozen');
     expect(profileSource).toContain('ManagerMembersDirectoryFreezeModal');
   });
 

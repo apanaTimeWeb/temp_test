@@ -11,17 +11,15 @@ import { useManagerMembersEnquiriesAdd } from '@/app/frontend_manager/manager_me
 import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesConfirm';
 import { useManagerMembersEnquiriesUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesUnsavedChangesGuard';
 import {
-  MANAGER_CRM_DEMO_SHIFT_OPTIONS,
-  MANAGER_CRM_DEMO_SOURCE_OPTIONS,
-  MANAGER_CRM_DEMO_STAFF_OPTIONS,
-} from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.demo_data';
+  MANAGER_CRM_SHIFT_OPTIONS,
+  MANAGER_CRM_SOURCE_OPTIONS,
+} from '@/app/frontend_manager/manager_members/members_enquiries/constants/ManagerMembersEnquiriesConstants';
 import { managerCrmAddEnquirySchema,type ManagerMembersEnquiriesAddEnquiryFormData } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
 import type { ManagerMembersEnquiriesAddPageRouteProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PhoneCall,Save,X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 
 
@@ -133,30 +131,25 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
               <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
               <select id="enq-shift" className="mgr-select w-full" {...register('preferredShift')}>
                 <option value="">{tManagerUi('select_a_shift')}</option>
-                {MANAGER_CRM_DEMO_SHIFT_OPTIONS.map((shift) => <option key={shift.id} value={shift.name}>{shiftLabel(shift.name)} ({shiftTimeLabel(shift.time)})</option>)}
+                {MANAGER_CRM_SHIFT_OPTIONS.map((shift) => <option key={shift.id} value={shift.name}>{shiftLabel(shift.name)} ({shiftTimeLabel(shift.time)})</option>)}
               </select>
             </div>
             <div className="crm-field">
               <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
               <select id="enq-source" className="mgr-select w-full" {...register('source')}>
                 <option value="">{tManagerUi('how_did_they_find_us')}</option>
-                {MANAGER_CRM_DEMO_SOURCE_OPTIONS.map((source) => <option key={source} value={source}>{sourceLabel(source)}</option>)}
+                {MANAGER_CRM_SOURCE_OPTIONS.map((source) => <option key={source} value={source}>{sourceLabel(source)}</option>)}
               </select>
             </div>
             <div className="crm-field">
               <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
-              <SearchableCombobox
+              <input
                 id="enq-handled-by"
-                options={[
-                  { value: '', label: tManagerUi('assign_a_staff_member') },
-                  ...MANAGER_CRM_DEMO_STAFF_OPTIONS.map((staff): ComboboxOption => ({ value: staff.name, label: staff.name })),
-                ]}
-                value={watch('handledBy') || ''}
-                onChange={(val) => setValue('handledBy', val, { shouldDirty: true, shouldValidate: true })}
+                type="text"
+                maxLength={80}
+                className="mgr-input w-full"
                 placeholder={tManagerUi('assign_a_staff_member')}
-                searchPlaceholder="Search staff..."
-                clearable={true}
-                countLabel="staff"
+                {...register('handledBy')}
               />
             </div>
             <div className="crm-field">

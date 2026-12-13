@@ -20,11 +20,11 @@ export const SuperadminIntegrationsOverviewErrorFallback: React.FC<
       data-testid="superadmin-integrations-error-fallback"
       role="alert"
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-danger-bg text-danger border border-border mb-3">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-card text-danger-text border border-border mb-3">
         <AlertTriangle size={24} strokeWidth={2} />
       </div>
-      <h3 className="text-base font-bold text-primary">Integration Hub Service Error</h3>
-      <p className="mt-1 max-w-md text-xs text-secondary leading-relaxed">
+      <h3 className="text-base font-bold text-text-primary">Integration Hub Service Error</h3>
+      <p className="mt-1 max-w-md text-xs text-text-secondary leading-relaxed">
         {error?.message || 'Unable to connect to the integration gateway registry. Please verify backend status and retry.'}
       </p>
       {reset && (

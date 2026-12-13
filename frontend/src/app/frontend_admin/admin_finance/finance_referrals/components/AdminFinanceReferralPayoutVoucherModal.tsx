@@ -90,12 +90,12 @@ export function AdminFinanceReferralPayoutVoucherModal({
           <div className="rounded-xl border border-success bg-success-bg p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <span className="text-[11px] text-text-secondary uppercase tracking-wider block">Student Beneficiary</span>
+                <span className="text-micro text-text-secondary uppercase tracking-wider block">Student Beneficiary</span>
                 <h3 className="text-base font-bold text-text-primary">{voucher.studentName}</h3>
                 <span className="text-xs font-mono text-text-secondary">{voucher.smartId}</span>
               </div>
               <div className="text-right">
-                <span className="text-[11px] text-text-secondary uppercase tracking-wider block">Disbursed Amount</span>
+                <span className="text-micro text-text-secondary uppercase tracking-wider block">Disbursed Amount</span>
                 <span className="text-xl font-extrabold text-success-text font-mono">{formatAdminFinanceReferralsInr(amountRupees)}</span>
               </div>
             </div>

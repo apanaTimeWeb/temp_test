@@ -7,16 +7,8 @@ import {
 } from '@/app/frontend_manager/manager_navigation/navigation/api/manager_navigation_navigation.api';
 import type { ManagerHeaderNotificationItem } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNotificationsPopover';
 import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
-const DEMO_HEADER_NOTIFICATIONS: ManagerHeaderNotificationItem[] = [
-  { id: 'mgr-notif-1', title: 'Desk Admission Approval', description: 'New student admission registered for Desk #22 (Morning Shift).', time: '15m ago', category: 'Members', priority: 'high', read: false, branch: 'Central Library' },
-  { id: 'mgr-notif-2', title: 'Daily Cash Handover', description: 'Shift closing cash handover pending counter verification.', time: '1h ago', category: 'Settlement', priority: 'high', read: false, branch: 'Central Library' },
-  { id: 'mgr-notif-3', title: 'Desk Maintenance Ticket', description: 'Locker #08 latch fix marked resolved by technician.', time: '2h ago', category: 'Maintenance', priority: 'medium', read: false, branch: 'Central Library' },
-  { id: 'mgr-notif-4', title: 'Member Attendance Notice', description: 'Biometric scan sync completed for Morning Shift.', time: '1d ago', category: 'Attendance', priority: 'info', read: true, branch: 'Central Library' },
-];
 
 function mapNotifications(data: unknown): ManagerHeaderNotificationItem[] {
   const rows = Array.isArray(data)
@@ -40,10 +32,7 @@ function mapNotifications(data: unknown): ManagerHeaderNotificationItem[] {
 
 /** Manages live header notifications, unread counts, and mark-read mutations. */
 export function useManagerNavigationNotifications() {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [notifications, setNotifications] = useState<ManagerHeaderNotificationItem[]>(() =>
-    isDemoMode ? DEMO_HEADER_NOTIFICATIONS : [],
-  );
+  const [notifications, setNotifications] = useState<ManagerHeaderNotificationItem[]>([]);
 
   const loadNotifications = useCallback(async (isActive?: () => boolean) => {
     try {
@@ -64,52 +53,47 @@ export function useManagerNavigationNotifications() {
   }, []);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void loadNotifications(() => active);
     return () => { active = false; };
-  }, [isDemoMode, loadNotifications]);
+  }, [loadNotifications]);
 
   const markAllAsRead = useCallback(async () => {
-    if (!isDemoMode) {
-      try {
-        const res = await clearAllManagerHeaderNotifications(createIdempotencyKey());
-        if (!res.success) {
-          toast.error(res.message || 'Failed to mark notifications as read', { id: 'manager-header-notif-clear-error' });
-          return;
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to mark notifications as read', {
-          id: 'manager-header-notif-clear-error',
-        });
+    try {
+      const res = await clearAllManagerHeaderNotifications(createIdempotencyKey());
+      if (!res.success) {
+        toast.error(res.message || 'Failed to mark notifications as read', { id: 'manager-header-notif-clear-error' });
         return;
       }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to mark notifications as read', {
+        id: 'manager-header-notif-clear-error',
+      });
+      return;
     }
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     toast.success('All notifications marked as read', { id: 'manager-header-mark-all-read' });
-    if (!isDemoMode) void loadNotifications();
-  }, [isDemoMode, loadNotifications]);
+    void loadNotifications();
+  }, [loadNotifications]);
 
   const markAsRead = useCallback(
     async (id: string) => {
-      if (!isDemoMode) {
-        try {
-          const res = await markManagerHeaderNotificationRead(id, createIdempotencyKey());
-          if (!res.success) {
-            toast.error(res.message || 'Failed to mark notification as read', { id: 'manager-header-notif-read-error' });
-            return;
-          }
-        } catch (err) {
-          toast.error(err instanceof Error ? err.message : 'Failed to mark notification as read', {
-            id: 'manager-header-notif-read-error',
-          });
+      try {
+        const res = await markManagerHeaderNotificationRead(id, createIdempotencyKey());
+        if (!res.success) {
+          toast.error(res.message || 'Failed to mark notification as read', { id: 'manager-header-notif-read-error' });
           return;
         }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to mark notification as read', {
+          id: 'manager-header-notif-read-error',
+        });
+        return;
       }
       setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-      if (!isDemoMode) void loadNotifications();
+      void loadNotifications();
     },
-    [isDemoMode, loadNotifications],
+    [loadNotifications],
   );
 
   return {

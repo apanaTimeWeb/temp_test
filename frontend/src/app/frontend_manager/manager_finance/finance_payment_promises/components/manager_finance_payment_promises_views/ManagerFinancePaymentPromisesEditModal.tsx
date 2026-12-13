@@ -1,10 +1,11 @@
 'use client';
 
+import { ManagerFinancePaymentPromisesEditDetailsView } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesEditDetailsView';
 import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDialogFocus';
 import { managerFinancePaymentPromiseEditSchema } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesSchema';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { formatPromiseInr, getPromiseMajorUnits } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
-import { AlertCircle, Calendar, CheckCircle, Clock, Edit3, Eye, IndianRupee, X } from 'lucide-react';
+import { AlertCircle, Calendar, CheckCircle, Edit3, Eye, IndianRupee, X } from 'lucide-react';
 import React,{ useEffect,useRef,useState } from 'react';
 
 export interface ManagerFinancePaymentPromisesEditModalProps {
@@ -107,103 +108,12 @@ export default function ManagerFinancePaymentPromisesEditModal({
 
         {/* View Mode (Details) */}
         {isDetails ? (
-          <div className="space-y-3.5 text-xs">
-            <div className="p-3 bg-surface rounded-xl border border-border flex items-center justify-between">
-              <div>
-                <p className="text-secondary font-medium">Student</p>
-                <p className="text-sm font-bold text-primary mt-0.5">{promise.studentName}</p>
-                <p className="font-mono text-secondary text-[11px]">{promise.smartId}</p>
-              </div>
-              <span
-                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
-                  promise.status === 'fulfilled'
-                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                    : promise.status === 'overdue'
-                    ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
-                    : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-                }`}
-              >
-                {promise.status === 'fulfilled'
-                  ? 'Fulfilled'
-                  : promise.status === 'overdue'
-                  ? 'Overdue'
-                  : 'Pending'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 bg-surface rounded-xl border border-border">
-                <span className="text-secondary block font-medium">Promised Amount</span>
-                <span className="text-sm font-bold text-primary mt-0.5 block">
-                  {formatCurrency
-                    ? formatCurrency(promise.promisedAmount)
-                    : formatPromiseInr(getPromiseMajorUnits(promise.promisedAmount))}
-                </span>
-              </div>
-              <div className="p-3 bg-surface rounded-xl border border-border">
-                <span className="text-secondary block font-medium">Expected Date</span>
-                <span className="text-sm font-bold text-primary mt-0.5 flex items-center gap-1">
-                  <Calendar size={13} className="text-secondary" /> {promise.expectedDate}
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 bg-surface rounded-xl border border-border">
-                <span className="text-secondary block font-medium">Timeline Status</span>
-                <span
-                  className={`font-semibold mt-0.5 flex items-center gap-1 ${
-                    promise.daysUntilDue < 0
-                      ? 'text-rose-600 dark:text-rose-400 font-bold'
-                      : promise.daysUntilDue <= 2
-                      ? 'text-amber-600 dark:text-amber-400 font-bold'
-                      : 'text-primary'
-                  }`}
-                >
-                  <Clock size={13} className="text-secondary" />
-                  {promise.daysUntilDue === 0
-                    ? 'Due Today'
-                    : promise.daysUntilDue > 0
-                    ? `${promise.daysUntilDue} days remaining`
-                    : `${Math.abs(promise.daysUntilDue)} days overdue`}
-                </span>
-              </div>
-              <div className="p-3 bg-surface rounded-xl border border-border">
-                <span className="text-secondary block font-medium">Extension History</span>
-                <span className="font-semibold text-primary mt-0.5 block">
-                  {promise.timesChanged > 0
-                    ? `Extended ${promise.timesChanged} time(s)`
-                    : 'Original date'}
-                </span>
-              </div>
-            </div>
-
-            {promise.remarks && (
-              <div className="p-3 bg-surface rounded-xl border border-border">
-                <span className="text-secondary block font-medium mb-0.5">Remarks / Reason</span>
-                <p className="text-primary">{promise.remarks}</p>
-              </div>
-            )}
-
-            <div className="flex justify-end gap-2.5 pt-3 border-t border-border">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-              >
-                Close
-              </button>
-              {promise.status !== 'fulfilled' && onSwitchToEdit && (
-                <button
-                  type="button"
-                  onClick={onSwitchToEdit}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-white shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <Edit3 size={13} /> Edit Commitment
-                </button>
-              )}
-            </div>
-          </div>
+          <ManagerFinancePaymentPromisesEditDetailsView
+            promise={promise}
+            formatCurrency={formatCurrency}
+            onClose={onClose}
+            onSwitchToEdit={onSwitchToEdit}
+          />
         ) : (
           /* Edit Mode */
           <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -286,7 +196,7 @@ export default function ManagerFinancePaymentPromisesEditModal({
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-white shadow-xs motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-primary-foreground shadow-xs motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
               >
                 <CheckCircle size={14} /> Save Commitment
               </button>

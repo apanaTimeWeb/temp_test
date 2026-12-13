@@ -108,7 +108,7 @@ export function AdminAccountsDailySettlementTableRow({
               <span>{t('STATUS.DISCREPANCY_FLAGGED')}</span>
             </span>
             {record.resolutionAction && (
-              <span className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-surface-highlight text-text-primary border border-border shadow-card">
+              <span className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wider bg-surface-highlight text-text-primary border border-border shadow-card">
                 {record.resolutionAction === 'DEDUCT_SALARY' && 'Deduct: Salary'}
                 {record.resolutionAction === 'CARRY_FORWARD' && 'Carry Forward'}
                 {record.resolutionAction === 'IMMEDIATE_DEPOSIT' && 'Paid On-Spot'}

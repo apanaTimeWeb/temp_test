@@ -50,7 +50,7 @@ export function ManagerAttendanceAbsenteeTimeHorizonBar({
           <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
             Absentee Time Horizon
           </span>
-          <span className="text-[11px] font-semibold text-primary">
+          <span className="text-micro font-semibold text-primary">
             Filter records by student attendance timeline
           </span>
         </div>
@@ -82,7 +82,7 @@ export function ManagerAttendanceAbsenteeTimeHorizonBar({
         {timeHorizon === 'custom' && (
           <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight/80 p-1.5 rounded-xl border border-border/80 w-full sm:w-auto">
             <label className="flex items-center gap-1.5 text-secondary">
-              <span className="text-[11px] font-medium">From:</span>
+              <span className="text-micro font-medium">From:</span>
               <input maxLength={100}
                 type="date"
                 value={customStartDate}
@@ -91,7 +91,7 @@ export function ManagerAttendanceAbsenteeTimeHorizonBar({
               />
             </label>
             <label className="flex items-center gap-1.5 text-secondary">
-              <span className="text-[11px] font-medium">To:</span>
+              <span className="text-micro font-medium">To:</span>
               <input maxLength={100}
                 type="date"
                 value={customEndDate}

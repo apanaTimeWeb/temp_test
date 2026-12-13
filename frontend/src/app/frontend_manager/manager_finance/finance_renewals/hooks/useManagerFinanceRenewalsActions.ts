@@ -1,7 +1,7 @@
 import { renewManagerStudentSubscription } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import type { RenewalRecord } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsBulkWhatsAppModal';
+import { formatRenewalMinorInr } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsActionHelpers';
 import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { toast } from 'sonner';
 
 interface UseRenewalsActionsParams<T extends RenewalRecord> {
@@ -58,33 +58,30 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
       'Renew (+30 Days)'
     );
     if (!confirmed) return;
-    const isDemoMode = isFrontendDemoModeEnabled();
-    if (!isDemoMode) {
-      const target = renewalsList.find((item) => String(item.id) === String(id));
-      const planId = String((target as { planId?: string } | undefined)?.planId || id);
-      const amountPaidMinor = Math.max(100, Math.round(Number(target?.due || 1200) * 100));
-      try {
-        const res = await renewManagerStudentSubscription(
-          String(id),
-          {
-            planId,
-            amountPaidMinor,
-            paymentMode: 'CASH',
-          },
-          createIdempotencyKey(),
-        );
-        if (!res.success) {
-          const msg = res.message || `Failed to renew subscription for ${studentName}.`;
-          toast.error(msg, { id: 'renewals-renew-error' });
-          setFeedbackMsg(msg);
-          return;
-        }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : `Failed to renew subscription for ${studentName}.`;
+    const target = renewalsList.find((item) => String(item.id) === String(id));
+    const planId = String((target as { planId?: string } | undefined)?.planId || id);
+    const amountPaidMinor = Math.max(100, Math.round(Number(target?.due || 1200) * 100));
+    try {
+      const res = await renewManagerStudentSubscription(
+        String(id),
+        {
+          planId,
+          amountPaidMinor,
+          paymentMode: 'CASH',
+        },
+        createIdempotencyKey(),
+      );
+      if (!res.success) {
+        const msg = res.message || `Failed to renew subscription for ${studentName}.`;
         toast.error(msg, { id: 'renewals-renew-error' });
         setFeedbackMsg(msg);
         return;
       }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : `Failed to renew subscription for ${studentName}.`;
+      toast.error(msg, { id: 'renewals-renew-error' });
+      setFeedbackMsg(msg);
+      return;
     }
     setRenewalsList((prev) =>
       prev.map((item) => {
@@ -103,14 +100,34 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
       })
     );
     setFeedbackMsg(`Subscription renewed successfully for ${studentName} (+30 days added).`);
-    if (!isDemoMode && refreshRenewals) {
+    if (refreshRenewals) {
       void refreshRenewals();
     }
+  };
+
+  const handleRemindStudent = (studentName: string) => {
+    const student = renewalsList.find((r) => r.studentName === studentName);
+    if (student) {
+      const cleanPhone = `98765432${String(student.id).padStart(2, '0')}`;
+      const text = encodeURIComponent(
+        `Hello ${student.studentName}, your Library subscription (${student.smartId} • ${student.plan}) ${
+          student.daysLeft < 0 ? `expired ${Math.abs(student.daysLeft)} days ago` : `expires in ${student.daysLeft} days`
+        }. Amount due: ${formatRenewalMinorInr(student.due)}. Please renew to maintain your seat access. — Library Administration`
+      );
+      const rawPhone = (student as { phone?: string }).phone || cleanPhone;
+      let digits = rawPhone.replace(/\D/g, '');
+      if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+      const targetPhone = digits.length === 10 ? `91${digits}` : digits;
+      const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
+      if (popup) popup.opener = null;
+    }
+    setFeedbackMsg(`Renewal WhatsApp message opened for ${studentName}.`);
   };
 
   return {
     handleAutoReleaseSeats,
     handleReleaseSingleSeat,
     handleRenewStudent,
+    handleRemindStudent,
   };
 }

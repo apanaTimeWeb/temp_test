@@ -8,23 +8,16 @@ import {
 } from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.api';
 import type { GroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
 import type { RecentGroupAdmission } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_tables/ManagerMembersGroupAdmissionRecentGroupsTable';
-import { loadStoredGroupAdmissions } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
 import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 /** Manages group admission batches, branch options, and idempotent batch creation. */
 export function useManagerMembersGroupAdmissionData() {
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [recentGroups, setRecentGroups] = useState<RecentGroupAdmission[]>([]);
   const [admissionOptions, setAdmissionOptions] = useState<GroupAdmissionOptionsPayload | null>(null);
 
   useEffect(() => {
-    if (isDemoMode) {
-      setRecentGroups(loadStoredGroupAdmissions());
-      return;
-    }
     let active = true;
     void Promise.all([fetchManagerGroupAdmissionBatches(), fetchManagerGroupAdmissionOptions()])
       .then(([batches, options]) => {
@@ -42,7 +35,7 @@ export function useManagerMembersGroupAdmissionData() {
     return () => {
       active = false;
     };
-  }, [isDemoMode]);
+  }, []);
 
   const submitManualBatch = useCallback(
     async (confirmedBatchName: string, students: GroupStudentEntry[]): Promise<boolean> => {
@@ -116,7 +109,6 @@ export function useManagerMembersGroupAdmissionData() {
   );
 
   return {
-    isDemoMode,
     recentGroups,
     setRecentGroups,
     submitManualBatch,

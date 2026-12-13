@@ -1,7 +1,11 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { loginPublicAuth } from '@/app/public_auth/auth_sign_in/api/PublicAuthSignInApi';
+import {
+  getPublicAuthApiErrorMessage,
+  loginPublicAuth,
+  PublicAuthApiError,
+} from '@/app/public_auth/auth_sign_in/api/PublicAuthSignInApi';
 import type { PublicAuthLoginRequest } from '@/app/public_auth/auth_sign_in/types/PublicAuthSignInApiTypes';
 
 interface PublicAuthLoginMutationVariables {
@@ -33,4 +37,15 @@ export function usePublicAuthLoginMutation() {
       return loginEnvelope;
     },
   });
+}
+
+export function extractPublicAuthLoginValidationErrors(error: unknown) {
+  return error instanceof PublicAuthApiError ? error.validationErrors : [];
+}
+
+export function resolvePublicAuthLoginErrorMessage(
+  error: unknown,
+  labels: { configuration: string; connection: string; requestFailed: string; unexpected: string },
+) {
+  return getPublicAuthApiErrorMessage(error, labels);
 }

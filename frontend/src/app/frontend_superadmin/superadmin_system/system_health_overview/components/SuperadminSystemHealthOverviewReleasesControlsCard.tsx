@@ -70,38 +70,35 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
   return (
     <section
       aria-labelledby="releases-controls-heading"
-      className="relative overflow-hidden rounded-3xl border border-sky-500/20 bg-gradient-to-br from-white dark:from-[#070b1a] via-white dark:via-[#090e24] to-slate-50 dark:to-[#050814] p-6 sm:p-7 shadow-2xl backdrop-blur-xl mb-8 flex flex-col gap-7"
+      className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-7 shadow-card mb-8 flex flex-col gap-7"
     >
-      <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-sky-500/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl" />
-
       {/* Hero Header */}
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800/80 pb-5">
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-400/30 bg-gradient-to-br from-sky-500/20 to-teal-500/10 shadow-inner">
-            <Rocket size={22} className="text-sky-700 dark:text-sky-300" aria-hidden="true" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-info-border bg-info-bg shadow-inner">
+            <Rocket size={22} className="text-info-text" aria-hidden="true" />
           </div>
           <div>
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
               <h2 id="releases-controls-heading" className="text-base sm:text-lg font-extrabold text-text-primary tracking-tight">
                 Application Version, Deployments & Feature Controls
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-sky-700 dark:text-sky-300 shadow-xs">
+              <span className="inline-flex items-center gap-1 rounded-full border border-info-border bg-info-bg px-2.5 py-0.5 text-xs font-mono font-bold text-info-text shadow-xs">
                 v2.4.1-prod (8f7b32c)
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-2xl">
+            <p className="text-xs text-text-secondary max-w-2xl">
               Real-time CI/CD release provenance, verified zero-downtime rollback controls, and autonomous telemetry circuit-breakers.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto rounded-xl border border-emerald-500/30 bg-emerald-50/30 dark:bg-emerald-950/30 px-3.5 py-2 backdrop-blur-md">
+        <div className="flex items-center gap-2.5 self-start sm:self-auto rounded-xl border border-success-border bg-success-bg px-3.5 py-2">
           <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-success-text opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success-text" />
           </span>
-          <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Cluster Canary: 100% Traffic Nominal</span>
+          <span className="text-xs font-semibold text-success-text">Cluster Canary: 100% Traffic Nominal</span>
         </div>
       </div>
 
@@ -112,24 +109,24 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
       />
 
       {/* Feature Release Controls & Emergency Killswitches */}
-      <div className="relative z-10 flex flex-col gap-4 pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
+      <div className="relative z-10 flex flex-col gap-4 pt-4 border-t border-border">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+            <div className="p-1.5 rounded-lg bg-success-bg border border-success-border text-success-text">
               <Sliders size={16} />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-text-primary">
                 Feature Release Controls & Killswitches
               </h3>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-text-secondary">
                 Autonomous cluster telemetry circuit-breakers & isolated subsystem cutoffs
               </p>
             </div>
           </div>
 
-          <span className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 shadow-xs">
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold">⏻</span>
+          <span className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-3 py-1 text-xs font-mono font-semibold text-success-text shadow-xs">
+            <span className="text-success-text font-bold">⏻</span>
             Tactical Kill Switch Controls ({activeKillswitchCount}/6 Nominal)
           </span>
         </div>
@@ -152,16 +149,16 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 bg-white/80 dark:bg-slate-900/80 px-2 py-0.5 rounded border border-slate-300/60 dark:border-slate-700/60">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-text-secondary bg-surface px-2 py-0.5 rounded border border-border">
                           {category}
                         </span>
                         {isEmergencyKey && (
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 bg-rose-500/20 px-1.5 py-0.5 rounded border border-rose-500/40">
+                          <span className="text-xs font-bold uppercase tracking-wider text-danger-text bg-danger-bg px-1.5 py-0.5 rounded border border-danger-border">
                             High-Impact
                           </span>
                         )}
                       </div>
-                      <h4 className="text-sm font-bold text-slate-100 group-hover:text-slate-900 dark:group-hover:text-white motion-safe:transition-colors truncate">
+                      <h4 className="text-sm font-bold text-text-primary truncate">
                         {label}
                       </h4>
                       <p className="text-xs text-text-secondary leading-relaxed mt-1">
@@ -177,27 +174,27 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                       aria-checked={isEnabled}
                       aria-label={`Toggle ${label}`}
                       onClick={() => toggleFlag(key, label)}
-                      className={`relative inline-flex h-9 w-[76px] shrink-0 cursor-pointer rounded-full border-2 p-1 motion-safe:transition-colors motion-safe:duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 focus:ring-offset-slate-950 shadow-inner ${
+                      className={`relative inline-flex h-9 w-[76px] shrink-0 cursor-pointer rounded-full border-2 p-1 motion-safe:transition-colors motion-safe:duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-focus-ring shadow-inner ${
                         isEnabled
                           ? isEmergencyKey
-                            ? 'border-rose-400 bg-rose-600 shadow-slate-200/60 dark:shadow-rose-900/50'
-                            : 'border-emerald-400 bg-emerald-500 shadow-slate-200/60 dark:shadow-emerald-900/50'
-                          : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800'
+                            ? 'border-danger-border bg-danger-bg'
+                            : 'border-success-border bg-success-bg'
+                          : 'border-border bg-surface'
                       }`}
                     >
                       <span
-                        className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition motion-safe:duration-200 ease-in-out ${
+                        className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-card shadow-md ring-0 transition motion-safe:duration-200 ease-in-out ${
                           isEnabled ? 'translate-x-9' : 'translate-x-0'
                         }`}
                       />
                     </button>
                     <span
-                      className={`text-[10px] font-mono font-bold uppercase tracking-wider ${
+                      className={`text-xs font-mono font-bold uppercase tracking-wider ${
                         isEnabled
                           ? isEmergencyKey
-                            ? 'text-rose-600 dark:text-rose-400'
-                            : 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-slate-600 dark:text-slate-400'
+                            ? 'text-danger-text'
+                            : 'text-success-text'
+                          : 'text-text-secondary'
                       }`}
                     >
                       {isEnabled ? (isEmergencyKey ? 'ACTIVE (503)' : 'ONLINE') : 'OFFLINE'}
@@ -205,24 +202,24 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                   </div>
                 </div>
 
-                <div className="relative z-10 flex items-center justify-between pt-3.5 mt-3.5 border-t border-slate-300/50 dark:border-slate-700/50 text-[11px] font-mono">
-                  <span className="text-slate-600 dark:text-slate-400">Telemetry Status:</span>
+                <div className="relative z-10 flex items-center justify-between pt-3.5 mt-3.5 border-t border-border text-xs font-mono">
+                  <span className="text-text-secondary">Telemetry Status:</span>
                   <span
                     className={`font-semibold flex items-center gap-1.5 ${
                       isEnabled
                         ? isEmergencyKey
-                          ? 'text-rose-700 dark:text-rose-300'
-                          : 'text-emerald-700 dark:text-emerald-300'
-                        : 'text-amber-600 dark:text-amber-400'
+                          ? 'text-danger-text'
+                          : 'text-success-text'
+                        : 'text-warning-text'
                     }`}
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
                         isEnabled
                           ? isEmergencyKey
-                            ? 'bg-rose-400 motion-safe:animate-ping'
-                            : 'bg-emerald-400'
-                          : 'bg-amber-400'
+                            ? 'bg-danger-text motion-safe:animate-ping'
+                            : 'bg-success-text'
+                          : 'bg-warning-text'
                       }`}
                     />
                     {isEnabled ? activeMetric : disabledMetric}

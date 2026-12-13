@@ -12,7 +12,14 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: mocks.replace }) }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('@/app/public_auth/auth_sign_in/hooks/usePublicAuthSignInMutation', () => ({ usePublicAuthLoginMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }) }));
+vi.mock('@/app/public_auth/auth_sign_in/hooks/usePublicAuthSignInMutation', () => ({
+  usePublicAuthLoginMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
+  extractPublicAuthLoginValidationErrors: (error: unknown) =>
+    error && typeof error === 'object' && 'validationErrors' in error && Array.isArray((error as { validationErrors?: unknown[] }).validationErrors)
+      ? (error as { validationErrors: Array<{ field: string; message: string }> }).validationErrors
+      : [],
+  resolvePublicAuthLoginErrorMessage: () => 'Request could not be completed',
+}));
 vi.mock('@/app/public_auth/auth_sign_in/hooks/usePublicAuthSignInIdempotencyKey', () => ({ usePublicAuthIdempotencyKey: () => ({ getKey: mocks.getKey, clearKey: mocks.clearKey }) }));
 // Prevent network/API implementation details from being exercised in this component interaction test.
 vi.mock('@/app/public_auth/auth_sign_in/api/PublicAuthSignInApi', () => ({

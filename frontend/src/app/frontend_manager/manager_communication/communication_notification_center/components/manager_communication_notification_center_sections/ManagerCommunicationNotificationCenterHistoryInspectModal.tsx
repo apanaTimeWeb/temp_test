@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerCommunicationNotificationCenterNotificationHistoryRow } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/ManagerCommunicationNotificationCenterDemoRepository';
+import type { ManagerCommunicationNotificationCenterNotificationHistoryRow } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
 import { Copy, Mail, MessageSquare, Printer, Send, Smartphone, X } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -32,8 +32,8 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
               <span
                 className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                   row.status === 'Delivered'
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                    ? 'bg-success/15 text-success border-success/30'
+                    : 'bg-danger/15 text-danger border-danger/30'
                 }`}
               >
                 {row.status}
@@ -54,30 +54,30 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
         <div className="space-y-3.5 text-xs sm:text-sm">
           <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-surface border border-border">
             <div>
-              <span className="text-[11px] text-secondary font-semibold">Recipient</span>
+              <span className="text-micro text-secondary font-semibold">Recipient</span>
               <p className="font-bold text-primary mt-0.5">{row.recipient}</p>
             </div>
             <div>
-              <span className="text-[11px] text-secondary font-semibold">Channel</span>
+              <span className="text-micro text-secondary font-semibold">Channel</span>
               <p className="font-bold text-primary mt-0.5 flex items-center gap-1.5">
-                {row.channel === 'WhatsApp' && <Smartphone size={13} className="text-emerald-600 dark:text-emerald-400" />}
-                {row.channel === 'SMS' && <MessageSquare size={13} className="text-amber-600 dark:text-amber-400" />}
-                {row.channel === 'Email' && <Mail size={13} className="text-sky-600 dark:text-sky-400" />}
+                {row.channel === 'WhatsApp' && <Smartphone size={13} className="text-success" />}
+                {row.channel === 'SMS' && <MessageSquare size={13} className="text-warning" />}
+                {row.channel === 'Email' && <Mail size={13} className="text-info" />}
                 <span>{row.channel}</span>
               </p>
             </div>
             <div>
-              <span className="text-[11px] text-secondary font-semibold">Message Type</span>
+              <span className="text-micro text-secondary font-semibold">Message Type</span>
               <p className="font-medium text-secondary mt-0.5">{row.type}</p>
             </div>
             <div>
-              <span className="text-[11px] text-secondary font-semibold">Timestamp</span>
+              <span className="text-micro text-secondary font-semibold">Timestamp</span>
               <p className="font-mono text-secondary mt-0.5">{row.date}</p>
             </div>
           </div>
 
           <div className="p-3.5 rounded-xl bg-surface border border-border space-y-1.5">
-            <span className="text-[11px] font-semibold text-secondary">Dispatched Message Body</span>
+            <span className="text-micro font-semibold text-secondary">Dispatched Message Body</span>
             <p className="text-xs sm:text-sm text-primary leading-relaxed bg-card p-3 rounded-lg border border-border font-mono">
               {`Hello ${row.recipient.split(' ')[0]}, your library ${row.type.toLowerCase()} notice has been recorded in the system. Ref #${row.id} on ${row.date}.`}
             </p>

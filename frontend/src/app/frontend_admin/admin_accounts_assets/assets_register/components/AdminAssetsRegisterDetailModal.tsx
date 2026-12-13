@@ -107,7 +107,7 @@ export function AdminAssetsRegisterDetailModal({
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-[11px] font-semibold text-text-secondary mb-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-semibold text-text-secondary mb-1.5">
                   <Tag className="h-3 w-3 text-primary" aria-hidden="true" />
                   {asset.category}
                 </span>
@@ -129,38 +129,38 @@ export function AdminAssetsRegisterDetailModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-xl border border-border bg-card p-3.5 space-y-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                 <IndianRupee className="h-3 w-3 text-success-text" aria-hidden="true" />
                 Original Purchase
               </span>
               <p className="text-lg font-mono font-bold text-text-primary">{formatPaiseToRupees(asset.purchaseCost)}</p>
-              <p className="text-[10px] text-text-secondary">Date: {formatAssetDate(asset.purchaseDate)}</p>
+              <p className="text-xs text-text-secondary">Date: {formatAssetDate(asset.purchaseDate)}</p>
             </div>
 
             <div className="rounded-xl border border-border bg-card p-3.5 space-y-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                 <IndianRupee className="h-3 w-3 text-info-text" aria-hidden="true" />
                 Current Book Value
               </span>
               <p className="text-lg font-mono font-bold text-text-primary">{formatPaiseToRupees(asset.currentBookValue)}</p>
-              <p className="text-[10px] text-text-secondary">Post-depreciation value</p>
+              <p className="text-xs text-text-secondary">Post-depreciation value</p>
             </div>
 
             <div className="rounded-xl border border-border bg-card p-3.5 space-y-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                 <ShieldCheck className="h-3 w-3 text-warning-text" aria-hidden="true" />
                 Warranty Status
               </span>
               <p className="text-sm font-mono font-bold text-text-primary">{formatAssetDate(asset.warrantyExpiryDate)}</p>
               {expiringSoon ? (
-                <span className="inline-flex items-center gap-1 rounded bg-warning-bg border border-warning px-1.5 py-0.5 text-[10px] font-bold text-warning-text">
+                <span className="inline-flex items-center gap-1 rounded bg-warning-bg border border-warning px-1.5 py-0.5 text-xs font-bold text-warning-text">
                   <Clock className="h-3 w-3" aria-hidden="true" />
                   Expires in {daysLeft} days!
                 </span>
               ) : daysLeft !== null && daysLeft < 0 ? (
-                <span className="text-[10px] text-danger-text font-semibold">Warranty Expired</span>
+                <span className="text-xs text-danger-text font-semibold">Warranty Expired</span>
               ) : (
-                <span className="text-[10px] text-success-text font-semibold">Valid Warranty</span>
+                <span className="text-xs text-success-text font-semibold">Valid Warranty</span>
               )}
             </div>
           </div>
@@ -220,7 +220,7 @@ export function AdminAssetsRegisterDetailModal({
                 <span className="text-text-secondary">AMC Service Provider:</span>
                 <p className="font-semibold text-text-primary">{asset.amcVendorName ?? 'Not Contracted'}</p>
                 {asset.amcVendorContact && (
-                  <p className="font-mono text-text-secondary text-[11px]">{asset.amcVendorContact}</p>
+                  <p className="font-mono text-text-secondary text-xs">{asset.amcVendorContact}</p>
                 )}
               </div>
               <div>

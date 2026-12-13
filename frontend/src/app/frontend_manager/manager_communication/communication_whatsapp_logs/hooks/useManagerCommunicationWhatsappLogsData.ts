@@ -2,10 +2,7 @@
 // DATA FLOW: communication_whatsapp_logs page -> this hook -> whatsapp_logs.api -> backend; surfaces fetch & refresh errors cleanly.
 
 import { fetchManagerWhatsappLogs } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/api/manager_communication_whatsapp_logs.api';
-import {
-  MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_LOGS,
-  type WaLog,
-} from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/hooks/ManagerCommunicationWhatsappLogsDemoRepository';
+import type { WaLog } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsComponentTypes';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -18,11 +15,10 @@ function extractLogs(data: unknown): WaLog[] {
   return rows as WaLog[];
 }
 
-export function useManagerCommunicationWhatsappLogsData(isDemoMode: boolean) {
+export function useManagerCommunicationWhatsappLogsData() {
   const [liveLogs, setLiveLogs] = useState<WaLog[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchManagerWhatsappLogs()
       .then((res) => {
@@ -41,14 +37,12 @@ export function useManagerCommunicationWhatsappLogsData(isDemoMode: boolean) {
           });
         }
       });
-    return () => { active = false; };
-  }, [isDemoMode]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const refreshLogs = useCallback(() => {
-    if (isDemoMode) {
-      toast.success('WhatsApp delivery logs feed refreshed', { id: 'manager-wa-logs-refresh' });
-      return;
-    }
     void fetchManagerWhatsappLogs()
       .then((res) => {
         if (!res.success) {
@@ -61,7 +55,7 @@ export function useManagerCommunicationWhatsappLogsData(isDemoMode: boolean) {
       .catch(() => {
         toast.error('Failed to refresh WhatsApp delivery logs', { id: 'manager-wa-logs-refresh-err' });
       });
-  }, [isDemoMode]);
+  }, []);
 
-  return { logs: isDemoMode ? MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_LOGS : liveLogs, refreshLogs };
+  return { logs: liveLogs, refreshLogs };
 }

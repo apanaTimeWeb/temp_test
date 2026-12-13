@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Manage live notice creation and deletion mutations with !res.success guards.
 // DATA FLOW: AdminCommunicationNoticesPage -> useAdminCommunicationNoticesMutations -> API -> backend controller.
+import { useCallback, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   createAdminCommunicationNotice,
@@ -10,6 +11,16 @@ import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 
 export function useAdminCommunicationNoticesMutations() {
   const queryClient = useQueryClient();
+  const keysRef = useRef<Record<string, string>>({});
+
+  const getKey = useCallback((intent: string) => {
+    if (!keysRef.current[intent]) keysRef.current[intent] = createIdempotencyKey();
+    return keysRef.current[intent];
+  }, []);
+
+  const clearKey = useCallback((intent: string) => {
+    delete keysRef.current[intent];
+  }, []);
 
   const createMutation = useMutation({
     mutationFn: async (body: {
@@ -20,10 +31,12 @@ export function useAdminCommunicationNoticesMutations() {
       priority?: 'STANDARD' | 'IMPORTANT' | 'URGENT';
       channels?: string[];
     }) => {
-      const res = await createAdminCommunicationNotice(body, createIdempotencyKey());
+      const intent = `create:${body.branchId}:${body.title}`;
+      const res = await createAdminCommunicationNotice(body, getKey(intent));
       if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
         throw new Error((res as { message?: string }).message || 'Failed to create notice');
       }
+      clearKey(intent);
       return res;
     },
     onSuccess: () => {
@@ -33,10 +46,12 @@ export function useAdminCommunicationNoticesMutations() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const res = await deleteAdminCommunicationNotice(id, createIdempotencyKey());
+      const intent = `delete:${id}`;
+      const res = await deleteAdminCommunicationNotice(id, getKey(intent));
       if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
         throw new Error((res as { message?: string }).message || 'Failed to delete notice');
       }
+      clearKey(intent);
       return res;
     },
     onSuccess: () => {

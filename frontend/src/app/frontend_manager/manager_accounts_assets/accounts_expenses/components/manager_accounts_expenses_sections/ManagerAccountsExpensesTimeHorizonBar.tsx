@@ -43,7 +43,7 @@ export function ManagerAccountsExpensesTimeHorizonBar({
           <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
             Expense Time Horizon
           </span>
-          <span className="text-[11px] font-semibold text-primary">
+          <span className="text-micro font-semibold text-primary">
             Filter vouchers by fiscal period
           </span>
         </div>
@@ -107,7 +107,7 @@ export function ManagerAccountsExpensesTimeHorizonBar({
               </button>
             )}
             {customStartDate && customEndDate && customEndDate < customStartDate && (
-              <p className="text-[11px] text-danger font-medium w-full" role="alert">
+              <p className="text-micro text-danger font-medium w-full" role="alert">
                 End date cannot be earlier than start date
               </p>
             )}

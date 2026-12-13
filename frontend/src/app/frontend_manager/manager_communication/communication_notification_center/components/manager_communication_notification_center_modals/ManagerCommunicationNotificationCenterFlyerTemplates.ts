@@ -16,7 +16,7 @@ export const NOTICEBOARD_PRESET_TEMPLATES: NoticeboardTemplate[] = [
   {
     id: 'diwali_holiday',
     category: 'HOLIDAY NOTICE / अवकाश सूचना',
-    badgeColor: 'border-amber-600 text-amber-800 bg-amber-50',
+    badgeColor: 'border-warning text-warning bg-warning/10',
     title: 'दीपावली अवकाश सूचना / Diwali Vacation Notice',
     subtitle: 'पुस्तकालय अध्ययन कक्ष बंद रहने की आधिकारिक सूचना',
     body: 'समस्त विद्यार्थियों एवं सदस्यों को सूचित किया जाता है कि दीपावली एवं गोवर्धन पूजा के पावन पर्व के उपलक्ष्य में पुस्तकालय के सभी अध्ययन कक्ष (Study Halls) एवं शिफ्ट्स बंद रहेंगी।',
@@ -31,7 +31,7 @@ export const NOTICEBOARD_PRESET_TEMPLATES: NoticeboardTemplate[] = [
   {
     id: 'maintenance_notice',
     category: 'MAINTENANCE DOWNTIME / रखरखाव सूचना',
-    badgeColor: 'border-rose-600 text-rose-800 bg-rose-50',
+    badgeColor: 'border-danger text-danger bg-danger/10',
     title: 'विद्युत व AC रखरखाव सूचना / AC & Power Maintenance',
     subtitle: 'मासिक तकनीकी सर्विसिंग एवं डीप क्लीनिंग सूचना',
     body: 'पुस्तकालय के हॉल-A एवं हॉल-B में एयर कंडीशनिंग डक्ट्स, इलेक्ट्रिकल बैकअप तथा कीटनाशक छिड़काव (Pest Control) का कार्य निर्धारित है।',
@@ -46,7 +46,7 @@ export const NOTICEBOARD_PRESET_TEMPLATES: NoticeboardTemplate[] = [
   {
     id: 'discipline_silence',
     category: 'CODE OF CONDUCT / अनुशासन व शांत क्षेत्र',
-    badgeColor: 'border-indigo-600 text-indigo-800 bg-indigo-50',
+    badgeColor: 'border-primary text-primary bg-primary/10',
     title: 'शांत क्षेत्र नियम व अनुशासन निर्देशिका / Silent Zone Protocol',
     subtitle: 'गंभीर प्रतियोगी परीक्षाओं की तैयारी हेतु अनिवार्य नियम',
     body: 'पुस्तकालय पूर्णतः शांत अध्ययन क्षेत्र (Strict Silent Study Zone) है। सभी सदस्यों से अनुशासन एवं मर्यादा बनाए रखने का विनम्र अनुरोध है।',
@@ -62,7 +62,7 @@ export const NOTICEBOARD_PRESET_TEMPLATES: NoticeboardTemplate[] = [
   {
     id: 'exam_special_hours',
     category: 'EXAM SPECIAL / परीक्षा विशेष संचालन',
-    badgeColor: 'border-emerald-600 text-emerald-800 bg-emerald-50',
+    badgeColor: 'border-success text-success bg-success/10',
     title: 'आगामी परीक्षाओं हेतु 24x7 अध्ययन सुविधा / 24x7 Exam Study Hours',
     subtitle: 'UPSC / SSC / Banking मुख्य परीक्षाओं हेतु विशेष व्यवस्था',
     body: 'छात्रों की मांग एवं आगामी प्रतियोगी परीक्षाओं को ध्यान में रखते हुए पुस्तकालय में 24 घंटे विशेष अध्ययन सत्र उपलब्ध कराया जा रहा है।',

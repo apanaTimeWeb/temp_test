@@ -23,3 +23,23 @@ export const SUPERADMIN_SYSTEM_BUTTON_VARIANT = {
   primary: 'sys-btn-primary', ghost: 'sys-btn-ghost', destructive: 'sys-btn-danger',
   secondary: 'sys-btn-ghost', link: 'sys-btn-link',
 };
+
+export const INITIAL_LIBRARY_CONFIGURATION_VALUES = {
+  appName: 'Library OS',
+  primaryColor: '',
+  secondaryColor: '',
+  gracePeriod: 5,
+  penaltyPerDay: 50,
+  enableLateFees: true,
+  daysBefore: 10,
+  enableAutoSuspend: true,
+  enableAutoRestore: true,
+  upiId: '',
+  acceptCash: true,
+  acceptUpi: true,
+  acceptCard: false,
+  acceptBank: false,
+  libraryName: 'Library OS',
+  libraryTimezone: 'Asia/Kolkata (IST)',
+  libraryCurrency: 'INR (₹)',
+};

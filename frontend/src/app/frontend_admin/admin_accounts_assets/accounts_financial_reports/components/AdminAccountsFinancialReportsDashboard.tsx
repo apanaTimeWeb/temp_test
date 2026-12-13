@@ -4,9 +4,7 @@
 import { AdminAccountsFinancialReportsCategoryBreakdown } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/components/AdminAccountsFinancialReportsCategoryBreakdown';
 import { AdminAccountsFinancialReportsKpiCards } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/components/AdminAccountsFinancialReportsKpiCards';
 import { AdminAccountsFinancialReportsMonthlyChart } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/components/AdminAccountsFinancialReportsMonthlyChart';
-import { ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/config/admin_accounts_financial_reports.demo_data';
 import type { AdminAccountsFinancialReportsDashboardProps } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/types/AdminAccountsFinancialReportsTypes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -20,7 +18,7 @@ export function AdminAccountsFinancialReportsDashboard({
   categories,
 }: AdminAccountsFinancialReportsDashboardProps) {
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
-  const sourceMonthly = monthlyRows ?? (isFrontendDemoModeEnabled() ? ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES : []);
+  const sourceMonthly = monthlyRows ?? [];
   const rows = useMemo(() => {
     if (period === 'monthly') return sourceMonthly;
     if (period === 'quarterly') {

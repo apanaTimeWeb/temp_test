@@ -213,38 +213,18 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
           <div className="motion-safe:transition-all motion-safe:duration-base h-full flex flex-col">
             {/* Table and Filter Bar */}
             <ManagerMembersDirectoryTable
-              sortedMembers={sortedMembers}
-              paginatedMembers={paginatedMembers}
-              totalRows={totalRows}
-              searchQuery={searchQuery}
-              setSearchQuery={(val) => { setSearchQuery(val); setPage(0); }}
-              planFilter={planFilter}
-              setPlanFilter={(val) => { setPlanFilter(val); setPage(0); }}
-              shiftFilter={shiftFilter}
-              setShiftFilter={(val) => { setShiftFilter(val); setPage(0); }}
-              genderFilter={genderFilter}
-              setGenderFilter={(val) => { setGenderFilter(val); setPage(0); }}
-              expiryFilter={expiryFilter}
-              setExpiryFilter={(val) => { setExpiryFilter(val); setPage(0); }}
-              hasActiveFilters={hasActiveFilters}
-              onResetFilters={handleResetFilters}
-              onExportCsv={handleExportCsv}
-              sortField={sortField}
-              sortDirection={sortDirection}
-              onToggleSort={toggleSort}
-              onSelectMemberProfile={(memberId) => {
-                setProfileSearch(memberId);
-                setActiveTab('Member Profile');
-              }}
-              onOpenBulkWhatsApp={() => setIsModalOpen(true)}
-              onQuickWhatsApp={quickWhatsApp}
-              page={page}
-              pageSize={pageSize}
-              pageCount={pageCount}
-              startItem={startItem}
-              endItem={endItem}
-              onPageChange={setPage}
-              onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
+              sortedMembers={sortedMembers} paginatedMembers={paginatedMembers} totalRows={totalRows}
+              searchQuery={searchQuery} setSearchQuery={(val) => { setSearchQuery(val); setPage(0); }}
+              planFilter={planFilter} setPlanFilter={(val) => { setPlanFilter(val); setPage(0); }}
+              shiftFilter={shiftFilter} setShiftFilter={(val) => { setShiftFilter(val); setPage(0); }}
+              genderFilter={genderFilter} setGenderFilter={(val) => { setGenderFilter(val); setPage(0); }}
+              expiryFilter={expiryFilter} setExpiryFilter={(val) => { setExpiryFilter(val); setPage(0); }}
+              hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} onExportCsv={handleExportCsv}
+              sortField={sortField} sortDirection={sortDirection} onToggleSort={toggleSort}
+              onSelectMemberProfile={(memberId) => { setProfileSearch(memberId); setActiveTab('Member Profile'); }}
+              onOpenBulkWhatsApp={() => setIsModalOpen(true)} onQuickWhatsApp={quickWhatsApp}
+              page={page} pageSize={pageSize} pageCount={pageCount} startItem={startItem} endItem={endItem}
+              onPageChange={setPage} onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
             />
           </div>
         )}

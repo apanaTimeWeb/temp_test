@@ -32,7 +32,7 @@ export default function ManagerFinanceRenewalsAlertBanner({
           <div>
             <h3 className="text-sm font-bold text-primary flex items-center gap-2">
               <span>Subscription Expiry Notification</span>
-              <span className="px-2 py-0.5 rounded-full text-[11px] bg-danger text-on-danger font-bold">
+              <span className="px-2 py-0.5 rounded-full text-micro bg-danger text-on-danger font-bold">
                 {totalPending} Urgently Pending
               </span>
             </h3>
@@ -48,7 +48,7 @@ export default function ManagerFinanceRenewalsAlertBanner({
               type="button"
               data-testid="manager-finance-1click-3day-whatsapp"
               onClick={onSend3DayReminders}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs motion-safe:transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-primary-foreground shadow-xs motion-safe:transition-colors flex items-center gap-1.5 cursor-pointer"
               title="1-Click WhatsApp reminder to all students expiring in <= 3 days"
             >
               <MessageSquare size={13} />
@@ -66,21 +66,21 @@ export default function ManagerFinanceRenewalsAlertBanner({
       </div>
 
       {/* Seat Release Policy / Timer Banner */}
-      <div className="p-3.5 rounded-xl border border-rose-500/20 bg-rose-500/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+      <div className="p-3.5 rounded-xl border border-danger/20 bg-danger-bg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400">
+          <div className="p-1.5 rounded-lg bg-danger-bg text-danger">
             <Clock size={16} />
           </div>
           <div>
             <div className="flex items-center gap-2 font-bold text-primary">
               <span>Seat Auto-Release Policy (3-Day Grace Period)</span>
               {pastGraceCount > 0 && (
-                <span className="fin-badge fin-badge--danger text-[10px] px-1.5 py-0">
+                <span className="fin-badge fin-badge--danger text-micro px-1.5 py-0">
                   {pastGraceCount} Seats Eligible for Release
                 </span>
               )}
             </div>
-            <p className="text-secondary text-[11px] mt-0.5">
+            <p className="text-secondary text-micro mt-0.5">
               Seats expired for &gt; 3 days are unassigned automatically to free up capacity for new admissions.
             </p>
           </div>
@@ -91,7 +91,7 @@ export default function ManagerFinanceRenewalsAlertBanner({
             type="button"
             data-testid="manager-finance-bulk-seat-release"
             onClick={onAutoReleaseSeats}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs motion-safe:transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-danger hover:opacity-90 text-primary-foreground shadow-xs motion-safe:transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <UserX size={13} />
             <span>Auto-Release Expired Seats ({pastGraceCount})</span>

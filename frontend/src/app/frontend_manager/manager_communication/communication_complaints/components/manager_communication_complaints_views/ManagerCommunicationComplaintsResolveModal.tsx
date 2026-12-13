@@ -103,14 +103,14 @@ export function ManagerCommunicationComplaintsResolveModal({
         <div className="flex items-start justify-between pb-3 border-b border-border">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+              <span className="w-8 h-8 rounded-lg bg-success/15 text-success flex items-center justify-center border border-success/30">
                 <CheckCircle2 size={18} />
               </span>
               <div>
                 <h3 id="resolve-modal-title" className="text-base font-bold text-primary">
                   Resolve Complaint & Notify Student
                 </h3>
-                <span className="text-[11px] text-secondary">Ticket #{complaint.id}</span>
+                <span className="text-micro text-secondary">Ticket #{complaint.id}</span>
               </div>
             </div>
           </div>
@@ -127,12 +127,12 @@ export function ManagerCommunicationComplaintsResolveModal({
         <div className="p-3.5 rounded-xl bg-surface/40 border border-border space-y-2 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-bold text-primary text-sm">{complaint.title}</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-bold border border-amber-500/25">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-warning/10 text-warning font-mono text-micro font-bold border border-warning/25">
               <Armchair size={11} /> {locationTag}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-secondary">
+          <div className="grid grid-cols-2 gap-2 pt-1 text-micro text-secondary">
             <div className="flex items-center gap-1.5">
               <User size={12} className="text-secondary shrink-0" />
               <span className="truncate">{studentName}</span>
@@ -148,7 +148,7 @@ export function ManagerCommunicationComplaintsResolveModal({
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-primary flex items-center justify-between">
             <span>Action Taken / Resolution Note *</span>
-            <span className="text-[10px] text-secondary">Included in student WhatsApp</span>
+            <span className="text-micro text-secondary">Included in student WhatsApp</span>
           </label>
           <textarea maxLength={1000}
             rows={2}
@@ -163,8 +163,8 @@ export function ManagerCommunicationComplaintsResolveModal({
         {/* Live WhatsApp Message Preview Bubble */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-secondary flex items-center gap-1">
-              <MessageSquare size={12} className="text-emerald-600 dark:text-emerald-400" />
+            <span className="text-micro font-bold uppercase tracking-wider text-secondary flex items-center gap-1">
+              <MessageSquare size={12} className="text-success" />
               <span>Student WhatsApp Preview</span>
             </span>
             <label className="flex items-center gap-1.5 text-xs text-secondary cursor-pointer select-none">
@@ -172,14 +172,14 @@ export function ManagerCommunicationComplaintsResolveModal({
                 type="checkbox"
                 checked={notifyStudent}
                 onChange={(e) => setNotifyStudent(e.target.checked)}
-                className="rounded border-border text-emerald-600 focus:ring-emerald-500"
+                className="rounded border-border text-success focus:ring-success"
               />
               <span>Send WhatsApp Notification</span>
             </label>
           </div>
 
-          <div className="mc-whatsapp-preview-box rounded-xl border border-emerald-500/30 p-3 text-[11px] text-text-primary space-y-1 shadow-inner font-sans">
-            <div className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mb-1">
+          <div className="mc-whatsapp-preview-box rounded-xl border border-success/30 p-3 text-micro text-text-primary space-y-1 shadow-inner font-sans">
+            <div className="flex items-center gap-1 text-micro text-success font-semibold mb-1">
               <CheckCircle2 size={12} />
               <span>Resolution WhatsApp Message</span>
             </div>
@@ -211,7 +211,7 @@ export function ManagerCommunicationComplaintsResolveModal({
             <button
               type="button"
               onClick={handleResolveAndOpenWhatsApp}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md motion-safe:transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:bg-success/90 text-primary-foreground shadow-md motion-safe:transition-all cursor-pointer flex items-center gap-1.5"
             >
               <Send size={13} />
               <span>Resolve & WhatsApp</span>

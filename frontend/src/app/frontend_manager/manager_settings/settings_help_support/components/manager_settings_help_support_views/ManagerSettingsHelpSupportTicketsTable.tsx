@@ -150,19 +150,12 @@ export function ManagerSettingsHelpSupportTicketsTable({
   return (
     <div className="mgr-card p-0 overflow-hidden">
       <ManagerSettingsHelpSupportTicketsToolbar
-        totalTicketsCount={filteredTickets.length}
-        totalAllTicketsCount={totalAllTicketsCount}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        categoryFilter={categoryFilter}
-        setCategoryFilter={setCategoryFilter}
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        priorityFilter={priorityFilter}
-        setPriorityFilter={setPriorityFilter}
-        hasActiveFilters={hasActiveFilters}
-        onResetFilters={onResetFilters}
-        onExportCsv={onExportCsv}
+        totalTicketsCount={filteredTickets.length} totalAllTicketsCount={totalAllTicketsCount}
+        searchQuery={searchQuery} setSearchQuery={setSearchQuery}
+        categoryFilter={categoryFilter} setCategoryFilter={setCategoryFilter}
+        statusFilter={statusFilter} setStatusFilter={setStatusFilter}
+        priorityFilter={priorityFilter} setPriorityFilter={setPriorityFilter}
+        hasActiveFilters={hasActiveFilters} onResetFilters={onResetFilters} onExportCsv={onExportCsv}
       />
 
       <div className="w-full overflow-x-auto">
@@ -253,14 +246,9 @@ export function ManagerSettingsHelpSupportTicketsTable({
         </table>
 
         <ManagerSettingsHelpSupportTablePagination
-          totalRows={totalRows}
-          startItem={startItem}
-          endItem={endItem}
-          effectivePage={effectivePage}
-          pageCount={pageCount}
-          pageSize={pageSize}
-          setPageSize={setPageSize}
-          setPage={setPage}
+          totalRows={totalRows} startItem={startItem} endItem={endItem}
+          effectivePage={effectivePage} pageCount={pageCount}
+          pageSize={pageSize} setPageSize={setPageSize} setPage={setPage}
         />
       </div>
     </div>

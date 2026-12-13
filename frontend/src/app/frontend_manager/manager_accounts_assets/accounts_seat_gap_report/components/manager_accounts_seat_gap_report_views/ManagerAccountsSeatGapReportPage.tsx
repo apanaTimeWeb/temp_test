@@ -11,7 +11,7 @@ import ManagerAccountsSeatGapReportTimeHorizonBar, {
   type ManagerSeatGapTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportTimeHorizonBar';
 import { ManagerAccountsSeatGapReportToolbar } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportToolbar';
-import { type GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportDemoRepository';
+import type { GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import { useManagerSeatGapReportData } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportData';
 import { useManagerSeatGapReportCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportFormattingHook';
 import type { ManagerAccountsSeatGapReportMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportMainTypes';
@@ -20,17 +20,15 @@ import {
   filterGapRowsByTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { Download, Printer } from 'lucide-react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAccountsSeatGapReportMainProps) {
   const tManagerUi = useTranslations('manager.manager_seat_gap_report.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const locale = useLocale();
   const formatManagerSeatGapReportCurrency = useManagerSeatGapReportCurrencyFormatter();
-  const { gapList, updateSeatStatus } = useManagerSeatGapReportData(isDemoMode);
+  const { gapList, updateSeatStatus } = useManagerSeatGapReportData();
   const [timeHorizon, setTimeHorizon] = useState<ManagerSeatGapTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');

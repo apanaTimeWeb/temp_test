@@ -56,7 +56,7 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
           </span>
 
           {hasActiveFilters && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-subtle text-primary border border-border">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-primary-subtle text-primary border border-border">
               <Filter size={10} />
               <span>{activeFiltersCount} Active</span>
             </span>

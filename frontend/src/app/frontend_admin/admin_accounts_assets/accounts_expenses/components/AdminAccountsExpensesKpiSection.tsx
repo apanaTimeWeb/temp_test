@@ -89,7 +89,7 @@ export function AdminAccountsExpensesKpiSection({ expenses, visibleExpenses, tim
                 {label}
               </span>
               {badge && (
-                <span className={`self-start rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-card ${badgeBg}`}>
+                <span className={`self-start rounded-full border px-2 py-0.5 text-xs font-bold shadow-card ${badgeBg}`}>
                   {badge}
                 </span>
               )}

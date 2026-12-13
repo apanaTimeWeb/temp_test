@@ -6,7 +6,6 @@ import {
   updateAdminSeatMatrixStatus,
 } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/api/admin_seats_matrix_api';
 import type { SeatAllocationInput } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/components/AdminSeatsMatrixSeatDetailModal';
-import { generateFallbackSeatMatrix } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/hooks/useAdminSeatsMatrixSeatMatrix';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/types/AdminSeatsMatrixTypes';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -15,9 +14,9 @@ import { toast } from 'sonner';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
 
-export function useAdminSeatsMatrixMutations(isDemo: boolean) {
+export function useAdminSeatsMatrixMutations() {
   const queryClient = useQueryClient();
-  const queryKey = useMemo(() => ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ resource: 'seat-matrix', demo: isDemo }), [isDemo]);
+  const queryKey = useMemo(() => ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ resource: 'seat-matrix' }), []);
 
   const statusMutation = useMutation({
     mutationFn: ({ uuid, status }: { uuid: string; status: string }) => updateAdminSeatMatrixStatus(uuid, status),
@@ -28,7 +27,7 @@ export function useAdminSeatsMatrixMutations(isDemo: boolean) {
 
   const updateSeatInCache = (updatedSeat: AdminSeatMatrixSeatMatrixViewModel) => {
     queryClient.setQueryData<AdminSeatMatrixSeatMatrixViewModel[]>(queryKey, (current) => {
-      const list = current && current.length > 0 ? current : isDemo ? generateFallbackSeatMatrix() : [];
+      const list = current ?? [];
       return list.map((s) => (s.id === updatedSeat.id ? updatedSeat : s));
     });
   };
@@ -40,22 +39,21 @@ export function useAdminSeatsMatrixMutations(isDemo: boolean) {
     onSuccessMsg: () => void,
     onDone: () => void
   ) => {
-    const apply = () => {
-      updateSeatInCache(nextSeat);
-      onSuccessMsg();
-      onDone();
-    };
-    if (!isDemo && seat.uuid && UUID_PATTERN.test(seat.uuid)) {
-      statusMutation.mutate(
-        { uuid: seat.uuid, status: backendStatus },
-        {
-          onSuccess: apply,
-          onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to update seat status', { id: 'admin-seat-matrix-status-error' }),
-        }
-      );
+    if (!seat.uuid || !UUID_PATTERN.test(seat.uuid)) {
+      toast.error('Unable to resolve seat ID for status update.', { id: 'admin-seat-matrix-status-error' });
       return;
     }
-    apply();
+    statusMutation.mutate(
+      { uuid: seat.uuid, status: backendStatus },
+      {
+        onSuccess: () => {
+          updateSeatInCache(nextSeat);
+          onSuccessMsg();
+          onDone();
+        },
+        onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to update seat status', { id: 'admin-seat-matrix-status-error' }),
+      }
+    );
   };
 
   const allocateSeat = (selectedSeat: AdminSeatMatrixSeatMatrixViewModel, input: SeatAllocationInput, onDone: () => void) => {
@@ -109,23 +107,15 @@ export function useAdminSeatsMatrixMutations(isDemo: boolean) {
   };
 
   const bulkGenerateSeats = (newSeats: AdminSeatMatrixSeatMatrixViewModel[], targetBranchId: string | undefined) => {
-    if (!isDemo) {
-      if (!targetBranchId) { toast.error('Select a branch before generating seats.', { id: 'admin-seat-matrix-bulk-error' }); return; }
-      void Promise.allSettled(newSeats.map((s) => createAdminMatrixSeat({ branchId: targetBranchId, seatCode: String(s.id) }))).then((results) => {
-        const okCount = results.filter((r) => r.status === 'fulfilled').length;
-        if (okCount > 0) {
-          void queryClient.invalidateQueries({ queryKey });
-          toast.success(`Created ${okCount} seat(s) in branch.`, { id: 'admin-seat-matrix-bulk-success' });
-        } else {
-          toast.error('Failed to create generated seats.', { id: 'admin-seat-matrix-bulk-error' });
-        }
-      });
-      return;
-    }
-    queryClient.setQueryData<AdminSeatMatrixSeatMatrixViewModel[]>(queryKey, (current) => {
-      const list = current && current.length > 0 ? current : generateFallbackSeatMatrix();
-      const existingIds = new Set(list.map((s) => s.id));
-      return [...list, ...newSeats.filter((s) => !existingIds.has(s.id))];
+    if (!targetBranchId) { toast.error('Select a branch before generating seats.', { id: 'admin-seat-matrix-bulk-error' }); return; }
+    void Promise.allSettled(newSeats.map((s) => createAdminMatrixSeat({ branchId: targetBranchId, seatCode: String(s.id) }))).then((results) => {
+      const okCount = results.filter((r) => r.status === 'fulfilled').length;
+      if (okCount > 0) {
+        void queryClient.invalidateQueries({ queryKey });
+        toast.success(`Created ${okCount} seat(s) in branch.`, { id: 'admin-seat-matrix-bulk-success' });
+      } else {
+        toast.error('Failed to create generated seats.', { id: 'admin-seat-matrix-bulk-error' });
+      }
     });
   };
 

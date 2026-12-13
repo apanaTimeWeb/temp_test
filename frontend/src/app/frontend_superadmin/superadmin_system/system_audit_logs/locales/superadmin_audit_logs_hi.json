@@ -65,7 +65,8 @@
       "NAV_DATA_EXPORT_JOBS": "डेटा निर्यात कार्य",
       "NAV_SYSTEM_HEALTH_OVERVIEW": "सिस्टम स्वास्थ्य",
       "NAVIGATION_SECONDARY": "द्वितीयक नेविगेशन",
-      "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…"
+      "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
+      "RETRY": "पुनः प्रयास करें"
     }
   }
 }

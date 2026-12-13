@@ -4,7 +4,7 @@
 import { AdminFinancePaymentInvoiceModal } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentInvoiceModal';
 import { AdminFinancePaymentReceiptModal } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentReceiptModal';
 import { AdminFinancePaymentsKpiGrid } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentsKpiGrid';
-import useAdminFinancePaymentsQuery, { FALLBACK_PAYMENTS } from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsQuery';
+import useAdminFinancePaymentsQuery from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsQuery';
 import type { AdminFinancePaymentApiRecord } from '@/app/frontend_admin/admin_finance/finance_payments/schemas/AdminFinancePaymentsSchema';
 import type { AdminFinancePayment } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsComponentTypes';
 import { buildAdminFinancePaymentsCsv } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsCsvUtils';
@@ -16,7 +16,6 @@ import {
 import { formatAdminFinanceApiAmount, formatDate } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
 import { buildWhatsAppLink, downloadPaymentInvoicePdf } from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsPdf';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid, type DataGridCellParams, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { Calendar, CreditCard, Download, FileSpreadsheet, FileText, Mail, MessageSquare, Printer, Receipt, Search } from 'lucide-react';
@@ -75,13 +74,11 @@ export function AdminFinancePaymentsPage() {
   const [invoiceModalPayment, setInvoiceModalPayment] = useState<AdminFinancePayment | null>(null);
 
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
-  const isDemoMode = isFrontendDemoModeEnabled();
   const paymentsQuery = useAdminFinancePaymentsQuery();
 
   const rawPayments = useMemo(() => {
-    if (paymentsQuery.data && paymentsQuery.data.length > 0) return paymentsQuery.data;
-    return isDemoMode ? FALLBACK_PAYMENTS : [];
-  }, [isDemoMode, paymentsQuery.data]);
+    return paymentsQuery.data ?? [];
+  }, [paymentsQuery.data]);
 
   const allPayments = useMemo(() => rawPayments.map(mapAdminFinancePayment), [rawPayments]);
   const isPending = paymentsQuery.isPending && !rawPayments.length;
@@ -208,7 +205,7 @@ export function AdminFinancePaymentsPage() {
               <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                 <CreditCard className="h-3.5 w-3.5" aria-hidden="true" /> Library Fee Collections
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-[11px] font-mono text-text-secondary">
+              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-micro font-mono text-text-secondary">
                 Scope: <span className="text-primary font-semibold">{timeRangeLabel}</span>
               </span>
             </div>

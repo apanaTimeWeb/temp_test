@@ -1,17 +1,17 @@
 // hooks/useAdminAssetsRegisterMutations.ts
 'use client';
 import {
-createAdminAsset,
-updateAdminAssetAmc,
+  createAdminAsset,
+  updateAdminAssetAmc,
 } from '@/app/frontend_admin/admin_accounts_assets/assets_register/api/admin_assets_register.api';
 import type {
-AdminAssetRecord,
-CreateAssetPayload,
-UpdateAmcPayload,
+  AdminAssetRecord,
+  CreateAssetPayload,
+  UpdateAmcPayload,
 } from '@/app/frontend_admin/admin_accounts_assets/assets_register/types/AdminAssetsRegisterTypes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { createIdempotencyKey } from '@/lib/api';
 import { useTranslations } from 'next-intl';
-import { useCallback,useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 export function useAdminAssetsRegisterMutations(
@@ -20,44 +20,24 @@ export function useAdminAssetsRegisterMutations(
 ) {
   const t = useTranslations('ADMIN_ASSETS_REGISTER');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const keysRef = useRef<Record<string, string>>({});
+
+  const getKey = useCallback((intent: string) => {
+    if (!keysRef.current[intent]) keysRef.current[intent] = createIdempotencyKey();
+    return keysRef.current[intent];
+  }, []);
+
+  const clearKey = useCallback((intent: string) => {
+    delete keysRef.current[intent];
+  }, []);
 
   const handleCreateAsset = useCallback(
     async (payload: CreateAssetPayload) => {
+      const intent = `create:${payload.assetCode}`;
       setIsSubmitting(true);
       try {
-        if (isFrontendDemoModeEnabled()) {
-          const newAsset: AdminAssetRecord = {
-            id: `ast-demo-${Date.now()}`,
-            assetCode: payload.assetCode,
-            name: payload.name,
-            category: payload.category,
-            branchId: payload.branchId,
-            branchName: payload.branchName,
-            locationWithinBranch: payload.locationWithinBranch,
-            purchaseDate: payload.purchaseDate,
-            purchaseCost: payload.purchaseCost,
-            currentBookValue: payload.purchaseCost,
-            vendorName: payload.vendorName,
-            vendorContact: payload.vendorContact,
-            warrantyExpiryDate: payload.warrantyExpiryDate,
-            amcStatus: payload.amcStatus,
-            amcVendorName: payload.amcVendorName ?? null,
-            amcVendorContact: payload.amcVendorContact ?? null,
-            amcExpiryDate: payload.amcExpiryDate ?? null,
-            lastServiceDate: null,
-            nextScheduledServiceDate: null,
-            status: 'OPERATIONAL',
-            serialNumber: payload.serialNumber ?? null,
-            notes: payload.notes ?? null,
-          };
-          onAssetAdded(newAsset);
-          toast.success(t('MODAL_ADD.SUCCESS_TOAST', { code: payload.assetCode }), {
-            id: `asset-create-${payload.assetCode}`,
-          });
-          return true;
-        }
-
-        const created = await createAdminAsset(payload);
+        const created = await createAdminAsset(payload, getKey(intent));
+        clearKey(intent);
         onAssetAdded(created);
         toast.success(t('MODAL_ADD.SUCCESS_TOAST', { code: payload.assetCode }), {
           id: `asset-create-${payload.assetCode}`,
@@ -72,29 +52,16 @@ export function useAdminAssetsRegisterMutations(
         setIsSubmitting(false);
       }
     },
-    [onAssetAdded, t]
+    [clearKey, getKey, onAssetAdded, t]
   );
 
   const handleUpdateAmc = useCallback(
     async (payload: UpdateAmcPayload) => {
+      const intent = `amc:${payload.assetId}`;
       setIsSubmitting(true);
       try {
-        if (isFrontendDemoModeEnabled()) {
-          onAssetUpdated(payload.assetId, {
-            amcStatus: payload.amcStatus,
-            amcVendorName: payload.amcVendorName,
-            amcVendorContact: payload.amcVendorContact,
-            amcExpiryDate: payload.amcExpiryDate,
-            nextScheduledServiceDate: payload.nextScheduledServiceDate ?? null,
-            notes: payload.notes,
-          });
-          toast.success(t('MODAL_AMC.SUCCESS_TOAST', { name: payload.amcVendorName }), {
-            id: `asset-amc-${payload.assetId}`,
-          });
-          return true;
-        }
-
-        const updated = await updateAdminAssetAmc(payload);
+        const updated = await updateAdminAssetAmc(payload, getKey(intent));
+        clearKey(intent);
         onAssetUpdated(payload.assetId, updated);
         toast.success(t('MODAL_AMC.SUCCESS_TOAST', { name: payload.amcVendorName }), {
           id: `asset-amc-${payload.assetId}`,
@@ -109,7 +76,7 @@ export function useAdminAssetsRegisterMutations(
         setIsSubmitting(false);
       }
     },
-    [onAssetUpdated, t]
+    [clearKey, getKey, onAssetUpdated, t]
   );
 
   return {
@@ -118,4 +85,3 @@ export function useAdminAssetsRegisterMutations(
     handleUpdateAmc,
   };
 }
-

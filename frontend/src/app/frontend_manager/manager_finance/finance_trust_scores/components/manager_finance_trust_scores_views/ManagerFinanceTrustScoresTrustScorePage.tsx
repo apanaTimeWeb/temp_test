@@ -97,8 +97,8 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
         <div>
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
             <h1 className="fin-page-title">{tManagerUi('trust_scores')}</h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success/20">
+              <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
               Active Reliability Desk
             </span>
           </div>

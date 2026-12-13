@@ -76,7 +76,7 @@ export function ManagerMembersDirectoryDocLightbox({
             <div className="h-48 rounded-xl bg-surface-zebra border border-dashed border-border flex flex-col items-center justify-center text-center p-4">
               <FileText size={36} className="text-primary mb-2" />
               <p className="text-xs font-semibold text-primary">Verified Official Identity Proof Attached</p>
-              <p className="text-[11px] text-secondary mt-1">Uploaded during admission on {memberJoinDate}</p>
+              <p className="text-micro text-secondary mt-1">Uploaded during admission on {memberJoinDate}</p>
             </div>
             <div className="text-right">
               <button

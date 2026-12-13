@@ -74,7 +74,6 @@ export interface AdminDashboardReportsAnalyticsPageHeaderSectionProps {
   branch: string;
   branchOptions: readonly string[];
   onBranchChange: (branch: string) => void;
-  isDemoMode: boolean;
   onPrint: () => void;
   onExportCsv: () => void;
 }

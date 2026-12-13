@@ -19,13 +19,13 @@ export const SuperadminSettingsBrandingThemePresets: FC<SuperadminSettingsBrandi
   activePrimary,
   onSelectPreset,
 }) => (
-  <div className="space-y-2.5 pt-3 border-t border-indigo-500/15">
+  <div className="space-y-2.5 pt-3 border-t border-border">
     <div className="flex items-center justify-between">
-      <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-        <SlidersHorizontal size={13} className="text-purple-600 dark:text-purple-400" />
+      <span className="text-xs font-bold text-text-secondary uppercase tracking-wider flex items-center gap-1.5">
+        <SlidersHorizontal size={13} className="text-purple-text" />
         Curated Color Themes
       </span>
-      <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">1-Click Apply</span>
+      <span className="text-xs text-text-secondary font-medium">1-Click Apply</span>
     </div>
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
       {THEME_PRESETS.map((preset) => {
@@ -37,8 +37,8 @@ export const SuperadminSettingsBrandingThemePresets: FC<SuperadminSettingsBrandi
             onClick={() => onSelectPreset(preset.primary, preset.accent)}
             className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 motion-safe:transition-all cursor-pointer ${
               isActive
-                ? 'border-purple-400 bg-purple-500/20 text-purple-700 dark:text-purple-200 shadow-sm shadow-slate-200/60 dark:shadow-purple-950/40 font-bold'
-                : 'border-indigo-500/20 bg-slate-50/60 dark:bg-slate-950/60 text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 hover:border-indigo-500/40'
+                ? 'border-border-focus bg-purple-bg text-purple-text shadow-sm font-bold'
+                : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover hover:border-border-focus'
             }`}
           >
             <span className={`h-2.5 w-2.5 rounded-full ${preset.dot} shrink-0 shadow-xs`} />

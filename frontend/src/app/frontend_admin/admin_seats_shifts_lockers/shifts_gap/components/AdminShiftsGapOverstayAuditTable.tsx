@@ -1,10 +1,9 @@
 'use client';
 
-import { DEMO_GAP_RECORDS } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/config/admin_shifts_gap.demo_data';
+import type { ShiftGapAuditRecord } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/types/AdminShiftsGapTypes';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/utils/formatAdminShiftsGapCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Building2, Clock, IndianRupee, Lightbulb, Search, TrendingDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -20,7 +19,6 @@ function getBranchBadgeClass(branch: string) {
 export function AdminShiftsGapOverstayAuditTable() {
   const t = useTranslations('ADMIN_SHIFTS');
   const locale = useLocale();
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { selectedBranch, isAllBranches } = useAdminBranch();
   const [branchFilter, setBranchFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -36,7 +34,7 @@ export function AdminShiftsGapOverstayAuditTable() {
   }, [selectedBranch, isAllBranches]);
 
   const filteredRecords = useMemo(() => {
-    const source = isDemoMode ? DEMO_GAP_RECORDS : [];
+    const source: readonly ShiftGapAuditRecord[] = [];
     return source.filter((r) => {
       const matchBranch = branchFilter === 'ALL' || r.branchName.toLowerCase().includes(branchFilter.toLowerCase());
       const q = searchQuery.trim().toLowerCase();
@@ -47,7 +45,7 @@ export function AdminShiftsGapOverstayAuditTable() {
         r.recommendation.toLowerCase().includes(q);
       return matchBranch && matchSearch;
     });
-  }, [branchFilter, isDemoMode, searchQuery]);
+  }, [branchFilter, searchQuery]);
 
   const paginated = useMemo(() => {
     return filteredRecords.slice(page * pageSize, (page + 1) * pageSize);
@@ -126,14 +124,14 @@ export function AdminShiftsGapOverstayAuditTable() {
                 return (
                   <tr key={r.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                     <td className="py-3 px-3.5 font-medium whitespace-nowrap">
-                      <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold text-[11px] ${branchBadge}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold text-micro ${branchBadge}`}>
                         <Building2 size={11} className="shrink-0" aria-hidden="true" />
                         <span>{r.branchName}</span>
                       </span>
                     </td>
                     <td className="py-3 px-3.5 whitespace-nowrap">
                       <div className="font-bold text-text-primary">{r.shiftName}</div>
-                      <div className="text-[11px] text-text-secondary font-mono flex items-center gap-1 mt-0.5">
+                      <div className="text-micro text-text-secondary font-mono flex items-center gap-1 mt-0.5">
                         <Clock size={11} className="text-info-text" aria-hidden="true" />
                         <span>{r.timings}</span>
                       </div>
@@ -150,7 +148,7 @@ export function AdminShiftsGapOverstayAuditTable() {
                             }`}
                           />
                         </div>
-                        <span className="font-mono text-[11px] text-text-secondary shrink-0 font-bold">{r.gapPercent}%</span>
+                        <span className="font-mono text-micro text-text-secondary shrink-0 font-bold">{r.gapPercent}%</span>
                       </div>
                     </td>
                     <td className="py-3 px-3.5 text-right font-mono text-text-secondary font-medium">{formatAdminShiftsGapCurrency(r.dailyGapLoss, locale)}</td>
@@ -158,7 +156,7 @@ export function AdminShiftsGapOverstayAuditTable() {
                       {formatAdminShiftsGapCurrency(r.monthlyLeakage, locale)}
                     </td>
                     <td className="py-3 px-4 min-w-[220px]">
-                      <div className="flex items-start gap-1.5 text-[11px] text-text-secondary leading-snug">
+                      <div className="flex items-start gap-1.5 text-micro text-text-secondary leading-snug">
                         <Lightbulb size={13} className="text-warning-text shrink-0 mt-0.5" aria-hidden="true" />
                         <span>{r.recommendation}</span>
                       </div>

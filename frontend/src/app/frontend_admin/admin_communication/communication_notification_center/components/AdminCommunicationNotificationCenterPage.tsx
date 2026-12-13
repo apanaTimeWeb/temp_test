@@ -9,6 +9,7 @@ import {
   filterAdminCommunicationNotifications,
 } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
 import {
+  AlertTriangle,
   Armchair,
   Bell,
   Building2,
@@ -18,6 +19,7 @@ import {
   Clock,
   IndianRupee,
   PhoneCall,
+  RefreshCw,
   Search,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -47,7 +49,7 @@ export function AdminCommunicationNotificationCenterPage() {
   const t = useTranslations('ADMIN_COMMUNICATION');
   const [cat, setCat] = useState<AdminCommunicationNotificationCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const { notifs, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead } =
+  const { notifs, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead } =
     useAdminCommunicationNotificationCenterData();
 
   const branchFiltered = notifs.filter((n) =>
@@ -77,7 +79,29 @@ export function AdminCommunicationNotificationCenterPage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <p role="status" className="sr-only">{t('NOTIFICATION_CENTER_DEMO_BANNER')}</p>
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage || 'Failed to load notifications.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
+      {isLoading && notifs.length === 0 && (
+        <div role="status" aria-label="Loading notifications" className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
+      )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -136,7 +160,7 @@ export function AdminCommunicationNotificationCenterPage() {
               >
                 <span aria-hidden="true" className="text-xs">{c.icon}</span>
                 <span>{t(c.labelKey)}</span>
-                <span className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                <span className={`ml-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold ${
                   isSelected ? 'bg-surface text-text-primary' : 'bg-surface text-text-secondary border border-border'
                 }`}>
                   {count}
@@ -207,7 +231,7 @@ export function AdminCommunicationNotificationCenterPage() {
 
                     <span
                       data-testid={`admin_communication-notification-priority-${n.id}`}
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold border ${
                         n.priority === 'High'
                           ? 'border-danger bg-danger-bg text-danger-text'
                           : 'border-warning bg-warning-bg text-warning-text'
@@ -217,14 +241,14 @@ export function AdminCommunicationNotificationCenterPage() {
                       <span>{n.priority === 'High' ? t('PRIORITY_HIGH') : t('PRIORITY_MEDIUM')}</span>
                     </span>
 
-                    <span className="inline-flex items-center text-[10px] font-medium text-text-secondary bg-surface border border-border px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center text-xs font-medium text-text-secondary bg-surface border border-border px-2 py-0.5 rounded-full">
                       {n.category}
                     </span>
 
                     {!n.read && (
                       <span
                         data-testid={`admin_communication-notification-new-${n.id}`}
-                        className="inline-flex items-center gap-1 rounded-full border border-info bg-info-bg px-2 py-0.5 text-[10px] font-bold text-info-text"
+                        className="inline-flex items-center gap-1 rounded-full border border-info bg-info-bg px-2 py-0.5 text-xs font-bold text-info-text"
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-primary motion-safe:animate-ping" />
                         {t('NOTIFICATION_CENTER_NEW')}
@@ -232,7 +256,7 @@ export function AdminCommunicationNotificationCenterPage() {
                     )}
 
                     {n.branch && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-text-secondary border border-border bg-surface px-2 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-text-secondary border border-border bg-surface px-2 py-0.5 rounded-full">
                         <Building2 size={10} className="text-text-secondary" />
                         <span>{n.branch}</span>
                       </span>
@@ -246,7 +270,7 @@ export function AdminCommunicationNotificationCenterPage() {
               <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
                 <div className="flex items-center gap-1.5 text-xs text-text-secondary">
                   <Clock size={12} className="text-text-secondary" />
-                  <span className="font-mono text-[11px]">{n.timeText ?? t(n.timeKey)}</span>
+                  <span className="font-mono text-xs">{n.timeText ?? t(n.timeKey)}</span>
                 </div>
 
                 <button

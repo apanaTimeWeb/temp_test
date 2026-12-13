@@ -8,7 +8,6 @@ export type AdminCouponsCreateDialogIntent = 'draft' | 'create';
 
 export interface AdminCouponsCreateDialogProps {
   open: boolean;
-  isDemoMode: boolean;
   intent: AdminCouponsCreateDialogIntent;
   onOpenChange: (open: boolean) => void;
   onCreateDemoCoupon: (values: AdminCouponsFormOutput) => void;
@@ -19,7 +18,6 @@ export interface AdminCouponsCreateDialogProps {
 }
 
 export interface AdminCouponsOverviewSectionProps {
-  isDemoMode: boolean;
   onCreateCoupon: () => void;
   onValidateDraft: () => void;
   coupons: readonly AdminCouponsCoupon[];

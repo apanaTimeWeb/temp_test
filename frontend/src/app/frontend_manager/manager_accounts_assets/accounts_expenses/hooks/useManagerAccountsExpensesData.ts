@@ -7,10 +7,9 @@ import {
   fetchManagerExpenses,
   fetchManagerExpensesBranchInfo,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.api';
-import { MANAGER_ACCOUNTING_SAMPLE_EXPENSES as MOCK } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/ManagerAccountsExpensesDemoRepository';
 import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
-import { buildInitialDemoExpenses, formatExpensesInrRupees } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { formatExpensesInrRupees } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 function normalizeExpenses(data: unknown): Expense[] {
@@ -32,13 +31,11 @@ function normalizeExpenses(data: unknown): Expense[] {
   }));
 }
 
-export function useManagerAccountsExpensesData(isDemoMode: boolean) {
-  const initialExpenses: Expense[] = useMemo(() => (isDemoMode ? buildInitialDemoExpenses(MOCK as Expense[]) : []), [isDemoMode]);
-  const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
+export function useManagerAccountsExpensesData() {
+  const [expenses, setExpenses] = useState<Expense[]>([]);
   const [liveBranchId, setLiveBranchId] = useState<string>('');
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchManagerExpensesBranchInfo()
       .then((res) => {
@@ -64,59 +61,53 @@ export function useManagerAccountsExpensesData(isDemoMode: boolean) {
       });
 
     return () => { active = false; };
-  }, [isDemoMode]);
+  }, []);
 
   const addExpense = useCallback(async (newExpense: Expense, amt: number) => {
-    if (!isDemoMode) {
-      try {
-        const branchId = liveBranchId || (typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '');
-        const res = await createManagerExpense({
-          ...(branchId ? { branchId } : {}),
-          expenseDate: newExpense.date,
-          categoryName: newExpense.category,
-          description: newExpense.description,
-          amountMinor: Math.max(1, Math.round(newExpense.amount)),
-          mode: String(newExpense.mode ?? 'CASH').toUpperCase(),
-          paidBy: newExpense.paidBy,
-        });
-        if (!res.success) {
-          toast.error(res.message || 'Failed to create expense', { id: 'manager-expenses-create-error' });
-          return;
-        }
-        const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? Number((res.data as Record<string, unknown>).id) || newExpense.id : newExpense.id;
-        setExpenses((prev) => [{ ...newExpense, id: createdId }, ...prev]);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to create expense', { id: 'manager-expenses-create-error' });
+    try {
+      const branchId = liveBranchId || (typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '');
+      const res = await createManagerExpense({
+        ...(branchId ? { branchId } : {}),
+        expenseDate: newExpense.date,
+        categoryName: newExpense.category,
+        description: newExpense.description,
+        amountMinor: Math.max(1, Math.round(newExpense.amount)),
+        mode: String(newExpense.mode ?? 'CASH').toUpperCase(),
+        paidBy: newExpense.paidBy,
+      });
+      if (!res.success) {
+        toast.error(res.message || 'Failed to create expense', { id: 'manager-expenses-create-error' });
         return;
       }
-    } else {
-      setExpenses((prev) => [newExpense, ...prev]);
+      const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? Number((res.data as Record<string, unknown>).id) || newExpense.id : newExpense.id;
+      setExpenses((prev) => [{ ...newExpense, id: createdId }, ...prev]);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create expense', { id: 'manager-expenses-create-error' });
+      return;
     }
     toast.success(`Expense of ${formatExpensesInrRupees(amt)} for "${newExpense.description}" logged successfully!`, {
       id: 'manager-expenses-add-ok',
     });
-  }, [isDemoMode, liveBranchId]);
+  }, [liveBranchId]);
 
   const removeExpense = useCallback(async (idToDelete: number): Promise<boolean> => {
     const target = expenses.find((e) => e.id === idToDelete);
-    if (!isDemoMode) {
-      try {
-        const res = await deleteManagerExpense(String(idToDelete));
-        if (!res.success) {
-          toast.error(res.message || 'Failed to delete expense', { id: 'manager-expenses-delete-error' });
-          return false;
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to delete expense', { id: 'manager-expenses-delete-error' });
+    try {
+      const res = await deleteManagerExpense(String(idToDelete));
+      if (!res.success) {
+        toast.error(res.message || 'Failed to delete expense', { id: 'manager-expenses-delete-error' });
         return false;
       }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete expense', { id: 'manager-expenses-delete-error' });
+      return false;
     }
     setExpenses((prev) => prev.filter((e) => e.id !== idToDelete));
     toast.success(`Expense voucher for "${target?.description || idToDelete}" deleted successfully.`, {
       id: `manager-expenses-del-${idToDelete}`,
     });
     return true;
-  }, [expenses, isDemoMode]);
+  }, [expenses]);
 
   return { expenses, addExpense, removeExpense };
 }

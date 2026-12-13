@@ -52,10 +52,10 @@ export function ManagerAccountsExpensesDetailsModal({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
+                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
                   VOUCHER #{expense.id}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-primary-subtle text-primary border border-border">
+                <span className="text-micro px-2 py-0.5 rounded-full font-bold uppercase bg-primary-subtle text-primary border border-border">
                   {expense.category}
                 </span>
               </div>
@@ -83,7 +83,7 @@ export function ManagerAccountsExpensesDetailsModal({
                 <span className="text-xs text-rose-700 dark:text-rose-300 font-semibold uppercase tracking-wider block">
                   Disbursed Amount
                 </span>
-                <span className="text-[11px] font-medium text-secondary">
+                <span className="text-micro font-medium text-secondary">
                   Fund Source:{' '}
                   <strong className={isPetty ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'}>
                     {isPetty ? 'Petty Cash Float (Counter)' : 'Bank / Owner Account'}
@@ -100,14 +100,14 @@ export function ManagerAccountsExpensesDetailsModal({
         {/* Voucher Fields Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Calendar size={12} className="text-primary" /> Disbursement Date
             </span>
             <p className="font-semibold text-primary">{expense.date}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Wallet size={12} className="text-emerald-600 dark:text-emerald-400" /> Payment Mode
             </span>
             <p className="font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">
@@ -116,14 +116,14 @@ export function ManagerAccountsExpensesDetailsModal({
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <User size={12} className="text-indigo-600 dark:text-indigo-400" /> Paid By / Disbursed By
             </span>
             <p className="font-semibold text-primary">{expense.paidBy || 'Branch Counter'}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Tag size={12} className="text-amber-600 dark:text-amber-400" /> Accounting Head
             </span>
             <p className="font-semibold text-amber-600 dark:text-amber-400">{expense.category}</p>
@@ -131,7 +131,7 @@ export function ManagerAccountsExpensesDetailsModal({
         </div>
 
         {/* Verification Notice */}
-        <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border text-[11px] text-secondary leading-relaxed flex items-start gap-2">
+        <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border text-micro text-secondary leading-relaxed flex items-start gap-2">
           <ShieldCheck size={16} className="text-primary shrink-0 mt-0.5" />
           <span>
             Expense voucher verified against branch treasury guidelines. Synchronized with internal ledger reconciliations.

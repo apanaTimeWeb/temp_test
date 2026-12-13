@@ -12,12 +12,10 @@ import type {
   StaffPayrollKpiSummary,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/types/AdminStaffPayrollTypes';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   const { selectedBranchId: globalBranchId } = useAdminBranch();
-  const isDemoMode = isFrontendDemoModeEnabled();
 
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
   const [selectedMonth, setSelectedMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
@@ -31,7 +29,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   }, [globalBranchId]);
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
-  const { records, disburseSingle, disburseBulk } = useAdminStaffPayrollData(effectiveBranchId, isDemoMode);
+  const { records, disburseSingle, disburseBulk } = useAdminStaffPayrollData(effectiveBranchId);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -86,7 +84,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
 
   return {
     filters, setSelectedBranchId, setSelectedMonth, setStatusFilter, setSearchQuery, kpis,
-    records: filteredRecords, isDemoMode,
+    records: filteredRecords,
     selectedRecordForSlip, setSelectedRecordForSlip,
     selectedRecordForDisbursal, setSelectedRecordForDisbursal,
     handleDisburseConfirm, handleBulkDisburse,

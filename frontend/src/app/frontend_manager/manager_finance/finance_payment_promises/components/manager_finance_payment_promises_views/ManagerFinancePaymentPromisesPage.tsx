@@ -150,8 +150,8 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
         <div>
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
             <h1 className="fin-page-title">{tManagerUi('payment_promises')}</h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success/20">
+              <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
               Active Promises Desk
             </span>
           </div>
@@ -229,7 +229,15 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
       />
 
       <ManagerFinancePaymentPromisesEditModal promise={selectedPromise} mode={editModalMode} formatCurrency={formatCurrency} onClose={() => setSelectedPromise(null)} editAmount={editAmount} onEditAmountChange={setEditAmount} editDate={editDate} onEditDateChange={setEditDate} editRemarks={editRemarks} onEditRemarksChange={setEditRemarks} onSavePromise={handleSavePromise} onSwitchToEdit={() => setEditModalMode('edit')} />
-      <ManagerFinancePaymentPromisesAddModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} onAddPromise={(p) => { setPromisesList([p, ...promisesList]); showNotice(`Payment commitment recorded for ${p.studentName} (${formatCurrency(p.promisedAmount)}) due on ${p.expectedDate}!`); }} />
+      <ManagerFinancePaymentPromisesAddModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        studentCandidates={promisesList.reduce<Array<{ id: string; name: string; phone?: string; status?: string }>>((acc, p) => {
+          if (!acc.some((item) => item.id === p.smartId)) acc.push({ id: p.smartId, name: p.studentName, phone: p.phone, status: p.status });
+          return acc;
+        }, [])}
+        onAddPromise={(p) => { setPromisesList([p, ...promisesList]); showNotice(`Payment commitment recorded for ${p.studentName} (${formatCurrency(p.promisedAmount)}) due on ${p.expectedDate}!`); }}
+      />
       {confirmDialog}
     </div>
   );

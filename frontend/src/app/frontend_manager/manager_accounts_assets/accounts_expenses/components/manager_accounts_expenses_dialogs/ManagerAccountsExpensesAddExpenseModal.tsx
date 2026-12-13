@@ -104,7 +104,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
               <h3 id="modal-add-expense-title" className="font-bold text-primary text-base">
                 Record Operational Expense
               </h3>
-              <p className="text-[11px] text-secondary">Log branch disbursement voucher into general ledger</p>
+              <p className="text-micro text-secondary">Log branch disbursement voucher into general ledger</p>
             </div>
           </div>
           <button

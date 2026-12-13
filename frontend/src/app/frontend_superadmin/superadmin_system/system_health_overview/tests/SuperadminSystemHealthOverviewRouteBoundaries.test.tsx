@@ -1,13 +1,9 @@
 // RESPONSIBILITY: Define source-level test coverage for system health overview using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_system/system_health_overview/tests/SuperadminSystemHealthOverviewRouteBoundaries.test.tsx -> module-local test harness/fixtures -> assertions and regression evidence.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('@/lib/runtimeFeatures', () => ({
-  isFrontendDemoModeEnabled: () => true,
-}));
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ModuleError from '@/app/frontend_superadmin/superadmin_system/system_health_overview/error';
 import ModuleLoading from '@/app/frontend_superadmin/superadmin_system/system_health_overview/loading';
 import SuperadminSystemHealthOverviewMain from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewMain';
@@ -18,7 +14,28 @@ function renderWithMessages(ui: ReactNode) {
   return render(<NextIntlClientProvider locale="en" messages={messages}>{ui}</NextIntlClientProvider>);
 }
 
+const LIVE_ROUTE_HEALTH = {
+  success: true,
+  data: {
+    services: [],
+    integrations: [{ id: 'payment-gateway', nameKey: 'COPY.PAYMENT_GATEWAY', uptime: '99.98%', status: 'Operational', statusKey: 'COPY.OPERATIONAL', latency: '28ms' }],
+    cronJobs: [{ id: 'cron-1', nameKey: 'COPY.DAILY_BACKUP', status: 'Completed', statusKey: 'COPY.COMPLETED', scheduleKey: 'COPY.DAILY_SCHEDULE', lastRun: 'Just now', lastRunKey: 'COPY.JUST_NOW', duration: '0.8s' }],
+  },
+};
+
 describe('superadmin_system_health route boundaries', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => LIVE_ROUTE_HEALTH,
+    }));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   it('renders the accessible module loading skeleton', () => {
     renderWithMessages(<ModuleLoading />);
     expect(screen.getByRole('status', { name: copy.LOADING_MODULE })).toBeTruthy();
@@ -32,7 +49,7 @@ describe('superadmin_system_health route boundaries', () => {
     expect(reset).toHaveBeenCalledTimes(1);
   });
 
-  it('renders SuperadminSystemHealthOverviewMain and verifies interactive controls', () => {
+  it('renders SuperadminSystemHealthOverviewMain and verifies interactive controls', async () => {
     renderWithMessages(<SuperadminSystemHealthOverviewMain />);
 
     // 1. Refresh Telemetry button works
@@ -70,12 +87,12 @@ describe('superadmin_system_health route boundaries', () => {
     fireEvent.click(pingAllBtn);
 
     // 7. Test Connection button on integration works
-    const testConnBtns = screen.getAllByRole('button', { name: new RegExp(copy.TEST_CONNECTION, 'i') });
+    const testConnBtns = await screen.findAllByRole('button', { name: new RegExp(copy.TEST_CONNECTION, 'i') });
     expect(testConnBtns.length).toBeGreaterThan(0);
     fireEvent.click(testConnBtns[0]);
 
     // 8. Run Now button on cron jobs works
-    const runNowBtns = screen.getAllByRole('button', { name: new RegExp(copy.RUN_NOW, 'i') });
+    const runNowBtns = await waitFor(() => screen.getAllByRole('button', { name: new RegExp(copy.RUN_NOW, 'i') }));
     expect(runNowBtns.length).toBeGreaterThan(0);
     fireEvent.click(runNowBtns[0]);
   });

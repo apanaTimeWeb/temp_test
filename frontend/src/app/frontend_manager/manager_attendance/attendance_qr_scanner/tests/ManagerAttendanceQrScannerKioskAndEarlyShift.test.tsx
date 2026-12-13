@@ -10,13 +10,26 @@ vi.mock('sonner', () => ({
   },
 }));
 
+vi.mock('@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.api', () => ({
+  scanManagerAttendanceQr: vi.fn(async ({ smartId }: { smartId: string }) => ({
+    success: true,
+    message: 'OK',
+    requestId: 'req-qr-1',
+    data: {
+      studentName: 'Rahul Sharma',
+      smartId,
+      seatCode: 'A-12',
+      shiftName: 'Morning (06:00 - 14:00)',
+    },
+  })),
+}));
+
 describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'true');
   });
   afterEach(() => {
-    vi.unstubAllEnvs();
+    vi.clearAllMocks();
   });
 
   it('launches full-screen locked kiosk mode and exits only with correct PIN', () => {
@@ -75,7 +88,7 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
     ).toBeInTheDocument();
   });
 
-  it('allows Morning shift student normal check-in without early entry warning', () => {
+  it('allows Morning shift student normal check-in without early entry warning', async () => {
     render(<ManagerAttendanceQrScannerPage />);
 
     const input = screen.getByPlaceholderText(/e\.g\. LIB-001/i);
@@ -89,6 +102,6 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
     expect(
       screen.queryByText(/Early Shift Entry Restriction Detected/i)
     ).not.toBeInTheDocument();
-    expect(screen.getByText(/GATE CHECK-IN VERIFIED/i)).toBeInTheDocument();
+    expect(await screen.findByText(/GATE CHECK-IN VERIFIED/i)).toBeInTheDocument();
   });
 });

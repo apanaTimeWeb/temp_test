@@ -32,12 +32,12 @@ export default function SuperadminSubscriptionsOverviewKpis({
           {formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale)}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
             Active Billing
           </span>
-          <span className="text-[11px] text-slate-600 dark:text-slate-400">Recurring SaaS</span>
+          <span className="text-xs text-text-secondary">Recurring SaaS</span>
         </div>
-        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-surface">
           <div className="h-full sa-w-88 bg-gradient-to-r from-emerald-500 to-teal-400" />
         </div>
       </div>
@@ -52,12 +52,12 @@ export default function SuperadminSubscriptionsOverviewKpis({
         </div>
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{activeCount}</div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
             {Math.round((activeCount / Math.max(1, subscribers.length)) * 100)}% Good Standing
           </span>
-          <span className="text-[11px] text-slate-600 dark:text-slate-400">Operational</span>
+          <span className="text-xs text-text-secondary">Operational</span>
         </div>
-        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-surface">
           <div className="h-full sa-w-75 bg-gradient-to-r from-indigo-500 to-indigo-400" />
         </div>
       </div>
@@ -72,12 +72,12 @@ export default function SuperadminSubscriptionsOverviewKpis({
         </div>
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{graceCount}</div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300 border border-amber-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300 border border-amber-500/20">
             7-Day Safety Buffer
           </span>
-          <span className="text-[11px] text-slate-600 dark:text-slate-400">No Data Loss</span>
+          <span className="text-xs text-text-secondary">No Data Loss</span>
         </div>
-        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-surface">
           <div className="h-full sa-w-40 bg-gradient-to-r from-amber-500 to-yellow-400" />
         </div>
       </div>
@@ -92,12 +92,12 @@ export default function SuperadminSubscriptionsOverviewKpis({
         </div>
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{suspendedCount}</div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:text-rose-300 border border-rose-500/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-2 py-0.5 text-xs font-medium text-rose-700 dark:text-rose-300 border border-rose-500/20">
             <ShieldCheck size={11} className="text-emerald-600 dark:text-emerald-400 inline" /> Read-Only Retained
           </span>
-          <span className="text-[11px] text-slate-600 dark:text-slate-400">Export Allowed</span>
+          <span className="text-xs text-text-secondary">Export Allowed</span>
         </div>
-        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-surface">
           <div className="h-full sa-w-25 bg-gradient-to-r from-rose-500 to-pink-500" />
         </div>
       </div>

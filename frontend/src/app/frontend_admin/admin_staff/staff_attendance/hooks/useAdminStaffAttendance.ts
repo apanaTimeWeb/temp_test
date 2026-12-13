@@ -1,7 +1,6 @@
 'use client';
 // DATA FLOW: staff_attendance route/container -> this hook -> useAdminStaffAttendanceData -> owning module components; state and query updates return through explicit typed callbacks.
 
-import { ADMIN_STAFF_ROSTER_DEMO_DATA } from '@/app/frontend_admin/admin_staff/staff_attendance/config/admin_staff_attendance.demo_data';
 import { useAdminStaffAttendanceData } from '@/app/frontend_admin/admin_staff/staff_attendance/hooks/useAdminStaffAttendanceData';
 import type {
   RegularizeAttendanceInput,
@@ -14,12 +13,10 @@ import type {
   StaffAttendanceViewTab,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/types/AdminStaffAttendanceTypes';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   const { selectedBranchId: globalBranchId } = useAdminBranch();
-  const isDemoMode = isFrontendDemoModeEnabled();
 
   const [tab, setTab] = useState<StaffAttendanceViewTab>('logs');
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
@@ -35,7 +32,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   }, [globalBranchId]);
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
-  const { records, rosterSlots, leaveRequests, regularizeRecord, decideLeave } = useAdminStaffAttendanceData(effectiveBranchId, isDemoMode);
+  const { records, rosterSlots, leaveRequests, regularizeRecord, decideLeave } = useAdminStaffAttendanceData(effectiveBranchId);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -49,15 +46,14 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   }, [records, effectiveBranchId, selectedShift, statusFilter, searchQuery]);
 
   const filteredRoster = useMemo(() => {
-    const rosterSource = isDemoMode ? ADMIN_STAFF_ROSTER_DEMO_DATA : rosterSlots;
-    return rosterSource.filter((slot) => {
+    return rosterSlots.filter((slot) => {
       if (effectiveBranchId !== 'all' && slot.branchId !== effectiveBranchId) return false;
       if (selectedShift !== 'all' && slot.shiftType !== selectedShift) return false;
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase().trim();
       return slot.staffName.toLowerCase().includes(q) || slot.role.toLowerCase().includes(q);
     });
-  }, [effectiveBranchId, isDemoMode, rosterSlots, selectedShift, searchQuery]);
+  }, [effectiveBranchId, rosterSlots, selectedShift, searchQuery]);
 
   const filteredLeaves = useMemo(() => {
     return leaveRequests.filter((l) => {
@@ -105,7 +101,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
 
   return {
     filters, setTab, setSelectedBranchId, setSelectedDate, setSelectedShift, setStatusFilter, setSearchQuery,
-    kpis, records: filteredRecords, rosterSlots: filteredRoster, leaveRequests: filteredLeaves, isDemoMode,
+    kpis, records: filteredRecords, rosterSlots: filteredRoster, leaveRequests: filteredLeaves,
     inspectingRecord, setInspectingRecord, regularizingRecord, setRegularizingRecord,
     handleRegularizeSubmit, handleLeaveAction,
   };

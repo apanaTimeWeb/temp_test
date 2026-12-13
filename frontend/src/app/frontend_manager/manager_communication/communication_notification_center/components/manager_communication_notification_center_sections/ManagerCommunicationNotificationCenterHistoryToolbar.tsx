@@ -87,7 +87,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 cursor-pointer motion-safe:transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-danger hover:border-danger/30 hover:bg-danger/10 cursor-pointer motion-safe:transition-colors"
               title="Reset all filters"
             >
               <X size={13} />
@@ -99,7 +99,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-semibold text-secondary flex items-center gap-1 mr-1">
+          <span className="text-micro font-semibold text-secondary flex items-center gap-1 mr-1">
             <Filter size={11} />
             <span>Channel:</span>
           </span>
@@ -121,7 +121,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-semibold text-secondary mr-1">Status:</span>
+          <span className="text-micro font-semibold text-secondary mr-1">Status:</span>
           {STATUS_BUTTONS.map((st) => {
             const isSelected = statusFilter === st.id;
             return (

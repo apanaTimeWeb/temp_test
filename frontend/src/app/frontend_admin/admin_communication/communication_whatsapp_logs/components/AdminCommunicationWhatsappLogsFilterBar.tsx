@@ -113,7 +113,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
               >
                 <Icon size={14} className={isSelected ? 'text-on-primary' : 'opacity-90'} />
                 <span>{st.label}</span>
-                <span className={`inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-lg text-[11px] font-mono border ${isSelected ? st.selectedBadge : st.unselectedBadge}`}>
+                <span className={`inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-lg text-xs font-mono border ${isSelected ? st.selectedBadge : st.unselectedBadge}`}>
                   {st.count}
                 </span>
               </button>
@@ -135,7 +135,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5 items-end">
         <div className="flex flex-col">
-          <label htmlFor="admin-communication-wa-type-filter" className="block uppercase tracking-wider text-[11px] mb-1 font-semibold text-text-secondary">
+          <label htmlFor="admin-communication-wa-type-filter" className="block uppercase tracking-wider text-xs mb-1 font-semibold text-text-secondary">
             {t('WHATSAPP_FILTER_TYPE')}
           </label>
           <select
@@ -155,7 +155,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="admin-communication-wa-status-filter" className="block uppercase tracking-wider text-[11px] mb-1 font-semibold text-text-secondary">
+          <label htmlFor="admin-communication-wa-status-filter" className="block uppercase tracking-wider text-xs mb-1 font-semibold text-text-secondary">
             {t('WHATSAPP_FILTER_STATUS')}
           </label>
           <select
@@ -174,7 +174,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="admin-communication-wa-dispatch-mode" className="block uppercase tracking-wider text-[11px] mb-1 font-semibold text-text-secondary">
+          <label htmlFor="admin-communication-wa-dispatch-mode" className="block uppercase tracking-wider text-xs mb-1 font-semibold text-text-secondary">
             Dispatch Mode
           </label>
           <select
@@ -190,7 +190,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="admin-communication-wa-date-from" className="block uppercase tracking-wider text-[11px] mb-1 font-semibold text-text-secondary">
+          <label htmlFor="admin-communication-wa-date-from" className="block uppercase tracking-wider text-xs mb-1 font-semibold text-text-secondary">
             {t('WHATSAPP_FILTER_FROM')}
           </label>
           <input
@@ -204,7 +204,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="admin-communication-wa-date-to" className="block uppercase tracking-wider text-[11px] mb-1 font-semibold text-text-secondary">
+          <label htmlFor="admin-communication-wa-date-to" className="block uppercase tracking-wider text-xs mb-1 font-semibold text-text-secondary">
             {t('WHATSAPP_FILTER_TO')}
           </label>
           <input
@@ -218,7 +218,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="admin-communication-wa-log-search" className="block uppercase tracking-wider text-[11px] mb-1 font-semibold text-text-secondary">
+          <label htmlFor="admin-communication-wa-log-search" className="block uppercase tracking-wider text-xs mb-1 font-semibold text-text-secondary">
             {t('WHATSAPP_FILTER_SEARCH')}
           </label>
           <div className="relative">

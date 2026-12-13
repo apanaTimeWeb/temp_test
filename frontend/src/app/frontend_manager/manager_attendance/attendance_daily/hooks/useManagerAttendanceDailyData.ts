@@ -5,12 +5,9 @@ import {
   bulkMarkManagerDailyAttendance,
   fetchManagerDailyAttendance,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/api/manager_attendance_daily.api';
-import { MANAGER_ENGAGEMENT_SAMPLE_ATTENDANCE } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/ManagerAttendanceDailyDemoRepository';
 import type { AttStatus, ManagerAttendanceDailyTimeField, Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
-const INIT_STUDENTS: Student[] = MANAGER_ENGAGEMENT_SAMPLE_ATTENDANCE.map((student) => ({ ...student }));
 
 function mapLiveStudents(data: unknown): Student[] {
   const rows = Array.isArray(data)
@@ -39,11 +36,10 @@ function mapLiveStudents(data: unknown): Student[] {
   });
 }
 
-export function useManagerAttendanceDailyData(date: string, isDemoMode: boolean) {
-  const [students, setStudents] = useState<Student[]>(() => (isDemoMode ? INIT_STUDENTS : []));
+export function useManagerAttendanceDailyData(date: string) {
+  const [students, setStudents] = useState<Student[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchManagerDailyAttendance(date)
       .then((res) => {
@@ -61,7 +57,7 @@ export function useManagerAttendanceDailyData(date: string, isDemoMode: boolean)
         }
       });
     return () => { active = false; };
-  }, [date, isDemoMode]);
+  }, [date]);
 
   const setStatus = useCallback((studentId: string, status: AttStatus) => {
     setStudents((p) => p.map((s) => (s.id === studentId ? { ...s, status } : s)));
@@ -80,34 +76,32 @@ export function useManagerAttendanceDailyData(date: string, isDemoMode: boolean)
   }, []);
 
   const saveAttendance = useCallback(async (dateLabel: string, markedCount: number) => {
-    if (!isDemoMode) {
-      const validStatuses = new Set(['PRESENT', 'ABSENT', 'LATE', 'ON_LEAVE', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY']);
-      const records = students
-        .map((s) => ({
-          memberId: s.id,
-          date,
-          status: String(s.status || '').toUpperCase().replace(/\s+/g, '_'),
-          ...(s.inTime ? { inTime: s.inTime } : {}),
-          ...(s.outTime ? { outTime: s.outTime } : {}),
-        }))
-        .filter((r) => validStatuses.has(r.status));
-      if (records.length === 0) {
-        toast.info('Please mark at least one student before saving.', { id: 'attendance-daily-save-empty' });
+    const validStatuses = new Set(['PRESENT', 'ABSENT', 'LATE', 'ON_LEAVE', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY']);
+    const records = students
+      .map((s) => ({
+        memberId: s.id,
+        date,
+        status: String(s.status || '').toUpperCase().replace(/\s+/g, '_'),
+        ...(s.inTime ? { inTime: s.inTime } : {}),
+        ...(s.outTime ? { outTime: s.outTime } : {}),
+      }))
+      .filter((r) => validStatuses.has(r.status));
+    if (records.length === 0) {
+      toast.info('Please mark at least one student before saving.', { id: 'attendance-daily-save-empty' });
+      return;
+    }
+    try {
+      const res = await bulkMarkManagerDailyAttendance(records);
+      if (!res.success) {
+        toast.error(res.message || 'Failed to save daily attendance', { id: 'attendance-daily-save-error' });
         return;
       }
-      try {
-        const res = await bulkMarkManagerDailyAttendance(records);
-        if (!res.success) {
-          toast.error(res.message || 'Failed to save daily attendance', { id: 'attendance-daily-save-error' });
-          return;
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to save daily attendance', { id: 'attendance-daily-save-error' });
-        return;
-      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save daily attendance', { id: 'attendance-daily-save-error' });
+      return;
     }
     toast.success(`Attendance for ${dateLabel} (${markedCount} students recorded) saved successfully.`, { id: 'attendance-daily-save' });
-  }, [date, isDemoMode, students]);
+  }, [date, students]);
 
   return { students, setStatus, setField, evictOverstay, saveAttendance };
 }

@@ -31,7 +31,7 @@ export function buildAdminCommunicationNoticeColumns({
           <div className="flex items-center gap-1.5 flex-wrap mt-2">
             <span className={`font-semibold ${isEmerg ? 'text-danger-text font-bold' : 'text-primary-text'}`}>{p.data.title}</span>
             {isEmerg && (
-              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold bg-danger-bg text-danger-text border border-danger motion-safe:animate-pulse">
+              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-extrabold bg-danger-bg text-danger-text border border-danger motion-safe:animate-pulse">
                 🚨 EMERGENCY
               </span>
             )}
@@ -61,22 +61,22 @@ export function buildAdminCommunicationNoticeColumns({
         return (
           <div className="flex items-center gap-1 mt-2">
             {channels.includes('whatsapp') && (
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-success-bg text-success-text border border-success" title="WhatsApp Broadcast">
+              <span className="rounded px-1.5 py-0.5 text-xs font-bold bg-success-bg text-success-text border border-success" title="WhatsApp Broadcast">
                 WA
               </span>
             )}
             {channels.includes('email') && (
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-info-bg text-info-text border border-info" title="Email Dispatch">
+              <span className="rounded px-1.5 py-0.5 text-xs font-bold bg-info-bg text-info-text border border-info" title="Email Dispatch">
                 Email
               </span>
             )}
             {channels.includes('sms') && (
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-warning-bg text-warning-text border border-warning" title="SMS Alert">
+              <span className="rounded px-1.5 py-0.5 text-xs font-bold bg-warning-bg text-warning-text border border-warning" title="SMS Alert">
                 SMS
               </span>
             )}
             {channels.length === 0 && (
-              <span className="text-[10px] text-text-secondary">Portal</span>
+              <span className="text-xs text-text-secondary">Portal</span>
             )}
           </div>
         );

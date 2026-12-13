@@ -5,7 +5,6 @@ import {
   upsertAdminSettingsBranchEnvelope,
 } from '@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api';
 import type { AdminBranchEditFormValues } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesEditModal';
-import { ADMIN_SETTINGS_BRANCHES_DEMO_DATA } from '@/app/frontend_admin/admin_settings/settings_branches/config/admin_settings_branches.demo_data';
 import type { AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -25,13 +24,10 @@ function mapBranchRow(r: Record<string, unknown>): AdminSettingsBranchRecord {
   };
 }
 
-export function useAdminSettingsBranchesData(isDemoMode: boolean) {
-  const [branches, setBranches] = useState<AdminSettingsBranchRecord[]>(() =>
-    isDemoMode ? ADMIN_SETTINGS_BRANCHES_DEMO_DATA : []
-  );
+export function useAdminSettingsBranchesData() {
+  const [branches, setBranches] = useState<AdminSettingsBranchRecord[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchAdminSettingsBranchesEnvelope()
       .then((res) => {
@@ -53,7 +49,7 @@ export function useAdminSettingsBranchesData(isDemoMode: boolean) {
         }
       });
     return () => { active = false; };
-  }, [isDemoMode]);
+  }, []);
 
   const saveBranchEdit = async (branchId: string, values: AdminBranchEditFormValues, onDone: () => void) => {
     const localUpdates = {
@@ -73,17 +69,15 @@ export function useAdminSettingsBranchesData(isDemoMode: boolean) {
       totalCapacity: Math.max(0, Math.round(Number(values.totalCapacity) || 0)),
       status: values.status === 'Active' ? 'ACTIVE' : 'INACTIVE',
     };
-    if (!isDemoMode) {
-      try {
-        const res = await upsertAdminSettingsBranchEnvelope(branchId, dtoPayload);
-        if (!res.success) {
-          toast.error(res.message || 'Failed to update branch settings', { id: 'admin-branch-save-error' });
-          return;
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update branch settings', { id: 'admin-branch-save-error' });
+    try {
+      const res = await upsertAdminSettingsBranchEnvelope(branchId, dtoPayload);
+      if (!res.success) {
+        toast.error(res.message || 'Failed to update branch settings', { id: 'admin-branch-save-error' });
         return;
       }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update branch settings', { id: 'admin-branch-save-error' });
+      return;
     }
     setBranches((prev) => prev.map((b) => (b.id === branchId ? { ...b, ...localUpdates } : b)));
     toast.success(`Branch "${values.name}" details updated successfully`, { id: `admin-branch-save-${branchId}` });
@@ -94,17 +88,15 @@ export function useAdminSettingsBranchesData(isDemoMode: boolean) {
     const target = branches.find((b) => b.id === branchId);
     if (!target) return;
     const newStatus: 'Active' | 'Inactive' = target.status === 'Active' ? 'Inactive' : 'Active';
-    if (!isDemoMode) {
-      try {
-        const res = await upsertAdminSettingsBranchEnvelope(branchId, { status: newStatus === 'Active' ? 'ACTIVE' : 'INACTIVE' });
-        if (!res.success) {
-          toast.error(res.message || 'Failed to update branch status', { id: 'admin-branch-status-error' });
-          return;
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update branch status', { id: 'admin-branch-status-error' });
+    try {
+      const res = await upsertAdminSettingsBranchEnvelope(branchId, { status: newStatus === 'Active' ? 'ACTIVE' : 'INACTIVE' });
+      if (!res.success) {
+        toast.error(res.message || 'Failed to update branch status', { id: 'admin-branch-status-error' });
         return;
       }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update branch status', { id: 'admin-branch-status-error' });
+      return;
     }
     setBranches((prev) => prev.map((b) => (b.id === branchId ? { ...b, status: newStatus } : b)));
     toast.success(

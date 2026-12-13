@@ -12,3 +12,18 @@ export interface ManagerFinanceRenewalsRefund { id: string; studentName: string;
 
 /** URL filter values supported by the renewals feature. */
 export type ManagerFinanceRenewalsRenewalFilter = 'expired' | 'expiring_7' | 'expiring_15';
+
+export interface RenewalListRecord {
+  id: number | string;
+  studentName: string;
+  smartId: string;
+  shift: string;
+  plan: string;
+  planId?: string;
+  expiryDate: string;
+  daysLeft: number;
+  lastPaymentDate: string;
+  due: number;
+  phone?: string;
+  isSeatReleased?: boolean;
+}

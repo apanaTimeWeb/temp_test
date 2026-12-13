@@ -1,7 +1,7 @@
 'use client';
 
 import type { NativeCellParams,NativeColumn } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_table_parts/ManagerAccountsExpensesNativeTable';
-import type { ManagerAccountsExpensesExpenseSample } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/ManagerAccountsExpensesDemoRepository';
+import type { ManagerAccountsExpensesExpenseSample } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import type { CurrencyFormatter,Labels,PaymentMode } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import { Eye,Trash2 } from 'lucide-react';
 
@@ -68,10 +68,10 @@ export function createManagerExpensesExpenseColumnDefinitions(
         const isPettyCash = params.data?.source === 'petty_cash' || (!params.data?.source && mode === 'cash');
         return (
           <div className="flex flex-col gap-0.5">
-            <span className={`inline-flex items-center w-fit px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeClass}`}>
+            <span className={`inline-flex items-center w-fit px-2 py-0.5 rounded-full text-micro font-bold uppercase ${badgeClass}`}>
               {mode}
             </span>
-            <span className={`text-[10px] font-medium ${isPettyCash ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'}`}>
+            <span className={`text-micro font-medium ${isPettyCash ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'}`}>
               {isPettyCash ? '• Petty Cash' : '• Bank / Owner'}
             </span>
           </div>

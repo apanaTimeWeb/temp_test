@@ -7,7 +7,6 @@ import {
   updateManagerComplaintStatus,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import { MANAGER_COMMUNICATION_QUERY_KEYS } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.query_keys';
-import { MANAGER_COMPLAINTS_DEMO_MEMBERS } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.demo_data';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -49,11 +48,11 @@ export function useManagerComplaintStatusMutation() {
   });
 }
 
-export function useManagerComplaintMembersOptions(isOpen: boolean, isDemoMode: boolean) {
+export function useManagerComplaintMembersOptions(isOpen: boolean) {
   const [liveMembers, setLiveMembers] = useState<ComplaintMemberOption[]>([]);
 
   useEffect(() => {
-    if (!isOpen || isDemoMode) return;
+    if (!isOpen) return;
     let active = true;
     void fetchManagerComplaintMembers()
       .then((res) => {
@@ -89,7 +88,7 @@ export function useManagerComplaintMembersOptions(isOpen: boolean, isDemoMode: b
         }
       });
     return () => { active = false; };
-  }, [isOpen, isDemoMode]);
+  }, [isOpen]);
 
-  return isDemoMode ? MANAGER_COMPLAINTS_DEMO_MEMBERS : liveMembers;
+  return liveMembers;
 }

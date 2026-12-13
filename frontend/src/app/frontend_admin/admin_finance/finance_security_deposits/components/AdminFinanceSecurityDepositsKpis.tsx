@@ -122,7 +122,7 @@ export function AdminFinanceSecurityDepositsKpis({
                   <Icon size={18} aria-hidden="true" />
                 </div>
                 <span
-                  className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${chipCls}`}
+                  className={`text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${chipCls}`}
                 >
                   {chip}
                 </span>
@@ -134,7 +134,7 @@ export function AdminFinanceSecurityDepositsKpis({
                 <h3 className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-sans ${valColor}`}>
                   {value}
                 </h3>
-                <p className="text-[11px] text-text-secondary mt-1">{subtitle}</p>
+                <p className="text-micro text-text-secondary mt-1">{subtitle}</p>
               </div>
             </div>
           </div>

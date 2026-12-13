@@ -16,34 +16,13 @@ import { toast } from 'sonner';
 
 export function ManagerMembersReferralBonusReferralsClient() {
   const tManagerUi = useTranslations('manager.manager_referral_bonus.ui');
-  const { isDemoMode, records, updateRecords, setRecords, approveReferral, createReferral } = useManagerMembersReferralBonusData();
+  const { records, updateRecords, approveReferral, createReferral } = useManagerMembersReferralBonusData();
   const [deleteTarget, setDeleteTarget] = useState<ReferralRow | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!isDemoMode) {
-      return () => {
-        if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-      };
-    }
-    const syncStoredReferrals = () => {
-      try {
-        const stored = readBrowserStorageItem('manager_members_referral_records');
-        if (stored.available && stored.value) {
-          const parsed = JSON.parse(stored.value);
-          if (Array.isArray(parsed) && parsed.length > 0) setRecords(parsed);
-        }
-      } catch {
-        // Safe storage fallback
-      }
-    };
-    syncStoredReferrals();
-    window.addEventListener('manager_referral_created', syncStoredReferrals);
-    window.addEventListener('storage', syncStoredReferrals);
     return () => {
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-      window.removeEventListener('manager_referral_created', syncStoredReferrals);
-      window.removeEventListener('storage', syncStoredReferrals);
     };
   }, []);
 
@@ -172,16 +151,10 @@ export function ManagerMembersReferralBonusReferralsClient() {
   };
 
   const handleAddReferral = async (newRow: ReferralRow) => {
-    if (!isDemoMode) {
-      const result = await createReferral(newRow);
-      if (!result.ok || !result.createdId) return;
-      toast.success(`Referral added for ${newRow.referred}`, { id: 'referral-add-success' });
-      showTempToastMsg(`Referral ${result.createdId} created successfully.`);
-      return;
-    }
-    updateRecords((prev) => [newRow, ...prev]);
+    const result = await createReferral(newRow);
+    if (!result.ok || !result.createdId) return;
     toast.success(`Referral added for ${newRow.referred}`, { id: 'referral-add-success' });
-    showTempToastMsg(`Referral ${newRow.id} created successfully.`);
+    showTempToastMsg(`Referral ${result.createdId} created successfully.`);
   };
 
   return (

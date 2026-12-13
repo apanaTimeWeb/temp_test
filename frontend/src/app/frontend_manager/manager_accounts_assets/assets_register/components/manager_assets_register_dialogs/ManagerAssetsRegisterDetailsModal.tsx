@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterDemoRepository';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import {
 Archive,
 Calendar,
@@ -68,10 +68,10 @@ export function ManagerAssetsRegisterDetailsModal({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
+                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
                   ASSET #{asset.id}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-secondary uppercase font-semibold">
+                <span className="text-micro px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-secondary uppercase font-semibold">
                   {categoryLabel(asset.category)}
                 </span>
               </div>
@@ -121,21 +121,21 @@ export function ManagerAssetsRegisterDetailsModal({
         {/* Details Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <MapPin size={12} className="text-primary" /> Location
             </span>
             <p className="font-semibold text-primary">{asset.location}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Calendar size={12} className="text-primary" /> Purchase Date
             </span>
             <p className="font-semibold text-primary">{asset.purchaseDate}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <IndianRupee size={12} className="text-emerald-500" /> Purchase Value
             </span>
             <p className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono text-sm">
@@ -144,7 +144,7 @@ export function ManagerAssetsRegisterDetailsModal({
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Tag size={12} className="text-primary" /> Current Book Value
             </span>
             <p className="font-semibold text-primary font-mono text-sm">
@@ -156,13 +156,13 @@ export function ManagerAssetsRegisterDetailsModal({
         {/* Asset Tag Simulation */}
         <div className="p-3.5 rounded-xl bg-surface-highlight/30 border border-dashed border-border flex items-center justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-[11px] font-semibold text-secondary flex items-center gap-1.5">
+            <span className="text-micro font-semibold text-secondary flex items-center gap-1.5">
               <QrCode size={13} className="text-primary" /> Library Asset Barcode Tag
             </span>
             <p className="text-xs font-mono text-primary font-bold">
               LIB-AST-{String(asset.id).padStart(6, '0')}
             </p>
-            <p className="text-[10px] text-secondary">
+            <p className="text-micro text-secondary">
               Scan tag with branch reader to view service history
             </p>
           </div>

@@ -16,7 +16,6 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
 import { MAINTENANCE_CURRENCY_SYMBOL } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Building2, Calendar, IndianRupee, Wrench, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -29,8 +28,7 @@ interface ManagerAssetsMaintenanceAddModalProps {
 }
 
 export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }: ManagerAssetsMaintenanceAddModalProps) {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const assetsSource = useManagerMaintenanceAssetOptions(isOpen, isDemoMode);
+  const assetsSource = useManagerMaintenanceAssetOptions(isOpen);
   const [selectedPriority, setSelectedPriority] = useState<PriorityOption>('routine');
   const [selectedType, setSelectedType] = useState<TypeOption>('preventive');
   const [autoPostToExpenses, setAutoPostToExpenses] = useState<boolean>(true);
@@ -157,7 +155,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
           <div>
             <label htmlFor="assetName-combobox" className="text-xs font-semibold text-secondary flex items-center justify-between mb-1">
               <span>Select Registered Asset *</span>
-              <span className="text-[11px] text-secondary font-normal">Choose from Asset Register</span>
+              <span className="text-micro text-secondary font-normal">Choose from Asset Register</span>
             </label>
             <SearchableCombobox
               id="assetName-combobox"
@@ -169,7 +167,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
               aria-label="Select registered library asset for maintenance"
             />
             {errors.assetName && (
-              <p id="assetName-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">
+              <p id="assetName-error" role="alert" className="text-danger text-micro mt-1 font-medium">
                 {errors.assetName.message}
               </p>
             )}
@@ -190,7 +188,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
               {...register('issue')}
             />
             {errors.issue && (
-              <p id="issue-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">
+              <p id="issue-error" role="alert" className="text-danger text-micro mt-1 font-medium">
                 {errors.issue.message}
               </p>
             )}
@@ -222,7 +220,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
                 {...register('cost')}
               />
               {errors.cost && (
-                <p id="cost-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">
+                <p id="cost-error" role="alert" className="text-danger text-micro mt-1 font-medium">
                   {errors.cost.message}
                 </p>
               )}
@@ -252,7 +250,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
               {...register('scheduledDate')}
             />
             {errors.scheduledDate && (
-              <p id="scheduledDate-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">
+              <p id="scheduledDate-error" role="alert" className="text-danger text-micro mt-1 font-medium">
                 {errors.scheduledDate.message}
               </p>
             )}

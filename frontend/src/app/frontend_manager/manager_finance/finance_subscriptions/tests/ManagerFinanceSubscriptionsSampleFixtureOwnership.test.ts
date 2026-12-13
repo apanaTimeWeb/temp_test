@@ -22,7 +22,12 @@ describe('Finance sample-fixture ownership and disabled actions — finance_subs
     const fixtureSource = readSource('mocks/manager_finance_subscriptions_fixtures/ManagerFinanceSubscriptionsComponentSampleFixtures.ts');
     expect(fixtureSource).toMatch(/Component-level Finance preview records|static layout fixtures|SAMPLE_/i);
     const pageSource = readSource('components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsPage.tsx');
+    const hookSource = readSource('hooks/useManagerFinanceSubscriptionsData.ts');
     expect(pageSource).toMatch(/useManagerFinanceSubscriptionsData/);
+    expect(pageSource).not.toMatch(/MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS|DemoRepository/);
+    expect(hookSource).not.toMatch(/MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS|DemoRepository|isFrontendDemoModeEnabled/);
+    expect(existsSync(join(moduleRoot, 'config/manager_finance_subscriptions.demo_data.ts'))).toBe(false);
+    expect(existsSync(join(moduleRoot, 'hooks/ManagerFinanceSubscriptionsDemoRepository.ts'))).toBe(false);
     expect(pageSource).toMatch(/role="status"/);
     expect(pageSource).not.toMatch(/\{\s*id\s*:\s*['"][A-Z0-9-]+['"]/);
     const moduleImports = [...pageSource.matchAll(/from ['"]([^'"]+)['"]/g)].map((match) => match[1]);

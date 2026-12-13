@@ -2,11 +2,9 @@ import {
   fetchManagerMembersDirectory,
   updateManagerMemberProfile,
 } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
-import { getManagerMembersDirectoryDemoSnapshot } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.demo_data';
 import type { ManagerMembersDirectoryRecord, ManagerMembersDirectoryTab } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { mapManagerDirectoryRows } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMapper';
 import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -50,10 +48,7 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
     }
   }, [routeIntent.view, routeIntent.id, routeIntent.name, routeIntent.phone, routeIntent.smartId, routeIntent.seat]);
 
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [members, setMembers] = useState<ManagerMembersDirectoryRecord[]>(() =>
-    isDemoMode ? getManagerMembersDirectoryDemoSnapshot() : [],
-  );
+  const [members, setMembers] = useState<ManagerMembersDirectoryRecord[]>([]);
 
   const loadDirectory = useCallback(async (isActive?: () => boolean) => {
     try {
@@ -74,14 +69,13 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
   }, []);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void loadDirectory(() => active);
     return () => { active = false; };
-  }, [isDemoMode, loadDirectory]);
+  }, [loadDirectory]);
 
   const updateMember = useCallback(async (updatedMember: ManagerMembersDirectoryRecord) => {
-    if (!isDemoMode && updatedMember.id) {
+    if (updatedMember.id) {
       try {
         const res = await updateManagerMemberProfile(
           updatedMember.id,
@@ -100,8 +94,8 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
       }
     }
     setMembers((prev) => prev.map((m) => (m.id === updatedMember.id ? updatedMember : m)));
-    if (!isDemoMode) void loadDirectory();
-  }, [isDemoMode, loadDirectory]);
+    void loadDirectory();
+  }, [loadDirectory]);
 
   const filteredMembers = useMemo(() => {
     let filtered = members;

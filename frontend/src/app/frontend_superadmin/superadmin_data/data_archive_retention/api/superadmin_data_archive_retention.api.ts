@@ -6,7 +6,6 @@
 
 import { apiFetch } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ARCHIVE_RETENTION_URLS } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/config/superadmin_data_archive_retention.url_config';
 import type {
   ArchiveRetentionOverview,
@@ -14,13 +13,6 @@ import type {
   ArchivedRecordItem,
   UpdateRetentionRulePayload,
 } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/types/superadmin_data_archive_retention.types';
-import {
-  MOCK_ARCHIVE_OVERVIEW,
-  MOCK_RETENTION_RULES,
-  MOCK_ARCHIVED_RECORDS,
-} from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/mocks/fixtures/superadmin_data_archive_retention.fixtures';
-
-const IS_MOCK_ENV = isFrontendDemoModeEnabled();
 
 function assertNotExplicitFailure(res: unknown): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
@@ -29,7 +21,6 @@ function assertNotExplicitFailure(res: unknown): void {
 }
 
 export async function fetchArchiveOverview(): Promise<ArchiveRetentionOverview> {
-  if (IS_MOCK_ENV) return Promise.resolve(MOCK_ARCHIVE_OVERVIEW);
   const res = await apiFetch<unknown>(ARCHIVE_RETENTION_URLS.OVERVIEW);
   assertNotExplicitFailure(res);
   const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
@@ -44,7 +35,6 @@ export async function fetchArchiveOverview(): Promise<ArchiveRetentionOverview> 
 }
 
 export async function fetchRetentionRules(): Promise<RetentionRuleRecord[]> {
-  if (IS_MOCK_ENV) return Promise.resolve(MOCK_RETENTION_RULES);
   const res = await apiFetch<unknown>(ARCHIVE_RETENTION_URLS.RULES_LIST);
   assertNotExplicitFailure(res);
   const items = extractSuperadminArray(res);
@@ -73,16 +63,6 @@ export async function updateRetentionRule(
   payload: UpdateRetentionRulePayload
 ): Promise<RetentionRuleRecord> {
   const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-rule-' + Date.now();
-  if (IS_MOCK_ENV) {
-    const existing = MOCK_RETENTION_RULES.find((r) => r.id === payload.ruleId);
-    return Promise.resolve({
-      ...existing!,
-      retentionPeriodDays: payload.retentionPeriodDays,
-      postRetentionAction: payload.postRetentionAction,
-      targetStorageTier: payload.targetStorageTier,
-      isEnabled: payload.isEnabled,
-    });
-  }
 
   const res = await apiFetch<RetentionRuleRecord>(ARCHIVE_RETENTION_URLS.UPDATE_RULE(payload.ruleId), {
     method: 'PATCH',
@@ -105,20 +85,6 @@ export async function fetchArchivedRecords(filters?: {
   storageTier?: string;
   isLegalHold?: boolean;
 }): Promise<ArchivedRecordItem[]> {
-  if (IS_MOCK_ENV) {
-    let result = [...MOCK_ARCHIVED_RECORDS];
-    if (filters?.entityType && filters.entityType !== 'ALL') {
-      result = result.filter((r) => r.entityType === filters.entityType);
-    }
-    if (filters?.storageTier && filters.storageTier !== 'ALL') {
-      result = result.filter((r) => r.storageTier === filters.storageTier);
-    }
-    if (filters?.isLegalHold !== undefined) {
-      result = result.filter((r) => r.isLegalHold === filters.isLegalHold);
-    }
-    return Promise.resolve(result);
-  }
-
   const searchParams = new URLSearchParams();
   if (filters?.entityType) searchParams.set('entityType', filters.entityType);
   if (filters?.storageTier) searchParams.set('storageTier', filters.storageTier);
@@ -135,7 +101,6 @@ export async function fetchArchivedRecords(filters?: {
 
 export async function unarchiveRecord(id: string): Promise<{ success: boolean; recordId: string }> {
   const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-unarc-' + Date.now();
-  if (IS_MOCK_ENV) return Promise.resolve({ success: true, recordId: id });
   const res = await apiFetch<{ success: boolean; recordId: string }>(ARCHIVE_RETENTION_URLS.UNARCHIVE_RECORD(id), {
     method: 'POST',
     idempotencyKey,
@@ -149,11 +114,6 @@ export async function toggleLegalHold(
   reason: string
 ): Promise<{ success: boolean; recordId: string; isLegalHold: boolean }> {
   const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-lh-' + Date.now();
-  if (IS_MOCK_ENV) {
-    const record = MOCK_ARCHIVED_RECORDS.find((r) => r.id === id);
-    const newStatus = record ? !record.isLegalHold : true;
-    return Promise.resolve({ success: true, recordId: id, isLegalHold: newStatus });
-  }
 
   const res = await apiFetch<{ success: boolean; recordId: string; isLegalHold: boolean }>(ARCHIVE_RETENTION_URLS.TOGGLE_LEGAL_HOLD(id), {
     method: 'POST',

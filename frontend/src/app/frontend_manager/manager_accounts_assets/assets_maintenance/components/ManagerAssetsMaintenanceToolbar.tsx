@@ -68,7 +68,7 @@ export function ManagerAssetsMaintenanceToolbar({
                 <Icon size={14} className="shrink-0" />
                 <span>{tab.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold motion-safe:transition-colors ${
+                  className={`text-micro px-1.5 py-0.5 rounded-full font-bold motion-safe:transition-colors ${
                     isActive
                       ? tab.id === 'pending'
                         ? 'bg-black/20 text-black'

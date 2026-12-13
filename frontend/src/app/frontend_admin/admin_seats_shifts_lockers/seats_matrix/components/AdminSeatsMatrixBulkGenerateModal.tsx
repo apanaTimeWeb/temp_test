@@ -188,7 +188,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
                 onChange={(e) => setPrefix(e.target.value)}
                 className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
               />
-              <span className="text-[10px] text-text-secondary">Leave blank for numeric seats (1, 2, 3...)</span>
+              <span className="text-micro text-text-secondary">Leave blank for numeric seats (1, 2, 3...)</span>
             </div>
 
             <div className="space-y-1.5">

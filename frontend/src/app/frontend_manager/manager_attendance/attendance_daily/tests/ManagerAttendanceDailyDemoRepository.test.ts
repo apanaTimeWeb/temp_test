@@ -1,4 +1,4 @@
-import { MANAGER_ENGAGEMENT_SAMPLE_ATTENDANCE } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/ManagerAttendanceDailyDemoRepository';
+import { MANAGER_ENGAGEMENT_SAMPLE_ATTENDANCE } from '@/app/frontend_manager/manager_attendance/attendance_daily/mocks/manager_attendance_daily_fixtures/ManagerAttendanceDailyDemoRepository';
 import { MANAGER_ENGAGEMENT_SAMPLE_ATTENDANCE as FIXTURE_SOURCE } from '@/app/frontend_manager/manager_attendance/attendance_daily/mocks/manager_attendance_daily_fixtures/ManagerAttendanceDailySampleFixtures';
 import { describe,expect,it } from 'vitest';
 

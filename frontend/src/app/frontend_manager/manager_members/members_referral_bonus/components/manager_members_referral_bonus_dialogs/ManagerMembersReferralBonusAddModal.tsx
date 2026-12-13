@@ -107,7 +107,7 @@ export function ManagerMembersReferralBonusAddModal({
         </div>
 
         {/* Info Banner */}
-        <div className="p-2.5 rounded-xl bg-surface-highlight border border-border text-[11px] text-secondary flex items-start gap-2 shrink-0">
+        <div className="p-2.5 rounded-xl bg-surface-highlight border border-border text-micro text-secondary flex items-start gap-2 shrink-0">
           <span className="text-primary font-bold">ℹ</span>
           <span>
             {"Referrals are automatically recorded when a new student declares their referrer on the New Admission Form. Use this form only for manual adjustments."}

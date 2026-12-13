@@ -100,13 +100,13 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
           />
         </div>
         {row.guardianPhone.length > 0 && !/^[6-9]/.test(row.guardianPhone) && (
-          <p className="text-[11px] text-danger mt-1">Must start with 6, 7, 8, or 9</p>
+          <p className="text-micro text-danger mt-1">Must start with 6, 7, 8, or 9</p>
         )}
         {row.guardianPhone.length > 0 && /^[6-9]/.test(row.guardianPhone) && row.guardianPhone.length < 10 && (
-          <p className="text-[11px] text-danger mt-1">{10 - row.guardianPhone.length} more digit(s) needed</p>
+          <p className="text-micro text-danger mt-1">{10 - row.guardianPhone.length} more digit(s) needed</p>
         )}
         {row.guardianPhone.length === 10 && row.phone.length === 10 && row.guardianPhone === row.phone && (
-          <p className="text-[11px] text-danger mt-1">Guardian number cannot be same as student mobile</p>
+          <p className="text-micro text-danger mt-1">Guardian number cannot be same as student mobile</p>
         )}
       </div>
 

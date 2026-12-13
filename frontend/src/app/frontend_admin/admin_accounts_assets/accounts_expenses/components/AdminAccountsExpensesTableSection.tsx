@@ -77,12 +77,12 @@ export function AdminAccountsExpensesTableSection({
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="font-semibold text-text-primary text-xs sm:text-sm">{params.data.description}</span>
             {params.data.isPettyCashRequest && (
-              <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 text-[10px] font-bold text-warning-text">
+              <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 text-xs font-bold text-warning-text">
                 Petty Cash
               </span>
             )}
             {params.data.vendorName && (
-              <span className="rounded bg-primary-subtle border border-border-focus px-1.5 py-0.5 text-[10px] font-medium text-primary">
+              <span className="rounded bg-primary-subtle border border-border-focus px-1.5 py-0.5 text-xs font-medium text-primary">
                 {params.data.vendorName}
               </span>
             )}
@@ -114,7 +114,7 @@ export function AdminAccountsExpensesTableSection({
               {formatAdminAccountingCurrency(minorAmount, locale)}
             </span>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-[10px] uppercase font-semibold text-text-secondary">{params.data.mode}</span>
+              <span className="text-xs uppercase font-semibold text-text-secondary">{params.data.mode}</span>
               {isHighValue && (
                 <span className="inline-flex items-center rounded bg-warning-bg border border-warning px-1 py-0.2 text-[9px] font-bold text-warning-text" title={`High value (> ${formatAdminAccountingCurrency(200000, locale)}) - requires Admin approval`}>
                   &gt; {formatAdminAccountingCurrency(200000, locale)}

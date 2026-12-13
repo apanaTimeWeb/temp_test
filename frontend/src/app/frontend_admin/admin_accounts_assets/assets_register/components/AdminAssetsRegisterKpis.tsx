@@ -125,7 +125,7 @@ export function AdminAssetsRegisterKpis({ records }: Props) {
               </div>
 
               <div className="mt-3.5 flex flex-wrap items-center gap-2 pt-2.5 border-t border-border text-xs">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${card.badgeClass}`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border ${card.badgeClass}`}>
                   {card.badge}
                 </span>
                 <span className="text-xs font-medium text-text-secondary truncate">{card.subtitle}</span>

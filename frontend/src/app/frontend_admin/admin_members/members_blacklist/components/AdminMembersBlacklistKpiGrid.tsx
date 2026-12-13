@@ -78,7 +78,7 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
             {kpi.value}
           </div>
           <div className="relative z-10 mt-3.5 pt-2.5 border-t border-border flex items-center gap-1.5">
-            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-card ${kpi.badgeBg}`}>
+            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-micro font-bold shadow-card ${kpi.badgeBg}`}>
               {kpi.trend}
             </span>
           </div>

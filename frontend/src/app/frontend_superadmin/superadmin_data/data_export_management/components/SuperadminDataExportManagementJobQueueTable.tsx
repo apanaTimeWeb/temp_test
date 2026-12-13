@@ -65,20 +65,20 @@ export function SuperadminDataExportManagementJobQueueTable({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-      <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
+      <div className="p-4 sm:p-5 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-base font-semibold text-text-primary">
             Export Jobs & Download Center
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             Monitor asynchronous data bundling jobs and download cryptographically signed archives.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Scope Filter */}
-          <div className="inline-flex rounded-lg p-0.5 bg-slate-100 dark:bg-slate-800 text-xs font-medium">
+          <div className="inline-flex rounded-lg p-0.5 bg-surface border border-border text-xs font-medium">
             {(['ALL', 'TENANT', 'BRANCH'] as const).map((s) => (
               <button
                 key={s}
@@ -86,8 +86,8 @@ export function SuperadminDataExportManagementJobQueueTable({
                 onClick={() => { onFilterScopeChange(s); setPage(0); }}
                 className={`px-3 py-1.5 rounded-md motion-safe:transition-colors ${
                   filterScope === s
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-card text-text-primary shadow-card font-semibold'
+                    : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 {s === 'ALL' ? 'All Scopes' : s === 'TENANT' ? 'Tenant Only' : 'Branch Only'}
@@ -99,7 +99,8 @@ export function SuperadminDataExportManagementJobQueueTable({
           <select
             value={filterStatus}
             onChange={(e) => { onFilterStatusChange(e.target.value); setPage(0); }}
-            className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+            aria-label="Filter export jobs by status"
+            className="px-3 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
           >
             <option value="ALL">All Statuses</option>
             <option value="READY">Ready for Download</option>
@@ -113,7 +114,7 @@ export function SuperadminDataExportManagementJobQueueTable({
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead className="whitespace-nowrap">
-            <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <tr className="border-b border-border bg-surface text-xs font-semibold text-text-secondary uppercase tracking-wider">
               <th className="py-3 px-4">Job Reference</th>
               <th className="py-3 px-4">Target Scope</th>
               <th className="py-3 px-4">Format</th>
@@ -123,20 +124,20 @@ export function SuperadminDataExportManagementJobQueueTable({
               <th className="py-3 px-4 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+          <tbody className="divide-y divide-border text-xs">
             {paginatedJobs.map((job) => (
               <tr
                 key={job.id}
-                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 motion-safe:transition-colors"
+                className="hover:bg-surface-hover motion-safe:transition-colors"
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
-                    <FileArchive className="w-4 h-4 text-blue-500 shrink-0" />
+                    <FileArchive className="w-4 h-4 text-info-text shrink-0" />
                     <div>
-                      <span className="font-semibold text-slate-900 dark:text-white font-mono">
+                      <span className="font-semibold text-text-primary font-mono">
                         {job.exportNumber}
                       </span>
-                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block">
+                      <span className="text-xs text-text-secondary block">
                         {formatTimestamp(job.createdAt)}
                       </span>
                     </div>
@@ -145,87 +146,88 @@ export function SuperadminDataExportManagementJobQueueTable({
 
                 <td className="py-3 px-4">
                   <div className="space-y-0.5">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-surface text-text-primary border border-border">
                       {job.scope === 'TENANT' ? (
                         <>
-                          <Building className="w-3 h-3 text-blue-500" />
+                          <Building className="w-3 h-3 text-info-text" />
                           {job.tenantName}
                         </>
                       ) : (
                         <>
-                          <GitBranch className="w-3 h-3 text-violet-500" />
+                          <GitBranch className="w-3 h-3 text-purple-text" />
                           {job.branchName ?? 'Branch'}
                         </>
                       )}
                     </span>
                     {job.scope === 'BRANCH' && (
-                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block pl-1">
+                      <span className="text-xs text-text-secondary block pl-1">
                         Parent: {job.tenantName}
                       </span>
                     )}
                   </div>
                 </td>
 
-                <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                <td className="py-3 px-4 font-mono text-xs text-text-secondary">
                   {job.format}
                 </td>
 
                 <td className="py-3 px-4">
                   {job.status === 'READY' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success-bg text-success-text">
                       <CheckCircle2 className="w-3 h-3" />
                       Ready
                     </span>
                   )}
                   {job.status === 'PROCESSING' && (
                     <div className="space-y-1">
-                      <div className="flex items-center gap-1.5 text-[11px] text-blue-600 dark:text-blue-400 font-medium">
+                      <div className="flex items-center gap-1.5 text-xs text-info-text font-medium">
                         <Clock className="w-3 h-3 motion-safe:animate-spin" />
                         <span>Packaging ({job.progressPercent}%)</span>
                       </div>
-                      <div className="w-24 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div className="w-24 h-1.5 bg-surface rounded-full overflow-hidden">
                         <div
-                          className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(job.progressPercent)))} bg-blue-600 rounded-full motion-safe:transition-all motion-safe:duration-300`}
+                          className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(job.progressPercent)))} bg-primary rounded-full motion-safe:transition-all motion-safe:duration-300`}
                         />
                       </div>
                     </div>
                   )}
                   {job.status === 'QUEUED' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-surface text-text-secondary border border-border">
                       <Clock className="w-3 h-3" />
                       Queued
                     </span>
                   )}
                   {job.status === 'FAILED' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-danger-bg text-danger-text">
                       <XCircle className="w-3 h-3" />
                       Failed
                     </span>
                   )}
                 </td>
 
-                <td className="py-3 px-4 font-mono text-slate-700 dark:text-slate-300">
+                <td className="py-3 px-4 font-mono text-text-primary">
                   {formatBytes(job.sizeBytes)}
                 </td>
 
                 <td className="py-3 px-4">
                   {job.sha256Checksum ? (
-                    <div className="flex items-center gap-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-1 font-mono text-xs text-text-secondary">
                       <span>{formatShortHash(job.sha256Checksum)}</span>
                       <button
                         type="button"
                         onClick={() => handleCopyHash(job.sha256Checksum!)}
                         title="Copy SHA-256"
-                        className="p-1 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors"
+                        aria-label="Copy SHA-256 checksum"
+                        className="p-1 hover:text-text-primary motion-safe:transition-colors"
                       >
                         <Copy className="w-3 h-3" />
                       </button>
                       {copiedHash === job.sha256Checksum && (
-                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400">Copied</span>
+                        <span className="text-xs text-success-text">Copied</span>
                       )}
                     </div>
                   ) : (
-                    <span className="text-slate-600 dark:text-slate-400">—</span>
+                    <span className="text-text-secondary">—</span>
                   )}
                 </td>
 
@@ -234,7 +236,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                     <a
                       href={job.downloadUrl}
                       download
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 rounded-lg motion-safe:transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-success-text bg-success-bg hover:opacity-90 rounded-lg motion-safe:transition-opacity"
                     >
                       <Download className="w-3 h-3" />
                       Download
@@ -243,7 +245,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                     <button
                       type="button"
                       onClick={() => onCancelJob(job.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 motion-safe:transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-text-secondary hover:text-danger-text motion-safe:transition-colors"
                     >
                       <XCircle className="w-3 h-3" />
                       Cancel

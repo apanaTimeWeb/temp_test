@@ -68,7 +68,7 @@ export function AdminAccountsFinancialReportsKpiCards({ totalIncomeMinor, totalE
           <div className="relative z-10 flex items-start justify-between gap-3">
             <div className="flex flex-col gap-1.5 min-w-0">
               <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary truncate">{label}</span>
-              <span className={`self-start rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-card ${badgeCls}`}>
+              <span className={`self-start rounded-full border px-2 py-0.5 text-xs font-bold shadow-card ${badgeCls}`}>
                 {periodLabel}
               </span>
             </div>

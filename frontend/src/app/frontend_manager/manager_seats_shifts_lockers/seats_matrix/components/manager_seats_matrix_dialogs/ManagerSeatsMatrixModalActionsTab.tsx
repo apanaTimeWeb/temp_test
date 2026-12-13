@@ -93,7 +93,7 @@ export function ManagerSeatsMatrixModalActionsTab({
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-primary">Seat Under Maintenance</h3>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface text-secondary border border-border shrink-0">
+              <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-surface text-secondary border border-border shrink-0">
                 {tManagerUi('maintenance')}
               </span>
             </div>
@@ -149,8 +149,8 @@ export function ManagerSeatsMatrixModalActionsTab({
           <span
             className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${
               selectedSeat.status === 'expiring'
-                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                ? 'bg-warning-bg text-warning border border-warning-border'
+                : 'bg-danger-bg text-danger border border-danger-border'
             }`}
           >
             {selectedSeat.status === 'expiring' ? tManagerUi('expiring_soon') : tManagerUi('occupied')}
@@ -159,13 +159,13 @@ export function ManagerSeatsMatrixModalActionsTab({
 
         <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-border text-xs">
           <div className="p-2.5 rounded-lg bg-card border border-border">
-            <span className="text-[11px] text-secondary uppercase font-semibold block mb-0.5">
+            <span className="text-micro text-secondary uppercase font-semibold block mb-0.5">
               {tManagerUi('shift_469d5b')}
             </span>
             <span className="font-semibold text-primary">{shiftLabel}</span>
           </div>
           <div className="p-2.5 rounded-lg bg-card border border-border">
-            <span className="text-[11px] text-secondary uppercase font-semibold block mb-0.5">
+            <span className="text-micro text-secondary uppercase font-semibold block mb-0.5">
               {tManagerUi('expires')}
             </span>
             <span className={`font-semibold ${selectedSeat.status === 'expiring' ? 'text-danger font-bold' : 'text-primary'}`}>
@@ -198,7 +198,7 @@ export function ManagerSeatsMatrixModalActionsTab({
             <button
               type="button"
               data-testid="manager-seat-swap-action-btn"
-              className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 text-xs font-bold motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl border border-primary/30 bg-primary-subtle text-primary hover:opacity-90 text-xs font-bold motion-safe:transition-colors cursor-pointer"
               onClick={() => onOpenSwapModal(selectedSeat)}
               title="Directly swap or relocate this seat allocation"
             >

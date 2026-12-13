@@ -65,15 +65,16 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
       {/* Search & Provider Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Filter size={15} className="text-slate-600 dark:text-slate-400" />
+          <Filter size={15} className="text-text-secondary" />
           <select
             value={filterProvider}
             onChange={(e) => { setFilterProvider(e.target.value); setPage(0); }}
-            className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+            aria-label="Filter logs by provider"
+            className="rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <option value="all" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">All Providers</option>
+            <option value="all">All Providers</option>
             {providersList.map((p) => (
-              <option key={p} value={p} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+              <option key={p} value={p}>
                 {p}
               </option>
             ))}
@@ -81,22 +82,23 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input maxLength={100}
             type="text"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
             placeholder="Search endpoint, request ID..."
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 pl-9 pr-3 py-1.5 text-xs text-text-primary placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+            aria-label="Search integration logs"
+            className="w-full rounded-xl border border-border bg-input pl-9 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/95 via-white dark:via-[#090d24]/95 to-slate-50 dark:to-[#050714]/95 overflow-hidden shadow-xl">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/90 dark:bg-slate-950/90 border-b border-indigo-500/20 font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+            <thead className="bg-surface border-b border-border font-semibold text-text-secondary whitespace-nowrap">
               <tr>
                 <th className="px-4 py-3">Timestamp</th>
                 <th className="px-4 py-3">Provider</th>
@@ -107,10 +109,10 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                 <th className="px-4 py-3 text-right">Payload</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-indigo-500/10">
+            <tbody className="divide-y divide-border">
               {filteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-slate-600 dark:text-slate-400">
+                  <td colSpan={7} className="px-4 py-8 text-center text-text-secondary">
                     No integration log entries match the filter criteria.
                   </td>
                 </tr>
@@ -121,31 +123,31 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                   return (
                     <tr
                       key={log.id}
-                      className="hover:bg-indigo-950/30 motion-safe:transition-colors cursor-pointer"
+                      className="hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                       onClick={() => onSelectLog(log)}
                     >
-                      <td className="px-4 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                      <td className="px-4 py-3 font-mono text-xs text-text-secondary whitespace-nowrap">
                         {formatRelativeTimestamp(log.timestamp)}
                       </td>
                       <td className="px-4 py-3 font-medium text-text-primary whitespace-nowrap">
                         {log.provider}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="capitalize text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-indigo-500/20 text-slate-700 dark:text-slate-300 font-mono">
+                        <span className="capitalize text-xs px-2 py-0.5 rounded-md bg-surface border border-border text-text-primary font-mono">
                           {log.direction}
                         </span>
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-800 dark:text-slate-200">
-                        <span className="font-bold text-purple-600 dark:text-purple-400 mr-1.5">{log.method}</span>
+                      <td className="px-4 py-3 font-mono text-xs text-text-primary">
+                        <span className="font-bold text-purple-text mr-1.5">{log.method}</span>
                         <span>{log.endpoint}</span>
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 rounded-full font-semibold text-[10px] ${statusInfo.bgClass} ${statusInfo.textClass}`}>
+                        <span className={`px-2 py-0.5 rounded-full font-semibold text-xs ${statusInfo.bgClass} ${statusInfo.textClass}`}>
                           {statusInfo.label}
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 rounded-md font-mono text-[11px] ${latencyInfo.bgClass} ${latencyInfo.textClass}`}>
+                        <span className={`px-2 py-0.5 rounded-md font-mono text-xs ${latencyInfo.bgClass} ${latencyInfo.textClass}`}>
                           {latencyInfo.label}
                         </span>
                       </td>
@@ -156,7 +158,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                             e.stopPropagation();
                             onSelectLog(log);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium cursor-pointer motion-safe:transition-colors shadow-xs"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-hover text-xs font-medium cursor-pointer motion-safe:transition-colors"
                         >
                           <Eye size={12} /> Inspect
                         </button>
@@ -181,23 +183,24 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
       {/* Payload Inspector Modal */}
       {selectedLog && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
           role="dialog"
           aria-modal="true"
         >
-          <div className="relative w-full max-w-2xl rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-slate-100 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-150">
-            <div className="flex items-start justify-between pb-3 border-b border-indigo-500/20">
+          <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-150">
+            <div className="flex items-start justify-between pb-3 border-b border-border">
               <div>
                 <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                  <Activity size={16} className="text-purple-600 dark:text-purple-400" />
+                  <Activity size={16} className="text-purple-text" />
                   Integration Log Payload Inspector
                 </h3>
-                <p className="text-xs font-mono text-slate-600 dark:text-slate-400 mt-0.5">Request ID: {selectedLog.requestId}</p>
+                <p className="text-xs font-mono text-text-secondary mt-0.5">Request ID: {selectedLog.requestId}</p>
               </div>
               <button
                 type="button"
                 onClick={() => onSelectLog(null)}
-                className="text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer motion-safe:transition-colors p-1"
+                aria-label="Close payload inspector"
+                className="text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-lg cursor-pointer motion-safe:transition-colors p-1"
               >
                 <X size={16} />
               </button>
@@ -205,21 +208,21 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
 
             <div className="mt-4 space-y-4 text-xs max-h-[70vh] overflow-y-auto pr-1">
               {/* Metadata row */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-xl border border-indigo-500/20 bg-slate-50/70 dark:bg-slate-950/70 p-3 font-mono text-[11px] shadow-inner">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-xl border border-border bg-surface p-3 font-mono text-xs">
                 <div>
-                  <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Provider:</span>
+                  <span className="text-text-secondary block text-xs">Provider:</span>
                   <span className="font-semibold text-text-primary">{selectedLog.provider}</span>
                 </div>
                 <div>
-                  <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Method:</span>
-                  <span className="font-semibold text-purple-600 dark:text-purple-400">{selectedLog.method}</span>
+                  <span className="text-text-secondary block text-xs">Method:</span>
+                  <span className="font-semibold text-purple-text">{selectedLog.method}</span>
                 </div>
                 <div>
-                  <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Status:</span>
+                  <span className="text-text-secondary block text-xs">Status:</span>
                   <span className="font-semibold text-text-primary">{selectedLog.statusCode}</span>
                 </div>
                 <div>
-                  <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Latency:</span>
+                  <span className="text-text-secondary block text-xs">Latency:</span>
                   <span className="font-semibold text-text-primary">{selectedLog.latencyMs} ms</span>
                 </div>
               </div>
@@ -227,16 +230,16 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
               {/* Request Payload */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">Request Payload Body</span>
+                  <span className="font-semibold text-text-primary">Request Payload Body</span>
                   <button
                     type="button"
                     onClick={() => handleCopy(selectedLog.requestPayload, 'req')}
-                    className="inline-flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-text-primary cursor-pointer"
                   >
                     <Copy size={11} /> {copiedSection === 'req' ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <pre className="w-full rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-[11px] text-purple-700 dark:text-purple-200 overflow-x-auto shadow-inner">
+                <pre className="w-full rounded-xl border border-border bg-surface p-3 font-mono text-xs text-purple-text overflow-x-auto">
                   {selectedLog.requestPayload}
                 </pre>
               </div>
@@ -244,26 +247,26 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
               {/* Response Payload */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">Response Payload Body</span>
+                  <span className="font-semibold text-text-primary">Response Payload Body</span>
                   <button
                     type="button"
                     onClick={() => handleCopy(selectedLog.responsePayload, 'res')}
-                    className="inline-flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-100 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-text-primary cursor-pointer"
                   >
                     <Copy size={11} /> {copiedSection === 'res' ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <pre className="w-full rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-[11px] text-purple-700 dark:text-purple-200 overflow-x-auto shadow-inner">
+                <pre className="w-full rounded-xl border border-border bg-surface p-3 font-mono text-xs text-purple-text overflow-x-auto">
                   {selectedLog.responsePayload}
                 </pre>
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-indigo-500/20 flex justify-end">
+            <div className="mt-4 pt-3 border-t border-border flex justify-end">
               <button
                 type="button"
                 onClick={() => onSelectLog(null)}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs shadow-md shadow-indigo-500/25 cursor-pointer motion-safe:transition-opacity"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs shadow-card cursor-pointer motion-safe:transition-colors"
               >
                 Close Inspector
               </button>

@@ -43,15 +43,15 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="p-3.5 rounded-xl bg-card border border-border shadow-xs space-y-1">
-          <span className="text-[11px] text-secondary font-medium uppercase tracking-wider block">Physical Cash Counted</span>
+          <span className="text-micro text-secondary font-medium uppercase tracking-wider block">Physical Cash Counted</span>
           <div className="text-xl font-black font-mono text-primary flex items-center">{formatInrRupees(totalPhysicalCash)}</div>
-          <span className="text-[10px] text-secondary">Sum of all currency notes</span>
+          <span className="text-micro text-secondary">Sum of all currency notes</span>
         </div>
 
         <div className="p-3.5 rounded-xl bg-card border border-border shadow-xs space-y-1">
-          <span className="text-[11px] text-secondary font-medium uppercase tracking-wider block">Expected Drawer Cash</span>
+          <span className="text-micro text-secondary font-medium uppercase tracking-wider block">Expected Drawer Cash</span>
           <div className="text-xl font-black font-mono text-secondary flex items-center">{formatInrRupees(expectedCashRupees)}</div>
-          <span className="text-[10px] text-secondary">Per shift cash ledger</span>
+          <span className="text-micro text-secondary">Per shift cash ledger</span>
         </div>
 
         <div
@@ -63,7 +63,7 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
               : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
           }`}
         >
-          <span className="text-[11px] font-semibold uppercase tracking-wider block">Cash Discrepancy</span>
+          <span className="text-micro font-semibold uppercase tracking-wider block">Cash Discrepancy</span>
           <div className="text-xl font-black font-mono flex items-center gap-1.5">
             {discrepancy === 0 ? (
               <>
@@ -82,7 +82,7 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
               </>
             )}
           </div>
-          <span className="text-[10px] opacity-80">
+          <span className="text-micro opacity-80">
             {discrepancy === 0 ? '100% drawer cash balanced' : discrepancy > 0 ? 'Extra cash present in drawer' : 'Cash missing from physical drawer'}
           </span>
         </div>
@@ -94,7 +94,7 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
             <Coins size={14} className="text-emerald-600 dark:text-emerald-400" />
             <span>Currency Denominations</span>
           </span>
-          <button type="button" onClick={onReset} className="text-[11px] text-secondary hover:text-primary flex items-center gap-1 cursor-pointer">
+          <button type="button" onClick={onReset} className="text-micro text-secondary hover:text-primary flex items-center gap-1 cursor-pointer">
             <RotateCcw size={11} />
             <span>Reset Counts</span>
           </button>
@@ -142,7 +142,7 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <label className="text-[11px] text-secondary font-medium block mb-1">Retained Petty Cash Float for Tomorrow Morning</label>
+            <label className="text-micro text-secondary font-medium block mb-1">Retained Petty Cash Float for Tomorrow Morning</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary">{CURRENCY_SYMBOL_TEXT}</span>
               <input
@@ -154,16 +154,16 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
                 className="w-full pl-7 pr-3 py-2 text-xs font-mono font-bold bg-background border border-border rounded-lg outline-none focus:border-sky-500"
               />
             </div>
-            <span className="text-[10px] text-secondary mt-0.5 block">Amount left in the counter cash drawer for morning change</span>
+            <span className="text-micro text-secondary mt-0.5 block">Amount left in the counter cash drawer for morning change</span>
           </div>
 
           <div>
-            <label className="text-[11px] text-secondary font-medium block mb-1">Net Cash Handed Over to Library Owner</label>
+            <label className="text-micro text-secondary font-medium block mb-1">Net Cash Handed Over to Library Owner</label>
             <div className="px-3 py-2 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-400 font-mono font-bold text-sm flex items-center justify-between">
               <span>To Handover:</span>
               <span>{formatInrRupees(handoverAmount)}</span>
             </div>
-            <span className="text-[10px] text-sky-600 dark:text-sky-400 mt-0.5 block">
+            <span className="text-micro text-sky-600 dark:text-sky-400 mt-0.5 block">
               {`Total Counted (${formatInrRupees(totalPhysicalCash)}) - Retained Float (${formatInrRupees(retainedFloat)})`}
             </span>
           </div>
@@ -171,7 +171,7 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
           <div>
-            <label className="text-[11px] text-secondary block mb-1">Handover Received By (Owner / Authority)</label>
+            <label className="text-micro text-secondary block mb-1">Handover Received By (Owner / Authority)</label>
             <input
               maxLength={100}
               type="text"
@@ -181,7 +181,7 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
             />
           </div>
           <div>
-            <label className="text-[11px] text-secondary block mb-1">Handed Over By (Manager / Cashier)</label>
+            <label className="text-micro text-secondary block mb-1">Handed Over By (Manager / Cashier)</label>
             <input
               maxLength={100}
               type="text"

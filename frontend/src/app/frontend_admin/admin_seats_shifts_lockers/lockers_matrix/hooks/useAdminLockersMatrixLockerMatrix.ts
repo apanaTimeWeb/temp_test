@@ -1,23 +1,15 @@
 'use client';
+// DATA FLOW: AdminLockersLockerMatrixPage -> useAdminLockersLockerMatrix -> admin_lockers_matrix_api -> backend.
 
 import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
 import { fetchAdminLockersLockers } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/api/admin_lockers_matrix_api';
-import { generateFallbackLockerMatrix } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/config/admin_lockers_matrix.demo_data';
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_seats_shifts_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useQuery } from '@tanstack/react-query';
 
-export { generateFallbackLockerMatrix };
-
 export function useAdminLockersLockerMatrix() {
-  const isDemo = isFrontendDemoModeEnabled();
-
   return useQuery({
-    queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list({ resource: 'locker-matrix', demo: isDemo }),
+    queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list({ resource: 'locker-matrix' }),
     queryFn: async (): Promise<AdminLockersLockerMatrixViewModel[]> => {
-      if (isDemo) {
-        return generateFallbackLockerMatrix();
-      }
       const records = await fetchAdminLockersLockers();
       if (!records || records.length === 0) {
         return [];

@@ -97,7 +97,7 @@ export function ManagerLockersManagementAddModal({
                 {tManagerUi(addError)}
               </p>
             )}
-            <p className="text-[11px] text-secondary">
+            <p className="text-micro text-secondary">
               A standard physical key tag and {formatManagerLockerInr(500)} security deposit requirement will be initialized for this locker.
             </p>
           </div>

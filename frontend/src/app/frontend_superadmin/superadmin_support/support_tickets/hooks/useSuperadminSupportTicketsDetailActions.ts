@@ -52,9 +52,7 @@ export function useSuperadminSupportTicketsDetailActions({
 
   const handleEscalateSubmit = () => {
     if (!escalateReason.trim()) {
-      toast.error('Please specify an escalation justification', {
-        id: 'superadmin:support_tickets:escalate-reason-required',
-      });
+      toast.error('Please specify an escalation justification', { id: 'superadmin:support_tickets:escalate-reason-required' });
       return;
     }
     setEscalation({
@@ -69,16 +67,12 @@ export function useSuperadminSupportTicketsDetailActions({
     setMessages((prev) => [...prev, { id: `msg-esc-${Date.now()}`, sender: 'Escalation Dispatcher', role: 'system', timestamp: 'Just now', text: `Ticket escalated to ${escalateTier}. Justification: ${escalateReason.trim()}` }]);
     setShowEscalateModal(false);
     setEscalateReason('');
-    toast.success(`Ticket escalated to ${escalateTier}`, {
-      id: 'superadmin:support_tickets:escalated',
-    });
+    toast.success(`Ticket escalated to ${escalateTier}`, { id: 'superadmin:support_tickets:escalated' });
   };
 
   const handleResolveSubmit = () => {
     if (!resolutionNotes.trim()) {
-      toast.error('Please enter resolution summary', {
-        id: 'superadmin:support_tickets:resolve-notes-required',
-      });
+      toast.error('Please enter resolution summary', { id: 'superadmin:support_tickets:resolve-notes-required' });
       return;
     }
     const res: SuperadminSupportTicketResolution = {

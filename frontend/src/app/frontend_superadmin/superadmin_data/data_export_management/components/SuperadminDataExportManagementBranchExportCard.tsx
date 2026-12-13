@@ -50,17 +50,17 @@ export function SuperadminDataExportManagementBranchExportCard({
   const currentBranch = availableBranches.find((b) => b.id === selectedBranchId);
 
   return (
-    <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+    <div className="p-5 rounded-2xl bg-card border border-border shadow-card flex flex-col justify-between">
       <div>
-        <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="p-2.5 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+        <div className="flex items-center gap-3 pb-3 border-b border-border">
+          <div className="p-2.5 rounded-xl bg-purple-bg text-purple-text">
             <GitBranch className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-sm font-semibold text-text-primary">
               Branch-Specific Data Extraction
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-text-secondary">
               Extract catalogs and circulation records scoped to a single branch location.
             </p>
           </div>
@@ -69,7 +69,7 @@ export function SuperadminDataExportManagementBranchExportCard({
         <div className="mt-4 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-text-primary mb-1">
                 Parent Library
               </label>
               <SearchableCombobox
@@ -87,7 +87,7 @@ export function SuperadminDataExportManagementBranchExportCard({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-text-primary mb-1">
                 Target Branch
               </label>
               <SearchableCombobox
@@ -108,32 +108,32 @@ export function SuperadminDataExportManagementBranchExportCard({
           </div>
 
           {currentBranch && (
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-                <Layers className="w-4 h-4 text-violet-500" />
+            <div className="p-3 rounded-xl bg-surface border border-border flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-text-secondary">
+                <Layers className="w-4 h-4 text-purple-text shrink-0" />
                 <span>Branch Inventory Count:</span>
               </div>
-              <span className="font-semibold text-slate-900 dark:text-white font-mono">
+              <span className="font-semibold text-text-primary font-mono">
                 {formatNumberWithCommas(currentBranch.recordCount)}
               </span>
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-center gap-1.5 text-xs text-success-text">
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
             <span>Scoped branch-level isolation filter applied.</span>
           </div>
         </div>
       </div>
 
-      <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800">
+      <div className="mt-5 pt-3 border-t border-border">
         <button
           type="button"
           onClick={() => onInitiateExport(selectedTenantId, selectedBranchId)}
           disabled={!selectedBranchId}
-          className="group w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-violet-600 via-purple-500 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 disabled:opacity-50 rounded-xl shadow-lg shadow-violet-600/30 hover:shadow-violet-500/50 hover:scale-[1.01] active:scale-[0.97] motion-safe:transition-all motion-safe:duration-300 cursor-pointer"
+          className="group w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-xl shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] motion-safe:transition-all motion-safe:duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 motion-safe:transition-transform">
+          <span className="p-1 rounded-md bg-surface/20 text-on-primary border border-border/30 motion-safe:group-hover:scale-110 motion-safe:transition-transform">
             <Download className="w-3.5 h-3.5" />
           </span>
           <span>Export Branch Data</span>

@@ -101,7 +101,7 @@ export function ManagerDashboardOverviewBirthdayWidget() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
                     <p className="font-bold text-foreground text-sm truncate">{student.name}</p>
-                    <span className="text-[11px] font-semibold text-warning bg-warning-bg border border-border px-2 py-0.5 rounded-full shrink-0">
+                    <span className="text-micro font-semibold text-warning bg-warning-bg border border-border px-2 py-0.5 rounded-full shrink-0">
                       🎂 Today
                     </span>
                   </div>
@@ -124,13 +124,13 @@ export function ManagerDashboardOverviewBirthdayWidget() {
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 ${
                     isWished
                       ? 'bg-muted text-muted-foreground border border-border'
-                      : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      : 'bg-success hover:bg-success/90 text-primary-foreground'
                   }`}
                   title={`Send WhatsApp birthday wish to ${student.name}`}
                 >
                   {isWished ? (
                     <>
-                      <Check size={13} className="text-emerald-500" />
+                      <Check size={13} className="text-success" />
                       <span>Wished</span>
                     </>
                   ) : (

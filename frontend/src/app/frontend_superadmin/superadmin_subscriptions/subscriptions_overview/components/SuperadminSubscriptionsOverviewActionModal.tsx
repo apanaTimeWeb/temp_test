@@ -81,7 +81,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto" onClick={onClose}>
       <div
-        className="w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0c0f28] p-5 sm:p-6 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-card p-5 sm:p-6 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
@@ -90,18 +90,18 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           <div className="flex items-center gap-2">
             <Package size={20} className="text-indigo-600 dark:text-indigo-400" />
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Manage Tenant Subscription</h2>
+              <h2 className="text-base font-bold text-text-primary">Manage Tenant Subscription</h2>
               <p className="text-xs text-indigo-700 dark:text-indigo-300 font-medium">{subscription.tenant}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1">
+          <button type="button" onClick={onClose} className="text-text-secondary hover:text-text-primary p-1">
             <X size={18} />
           </button>
         </div>
 
         {/* Quick Lifecycle Action Triggers */}
-        <div className="p-2.5 rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 space-y-1.5">
-          <span className="text-[10px] uppercase tracking-wider font-bold text-slate-600 dark:text-slate-400 block">Quick Lifecycle Controls</span>
+        <div className="p-2.5 rounded-xl border border-indigo-500/20 bg-surface space-y-1.5">
+          <span className="text-xs uppercase tracking-wider font-bold text-text-secondary block">Quick Lifecycle Controls</span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
             <button
               type="button"
@@ -137,7 +137,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           {/* Plan Selection (Upgrade/Downgrade) */}
           <div>
-            <label className="block font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
               Subscription Plan (Upgrade / Downgrade)
             </label>
             <select
@@ -149,7 +149,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
                 if (e.target.value === 'Professional') setCustomPrice(2999);
                 if (e.target.value === 'Enterprise') setCustomPrice(4999);
               }}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-slate-900 dark:text-slate-100"
+              className="w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-1.5 text-text-primary"
             >
               <option value="Free Tier">Free Community Tier (₹0/mo)</option>
               <option value="Starter">Starter Plan (1 Branch · ₹999/mo)</option>
@@ -161,13 +161,13 @@ export default function SuperadminSubscriptionsOverviewActionModal({
 
           {/* Subscription Status Lifecycle */}
           <div>
-            <label className="block font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
               Lifecycle Status
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as SuperadminSubscriptionPaymentStatus)}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-slate-900 dark:text-slate-100"
+              className="w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-1.5 text-text-primary"
             >
               <option value="Active">Active (Operational & Billed)</option>
               <option value="Trial">Trial Account</option>
@@ -180,19 +180,19 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           </div>
 
           {/* Extend Subscription & Renewal Date */}
-          <div className="p-2.5 rounded-xl border border-indigo-500/20 bg-white/40 dark:bg-slate-900/40 space-y-1.5">
+          <div className="p-2.5 rounded-xl border border-indigo-500/20 bg-surface space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+              <label className="font-semibold text-text-primary flex items-center gap-1">
                 <Calendar size={13} className="text-indigo-600 dark:text-indigo-400" /> Extend Subscription / Renewal Date
               </label>
-              <span className="text-[10px] text-slate-600 dark:text-slate-400">Current: {renewalDate}</span>
+              <span className="text-xs text-text-secondary">Current: {renewalDate}</span>
             </div>
             <div className="flex items-center gap-2">
               <input maxLength={100}
                 type="date"
                 value={renewalDate}
                 onChange={(e) => setRenewalDate(e.target.value)}
-                className="flex-1 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 px-2.5 py-1 text-slate-900 dark:text-slate-100 text-xs"
+                className="flex-1 rounded-xl border border-indigo-500/25 bg-surface px-2.5 py-1 text-text-primary text-xs"
               />
               <div className="flex items-center gap-1">
                 {[15, 30, 90].map((d) => (
@@ -200,7 +200,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
                     key={d}
                     type="button"
                     onClick={() => handleExtendDays(d)}
-                    className="px-2 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 font-mono text-[11px] cursor-pointer"
+                    className="px-2 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 font-mono text-xs cursor-pointer"
                   >
                     +{d}d
                   </button>
@@ -212,21 +212,21 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           {/* Pricing & Billing Cadence */}
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Billing Cadence</label>
+              <label className="block font-semibold text-text-primary mb-1">Billing Cadence</label>
               <select
                 value={cycle}
                 onChange={(e) => setCycle(e.target.value as 'Monthly' | 'Yearly')}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-slate-900 dark:text-slate-100"
+                className="w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-1.5 text-text-primary"
               >
                 <option value="Monthly">Monthly Recurring</option>
                 <option value="Yearly">Yearly (Annual Pre-paid)</option>
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Custom Price (₹/mo)</label>
+              <label className="block font-semibold text-text-primary mb-1">Custom Price (₹/mo)</label>
               <input type="number" min={0} value={customPrice}
                 onChange={(e) => setCustomPrice(Number(e.target.value))}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-slate-900 dark:text-slate-100 font-mono"
+                className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-1.5 text-text-primary font-mono"
               />
             </div>
           </div>
@@ -234,26 +234,26 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           {/* Grace Period & Discount Settings */}
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Grace Period (Days)</label>
-              <input type="number" min={0} max={60} value={gracePeriodDays} onChange={(e) => setGracePeriodDays(Number(e.target.value))} className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-slate-900 dark:text-slate-100" />
+              <label className="block font-semibold text-text-primary mb-1">Grace Period (Days)</label>
+              <input type="number" min={0} max={60} value={gracePeriodDays} onChange={(e) => setGracePeriodDays(Number(e.target.value))} className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-1.5 text-text-primary" />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Coupon Discount (%)</label>
-              <input type="number" min={0} max={100} value={discountPercent} onChange={(e) => setDiscountPercent(Number(e.target.value))} className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-slate-900 dark:text-slate-100" />
+              <label className="block font-semibold text-text-primary mb-1">Coupon Discount (%)</label>
+              <input type="number" min={0} max={100} value={discountPercent} onChange={(e) => setDiscountPercent(Number(e.target.value))} className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-1.5 text-text-primary" />
             </div>
           </div>
 
           {/* Auto Renewal Toggle */}
-          <label className="flex items-center gap-2 p-2 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-border/40 cursor-pointer">
+          <label className="flex items-center gap-2 p-2 rounded-xl bg-surface border border-border/40 cursor-pointer">
             <input type="checkbox" checked={autoRenewal} onChange={(e) => setAutoRenewal(e.target.checked)} className="rounded text-indigo-600 h-4 w-4" />
             <div>
-              <span className="font-semibold text-slate-900 dark:text-slate-100">Enable Auto-Renewal</span>
-              <p className="text-[10px] text-slate-600 dark:text-slate-400">Automatically charges saved payment method on renewal date</p>
+              <span className="font-semibold text-text-primary">Enable Auto-Renewal</span>
+              <p className="text-xs text-text-secondary">Automatically charges saved payment method on renewal date</p>
             </div>
           </label>
 
           {/* Safety Rule Banner */}
-          <div className="p-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] flex items-start gap-1.5">
+          <div className="p-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs flex items-start gap-1.5">
             <ShieldAlert size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <span>
               <strong>Zero Data Loss Policy:</strong> If suspended or cancelled, data is never deleted. Tenant enters read-only mode with data export permanently active.
@@ -261,7 +261,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-indigo-500/20">
-            <button type="button" onClick={onClose} className="rounded-xl border border-border/80 bg-card/80 px-4 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button type="button" onClick={onClose} className="rounded-xl border border-border/80 bg-card/80 px-4 py-1.5 font-semibold text-text-primary hover:bg-surface-hover">
               Cancel
             </button>
             <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-4 py-1.5 font-semibold text-white shadow-md active:scale-95">

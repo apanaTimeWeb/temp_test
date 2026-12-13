@@ -30,22 +30,22 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
     <>
       {activeTab === 'IP Firewall' && (
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 motion-safe:animate-fade-in motion-reduce:animate-none flex flex-col space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-indigo-500/20 pb-5">
-            <div>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-border pb-5">
+            <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-bold text-text-primary mb-1 flex items-center gap-2">
-                <Globe size={20} className="text-rose-600 dark:text-rose-400" />
-                <span>{tCopy("COPY.NETWORK_ACCESS_RULES")}</span>
+                <Globe size={20} className="shrink-0 text-danger-text" />
+                <span className="truncate">{tCopy("COPY.NETWORK_ACCESS_RULES")}</span>
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-xs sm:text-sm text-text-secondary">
                 {tCopy("COPY.BLOCK_MALICIOUS_IPS_OR_RESTRICT_ADMIN_ACCESS_TO_SPECIFIC_OFFICE_NETWORKS")}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
               <input maxLength={250}
                 type="text"
                 aria-label={tCopy("COPY.IP_ADDRESS_TO_BLOCK_SAMPLE_PREVIEW_ONLY")}
                 placeholder={tCopy("COPY.IP_ADDRESS_E_G_192_168_1_1")}
-                className="w-full sm:w-64 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 shadow-inner focus:outline-none focus:border-indigo-400"
+                className="w-full sm:w-64 rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
                 value={newIp}
                 onChange={(e) => setNewIp(e.target.value)}
                 data-testid="superadmin-security-security-operations-panels-ip-address-to-block-sample-preview-only-1"
@@ -54,7 +54,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 type="button"
                 disabled={!newIp.trim()}
                 onClick={handleAddIp}
-                className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-700 dark:text-rose-300 shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-danger/30 bg-danger-bg hover:bg-danger/20 px-4 py-2 text-xs sm:text-sm font-semibold text-danger-text shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="superadmin-security-security-operations-panels-unavailable-no-verified-firewall-api-contract-is-supplied-2"
               >
                 <Ban size={15} />
@@ -63,10 +63,10 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/95 backdrop-blur-xl overflow-hidden shadow-2xl">
+          <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
             <div className="w-full overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
-                <thead className="bg-white dark:bg-[#0c0f2b] text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] border-b border-indigo-500/20 whitespace-nowrap">
+                <thead className="bg-surface text-text-secondary uppercase tracking-wider text-xs border-b border-border whitespace-nowrap">
                   <tr>
                     <th className="py-3.5 px-4 font-semibold">{tCopy("COPY.IP_CIDR")}</th>
                     <th className="py-3.5 px-4 font-semibold">{tCopy("COPY.RULE_TYPE")}</th>
@@ -75,38 +75,38 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                     <th className="py-3.5 px-4 font-semibold text-right">{tCopy("COPY.ACTION")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-indigo-500/10">
+                <tbody className="divide-y divide-border">
                   {paginatedIpRules.map((rule) => {
                     const rawAction = String((rule as unknown as { action?: unknown }).action ?? rule.type ?? '').toUpperCase();
                     const isBlocked = rawAction === 'BLOCK' || rawAction === 'BLOCKED';
                     return (
-                      <tr key={rule.id} className="motion-safe:transition-colors hover:bg-indigo-950/20">
-                        <td className="py-3.5 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200">
-                          <span className="bg-white dark:bg-[#0b0e28] text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-lg border border-indigo-500/30 shadow-inner">
+                      <tr key={rule.id} className="motion-safe:transition-colors hover:bg-surface-hover">
+                        <td className="py-3.5 px-4 font-mono font-semibold text-text-primary whitespace-nowrap">
+                          <span className="bg-primary-subtle text-primary-text px-2.5 py-1 rounded-lg border border-border">
                             {rule.ip}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                               isBlocked
-                                ? 'border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                                : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                ? 'border-danger/30 bg-danger-bg text-danger-text'
+                                : 'border-success/30 bg-success-bg text-success-text'
                             }`}
                           >
-                            <span className={`h-1.5 w-1.5 rounded-full ${isBlocked ? 'bg-rose-400' : 'bg-emerald-400'}`} />
+                            <span className={`h-1.5 w-1.5 rounded-full ${isBlocked ? 'bg-danger' : 'bg-success'}`} />
                             {tCopy(isBlocked ? 'COPY.STATUS_BLOCKED' : 'COPY.STATUS_ALLOWED')}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">{rule.reason}</td>
-                        <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400 text-xs font-mono">{rule.date}</td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3.5 px-4 text-text-primary">{rule.reason}</td>
+                        <td className="py-3.5 px-4 text-text-secondary text-xs font-mono whitespace-nowrap">{rule.date}</td>
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <button
                             type="button"
                             disabled
                             aria-label={tCopy("COPY.DELETE_IP_RULE_UNAVAILABLE_ARIA_LABEL", { ip: rule.ip })}
                             title={tCopy("COPY.UNAVAILABLE_NO_VERIFIED_FIREWALL_API_CONTRACT_IS_SUPPLIED")}
-                            className="inline-flex items-center justify-center p-2 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 opacity-60 cursor-not-allowed motion-safe:transition-all"
+                            className="inline-flex items-center justify-center p-2 rounded-lg text-danger-text hover:bg-danger-bg opacity-60 cursor-not-allowed motion-safe:transition-all"
                             data-testid={`superadmin-security-security-operations-panels-delete-ip-rule-unavailable-aria-label-3-${String(rule.id)}`}
                           >
                             <Trash2 size={15} />
@@ -117,7 +117,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                   })}
                   {ipRules.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-600 dark:text-slate-400">
+                      <td colSpan={5} className="py-8 text-center text-text-secondary">
                         No firewall rules configured.
                       </td>
                     </tr>

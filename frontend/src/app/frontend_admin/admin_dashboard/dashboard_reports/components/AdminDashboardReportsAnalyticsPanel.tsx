@@ -6,7 +6,6 @@ import AdminDashboardReportsAnalyticsPrimaryChartsGrid from '@/app/frontend_admi
 import AdminDashboardReportsAnalyticsSecondaryInsightsSection from '@/app/frontend_admin/admin_dashboard/dashboard_reports/components/AdminDashboardReportsAnalyticsSecondaryInsightsSection';
 import useAdminDashboardReportsAnalyticsViewState from '@/app/frontend_admin/admin_dashboard/dashboard_reports/hooks/useAdminDashboardReportsAnalyticsViewState';
 import { buildAdminDashboardReportsAnalyticsCsv } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsFormatters';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale,useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -14,8 +13,7 @@ import { toast } from 'sonner';
 export default function AdminDashboardReportsAnalyticsPanel() {
   const locale = useLocale();
   const t = useTranslations('ADMIN_REPORTS');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { range, setRange, branch, setBranch, data, branchOptions, filteredBranches } = useAdminDashboardReportsAnalyticsViewState(isDemoMode);
+  const { range, setRange, branch, setBranch, data, branchOptions, filteredBranches } = useAdminDashboardReportsAnalyticsViewState();
 
   const downloadCsv = () => {
     let objectUrl: string | null = null;
@@ -25,7 +23,7 @@ export default function AdminDashboardReportsAnalyticsPanel() {
       objectUrl = URL.createObjectURL(blob);
       anchor = document.createElement('a');
       anchor.href = objectUrl;
-      anchor.download = 'admin-reports-demo-snapshot.csv';
+      anchor.download = 'admin-reports-snapshot.csv';
       anchor.hidden = true;
       document.body.append(anchor);
       anchor.click();
@@ -47,7 +45,7 @@ export default function AdminDashboardReportsAnalyticsPanel() {
 
   return (
     <div className="space-y-6 pb-10">
-      <AdminDashboardReportsAnalyticsPageHeaderSection range={range} onRangeChange={setRange} branch={branch} branchOptions={branchOptions} onBranchChange={setBranch} isDemoMode={isDemoMode} onPrint={handlePrint} onExportCsv={downloadCsv} />
+      <AdminDashboardReportsAnalyticsPageHeaderSection range={range} onRangeChange={setRange} branch={branch} branchOptions={branchOptions} onBranchChange={setBranch} onPrint={handlePrint} onExportCsv={downloadCsv} />
       <div id="admin-reports-range-panel" role="tabpanel" aria-labelledby={`admin-reports-range-tab-${range}`} tabIndex={0} className="space-y-6 outline-none focus-visible:ring-2 focus-visible:ring-primary">
 
         <AdminDashboardReportsAnalyticsPrimaryChartsGrid data={data} range={range} locale={locale} />

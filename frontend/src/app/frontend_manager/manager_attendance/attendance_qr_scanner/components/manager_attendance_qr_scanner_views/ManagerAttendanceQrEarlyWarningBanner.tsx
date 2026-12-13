@@ -18,14 +18,14 @@ export function ManagerAttendanceQrEarlyWarningBanner({
     <div
       role="alertdialog"
       aria-labelledby="early-entry-title"
-      className="p-4 sm:p-5 rounded-2xl border-2 border-rose-500 bg-rose-500/10 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 space-y-3 motion-safe:animate-in motion-safe:fade-in"
+      className="p-4 sm:p-5 rounded-2xl border-2 border-danger bg-danger/10 text-danger space-y-3 motion-safe:animate-in motion-safe:fade-in"
     >
       <div className="flex items-start gap-3">
-        <div className="p-2 rounded-xl bg-rose-600 text-white shrink-0">
+        <div className="p-2 rounded-xl bg-danger text-primary-foreground shrink-0">
           <ShieldAlert size={22} />
         </div>
         <div className="flex-1">
-          <h3 id="early-entry-title" className="text-base font-extrabold text-rose-600 dark:text-rose-200">
+          <h3 id="early-entry-title" className="text-base font-extrabold text-danger">
             Early Shift Entry Restriction Detected
           </h3>
           <p className="text-xs text-secondary mt-1">
@@ -36,7 +36,7 @@ export function ManagerAttendanceQrEarlyWarningBanner({
             <strong className="text-primary font-bold">{warning.currentTimeStr}</strong> (
             {warning.hoursEarly} hours early).
           </p>
-          <p className="text-xs text-rose-600/90 dark:text-rose-400 font-semibold mt-1">
+          <p className="text-xs text-danger/90 font-semibold mt-1">
             Entry is locked before the designated shift window to prevent hall overcrowding and protect morning shift seats.
           </p>
         </div>
@@ -53,7 +53,7 @@ export function ManagerAttendanceQrEarlyWarningBanner({
         <button
           type="button"
           onClick={onOverride}
-          className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold motion-safe:transition-all cursor-pointer shadow-xs"
+          className="px-3.5 py-1.5 rounded-xl bg-danger hover:bg-danger/90 text-primary-foreground text-xs font-bold motion-safe:transition-all cursor-pointer shadow-xs"
         >
           Manager Override (Allow Exceptional Entry)
         </button>

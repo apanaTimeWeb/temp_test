@@ -23,7 +23,7 @@ export function AdminCommunicationNoticesEmergencyBanner({
         </div>
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="rounded-full bg-danger text-on-primary px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+            <span className="rounded-full bg-danger text-on-primary px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider">
               Network-Wide Emergency Alert Active
             </span>
             <span className="text-xs text-text-secondary font-mono">Scope: {targetBranch || 'All Branches'}</span>

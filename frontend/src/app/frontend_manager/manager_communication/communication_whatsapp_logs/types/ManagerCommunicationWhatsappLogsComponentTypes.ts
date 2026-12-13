@@ -1,7 +1,18 @@
 /** Module-local component props and UI/state types extracted from component files. */
-import type { WaLog } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/hooks/ManagerCommunicationWhatsappLogsDemoRepository';
 import type { ManagerCommunicationWhatsappLogsSearchParams } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsMainTypes';
 import type { ReactNode } from 'react';
+
+export interface WaLog {
+  id: string;
+  dateTime: string;
+  student: string;
+  phone: string;
+  type: 'welcome' | 'fee_reminder' | 'receipt' | 'notice' | 'renewal';
+  channelType?: string;
+  message: string;
+  status: 'Delivered' | 'Sent' | 'Pending' | 'Failed';
+  error?: string;
+}
 
 export interface ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialogProps {
   log: WaLog | null;

@@ -15,19 +15,19 @@ export function SuperadminDataOverviewEmptyState({ onTriggerBackup }: Superadmin
       className="p-12 text-center rounded-xl border border-dashed border-border bg-card flex flex-col items-center justify-center space-y-4"
       data-testid="data_overview-empty-state"
     >
-      <div className="p-4 rounded-full bg-pink-500/10 text-pink-400">
+      <div className="p-4 rounded-full bg-purple-bg text-purple-text">
         <Database size={32} />
       </div>
       <div>
-        <h3 className="text-base font-bold text-foreground">No Disaster Recovery Metrics Available</h3>
-        <p className="text-xs text-muted-foreground mt-1 max-w-md">
+        <h3 className="text-base font-bold text-text-primary">No Disaster Recovery Metrics Available</h3>
+        <p className="text-xs text-text-secondary mt-1 max-w-md">
           The platform has not yet registered an initial backup or restore verification drill. Trigger your first encrypted snapshot to initialize DR telemetry.
         </p>
       </div>
       <button
         type="button"
         onClick={onTriggerBackup}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white motion-safe:transition-colors cursor-pointer"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         <Plus size={14} />
         <span>Create Initial Platform Snapshot</span>

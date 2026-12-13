@@ -92,7 +92,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
             <strong className="text-primary uppercase">{logItem.status}</strong> to{' '}
             <strong className="text-primary uppercase">{nextStatus}</strong>?
           </p>
-          <div className="p-3 rounded-xl bg-surface-highlight/70 border border-border text-[11px] space-y-1">
+          <div className="p-3 rounded-xl bg-surface-highlight/70 border border-border text-micro space-y-1">
             <p>
               <span className="text-secondary font-medium">Issue:</span>{' '}
               <span className="text-primary font-semibold">{logItem.issue}</span>
@@ -102,7 +102,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
               <span className="text-primary font-semibold">{logItem.vendor}</span>
             </p>
           </div>
-          <p className="text-amber-600 dark:text-amber-400 flex items-center gap-1.5 text-[11px] font-medium">
+          <p className="text-amber-600 dark:text-amber-400 flex items-center gap-1.5 text-micro font-medium">
             <AlertCircle size={14} className="shrink-0" /> Status update will be recorded and updated across the maintenance ledger.
           </p>
         </div>

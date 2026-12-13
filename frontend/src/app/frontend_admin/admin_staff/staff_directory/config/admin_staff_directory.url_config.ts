@@ -43,11 +43,6 @@ export const ADMIN_STAFF_DIRECTORY_STATUS_BADGE_CLASSES = {
   Deactivated: 'bg-danger-bg text-danger-text',
 } as const;
 
-export const ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS = [
-  { id: 'b1', label: 'Demo Downtown Branch' },
-  { id: 'b2', label: 'Demo Westside Branch' },
-] as const;
-
 export interface AdminStaffDirectoryNavigationItem {
   id: AdminStaffDirectoryTab;
   labelKey: AdminStaffDirectoryNavigationItemLabelKey;

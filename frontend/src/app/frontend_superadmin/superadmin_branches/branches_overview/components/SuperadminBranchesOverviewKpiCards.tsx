@@ -23,47 +23,47 @@ export default function SuperadminBranchesOverviewKpiCards({ branches }: Superad
           <GitBranch size={16} className="text-primary" />
         </div>
         <p className="text-2xl font-black text-foreground">{total}</p>
-        <p className="text-[11px] text-muted mt-1">Across all registered libraries</p>
+        <p className="text-xs text-muted mt-1">Across all registered libraries</p>
       </div>
 
       {/* Active Branches */}
-      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-success-border motion-safe:transition-colors">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-border-focus motion-safe:transition-colors">
         <div className="flex items-center justify-between text-secondary mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider">Active</span>
-          <CheckCircle2 size={16} className="text-success" />
+          <CheckCircle2 size={16} className="text-success-text" />
         </div>
         <p className="text-2xl font-black text-foreground">{active}</p>
-        <p className="text-[11px] text-success mt-1">{Math.round((active / Math.max(1, total)) * 100)}% Operational</p>
+        <p className="text-xs text-success-text mt-1">{Math.round((active / Math.max(1, total)) * 100)}% Operational</p>
       </div>
 
       {/* Suspended */}
-      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-danger-border motion-safe:transition-colors">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-border-focus motion-safe:transition-colors">
         <div className="flex items-center justify-between text-secondary mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider">Suspended</span>
-          <ShieldAlert size={16} className="text-danger" />
+          <ShieldAlert size={16} className="text-danger-text" />
         </div>
         <p className="text-2xl font-black text-foreground">{suspended}</p>
-        <p className="text-[11px] text-danger mt-1">Isolated access block</p>
+        <p className="text-xs text-danger-text mt-1">Isolated access block</p>
       </div>
 
       {/* Closed / Archived */}
-      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-border-hover motion-safe:transition-colors">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-border-focus motion-safe:transition-colors">
         <div className="flex items-center justify-between text-secondary mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider">Closed / Archived</span>
           <XCircle size={16} className="text-muted" />
         </div>
         <p className="text-2xl font-black text-foreground">{closed}</p>
-        <p className="text-[11px] text-muted mt-1">Safely soft-archived</p>
+        <p className="text-xs text-muted mt-1">Safely soft-archived</p>
       </div>
 
       {/* Total Capacity */}
-      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-warning-border motion-safe:transition-colors">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-border-focus motion-safe:transition-colors">
         <div className="flex items-center justify-between text-secondary mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider">Total Seats</span>
-          <Armchair size={16} className="text-warning" />
+          <Armchair size={16} className="text-warning-text" />
         </div>
-        <p className="text-2xl font-black text-warning">{Number(totalSeats ?? 0).toLocaleString()}</p>
-        <p className="text-[11px] text-muted mt-1">Across all branches</p>
+        <p className="text-2xl font-black text-warning-text">{Number(totalSeats ?? 0).toLocaleString()}</p>
+        <p className="text-xs text-muted mt-1">Across all branches</p>
       </div>
     </div>
   );

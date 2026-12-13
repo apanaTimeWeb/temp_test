@@ -2,18 +2,45 @@
 import { fireEvent,render,screen,waitFor } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 import { ManagerSettingsSecurityMain } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityMain';
-import {
-  INITIAL_ACTIVE_SESSIONS,
-  INITIAL_LOGIN_HISTORY,
-} from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
+import type { ManagerActiveSession, ManagerLoginHistoryEntry, ManagerProfileInfo } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
+
+const TEST_PROFILE: ManagerProfileInfo = {
+  name: 'Rajesh Kumar',
+  role: 'Library Branch Manager',
+  email: 'rajesh.kumar@smartlibrary.in',
+  phone: '+91 98765 43210',
+  branchName: 'Central Library · Main Branch',
+  branchCode: 'LIB-MAIN-01',
+  accountCreated: '15 Jan 2025',
+  lastPasswordChanged: '45 days ago',
+};
+
+const TEST_ACTIVE_SESSIONS: ManagerActiveSession[] = [
+  { id: 'session-win-current', device: 'Dell OptiPlex 7090 (Manager Desk)', browser: 'Chrome 130.0', os: 'Windows 11 Pro', ip: '103.21.58.12', location: 'Patna, Bihar, India', lastActive: 'Active now', isCurrent: true, deviceType: 'desktop' },
+  { id: 'session-android-mobile', device: 'Samsung Galaxy S23 (Manager App)', browser: 'Library OS Mobile v2.4', os: 'Android 14', ip: '152.57.19.44', location: 'Patna, Bihar, India', lastActive: '32 minutes ago', isCurrent: false, deviceType: 'mobile' },
+  { id: 'session-mac-laptop', device: 'Apple MacBook Air M2 (Home Office)', browser: 'Safari 18.1', os: 'macOS Sonoma', ip: '103.21.58.14', location: 'Patna, Bihar, India', lastActive: 'Yesterday at 9:15 PM', isCurrent: false, deviceType: 'desktop' },
+];
+
+const TEST_LOGIN_HISTORY: ManagerLoginHistoryEntry[] = [
+  { id: 'log-01', timestamp: '17 Nov 2026, 09:30 AM', ip: '103.21.58.12', device: 'Dell OptiPlex 7090', browser: 'Chrome 130', location: 'Patna, Bihar', status: 'success' },
+  { id: 'log-03', timestamp: '15 Nov 2026, 11:20 PM', ip: '185.220.101.5', device: 'Unknown Linux Box', browser: 'Firefox 115', location: 'Frankfurt, Germany', status: 'failed', failureReason: 'Invalid Password Attempt (Blocked)' },
+  { id: 'log-04', timestamp: '15 Nov 2026, 10:10 AM', ip: '103.21.58.14', device: 'MacBook Air M2', browser: 'Safari 18', location: 'Patna, Bihar', status: 'success' },
+];
 
 vi.mock('@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api', () => ({
   fetchManagerSecuritySettings: vi.fn(async () => ({
     success: true,
     data: {
+      profile: TEST_PROFILE,
       mfaRequired: false,
-      activeSessions: INITIAL_ACTIVE_SESSIONS,
-      loginHistory: INITIAL_LOGIN_HISTORY,
+      twoFactor: {
+        enabled: false,
+        secretKey: 'JBSWY3DPEHPK3PXP',
+        qrPayload: 'otpauth://totp/SmartLibrary:rajesh.kumar@smartlibrary.in?secret=JBSWY3DPEHPK3PXP&issuer=SmartLibrary',
+        backupCodesRemaining: 8,
+      },
+      activeSessions: TEST_ACTIVE_SESSIONS,
+      loginHistory: TEST_LOGIN_HISTORY,
     },
   })),
   updateManagerSecuritySettings: vi.fn(async () => ({ success: true, data: {} })),
@@ -48,11 +75,11 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
     });
   });
 
-  it('renders header, manager profile info, and security badges', () => {
+  it('renders header, manager profile info, and security badges', async () => {
     render(<ManagerSettingsSecurityMain />);
 
     // Header info
-    expect(screen.getByText('Rajesh Kumar')).toBeInTheDocument();
+    expect(await screen.findByText('Rajesh Kumar')).toBeInTheDocument();
     expect(screen.getByText('Library Branch Manager')).toBeInTheDocument();
     expect(screen.getByText(/Central Library · Main Branch/)).toBeInTheDocument();
     expect(screen.getByText('LIB-MAIN-01')).toBeInTheDocument();

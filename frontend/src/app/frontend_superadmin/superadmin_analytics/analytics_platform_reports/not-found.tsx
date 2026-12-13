@@ -8,13 +8,13 @@ import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadm
 
 export default function SuperadminAnalyticsPlatformReportsNotFound() {
   return (
-    <div className="p-12 text-center rounded-2xl border border-border bg-card/60 flex flex-col items-center justify-center space-y-4">
-      <div className="w-12 h-12 rounded-full bg-sky-500/10 text-sky-400 flex items-center justify-center">
+    <div className="p-8 sm:p-12 text-center rounded-2xl border border-border bg-card shadow-card flex flex-col items-center justify-center space-y-4">
+      <div className="w-12 h-12 rounded-full bg-info-bg text-info-text flex items-center justify-center">
         <Building2 size={24} aria-hidden="true" />
       </div>
       <div>
-        <h2 className="text-lg font-bold text-foreground">Report Not Found</h2>
-        <p className="mt-1 text-xs text-muted-foreground">The requested platform report segment does not exist.</p>
+        <h2 className="text-lg font-bold text-text-primary">Report Not Found</h2>
+        <p className="mt-1 text-xs text-text-secondary">The requested platform report segment does not exist.</p>
       </div>
       <Link
         href={SUPERADMIN_NAVIGATION_ROUTES.analytics_platform_reports}

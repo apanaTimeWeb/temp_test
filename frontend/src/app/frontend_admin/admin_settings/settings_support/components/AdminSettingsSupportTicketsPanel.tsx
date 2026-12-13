@@ -24,7 +24,7 @@ export default function AdminSupportTicketsPanel() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'resolved'>('all');
-  const { tickets, isDemoMode, reload } = useAdminSupportTicketsData(selectedBranchId);
+  const { tickets, reload } = useAdminSupportTicketsData(selectedBranchId);
 
   const kpis = useMemo(() => {
     return {

@@ -1,23 +1,19 @@
 'use client';
 
+import { useNotificationHistoryColumns } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterHistoryColumns';
 import { ManagerCommunicationNotificationCenterHistoryInspectModal } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterHistoryInspectModal';
 import { ManagerCommunicationNotificationCenterHistoryToolbar } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterHistoryToolbar';
-import ManagerCommunicationNotificationCenterNativeTable, {
-  type NativeCellParams,
-  type NativeColumn,
-} from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_table_parts/ManagerCommunicationNotificationCenterNativeTable';
-import { type ManagerCommunicationNotificationCenterNotificationHistoryRow } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/ManagerCommunicationNotificationCenterDemoRepository';
+import ManagerCommunicationNotificationCenterNativeTable from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_table_parts/ManagerCommunicationNotificationCenterNativeTable';
 import { useManagerNotificationHistoryData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
-import { AlertCircle, CheckCheck, Clock, Download, Eye, Mail, MessageSquare, Printer, RotateCcw, Smartphone } from 'lucide-react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import type { ManagerCommunicationNotificationCenterNotificationHistoryRow } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
+import { Download, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export function ManagerCommunicationNotificationCenterNotificationHistorySection() {
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const historySource = useManagerNotificationHistoryData(isDemoMode);
+  const historySource = useManagerNotificationHistoryData();
   const [searchQuery, setSearchQuery] = useState('');
   const [channelFilter, setChannelFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -68,141 +64,17 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
     toast.success('Notification history exported to CSV successfully', { id: 'manager-notif-history-export' });
   };
 
-  const handleResend = (row: ManagerCommunicationNotificationCenterNotificationHistoryRow, e?: React.MouseEvent) => {
+  const handleResend = useCallback((row: ManagerCommunicationNotificationCenterNotificationHistoryRow, e?: React.MouseEvent) => {
     e?.stopPropagation();
     toast.success(`Resending notification to ${row.recipient} via ${row.channel}... Dispatched!`, {
       id: `manager-notif-resend-${row.id}`,
     });
-  };
+  }, []);
 
-  const columnDefs: NativeColumn[] = useMemo(() => {
-    const typeLabels: Record<string, string> = {
-      'Due reminder': tManagerUi('due_reminder'),
-      'Overdue reminder': tManagerUi('overdue_reminder'),
-      'Reservation ready': tManagerUi('reservation_ready'),
-      'Membership expiry reminder': tManagerUi('membership_expiry_reminder'),
-      'Manual member notification': tManagerUi('manual_member_notification'),
-      Announcement: tManagerUi('tab_announcements'),
-    };
-
-    return [
-      {
-        field: 'recipient',
-        headerName: tManagerUi('recipient'),
-        flex: 2,
-        minWidth: 160,
-        cellRenderer: (p: NativeCellParams) => {
-          const name = String(p.value ?? '—');
-          return (
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-full bg-primary-subtle text-primary font-bold text-xs flex items-center justify-center border border-border shrink-0">
-                {name.charAt(0).toUpperCase()}
-              </div>
-              <span className="text-xs sm:text-sm font-bold text-primary truncate">{name}</span>
-            </div>
-          );
-        },
-      },
-      {
-        field: 'type',
-        headerName: tManagerUi('message_type'),
-        flex: 1.8,
-        minWidth: 150,
-        cellRenderer: (p: NativeCellParams) => (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-highlight border border-border text-secondary">
-            {typeLabels[String(p.value)] ?? p.value}
-          </span>
-        ),
-      },
-      {
-        field: 'channel',
-        headerName: tManagerUi('channel'),
-        width: 125,
-        cellRenderer: (p: NativeCellParams) => {
-          if (p.value === 'Email') {
-            return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
-                <Mail size={12} aria-hidden="true" />
-                <span>{tManagerUi('email')}</span>
-              </span>
-            );
-          }
-          if (p.value === 'SMS') {
-            return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                <MessageSquare size={12} aria-hidden="true" />
-                <span>{tManagerUi('sms')}</span>
-              </span>
-            );
-          }
-          return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <Smartphone size={12} aria-hidden="true" />
-              <span>{tManagerUi('whatsapp')}</span>
-            </span>
-          );
-        },
-      },
-      {
-        field: 'date',
-        headerName: tManagerUi('date'),
-        width: 150,
-        cellRenderer: (p: NativeCellParams) => (
-          <div className="flex items-center gap-1.5 text-xs text-secondary font-mono">
-            <Clock size={12} className="opacity-70 shrink-0" />
-            <span>{String(p.value ?? '—')}</span>
-          </div>
-        ),
-      },
-      {
-        field: 'status',
-        headerName: tManagerUi('status'),
-        width: 120,
-        cellRenderer: (p: NativeCellParams) =>
-          p.value === 'Delivered' ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-              <CheckCheck size={12} />
-              <span>Delivered</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25">
-              <AlertCircle size={12} />
-              <span>Failed</span>
-            </span>
-          ),
-      },
-      {
-        field: 'actions' as keyof ManagerCommunicationNotificationCenterNotificationHistoryRow,
-        headerName: 'Actions',
-        width: 130,
-        cellRenderer: (p: NativeCellParams) => {
-          const row = p.data as ManagerCommunicationNotificationCenterNotificationHistoryRow;
-          return (
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); setInspectingRow(row); }}
-                className="p-1.5 rounded-lg border border-border bg-card text-secondary hover:text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-                title="View notification details"
-                aria-label="View details"
-              >
-                <Eye size={13} />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => handleResend(row, e)}
-                className="p-1.5 rounded-lg border border-border bg-card text-secondary hover:text-indigo-400 hover:border-indigo-500/30 hover:bg-indigo-500/10 motion-safe:transition-colors cursor-pointer"
-                title="Resend this message"
-                aria-label="Resend notification"
-              >
-                <RotateCcw size={13} />
-              </button>
-            </div>
-          );
-        },
-      },
-    ];
-  }, [tManagerUi]);
+  const columnDefs = useNotificationHistoryColumns({
+    onInspectRow: setInspectingRow,
+    onResend: handleResend,
+  });
 
   return (
     <div className="motion-safe:transition-all motion-safe:duration-base h-full flex flex-col space-y-4">

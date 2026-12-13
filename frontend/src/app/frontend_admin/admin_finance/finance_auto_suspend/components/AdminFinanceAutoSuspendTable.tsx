@@ -140,9 +140,9 @@ export function AdminFinanceAutoSuspendTable({
                         <div>
                           <div className="font-bold text-text-primary flex items-center gap-2">
                             <span>{student.studentName}</span>
-                            <span className="font-mono text-[11px] font-semibold text-text-secondary">({student.smartId})</span>
+                            <span className="font-mono text-micro font-semibold text-text-secondary">({student.smartId})</span>
                           </div>
-                          {student.phone && <div className="text-[11px] text-text-secondary mt-0.5">+91 {student.phone}</div>}
+                          {student.phone && <div className="text-micro text-text-secondary mt-0.5">+91 {student.phone}</div>}
                         </div>
                       </div>
                     </td>
@@ -153,12 +153,12 @@ export function AdminFinanceAutoSuspendTable({
                           <Armchair size={12} className="text-text-secondary" aria-hidden="true" />
                           <span>Seat {student.seat}</span>
                         </div>
-                        <div className="text-[11px] text-text-secondary">{shiftLabels[student.shift] || student.shift}</div>
+                        <div className="text-micro text-text-secondary">{shiftLabels[student.shift] || student.shift}</div>
                       </div>
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-highlight text-text-secondary border border-border">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-medium bg-surface-highlight text-text-secondary border border-border">
                         <Building size={11} aria-hidden="true" />
                         {student.branch || 'Downtown Central'}
                       </span>
@@ -167,7 +167,7 @@ export function AdminFinanceAutoSuspendTable({
                     <td className="py-3.5 px-4">
                       <div>
                         <span className="font-bold text-danger-text">{formatAdminFinanceAutoSuspendCurrency(student.duesAmount || 1500)}</span>
-                        <div className="text-[11px] text-text-secondary">{student.planName || 'Monthly Sub'}</div>
+                        <div className="text-micro text-text-secondary">{student.planName || 'Monthly Sub'}</div>
                       </div>
                     </td>
 

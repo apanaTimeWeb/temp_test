@@ -70,7 +70,7 @@ export function ManagerSeatsHistoryToolbar({
                 {filteredCount} {filteredCount === 1 ? 'record' : 'records'}
               </span>
               {timeHorizon === '30days' && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-warning-bg text-warning border border-warning-border">
                   Past 1 Month Active
                 </span>
               )}
@@ -85,7 +85,7 @@ export function ManagerSeatsHistoryToolbar({
           <button
             type="button"
             data-testid="manager-seat-history-audit-modal-btn"
-            className="inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl border border-warning-border bg-warning-bg hover:opacity-90 text-warning motion-safe:transition-colors cursor-pointer"
             onClick={onOpenAuditModal}
             title="Audit past 1 month occupants of a seat for damage or theft complaints"
           >
@@ -156,12 +156,12 @@ export function ManagerSeatsHistoryToolbar({
             onClick={() => setTimeHorizon(timeHorizon === '30days' ? 'all' : '30days')}
             className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 h-9 rounded-xl border motion-safe:transition-all cursor-pointer shrink-0 ${
               timeHorizon === '30days'
-                ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/60 shadow-xs ring-1 ring-amber-500/30'
-                : 'border-border bg-surface text-secondary hover:text-primary hover:border-amber-500/40'
+                ? 'bg-warning-bg text-warning border-warning-border shadow-xs ring-1 ring-warning/30'
+                : 'border-border bg-surface text-secondary hover:text-primary hover:border-warning-border'
             }`}
             title="Filter to Past 1 Month Occupants (Audit mode for damage or theft)"
           >
-            <Calendar size={13} className={timeHorizon === '30days' ? 'text-amber-600 dark:text-amber-400' : 'text-secondary'} />
+            <Calendar size={13} className={timeHorizon === '30days' ? 'text-warning' : 'text-secondary'} />
             <span>Past 1 Month</span>
           </button>
 
@@ -198,92 +198,43 @@ export function ManagerSeatsHistoryToolbar({
             />
           </div>
 
-          <select
-            aria-label="Filter by Shift"
-            className="bg-surface text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
-            value={shiftFilter}
-            onChange={(e) => setShiftFilter(e.target.value)}
-          >
-            <option value="all">⏱️ All Shifts</option>
-            <option value="Morning">Morning</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Evening">Evening</option>
-            <option value="Night">Night</option>
-            <option value="Full Day">Full Day</option>
+          <select aria-label="Filter by Shift" className="bg-surface text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0" value={shiftFilter} onChange={(e) => setShiftFilter(e.target.value)}>
+            <option value="all">⏱️ All Shifts</option><option value="Morning">Morning</option><option value="Afternoon">Afternoon</option><option value="Evening">Evening</option><option value="Night">Night</option><option value="Full Day">Full Day</option>
           </select>
 
-          <select
-            aria-label="Filter by Reason"
-            className="bg-surface text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
-            value={reasonFilter}
-            onChange={(e) => setReasonFilter(e.target.value)}
-          >
-            <option value="all">📋 All Reasons</option>
-            <option value="Admission">Admission</option>
-            <option value="Shift Change">Shift Change</option>
-            <option value="Seat Change">Seat Change</option>
+          <select aria-label="Filter by Reason" className="bg-surface text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0" value={reasonFilter} onChange={(e) => setReasonFilter(e.target.value)}>
+            <option value="all">📋 All Reasons</option><option value="Admission">Admission</option><option value="Shift Change">Shift Change</option><option value="Seat Change">Seat Change</option>
           </select>
 
           <div className="flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-border bg-surface text-xs shrink-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-secondary">From:</span>
-            <input
-              maxLength={100}
-              aria-label={tManagerUi('date_from')}
-              type="date"
-              className="bg-transparent text-primary text-xs focus:outline-none cursor-pointer"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-            />
+            <span className="text-micro font-bold uppercase tracking-wider text-secondary">From:</span>
+            <input maxLength={100} aria-label={tManagerUi('date_from')} type="date" className="bg-transparent text-primary text-xs focus:outline-none cursor-pointer" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
           </div>
 
           <div className="flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-border bg-surface text-xs shrink-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-secondary">To:</span>
-            <input
-              maxLength={100}
-              aria-label={tManagerUi('date_to')}
-              type="date"
-              className="bg-transparent text-primary text-xs focus:outline-none cursor-pointer"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-            />
+            <span className="text-micro font-bold uppercase tracking-wider text-secondary">To:</span>
+            <input maxLength={100} aria-label={tManagerUi('date_to')} type="date" className="bg-transparent text-primary text-xs focus:outline-none cursor-pointer" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
           </div>
 
           {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={onResetFilters}
-              className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 h-9 rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer shrink-0"
-              title="Reset all filters"
-            >
-              <RotateCcw size={13} className="shrink-0 text-danger" />
-              <span>Reset</span>
+            <button type="button" onClick={onResetFilters} className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 h-9 rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer shrink-0" title="Reset all filters">
+              <RotateCcw size={13} className="shrink-0 text-danger" /><span>Reset</span>
             </button>
           )}
         </div>
       </div>
 
       {timeHorizon === '30days' && (
-        <div className="flex items-center justify-between p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs motion-safe:animate-in fade-in">
+        <div className="flex items-center justify-between p-2.5 rounded-xl border border-warning-border bg-warning-bg text-warning text-xs motion-safe:animate-in fade-in">
           <div className="flex items-center gap-2">
-            <ShieldAlert size={15} className="text-amber-600 dark:text-amber-400 shrink-0" />
+            <ShieldAlert size={15} className="text-warning shrink-0" />
             <span>
               <strong>Incident Audit Filter Active:</strong> Showing occupants from the <strong>Past 1 Month (30 Days)</strong>
-              {seatFilter !== 'all' ? (
-                <>
-                  {' '}
-                  specifically on <strong className="underline">Seat {seatFilter}</strong>
-                </>
-              ) : (
-                ' across all seats'
-              )}
+              {seatFilter !== 'all' ? (<>{' '}specifically on <strong className="underline">Seat {seatFilter}</strong></>) : (' across all seats')}
               . Use this roster to investigate broken seats or theft reports.
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => setTimeHorizon('all')}
-            className="text-[11px] font-semibold underline text-amber-200 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0 ml-2"
-          >
+          <button type="button" onClick={() => setTimeHorizon('all')} className="text-micro font-semibold underline text-warning hover:text-text-primary cursor-pointer shrink-0 ml-2">
             Clear 1-Month Horizon
           </button>
         </div>

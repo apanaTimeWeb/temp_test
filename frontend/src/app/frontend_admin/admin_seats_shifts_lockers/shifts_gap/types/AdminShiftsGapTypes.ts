@@ -20,3 +20,17 @@ export interface AdminShiftsShiftGapFixture {
   gaps: AdminShiftsGapBlock[];
 }
 
+export interface ShiftGapAuditRecord {
+  id: string;
+  branchName: string;
+  shiftName: string;
+  timings: string;
+  totalSeats: number;
+  assignedSeats: number;
+  gapSeats: number;
+  gapPercent: number;
+  dailyGapLoss: number;
+  monthlyLeakage: number;
+  recommendation: string;
+}
+

@@ -74,7 +74,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-secondary mb-1">City *</label>
+            <label className="block text-xs font-semibold text-text-secondary mb-1">City *</label>
             <input
               maxLength={100}
               type="text"
@@ -86,7 +86,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-secondary mb-1">State / UT</label>
+            <label className="block text-xs font-semibold text-text-secondary mb-1">State / UT</label>
             <SearchableCombobox
               options={stateOptions}
               value={state}
@@ -98,7 +98,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-secondary mb-1">PIN Code</label>
+            <label className="block text-xs font-semibold text-text-secondary mb-1">PIN Code</label>
             <input
               maxLength={30}
               type="text"
@@ -110,7 +110,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
           </div>
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-secondary mb-1">Premises / Street Address</label>
+          <label className="block text-xs font-semibold text-text-secondary mb-1">Premises / Street Address</label>
           <input
             maxLength={250}
             type="text"
@@ -122,7 +122,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-secondary mb-1">Branch Help Desk Phone</label>
+            <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Help Desk Phone</label>
             <input
               maxLength={15}
               type="tel"
@@ -133,7 +133,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-secondary mb-1">Branch Help Desk Email</label>
+            <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Help Desk Email</label>
             <input
               maxLength={254}
               type="email"
@@ -150,11 +150,11 @@ export default function SuperadminBranchesOverviewCreateModalFields({
       <div className="p-3.5 rounded-xl border border-border bg-card space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-xs font-bold text-info">Branch Manager Assignment</p>
-          <span className="text-[10px] text-muted">Scoped operational access strictly to this branch</span>
+          <span className="text-xs text-text-secondary">Scoped operational access strictly to this branch</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-secondary mb-1">Manager Name *</label>
+            <label className="block text-xs font-semibold text-text-secondary mb-1">Manager Name *</label>
             <input
               maxLength={100}
               type="text"
@@ -166,7 +166,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-secondary mb-1">Manager Email</label>
+            <label className="block text-xs font-semibold text-text-secondary mb-1">Manager Email</label>
             <input
               maxLength={254}
               type="email"
@@ -177,7 +177,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-secondary mb-1">Manager Mobile</label>
+            <label className="block text-xs font-semibold text-text-secondary mb-1">Manager Mobile</label>
             <input
               maxLength={15}
               type="tel"

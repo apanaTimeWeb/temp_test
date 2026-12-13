@@ -74,17 +74,17 @@ export function ManagerAssetsMaintenanceDetailsModal({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
+                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
                   TICKET #{logItem.id}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${priorityColor.bg} ${priorityColor.text} ${priorityColor.border} uppercase`}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold border ${priorityColor.bg} ${priorityColor.text} ${priorityColor.border} uppercase`}
                 >
                   <ShieldAlert size={10} />
                   {logItem.priority || 'routine'}
                 </span>
                 {logItem.type && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-secondary uppercase font-semibold">
+                  <span className="text-micro px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-secondary uppercase font-semibold">
                     {logItem.type}
                   </span>
                 )}
@@ -145,28 +145,28 @@ export function ManagerAssetsMaintenanceDetailsModal({
         {/* Details Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Calendar size={12} className="text-primary" /> Reported Date
             </span>
             <p className="font-semibold text-primary">{logItem.reportedDate}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Calendar size={12} className="text-primary" /> Scheduled Date
             </span>
             <p className="font-semibold text-primary">{logItem.scheduledDate}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Building2 size={12} className="text-primary" /> Assigned Vendor / Agency
             </span>
             <p className="font-semibold text-primary">{logItem.vendor || 'Internal Maintenance Staff'}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <IndianRupee size={12} className="text-emerald-500" /> Cost (INR)
             </span>
             <p className="font-semibold text-emerald-600 dark:text-emerald-400 text-sm">{formatCurrency(logItem.cost)}</p>
@@ -180,7 +180,7 @@ export function ManagerAssetsMaintenanceDetailsModal({
               <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />
               <span>Accounts Ledger Synchronization:</span>
             </span>
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/20 px-2.5 py-0.5 rounded-full text-[11px] border border-emerald-500/30">
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/20 px-2.5 py-0.5 rounded-full text-micro border border-emerald-500/30">
               Auto-Posted to Expenses
             </span>
           </div>

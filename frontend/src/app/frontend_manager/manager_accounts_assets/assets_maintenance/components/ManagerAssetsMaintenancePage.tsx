@@ -17,16 +17,14 @@ import { useManagerAssetsMaintenanceCurrencyFormatter } from '@/app/frontend_man
 import type { ManagerAssetsMaintenanceMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
 import { exportMaintenanceLogsCsv } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { Download, Plus, Printer } from 'lucide-react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssetsMaintenanceMainProps) {
   const tManagerUi = useTranslations('manager.manager_assets_maintenance.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerAssetMaintenanceCurrency = useManagerAssetsMaintenanceCurrencyFormatter();
-  const { logsList, createOrder, updateOrderStatus, deleteOrder } = useManagerAssetsMaintenanceData(isDemoMode);
+  const { logsList, createOrder, updateOrderStatus, deleteOrder } = useManagerAssetsMaintenanceData();
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');

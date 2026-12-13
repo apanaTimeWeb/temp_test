@@ -159,8 +159,8 @@ export function AdminSeatsMatrixFloorPlanView({
 
         <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-surface-highlight border border-border text-xs">
           <span className="font-semibold text-text-secondary">4 Shift LEDs:</span>
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-success-bg text-success-text border border-success">M/A/E/N = Free</span>
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-danger-bg text-danger-text border border-danger">M/A/E/N = Booked</span>
+          <span className="text-micro font-mono px-1.5 py-0.5 rounded bg-success-bg text-success-text border border-success">M/A/E/N = Free</span>
+          <span className="text-micro font-mono px-1.5 py-0.5 rounded bg-danger-bg text-danger-text border border-danger">M/A/E/N = Booked</span>
         </div>
       </div>
 
@@ -222,7 +222,7 @@ export function AdminSeatsMatrixFloorPlanView({
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="font-mono text-xs font-bold tracking-wider text-text-primary">S-{seat.id}</span>
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase ${statusBadge}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-micro font-bold uppercase ${statusBadge}`}>
                         <span className="size-1 rounded-full bg-current" />
                         {seat.status === 'maintenance' ? 'Maint' : seat.status}
                       </span>
@@ -230,24 +230,24 @@ export function AdminSeatsMatrixFloorPlanView({
 
                     <div className="my-1 w-full truncate">
                       {seat.student ? (
-                        <div className="flex items-center gap-1 text-[11px] font-semibold text-text-primary">
+                        <div className="flex items-center gap-1 text-micro font-semibold text-text-primary">
                           <User size={11} className="text-primary shrink-0" aria-hidden="true" />
                           <span className="truncate">{seat.student}</span>
                         </div>
                       ) : isMaint ? (
-                        <div className="flex items-center gap-1 text-[10px] text-text-secondary font-normal">
+                        <div className="flex items-center gap-1 text-micro text-text-secondary font-normal">
                           <Wrench size={10} className="text-warning-text" aria-hidden="true" />
                           <span>Out of Order</span>
                         </div>
                       ) : (
-                        <div className="text-[11px] text-success-text font-bold flex items-center gap-1">
+                        <div className="text-micro text-success-text font-bold flex items-center gap-1">
                           <span>+ Allocate</span>
                         </div>
                       )}
-                      <div className="text-[9px] text-text-secondary truncate mt-0.5">{seat.branchName || 'Downtown'}</div>
+                      <div className="text-micro text-text-secondary truncate mt-0.5">{seat.branchName || 'Downtown'}</div>
                     </div>
 
-                    <div className="flex items-center justify-between w-full pt-1.5 border-t border-border text-[9px] font-mono font-bold">
+                    <div className="flex items-center justify-between w-full pt-1.5 border-t border-border text-micro font-mono font-bold">
                       {([
                         ['M', 'Morning', dots.morning],
                         ['A', 'Afternoon', dots.afternoon],

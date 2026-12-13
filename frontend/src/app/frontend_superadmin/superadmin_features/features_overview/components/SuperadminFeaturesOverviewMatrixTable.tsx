@@ -39,10 +39,10 @@ export default function SuperadminFeaturesOverviewMatrixTable({
   onOpenOverride,
 }: MatrixTableProps) {
   return (
-    <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 overflow-hidden shadow-2xl backdrop-blur-xl">
-      <div className="w-full overflow-x-auto scrollbar-thin">
+    <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
+      <div className="w-full overflow-x-auto">
         <table className="w-full min-w-[1050px] text-left text-xs">
-          <thead className="bg-white dark:bg-[#060818]/90 border-b border-indigo-500/20 text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider whitespace-nowrap">
+          <thead className="bg-surface border-b border-border text-text-secondary font-bold uppercase tracking-wider whitespace-nowrap">
             <tr>
               <th className="py-3.5 px-4">Library Module</th>
               <th className="py-3.5 px-3 text-center">Category</th>
@@ -55,7 +55,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
               <th className="py-3.5 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-indigo-500/15">
+          <tbody className="divide-y divide-border">
             {items.map(({ module: mod, state, effective }) => {
               const isEffectiveAllowed = effective.effectiveAllowed;
               const isPlatformOn = state.platformDefault;
@@ -63,19 +63,19 @@ export default function SuperadminFeaturesOverviewMatrixTable({
               return (
                 <tr
                   key={mod.id}
-                  className="hover:bg-indigo-500/[0.06] motion-safe:transition-colors"
+                  className="hover:bg-surface-hover motion-safe:transition-colors"
                 >
                   {/* Module Name & Key */}
-                  <td className="py-3.5 px-4 font-medium text-slate-900 dark:text-white">
+                  <td className="py-3.5 px-4 font-medium text-text-primary">
                     <div>
-                      <span className="font-bold text-slate-900 dark:text-white text-xs">{mod.name}</span>
-                      <div className="text-[10px] font-mono text-slate-600 dark:text-slate-400 mt-0.5">{mod.key}</div>
+                      <span className="font-bold text-text-primary text-xs">{mod.name}</span>
+                      <div className="text-xs font-mono text-text-secondary mt-0.5">{mod.key}</div>
                     </div>
                   </td>
 
                   {/* Category Pill */}
                   <td className="py-3.5 px-3 text-center">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-indigo-500/25">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-surface text-text-primary border border-border">
                       {mod.category}
                     </span>
                   </td>
@@ -99,14 +99,15 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                               type="button"
                               onClick={() => onResetLibraryModule(mod.id)}
                               title="Reset to plan default"
-                              className="p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
+                              aria-label={`Reset ${mod.name} to plan default`}
+                              className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                             >
                               <RotateCcw size={12} />
                             </button>
                           )}
                         </>
                       ) : (
-                        <span className="text-slate-500 text-xs">—</span>
+                        <span className="text-text-secondary text-xs">—</span>
                       )}
                     </div>
                   </td>
@@ -129,10 +130,11 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                     <button
                       type="button"
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Starter')}
+                      aria-label={`Toggle Starter entitlement for ${mod.name}`}
                       className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
                         state.starterPlanAllowed
-                          ? 'text-emerald-400 hover:bg-emerald-500/15'
-                          : 'text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          ? 'text-success-text hover:bg-success-bg'
+                          : 'text-text-secondary hover:bg-surface-hover'
                       }`}
                       title="Toggle Starter entitlement"
                     >
@@ -145,10 +147,11 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                     <button
                       type="button"
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Professional')}
+                      aria-label={`Toggle Pro entitlement for ${mod.name}`}
                       className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
                         state.professionalPlanAllowed
-                          ? 'text-emerald-400 hover:bg-emerald-500/15'
-                          : 'text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          ? 'text-success-text hover:bg-success-bg'
+                          : 'text-text-secondary hover:bg-surface-hover'
                       }`}
                       title="Toggle Pro entitlement"
                     >
@@ -161,10 +164,11 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                     <button
                       type="button"
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Enterprise')}
+                      aria-label={`Toggle Enterprise entitlement for ${mod.name}`}
                       className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
                         state.enterprisePlanAllowed
-                          ? 'text-emerald-400 hover:bg-emerald-500/15'
-                          : 'text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          ? 'text-success-text hover:bg-success-bg'
+                          : 'text-text-secondary hover:bg-surface-hover'
                       }`}
                       title="Toggle Enterprise entitlement"
                     >
@@ -175,11 +179,11 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                   {/* Effective Access Badge */}
                   <td className="py-3.5 px-4 text-center">
                     {isEffectiveAllowed ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-border text-xs font-bold">
                         <ShieldCheck size={12} /> Active
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-danger-bg text-danger-text border border-border text-xs font-bold">
                         <ShieldAlert size={12} /> Denied
                       </span>
                     )}
@@ -192,7 +196,8 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                         type="button"
                         onClick={() => onOpenOverride(mod)}
                         title="Manage Custom Override"
-                        className="p-1.5 rounded-lg border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                        aria-label={`Manage custom override for ${mod.name}`}
+                        className="p-1.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
                       >
                         <Settings2 size={13} />
                       </button>

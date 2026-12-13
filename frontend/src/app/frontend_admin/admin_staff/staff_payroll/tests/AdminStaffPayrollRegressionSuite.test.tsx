@@ -1,5 +1,5 @@
 import { AdminStaffPayrollPage } from '@/app/frontend_admin/admin_staff/staff_payroll/components/AdminStaffPayrollPage';
-import { ADMIN_STAFF_PAYROLL_DEMO_DATA } from '@/app/frontend_admin/admin_staff/staff_payroll/config/admin_staff_payroll.demo_data';
+import { ADMIN_STAFF_PAYROLL_FIXTURES } from '@/app/frontend_admin/admin_staff/staff_payroll/mocks/fixtures/admin_staff_payroll.fixtures';
 import { AdminStaffPayrollHarness } from '@/app/frontend_admin/admin_staff/staff_payroll/tests/harness/AdminStaffPayrollHarness';
 import { fireEvent,render,screen } from '@testing-library/react';
 import { afterEach,describe,expect,it,vi } from 'vitest';
@@ -9,7 +9,7 @@ vi.mock('@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.
     success: true,
     message: 'OK',
     requestId: 'req-payroll-1',
-    data: ADMIN_STAFF_PAYROLL_DEMO_DATA.map((r) => ({ ...r, month: new Date().toISOString().slice(0, 7) })),
+    data: ADMIN_STAFF_PAYROLL_FIXTURES.map((r) => ({ ...r, month: new Date().toISOString().slice(0, 7) })),
   })),
   disburseAdminStaffPayroll: vi.fn(async () => ({
     success: true,

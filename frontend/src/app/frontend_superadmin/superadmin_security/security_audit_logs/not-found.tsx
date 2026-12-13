@@ -5,12 +5,12 @@ import { SUPERADMIN_SECURITY_AUDIT_LOGS_ROUTES } from '@/app/frontend_superadmin
 export default function SecurityAuditLogsNotFound() {
   return (
     <section className="mx-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-8 text-center shadow-card my-12 space-y-4" role="status">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-subtle border border-border text-primary mx-auto shadow-card">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-subtle border border-border text-primary-text mx-auto shadow-card">
         <ShieldAlert size={28} />
       </div>
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-primary">Audit Log View Not Found</h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-secondary max-w-md mx-auto">
+        <h1 className="text-xl sm:text-2xl font-bold text-text-primary">Audit Log View Not Found</h1>
+        <p className="mt-1.5 text-xs sm:text-sm text-text-secondary max-w-md mx-auto">
           The requested audit log route could not be found. Return to Security Overview.
         </p>
       </div>

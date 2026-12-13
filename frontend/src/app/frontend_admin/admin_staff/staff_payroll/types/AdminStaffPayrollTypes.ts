@@ -28,7 +28,6 @@ export interface AdminStaffPayrollModel {
   setSearchQuery: (query: string) => void;
   kpis: StaffPayrollKpiSummary;
   records: StaffSalaryRecord[];
-  isDemoMode: boolean;
   selectedRecordForSlip: StaffSalaryRecord | null;
   setSelectedRecordForSlip: (record: StaffSalaryRecord | null) => void;
   selectedRecordForDisbursal: StaffSalaryRecord | null;

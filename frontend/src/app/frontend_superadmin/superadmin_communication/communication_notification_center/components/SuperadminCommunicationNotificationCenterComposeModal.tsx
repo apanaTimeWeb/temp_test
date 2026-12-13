@@ -94,7 +94,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-50 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) setIsComposeOpen(false);
       }}
@@ -103,20 +103,20 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="compose-modal-title"
-        className="bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] border border-indigo-500/30 text-text-primary shadow-2xl rounded-3xl w-full max-w-2xl relative flex flex-col max-h-[90vh] overflow-hidden motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200 ease-out"
+        className="bg-overlay border border-border text-text-primary shadow-dialog rounded-3xl w-full max-w-2xl relative flex flex-col max-h-[90vh] overflow-hidden motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200 ease-out"
         data-testid="notif-compose-dialog"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-indigo-500/20 shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-4 border-b border-border shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 shadow-inner">
+            <div className="p-2.5 rounded-2xl bg-primary-subtle border border-border text-primary-text">
               <Send className="w-5 h-5" />
             </div>
             <div>
-              <h2 id="compose-modal-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              <h2 id="compose-modal-title" className="text-base sm:text-lg font-bold text-text-primary">
                 Dispatch Notification
               </h2>
-              <p className="text-2xs text-slate-600 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-text-secondary mt-0.5">
                 Send global broadcast or account-specific message across Email, SMS & WhatsApp.
               </p>
             </div>
@@ -125,7 +125,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
           <button
             type="button"
             onClick={() => setIsComposeOpen(false)}
-            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 motion-safe:transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -134,7 +134,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
 
         {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0">
-          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+          <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-4">
           <SuperadminCommunicationNotificationCenterComposeScopeSelector
             selectedTargetScope={selectedTargetScope}
             accounts={accounts}
@@ -152,7 +152,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
           />
 
           {(selectedChannels.includes('SMS') || selectedChannels.includes('WHATSAPP')) && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-2xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
+            <div className="rounded-xl border border-border bg-warning-bg p-2.5 text-xs text-warning-text flex items-center gap-2">
               <span className="font-bold">Provider Cost Protection:</span>
               <span>Paid server API gateway credits will be consumed for {selectedChannels.filter(c => c === 'SMS' || c === 'WHATSAPP').join(' & ')} delivery. Ensure high-priority requirement before dispatching.</span>
             </div>
@@ -160,31 +160,31 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
 
           {/* Subject / Title */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-800 dark:text-slate-200">Notification Title / Email Subject</label>
+            <label className="text-xs font-bold text-text-secondary">Notification Title / Email Subject</label>
             <input maxLength={100}
               type="text"
               {...register('title')}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 shadow-inner"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring"
               placeholder="e.g. Scheduled System Maintenance"
             />
-            {errors.title && <p className="text-2xs text-rose-600 dark:text-rose-400 font-semibold">{errors.title.message}</p>}
+            {errors.title && <p className="text-xs text-danger-text font-semibold" role="alert">{errors.title.message}</p>}
           </div>
 
           {/* Message Body */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-800 dark:text-slate-200">Message Body</label>
+            <label className="text-xs font-bold text-text-secondary">Message Body</label>
             <textarea maxLength={1000}
               rows={4}
               {...register('message')}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 leading-relaxed font-mono shadow-inner"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring leading-relaxed font-mono"
               placeholder="Type message content..."
             />
-            {errors.message && <p className="text-2xs text-rose-600 dark:text-rose-400 font-semibold">{errors.message.message}</p>}
+            {errors.message && <p className="text-xs text-danger-text font-semibold" role="alert">{errors.message.message}</p>}
           </div>
 
           {/* Test Recipient Override (Optional) */}
-          <div className="p-3.5 rounded-2xl bg-slate-50/60 dark:bg-slate-950/60 border border-indigo-500/20 space-y-2">
-            <span className="text-2xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
+          <div className="p-3.5 rounded-2xl bg-surface border border-border space-y-2">
+            <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
               Optional Test Transmission Override
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -192,7 +192,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
                 type="email"
                 {...register('testRecipient.email')}
                 placeholder="Test email (e.g. admin@test.com)"
-                className="px-3 py-2 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/30 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+                className="px-3 py-2 rounded-xl bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
               />
               <input
                 type="tel"
@@ -200,7 +200,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
                 inputMode="tel"
                 {...register('testRecipient.phone')}
                 placeholder="Test phone (+919800000000)"
-                className="px-3 py-2 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/30 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+                className="px-3 py-2 rounded-xl bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
               />
             </div>
           </div>
@@ -208,18 +208,18 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
           </div>
 
           {/* Action Buttons (Pinned Footer) */}
-          <div className="px-6 py-4 border-t border-indigo-500/20 flex items-center justify-end gap-3 shrink-0 bg-white/95 dark:bg-[#090d24]/95">
+          <div className="px-5 sm:px-6 py-4 border-t border-border flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 shrink-0 bg-surface">
             <button
               type="button"
               onClick={() => setIsComposeOpen(false)}
-              className="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-indigo-500/25 text-xs sm:text-sm font-semibold cursor-pointer motion-safe:transition-all"
+              className="px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-secondary border border-border text-xs sm:text-sm font-semibold cursor-pointer motion-safe:transition-all"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs sm:text-sm active:scale-95 motion-safe:transition-all flex items-center gap-2 cursor-pointer min-w-36 justify-center shadow-lg shadow-indigo-500/25"
+              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all flex items-center gap-2 cursor-pointer min-w-36 justify-center shadow-sm"
               data-testid="dispatch-submit-btn"
             >
               {isSubmitting ? (

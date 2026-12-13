@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useCallback, useState, useMemo } from 'react';
 import type { SuperadminUserData, SuperadminUsersStatus } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 import type { SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
-import { SUPERADMIN_USERS_ROLE_PERMISSIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/mocks/fixtures/SuperadminUsersDirectoryMockFixtures';
+import { SUPERADMIN_USERS_ROLE_PERMISSIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryConstants';
 import { useSuperadminUsersDirectoryData } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryData';
 import SuperadminUsersDirectoryContent from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryContent';
 import SuperadminUsersDirectoryModal from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryModal';
@@ -15,7 +15,8 @@ import {
   downloadSuperadminUsersExcel,
   printSuperadminUsersRoster,
 } from '@/app/frontend_superadmin/superadmin_users/users_directory/utils/SuperadminUsersDirectoryExportUtils';
-import { AlertTriangle } from 'lucide-react';
+import SuperadminUsersDirectoryListSkeleton from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryListSkeleton';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { SUPERADMIN_USERS_OVERVIEW_PAGE_CLIENT_COLUMNS } from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryStaticConstants';
 import { maskSensitiveData } from '@/app/frontend_superadmin/superadmin_users/users_directory/utils/SuperadminUsersDirectoryMaskSensitiveData';
@@ -41,7 +42,7 @@ export default function SuperadminUsersDirectoryPageClient() {
     toast.message(msg, { id: 'superadmin:superadmin_users:SuperadminUsersDirectoryPageClient:feedback' });
   }, []);
 
-  const { users, saveUser, toggleUserStatus } = useSuperadminUsersDirectoryData(showToast);
+  const { users, isLoading, isError, errorMessage, refetch, saveUser, toggleUserStatus } = useSuperadminUsersDirectoryData(showToast);
 
   const handleOpenEdit = useCallback((user: SuperadminUserData) => {
     setEditUser(user);
@@ -199,13 +200,37 @@ export default function SuperadminUsersDirectoryPageClient() {
         onPrintRoster={handlePrintRoster}
       />
 
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
+            <span>{errorMessage || 'Failed to load users directory.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-destructive/30 bg-card px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/15 motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw size={12} aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
       <div id="superadmin-users-tabpanel" tabIndex={0}>
-        <SuperadminUsersDirectoryContent
-          activeTab={activeTab}
-          users={filteredUsers}
-          userCols={userCols}
-          rolePermissions={SUPERADMIN_USERS_ROLE_PERMISSIONS}
-        />
+        {isLoading && users.length === 0 ? (
+          <SuperadminUsersDirectoryListSkeleton />
+        ) : (
+          <SuperadminUsersDirectoryContent
+            activeTab={activeTab}
+            users={filteredUsers}
+            userCols={userCols}
+            rolePermissions={SUPERADMIN_USERS_ROLE_PERMISSIONS}
+          />
+        )}
       </div>
 
       <SuperadminUsersDirectoryModal

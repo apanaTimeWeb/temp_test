@@ -33,16 +33,16 @@ export function ManagerMembersDirectoryTimeHorizonBar({
   activeCount,
 }: ManagerMembersDirectoryTimeHorizonBarProps) {
   return (
-    <div className="w-full max-w-full min-w-0 rounded-2xl border border-indigo-500/25 md-surface-panel p-3.5 sm:p-4 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+    <div className="w-full max-w-full min-w-0 rounded-2xl border border-primary/25 md-surface-panel p-3.5 sm:p-4 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
       <div className="flex items-center gap-2">
-        <Calendar size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+        <Calendar size={16} className="text-primary shrink-0" />
+        <span className="text-xs font-bold uppercase tracking-wider text-secondary">
           Filter by Join Date:
         </span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex md-surface-sub p-1 rounded-xl border border-indigo-500/25 flex-wrap gap-1">
+        <div className="inline-flex md-surface-sub p-1 rounded-xl border border-primary/25 flex-wrap gap-1">
           {timeHorizonOptions.map((opt) => (
             <button
               key={opt.id}
@@ -50,8 +50,8 @@ export function ManagerMembersDirectoryTimeHorizonBar({
               onClick={() => onChangeTimeHorizon(opt.id)}
               className={`min-h-8 px-3 py-1 text-xs font-semibold rounded-lg motion-safe:transition-all cursor-pointer ${
                 timeHorizon === opt.id
-                  ? 'bg-indigo-600 text-white shadow-sm shadow-slate-200/60 dark:shadow-indigo-950/50'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-indigo-500/15'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-secondary hover:text-primary hover:bg-primary-subtle'
               }`}
             >
               {opt.label}

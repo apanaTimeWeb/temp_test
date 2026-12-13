@@ -1,12 +1,11 @@
 'use client';
 
 import { fetchManagerTrustScores } from '@/app/frontend_manager/manager_finance/finance_trust_scores/api/manager_finance_trust_scores.api';
-import { MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/ManagerFinanceTrustScoresDemoRepository';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import type { TrustScoreStudentRecord } from '@/app/frontend_manager/manager_finance/finance_trust_scores/types/ManagerFinanceTrustScoresComponentTypes';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-export type TrustScoreStudentRecord = (typeof MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS)[number];
+export type { TrustScoreStudentRecord };
 
 function parseTrustScoresPayload(data: unknown): TrustScoreStudentRecord[] {
   if (Array.isArray(data)) {
@@ -18,15 +17,11 @@ function parseTrustScoresPayload(data: unknown): TrustScoreStudentRecord[] {
   return [];
 }
 
-/** Manages live trust score records fetching and demo-vs-live data separation. */
+/** Manages live trust score records fetching. */
 export function useManagerFinanceTrustScoresData() {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveStudents, setLiveStudents] = useState<TrustScoreStudentRecord[]>(() =>
-    isDemoMode ? MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS : [],
-  );
+  const [liveStudents, setLiveStudents] = useState<TrustScoreStudentRecord[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchManagerTrustScores()
       .then((res) => {
@@ -47,7 +42,7 @@ export function useManagerFinanceTrustScoresData() {
     return () => {
       active = false;
     };
-  }, [isDemoMode]);
+  }, []);
 
   return {
     students: liveStudents,

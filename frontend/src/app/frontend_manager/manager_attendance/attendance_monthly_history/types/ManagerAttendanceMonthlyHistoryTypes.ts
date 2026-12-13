@@ -1,7 +1,20 @@
-import type { ManagerAttendanceMonthlyHistoryDemoStudent } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/config/manager_attendance_monthly_history.demo_data';
 import type { ManagerAttendanceMonthlyHistorySearchParams } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryMainTypes';
 
-export type Student = ManagerAttendanceMonthlyHistoryDemoStudent;
+export type Student = {
+  id: string;
+  smartId: string;
+  name: string;
+  initials: string;
+  shift: string;
+  consecutiveAbsent: number;
+  status: 'present' | 'absent' | 'late' | null;
+  inTime: string;
+  outTime: string;
+  seat?: string;
+  isOverstay?: boolean;
+  overstayMinutes?: number;
+  shiftEnd?: string;
+};
 
 export type AttendanceMonthlyHistoryMonthStatus = 'present' | 'absent' | 'late' | 'holiday';
 

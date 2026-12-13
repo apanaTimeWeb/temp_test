@@ -1,17 +1,17 @@
 // hooks/useAdminAccountsDailySettlementMutations.ts
 'use client';
 import {
-approveDailySettlement,
-flagSettlementDiscrepancy,
+  approveDailySettlement,
+  flagSettlementDiscrepancy,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
 import type {
-ApproveSettlementPayload,
-DailySettlementRecord,
-FlagDiscrepancyPayload,
+  ApproveSettlementPayload,
+  DailySettlementRecord,
+  FlagDiscrepancyPayload,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { createIdempotencyKey } from '@/lib/api';
 import { useTranslations } from 'next-intl';
-import { useCallback,useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 export function useAdminAccountsDailySettlementMutations(
@@ -19,25 +19,26 @@ export function useAdminAccountsDailySettlementMutations(
 ) {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const idempotencyKeysRef = useRef<Record<string, string>>({});
+
+  const getKey = useCallback((intent: string) => {
+    if (!idempotencyKeysRef.current[intent]) {
+      idempotencyKeysRef.current[intent] = createIdempotencyKey();
+    }
+    return idempotencyKeysRef.current[intent];
+  }, []);
+
+  const clearKey = useCallback((intent: string) => {
+    delete idempotencyKeysRef.current[intent];
+  }, []);
 
   const handleApprove = useCallback(
     async (payload: ApproveSettlementPayload) => {
+      const intent = `approve:${payload.settlementId}`;
       setIsSubmitting(true);
       try {
-        if (isFrontendDemoModeEnabled()) {
-          onRecordUpdated(payload.settlementId, {
-            status: 'APPROVED',
-            approvedAt: new Date().toISOString(),
-            approvedBy: 'Admin (Demo)',
-            adminNotes: payload.adminNotes ?? 'Verified and approved.',
-          });
-          toast.success(t('MODAL_APPROVE.SUCCESS_TOAST', { id: payload.settlementId }), {
-            id: `settlement-approve-${payload.settlementId}`,
-          });
-          return true;
-        }
-
-        const updated = await approveDailySettlement(payload);
+        const updated = await approveDailySettlement(payload, getKey(intent));
+        clearKey(intent);
         onRecordUpdated(payload.settlementId, updated);
         toast.success(t('MODAL_APPROVE.SUCCESS_TOAST', { id: payload.settlementId }), {
           id: `settlement-approve-${payload.settlementId}`,
@@ -52,38 +53,16 @@ export function useAdminAccountsDailySettlementMutations(
         setIsSubmitting(false);
       }
     },
-    [onRecordUpdated, t]
+    [clearKey, getKey, onRecordUpdated, t]
   );
 
   const handleFlagDiscrepancy = useCallback(
     async (payload: FlagDiscrepancyPayload) => {
+      const intent = `flag:${payload.settlementId}`;
       setIsSubmitting(true);
       try {
-        if (isFrontendDemoModeEnabled()) {
-          const actionText =
-            payload.resolutionAction === 'DEDUCT_SALARY'
-              ? 'Shortage scheduled for salary deduction from manager payroll'
-              : payload.resolutionAction === 'CARRY_FORWARD'
-              ? 'Shortage carried forward to tomorrow opening balance'
-              : payload.resolutionAction === 'IMMEDIATE_DEPOSIT'
-              ? 'Shortage recovered and deposited immediately by manager'
-              : 'Shortage waived as operational library loss';
-
-          onRecordUpdated(payload.settlementId, {
-            status: 'DISCREPANCY_FLAGGED',
-            discrepancyReason: payload.discrepancyReason,
-            resolutionAction: payload.resolutionAction ?? 'DEDUCT_SALARY',
-            adminNotes: `[${payload.discrepancyReason}] [Resolution: ${payload.resolutionAction ?? 'DEDUCT_SALARY'}] ${payload.adminNotes}`,
-          });
-
-          toast.success(
-            `Discrepancy flagged for #${payload.settlementId}: ${actionText}`,
-            { id: `settlement-flag-${payload.settlementId}` }
-          );
-          return true;
-        }
-
-        const updated = await flagSettlementDiscrepancy(payload);
+        const updated = await flagSettlementDiscrepancy(payload, getKey(intent));
+        clearKey(intent);
         onRecordUpdated(payload.settlementId, updated);
         toast.success(t('MODAL_FLAG.SUCCESS_TOAST', { id: payload.settlementId }), {
           id: `settlement-flag-${payload.settlementId}`,
@@ -98,7 +77,7 @@ export function useAdminAccountsDailySettlementMutations(
         setIsSubmitting(false);
       }
     },
-    [onRecordUpdated, t]
+    [clearKey, getKey, onRecordUpdated, t]
   );
 
   return {
@@ -107,4 +86,3 @@ export function useAdminAccountsDailySettlementMutations(
     handleFlagDiscrepancy,
   };
 }
-

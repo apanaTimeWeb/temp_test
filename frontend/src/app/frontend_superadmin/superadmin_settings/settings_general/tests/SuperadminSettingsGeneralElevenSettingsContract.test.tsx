@@ -197,29 +197,52 @@ describe('Global Settings 11 Domains Comprehensive Contract', () => {
   });
 
   describe('11. API Client and Idempotency Contracts', () => {
-    it('fetches settings successfully from preview client', async () => {
+    it('fetches settings successfully from live API client', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true, data: SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
       const response = await fetchSuperadminSettingsGeneral();
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
       expect(response.success).toBe(true);
       expect(response.data!.generalConfig.platformName).toBe('Library OS');
     });
 
     it('mutates settings with idempotency key generation', async () => {
-      const response = await updateSuperadminSettingsGeneral(
-        {
-          ...SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS,
-          generalConfig: {
-            ...SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS.generalConfig,
-            platformName: 'Updated LibraryOS Test',
-          },
+      const updated = {
+        ...SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS,
+        generalConfig: {
+          ...SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS.generalConfig,
+          platformName: 'Updated LibraryOS Test',
         },
-        'custom-uuid-key-test-1234'
+      };
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: updated,
+            message: 'Settings updated with idempotency key: custom-uuid-key-test-1234',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
       );
+      const response = await updateSuperadminSettingsGeneral(updated, 'custom-uuid-key-test-1234');
+      const [, init] = fetchSpy.mock.calls[0] ?? [];
+      expect(new Headers(init?.headers).get('Idempotency-Key')).toBe('custom-uuid-key-test-1234');
       expect(response.success).toBe(true);
       expect(response.data!.generalConfig.platformName).toBe('Updated LibraryOS Test');
       expect(response.message).toContain('custom-uuid-key-test-1234');
     });
 
     it('resets settings to baseline defaults', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true, data: SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
       const response = await resetSuperadminSettingsGeneral();
       expect(response.success).toBe(true);
       expect(response.data!.generalConfig.platformName).toBe('Library OS');

@@ -1,7 +1,6 @@
 // RESPONSIBILITY: Pure helper functions for generating and filtering tenant overrides in SuperAdmin.
-import type { TenantModuleOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
+import type { TenantModuleOverride, FeatureTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
-import type { MockTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/mocks/fixtures/superadmin_features_overview.fixtures';
 
 export function filterOutOverride(
   prev: TenantModuleOverride[],
@@ -23,7 +22,7 @@ export function createOneClickOverride(
   moduleId: string,
   moduleName: string,
   effectiveAllowed: boolean,
-  tenant: MockTenantOption,
+  tenant: FeatureTenantOption,
   branch?: { id: string; name: string }
 ): TenantModuleOverride {
   const nextStatus: 'Force_Enabled' | 'Force_Disabled' = effectiveAllowed ? 'Force_Disabled' : 'Force_Enabled';
@@ -45,7 +44,7 @@ export function createOneClickOverride(
 export function createBulkOverrides(
   status: 'Force_Enabled' | 'Force_Disabled',
   label: string,
-  tenant: MockTenantOption,
+  tenant: FeatureTenantOption,
   branch?: { id: string; name: string }
 ): TenantModuleOverride[] {
   return ALL_16_LIBRARY_MODULES.map((mod) => ({

@@ -28,72 +28,66 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       value: formatPlatformReportNumber(data.totalLibraries),
       subtitle: 'Registered SaaS tenants',
       icon: Building2,
-      cardBg: 'bg-gradient-to-br from-white dark:from-[#0c0f2a]/95 via-white dark:via-[#090d24]/90 to-slate-50 dark:to-[#141a45]/85 border-sky-500/30 hover:border-sky-400/50 shadow-slate-200/60 dark:shadow-sky-950/40',
-      iconStyle: 'bg-sky-500/20 border-sky-500/40 text-sky-400 shadow-sky-500/20',
-      blurColor: 'bg-sky-500/15',
-      valueColor: 'text-sky-700 dark:text-sky-200',
-      badgeStyle: 'text-sky-700 dark:text-sky-300 bg-sky-500/15 border-sky-500/30',
-      dotColor: 'bg-sky-400',
+      cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
+      iconStyle: 'bg-info-bg border-border text-info-text shadow-card',
+      valueColor: 'text-info-text',
+      badgeStyle: 'text-info-text bg-info-bg border-border',
+      dotColor: 'bg-info',
     },
     {
       title: 'Total Branches',
       value: formatPlatformReportNumber(data.totalBranches),
       subtitle: 'Active study centers',
       icon: GitBranch,
-      cardBg: 'bg-gradient-to-br from-white dark:from-[#0e0c28]/95 via-white dark:via-[#0a0920]/90 to-slate-50 dark:to-[#1a1444]/85 border-indigo-500/30 hover:border-indigo-400/50 shadow-slate-200/60 dark:shadow-indigo-950/40',
-      iconStyle: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400 shadow-indigo-500/20',
-      blurColor: 'bg-indigo-500/15',
-      valueColor: 'text-indigo-700 dark:text-indigo-200',
-      badgeStyle: 'text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border-indigo-500/30',
-      dotColor: 'bg-indigo-400',
+      cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
+      iconStyle: 'bg-primary-subtle border-border text-primary-text shadow-card',
+      valueColor: 'text-primary-text',
+      badgeStyle: 'text-primary-text bg-primary-subtle border-border',
+      dotColor: 'bg-primary',
     },
     {
       title: 'Active Accounts',
       value: formatPlatformReportNumber(data.activeAccounts),
       subtitle: `${data.activeAccountsRate}% operational rate`,
       icon: ShieldCheck,
-      cardBg: 'bg-gradient-to-br from-white dark:from-[#061e14]/95 via-white dark:via-[#061810]/90 to-slate-50 dark:to-[#0a2e1d]/85 border-emerald-500/30 hover:border-emerald-400/50 shadow-slate-200/60 dark:shadow-emerald-950/40',
-      iconStyle: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 shadow-emerald-500/20',
-      blurColor: 'bg-emerald-500/15',
-      valueColor: 'text-emerald-700 dark:text-emerald-300',
-      badgeStyle: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
-      dotColor: 'bg-emerald-400 motion-safe:animate-pulse',
+      cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
+      iconStyle: 'bg-success-bg border-border text-success-text shadow-card',
+      valueColor: 'text-success-text',
+      badgeStyle: 'text-success-text bg-success-bg border-border',
+      dotColor: 'bg-success motion-safe:animate-pulse',
     },
     {
       title: 'Platform Growth',
       value: formatPlatformReportPercent(data.growthRate),
       subtitle: 'MoM expansion velocity',
       icon: TrendingUp,
-      cardBg: 'bg-gradient-to-br from-white dark:from-[#1c1408]/95 via-white dark:via-[#1c1408]/90 to-slate-50 dark:to-[#2c200c]/85 border-amber-500/30 hover:border-amber-400/50 shadow-slate-200/60 dark:shadow-amber-950/40',
-      iconStyle: 'bg-amber-500/20 border-amber-500/40 text-amber-400 shadow-amber-500/20',
-      blurColor: 'bg-amber-500/15',
-      valueColor: 'text-amber-700 dark:text-amber-300',
-      badgeStyle: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
-      dotColor: 'bg-amber-400',
+      cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
+      iconStyle: 'bg-warning-bg border-border text-warning-text shadow-card',
+      valueColor: 'text-warning-text',
+      badgeStyle: 'text-warning-text bg-warning-bg border-border',
+      dotColor: 'bg-warning',
     },
     {
       title: 'New Account Creation',
       value: `+${formatPlatformReportNumber(data.accountCreations)}`,
       subtitle: 'Onboarded this period',
       icon: UserPlus,
-      cardBg: 'bg-gradient-to-br from-white dark:from-[#1a0a2a]/95 via-white dark:via-[#130722]/90 to-slate-50 dark:to-[#280d3f]/85 border-purple-500/30 hover:border-purple-400/50 shadow-slate-200/60 dark:shadow-purple-950/40',
-      iconStyle: 'bg-purple-500/20 border-purple-500/40 text-purple-400 shadow-purple-500/20',
-      blurColor: 'bg-purple-500/15',
-      valueColor: 'text-purple-700 dark:text-purple-200',
-      badgeStyle: 'text-purple-700 dark:text-purple-300 bg-purple-500/15 border-purple-500/30',
-      dotColor: 'bg-purple-400',
+      cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
+      iconStyle: 'bg-purple-bg border-border text-purple-text shadow-card',
+      valueColor: 'text-purple-text',
+      badgeStyle: 'text-purple-text bg-purple-bg border-border',
+      dotColor: 'bg-purple-text',
     },
     {
       title: 'Account Cancellation',
       value: `${formatPlatformReportNumber(data.accountCancellations)}`,
       subtitle: `${data.churnRate}% tenant churn`,
       icon: UserX,
-      cardBg: 'bg-gradient-to-br from-white dark:from-[#1c0810]/95 via-white dark:via-[#1c0810]/90 to-slate-50 dark:to-[#2c0c1a]/85 border-rose-500/30 hover:border-rose-400/50 shadow-slate-200/60 dark:shadow-rose-950/40',
-      iconStyle: 'bg-rose-500/20 border-rose-500/40 text-rose-400 shadow-rose-500/20',
-      blurColor: 'bg-rose-500/15',
-      valueColor: 'text-rose-700 dark:text-rose-300',
-      badgeStyle: 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border-rose-500/30',
-      dotColor: 'bg-rose-400',
+      cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
+      iconStyle: 'bg-danger-bg border-border text-danger-text shadow-card',
+      valueColor: 'text-danger-text',
+      badgeStyle: 'text-danger-text bg-danger-bg border-border',
+      dotColor: 'bg-danger',
     },
   ];
 
@@ -104,21 +98,20 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
         return (
           <div
             key={c.title}
-            className={`group relative overflow-hidden p-4 rounded-2xl border shadow-lg backdrop-blur-md flex flex-col justify-between motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] ${c.cardBg}`}
+            className={`group relative overflow-hidden p-4 rounded-2xl border flex flex-col justify-between motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${c.cardBg}`}
           >
-            <div className={`pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full blur-xl motion-safe:transition-all motion-safe:duration-500 group-hover:scale-125 ${c.blurColor}`} />
             <div className="relative flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
                 {c.title}
               </span>
-              <div className={`p-2 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md ${c.iconStyle}`}>
+              <div className={`p-2 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 ${c.iconStyle}`}>
                 <Icon size={16} strokeWidth={2.3} aria-hidden="true" />
               </div>
             </div>
             <div className="relative mt-2.5">
               <p className={`text-2xl font-black tracking-tight ${c.valueColor}`}>{c.value}</p>
               <div className="mt-2 flex items-center gap-1.5 text-xs">
-                <span className={`inline-flex items-center gap-1.5 font-semibold rounded-full px-2 py-0.5 border text-[11px] ${c.badgeStyle}`}>
+                <span className={`inline-flex items-center gap-1.5 font-semibold rounded-full px-2 py-0.5 border text-xs ${c.badgeStyle}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${c.dotColor}`} />
                   {c.subtitle}
                 </span>

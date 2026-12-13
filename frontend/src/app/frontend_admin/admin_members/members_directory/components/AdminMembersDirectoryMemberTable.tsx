@@ -3,6 +3,7 @@
 
 import AdminMembersDirectoryMemberMobileCards from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberMobileCards';
 import { AdminMembersDirectoryMemberTableToolbar } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberTableToolbar';
+import { AdminMembersDirectoryTablePagination } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryTablePagination';
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import type { AdminMembersMemberTableProps } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
 import {
@@ -181,7 +182,7 @@ export default function AdminMembersMemberTable({
         <>
           <div className="w-full hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
-              <thead className="bg-surface-highlight uppercase text-[11px] font-semibold text-text-secondary border-b border-border tracking-wider">
+              <thead className="bg-surface-highlight uppercase text-micro font-semibold text-text-secondary border-b border-border tracking-wider">
                 <tr>
                   {onToggleSelectAll && (
                     <th scope="col" className="w-10 px-4 py-3">
@@ -284,29 +285,15 @@ export default function AdminMembersMemberTable({
       )}
 
       {filteredMembers.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs text-text-secondary bg-surface-highlight">
-          <span>{t('PAGINATION_SHOWING_RANGE', { start: currentPage * pageSize + 1, end: Math.min((currentPage + 1) * pageSize, sortedMembers.length), total: sortedMembers.length })}</span>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1.5">
-              <label htmlFor="rows-per-page-members-directory" className="text-xs text-text-secondary whitespace-nowrap">Rows per page:</label>
-              <select id="rows-per-page-members-directory" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }} className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <option value={10}>10</option><option value={25}>25</option><option value={50}>50</option>
-              </select>
-            </div>
-            <div className="flex items-center gap-2">
-              <button type="button" className="inline-flex items-center min-h-8 rounded-lg border border-border bg-card px-3 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors" disabled={currentPage === 0} onClick={() => setPage((current) => Math.max(0, current - 1))}>
-                <ChevronLeft size={14} className="mr-1 text-text-secondary" aria-hidden="true" /> {t('PAGINATION_PREVIOUS')}
-              </button>
-              <span className="text-xs text-text-secondary">Page {currentPage + 1} of {pageCount}</span>
-              <button type="button" className="inline-flex items-center min-h-8 rounded-lg border border-border bg-card px-3 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors" disabled={currentPage >= pageCount - 1} onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}>
-                {t('PAGINATION_NEXT')} <ChevronRight size={14} className="ml-1 text-text-secondary" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </div>
+        <AdminMembersDirectoryTablePagination
+          currentPage={currentPage}
+          pageSize={pageSize}
+          pageCount={pageCount}
+          totalCount={sortedMembers.length}
+          onPageSizeChange={(size) => { setPageSize(size); setPage(0); }}
+          onPageChange={setPage}
+        />
       )}
     </div>
   );
 }
-
-export type { AdminMembersMemberTableProps };

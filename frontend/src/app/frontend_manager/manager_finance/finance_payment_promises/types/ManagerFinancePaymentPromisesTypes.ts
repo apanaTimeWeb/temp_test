@@ -24,8 +24,8 @@ export interface ManagerFinancePaymentPromiseCandidate {
   id: string;
   name: string;
   seat?: string;
-  phone: string;
-  status: string;
+  phone?: string;
+  status?: string;
 }
 
 

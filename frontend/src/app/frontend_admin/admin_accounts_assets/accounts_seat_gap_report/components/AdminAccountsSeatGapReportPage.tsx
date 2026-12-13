@@ -14,7 +14,7 @@ import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accou
 import { buildAdminAccountsSeatGapReportCsv,downloadAdminAccountingCsv } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportExportUtils';
 import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportFormatCurrency';
 import type { DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { TrendingUp } from 'lucide-react';
+import { AlertTriangle, RefreshCw, TrendingUp } from 'lucide-react';
 import { useLocale,useTranslations } from 'next-intl';
 import { usePathname,useRouter,useSearchParams } from 'next/navigation';
 import { useEffect,useMemo,useState } from 'react';
@@ -42,7 +42,7 @@ export function AdminAccountsSeatGapReportPage() {
       : 'all'
   );
   const [search, setSearch] = useState('');
-  const { isDemoMode, sourceRows, selectedBranch, isAllBranches } = useAdminAccountsSeatGapReportData();
+  const { sourceRows, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches } = useAdminAccountsSeatGapReportData();
 
   // Global Time Horizon State
   const [timeRange, setTimeRange] = useState<AdminAccountsSeatGapTimeHorizon>('this_month');
@@ -163,6 +163,29 @@ export function AdminAccountsSeatGapReportPage() {
 
   return (
     <div className="space-y-6">
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage || 'Failed to load seat gap report.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
+      {isLoading && sourceRows.length === 0 && (
+        <div role="status" aria-label="Loading seat gap report" className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
+      )}
       <div className="flex flex-col gap-2">
         <div className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
           <TrendingUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -202,7 +225,7 @@ export function AdminAccountsSeatGapReportPage() {
         onSearchChange={setSearch}
         onFilterChange={updateFilter}
         onExport={exportCsv}
-        canExport={isDemoMode}
+        canExport={true}
         exportBlockedLabel={t('EXPORT_BLOCKED')}
         labels={{
           shift: t('SHIFT'),

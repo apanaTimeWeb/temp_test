@@ -126,7 +126,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
           <div className="w-full hidden overflow-x-auto md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead className="whitespace-nowrap">
-                <tr className="bg-surface-highlight uppercase text-[11px] font-semibold text-text-secondary border-b border-border tracking-wider h-12">
+                <tr className="bg-surface-highlight uppercase text-micro font-semibold text-text-secondary border-b border-border tracking-wider h-12">
                   <th scope="col" className="px-3">#</th>
                   {sortHeader(t('NAME'), 'name')}
                   {sortHeader(t('PHONE'), 'phone')}

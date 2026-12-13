@@ -150,11 +150,11 @@ export function AdminShiftsManagementAddModal({
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+              <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-micro font-semibold text-primary">
                 <ShieldCheck size={12} aria-hidden="true" />
                 Admin Authority Only
               </span>
-              <span className="text-[11px] text-text-secondary">Multi-Branch Architecture</span>
+              <span className="text-micro text-text-secondary">Multi-Branch Architecture</span>
             </div>
             <DialogTitle className="text-xl font-bold tracking-tight text-text-primary mt-1">Create Library Shift</DialogTitle>
             <p className="text-xs text-text-secondary mt-0.5">Configure operating hours, physical desk capacity, and pricing for your branches</p>
@@ -178,17 +178,17 @@ export function AdminShiftsManagementAddModal({
                 <Building2 size={14} className="text-primary" aria-hidden="true" />
                 Step 1: Branch Scope &amp; Physical Desk Allocation
               </span>
-              <span className="text-[10px] text-primary font-mono">{branchMeta.maxDesksText}</span>
+              <span className="text-micro text-primary font-mono">{branchMeta.maxDesksText}</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {branchOptionsList.map((branchOpt) => (
                 <button key={branchOpt.value} type="button" onClick={() => handleBranchSelect(branchOpt.value)} className={`flex flex-col text-left rounded-lg border p-2.5 motion-safe:transition-colors ${targetBranch === branchOpt.value ? 'border-border-focus bg-primary-subtle text-primary shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
                   <span className="text-xs font-bold leading-tight">{branchOpt.title}</span>
-                  <span className="text-[10px] text-text-secondary mt-0.5">{branchOpt.subtitle}</span>
+                  <span className="text-micro text-text-secondary mt-0.5">{branchOpt.subtitle}</span>
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-[11px] text-text-secondary">
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-micro text-text-secondary">
               <Info size={13} className="text-info-text shrink-0" aria-hidden="true" />
               <span><strong>{targetBranch}:</strong> {branchMeta.timingText}.{targetBranch !== 'All Branches' && ` Maximum physical seating: ${branchMeta.deskCount} desks.`}</span>
             </div>
@@ -196,15 +196,15 @@ export function AdminShiftsManagementAddModal({
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">Step 2: Quick Shift Presets (1-Click Autofill)</span>
-              <span className="text-[10px] text-text-secondary">Auto-calibrated timings</span>
+              <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Step 2: Quick Shift Presets (1-Click Autofill)</span>
+              <span className="text-micro text-text-secondary">Auto-calibrated timings</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {SHIFT_ADD_PRESETS.map((p) => (
                 <button key={p.name} type="button" onClick={() => handleApplyPreset(p)} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-text-secondary hover:border-border-focus hover:text-text-primary motion-safe:transition-colors inline-flex items-center gap-1.5">
                   <span>{p.icon}</span>
                   <span>{p.name.split(' ')[0]}</span>
-                  <span className="text-[10px] font-mono text-text-secondary">({p.start}–{p.end})</span>
+                  <span className="text-micro font-mono text-text-secondary">({p.start}–{p.end})</span>
                 </button>
               ))}
             </div>
@@ -227,7 +227,7 @@ export function AdminShiftsManagementAddModal({
             <div>
               <label htmlFor="shift-end-time" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center justify-between">
                 <span className="flex items-center gap-1"><Clock size={12} className="text-info-text" aria-hidden="true" /> End Time</span>
-                <span className="text-[10px] text-primary font-mono font-bold">{durationHours}h slot</span>
+                <span className="text-micro text-primary font-mono font-bold">{durationHours}h slot</span>
               </label>
               <input id="shift-end-time" type="time" required value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
             </div>
@@ -251,7 +251,7 @@ export function AdminShiftsManagementAddModal({
             <div>
               <label htmlFor="shift-capacity" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center justify-between">
                 <span>Desk Capacity</span>
-                <span className="text-[10px] font-mono">Max: {branchMeta.deskCount}</span>
+                <span className="text-micro font-mono">Max: {branchMeta.deskCount}</span>
               </label>
               <input id="shift-capacity" type="number" min="1" max="500" required value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
             </div>

@@ -32,10 +32,10 @@ export function ManagerMembersEnquiriesBulkWhatsAppItem({
         <div>
           <div className="flex items-center gap-2">
             <p className="text-sm font-bold text-foreground">{enq.name}</p>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-card border border-border text-foreground">
+            <span className="text-micro font-semibold px-2 py-0.5 rounded-full bg-card border border-border text-foreground">
               {enq.status}
             </span>
-            <span className="text-[10px] font-medium text-muted-foreground">
+            <span className="text-micro font-medium text-muted-foreground">
               {enq.shift}
             </span>
           </div>
@@ -57,7 +57,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppItem({
             type="button"
             onClick={() => onSend(enq)}
             disabled={disabled}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-success hover:opacity-90 text-primary-foreground text-xs font-bold shadow-xs motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             title={`Open WhatsApp for ${enq.name}`}
           >
             <Send size={12} />

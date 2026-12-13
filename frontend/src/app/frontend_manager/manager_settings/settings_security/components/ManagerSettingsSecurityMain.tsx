@@ -64,7 +64,7 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-border">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-primary flex items-center gap-2.5 tracking-tight">
-            <ShieldCheck className="text-indigo-600 dark:text-indigo-400 shrink-0" size={24} />
+            <ShieldCheck className="text-primary shrink-0" size={24} />
             <span>Security & Authentication</span>
           </h1>
           <p className="text-xs text-secondary mt-0.5">
@@ -81,7 +81,7 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
       />
 
       {/* Main Tabbed Container */}
-      <div className="rounded-2xl border border-indigo-500/20 bg-card shadow-card overflow-hidden">
+      <div className="rounded-2xl border border-primary/20 bg-card shadow-card overflow-hidden">
         {/* Tabs */}
         <ManagerSettingsSecurityTabs
           activeTab={activeTab}

@@ -1,7 +1,7 @@
 'use client';
 
 import { ManagerAttendanceAbsenteeLeaveSection } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeLeaveSection';
-import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/ManagerAttendanceAbsenteeReportDemoRepository';
+import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 import {
   AlertTriangle,
   Calendar,
@@ -74,14 +74,14 @@ export function ManagerAttendanceAbsenteeDetailsModal({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
+                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
                   {absentee.smartId}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-primary-subtle text-primary border border-border">
+                <span className="text-micro px-2 py-0.5 rounded-full font-bold uppercase bg-primary-subtle text-primary border border-border">
                   {absentee.shift} Shift
                 </span>
                 {absentee.excused && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                  <span className="text-micro px-2 py-0.5 rounded-full font-bold uppercase bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                     Excused Leave
                   </span>
                 )}
@@ -124,7 +124,7 @@ export function ManagerAttendanceAbsenteeDetailsModal({
                   ? 'Critical Unexcused Absence'
                   : 'Attendance Concern'}
               </span>
-              <span className="text-[11px] text-secondary">
+              <span className="text-micro text-secondary">
                 {absentee.excused
                   ? `Reason: ${absentee.leaveReason || 'Authorized Leave'}`
                   : isCritical
@@ -141,14 +141,14 @@ export function ManagerAttendanceAbsenteeDetailsModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Calendar size={12} className="text-primary" /> Last Attended Date
             </span>
             <p className="font-semibold text-primary">{absentee.lastSeen}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <ShieldCheck size={12} className="text-emerald-600 dark:text-emerald-400" /> Parent Alert Status
             </span>
             <p className={`font-semibold ${absentee.notified ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
@@ -157,14 +157,14 @@ export function ManagerAttendanceAbsenteeDetailsModal({
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Phone size={12} className="text-indigo-600 dark:text-indigo-400" /> Parent Contact
             </span>
             <span className="font-semibold font-mono text-primary">{absentee.parentPhone || '—'}</span>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+            <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
               <Mail size={12} className="text-sky-600 dark:text-sky-400" /> Registered Email
             </span>
             <p className="font-semibold text-primary truncate" title={absentee.parentEmail}>

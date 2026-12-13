@@ -65,16 +65,16 @@ export function ManagerDashboardOverviewHeaderBar({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-micro font-semibold bg-success/10 text-success border border-success/20">
+              <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               Live Operations Active
             </span>
             {/* Real-Time Live Headcount Badge */}
             <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30"
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-micro font-bold bg-primary/15 text-primary border border-primary/30"
               title="Real-time inside library study hall"
             >
-              <Users size={12} className="text-indigo-600 dark:text-indigo-400" />
+              <Users size={12} className="text-primary" />
               <span>In Hall Now: <strong>{liveHeadcount}</strong> Students ({occupancyPct}% Full)</span>
             </span>
           </div>
@@ -99,7 +99,7 @@ export function ManagerDashboardOverviewHeaderBar({
           </button>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.REPORTS}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-xs motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary-hover shadow-xs motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
           >
             <TrendingUp size={14} />
             <span>{tManagerUi('view_reports')}</span>
@@ -114,29 +114,29 @@ export function ManagerDashboardOverviewHeaderBar({
             Quick Actions:
           </span>
           <Link
-            href="/frontend_manager/manager_members/members_new_admission"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm shadow-slate-200/60 dark:shadow-indigo-950/40 motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+            href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.NEW_ADMISSION}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold shadow-sm motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
           >
             <UserPlus size={13} />
             <span>+ New Admission</span>
           </Link>
           <Link
-            href="/frontend_manager/manager_members/members_enquiries?view=add"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            href={`${MANAGER_DASHBOARD_OVERVIEW_ROUTES.CRM_ENQUIRIES}?view=add`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-info/15 text-info border border-info/30 hover:bg-info/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             <Plus size={13} />
             <span>+ New Enquiry</span>
           </Link>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.FINANCE_COLLECT_FEE}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success/15 text-success border border-success/30 hover:bg-success/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             <IndianRupee size={13} />
             <span>Collect Fee</span>
           </Link>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_QR_SCANNER}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent/15 text-accent border border-accent/30 hover:bg-accent/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             <QrCode size={13} />
             <span>Scan QR / Attendance</span>

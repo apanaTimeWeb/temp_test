@@ -24,7 +24,7 @@ export function AdminCommunicationNotificationCenterKpis({
         </div>
         <p className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary tabular-nums">{totalAlerts}</p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-text-secondary pt-2 border-t border-border">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-info-text bg-info-bg border-info text-[10px]">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-info-text bg-info-bg border-info text-xs">
             System Broadcasts
           </span>
         </div>
@@ -39,7 +39,7 @@ export function AdminCommunicationNotificationCenterKpis({
         </div>
         <p className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-warning-text tabular-nums">{unreadCount}</p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-text-secondary pt-2 border-t border-border">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-warning-text bg-warning-bg border-warning text-[10px]">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-warning-text bg-warning-bg border-warning text-xs">
             Action Required
           </span>
         </div>
@@ -54,7 +54,7 @@ export function AdminCommunicationNotificationCenterKpis({
         </div>
         <p className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-danger-text tabular-nums">{highPriorityCount}</p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-text-secondary pt-2 border-t border-border">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-danger-text bg-danger-bg border-danger text-[10px]">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-danger-text bg-danger-bg border-danger text-xs">
             Urgent Attention
           </span>
         </div>

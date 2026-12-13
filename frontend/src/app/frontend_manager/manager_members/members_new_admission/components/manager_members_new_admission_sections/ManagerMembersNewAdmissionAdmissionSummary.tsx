@@ -48,7 +48,7 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
               <div className="mgr-summary-divider" />
               {breakdown && breakdown.length > 0 ? (
                 <div className="space-y-1.5 py-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-secondary">Itemized Invoice</p>
+                  <p className="text-micro font-bold uppercase tracking-wider text-secondary">Itemized Invoice</p>
                   {breakdown.map((item) => (
                     <div key={`${item.label}-${item.amount}`} className="flex items-center justify-between text-xs">
                       <span className="text-secondary">{item.label}</span>
@@ -72,7 +72,7 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
                   <span className="mgr-summary-label">{tManagerUi('balance_due')}</span>
                   <div className="flex items-center gap-1.5">
                     <span className="mgr-text-danger">{formatCurrency(balanceMinor, currency)}</span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                    <span className="text-micro font-bold px-1.5 py-0.5 rounded bg-warning-bg text-warning border border-warning-border">
                       Auto Promise
                     </span>
                   </div>
@@ -81,7 +81,7 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
             </> : <p className="mgr-input-hint text-xs text-secondary mt-2" role="status">Select plan, shift, and seat to compute admission invoice</p>}
           </div>
           <div className="mgr-summary-actions">
-            {/* Guard against raw window.confirm; cancel uses structured route navigation */}
+            {/* Cancel uses structured route navigation */}
             {/* BUG-27: Clear button label regardless of validation state; proper disabled state */}
             <button
               type="submit"

@@ -4,7 +4,6 @@ import {
   fetchAdminSecurityDeposits,
   settleAdminSecurityDeposit,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.api';
-import { ADMIN_FINANCE_DEMO_SECURITY_DEPOSITS } from '@/app/frontend_admin/admin_finance/finance_security_deposits/config/admin_finance_security_deposits.demo_data';
 import type {
   AdminFinanceSecurityDeposit,
   SecurityDepositStatus,
@@ -41,17 +40,14 @@ function mapDepositRow(
 }
 
 export function useAdminFinanceSecurityDepositsData(
-  isDemoMode: boolean,
   selectedBranchId: string | undefined,
   selectedBranchName: string | undefined
 ) {
-  const [depositsList, setDepositsList] = useState<AdminFinanceSecurityDeposit[]>(() =>
-    isDemoMode ? [...ADMIN_FINANCE_DEMO_SECURITY_DEPOSITS] : []
-  );
+  const [depositsList, setDepositsList] = useState<AdminFinanceSecurityDeposit[]>([]);
   const [depositUuidMap, setDepositUuidMap] = useState<Record<number, string>>({});
 
+  // Effect contract: fetch live security deposits on branch change; cleanup prevents stale updates.
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchAdminSecurityDeposits(selectedBranchId)
       .then((res) => {
@@ -78,7 +74,7 @@ export function useAdminFinanceSecurityDepositsData(
         }
       });
     return () => { active = false; };
-  }, [isDemoMode, selectedBranchName, selectedBranchId]);
+  }, [selectedBranchName, selectedBranchId]);
 
   const confirmRefund = (target: AdminFinanceSecurityDeposit, refundMode: 'cash' | 'upi' | 'bank', onDone: () => void) => {
     const netRefund = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
@@ -88,7 +84,6 @@ export function useAdminFinanceSecurityDepositsData(
       toast.success(`Exit clearance complete! Refund of ₹${netRefund.toLocaleString('en-IN')} disbursed for ${target.studentName} via ${refundMode.toUpperCase()}.`, { id: 'security-deposit-refund-complete' });
       onDone();
     };
-    if (isDemoMode) { applyRefund(); return; }
     const backendId = depositUuidMap[target.id];
     if (!backendId) { toast.error('Unable to resolve security deposit ID.', { id: 'security-deposit-refund-error' }); return; }
     void settleAdminSecurityDeposit(backendId, {
@@ -108,7 +103,7 @@ export function useAdminFinanceSecurityDepositsData(
     const amt = Number(amountStr) || 0;
     const newDeductionTotal = (target.deductionAmount || 0) + amt;
     const reasonText = reasonStr.trim() || 'Penalty';
-    if (!isDemoMode && newDeductionTotal >= target.depositAmount) {
+    if (newDeductionTotal >= target.depositAmount) {
       const backendId = depositUuidMap[target.id];
       if (!backendId) { toast.error('Unable to resolve security deposit ID.', { id: 'security-deposit-deduction-error' }); return; }
       void settleAdminSecurityDeposit(backendId, {

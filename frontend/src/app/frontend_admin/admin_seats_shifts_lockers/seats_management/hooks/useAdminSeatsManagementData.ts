@@ -1,10 +1,10 @@
 'use client';
+// DATA FLOW: AdminSeatsManagementPage -> useAdminSeatsManagementData -> admin_seats_management.api -> backend.
 
 import {
   fetchAdminSeats,
   updateAdminSeatStatus,
 } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/api/admin_seats_management.api';
-import { ADMIN_SEATS_DEMO_SEATS } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/config/admin_seats_management.demo_data';
 import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_management/types/AdminSeatsManagementComponentTypes';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -29,16 +29,14 @@ function mapSeatRow(
 }
 
 export function useAdminSeatsManagementData(
-  isDemoMode: boolean,
   selectedBranchId: string | undefined,
   selectedBranchName: string | undefined,
   branches: readonly { id: string; name: string }[]
 ) {
-  const [liveSeats, setLiveSeats] = useState<Seat[]>([]);
-  const [demoSeats, setDemoSeats] = useState<Seat[]>(() => (isDemoMode ? ADMIN_SEATS_DEMO_SEATS : []));
+  const [seats, setSeats] = useState<Seat[]>([]);
 
+  // Effect contract: fetch live seats on branch change; cleanup prevents stale state updates.
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     const branchNameById = new Map((branches ?? []).map((b) => [b.id, b.name]));
     void fetchAdminSeats(selectedBranchId)
@@ -46,7 +44,7 @@ export function useAdminSeatsManagementData(
         if (!active) return;
         if (!res.success) {
           toast.error(res.message || 'Failed to load seats', { id: 'admin-seats-load-error' });
-          setLiveSeats([]);
+          setSeats([]);
           return;
         }
         const rows = Array.isArray(res.data)
@@ -54,42 +52,34 @@ export function useAdminSeatsManagementData(
           : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
             ? ((res.data as { items: unknown[] }).items)
             : [];
-        setLiveSeats(rows.map((raw) => mapSeatRow(raw as Record<string, unknown>, branchNameById, selectedBranchName)));
+        setSeats(rows.map((raw) => mapSeatRow(raw as Record<string, unknown>, branchNameById, selectedBranchName)));
       })
       .catch((err) => {
         if (active) {
-          setLiveSeats([]);
+          setSeats([]);
           toast.error(err instanceof Error ? err.message : 'Failed to load seats', { id: 'admin-seats-load-error' });
         }
       });
     return () => { active = false; };
-  }, [branches, isDemoMode, selectedBranchName, selectedBranchId]);
+  }, [branches, selectedBranchName, selectedBranchId]);
 
-  const handleToggleMaintenance = useCallback(
-    (seat: Seat) => {
-      const nextUiStatus: SeatStatus = seat.status === 'Working' ? 'Maintenance' : 'Working';
-      const nextBackendStatus = nextUiStatus === 'Maintenance' ? 'MAINTENANCE' : 'FREE';
-      const today = new Date().toISOString().slice(0, 10);
-      if (!isDemoMode) {
-        void updateAdminSeatStatus(seat.id, { status: nextBackendStatus, lastMaintenanceDate: today })
-          .then((res) => {
-            if (!res.success) {
-              toast.error(res.message || 'Failed to update seat status', { id: 'admin-seats-status-error' });
-              return;
-            }
-            setLiveSeats((prev) => prev.map((s) => (s.id === seat.id ? { ...s, status: nextUiStatus, lastMaintenance: today } : s)));
-            toast.success(`Seat ${seat.seatNo} marked ${nextUiStatus}`, { id: 'admin-seats-status-success' });
-          })
-          .catch((err) => {
-            toast.error(err instanceof Error ? err.message : 'Failed to update seat status', { id: 'admin-seats-status-error' });
-          });
-        return;
-      }
-      setDemoSeats((prev) => prev.map((s) => (s.id === seat.id ? { ...s, status: nextUiStatus, lastMaintenance: today } : s)));
-      toast.success(`Seat ${seat.seatNo} marked ${nextUiStatus}`, { id: 'admin-seats-status-success' });
-    },
-    [isDemoMode]
-  );
+  const handleToggleMaintenance = useCallback((seat: Seat) => {
+    const nextUiStatus: SeatStatus = seat.status === 'Working' ? 'Maintenance' : 'Working';
+    const nextBackendStatus = nextUiStatus === 'Maintenance' ? 'MAINTENANCE' : 'FREE';
+    const today = new Date().toISOString().slice(0, 10);
+    void updateAdminSeatStatus(seat.id, { status: nextBackendStatus, lastMaintenanceDate: today })
+      .then((res) => {
+        if (!res.success) {
+          toast.error(res.message || 'Failed to update seat status', { id: 'admin-seats-status-error' });
+          return;
+        }
+        setSeats((prev) => prev.map((s) => (s.id === seat.id ? { ...s, status: nextUiStatus, lastMaintenance: today } : s)));
+        toast.success(`Seat ${seat.seatNo} marked ${nextUiStatus}`, { id: 'admin-seats-status-success' });
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update seat status', { id: 'admin-seats-status-error' });
+      });
+  }, []);
 
-  return { seats: isDemoMode ? demoSeats : liveSeats, handleToggleMaintenance };
+  return { seats, handleToggleMaintenance };
 }

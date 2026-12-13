@@ -122,11 +122,11 @@ export function ManagerSeatsMatrixTableView({
                   <td className="py-3 px-4">
                     <span
                       className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${seat.status === 'free'
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                        ? 'bg-success-bg text-success border border-success-border'
                         : seat.status === 'occupied'
-                          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                          ? 'bg-danger-bg text-danger border border-danger-border'
                           : seat.status === 'expiring'
-                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                            ? 'bg-warning-bg text-warning border border-warning-border'
                             : seat.status === 'maintenance'
                               ? 'bg-secondary/15 text-secondary border border-border'
                               : 'bg-floating text-secondary border border-border'
@@ -147,23 +147,13 @@ export function ManagerSeatsMatrixTableView({
                     {seat.student ? (
                       <div className="flex items-center justify-between group max-w-[200px]">
                         <div>
-                          <button
-                            type="button"
-                            onClick={() => (onViewStudentProfile ? onViewStudentProfile(seat) : onSelectSeat(seat))}
-                            className="font-semibold text-primary block leading-tight hover:text-indigo-400 hover:underline text-left cursor-pointer motion-safe:transition-colors"
-                            title={`Preview Profile & KYC of ${seat.student}`}
-                          >
+                          <button type="button" onClick={() => (onViewStudentProfile ? onViewStudentProfile(seat) : onSelectSeat(seat))} className="font-semibold text-primary block leading-tight hover:text-primary hover:underline text-left cursor-pointer motion-safe:transition-colors" title={`Preview Profile & KYC of ${seat.student}`}>
                             {seat.student}
                           </button>
                           <span className="text-xs text-secondary font-mono">{seat.smartId || '—'}</span>
                         </div>
                         {onViewStudentProfile && (
-                          <button
-                            type="button"
-                            onClick={() => onViewStudentProfile(seat)}
-                            title={`Directly View Profile & KYC of ${seat.student}`}
-                            className="opacity-70 group-hover:opacity-100 p-1 rounded-md text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/15 hover:text-indigo-300 motion-safe:transition-all cursor-pointer ml-1.5 shrink-0"
-                          >
+                          <button type="button" onClick={() => onViewStudentProfile(seat)} title={`Directly View Profile & KYC of ${seat.student}`} className="opacity-70 group-hover:opacity-100 p-1 rounded-md text-primary hover:bg-primary-subtle motion-safe:transition-all cursor-pointer ml-1.5 shrink-0">
                             <ShieldCheck size={14} />
                           </button>
                         )}
@@ -189,14 +179,8 @@ export function ManagerSeatsMatrixTableView({
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center gap-1.5 justify-end">
                       {seat.student && onViewStudentProfile && (
-                        <button
-                          type="button"
-                          onClick={() => onViewStudentProfile(seat)}
-                          className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/15 border border-indigo-500/20 motion-safe:transition-all cursor-pointer"
-                          title={`Direct Profile & KYC of ${seat.student}`}
-                        >
-                          <ShieldCheck size={12} />
-                          <span className="hidden sm:inline">Profile</span>
+                        <button type="button" onClick={() => onViewStudentProfile(seat)} className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg text-primary hover:bg-primary-subtle border border-primary/20 motion-safe:transition-all cursor-pointer" title={`Direct Profile & KYC of ${seat.student}`}>
+                          <ShieldCheck size={12} /><span className="hidden sm:inline">Profile</span>
                         </button>
                       )}
                       <button

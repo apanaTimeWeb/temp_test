@@ -94,8 +94,8 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               <p className="text-xs text-muted-foreground mt-0.5">
                 Smart ID: <strong className="text-foreground font-mono">{student.smartId}</strong> • Seat: <strong className="text-foreground">{student.seat || 'General'}</strong> • Shift: <strong className="text-foreground">{student.shift}</strong> • Plan: <strong className="text-foreground">{student.plan}</strong>
               </p>
-              <div className="flex items-center gap-1.5 mt-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+              <div className="flex items-center gap-1.5 mt-1.5 text-micro font-semibold text-success">
+                <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 <span>System API: Auto-dispatched 1x Welcome SMS & Digital ID Link to +91 {cleanPhone}</span>
               </div>
             </div>
@@ -107,7 +107,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               type="button"
               onClick={() => setShowWhatsAppConfirm(true)}
               aria-label="Send Welcome and ID Card via WhatsApp to student"
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
               title="Resend ID Card via WhatsApp Web (Free • Zero API Cost)"
             >
               <MessageSquare size={15} />
@@ -139,16 +139,16 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
         {/* Partial Payment / Auto Payment Promise Notification */}
         {student.isPartialPayment && Number(student.balanceDue) > 0 && (
-          <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-700 dark:text-amber-200">
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-warning">
             <div className="flex items-center gap-2">
-              <AlertCircle size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
+              <AlertCircle size={16} className="text-warning shrink-0" />
               <span>
                 Token advance of <strong>{formatAdmissionInr(Number(student.amountPaid))}</strong> received. Balance of <strong>{formatAdmissionInr(Number(student.balanceDue))}</strong> auto-scheduled in Payment Promises for <strong>{student.promiseDueDate || '7 days'}</strong>.
               </span>
             </div>
             <Link
               href={`/frontend_manager/manager_finance/finance_payment_promises?smartId=${encodeURIComponent(student.smartId)}`}
-              className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-300 hover:text-amber-100 underline shrink-0"
+              className="inline-flex items-center gap-1 font-bold text-warning hover:opacity-80 underline shrink-0"
             >
               View in Payment Promises →
             </Link>
@@ -157,8 +157,8 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
         {/* Refundable Security Deposit Tag */}
         {student.securityDeposit && Number(student.securityDeposit) > 0 && (
-          <div className="text-xs text-indigo-700 dark:text-indigo-300 flex items-center gap-2 px-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0" />
+          <div className="text-xs text-primary flex items-center gap-2 px-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
             <span>
               Refundable Security Deposit of <strong>{formatAdmissionInr(Number(student.securityDeposit))}</strong> recorded in Security Deposits ledger.
             </span>
@@ -195,7 +195,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               <button
                 type="button"
                 onClick={handleConfirmSendWhatsApp}
-                className="px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                className="px-4 py-2 text-xs font-bold rounded-lg bg-success hover:opacity-90 text-white shadow-sm"
               >
                 Send via WhatsApp
               </button>

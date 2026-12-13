@@ -112,7 +112,7 @@ export function ManagerLockersManagementStudentDropdown({
 
         {isOpen && (
           <div className="absolute z-50 left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-card shadow-2xl p-1.5 space-y-1 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95">
-            <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-secondary flex items-center justify-between border-b border-border pb-1 mb-1">
+            <div className="px-2.5 py-1 text-micro font-semibold uppercase tracking-wider text-secondary flex items-center justify-between border-b border-border pb-1 mb-1">
               <span>Student Directory</span>
               <span>{filteredStudents.length} Students</span>
             </div>
@@ -147,13 +147,13 @@ export function ManagerLockersManagementStudentDropdown({
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-primary truncate">{student.name}</p>
-                        <p className="text-[10px] text-secondary font-mono truncate">
+                        <p className="text-micro text-secondary font-mono truncate">
                           {student.smartId} · {student.exam}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-surface text-secondary border border-border">
+                      <span className="text-micro font-medium px-2 py-0.5 rounded-md bg-surface text-secondary border border-border">
                         {student.plan}
                       </span>
                       {isSelected && (
@@ -179,11 +179,11 @@ export function ManagerLockersManagementStudentDropdown({
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-primary">{selectedStudent.name}</span>
-                <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded bg-primary-subtle text-primary">
+                <span className="text-micro font-mono font-semibold px-1.5 py-0.2 rounded bg-primary-subtle text-primary">
                   {selectedStudent.smartId}
                 </span>
               </div>
-              <p className="text-[11px] text-secondary mt-0.5">
+              <p className="text-micro text-secondary mt-0.5">
                 Target Exam: {selectedStudent.exam} · Plan: {selectedStudent.plan}
               </p>
             </div>

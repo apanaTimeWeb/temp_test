@@ -78,7 +78,7 @@ export function ManagerDashboardOverviewActionItems({
                   {tManagerUi('my_action_items')}
                 </h2>
                 {timeRangeLabel && (
-                  <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
+                  <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
                     [{timeRangeLabel}]
                   </span>
                 )}
@@ -119,7 +119,7 @@ export function ManagerDashboardOverviewActionItems({
                       <p className="mgr-action-label text-sm font-semibold text-foreground truncate">
                         {localizeKnownTitle(item.title)}
                       </p>
-                      <p className="text-[11px] text-muted-foreground truncate">{meta.desc}</p>
+                      <p className="text-micro text-muted-foreground truncate">{meta.desc}</p>
                     </div>
                   </div>
 

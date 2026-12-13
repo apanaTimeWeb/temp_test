@@ -1,14 +1,12 @@
 'use client';
 // RESPONSIBILITY: AdminProfileEditForm component owned by admin_profile; responsibility folder: admin_profile_forms.
 
-import { ADMIN_PROFILE_DEMO_ACCOUNT } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
 import {
   useAdminSettingsProfileMutations,
   useAdminSettingsProfileRecord,
 } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import { AdminProfileEditSchema,getAdminProfileValidationMessageKey,type AdminProfileEditFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
 import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2,FileText,Mail,Phone,User,UserCog } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -19,31 +17,23 @@ import { toast } from 'sonner';
 /** Owns edit-profile draft validation; it never claims to persist without an approved profile API. */
 export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsProfileFormProps) {
   const t = useTranslations('ADMIN_PROFILE');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<AdminProfileEditFormValues>({
     resolver: zodResolver(AdminProfileEditSchema),
     mode: 'onBlur',
-    defaultValues: isDemoMode
-      ? {
-          fullName: t(ADMIN_PROFILE_DEMO_ACCOUNT.nameKey),
-          phone: ADMIN_PROFILE_DEMO_ACCOUNT.phone,
-          email: ADMIN_PROFILE_DEMO_ACCOUNT.email,
-          bio: t(ADMIN_PROFILE_DEMO_ACCOUNT.bio),
-        }
-      : {
-          fullName: '',
-          phone: '',
-          email: '',
-          bio: '',
-        },
+    defaultValues: {
+      fullName: '',
+      phone: '',
+      email: '',
+      bio: '',
+    },
   });
   useEffect(() => { onDirtyChange(isDirty); }, [isDirty, onDirtyChange]);
 
-  const profile = useAdminSettingsProfileRecord(!isDemoMode);
+  const profile = useAdminSettingsProfileRecord(true);
   const { saveProfile } = useAdminSettingsProfileMutations();
 
   useEffect(() => {
-    if (isDemoMode || !profile) return;
+    if (!profile) return;
     const clean = (v: unknown) => {
       const s = typeof v === 'string' ? v.trim() : '';
       return s === '—' || s === '-' ? '' : s;
@@ -54,24 +44,20 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
       email: clean(profile.contactEmail),
       bio: typeof profile.bio === 'string' ? profile.bio : '',
     });
-  }, [isDemoMode, profile, reset]);
+  }, [profile, reset]);
   const handleValidateDraft = handleSubmit((values) => {
-    if (!isDemoMode) {
-      void saveProfile({
-        libraryName: values.fullName.trim(),
-        contactEmail: values.email.trim(),
-        contactPhone: values.phone.trim(),
+    void saveProfile({
+      libraryName: values.fullName.trim(),
+      contactEmail: values.email.trim(),
+      contactPhone: values.phone.trim(),
+    })
+      .then(() => {
+        reset(values);
+        toast.success('Profile settings saved successfully.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
       })
-        .then(() => {
-          reset(values);
-          toast.success('Profile settings saved successfully.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to save profile settings.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
-        });
-      return;
-    }
-    toast.info(t('EDIT_DRAFT_VALIDATED_BLOCKED'), { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to save profile settings.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
+      });
   });
 
   return (
@@ -260,7 +246,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
               disabled={isSubmitting}
             >
               <CheckCircle2 size={16} strokeWidth={2.2} />
-              <span>{isDemoMode ? t('VALIDATE_DEMO_DRAFT') : 'Save Profile'}</span>
+              <span>Save Profile</span>
             </button>
           </div>
         </div>

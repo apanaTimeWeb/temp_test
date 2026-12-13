@@ -14,7 +14,7 @@ export default function ManagerSettingsSecurityError({
         className="max-w-md w-full rounded-2xl border border-border bg-card p-6 shadow-sm text-center space-y-4"
         role="alert"
       >
-        <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+        <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-danger-bg text-danger">
           <ShieldAlert className="h-6 w-6" />
         </div>
         <div>

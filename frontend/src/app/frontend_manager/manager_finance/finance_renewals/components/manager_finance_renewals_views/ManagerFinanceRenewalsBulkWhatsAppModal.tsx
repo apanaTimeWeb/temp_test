@@ -76,7 +76,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-success text-primary-foreground flex items-center justify-center shadow-sm">
               <MessageSquare size={20} />
             </div>
             <div>
@@ -84,7 +84,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
                 <h2 id="bulk-renewals-whatsapp-title" className="text-base font-bold text-foreground">
                   Bulk Renewal WhatsApp Reminders
                 </h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-primary-foreground">
                   {renewals.length} Students in Queue
                 </span>
               </div>
@@ -113,7 +113,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
             </div>
             <div className="flex items-center gap-3">
               <div className="w-28 sm:w-36 bg-surface-highlight rounded-full h-2.5 overflow-hidden border border-border">
-                <div className={`bg-emerald-600 h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-slow mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPct)))}`} />
+                <div className={`bg-success h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-slow mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPct)))}`} />
               </div>
               {!isComplete && (
                 <button
@@ -178,8 +178,8 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
                       <span className="text-xs text-secondary">{r.plan} • {r.shift}</span>
                     </div>
                     <div className="flex items-center gap-2 mt-1.5 flex-wrap text-xs">
-                      <span className={`px-2 py-0.5 rounded-md font-semibold text-[11px] border ${
-                        isExpired ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+                      <span className={`px-2 py-0.5 rounded-md font-semibold text-micro border ${
+                        isExpired ? 'bg-danger-bg text-danger border-danger/20' : 'bg-warning-bg text-warning border-warning/20'
                       }`}>
                         {isExpired ? `Expired ${Math.abs(r.daysLeft)} days ago` : `Expires in ${r.daysLeft} days`}
                       </span>
@@ -190,7 +190,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
                   </div>
                   <div className="shrink-0 self-end sm:self-auto">
                     {isOpened ? (
-                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-success-bg text-success border border-success/20">
                         <CheckCircle2 size={13} />
                         <span>Sent</span>
                       </span>
@@ -214,7 +214,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
 
         <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-surface">
           <div className="flex items-center gap-1.5 text-xs text-secondary">
-            <ShieldCheck size={14} className="text-emerald-600" />
+            <ShieldCheck size={14} className="text-success" />
             <span>Anti-spam click-to-chat protected</span>
           </div>
           <div className="flex items-center gap-2">
@@ -229,7 +229,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
               <button
                 type="button"
                 onClick={onComplete}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-primary-foreground shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
               >
                 All Done &amp; Dismiss
               </button>

@@ -4,10 +4,8 @@ import {
   fetchManagerPaymentPromises,
   markManagerPaymentPromisePaid,
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/api/manager_finance_payment_promises.api';
-import { MANAGER_FINANCE_PAYMENT_PROMISE_SAMPLE_FIXTURES } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDemoRepository';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -21,12 +19,9 @@ function parsePromisesPayload(data: unknown): ManagerFinancePaymentPromisesPayme
   return [];
 }
 
-/** Manages live payment promise records, demo-vs-live separation, and mark-paid mutations. */
+/** Manages live payment promise records and mark-paid mutations. */
 export function useManagerFinancePaymentPromisesData(todayDateStr: string) {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [promisesList, setPromisesList] = useState<ManagerFinancePaymentPromisesPaymentPromiseSample[]>(() =>
-    isDemoMode ? MANAGER_FINANCE_PAYMENT_PROMISE_SAMPLE_FIXTURES : [],
-  );
+  const [promisesList, setPromisesList] = useState<ManagerFinancePaymentPromisesPaymentPromiseSample[]>([]);
 
   const loadPromises = useCallback(async (isActive?: () => boolean) => {
     try {
@@ -47,39 +42,34 @@ export function useManagerFinancePaymentPromisesData(todayDateStr: string) {
   }, []);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void loadPromises(() => active);
     return () => {
       active = false;
     };
-  }, [isDemoMode, loadPromises]);
+  }, [loadPromises]);
 
   const markPromisePaid = useCallback(
     async (promise: ManagerFinancePaymentPromisesPaymentPromiseSample): Promise<{ ok: boolean; error?: string }> => {
-      if (!isDemoMode) {
-        try {
-          const res = await markManagerPaymentPromisePaid(String(promise.id), createIdempotencyKey());
-          if (!res.success) {
-            const message = res.message || 'Failed to mark promise paid.';
-            toast.error(message, { id: 'payment-promises-mark-paid-error' });
-            return { ok: false, error: message };
-          }
-        } catch (err) {
-          const message = err instanceof Error ? err.message : 'Failed to mark promise paid.';
+      try {
+        const res = await markManagerPaymentPromisePaid(String(promise.id), createIdempotencyKey());
+        if (!res.success) {
+          const message = res.message || 'Failed to mark promise paid.';
           toast.error(message, { id: 'payment-promises-mark-paid-error' });
           return { ok: false, error: message };
         }
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to mark promise paid.';
+        toast.error(message, { id: 'payment-promises-mark-paid-error' });
+        return { ok: false, error: message };
       }
       setPromisesList((prev) =>
         prev.map((item) => (item.id === promise.id ? { ...item, status: 'fulfilled', fulfilledDate: todayDateStr, daysUntilDue: 0 } : item)),
       );
-      if (!isDemoMode) {
-        void loadPromises();
-      }
+      void loadPromises();
       return { ok: true };
     },
-    [isDemoMode, loadPromises, todayDateStr],
+    [loadPromises, todayDateStr],
   );
 
   return {

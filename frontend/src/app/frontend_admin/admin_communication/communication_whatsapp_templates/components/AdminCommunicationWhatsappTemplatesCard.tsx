@@ -61,17 +61,17 @@ export function AdminCommunicationWhatsappTemplatesCard({
               </h3>
               <div className="flex items-center gap-2 mt-0.5">
                 {template.category && (
-                  <span className="text-[10px] font-semibold text-success-text uppercase tracking-wider">
+                  <span className="text-xs font-semibold text-success-text uppercase tracking-wider">
                     {template.category}
                   </span>
                 )}
                 {isAutoApi ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-info-text bg-info-bg border border-info px-1.5 py-0.5 rounded">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-info-text bg-info-bg border border-info px-1.5 py-0.5 rounded">
                     <Server size={10} className="text-info-text" />
                     Server API (1x Auto)
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-success-text bg-success-bg border border-success px-1.5 py-0.5 rounded">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg border border-success px-1.5 py-0.5 rounded">
                     <Smartphone size={10} className="text-success-text" />
                     WhatsApp Web (Free)
                   </span>
@@ -80,13 +80,13 @@ export function AdminCommunicationWhatsappTemplatesCard({
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-full shrink-0">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-full shrink-0">
             Approved
           </span>
         </div>
 
         {template.triggerEvent && (
-          <div className="flex items-center gap-1.5 text-[11px] text-text-secondary">
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary">
             <Clock size={12} className="text-text-secondary shrink-0" />
             <span className="truncate">Trigger: {template.triggerEvent}</span>
           </div>
@@ -95,7 +95,7 @@ export function AdminCommunicationWhatsappTemplatesCard({
 
       <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
         <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-inner">
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-border text-[10px] text-text-secondary">
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-border text-xs text-text-secondary">
             <span className="font-semibold text-success-text flex items-center gap-1">
               <ShieldCheck size={12} />
               {ADMIN_BRAND_CONFIG.displayName || 'Smart Library'}
@@ -112,11 +112,11 @@ export function AdminCommunicationWhatsappTemplatesCard({
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-text-secondary pt-1">
+        <div className="flex items-center justify-between text-xs text-text-secondary pt-1">
           <span className="font-mono text-text-secondary">
             {template.body.length} / {ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS} chars
           </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface border border-border font-mono text-info-text">
+          <span className="text-xs px-1.5 py-0.5 rounded-md bg-surface border border-border font-mono text-info-text">
             7 Tokens
           </span>
         </div>

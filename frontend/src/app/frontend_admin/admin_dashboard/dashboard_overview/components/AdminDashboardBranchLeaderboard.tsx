@@ -3,90 +3,16 @@
 import { AdminDashboardBranchLeaderboardRow } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboardRow';
 import { getAdminDashboardTimeMultiplier } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
 import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
-import { fetchAdminDashboardBranchSummary } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import {
+  type AdminDashboardTimeRange,
+  type BranchBenchmarkItem,
+  useAdminDashboardBranchLeaderboard,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/hooks/useAdminDashboardBranchLeaderboard';
 import { ArrowDown, ArrowUp, ArrowUpDown, Trophy } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
-export type AdminDashboardTimeRange = 'today' | 'this_week' | 'this_month' | 'custom';
-
-export interface BranchBenchmarkItem {
-  id: string;
-  name: string;
-  city: string;
-  managerName: string;
-  totalSeats: number;
-  occupiedSeats: number;
-  occupancyRate: number; // percentage (e.g. 92)
-  revenueMtdRupees: number; // in ₹
-  expensesMtdRupees: number; // in ₹
-  netProfitRupees: number; // in ₹
-  renewalRate: number; // percentage (e.g. 88)
-  topBottleneck: string;
-  revenueDisplay?: number;
-  expensesDisplay?: number;
-  profitDisplay?: number;
-}
-
-export const BRANCH_BENCHMARK_DATA: BranchBenchmarkItem[] = [
-  {
-    id: 'br-laxmi-nagar',
-    name: 'Laxmi Nagar Hub',
-    city: 'East Delhi',
-    managerName: 'Priya Verma',
-    totalSeats: 120,
-    occupiedSeats: 110,
-    occupancyRate: 92,
-    revenueMtdRupees: 165000,
-    expensesMtdRupees: 35000,
-    netProfitRupees: 130000,
-    renewalRate: 88,
-    topBottleneck: 'Night Shift Vacancy (28 seats available 10PM-6AM)',
-  },
-  {
-    id: 'br-karol-bagh',
-    name: 'Karol Bagh Central',
-    city: 'Central Delhi',
-    managerName: 'Rahul Sharma',
-    totalSeats: 100,
-    occupiedSeats: 89,
-    occupancyRate: 89,
-    revenueMtdRupees: 210000,
-    expensesMtdRupees: 58000,
-    netProfitRupees: 152000,
-    renewalRate: 84,
-    topBottleneck: 'Silent Zone AC Servicing Overdue',
-  },
-  {
-    id: 'br-mukherjee-nagar',
-    name: 'Mukherjee Nagar Study Center',
-    city: 'North Delhi',
-    managerName: 'Vikas Kumar',
-    totalSeats: 150,
-    occupiedSeats: 129,
-    occupancyRate: 86,
-    revenueMtdRupees: 180000,
-    expensesMtdRupees: 44000,
-    netProfitRupees: 136000,
-    renewalRate: 79,
-    topBottleneck: 'Weekend Full-Day Attendance Drop (-38%)',
-  },
-  {
-    id: 'br-noida-62',
-    name: 'Noida Sector 62 Campus',
-    city: 'Noida (NCR)',
-    managerName: 'Sunita Rao',
-    totalSeats: 100,
-    occupiedSeats: 58,
-    occupancyRate: 58,
-    revenueMtdRupees: 78000,
-    expensesMtdRupees: 42000,
-    netProfitRupees: 36000,
-    renewalRate: 45,
-    topBottleneck: 'Expired Unrenewed Members (42 unrenewed leads)',
-  },
-];
+export type { AdminDashboardTimeRange, BranchBenchmarkItem };
 
 type SortMetric = 'profit' | 'occupancy' | 'renewal' | 'revenue' | 'expenses' | 'branch';
 
@@ -101,44 +27,9 @@ export function AdminDashboardBranchLeaderboard({
 }) {
   const t = useTranslations('ADMIN_DASHBOARD');
   const locale = useLocale();
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveBranches, setLiveBranches] = useState<BranchBenchmarkItem[]>([]);
+  const { liveBranches } = useAdminDashboardBranchLeaderboard(timeRange);
   const [sortBy, setSortBy] = useState<SortMetric>('profit');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    const apiRange = timeRange === 'this_month' ? 'thisMonth' : 'thisMonth';
-    void fetchAdminDashboardBranchSummary(apiRange)
-      .then((res) => {
-        if (!active || !res.success || !res.data || !Array.isArray(res.data.branchSummary)) return;
-        const mapped: BranchBenchmarkItem[] = res.data.branchSummary.map((row) => {
-          const totalSeats = Number(row.totalSeats ?? 0);
-          const occupiedSeats = Number(row.occupiedSeats ?? 0);
-          const revRupees = Math.round(Number(row.revenueMinor ?? 0) / 100);
-          return {
-            id: String(row.branchId ?? row.branchName ?? ''),
-            name: String(row.branchName ?? 'Branch'),
-            city: '—',
-            managerName: '—',
-            totalSeats,
-            occupiedSeats,
-            occupancyRate: totalSeats > 0 ? Math.round((occupiedSeats / totalSeats) * 100) : 0,
-            revenueMtdRupees: Number.isFinite(revRupees) ? revRupees : 0,
-            expensesMtdRupees: 0,
-            netProfitRupees: Number.isFinite(revRupees) ? revRupees : 0,
-            renewalRate: 0,
-            topBottleneck: occupiedSeats === 0 && totalSeats > 0 ? 'Low seat occupancy' : '—',
-          };
-        });
-        setLiveBranches(mapped);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, timeRange]);
 
   const formatRupees = (amount: number) => formatAdminDashboardCurrency(amount, locale);
 
@@ -154,14 +45,13 @@ export function AdminDashboardBranchLeaderboard({
   const multiplier = getAdminDashboardTimeMultiplier(timeRange, customStartDate, customEndDate);
 
   const adjustedBranches = useMemo(() => {
-    const source = isDemoMode ? BRANCH_BENCHMARK_DATA : liveBranches;
-    return source.map((b) => ({
+    return liveBranches.map((b) => ({
       ...b,
       revenueDisplay: Math.round(b.revenueMtdRupees * multiplier),
       expensesDisplay: Math.round(b.expensesMtdRupees * multiplier),
       profitDisplay: Math.round(b.netProfitRupees * multiplier),
     }));
-  }, [isDemoMode, liveBranches, multiplier]);
+  }, [liveBranches, multiplier]);
 
   const sortedBranches = useMemo(() => {
     return [...adjustedBranches].sort((a, b) => {

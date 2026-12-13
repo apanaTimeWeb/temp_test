@@ -1,14 +1,13 @@
 // RESPONSIBILITY: Bulk override and scope-reset operations for SuperAdmin Feature Governance.
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
-import type { TenantModuleOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
-import type { MockTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/mocks/fixtures/superadmin_features_overview.fixtures';
+import type { TenantModuleOverride, FeatureTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import {
   filterOutOverride,
   createBulkOverrides,
 } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overrides_helpers';
 
 interface UseBulkOverridesProps {
-  selectedTenant: MockTenantOption | undefined;
+  selectedTenant: FeatureTenantOption | undefined;
   selectedTenantId: string;
   selectedBranch: { id: string; name: string } | undefined;
   selectedBranchId: string;

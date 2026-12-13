@@ -12,7 +12,7 @@ import {
   exportFinancialReportExcel,
   printFinancialReport,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/utils/AdminAccountsFinancialReportsExporter';
-import { BarChart3, Calendar, Download, FileSpreadsheet, Printer } from 'lucide-react';
+import { AlertTriangle, BarChart3, Calendar, Download, FileSpreadsheet, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -22,7 +22,7 @@ export function AdminAccountsFinancialReportsPage() {
   const [period, setPeriod] = useState<AdminAccountingFinancialReportPeriod>('monthly');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
-  const { isDemoMode, rows, sourceMonthly, sourceCategories } = useAdminAccountsFinancialReportsData(period, customStartDate, customEndDate);
+  const { isLoading, isError, errorMessage, refetch, rows, sourceMonthly, sourceCategories } = useAdminAccountsFinancialReportsData(period, customStartDate, customEndDate);
 
   const totalIncomeMinor = rows.reduce((sum, row) => sum + row.incomeMinor, 0);
   const totalExpenseMinor = rows.reduce((sum, row) => sum + row.expenseMinor, 0);
@@ -59,6 +59,29 @@ export function AdminAccountsFinancialReportsPage() {
 
   return (
     <div className="space-y-6">
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage || 'Failed to load financial reports.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
+      {isLoading && sourceMonthly.length === 0 && (
+        <div role="status" aria-label="Loading financial reports" className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
+      )}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-2">
           <div className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
@@ -69,8 +92,7 @@ export function AdminAccountsFinancialReportsPage() {
           <p className="text-sm text-text-secondary">{t('SUBTITLE')}</p>
         </div>
 
-        {isDemoMode && (
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1.5 rounded-xl border border-border bg-card p-1 shadow-card">
               <button
                 type="button"
@@ -129,10 +151,9 @@ export function AdminAccountsFinancialReportsPage() {
               ))}
             </div>
           </div>
-        )}
       </div>
 
-      {isDemoMode && period === 'custom' && (
+      {period === 'custom' && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
           <div className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary">
             <Calendar className="h-4 w-4 text-primary" aria-hidden="true" />

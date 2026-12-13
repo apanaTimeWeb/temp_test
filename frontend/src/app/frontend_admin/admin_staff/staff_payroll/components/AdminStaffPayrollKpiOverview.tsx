@@ -34,7 +34,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
               </div>
             </div>
             <p className={`relative z-10 mt-2 text-xl sm:text-2xl font-black tracking-tight tabular-nums ${valueColor}`}>{value}</p>
-            <span className="relative z-10 mt-2 block border-t border-border pt-1.5 text-[11px] font-medium text-text-secondary">{sub}</span>
+            <span className="relative z-10 mt-2 block border-t border-border pt-1.5 text-micro font-medium text-text-secondary">{sub}</span>
           </div>
         ))}
 
@@ -53,7 +53,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
               aria-label={t('KPI_PAYOUT_PROGRESS')}
             />
           </div>
-          <span className="mt-2 block text-[11px] text-text-secondary">Completion rate</span>
+          <span className="mt-2 block text-micro text-text-secondary">Completion rate</span>
         </div>
       </div>
 

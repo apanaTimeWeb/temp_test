@@ -31,7 +31,7 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
         <div className="flex justify-between items-center px-1">
           <div>
             <span className="font-bold text-xs text-primary block text-left">{studentName}</span>
-            <span className="font-mono text-[11px] text-secondary block text-left">{smartId}</span>
+            <span className="font-mono text-micro text-secondary block text-left">{smartId}</span>
           </div>
           <button
             type="button"

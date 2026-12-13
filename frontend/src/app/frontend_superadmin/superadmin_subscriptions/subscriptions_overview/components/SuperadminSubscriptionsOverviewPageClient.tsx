@@ -2,7 +2,8 @@
 
 import { useMemo } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { ShieldCheck, Building2, Package, CheckCircle, Clock, AlertTriangle, History, Edit, MessageSquare, Mail} from 'lucide-react';
+import SuperadminSubscriptionsOverviewListSkeleton from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewListSkeleton';
+import { ShieldCheck, Building2, Package, CheckCircle, Clock, AlertTriangle, History, Edit, MessageSquare, Mail, AlertCircle } from 'lucide-react';
 import SuperadminSubscriptionsOverviewSemanticTable, {
   type SemanticColumnDef,
   type SemanticCellParams,
@@ -34,6 +35,8 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const {
     subscribers,
+    loading,
+    errorMessage,
     filteredSubscribers,
     searchQuery,
     setSearchQuery,
@@ -64,8 +67,8 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             <Building2 size={15} />
           </div>
           <div>
-            <span className="font-semibold text-slate-900 dark:text-slate-100">{String(p.value ?? '')}</span>
-            <div className="text-[11px] text-slate-600 dark:text-slate-400">{String(p.data?.email || p.data?.phone || 'Central Library Account')}</div>
+            <span className="font-semibold text-text-primary">{String(p.value ?? '')}</span>
+            <div className="text-xs text-text-secondary">{String(p.data?.email || p.data?.phone || 'Central Library Account')}</div>
           </div>
         </div>
       ),
@@ -80,7 +83,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             <Package size={11} className="text-indigo-600 dark:text-indigo-400" />
             {String(p.value ?? '')}
           </span>
-          <span className="text-[10px] text-slate-600 dark:text-slate-400">{String(p.data?.branchesCount ?? 1)} Branches Allowed</span>
+          <span className="text-xs text-text-secondary">{String(p.data?.branchesCount ?? 1)} Branches Allowed</span>
         </div>
       ),
     },
@@ -91,7 +94,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       cellRenderer: (p: SemanticCellParams) => (
         <div>
           <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{formatSuperadminSubscriptionsMajorPreviewCurrency(Number(p.data?.mrr ?? 0), 'INR', locale)}</p>
-          <span className="inline-flex rounded bg-slate-100/80 dark:bg-slate-800/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-400">
+          <span className="inline-flex rounded bg-surface px-1.5 py-0.5 text-xs font-semibold text-text-secondary">
             {String(p.data?.cycle || 'Monthly')}
           </span>
         </div>
@@ -107,7 +110,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
         const isWarning = val === 'Due Soon' || val === 'Trial' || val === 'Grace Period' || val === 'Past Due';
         return (
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
               isGood
                 ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
                 : isWarning
@@ -143,7 +146,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             <button
               type="button"
               onClick={() => handleOpenHistory(sub)}
-              className="inline-flex items-center gap-1 rounded-lg border border-border/60 bg-slate-100/60 dark:bg-slate-800/60 px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-border/60 bg-surface px-2 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover cursor-pointer"
               title="View History & Audit Trail"
             >
               <History size={12} />
@@ -235,15 +238,30 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       />
 
       {/* Semantic Table */}
-      <div className="rounded-2xl border border-indigo-500/20 bg-white dark:bg-[#0c0f28]/95 shadow-md backdrop-blur-md overflow-hidden">
-        <SuperadminSubscriptionsOverviewSemanticTable
-          rowData={filteredSubscribers as unknown as readonly Record<string, unknown>[]}
-          columnDefs={colDefs}
-          pagination
-          paginationPageSize={10}
-          getRowId={({ data }) => String((data as Record<string, unknown>).id ?? (data as Record<string, unknown>).tenant)}
-        />
-      </div>
+      {loading && subscribers.length === 0 ? (
+        <SuperadminSubscriptionsOverviewListSkeleton />
+      ) : (
+        <>
+          {errorMessage && (
+            <div
+              className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-bg p-4 text-sm text-danger-text"
+              role="alert"
+            >
+              <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+            </div>
+          )}
+          <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+            <SuperadminSubscriptionsOverviewSemanticTable
+              rowData={filteredSubscribers as unknown as readonly Record<string, unknown>[]}
+              columnDefs={colDefs}
+              pagination
+              paginationPageSize={10}
+              getRowId={({ data }) => String((data as Record<string, unknown>).id ?? (data as Record<string, unknown>).tenant)}
+            />
+          </div>
+        </>
+      )}
 
       {/* Action Modals */}
       <SuperadminSubscriptionsOverviewModals

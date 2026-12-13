@@ -11,10 +11,10 @@ export const NOTIFICATION_CHANNELS = [
     icon: Smartphone,
     subtitle: 'Instant delivery (High read rate)',
     activeGlowClass: 'mnc-channel--emerald',
-    activeBox: 'border-emerald-500 font-bold',
-    activeIcon: 'text-emerald-600 dark:text-emerald-400',
+    activeBox: 'border-success font-bold',
+    activeIcon: 'text-success',
     badge: 'Popular',
-    badgeColor: 'bg-emerald-500/30 text-emerald-700 dark:text-emerald-200 border-emerald-500/40',
+    badgeColor: 'bg-success/20 text-success border-success/40',
   },
   {
     id: 'SMS',
@@ -22,10 +22,10 @@ export const NOTIFICATION_CHANNELS = [
     icon: MessageSquare,
     subtitle: 'Carrier text message',
     activeGlowClass: 'mnc-channel--amber',
-    activeBox: 'border-amber-500 font-bold',
-    activeIcon: 'text-amber-600 dark:text-amber-400',
+    activeBox: 'border-warning font-bold',
+    activeIcon: 'text-warning',
     badge: 'Direct',
-    badgeColor: 'bg-amber-500/30 text-amber-700 dark:text-amber-200 border-amber-500/40',
+    badgeColor: 'bg-warning/20 text-warning border-warning/40',
   },
   {
     id: 'Email',
@@ -33,10 +33,10 @@ export const NOTIFICATION_CHANNELS = [
     icon: Mail,
     subtitle: 'Formal letter dispatch',
     activeGlowClass: 'mnc-channel--sky',
-    activeBox: 'border-sky-500 font-bold',
-    activeIcon: 'text-sky-600 dark:text-sky-400',
+    activeBox: 'border-info font-bold',
+    activeIcon: 'text-info',
     badge: 'Official',
-    badgeColor: 'bg-sky-500/30 text-sky-700 dark:text-sky-200 border-sky-500/40',
+    badgeColor: 'bg-info/20 text-info border-info/40',
   },
 ] as const;
 
@@ -59,13 +59,13 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
           htmlFor="manager-notification-channel"
           className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary"
         >
-          <span className="w-5 h-5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <span className="w-5 h-5 rounded-md bg-success/10 border border-success/25 text-success flex items-center justify-center shrink-0">
             <Smartphone size={12} />
           </span>
           <span>{tManagerUi('message_channel')}</span>
-          <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
+          <span className="text-danger font-bold">*</span>
         </label>
-        <span className="text-[11px] text-secondary">Click a box to select dispatch route</span>
+        <span className="text-micro text-secondary">Click a box to select dispatch route</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -96,9 +96,9 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
                   <span className="w-5 h-5 rounded-full border border-border shrink-0" />
                 )}
               </div>
-              <p className="text-[11px] text-secondary leading-snug">{ch.subtitle}</p>
+              <p className="text-micro text-secondary leading-snug">{ch.subtitle}</p>
               <span
-                className={`mt-2 self-start text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${
+                className={`mt-2 self-start text-micro font-bold px-1.5 py-0.5 rounded-md border ${
                   isSelected ? ch.badgeColor : 'bg-surface border-border text-secondary'
                 }`}
               >

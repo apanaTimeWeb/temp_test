@@ -120,7 +120,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
                 <h4 className="font-semibold text-text-primary">{req.staffName}</h4>
                 <p className="text-xs text-text-secondary">{req.role} · {req.branchName}</p>
               </div>
-              <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${statusStyles[req.status]}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-micro font-semibold border ${statusStyles[req.status]}`}>
                 {req.status}
               </span>
             </div>

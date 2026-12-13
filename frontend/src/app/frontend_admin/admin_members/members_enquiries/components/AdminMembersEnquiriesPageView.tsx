@@ -15,7 +15,7 @@ import {
   ADMIN_ENQUIRIES_ENQUIRY_STATUS_FILTERS,
   ADMIN_ENQUIRIES_URLS,
 } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
-import useEnquiriesPage, { saveEnquiries } from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesPage';
+import useEnquiriesPage from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesPage';
 import type { Enquiry } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import type { AdminEnquiriesEnquiryKanbanCardProps } from '@/app/frontend_admin/admin_members/members_enquiries/types/AdminMembersEnquiriesComponentTypes';
 import {
@@ -24,7 +24,6 @@ import {
   printAdminEnquiriesRoster,
 } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
 import AdminEmptyState from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveEmptyState';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Download, FileSpreadsheet, LayoutGrid, List, Mail, MessageSquare, MoreHorizontal, PhoneCall, Plus, Printer, Search, Smartphone, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -37,7 +36,7 @@ export type { AdminEnquiriesEnquiryKanbanCardProps };
 export default function AdminEnquiriesPageView() {
   const t = useTranslations('ADMIN_ENQUIRIES');
   const model = useEnquiriesPage();
-  const { router, isDemoMode, view, setView, search, setSearch, statusFilter, setStatusFilter, filtered, setEnquiries } = model;
+  const { router, view, setView, search, setSearch, statusFilter, setStatusFilter, filtered, setEnquiries } = model;
   const [timeRange, setTimeRange] = useState<AdminCrmTimeRange>('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
@@ -46,13 +45,7 @@ export default function AdminEnquiriesPageView() {
   const [selectedEnquiryModal, setSelectedEnquiryModal] = useState<Enquiry | null>(null);
 
   const handleImportLeads = (newLeads: Enquiry[]) => {
-    setEnquiries((prev) => {
-      const next = [...newLeads, ...prev];
-      if (isDemoMode) {
-        saveEnquiries(next);
-      }
-      return next;
-    });
+    setEnquiries((prev) => [...newLeads, ...prev]);
     toast.success(`Successfully imported ${newLeads.length} enquiry leads.`, { id: 'admin-enquiries-import-success' });
   };
 
@@ -108,7 +101,7 @@ export default function AdminEnquiriesPageView() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = isDemoMode ? 'admin-crm-demo-enquiries.csv' : 'admin-crm-enquiries.csv';
+    anchor.download = 'admin-crm-enquiries.csv';
     anchor.hidden = true;
     document.body.append(anchor);
     anchor.click();
@@ -124,7 +117,6 @@ export default function AdminEnquiriesPageView() {
 
   return (
     <div className="w-full space-y-6 text-text-primary pb-10">
-      {isDemoMode && <div role="status" className="sr-only"><span>{t('CRM_DEMO_BANNER')}</span></div>}
       <div className="min-w-0 space-y-6 text-text-primary">
         <AdminMembersEnquiriesHeaderKpis
           timeFiltered={timeFiltered}
@@ -231,7 +223,7 @@ export default function AdminEnquiriesPageView() {
                       <div className="flex min-w-0 items-center gap-2">
                         <span className={`h-2 w-2 shrink-0 rounded-full bg-primary ${ADMIN_ENQUIRIES_ENQUIRY_DOT_CLASSES[col.id]}`} />
                         <span className="truncate text-xs font-bold text-text-primary uppercase tracking-wider">{statusLabel(col.label)}</span>
-                        <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-card px-2 text-[11px] font-bold text-text-secondary border border-border">{cards.length}</span>
+                        <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-card px-2 text-micro font-bold text-text-secondary border border-border">{cards.length}</span>
                       </div>
                       <button type="button" data-testid="admin_enquiries-AdminEnquiriesPageView-control-013" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40" title={t('COLUMN_ACTIONS_UNAVAILABLE')} aria-label={t('COLUMN_OPTIONS')} disabled>
                         <MoreHorizontal size={16} strokeWidth={2} aria-hidden="true" />
@@ -242,7 +234,7 @@ export default function AdminEnquiriesPageView() {
                         <div data-testid="admin_enquiries-AdminEnquiriesPageView-state-014" className="rounded-xl border border-dashed border-border p-4 text-center">
                           <PhoneCall size={18} strokeWidth={2} className="mx-auto text-text-disabled mb-2" aria-hidden="true" />
                           <p data-testid="admin_enquiries-AdminEnquiriesPageView-state-015" className="text-xs font-medium text-text-primary">{t('NO_STATUS_LEADS', { status: statusLabel(col.label) })}</p>
-                          <p data-testid="admin_enquiries-AdminEnquiriesPageView-state-016" className="mt-1 text-[11px] text-text-secondary">{t('LEADS_MOVE_HINT', { status: statusLabel(col.label) })}</p>
+                          <p data-testid="admin_enquiries-AdminEnquiriesPageView-state-016" className="mt-1 text-micro text-text-secondary">{t('LEADS_MOVE_HINT', { status: statusLabel(col.label) })}</p>
                         </div>
                       ) : (
                         cards.map((enq) => <AdminEnquiriesEnquiryKanbanCard key={enq.id} enq={enq} colClass={col.cardClass} onClick={() => setSelectedEnquiryModal(enq)} />)

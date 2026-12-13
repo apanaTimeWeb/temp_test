@@ -87,7 +87,7 @@ export function AdminMembersEnquiriesHeaderKpis({
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 <span>{totalLeads} Active Enquiries</span>
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-[11px] font-mono text-text-secondary">
+              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-micro font-mono text-text-secondary">
                 Range: <span className="text-primary font-semibold">{timeRangeLabel}</span>
               </span>
             </div>

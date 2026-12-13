@@ -2,10 +2,8 @@ import {
   fetchManagerBranchInfo,
   updateManagerBranchInfo,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/api/manager_settings_branch_info.api';
-import { MANAGER_BRANCH_INFO_DEMO_DRAFT } from '@/app/frontend_manager/manager_settings/settings_branch_info/config/manager_settings_branch_info.demo_data';
 import { DEFAULT_BRANCH_CURRENCY } from '@/app/frontend_manager/manager_settings/settings_branch_info/constants/ManagerSettingsBranchInfoConstants';
 import { managerBranchInfoDraftSchema, type ManagerSettingsBranchInfoDraft } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -40,17 +38,15 @@ const EMPTY_BRANCH_INFO_DRAFT: ManagerSettingsBranchInfoDraft = {
 
 /** Encapsulates the branch info form, live backend loading, and validation state. */
 export function useManagerBranchInfoForm() {
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [isDraftValidated, setIsDraftValidated] = useState(false);
   const { register, watch, handleSubmit, reset, formState: { errors, isDirty } } = useForm<ManagerSettingsBranchInfoDraft>({
     resolver: zodResolver(managerBranchInfoDraftSchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
-    defaultValues: isDemoMode ? MANAGER_BRANCH_INFO_DEMO_DRAFT : EMPTY_BRANCH_INFO_DRAFT,
+    defaultValues: EMPTY_BRANCH_INFO_DRAFT,
   });
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchManagerBranchInfo()
       .then((res) => {
@@ -71,36 +67,34 @@ export function useManagerBranchInfoForm() {
     return () => {
       active = false;
     };
-  }, [isDemoMode, reset]);
+  }, [reset]);
 
   const branchData = watch();
   const onValidateLocalDraft = handleSubmit(async (data) => {
-    if (!isDemoMode) {
-      try {
-        const res = await updateManagerBranchInfo({
-          branchId: String((data as { branchId?: string }).branchId || '00000000-0000-4000-8000-000000000020'),
-          timingLabel: data.workingHours || undefined,
-          supportPhone: data.supportPhone || undefined,
-          supportEmail: data.supportEmail || undefined,
-          wifiSsid: data.wifiSsid || undefined,
-          wifiPassword: data.wifiPassword || undefined,
-          wifiSecurity: data.wifiSecurity || undefined,
-          wifiFrequency: data.wifiFrequency || undefined,
-          wifiInstructions: data.wifiInstructions || undefined,
-        });
-        if (!res.success) {
-          toast.error(res.error || 'Failed to update branch settings', { id: 'branch-info-save-error' });
-          return;
-        }
-        const fresh = await fetchManagerBranchInfo();
-        if (fresh.success && fresh.data && typeof fresh.data === 'object') {
-          reset({ ...EMPTY_BRANCH_INFO_DRAFT, ...fresh.data });
-        }
-        toast.success('Branch settings updated successfully.', { id: 'branch-info-save-success' });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update branch settings', { id: 'branch-info-save-error' });
+    try {
+      const res = await updateManagerBranchInfo({
+        branchId: String((data as { branchId?: string }).branchId || '00000000-0000-4000-8000-000000000020'),
+        timingLabel: data.workingHours || undefined,
+        supportPhone: data.supportPhone || undefined,
+        supportEmail: data.supportEmail || undefined,
+        wifiSsid: data.wifiSsid || undefined,
+        wifiPassword: data.wifiPassword || undefined,
+        wifiSecurity: data.wifiSecurity || undefined,
+        wifiFrequency: data.wifiFrequency || undefined,
+        wifiInstructions: data.wifiInstructions || undefined,
+      });
+      if (!res.success) {
+        toast.error(res.error || 'Failed to update branch settings', { id: 'branch-info-save-error' });
         return;
       }
+      const fresh = await fetchManagerBranchInfo();
+      if (fresh.success && fresh.data && typeof fresh.data === 'object') {
+        reset({ ...EMPTY_BRANCH_INFO_DRAFT, ...fresh.data });
+      }
+      toast.success('Branch settings updated successfully.', { id: 'branch-info-save-success' });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update branch settings', { id: 'branch-info-save-error' });
+      return;
     }
     setIsDraftValidated(true);
   });

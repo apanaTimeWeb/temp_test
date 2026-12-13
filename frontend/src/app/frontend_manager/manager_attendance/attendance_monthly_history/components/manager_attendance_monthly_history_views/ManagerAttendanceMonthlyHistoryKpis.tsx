@@ -24,11 +24,11 @@ export function ManagerAttendanceMonthlyHistoryKpis({
           <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+          <span className="text-micro font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Enrolled In Scope
           </span>
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono">{totalEnrolled}</div>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Active members</p>
+          <p className="text-micro text-slate-600 dark:text-slate-400 mt-0.5">Active members</p>
         </div>
       </div>
 
@@ -37,11 +37,11 @@ export function ManagerAttendanceMonthlyHistoryKpis({
           <path d="M0,34 Q25,18 55,20 T105,8 T150,14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <span className="text-micro font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
             Avg Monthly Rate
           </span>
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">{avgAttendance}%</div>
-          <p className="text-[11px] text-emerald-700 dark:text-emerald-200/70 mt-0.5">Average turnstile score</p>
+          <p className="text-micro text-emerald-700 dark:text-emerald-200/70 mt-0.5">Average turnstile score</p>
         </div>
       </div>
 
@@ -50,13 +50,13 @@ export function ManagerAttendanceMonthlyHistoryKpis({
           <path d="M0,30 Q20,10 45,22 T90,12 T130,18 T150,8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+          <span className="text-micro font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
             High Consistent (&ge;90%)
           </span>
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400 font-mono">
             {highAttendanceCount}
           </div>
-          <p className="text-[11px] text-sky-700 dark:text-sky-200/70 mt-0.5">Gold tier consistency</p>
+          <p className="text-micro text-sky-700 dark:text-sky-200/70 mt-0.5">Gold tier consistency</p>
         </div>
       </div>
 
@@ -65,13 +65,13 @@ export function ManagerAttendanceMonthlyHistoryKpis({
           <path d="M0,30 Q20,10 45,22 T90,12 T130,18 T150,8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+          <span className="text-micro font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
             Dropout Risk (&lt;75%)
           </span>
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400 font-mono">
             {lowAttendanceCount}
           </div>
-          <p className="text-[11px] text-rose-700 dark:text-rose-200/70 mt-0.5">Requires manager review</p>
+          <p className="text-micro text-rose-700 dark:text-rose-200/70 mt-0.5">Requires manager review</p>
         </div>
       </div>
 
@@ -80,11 +80,11 @@ export function ManagerAttendanceMonthlyHistoryKpis({
           <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+          <span className="text-micro font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
             Study Hours Logged
           </span>
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">{totalHoursLogged}h</div>
-          <p className="text-[11px] text-amber-700 dark:text-amber-200/70 mt-0.5">Total hours in hall</p>
+          <p className="text-micro text-amber-700 dark:text-amber-200/70 mt-0.5">Total hours in hall</p>
         </div>
       </div>
     </div>

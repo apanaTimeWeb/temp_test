@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as referralApi from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
 import { ManagerMembersReferralBonusReferralsClient } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusReferralsClient';
-import { getInitialDemoReferrals } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.demo_data';
+import { getInitialReferrals } from '@/app/frontend_manager/manager_members/members_referral_bonus/mocks/manager_members_referral_bonus_fixtures/ManagerMembersReferralBonusFixtures';
 import messages from '@/app/frontend_manager/manager_members/members_referral_bonus/locales/manager_members_referral_bonus_domain_en.json';
 import {
   applyReferralBonusToNextRenewal,
@@ -94,7 +94,7 @@ describe('ManagerMembersReferralBonusRenewalAdjustment', () => {
       vi.spyOn(referralApi, 'fetchManagerReferralBonuses').mockResolvedValueOnce({
         success: true,
         message: 'OK',
-        data: getInitialDemoReferrals(),
+        data: getInitialReferrals(),
         requestId: 'test-referrals-list',
       });
       render(

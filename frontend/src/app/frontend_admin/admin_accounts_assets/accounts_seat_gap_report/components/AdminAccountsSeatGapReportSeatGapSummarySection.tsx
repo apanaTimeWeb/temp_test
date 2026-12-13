@@ -73,7 +73,7 @@ export default function AdminAccountingSeatGapSummarySection({
             <div className="flex flex-col gap-1.5 min-w-0">
               <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary truncate">{label}</p>
               {periodBadge && (
-                <span className={`self-start rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-card ${badgeCls}`}>
+                <span className={`self-start rounded-full border px-2 py-0.5 text-xs font-bold shadow-card ${badgeCls}`}>
                   {periodBadge}
                 </span>
               )}

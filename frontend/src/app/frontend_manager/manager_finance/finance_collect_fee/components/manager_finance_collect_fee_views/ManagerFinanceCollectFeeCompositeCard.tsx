@@ -52,7 +52,7 @@ export default function ManagerFinanceCollectFeeCompositeCard({
             onChange={(e) => onToggleEnabled(e.target.checked)}
             className="sr-only peer"
           />
-          <div className="w-11 h-6 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 motion-safe:after:transition-all peer-checked:bg-primary" />
+          <div className="w-11 h-6 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-primary-foreground after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 motion-safe:after:transition-all peer-checked:bg-primary" />
         </label>
       </div>
 
@@ -95,7 +95,7 @@ export default function ManagerFinanceCollectFeeCompositeCard({
           </div>
           <div className="flex justify-between items-center p-3 rounded-xl bg-surface border border-border text-xs font-bold text-primary">
             <span>Combined Total ({enabledCount} items):</span>
-            <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
+            <span className="text-base font-black text-success">
               {formatCollectFeeInr(combinedTotal)}
             </span>
           </div>

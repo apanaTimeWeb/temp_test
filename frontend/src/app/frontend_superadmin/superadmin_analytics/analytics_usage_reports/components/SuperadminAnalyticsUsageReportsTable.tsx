@@ -36,22 +36,22 @@ export function SuperadminAnalyticsUsageReportsTable({
 
   return (
     <div
-      className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 backdrop-blur-md overflow-hidden shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/40"
+      className="rounded-2xl border border-border bg-card overflow-hidden shadow-card"
       data-testid="usage-reports-table-container"
     >
       {/* ── Table Header Banner ── */}
-      <div className="p-4 sm:p-5 border-b border-indigo-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/40 dark:bg-slate-950/40">
+      <div className="p-4 sm:p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface-zebra">
         <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <h3 className="text-sm font-bold text-text-primary tracking-tight flex flex-wrap items-center gap-2">
             <span>Library Resource Consumption & Usage</span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[11px] font-semibold">
+            <span className="px-2 py-0.5 rounded-full bg-success-bg border border-border text-success-text font-mono text-xs font-semibold">
               {records.length} accounts
             </span>
           </h3>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Key telemetry of members, cloud storage, and operating status</p>
+          <p className="text-xs text-text-secondary mt-0.5">Key telemetry of members, cloud storage, and operating status</p>
         </div>
-        <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-          Page <span className="text-slate-900 dark:text-white font-semibold">{currentPage}</span> of <span className="text-slate-900 dark:text-white font-semibold">{totalPages}</span>
+        <span className="text-xs text-text-secondary font-medium">
+          Page <span className="text-text-primary font-semibold">{currentPage}</span> of <span className="text-text-primary font-semibold">{totalPages}</span>
         </span>
       </div>
 
@@ -59,7 +59,7 @@ export function SuperadminAnalyticsUsageReportsTable({
       <div className="w-full overflow-x-auto scrollbar-thin">
         <table className="w-full text-left text-xs" data-testid="usage-reports-table">
           <thead className="whitespace-nowrap">
-            <tr className="bg-slate-50/80 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase text-[10px] tracking-wider border-b border-indigo-500/20 font-bold">
+            <tr className="bg-surface-zebra text-text-secondary uppercase text-xs tracking-wider border-b border-border font-bold">
               <th className="py-3.5 px-4">Library & Branch</th>
               <th className="py-3.5 px-4">Subscription Plan</th>
               <th className="py-3.5 px-4 text-center">Status</th>
@@ -68,43 +68,43 @@ export function SuperadminAnalyticsUsageReportsTable({
               <th className="py-3.5 px-4 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-indigo-500/10">
+          <tbody className="divide-y divide-border">
             {records.map((r) => {
               const isSelected = selectedRecord?.id === r.id;
 
               return (
                 <tr
                   key={r.id}
-                  className={`hover:bg-indigo-500/10 motion-safe:transition-colors ${
-                    isSelected ? 'bg-emerald-500/10' : ''
+                  className={`hover:bg-surface-hover motion-safe:transition-colors ${
+                    isSelected ? 'bg-surface-highlight' : ''
                   }`}
                 >
                   {/* Library & Branch */}
                   <td className="py-3.5 px-4">
                     <div>
-                      <p className="font-bold text-slate-900 dark:text-white leading-tight">{r.libraryName}</p>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
-                        <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">{r.libraryCode}</span>
+                      <p className="font-bold text-text-primary leading-tight">{r.libraryName || '—'}</p>
+                      <p className="text-xs text-text-secondary flex items-center gap-1.5 mt-0.5">
+                        <span className="font-mono text-success-text font-semibold">{r.libraryCode || '—'}</span>
                         <span>•</span>
-                        <span>{r.branchName}</span>
+                        <span>{r.branchName || '—'}</span>
                       </p>
                     </div>
                   </td>
 
                   {/* Plan */}
                   <td className="py-3.5 px-4">
-                    <span className="font-medium text-slate-800 dark:text-slate-200">{r.plan}</span>
+                    <span className="font-medium text-text-primary">{r.plan || '—'}</span>
                   </td>
 
                   {/* Operating Status */}
                   <td className="py-3.5 px-4 text-center whitespace-nowrap">
                     <span
-                      className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border shadow-xs ${
+                      className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border shadow-card ${
                         r.status === 'ACTIVE'
-                          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                          ? 'bg-success-bg text-success-text border-border'
                           : r.status === 'SUSPENDED'
-                          ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-                          : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                          ? 'bg-danger-bg text-danger-text border-border'
+                          : 'bg-warning-bg text-warning-text border-border'
                       }`}
                     >
                       {r.status}
@@ -112,12 +112,12 @@ export function SuperadminAnalyticsUsageReportsTable({
                   </td>
 
                   {/* Members */}
-                  <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white text-xs whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-right font-mono font-bold text-text-primary text-xs whitespace-nowrap">
                     {formatUsageNumber(r.membersCount)}
                   </td>
 
                   {/* Storage */}
-                  <td className="py-3.5 px-4 text-right font-mono font-bold text-purple-600 dark:text-purple-400 text-xs whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-right font-mono font-bold text-purple-text text-xs whitespace-nowrap">
                     {formatStorageSize(r.storageMb)}
                   </td>
 
@@ -126,7 +126,7 @@ export function SuperadminAnalyticsUsageReportsTable({
                     <button
                       type="button"
                       onClick={() => onSelectRecord(r)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 hover:text-white motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-input hover:bg-surface-hover text-text-primary motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
                       title="Inspect library usage details"
                     >
                       <Eye size={13} />
@@ -141,9 +141,9 @@ export function SuperadminAnalyticsUsageReportsTable({
       </div>
 
       {/* ── Table Footer & Pagination ── */}
-      <div className="p-3.5 border-t border-indigo-500/20 bg-slate-50/40 dark:bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
+      <div className="p-3.5 border-t border-border bg-surface-zebra flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-secondary">
         <div>
-          Showing <span className="text-slate-900 dark:text-white font-medium">{records.length}</span> of <span className="text-slate-900 dark:text-white font-medium">{totalCount}</span> monitored library accounts
+          Showing <span className="text-text-primary font-medium">{records.length}</span> of <span className="text-text-primary font-medium">{totalCount}</span> monitored library accounts
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -151,19 +151,19 @@ export function SuperadminAnalyticsUsageReportsTable({
             type="button"
             onClick={() => onPageChange(Math.max(1, currentPage - 1))}
             disabled={currentPage <= 1}
-            className="p-1.5 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
+            className="p-1.5 rounded-xl border border-border bg-input hover:bg-surface-hover text-text-primary disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
             aria-label="Previous page"
           >
             <ChevronLeft size={14} />
           </button>
-          <span className="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/25 font-bold font-mono text-indigo-900 dark:text-white text-xs">
+          <span className="px-2.5 py-1 rounded-lg bg-primary-subtle border border-border font-bold font-mono text-primary-text text-xs">
             {currentPage}
           </span>
           <button
             type="button"
             onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage >= totalPages}
-            className="p-1.5 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
+            className="p-1.5 rounded-xl border border-border bg-input hover:bg-surface-hover text-text-primary disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
             aria-label="Next page"
           >
             <ChevronRight size={14} />

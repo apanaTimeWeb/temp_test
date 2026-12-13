@@ -1,55 +1,30 @@
 'use client';
+// DATA FLOW: AdminFinanceReferralsPage -> useAdminFinanceReferralsData -> admin_finance_referrals.api -> backend.
 
 import {
   fetchAdminReferrals,
   issueAdminReferralVoucher,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/api/admin_finance_referrals.api';
-import { ADMIN_FINANCE_DEMO_REFERRERS } from '@/app/frontend_admin/admin_finance/finance_referrals/config/admin_finance_referrals.demo_data';
 import type {
   AdminFinanceDemoReferrer,
   ReferralPayoutVoucher,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
+import { mapReferrerRow } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsMapper';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-function mapReferrerRow(
-  r: Record<string, unknown>,
-  idx: number,
-  selectedBranchName: string | undefined,
-  uuidMap: Record<number, string>
-): AdminFinanceDemoReferrer {
-  const numericId = typeof r.id === 'number' ? r.id : idx + 1;
-  uuidMap[numericId] = String(r.id ?? numericId);
-  return {
-    id: numericId,
-    name: String(r.referrerName ?? r.referrerMemberId ?? 'Referrer'),
-    smartId: String(r.referrerCode ?? r.referrerMemberId ?? '—'),
-    referredNames: Array.isArray(r.referredMemberNames) ? (r.referredMemberNames as string[]) : [],
-    bonusEarned: r.bonusEarnedMinor !== undefined ? Number(r.bonusEarnedMinor) : Number(r.bonusEarned ?? 0),
-    redeemed: r.redeemedMinor !== undefined ? Number(r.redeemedMinor) : Number(r.redeemed ?? 0),
-    balance: r.balanceMinor !== undefined ? Number(r.balanceMinor) : Number(r.balance ?? 0),
-    branch: r.branchName ? String(r.branchName) : selectedBranchName,
-  };
-}
-
 export function useAdminFinanceReferralsData(
-  isDemoMode: boolean,
   selectedBranchId: string | undefined,
   selectedBranchName: string | undefined
 ) {
-  const [referrers, setReferrers] = useState<AdminFinanceDemoReferrer[]>(() =>
-    isDemoMode ? ADMIN_FINANCE_DEMO_REFERRERS : []
-  );
+  const [referrers, setReferrers] = useState<AdminFinanceDemoReferrer[]>([]);
   const [referrerUuidMap, setReferrerUuidMap] = useState<Record<number, string>>({});
   const [payoutVouchers, setPayoutVouchers] = useState<ReferralPayoutVoucher[]>([]);
   const [activeVoucher, setActiveVoucher] = useState<ReferralPayoutVoucher | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Effect contract: fetch live referral accounts on branch change; cleanup prevents stale state updates.
   useEffect(() => {
-    if (isDemoMode) {
-      const timer = setTimeout(() => setIsLoading(false), 300);
-      return () => clearTimeout(timer);
-    }
     let active = true;
     void fetchAdminReferrals(selectedBranchId)
       .then((res) => {
@@ -79,7 +54,7 @@ export function useAdminFinanceReferralsData(
         }
       });
     return () => { active = false; };
-  }, [isDemoMode, selectedBranchName, selectedBranchId]);
+  }, [selectedBranchName, selectedBranchId]);
 
   const handleConfirmRedeem = (
     referrerId: number,
@@ -105,15 +80,6 @@ export function useAdminFinanceReferralsData(
       notes,
     };
 
-    const applyRedeem = () => {
-      setPayoutVouchers((prev) => [newVoucher, ...prev]);
-      setActiveVoucher(newVoucher);
-      setReferrers((prev) =>
-        prev.map((r) => (r.id === referrerId ? { ...r, redeemed: r.redeemed + amountMinor, balance: Math.max(0, r.balance - amountMinor) } : r))
-      );
-    };
-
-    if (isDemoMode) { applyRedeem(); return; }
     const backendId = referrerUuidMap[referrerId];
     if (!backendId) { toast.error('Unable to resolve referral account ID.', { id: 'admin-referrals-redeem-error' }); return; }
     void issueAdminReferralVoucher(backendId, {
@@ -125,7 +91,11 @@ export function useAdminFinanceReferralsData(
     })
       .then((res) => {
         if (!res.success) { toast.error(res.message || 'Failed to issue referral voucher', { id: 'admin-referrals-redeem-error' }); return; }
-        applyRedeem();
+        setPayoutVouchers((prev) => [newVoucher, ...prev]);
+        setActiveVoucher(newVoucher);
+        setReferrers((prev) =>
+          prev.map((r) => (r.id === referrerId ? { ...r, redeemed: r.redeemed + amountMinor, balance: Math.max(0, r.balance - amountMinor) } : r))
+        );
         toast.success('Referral payout voucher issued.', { id: 'admin-referrals-redeem-success' });
       })
       .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to issue referral voucher', { id: 'admin-referrals-redeem-error' }));

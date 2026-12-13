@@ -1,19 +1,23 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   lockSecurityAccount,
   grantSecurityTempElevation,
 } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api';
 import type { UserSecurityAccount } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
-import { INITIAL_USER_SECURITY_ACCOUNTS } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/constants/SuperadminUserSecurityAccountsData';
 
 export function useSuperadminUserAccountsSecurity(
-  initialAccounts: UserSecurityAccount[] = isFrontendDemoModeEnabled() ? INITIAL_USER_SECURITY_ACCOUNTS : []
+  initialAccounts: UserSecurityAccount[] = []
 ) {
   const [userAccounts, setUserAccounts] = useState<UserSecurityAccount[]>(initialAccounts);
+  const idempotencyKeysRef = useRef<Record<string, string>>({});
+
+  const getKey = useCallback((intent: string) => {
+    if (!idempotencyKeysRef.current[intent]) idempotencyKeysRef.current[intent] = crypto.randomUUID();
+    return idempotencyKeysRef.current[intent];
+  }, []);
 
   // User Account Security Controls: Lock / Unlock
   const toggleAccountLock = useCallback((userId: string, reason?: string) => {
@@ -43,7 +47,7 @@ export function useSuperadminUserAccountsSecurity(
       targetUserId: userId,
       lock: nextLocked,
       reason: reason || 'Security precaution',
-    }).then((res) => {
+    }, getKey(`lock:${userId}:${nextLocked}`)).then((res) => {
       if (!res.success) {
         setUserAccounts(previousAccounts);
         toast.error(res.message || 'Failed to sync account lock with server', { id: 'superadmin:superadmin_users:roles_permissions:lock_error' });
@@ -52,13 +56,13 @@ export function useSuperadminUserAccountsSecurity(
       setUserAccounts(previousAccounts);
       toast.error(err instanceof Error ? err.message : 'Failed to sync account lock with server', { id: 'superadmin:superadmin_users:roles_permissions:lock_error' });
     });
-  }, [userAccounts]);
+  }, [getKey, userAccounts]);
 
   // Trigger Password Reset Link
   const triggerPasswordReset = useCallback((userId: string) => {
     const target = userAccounts.find((u) => u.id === userId);
     return target ? `Password reset invitation link dispatched to ${target.email}` : 'User not found';
-  }, [userAccounts]);
+  }, [getKey, userAccounts]);
 
   // Reset MFA with Verification
   const resetMfa = useCallback((userId: string) => {
@@ -66,7 +70,7 @@ export function useSuperadminUserAccountsSecurity(
       if (u.id !== userId) return u;
       return { ...u, mfaEnabled: false, mfaVerified: false };
     }));
-  }, []);
+  }, [getKey]);
 
   // Revoke Specific Session
   const revokeSession = useCallback((userId: string, sessionId: string) => {
@@ -77,7 +81,7 @@ export function useSuperadminUserAccountsSecurity(
         activeSessions: u.activeSessions.filter((s) => s.sessionId !== sessionId),
       };
     }));
-  }, []);
+  }, [getKey]);
 
   // Revoke All Active Sessions
   const revokeAllSessions = useCallback((userId: string) => {
@@ -85,7 +89,7 @@ export function useSuperadminUserAccountsSecurity(
       if (u.id !== userId) return u;
       return { ...u, activeSessions: [] };
     }));
-  }, []);
+  }, [getKey]);
 
   // Grant Temporary Permissions with Expiry
   const grantTemporaryPermission = useCallback((userId: string, durationDays: number, note: string) => {
@@ -106,14 +110,14 @@ export function useSuperadminUserAccountsSecurity(
       permissionKey: 'superadmin.users.temp_elevation',
       durationHours: Math.max(1, Math.min(168, durationDays * 24)),
       reason: note || 'Temporary administrative elevation',
-    }).then((res) => {
+    }, getKey(`temp:${userId}:${durationDays}`)).then((res) => {
       if (!res.success) {
         toast.error(res.message || 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
       }
     }).catch((err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
     });
-  }, []);
+  }, [getKey]);
 
   return {
     userAccounts,

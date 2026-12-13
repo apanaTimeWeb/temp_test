@@ -1,18 +1,12 @@
 'use client';
 
 import type { Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
-import {
-  resolveComplaintCategory,
-  resolvePriority,
-} from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsExports';
+import { resolveComplaintCategory, resolvePriority } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsExports';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import {
-  Building2, Calendar, Check, CheckCircle2, Clock, Copy, MapPin,
-  MessageSquare, Printer, Share2, ShieldAlert, User, X,
-} from 'lucide-react';
+import { Building2, Calendar, Check, CheckCircle2, Clock, Copy, MapPin, MessageSquare, Printer, Share2, ShieldAlert, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -127,48 +121,48 @@ export function AdminCommunicationComplaintDetailModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
               <div className="rounded-xl border border-border bg-card p-3 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                   <User size={12} className="text-primary" aria-hidden="true" />
                   Complainant
                 </span>
                 <p className="text-xs font-bold text-text-primary truncate">{viewItem.student}</p>
-                <p className="text-[11px] text-text-secondary font-mono">{viewItem.seatNumber ? `Seat ${viewItem.seatNumber}` : 'Active Member'}</p>
+                <p className="text-xs text-text-secondary font-mono">{viewItem.seatNumber ? `Seat ${viewItem.seatNumber}` : 'Active Member'}</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-3 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                   <Building2 size={12} className="text-success-text" aria-hidden="true" />
                   Branch
                 </span>
                 <p className="text-xs font-bold text-text-primary truncate">{viewItem.branchName ?? 'Downtown Central'}</p>
-                <p className="text-[11px] text-text-secondary flex items-center gap-0.5"><MapPin size={10} aria-hidden="true" /> Physical Facility</p>
+                <p className="text-xs text-text-secondary flex items-center gap-0.5"><MapPin size={10} aria-hidden="true" /> Physical Facility</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-3 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                   <Clock size={12} className="text-warning-text" aria-hidden="true" />
                   Current Status
                 </span>
                 <div className="mt-0.5">{statusBadge(viewItem.status)}</div>
               </div>
               <div className="rounded-xl border border-border bg-card p-3 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                   <Calendar size={12} className="text-info-text" aria-hidden="true" />
                   Registered
                 </span>
                 <p className="text-xs font-mono font-bold text-text-primary">{formatComplaintDate(viewItem.date)}</p>
-                <p className="text-[11px] text-text-secondary">Library Desk Portal</p>
+                <p className="text-xs text-text-secondary">Library Desk Portal</p>
               </div>
             </div>
 
             <div className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
                   <MessageSquare size={13} className="text-primary" aria-hidden="true" />
                   Detailed Grievance Statement
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyTicket}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
                 >
                   {copied ? <Check size={12} className="text-success-text" aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
                   <span>{copied ? 'Copied' : 'Copy Text'}</span>
@@ -187,13 +181,13 @@ export function AdminCommunicationComplaintDetailModal({
                     <span>Resolution Summary (Official Action Log)</span>
                   </div>
                   {viewItem.resolvedDate && (
-                    <span className="text-[11px] font-mono text-success-text">Resolved: {formatComplaintDate(viewItem.resolvedDate)}</span>
+                    <span className="text-xs font-mono text-success-text">Resolved: {formatComplaintDate(viewItem.resolvedDate)}</span>
                   )}
                 </div>
                 <p className="text-xs text-text-primary leading-relaxed whitespace-pre-wrap bg-card p-2.5 rounded-lg border border-success">
                   {viewItem.resolvedNote}
                 </p>
-                <p className="text-[11px] text-text-secondary font-mono">
+                <p className="text-xs text-text-secondary font-mono">
                   Closed by: <span className="text-text-primary font-semibold">{viewItem.resolvedBy ?? 'Downtown HQ Admin'}</span>
                 </p>
               </div>

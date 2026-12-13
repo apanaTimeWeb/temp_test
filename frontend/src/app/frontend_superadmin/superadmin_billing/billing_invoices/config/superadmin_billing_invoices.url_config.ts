@@ -30,7 +30,3 @@ export const SUPERADMIN_BILLING_INVOICES_API = {
   update: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${invoiceId}`,
   creditNotes: '/api/v1/superadmin/billing/invoices/credit-notes',
 } as const;
-
-export const SUPERADMIN_NAVIGATION_ROUTES = {
-  billing_invoices: '/superadmin/superadmin_billing/billing_invoices',
-} as const;

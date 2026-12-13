@@ -220,9 +220,9 @@ export function AdminFinanceRefundsTable({
                       ) : refund.status === 'processed' ? (
                         <div className="space-y-0.5">
                           <span className="inline-flex items-center gap-1 text-xs text-text-primary font-mono font-bold">
-                            UTR: {refund.transactionUtr ?? '412398572104'}
+                            UTR: {refund.transactionUtr ?? '—'}
                           </span>
-                          <span className="block text-[11px] text-text-secondary font-mono">
+                          <span className="block text-micro text-text-secondary font-mono">
                             {refund.paymentMethod ?? 'UPI'} · {refund.receiptNumber ?? `RCT-REF-${refund.id}`}
                           </span>
                         </div>

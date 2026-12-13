@@ -23,22 +23,22 @@ export function SuperadminDataOverviewRpoRtoGauges({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4" data-testid="data_overview-rpo-rto-gauges">
       {/* ── RPO (Recovery Point Objective) ── */}
-      <div className="p-5 rounded-xl border border-border bg-card shadow-xs flex flex-col justify-between space-y-4">
-        <div className="flex items-start justify-between">
+      <div className="p-5 rounded-xl border border-border bg-card shadow-card flex flex-col justify-between space-y-4">
+        <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-pink-500/10 text-pink-400">
+            <span className="p-2 rounded-lg bg-purple-bg text-purple-text">
               <Clock size={20} />
             </span>
             <div>
-              <h3 className="text-sm font-bold text-foreground">Recovery Point Objective (RPO)</h3>
-              <p className="text-xs text-muted-foreground">Maximum tolerable data loss interval</p>
+              <h3 className="text-sm font-bold text-text-primary">Recovery Point Objective (RPO)</h3>
+              <p className="text-xs text-text-secondary">Maximum tolerable data loss interval</p>
             </div>
           </div>
           <span
-            className={`px-2.5 py-0.5 rounded-full text-xs font-bold inline-flex items-center gap-1 ${
+            className={`px-2.5 py-0.5 rounded-full text-xs font-bold inline-flex items-center gap-1 shrink-0 ${
               rpoRto.rpoStatus === 'COMPLIANT'
-                ? 'bg-emerald-500/10 text-emerald-400'
-                : 'bg-rose-500/10 text-rose-400'
+                ? 'bg-success-bg text-success-text'
+                : 'bg-danger-bg text-danger-text'
             }`}
           >
             {rpoRto.rpoStatus === 'COMPLIANT' ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />}
@@ -46,46 +46,46 @@ export function SuperadminDataOverviewRpoRtoGauges({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 py-2 border-y border-border/60">
+        <div className="grid grid-cols-2 gap-4 py-2 border-y border-border">
           <div>
-            <div className="text-[11px] font-semibold text-muted-foreground uppercase">Target RPO SLA</div>
-            <div className="text-xl font-black text-foreground mt-0.5">
+            <div className="text-xs font-semibold text-text-secondary uppercase">Target RPO SLA</div>
+            <div className="text-xl font-black text-text-primary mt-0.5">
               ≤ {displayValue(rpoRto.targetRpoMinutes)} mins
             </div>
-            <div className="text-[11px] text-muted-foreground">Continuous WAL stream</div>
+            <div className="text-xs text-text-secondary">Continuous WAL stream</div>
           </div>
           <div>
-            <div className="text-[11px] font-semibold text-muted-foreground uppercase">Actual Current RPO</div>
-            <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <div className="text-xs font-semibold text-text-secondary uppercase">Actual Current RPO</div>
+            <div className="text-xl font-black text-success-text mt-0.5">
               {displayValue(rpoRto.currentRpoMinutes)} mins
             </div>
-            <div className="text-[11px] text-emerald-400/90 font-medium">Safe buffer: 10.8m margin</div>
+            <div className="text-xs text-success-text font-medium">Safe buffer: 10.8m margin</div>
           </div>
         </div>
 
-        <div className="text-xs text-muted-foreground bg-white/40 dark:bg-neutral-900/40 p-3 rounded-lg border border-border/50">
-          <span className="text-foreground font-semibold">Tenant Isolation Guarantee: </span>
+        <div className="text-xs text-text-secondary bg-surface p-3 rounded-lg border border-border">
+          <span className="text-text-primary font-semibold">Tenant Isolation Guarantee: </span>
           Wal logs are segmented by tenant partition namespace. Restoring a point-in-time state for any single library executes without locking or rewinding sibling tenant databases.
         </div>
       </div>
 
       {/* ── RTO (Recovery Time Objective) & Restore Testing ── */}
-      <div className="p-5 rounded-xl border border-border bg-card shadow-xs flex flex-col justify-between space-y-4">
-        <div className="flex items-start justify-between">
+      <div className="p-5 rounded-xl border border-border bg-card shadow-card flex flex-col justify-between space-y-4">
+        <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+            <span className="p-2 rounded-lg bg-success-bg text-success-text">
               <RotateCcw size={20} />
             </span>
             <div>
-              <h3 className="text-sm font-bold text-foreground">Recovery Time Objective (RTO)</h3>
-              <p className="text-xs text-muted-foreground">Maximum downtime duration until restore completion</p>
+              <h3 className="text-sm font-bold text-text-primary">Recovery Time Objective (RTO)</h3>
+              <p className="text-xs text-text-secondary">Maximum downtime duration until restore completion</p>
             </div>
           </div>
           <span
-            className={`px-2.5 py-0.5 rounded-full text-xs font-bold inline-flex items-center gap-1 ${
+            className={`px-2.5 py-0.5 rounded-full text-xs font-bold inline-flex items-center gap-1 shrink-0 ${
               rpoRto.rtoStatus === 'COMPLIANT'
-                ? 'bg-emerald-500/10 text-emerald-400'
-                : 'bg-rose-500/10 text-rose-400'
+                ? 'bg-success-bg text-success-text'
+                : 'bg-danger-bg text-danger-text'
             }`}
           >
             {rpoRto.rtoStatus === 'COMPLIANT' ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />}
@@ -93,44 +93,44 @@ export function SuperadminDataOverviewRpoRtoGauges({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 py-2 border-y border-border/60">
+        <div className="grid grid-cols-2 gap-4 py-2 border-y border-border">
           <div>
-            <div className="text-[11px] font-semibold text-muted-foreground uppercase">Target RTO SLA</div>
-            <div className="text-xl font-black text-foreground mt-0.5">
+            <div className="text-xs font-semibold text-text-secondary uppercase">Target RTO SLA</div>
+            <div className="text-xl font-black text-text-primary mt-0.5">
               ≤ {displayValue(rpoRto.targetRtoMinutes)} mins
             </div>
-            <div className="text-[11px] text-muted-foreground">Full platform failover</div>
+            <div className="text-xs text-text-secondary">Full platform failover</div>
           </div>
           <div>
-            <div className="text-[11px] font-semibold text-muted-foreground uppercase">Tested Sandbox RTO</div>
-            <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <div className="text-xs font-semibold text-text-secondary uppercase">Tested Sandbox RTO</div>
+            <div className="text-xl font-black text-success-text mt-0.5">
               {displayValue(rpoRto.testedRtoMinutes)} mins
             </div>
-            <div className="text-[11px] text-emerald-400/90 font-medium">Pass Rate: {rpoRto.lastDrillPassRate}%</div>
+            <div className="text-xs text-success-text font-medium">Pass Rate: {rpoRto.lastDrillPassRate}%</div>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white/40 dark:bg-neutral-900/40 p-3 rounded-lg border border-border/50">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-surface p-3 rounded-lg border border-border">
           <div>
-            <div className="text-[11px] text-muted-foreground">Next Scheduled Automated Drill:</div>
-            <div className="text-xs font-semibold text-foreground">{rpoRto.nextScheduledDrill}</div>
+            <div className="text-xs text-text-secondary">Next Scheduled Automated Drill:</div>
+            <div className="text-xs font-semibold text-text-primary">{rpoRto.nextScheduledDrill}</div>
           </div>
           <button
             type="button"
             onClick={onSimulateDrill}
             disabled={isSimulatingDrill}
-            className="group inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-600 hover:from-emerald-500 hover:to-teal-400 text-white motion-safe:transition-all motion-safe:duration-300 shadow-md shadow-emerald-600/30 hover:shadow-emerald-500/50 hover:scale-[1.02] active:scale-[0.97] disabled:opacity-50 cursor-pointer min-w-40 justify-center"
+            className="w-full sm:w-auto group inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all motion-safe:duration-200 shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] disabled:opacity-50 cursor-pointer min-w-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             data-testid="data_overview-run-drill-btn"
           >
             {isSimulatingDrill ? (
               <>
-                <RotateCcw size={13} className="motion-safe:animate-spin text-emerald-700 dark:text-emerald-100" />
+                <RotateCcw size={13} className="motion-safe:animate-spin text-on-primary" />
                 <span>Drill Running...</span>
               </>
             ) : (
               <>
-                <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 motion-safe:transition-transform">
-                  <Play size={12} className="fill-white" />
+                <span className="p-1 rounded-md bg-surface/20 text-on-primary border border-border/30 motion-safe:group-hover:scale-110 motion-safe:transition-transform">
+                  <Play size={12} className="fill-current" />
                 </span>
                 <span>Run Sandbox Drill</span>
               </>

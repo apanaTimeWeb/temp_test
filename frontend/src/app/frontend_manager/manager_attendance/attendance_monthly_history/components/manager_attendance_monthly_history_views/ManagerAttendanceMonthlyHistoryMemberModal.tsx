@@ -170,7 +170,7 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div className="col-span-2 sm:col-span-1 p-3.5 rounded-xl bg-card border border-border shadow-xs flex flex-col justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-secondary">Attendance Rate</span>
+            <span className="text-micro font-bold uppercase tracking-wider text-secondary">Attendance Rate</span>
             <div className="mt-2">
               <div
                 className={`text-2xl font-black font-mono ${
@@ -198,30 +198,30 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
           </div>
 
           <div className="p-3.5 rounded-xl bg-card border border-border shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-500">Present Days</span>
+            <span className="text-micro font-bold uppercase tracking-wider text-emerald-500">Present Days</span>
             <div className="mt-2 text-2xl font-black text-emerald-500 font-mono">
               {summary.presentDays}{' '}
               <span className="text-xs font-normal text-secondary">/ {summary.totalWorkingDays}</span>
             </div>
-            <p className="text-[11px] text-secondary mt-1">Full shift attended</p>
+            <p className="text-micro text-secondary mt-1">Full shift attended</p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-card border border-border shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-500">Absent Days</span>
+            <span className="text-micro font-bold uppercase tracking-wider text-rose-500">Absent Days</span>
             <div className="mt-2 text-2xl font-black text-rose-500 font-mono">{summary.absentDays}</div>
-            <p className="text-[11px] text-secondary mt-1">Leaves &amp; unexcused</p>
+            <p className="text-micro text-secondary mt-1">Leaves &amp; unexcused</p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-card border border-border shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-500">Late Arrivals</span>
+            <span className="text-micro font-bold uppercase tracking-wider text-amber-500">Late Arrivals</span>
             <div className="mt-2 text-2xl font-black text-amber-500 font-mono">{summary.lateDays}</div>
-            <p className="text-[11px] text-secondary mt-1">&gt;30 min delay</p>
+            <p className="text-micro text-secondary mt-1">&gt;30 min delay</p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-card border border-border shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Total Hours</span>
+            <span className="text-micro font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Total Hours</span>
             <div className="mt-2 text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">{summary.totalStudyHours}h</div>
-            <p className="text-[11px] text-secondary mt-1">Turnstile time logged</p>
+            <p className="text-micro text-secondary mt-1">Turnstile time logged</p>
           </div>
         </div>
 

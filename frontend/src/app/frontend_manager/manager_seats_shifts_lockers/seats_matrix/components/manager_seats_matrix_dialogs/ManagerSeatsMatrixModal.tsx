@@ -157,121 +157,66 @@ export function ManagerSeatsMatrixModal({
                   {tManagerUi('seat_b90b32')} {selectedSeat.id}
                 </h2>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                  className={`px-2.5 py-0.5 rounded-full text-micro font-bold uppercase tracking-wider ${
                     selectedSeat.status === 'free'
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                      ? 'bg-success-bg text-success border border-success-border'
                       : selectedSeat.status === 'occupied'
-                      ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                      ? 'bg-danger-bg text-danger border border-danger-border'
                       : selectedSeat.status === 'expiring'
-                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                      ? 'bg-warning-bg text-warning border border-warning-border'
                       : 'bg-surface text-secondary border border-border'
                   }`}
                 >
                   {selectedSeat.status}
                 </span>
               </div>
-              <p className="text-xs text-secondary mt-0.5 truncate max-w-xs sm:max-w-sm">
-                {selectedSeat.wing || 'Ground Floor — AC Silent Reading Hall'}
-              </p>
+              <p className="text-xs text-secondary mt-0.5 truncate max-w-xs sm:max-w-sm">{selectedSeat.wing || 'Ground Floor — AC Silent Reading Hall'}</p>
             </div>
           </div>
 
-          {/* Close button */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-secondary hover:text-primary hover:bg-floating rounded-xl motion-safe:transition-colors cursor-pointer"
-            aria-label="Close dialog"
-          >
-            <X size={18} />
-          </button>
+          <button type="button" onClick={onClose} className="p-1.5 text-secondary hover:text-primary hover:bg-floating rounded-xl motion-safe:transition-colors cursor-pointer" aria-label="Close dialog"><X size={18} /></button>
         </div>
 
-        {/* Modal Navigation Tabs */}
         <div className="flex items-center p-1 rounded-xl bg-surface border border-border shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveModalTab('actions')}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer ${
-              activeModalTab === 'actions'
-                ? 'bg-card text-primary font-bold shadow-sm'
-                : 'text-secondary hover:text-primary'
-            }`}
-          >
-            <Layers size={14} /> Actions
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveModalTab('config')}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer ${
-              activeModalTab === 'config'
-                ? 'bg-card text-primary font-bold shadow-sm'
-                : 'text-secondary hover:text-primary'
-            }`}
-          >
-            <Settings size={14} /> Configure
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveModalTab('history')}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer ${
-              activeModalTab === 'history'
-                ? 'bg-card text-primary font-bold shadow-sm'
-                : 'text-secondary hover:text-primary'
-            }`}
-          >
-            <History size={14} /> History
-          </button>
+          {([
+            { id: 'actions', label: 'Actions', icon: Layers },
+            { id: 'config', label: 'Configure', icon: Settings },
+            { id: 'history', label: 'History', icon: History },
+          ] as const).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveModalTab(tab.id)}
+              className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer ${
+                activeModalTab === tab.id ? 'bg-card text-primary font-bold shadow-sm' : 'text-secondary hover:text-primary'
+              }`}
+            >
+              <tab.icon size={14} /> {tab.label}
+            </button>
+          ))}
         </div>
 
-        {/* Modal Body Container (Scrollable) */}
         <div className="flex-1 overflow-y-auto pr-1 space-y-4">
           {feedback && (
-            <div
-              className="p-3 bg-success-bg border border-success text-success text-xs font-semibold rounded-xl flex items-center gap-2"
-              role="status"
-            >
-              <CheckCircle size={16} className="text-success shrink-0" />
-              <span>{feedback}</span>
+            <div className="p-3 bg-success-bg border border-success text-success text-xs font-semibold rounded-xl flex items-center gap-2" role="status">
+              <CheckCircle size={16} className="text-success shrink-0" /><span>{feedback}</span>
             </div>
           )}
 
-          {/* TAB 1: ACTIONS TAB */}
           {activeModalTab === 'actions' && (
             <ManagerSeatsMatrixModalActionsTab
-              selectedSeat={selectedSeat}
-              isAssigning={isAssigning}
-              setIsAssigning={setIsAssigning}
-              studentName={studentName}
-              setStudentName={setStudentName}
-              studentShift={studentShift}
-              setStudentShift={setStudentShift}
-              handleQuickAssign={handleQuickAssign}
-              handleToggleMaintenance={handleToggleMaintenance}
-              handleVacateSeat={handleVacateSeat}
-              onClose={onClose}
-              router={router}
-              shiftLabel={shiftLabel}
-              onOpenStudentProfile={onOpenStudentProfile}
-              onOpenSwapModal={onOpenSwapModal}
+              selectedSeat={selectedSeat} isAssigning={isAssigning} setIsAssigning={setIsAssigning}
+              studentName={studentName} setStudentName={setStudentName} studentShift={studentShift} setStudentShift={setStudentShift}
+              handleQuickAssign={handleQuickAssign} handleToggleMaintenance={handleToggleMaintenance} handleVacateSeat={handleVacateSeat}
+              onClose={onClose} router={router} shiftLabel={shiftLabel}
+              onOpenStudentProfile={onOpenStudentProfile} onOpenSwapModal={onOpenSwapModal}
             />
           )}
-
-          {/* TAB 2: EDIT CONFIGURATION TAB */}
           {activeModalTab === 'config' && (
-            <ManagerSeatsMatrixModalConfigTab
-              selectedSeat={selectedSeat}
-              onSaveConfiguration={handleSaveConfiguration}
-              onBack={() => setActiveModalTab('actions')}
-            />
+            <ManagerSeatsMatrixModalConfigTab selectedSeat={selectedSeat} onSaveConfiguration={handleSaveConfiguration} onBack={() => setActiveModalTab('actions')} />
           )}
-
-          {/* TAB 3: OCCUPANCY & MAINTENANCE HISTORY */}
           {activeModalTab === 'history' && (
-            <ManagerSeatsMatrixModalHistoryTab
-              selectedSeat={selectedSeat}
-              onBack={() => setActiveModalTab('actions')}
-            />
+            <ManagerSeatsMatrixModalHistoryTab selectedSeat={selectedSeat} onBack={() => setActiveModalTab('actions')} />
           )}
         </div>
       </div>

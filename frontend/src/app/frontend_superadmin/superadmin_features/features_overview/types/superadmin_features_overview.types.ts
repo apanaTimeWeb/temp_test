@@ -63,3 +63,11 @@ export interface ApiDenialSimulationResult {
     tenantOverride: 'Force_Enabled' | 'Force_Disabled' | 'None';
   };
 }
+
+export interface FeatureTenantOption {
+  id: string;
+  name: string;
+  code: string;
+  planTier: PlanTier;
+  branches: Array<{ id: string; name: string; code: string }>;
+}

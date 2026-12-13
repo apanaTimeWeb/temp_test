@@ -8,11 +8,10 @@ import { ManagerAttendanceAbsenteeDetailsModal } from '@/app/frontend_manager/ma
 import { ManagerAttendanceAbsenteeKpis } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeKpis';
 import ManagerAttendanceAbsenteeTimeHorizonBar, { type ManagerAbsenteeTimeHorizon } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeTimeHorizonBar';
 import { ManagerAttendanceAbsenteeToolbar } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeToolbar';
-import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/ManagerAttendanceAbsenteeReportDemoRepository';
+import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 import { useManagerAttendanceAbsenteeReportData } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/useManagerAttendanceAbsenteeReportData';
 import type { ManagerAttendanceAbsenteeReportMainProps } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportMainTypes';
 import { exportManagerAbsenteeReportCsv } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -23,8 +22,7 @@ export default function ManagerAttendanceAbsenteeReportPage({
 }: ManagerAttendanceAbsenteeReportMainProps) {
   const tManagerUi = useTranslations('manager.manager_absentee_report.ui');
   const locale = useLocale();
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { rowsList, notifyParent, dispatchBulkAlerts, markExcused, revokeExcused } = useManagerAttendanceAbsenteeReportData(isDemoMode);
+  const { rowsList, notifyParent, dispatchBulkAlerts, markExcused, revokeExcused } = useManagerAttendanceAbsenteeReportData();
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [selectedAbsentee, setSelectedAbsentee] = useState<ManagerAttendanceAbsenteeReportSampleAbsentee | null>(null);
   const [timeHorizon, setTimeHorizon] = useState<ManagerAbsenteeTimeHorizon>('all');

@@ -9,11 +9,11 @@ import { SUPERADMIN_ANALYTICS_SECURITY_REPORTS_ROUTES } from '@/app/frontend_sup
 export default function SuperadminAnalyticsSecurityReportsNotFound() {
   return (
     <div className="p-8 sm:p-12 text-center rounded-2xl border border-border bg-card space-y-4 max-w-lg mx-auto mt-12">
-      <div className="w-12 h-12 mx-auto rounded-2xl bg-input text-secondary flex items-center justify-center border border-border">
+      <div className="w-12 h-12 mx-auto rounded-2xl bg-input text-text-secondary flex items-center justify-center border border-border">
         <ShieldAlert size={24} />
       </div>
-      <h2 className="text-base font-bold text-primary">Security Report Not Found</h2>
-      <p className="text-xs text-secondary leading-relaxed">
+      <h2 className="text-base font-bold text-text-primary">Security Report Not Found</h2>
+      <p className="text-xs text-text-secondary leading-relaxed">
         The requested security report slice or configuration could not be located on the platform.
       </p>
       <Link

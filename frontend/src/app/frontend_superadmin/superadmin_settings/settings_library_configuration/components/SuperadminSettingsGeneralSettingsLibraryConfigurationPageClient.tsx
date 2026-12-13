@@ -31,14 +31,14 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
     useSuperadminSettingsGeneralSettingsLibraryConfigurationForm();
 
   return (
-    <div>
+    <div className="w-full max-w-full min-w-0">
       {saveNotice && <p className="mb-4 rounded-lg border border-border bg-warning-bg p-3 text-sm text-warning" role="status">{saveNotice}</p>}
       {Object.keys(errors).length > 0 && <p className="mb-4 rounded-lg border border-border bg-danger-bg p-3 text-sm text-danger" role="alert">{tCopy("COPY.PLEASE_CORRECT_THE_INVALID_SETTINGS_BEFORE_SAVING_A_PREVIEW")}</p>}
-      <div className="flex gap-6">
+      <div className="flex flex-col lg:flex-row gap-6">
         <SuperadminSystemSettingsNavigation active={active} onActiveChange={setActive} />
 
         {/* Right panel */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {active === 'branding' && (
             <Card>
               <CardHeader>

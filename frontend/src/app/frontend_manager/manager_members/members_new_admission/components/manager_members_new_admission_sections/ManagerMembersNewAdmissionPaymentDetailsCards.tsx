@@ -19,16 +19,16 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
   watchedLocker,
 }: SecurityDepositCardProps) {
   return (
-    <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-indigo-500/25 bg-surface space-y-3">
+    <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-primary/25 bg-surface space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ShieldCheck size={18} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+          <ShieldCheck size={18} className="text-primary shrink-0" />
           <div>
             <div className="flex items-center gap-2">
               <label className="mgr-label !mb-0 font-bold text-primary" htmlFor="admission-security-deposit">
                 Refundable Security Deposit
               </label>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
+              <span className="text-micro uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary/30">
                 100% Refundable on Exit
               </span>
             </div>
@@ -75,7 +75,7 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
           />
         </div>
         {watchedLocker && (
-          <div className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0">
+          <div className="text-xs text-warning bg-warning-bg border border-warning-border px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0">
             <Info size={14} />
             <span>Personal locker allotted — {formatAdmissionInr(500)} or {formatAdmissionInr(1000)} security deposit recommended.</span>
           </div>
@@ -110,18 +110,18 @@ export function ManagerMembersNewAdmissionPaymentStructureSelector({
           }}
           className={`flex items-start gap-3 p-3.5 rounded-xl border text-left motion-safe:transition-all cursor-pointer ${
             watchedPaymentType !== 'partial'
-              ? 'border-emerald-500/50 bg-emerald-500/10 ring-1 ring-emerald-500/30'
+              ? 'border-success-border bg-success-bg ring-1 ring-success/30'
               : 'border-border bg-surface hover:bg-surface-hover'
           }`}
         >
           <div className={`w-4 h-4 rounded-full border mt-0.5 flex items-center justify-center shrink-0 ${
-            watchedPaymentType !== 'partial' ? 'border-emerald-500 bg-emerald-500' : 'border-border'
+            watchedPaymentType !== 'partial' ? 'border-success bg-success' : 'border-border'
           }`}>
             {watchedPaymentType !== 'partial' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
           </div>
           <div>
             <p className="text-xs font-bold text-foreground">Full Payment (Pay in Full)</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-micro text-muted-foreground mt-0.5">
               Pay entire total fee of {formatAdmissionInr(finalPayable || 0)} today. No pending dues.
             </p>
           </div>
@@ -141,21 +141,21 @@ export function ManagerMembersNewAdmissionPaymentStructureSelector({
           }}
           className={`flex items-start gap-3 p-3.5 rounded-xl border text-left motion-safe:transition-all cursor-pointer ${
             watchedPaymentType === 'partial'
-              ? 'border-amber-500/50 bg-amber-500/10 ring-1 ring-amber-500/30'
+              ? 'border-warning-border bg-warning-bg ring-1 ring-warning/30'
               : 'border-border bg-surface hover:bg-surface-hover'
           }`}
         >
           <div className={`w-4 h-4 rounded-full border mt-0.5 flex items-center justify-center shrink-0 ${
-            watchedPaymentType === 'partial' ? 'border-amber-500 bg-amber-500' : 'border-border'
+            watchedPaymentType === 'partial' ? 'border-warning bg-warning' : 'border-border'
           }`}>
             {watchedPaymentType === 'partial' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
           </div>
           <div>
             <div className="flex items-center gap-1.5">
               <p className="text-xs font-bold text-foreground">Partial Payment (Token Advance)</p>
-              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400">Auto Promise</span>
+              <span className="text-micro font-bold px-1.5 py-0.2 rounded bg-warning-bg text-warning">Auto Promise</span>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-micro text-muted-foreground mt-0.5">
               Pay a token / partial amount today and auto-schedule a verified Payment Promise for the balance.
             </p>
           </div>
@@ -187,20 +187,20 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
   };
 
   return (
-    <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-amber-500/35 bg-amber-500/10 space-y-3">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-amber-500/20">
+    <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-warning-border bg-warning-bg space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-warning-border">
         <div className="flex items-center gap-2">
-          <AlertCircle size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />
+          <AlertCircle size={18} className="text-warning shrink-0" />
           <div>
-            <h4 className="text-xs font-bold text-amber-700 dark:text-amber-200">
+            <h4 className="text-xs font-bold text-warning">
               Balance Due: {formatAdmissionInr(balanceDue)} (Token Advance Received)
             </h4>
-            <p className="text-[11px] text-amber-700 dark:text-amber-300/80">
+            <p className="text-micro text-warning">
               Paid {formatAdmissionInr(currentPaid)} out of {formatAdmissionInr(totalDue)}. Remaining balance will be registered as an auto-tracked Payment Promise.
             </p>
           </div>
         </div>
-        <div className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+        <div className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-warning-bg text-warning border border-warning-border">
           DUE: {formatAdmissionInr(balanceDue)}
         </div>
       </div>
@@ -208,8 +208,8 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="mgr-label !mb-0 text-amber-700 dark:text-amber-200" htmlFor="admission-promise-date">Promise Due Date *</label>
-            <div className="flex items-center gap-1 text-[10px]">
+            <label className="mgr-label !mb-0 text-warning" htmlFor="admission-promise-date">Promise Due Date *</label>
+            <div className="flex items-center gap-1 text-micro">
               <button type="button" onClick={() => setDaysOffset(7)} className="px-1.5 py-0.5 rounded bg-surface border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">+7 Days</button>
               <button type="button" onClick={() => setDaysOffset(14)} className="px-1.5 py-0.5 rounded bg-surface border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">+14 Days</button>
               <button type="button" onClick={() => setDaysOffset('monthEnd')} className="px-1.5 py-0.5 rounded bg-surface border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">Month End</button>
@@ -222,7 +222,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
         </div>
 
         <div>
-          <label className="mgr-label text-amber-700 dark:text-amber-200" htmlFor="admission-promise-remarks">Promise Remarks / Notes</label>
+          <label className="mgr-label text-warning" htmlFor="admission-promise-remarks">Promise Remarks / Notes</label>
           <div className="mgr-input-icon-wrap">
             <MessageSquare size={18} strokeWidth={2} className="mgr-input-icon text-secondary" />
             <input maxLength={250} id="admission-promise-remarks" {...register('promiseRemarks')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Student promised to pay remaining balance next week" />
@@ -230,8 +230,8 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300/90 pt-1">
-        <Tag size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
+      <div className="flex items-center gap-2 text-xs text-warning pt-1">
+        <Tag size={14} className="text-warning shrink-0" />
         <span>
           <strong>Auto-Creates Payment Promise:</strong> Saving admission will automatically record this {formatAdmissionInr(balanceDue)} promise into Finance › Payment Promises with automatic due date alerts.
         </span>

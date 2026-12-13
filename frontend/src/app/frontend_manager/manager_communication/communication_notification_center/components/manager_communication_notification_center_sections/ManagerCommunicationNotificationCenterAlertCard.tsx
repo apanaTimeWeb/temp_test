@@ -61,11 +61,11 @@ export function ManagerCommunicationNotificationCenterAlertCard({
               <h4 className={`text-sm sm:text-base font-bold ${notification.isRead ? 'text-secondary font-medium' : 'text-primary'}`}>
                 {notification.title}
               </h4>
-              <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${notification.badgeClass}`}>
+              <span className={`text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${notification.badgeClass}`}>
                 {notification.tag}
               </span>
               {!notification.isRead && (
-                <span className="w-2 h-2 rounded-full bg-indigo-500 motion-safe:animate-pulse" title="Unread" />
+                <span className="w-2 h-2 rounded-full bg-primary motion-safe:animate-pulse" title="Unread" />
               )}
             </div>
             <p className="text-xs sm:text-sm text-secondary leading-relaxed">{notification.desc}</p>
@@ -92,7 +92,7 @@ export function ManagerCommunicationNotificationCenterAlertCard({
             <button
               type="button"
               onClick={(e) => onDelete(notification.id, e)}
-              className="p-1.5 rounded-lg border border-border bg-card text-secondary hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 motion-safe:transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-border bg-card text-secondary hover:text-danger hover:border-danger/30 hover:bg-danger/10 motion-safe:transition-colors cursor-pointer"
               title="Dismiss alert"
               aria-label="Dismiss notification"
             >
@@ -104,7 +104,7 @@ export function ManagerCommunicationNotificationCenterAlertCard({
 
       {isSelected && (
         <div className="mt-3.5 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold text-secondary">
+          <span className="text-micro font-semibold text-secondary">
             Status:{' '}
             <strong className={notification.isRead ? 'text-secondary' : 'text-primary'}>
               {notification.isRead ? 'Read' : 'Active Unread'}

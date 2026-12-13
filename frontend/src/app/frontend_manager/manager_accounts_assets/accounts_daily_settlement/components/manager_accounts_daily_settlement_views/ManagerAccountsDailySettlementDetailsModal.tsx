@@ -1,6 +1,6 @@
 'use client';
 
-import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementDemoRepository';
+import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import {
 Building2,
 CheckCircle2,
@@ -74,11 +74,11 @@ export function ManagerAccountsDailySettlementDetailsModal({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
+                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
                   SCOPE: {dateScopeLabel}
                 </span>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${
+                  className={`text-micro px-2 py-0.5 rounded-full font-bold uppercase border ${
                     isSettled
                       ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                       : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
@@ -129,7 +129,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
           <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">Cash Flow Summary</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-              <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+              <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
                 <Building2 size={12} className="text-secondary" /> Opening Drawer Float
               </span>
               <p className="font-semibold text-primary font-mono text-sm">
@@ -138,7 +138,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
             </div>
 
             <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-              <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+              <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
                 <Coins size={12} className="text-emerald-600 dark:text-emerald-400" /> Physical Cash Collected (+)
               </span>
               <p className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono text-sm">
@@ -147,7 +147,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
             </div>
 
             <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-              <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+              <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
                 <QrCode size={12} className="text-indigo-600 dark:text-indigo-400" /> UPI / QR Payments (+)
               </span>
               <p className="font-semibold text-indigo-600 dark:text-indigo-400 font-mono text-sm">
@@ -156,7 +156,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
             </div>
 
             <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-              <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
+              <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
                 <TrendingDown size={12} className="text-rose-600 dark:text-rose-400" /> Counter Petty Expenses (-)
               </span>
               <p className="font-semibold text-rose-600 dark:text-rose-400 font-mono text-sm">
@@ -170,7 +170,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
         <div className="p-3.5 rounded-xl bg-primary-subtle border border-border flex items-center justify-between">
           <div>
             <span className="text-xs font-bold text-primary block">Final Shift Closing Balance</span>
-            <span className="text-[11px] text-secondary">Opening + Cash + UPI - Expenses</span>
+            <span className="text-micro text-secondary">Opening + Cash + UPI - Expenses</span>
           </div>
           <span className="text-lg font-black font-mono text-primary">
             {formatCurrency(entry.closingBalance)}
@@ -178,7 +178,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
         </div>
 
         {/* Audit Note */}
-        <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border text-[11px] text-secondary leading-relaxed flex items-start gap-2">
+        <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border text-micro text-secondary leading-relaxed flex items-start gap-2">
           <ShieldCheck size={16} className="text-primary shrink-0 mt-0.5" />
           <span>
             This record represents the verified branch register log. Cash and digital receipts are cross-referenced with bank settlement timestamps.

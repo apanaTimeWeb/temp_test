@@ -1,19 +1,25 @@
 'use client';
 // RESPONSIBILITY: AdminSecurityDeviceSessionsPanel component owned by admin_security; responsibility folder: admin_security_device_sessions_panel.
 
-import { ADMIN_SECURITY_DEVICE_SESSION_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.demo_data';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowDown,ArrowUp,ArrowUpDown,LogOut,ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo,useState } from 'react';
 import { toast } from 'sonner';
 
+interface DeviceSessionItem {
+  id: string;
+  managerKey: string;
+  deviceKey: string;
+  locationKey: string;
+  ip: string;
+  dateKey: string;
+}
+
 /** Renders active device sessions with immediate admin-directed session revocation / force-logout capability. */
 export default function AdminSecurityDeviceSessionsPanel() {
   const t = useTranslations('ADMIN_SECURITY');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [deviceSessions, setDeviceSessions] = useState(() => (isDemoMode ? [...ADMIN_SECURITY_DEVICE_SESSION_FIXTURES] : []));
+  const [deviceSessions, setDeviceSessions] = useState<readonly DeviceSessionItem[]>([]);
 
   type DeviceSortField = 'managerKey' | 'deviceKey' | 'ip' | 'dateKey';
   const [sortField, setSortField] = useState<DeviceSortField | null>(null);

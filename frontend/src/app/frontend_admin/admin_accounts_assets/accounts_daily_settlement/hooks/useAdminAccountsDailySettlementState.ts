@@ -1,12 +1,10 @@
 'use client';
 
 import { fetchDailySettlements } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
-import { ADMIN_DAILY_SETTLEMENT_FIXTURES } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/config/admin_accounts_daily_settlement.demo_data';
 import type {
   DailySettlementRecord,
   SettlementStatus,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -15,30 +13,39 @@ export type TabFilter = 'ALL' | SettlementStatus;
 export function useAdminAccountsDailySettlementState(
   initialRecords?: DailySettlementRecord[]
 ) {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [records, setRecords] = useState<DailySettlementRecord[]>(() =>
-    initialRecords ?? (isDemoMode ? ADMIN_DAILY_SETTLEMENT_FIXTURES : [])
-  );
+  const [records, setRecords] = useState<DailySettlementRecord[]>(() => initialRecords ?? []);
+  const [isLoading, setIsLoading] = useState(initialRecords === undefined);
+  const [isError, setIsError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const loadSettlements = useCallback(async (isMounted?: () => boolean) => {
+    setIsLoading(true);
+    setIsError(false);
+    setErrorMessage(null);
+    try {
+      const rows = await fetchDailySettlements();
+      if (isMounted && !isMounted()) return;
+      setRecords(rows);
+    } catch (err) {
+      if (isMounted && !isMounted()) return;
+      const msg = err instanceof Error ? err.message : 'Failed to load daily settlements';
+      setRecords([]);
+      setIsError(true);
+      setErrorMessage(msg);
+      toast.error(msg, { id: 'admin-daily-settlement-load-error' });
+    } finally {
+      if (!isMounted || isMounted()) setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (isDemoMode || initialRecords !== undefined) return;
+    if (initialRecords !== undefined) return;
     let active = true;
-    void fetchDailySettlements()
-      .then((rows) => {
-        if (active) setRecords(rows);
-      })
-      .catch((err) => {
-        if (active) {
-          setRecords([]);
-          toast.error(err instanceof Error ? err.message : 'Failed to load daily settlements', {
-            id: 'admin-daily-settlement-load-error',
-          });
-        }
-      });
+    void loadSettlements(() => active);
     return () => {
       active = false;
     };
-  }, [initialRecords, isDemoMode]);
+  }, [initialRecords, loadSettlements]);
   const [tabFilter, setTabFilter] = useState<TabFilter>('ALL');
   const [branchFilter, setBranchFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -79,6 +86,10 @@ export function useAdminAccountsDailySettlementState(
   return {
     records,
     setRecords,
+    isLoading,
+    isError,
+    errorMessage,
+    refetch: () => loadSettlements(),
     filteredRecords,
     tabFilter,
     setTabFilter,

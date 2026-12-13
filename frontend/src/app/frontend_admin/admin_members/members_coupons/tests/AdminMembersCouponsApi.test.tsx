@@ -69,7 +69,7 @@ describe('coupon API discount/date validation', () => {
 describe('AdminCouponsOverviewSection result states', () => {
   it('shows an error with a working retry action instead of an empty state', () => {
     const onRetry = vi.fn();
-    render(<AdminCouponsOverviewSection isDemoMode={false} onCreateCoupon={vi.fn()} onValidateDraft={vi.fn()} coupons={[]} columns={EMPTY_COLUMNS} isError isPending={false} onRetry={onRetry} />);
+    render(<AdminCouponsOverviewSection onCreateCoupon={vi.fn()} onValidateDraft={vi.fn()} coupons={[]} columns={EMPTY_COLUMNS} isError isPending={false} onRetry={onRetry} />);
 
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByText('LOAD_ERROR')).toBeTruthy();
@@ -78,7 +78,7 @@ describe('AdminCouponsOverviewSection result states', () => {
   });
 
   it('shows the module empty state only after loading finishes without an error', () => {
-    render(<AdminCouponsOverviewSection isDemoMode={false} onCreateCoupon={vi.fn()} onValidateDraft={vi.fn()} coupons={[]} columns={EMPTY_COLUMNS} isError={false} isPending={false} onRetry={vi.fn()} />);
+    render(<AdminCouponsOverviewSection onCreateCoupon={vi.fn()} onValidateDraft={vi.fn()} coupons={[]} columns={EMPTY_COLUMNS} isError={false} isPending={false} onRetry={vi.fn()} />);
 
     expect(screen.getByText('EMPTY_TITLE')).toBeTruthy();
     expect(screen.getByText('EMPTY_DESCRIPTION')).toBeTruthy();

@@ -1,11 +1,12 @@
 'use client';
 
 import { ManagerCommunicationNotificationCenterFlyerPreview } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerPreview';
+import { ManagerCommunicationNotificationCenterFlyerSidebar } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerSidebar';
 import {
   NOTICEBOARD_PRESET_TEMPLATES,
   type NoticeboardTemplate,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerTemplates';
-import { Check, Copy, FileText, Printer, Tag, X } from 'lucide-react';
+import { Check, Copy, FileText, Printer, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -111,13 +112,13 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
       >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-surface shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center border border-amber-500/30">
+            <div className="w-9 h-9 rounded-xl bg-warning/15 text-warning flex items-center justify-center border border-warning/30">
               <FileText size={18} />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-primary">A4 Noticeboard Flyer Generator</h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-success/15 text-success border border-success/30">
                   Printable Notice
                 </span>
               </div>
@@ -137,82 +138,22 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 space-y-4">
-            <div className="space-y-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
-                1. Select Official Notice Template
-              </span>
-              <div className="space-y-2">
-                {NOTICEBOARD_PRESET_TEMPLATES.map((tmpl) => {
-                  const isSelected = selectedTemplateId === tmpl.id;
-                  return (
-                    <button
-                      key={tmpl.id}
-                      type="button"
-                      onClick={() => handleSelectTemplate(tmpl)}
-                      className={`w-full p-3 rounded-xl border text-left motion-safe:transition-all cursor-pointer ${
-                        isSelected
-                          ? 'bg-amber-500/10 border-amber-500/40 text-primary shadow-xs'
-                          : 'bg-card border-border hover:bg-surface-hover text-secondary'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${tmpl.badgeColor}`}>
-                          {tmpl.category.split('/')[0].trim()}
-                        </span>
-                        {isSelected && <Check size={14} className="text-amber-500" />}
-                      </div>
-                      <h4 className="text-xs font-bold text-primary">{tmpl.title.split('/')[0].trim()}</h4>
-                      <p className="text-[11px] text-secondary truncate mt-0.5">{tmpl.subtitle}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-border">
-              <button
-                type="button"
-                onClick={() => setIsCustomizing(!isCustomizing)}
-                className="w-full text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-surface hover:bg-surface-hover text-primary flex items-center justify-between cursor-pointer"
-              >
-                <span>{isCustomizing ? 'Hide Customizer' : 'Edit Notice Text & Dates'}</span>
-                <span className="text-[10px] text-amber-500 font-bold">{isCustomizing ? 'Close' : 'Customize'}</span>
-              </button>
-
-              {isCustomizing && (
-                <div className="space-y-2.5 mt-2.5 p-3 rounded-xl bg-surface border border-border text-xs">
-                  <div>
-                    <label className="font-semibold block mb-1">Notice Title</label>
-                    <input maxLength={100} type="text" value={noticeTitle} onChange={(e) => setNoticeTitle(e.target.value)} className="mgr-input text-xs w-full" />
-                  </div>
-                  <div>
-                    <label className="font-semibold block mb-1">Notice Category Badge</label>
-                    <input maxLength={100} type="text" value={noticeCategory} onChange={(e) => setNoticeCategory(e.target.value)} className="mgr-input text-xs w-full" />
-                  </div>
-                  <div>
-                    <label className="font-semibold block mb-1">Effective Dates / अवधि</label>
-                    <input maxLength={100} type="text" value={effectiveDates} onChange={(e) => setEffectiveDates(e.target.value)} className="mgr-input text-xs w-full" />
-                  </div>
-                  <div>
-                    <label className="font-semibold block mb-1">Reopen Time / पुनः संचालन</label>
-                    <input maxLength={100} type="text" value={reopenTime} onChange={(e) => setReopenTime(e.target.value)} className="mgr-input text-xs w-full" />
-                  </div>
-                  <div>
-                    <label className="font-semibold block mb-1">Main Notice Description</label>
-                    <textarea maxLength={1000} rows={3} value={noticeBody} onChange={(e) => setNoticeBody(e.target.value)} className="mgr-input text-xs w-full resize-none" />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2">
-              <Tag size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-              <p className="text-[11px] leading-relaxed">
-                <strong>Noticeboard Tip:</strong> Word में टाइप करने की आवश्यकता नहीं है। &apos;Print A4 Flyer&apos; दबाकर सीधे प्रिंटर से निकालें और लाइब्रेरी के मुख्य द्वार अथवा नोटिस बोर्ड पर लगाएं।
-              </p>
-            </div>
-          </div>
+          <ManagerCommunicationNotificationCenterFlyerSidebar
+            selectedTemplateId={selectedTemplateId}
+            onSelectTemplate={handleSelectTemplate}
+            isCustomizing={isCustomizing}
+            onToggleCustomizing={() => setIsCustomizing(!isCustomizing)}
+            noticeTitle={noticeTitle}
+            onNoticeTitleChange={setNoticeTitle}
+            noticeCategory={noticeCategory}
+            onNoticeCategoryChange={setNoticeCategory}
+            effectiveDates={effectiveDates}
+            onEffectiveDatesChange={setEffectiveDates}
+            reopenTime={reopenTime}
+            onReopenTimeChange={setReopenTime}
+            noticeBody={noticeBody}
+            onNoticeBodyChange={setNoticeBody}
+          />
 
           <ManagerCommunicationNotificationCenterFlyerPreview
             branchName={branchName}
@@ -236,7 +177,7 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
             onClick={handleCopyNotice}
             className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl cursor-pointer"
           >
-            {copied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
+            {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
             <span>{copied ? 'Copied!' : 'Copy Notice Text'}</span>
           </button>
 

@@ -7,3 +7,17 @@ export interface SeatData { uuid?: string; id: string; status: SeatStatus; stude
 export interface LockerData { uuid?: string; id: string; status: LockerCellStatus; student?: string; smartId?: string; location?: string; }
 export interface ManagerLockersManagementAllocationRow { id: string; studentName: string; smartId: string; seatNo: string; shift: string; customSlots: string; lockerNo: string; validFrom: string; validTill: string; daysLeft: number; status: AllocationStatus; }
 export interface ManagerLockersManagementSeatHistoryRow { seatNo: string; studentName: string; smartId: string; shift: string; occupiedFrom: string; occupiedTill: string; duration: string; reason: SeatHistoryReason; }
+
+export interface ManagerLockersManagementSampleLocker {
+  id: string;
+  lockerId: string;
+  status: 'Free' | 'Occupied' | 'Maintenance' | 'Expired';
+  assignedTo: string;
+  studentId: string;
+  assignedSince: string;
+  keyNumber?: string;
+  expiryDate?: string;
+  seatNo?: string;
+  lostKeyReported?: boolean;
+  lostKeyFine?: number;
+}

@@ -22,8 +22,8 @@ export function ManagerFinanceAutoSuspendHeader({
       <div>
         <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary">{title}</h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/20">
+            <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
             Active Suspension Policy
           </span>
         </div>
@@ -35,7 +35,7 @@ export function ManagerFinanceAutoSuspendHeader({
           type="button"
           data-testid="open-gate-kiosk-simulator-btn"
           onClick={onOpenKiosk}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs motion-safe:transition-colors cursor-pointer active:scale-95 flex-1 sm:flex-initial"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-danger hover:bg-danger/90 text-primary-foreground shadow-xs motion-safe:transition-colors cursor-pointer active:scale-95 flex-1 sm:flex-initial"
           title="Simulate Entrance Gate Turnstile QR Kiosk Scanner"
         >
           <QrCode size={14} />
@@ -159,7 +159,7 @@ export function ManagerFinanceAutoSuspendFilterBar({
           type="button"
           onClick={onBulkWhatsApp}
           disabled={filteredCount === 0}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs motion-safe:transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:bg-success/90 text-primary-foreground shadow-xs motion-safe:transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           title="Send WhatsApp suspension notices to all filtered students"
         >
           <MessageSquare size={13} />

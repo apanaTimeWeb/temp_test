@@ -6,10 +6,8 @@ import {
 } from '@/app/frontend_admin/admin_members/members_plans/utils/formatAdminMembersPlansInr';
 import {
   getLibraryPricingConfig,
-  saveLibraryPricingConfig,
   type LibraryPricingConfig,
 } from '@/app/frontend_admin/admin_members/members_plans/utils/AdminMembersPlansPricingEngine';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Armchair, Layers, Lock, Percent } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -18,7 +16,6 @@ import { toast } from 'sonner';
 export function AdminMembersPlansPricingRuleSettings() {
   const t = useTranslations('ADMIN_PLANS');
   const locale = useLocale();
-  const isDemoMode = isFrontendDemoModeEnabled();
   const currencySymbol = getAdminMembersPlansCurrencySymbol(locale);
   const [config, setConfig] = useState<LibraryPricingConfig>(() => getLibraryPricingConfig());
   const [isEditing, setIsEditing] = useState(false);
@@ -35,15 +32,8 @@ export function AdminMembersPlansPricingRuleSettings() {
   }, []);
 
   const handleSave = () => {
-    if (!isDemoMode) {
-      toast.info(t('PERSISTENCE_BLOCKED'), { id: 'admin-plans-pricing-rules-blocked' });
-      setIsEditing(false);
-      return;
-    }
-    saveLibraryPricingConfig(draftConfig);
-    setConfig(draftConfig);
+    toast.info(t('PERSISTENCE_BLOCKED'), { id: 'admin-plans-pricing-rules-blocked' });
     setIsEditing(false);
-    toast.success('Dynamic Shift Pricing & Tenure rules updated successfully.', { id: 'admin-plans-pricing-rules-updated' });
   };
 
   const handleCancel = () => {
@@ -62,7 +52,7 @@ export function AdminMembersPlansPricingRuleSettings() {
             <h2 className="text-base font-bold text-text-primary tracking-tight">
               Shift Multiplier & Tenure Discount Engine
             </h2>
-            <span className="rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+            <span className="rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-micro font-semibold text-primary">
               Auto-Applied in New Admission
             </span>
           </div>
@@ -157,7 +147,7 @@ export function AdminMembersPlansPricingRuleSettings() {
             </div>
             <div>
               <p className="text-xs font-semibold text-text-primary">Locker Monthly Fee</p>
-              <p className="text-[11px] text-text-secondary">Added to monthly shift rate</p>
+              <p className="text-micro text-text-secondary">Added to monthly shift rate</p>
             </div>
           </div>
           {isEditing ? (
@@ -184,7 +174,7 @@ export function AdminMembersPlansPricingRuleSettings() {
             </div>
             <div>
               <p className="text-xs font-semibold text-text-primary">{t('PRICING_RESERVED_DESK')}</p>
-              <p className="text-[11px] text-text-secondary">{t('PRICING_RESERVED_SUB')}</p>
+              <p className="text-micro text-text-secondary">{t('PRICING_RESERVED_SUB')}</p>
             </div>
           </div>
           {isEditing ? (
@@ -211,7 +201,7 @@ export function AdminMembersPlansPricingRuleSettings() {
             </div>
             <div>
               <p className="text-xs font-semibold text-text-primary">Multi-Shift Combo Discount</p>
-              <p className="text-[11px] text-text-secondary">When 2+ shifts selected</p>
+              <p className="text-micro text-text-secondary">When 2+ shifts selected</p>
             </div>
           </div>
           {isEditing ? (

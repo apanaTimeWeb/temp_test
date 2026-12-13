@@ -9,7 +9,6 @@ import {
   Receipt,
   ShieldCheck,
 } from 'lucide-react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import React from 'react';
@@ -98,10 +97,8 @@ export interface AdminDashboardOperationsPulseOverview {
 
 export function AdminDashboardOperationsPulse({ remoteOverview }: { remoteOverview?: AdminDashboardOperationsPulseOverview | null }) {
   const t = useTranslations('ADMIN_DASHBOARD');
-  const isDemoMode = isFrontendDemoModeEnabled();
 
   const resolveCardValue = (card: OperationsPulseCard): string => {
-    if (isDemoMode && !remoteOverview) return t(card.valueKey);
     if (!remoteOverview) return '0';
     if (card.id === 'pulse-complaints') return `${remoteOverview.openComplaints ?? 0}`;
     if (card.id === 'pulse-settlement') {

@@ -10,7 +10,6 @@ import { useManagerAttendanceDailyData } from '@/app/frontend_manager/manager_at
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import type { ManagerAttendanceDailyMainProps } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyMainTypes';
 import { exportManagerAttendanceDailyCsv } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -32,10 +31,9 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const yesterdayStr = toLocalDateInputValue(yesterdayDate);
 
   const [activeTab, setActiveTab] = useState<'roster' | 'turnover'>('roster');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [date, setDate] = useState(() => todayStr);
   const [shift, setShift] = useState('All');
-  const { students, setStatus, setField, evictOverstay: handleEvictOverstay, saveAttendance } = useManagerAttendanceDailyData(date, isDemoMode);
+  const { students, setStatus, setField, evictOverstay: handleEvictOverstay, saveAttendance } = useManagerAttendanceDailyData(date);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);

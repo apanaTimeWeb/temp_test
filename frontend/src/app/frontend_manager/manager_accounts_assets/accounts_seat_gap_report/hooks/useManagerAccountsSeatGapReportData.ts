@@ -5,24 +5,17 @@ import {
   fetchManagerSeatGapEnquiries,
   fetchManagerSeatGapReport,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api';
-import {
-  DEMO_INQUIRY_LEADS,
-  type MatchingLead,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/config/manager_accounts_seat_gap_report.demo_data';
-import {
-  MANAGER_ACCOUNTING_SAMPLE_SEAT_GAPS,
-  type GapRow,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportDemoRepository';
+import type {
+  GapRow,
+  MatchingLead,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-export function useManagerSeatGapReportData(isDemoMode: boolean) {
-  const [gapList, setGapList] = useState<GapRow[]>(() =>
-    isDemoMode ? (MANAGER_ACCOUNTING_SAMPLE_SEAT_GAPS as GapRow[]) : [],
-  );
+export function useManagerSeatGapReportData() {
+  const [gapList, setGapList] = useState<GapRow[]>([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
     void fetchManagerSeatGapReport()
       .then((res) => {
@@ -49,7 +42,7 @@ export function useManagerSeatGapReportData(isDemoMode: boolean) {
         }
       });
     return () => { active = false; };
-  }, [isDemoMode]);
+  }, []);
 
   const updateSeatStatus = useCallback((seatNo: string, nextStatus: 'vacant' | 'maintenance') => {
     setGapList((prev) => prev.map((r) => (r.seatNo === seatNo ? { ...r, status: nextStatus } : r)));
@@ -58,11 +51,11 @@ export function useManagerSeatGapReportData(isDemoMode: boolean) {
   return { gapList, updateSeatStatus };
 }
 
-export function useManagerSeatGapRetargetLeads(isOpen: boolean, isDemoMode: boolean) {
+export function useManagerSeatGapRetargetLeads(isOpen: boolean) {
   const [liveLeads, setLiveLeads] = useState<MatchingLead[]>([]);
 
   useEffect(() => {
-    if (!isOpen || isDemoMode) return;
+    if (!isOpen) return;
     let active = true;
     void fetchManagerSeatGapEnquiries()
       .then((res) => {
@@ -101,7 +94,7 @@ export function useManagerSeatGapRetargetLeads(isOpen: boolean, isDemoMode: bool
         }
       });
     return () => { active = false; };
-  }, [isOpen, isDemoMode]);
+  }, [isOpen]);
 
-  return isDemoMode ? DEMO_INQUIRY_LEADS : liveLeads;
+  return liveLeads;
 }

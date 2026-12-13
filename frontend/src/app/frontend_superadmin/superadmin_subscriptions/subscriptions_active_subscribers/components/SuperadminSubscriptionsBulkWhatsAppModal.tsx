@@ -87,7 +87,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="superadmin-subscribers-bulk-whatsapp-title"
@@ -95,18 +95,18 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-indigo-500/30 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-card shadow-dialog overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-indigo-500/20 px-6 py-4 bg-slate-50/60 dark:bg-slate-950/60">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+        <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-surface">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success/30">
               <MessageSquare size={18} strokeWidth={2.2} />
             </div>
-            <div>
-              <h2 id="superadmin-subscribers-bulk-whatsapp-title" className="text-base font-bold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <h2 id="superadmin-subscribers-bulk-whatsapp-title" className="text-base font-bold text-text-primary truncate">
                 SuperAdmin Broadcast to Subscribers
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-text-secondary">
                 Contact filtered library tenants ({subscribers.length} subscriber{subscribers.length === 1 ? '' : 's'})
               </p>
             </div>
@@ -114,7 +114,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close WhatsApp dialog"
           >
             <X size={18} />
@@ -125,7 +125,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
         <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs sm:text-sm">
           {/* Template Selection */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-text-secondary mb-2 uppercase tracking-wider">
               Select Message Template
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -136,8 +136,8 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                   onClick={() => setTemplate(t.text)}
                   className={`rounded-xl border p-2.5 text-left motion-safe:transition-all cursor-pointer ${
                     template === t.text
-                      ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold shadow-sm'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
+                      ? 'border-success/50 bg-success-bg text-success-text font-semibold shadow-sm'
+                      : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:border-border-focus'
                   }`}
                 >
                   <p className="text-xs font-semibold truncate">{t.title}</p>
@@ -148,12 +148,12 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
 
           {/* Message Textarea */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="superadmin-subscribers-msg-editor" className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label htmlFor="superadmin-subscribers-msg-editor" className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                 Message Content
               </label>
-              <span className="text-[11px] text-slate-500">
-                Variables: <code className="text-indigo-600 dark:text-indigo-400">{"{tenant}"}</code>, <code className="text-indigo-600 dark:text-indigo-400">{"{plan}"}</code>, <code className="text-indigo-600 dark:text-indigo-400">{"{status}"}</code>, <code className="text-indigo-600 dark:text-indigo-400">{"{mrr}"}</code>
+              <span className="text-xs text-text-secondary">
+                Variables: <code className="text-primary-text">{"{tenant}"}</code>, <code className="text-primary-text">{"{plan}"}</code>, <code className="text-primary-text">{"{status}"}</code>, <code className="text-primary-text">{"{mrr}"}</code>
               </span>
             </div>
             <textarea maxLength={1000}
@@ -161,35 +161,35 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
               rows={4}
               value={template}
               onChange={(e) => setTemplate(e.target.value)}
-              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-950/80 p-3 text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 motion-safe:transition-colors"
+              className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring motion-safe:transition-colors"
               placeholder="Type your WhatsApp notification message here..."
             />
           </div>
 
           {/* Progress bar */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 p-3.5 space-y-2">
+          <div className="rounded-xl border border-border bg-surface p-3.5 space-y-2">
             <div className="flex items-center justify-between text-xs font-medium">
-              <span className="text-slate-700 dark:text-slate-300">Dispatch Progress</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">{openedIds.size} of {subscribers.length} contacted ({progressPercent}%)</span>
+              <span className="text-text-secondary">Dispatch Progress</span>
+              <span className="text-success-text font-bold">{openedIds.size} of {subscribers.length} contacted ({progressPercent}%)</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-card">
               <div
-                className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(progressPercent)))} bg-gradient-to-r from-emerald-500 to-teal-400 motion-safe:transition-all motion-safe:duration-300 rounded-full`}
+                className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(progressPercent)))} bg-success motion-safe:transition-all motion-safe:duration-300 rounded-full`}
               />
             </div>
           </div>
 
           {/* Recipient list */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                 Subscribers Queue ({subscribers.length})
               </span>
               <button
                 type="button"
                 onClick={handleOpenNextPending}
                 disabled={openedIds.size >= subscribers.length}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-success/40 bg-success-bg px-3 py-1 text-xs font-semibold text-success-text hover:bg-success/20 motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 <span>Launch Next Uncontacted</span>
                 <ExternalLink size={12} />
@@ -202,30 +202,30 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                 return (
                   <div
                     key={sub.id}
-                    className={`flex items-center justify-between p-2.5 rounded-xl border motion-safe:transition-all ${
+                    className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border motion-safe:transition-all ${
                       isSent
-                        ? 'border-emerald-500/30 bg-emerald-500/5 text-slate-600 dark:text-slate-400'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 hover:border-slate-300 dark:hover:border-slate-700 text-slate-800 dark:text-slate-200'
+                        ? 'border-success/30 bg-success-bg text-text-secondary'
+                        : 'border-border bg-surface hover:border-border-focus text-text-primary'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className="text-xs font-semibold truncate text-slate-900 dark:text-white">{sub.tenant}</p>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 font-medium">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-xs font-semibold truncate text-text-primary">{sub.tenant}</p>
+                          <span className="text-xs px-1.5 py-0.5 rounded-md bg-primary-subtle text-primary-text border border-border font-medium">
                             {sub.plan}
                           </span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${
+                          <span className={`text-xs px-1.5 py-0.5 rounded-md font-semibold ${
                             sub.status === 'Paid'
-                              ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                              ? 'bg-success-bg text-success-text border border-success/30'
                               : sub.status === 'Due Soon'
-                              ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                              : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                              ? 'bg-warning-bg text-warning-text border border-warning/30'
+                              : 'bg-danger-bg text-danger-text border border-danger/30'
                           }`}>
                             {sub.status}
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
+                        <p className="text-xs text-text-secondary truncate">
                           {sub.billingContact || sub.email || 'Contact'} • MRR: ₹{(sub.mrr || 0).toLocaleString('en-IN')}
                         </p>
                       </div>
@@ -234,13 +234,13 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                     <button
                       type="button"
                       onClick={() => handleOpenChat(sub)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
+                      className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                         isSent
-                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
-                          : 'bg-slate-100 dark:bg-slate-800 hover:bg-emerald-600 hover:text-white text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700'
+                          ? 'bg-success-bg text-success-text border border-success/40'
+                          : 'bg-card hover:bg-success hover:text-on-primary text-text-primary border border-border'
                       }`}
                     >
-                      <MessageSquare size={12} className={isSent ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'} />
+                      <MessageSquare size={12} />
                       <span>{isSent ? 'Re-open' : 'Open WhatsApp'}</span>
                     </button>
                   </div>
@@ -251,14 +251,14 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-indigo-500/20 px-6 py-3.5 bg-slate-50/80 dark:bg-slate-950/80">
-          <p className="text-[11px] text-slate-600 dark:text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-6 py-3.5 bg-surface">
+          <p className="text-xs text-text-secondary">
             Click-to-chat opens WhatsApp Web directly without paid 3rd-party API gateways.
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 motion-safe:transition-colors cursor-pointer"
+            className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             Done
           </button>

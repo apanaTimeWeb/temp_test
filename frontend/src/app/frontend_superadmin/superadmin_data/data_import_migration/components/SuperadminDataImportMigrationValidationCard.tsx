@@ -36,18 +36,18 @@ export function SuperadminDataImportMigrationValidationCard({
   const [takeSnapshot, setTakeSnapshot] = React.useState(true);
 
   return (
-    <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md">
+    <div className="p-5 rounded-2xl bg-card border border-border shadow-card">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex items-center justify-between pb-4 border-b border-border">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <div className="p-2.5 rounded-xl bg-success-bg text-success-text">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold text-text-primary">
               Pre-flight Validation & Dry Run Results
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-text-secondary">
               Analysis for <span className="font-semibold">{result.fileName}</span> ({result.entityType})
             </p>
           </div>
@@ -55,7 +55,8 @@ export function SuperadminDataImportMigrationValidationCard({
         <button
           type="button"
           onClick={onDismiss}
-          className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 motion-safe:transition-colors"
+          aria-label="Dismiss validation results"
+          className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <X className="w-5 h-5" />
         </button>
@@ -63,30 +64,30 @@ export function SuperadminDataImportMigrationValidationCard({
 
       {/* Row Metrics Breakdown */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Rows</span>
-          <p className="text-lg font-bold text-slate-900 dark:text-white mt-1">
+        <div className="p-3 rounded-xl bg-surface border border-border">
+          <span className="text-xs font-medium text-text-secondary">Total Rows</span>
+          <p className="text-lg font-bold text-text-primary mt-1">
             {formatNumberWithCommas(result.totalRows)}
           </p>
         </div>
 
-        <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40">
-          <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">Valid Rows</span>
-          <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300 mt-1">
+        <div className="p-3 rounded-xl bg-success-bg border border-border">
+          <span className="text-xs font-medium text-success-text">Valid Rows</span>
+          <p className="text-lg font-bold text-success-text mt-1">
             {formatNumberWithCommas(result.validRows)}
           </p>
         </div>
 
-        <div className="p-3 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/40">
-          <span className="text-[11px] font-medium text-rose-700 dark:text-rose-300">Invalid Rows</span>
-          <p className="text-lg font-bold text-rose-700 dark:text-rose-300 mt-1">
+        <div className="p-3 rounded-xl bg-danger-bg border border-border">
+          <span className="text-xs font-medium text-danger-text">Invalid Rows</span>
+          <p className="text-lg font-bold text-danger-text mt-1">
             {formatNumberWithCommas(result.invalidRows)}
           </p>
         </div>
 
-        <div className="p-3 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40">
-          <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300">Duplicates Detected</span>
-          <p className="text-lg font-bold text-amber-700 dark:text-amber-300 mt-1">
+        <div className="p-3 rounded-xl bg-warning-bg border border-border">
+          <span className="text-xs font-medium text-warning-text">Duplicates Detected</span>
+          <p className="text-lg font-bold text-warning-text mt-1">
             {formatNumberWithCommas(result.duplicateRows)}
           </p>
         </div>
@@ -94,30 +95,33 @@ export function SuperadminDataImportMigrationValidationCard({
 
       {/* Issues Table Preview */}
       {result.issues.length > 0 && (
-        <div className="mt-4 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-          <div className="p-2.5 bg-slate-50 dark:bg-slate-800/50 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+        <div className="mt-4 border border-border rounded-xl overflow-hidden">
+          <div className="p-2.5 bg-surface text-xs font-semibold text-text-primary">
             Detected Pre-flight Validation Issues ({result.issues.length})
           </div>
-          <div className="max-h-44 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-xs">
-            {result.issues.map((issue, idx) => (
-              <div key={idx} className="p-2.5 flex items-start gap-2.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/20">
+          <div className="max-h-44 overflow-y-auto divide-y divide-border text-xs">
+            {result.issues.map((issue) => (
+              <div
+                key={`${issue.rowNumber}-${issue.field}-${issue.severity}`}
+                className="p-2.5 flex items-start gap-2.5 hover:bg-surface-hover"
+              >
                 {issue.severity === 'ERROR' ? (
-                  <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                  <XCircle className="w-4 h-4 text-danger-text shrink-0 mt-0.5" />
                 ) : issue.severity === 'DUPLICATE' ? (
-                  <Copy className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <Copy className="w-4 h-4 text-warning-text shrink-0 mt-0.5" />
                 ) : (
-                  <AlertTriangle className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-info-text shrink-0 mt-0.5" />
                 )}
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                    <span className="font-mono font-semibold text-text-primary">
                       Row #{issue.rowNumber} [{issue.field}]
                     </span>
-                    <span className="text-[10px] uppercase font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    <span className="text-xs uppercase font-semibold px-1.5 py-0.5 rounded bg-surface text-text-secondary border border-border">
                       {issue.severity}
                     </span>
                   </div>
-                  <p className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5">
+                  <p className="text-text-secondary text-xs mt-0.5">
                     {issue.message}
                   </p>
                 </div>
@@ -128,25 +132,25 @@ export function SuperadminDataImportMigrationValidationCard({
       )}
 
       {/* Commit Options & Action */}
-      <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+      <div className="mt-5 pt-4 border-t border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <label className="flex items-center gap-2 text-xs text-text-primary cursor-pointer">
           <input
             type="checkbox"
             checked={takeSnapshot}
             onChange={(e) => setTakeSnapshot(e.target.checked)}
-            className="rounded text-emerald-600 focus:ring-emerald-500"
+            className="rounded text-success-text focus:ring-focus-ring"
           />
           <span className="flex items-center gap-1 font-medium">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <ShieldCheck className="w-3.5 h-3.5 text-success-text shrink-0" />
             Create automated rollback snapshot before committing data
           </span>
         </label>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={onDismiss}
-            className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg motion-safe:transition-colors"
+            className="px-3.5 py-2 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             Dismiss
           </button>
@@ -154,7 +158,7 @@ export function SuperadminDataImportMigrationValidationCard({
             type="button"
             onClick={() => onCommit(takeSnapshot)}
             disabled={!result.canProceed || isCommitting}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-lg shadow-sm motion-safe:transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-lg shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <Database className="w-3.5 h-3.5" />
             {isCommitting ? 'Committing Migration...' : 'Commit Ingestion'}

@@ -4,14 +4,9 @@
 
 import { AdminSettingsProfileHistoryPanel } from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileHistoryPanel';
 import { AdminSettingsProfileSubscriptionPanel } from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileSubscriptionPanel';
-import {
-  ADMIN_PROFILE_DEMO_ACCOUNT,
-  ADMIN_PROFILE_DEMO_SESSIONS,
-} from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
 import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import type { AdminSettingsProfileReadOnlyPanelsProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   Building2,
   Camera,
@@ -33,33 +28,31 @@ interface LiveProfileSummary {
   bio: string;
 }
 
+interface ProfileSessionItem {
+  id: string;
+  deviceKey: string;
+  browserKey: string;
+  ip: string;
+  lastActiveKey: string;
+  current: boolean;
+}
+
 export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettingsProfileReadOnlyPanelsProps) {
   const t = useTranslations('ADMIN_PROFILE');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { branches } = useAdminBranch();
-  const [profileSessions] = useState(() => (isDemoMode ? [...ADMIN_PROFILE_DEMO_SESSIONS] : []));
-  const [liveProfile, setLiveProfile] = useState<LiveProfileSummary>(() =>
-    isDemoMode
-      ? {
-          initials: ADMIN_PROFILE_DEMO_ACCOUNT.initials,
-          name: t(ADMIN_PROFILE_DEMO_ACCOUNT.nameKey),
-          email: ADMIN_PROFILE_DEMO_ACCOUNT.email,
-          phone: ADMIN_PROFILE_DEMO_ACCOUNT.phone,
-          bio: ADMIN_PROFILE_DEMO_ACCOUNT.bio ? t(ADMIN_PROFILE_DEMO_ACCOUNT.bio) : '',
-        }
-      : {
-          initials: 'AD',
-          name: 'Library Admin',
-          email: '—',
-          phone: '—',
-          bio: '',
-        },
-  );
+  const [profileSessions] = useState<readonly ProfileSessionItem[]>([]);
+  const [liveProfile, setLiveProfile] = useState<LiveProfileSummary>({
+    initials: 'AD',
+    name: 'Library Admin',
+    email: '—',
+    phone: '—',
+    bio: '',
+  });
 
-  const profile = useAdminSettingsProfileRecord(!isDemoMode);
+  const profile = useAdminSettingsProfileRecord(true);
 
   useEffect(() => {
-    if (isDemoMode || !profile) return;
+    if (!profile) return;
     const libName = String(profile.libraryName ?? 'Library Admin').trim();
     const initials = typeof profile.initials === 'string' && profile.initials.trim()
       ? profile.initials.trim().slice(0, 2).toUpperCase()
@@ -71,7 +64,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
       phone: String(profile.contactPhone ?? '—'),
       bio: typeof profile.bio === 'string' ? profile.bio : '',
     });
-  }, [isDemoMode, profile]);
+  }, [profile]);
 
   if (view === 'profile') {
     return (
@@ -109,7 +102,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-text-secondary">
-                {t('DEMO_ONLY_LABEL')}
+                {liveProfile.email}
               </p>
               {liveProfile.bio && (
                 <p className="text-xs sm:text-sm text-text-secondary italic border-l-2 border-border-focus pl-3 mt-1">
@@ -201,7 +194,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
               {t('SESSIONS_TITLE')}
             </h2>
             <p className="mt-0.5 text-xs text-text-secondary sm:text-sm">
-              {t('DEMO_ONLY_DESCRIPTION')}
+              {t('SESSIONS_TITLE')}
             </p>
           </div>
         </div>

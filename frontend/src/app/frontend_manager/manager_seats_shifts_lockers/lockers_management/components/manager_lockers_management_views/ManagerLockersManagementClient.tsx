@@ -5,7 +5,7 @@ import { getLockerColumns } from '@/app/frontend_manager/manager_seats_shifts_lo
 import { ManagerLockersManagementGridView } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementGridView';
 import { ManagerLockersManagementModals } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementModals';
 import { ManagerLockersManagementToolbar } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementToolbar';
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.demo_data';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { useManagerLockersDialogFocus } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/hooks/ManagerLockersManagementDialogFocus';
 import { useManagerLockersManagementData } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/hooks/useManagerLockersManagementData';
 import { managerSeatsLockerDraftSchema } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/schemas/ManagerLockersManagementDraftSchemas';
@@ -163,7 +163,7 @@ export function ManagerLockersManagementClient() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-base sm:text-lg font-bold text-primary">Lockers Management</h1>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary">
+                  <span className="text-micro font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary">
                     {filtered.length} {filtered.length === 1 ? 'Locker' : 'Lockers'}
                   </span>
                 </div>
@@ -196,12 +196,12 @@ export function ManagerLockersManagementClient() {
           <ManagerLockersManagementToolbar lockers={lockers} statusFilter={statusFilter} setStatusFilter={setStatusFilter} mainTableSearch={mainTableSearch} setMainTableSearch={setMainTableSearch} tManagerUi={tManagerUi} />
 
           {expiredLockersCount > 0 && statusFilter !== 'Expired' && (
-            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
+            <div className="p-3.5 rounded-xl border border-warning-border bg-warning-bg text-warning text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
               <div className="flex items-center gap-2">
-                <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
+                <AlertTriangle size={16} className="text-warning shrink-0" />
                 <span><strong>{expiredLockersCount} Locker(s) with Expired Seat Plans:</strong> Student library tenures have ended, but physical keys are unreturned.</span>
               </div>
-              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer shrink-0">
+              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-warning-border bg-warning-bg text-warning hover:opacity-80 motion-safe:transition-colors cursor-pointer shrink-0">
                 View Expired Lockers
               </button>
             </div>
@@ -231,30 +231,16 @@ export function ManagerLockersManagementClient() {
       </div>
 
       <ManagerLockersManagementModals
-        dialogRef={dialogRef}
-        showAddModal={showAddModal}
-        newLockerId={newLockerId}
-        addError={addError}
+        dialogRef={dialogRef} showAddModal={showAddModal} newLockerId={newLockerId} addError={addError}
         onLockerIdChange={(val) => setValue('lockerId', val, { shouldDirty: true, shouldValidate: true })}
-        onCloseAdd={() => setShowAddModal(false)}
-        onSubmitAdd={handleAddLocker}
-        showAssign={showAssign}
-        onCloseAssign={() => setShowAssign(null)}
-        onAssignLocker={handleAssignLocker}
-        freeTarget={freeTarget}
-        keyStatus={keyStatus}
-        setKeyStatus={setKeyStatus}
-        remarks={remarks}
-        setRemarks={setRemarks}
-        onCloseFree={() => setFreeTarget(null)}
-        onConfirmFree={handleConfirmVacateLocker}
-        selectedLockerStudent={selectedLockerStudent}
-        onCloseStudent={() => setSelectedLockerStudent(null)}
+        onCloseAdd={() => setShowAddModal(false)} onSubmitAdd={handleAddLocker}
+        showAssign={showAssign} onCloseAssign={() => setShowAssign(null)} onAssignLocker={handleAssignLocker}
+        freeTarget={freeTarget} keyStatus={keyStatus} setKeyStatus={setKeyStatus} remarks={remarks} setRemarks={setRemarks}
+        onCloseFree={() => setFreeTarget(null)} onConfirmFree={handleConfirmVacateLocker}
+        selectedLockerStudent={selectedLockerStudent} onCloseStudent={() => setSelectedLockerStudent(null)}
         onTriggerFreeFromStudent={(l) => { setSelectedLockerStudent(null); setFreeTarget(l); }}
         onTriggerLostKeyFromStudent={(l) => { setSelectedLockerStudent(null); setLostKeyTarget(l); }}
-        lostKeyTarget={lostKeyTarget}
-        onCloseLostKey={() => setLostKeyTarget(null)}
-        onConfirmLostKey={handleConfirmLostKey}
+        lostKeyTarget={lostKeyTarget} onCloseLostKey={() => setLostKeyTarget(null)} onConfirmLostKey={handleConfirmLostKey}
       />
 
       <div className="hidden" aria-hidden="true">

@@ -14,7 +14,6 @@ import {
   filterAndSortSuspendedStudents,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendExport';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Ban, Download, Printer, QrCode, RotateCcw, Search, ShieldAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -24,7 +23,6 @@ const SHIFT_LABELS: Record<string, string> = { Morning: 'Morning', Afternoon: 'A
 
 export function AdminFinanceAutoSuspendPage() {
   useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
   const fallbackBranchId = branches && branches.length > 0 ? branches[0]?.id : undefined;
 
@@ -36,7 +34,7 @@ export function AdminFinanceAutoSuspendPage() {
     handleToggleGraceDays,
     handleRunAutoSuspend,
     handleWhatsAppSentSuccess,
-  } = useAdminFinanceAutoSuspendData(isDemoMode, selectedBranchId, selectedBranch?.name, fallbackBranchId);
+  } = useAdminFinanceAutoSuspendData(selectedBranchId, selectedBranch?.name, fallbackBranchId);
 
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);
@@ -134,7 +132,7 @@ export function AdminFinanceAutoSuspendPage() {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-text-primary">Turnstile Automation &amp; Auto-Suspend Rules</h3>
-              <span className="text-[11px] font-semibold text-success-text bg-success-bg px-2 py-0.5 rounded-full border border-success">Cloud Sync Active</span>
+              <span className="text-micro font-semibold text-success-text bg-success-bg px-2 py-0.5 rounded-full border border-success">Cloud Sync Active</span>
             </div>
             <p className="text-xs text-text-secondary mt-1 leading-relaxed">
               Students are automatically suspended after <strong className="text-text-primary font-bold">{config.daysBeforeSuspend} days</strong> of non-payment past the subscription renewal due date. Turnstile gate turnstiles block Smart Card and QR code access until payments are cleared or an admin override is recorded.
@@ -145,24 +143,20 @@ export function AdminFinanceAutoSuspendPage() {
           <span className="text-xs font-semibold text-text-secondary">
             Grace Period: <strong className="text-text-primary font-bold">{config.daysBeforeSuspend} Days</strong>
           </span>
-          {!isDemoMode && (
-            <>
-              <button
-                type="button"
-                onClick={handleToggleGraceDays}
-                className="rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary hover:opacity-90"
-              >
-                Toggle Grace ({config.daysBeforeSuspend === 7 ? '3d' : '7d'})
-              </button>
-              <button
-                type="button"
-                onClick={handleRunAutoSuspend}
-                className="rounded-xl bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90"
-              >
-                Run Auto-Suspend
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            onClick={handleToggleGraceDays}
+            className="rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary hover:opacity-90"
+          >
+            Toggle Grace ({config.daysBeforeSuspend === 7 ? '3d' : '7d'})
+          </button>
+          <button
+            type="button"
+            onClick={handleRunAutoSuspend}
+            className="rounded-xl bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90"
+          >
+            Run Auto-Suspend
+          </button>
         </div>
       </div>
 

@@ -2,9 +2,8 @@
 
 import { ManagerMembersAlumniAddFormFields } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniAddFormFields';
 import { ManagerMembersAlumniDepositClearanceBox } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniDepositClearanceBox';
-import type { AlumniDemoStudentOption } from '@/app/frontend_manager/manager_members/members_alumni/config/manager_members_alumni.demo_data';
 import { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniData';
-import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
+import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import {
   checkMemberDepositSettlement,
   settleAndRefundDepositInLedger,
@@ -49,7 +48,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const availableStudents: AlumniDemoStudentOption[] = useManagerMembersAlumniActiveMembers(isOpen);
+  const availableStudents: AlumniStudentOption[] = useManagerMembersAlumniActiveMembers(isOpen);
 
   const studentOptions: ComboboxOption[] = useMemo(
     () => availableStudents.map((s) => ({ value: s.id, label: `${s.name} (${s.id})`, subLabel: `Phone: ${s.phone} · Target: ${s.department || s.preparationFor || 'Competitive Exams'}`, badge: s.status })),
@@ -129,7 +128,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
                 <span className="flex items-center gap-1.5 text-xs truncate">
                   <Check size={14} className="text-success shrink-0" />
                   <span>Selected: <strong>{selectedStudent.name}</strong> ({selectedStudent.id})</span>
-                  <span className="text-secondary text-[11px] hidden sm:inline">· Seat: {selectedStudent.seat || 'General'} · Phone: +91 {selectedStudent.phone}</span>
+                  <span className="text-secondary text-micro hidden sm:inline">· Seat: {selectedStudent.seat || 'General'} · Phone: +91 {selectedStudent.phone}</span>
                 </span>
                 <button type="button" onClick={handleClearSelectedStudent} className="text-xs text-danger font-bold hover:underline shrink-0 self-end sm:self-auto cursor-pointer">Clear / Change</button>
               </div>

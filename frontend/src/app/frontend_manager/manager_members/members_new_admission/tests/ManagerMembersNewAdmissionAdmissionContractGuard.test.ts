@@ -36,7 +36,7 @@ describe('student admission contract guard', () => {
     expect(enrollment).toContain('admission-shift');
     expect(enrollment).toContain('admission-seat');
     expect(summary).toContain('pricingAvailable');
-    expect(summary).toContain('window.confirm');
+    expect(summary).not.toContain('window.confirm(');
     expect(readSource('components/manager_members_new_admission_forms/ManagerMembersNewAdmissionAdmissionForm.tsx')).toContain('useManagerMembersNewAdmissionUnsavedChangesGuard');
     expect(readSource('hooks/useManagerMembersNewAdmissionUnsavedChangesGuard.ts')).toContain('beforeunload');
     expect(readSource('hooks/useManagerMembersNewAdmissionUnsavedChangesGuard.ts')).toContain('pendingAnchor.click()');

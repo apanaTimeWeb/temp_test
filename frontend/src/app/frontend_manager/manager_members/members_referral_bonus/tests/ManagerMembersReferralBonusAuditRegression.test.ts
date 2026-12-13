@@ -25,7 +25,8 @@ describe('Manager Members Referral Bonus - Audit Regression Suite (Section H)', 
     expect(addModalSource).not.toContain('members_directory');
     const candidatesHookSource = readSource('hooks/useManagerMembersReferralBonusCandidates.ts');
     expect(candidatesHookSource).not.toContain('members_directory');
-    expect(candidatesHookSource).toContain('manager_members_referral_bonus.demo_data');
+    expect(candidatesHookSource).toContain('fetchManagerReferralBonusMembers');
+    expect(candidatesHookSource).not.toContain('demo_data');
   });
 
   it('H-M4: uses dynamic Date.now() / new Date() instead of hardcoded 2026-04-15 anchor date', () => {
@@ -58,12 +59,12 @@ describe('Manager Members Referral Bonus - Audit Regression Suite (Section H)', 
     expect(parseBonusAmount('invalid')).toBe(0);
   });
 
-  it('H-C1 & H-M1: provides local browser persistence for referral records and approvals', () => {
-    const clientSource = readSource('components/manager_members_referral_bonus_views/ManagerMembersReferralBonusReferralsClient.tsx');
+  it('H-C1 & H-M1: routes referral records and approvals through live backend APIs without demo-mode fallback', () => {
     const dataHookSource = readSource('hooks/useManagerMembersReferralBonusData.ts');
-    expect(clientSource).toContain('manager_members_referral_records');
-    expect(clientSource).toContain('readBrowserStorageItem');
-    expect(dataHookSource).toContain('writeBrowserStorageItem');
+    expect(dataHookSource).toContain('fetchManagerReferralBonuses');
+    expect(dataHookSource).toContain('approveManagerReferralBonus');
+    expect(dataHookSource).toContain('createManagerReferralBonus');
+    expect(dataHookSource).not.toContain('isFrontendDemoModeEnabled');
   });
 
   it('H-L1: stylesheet exists in module styles directory matching theme contract', () => {

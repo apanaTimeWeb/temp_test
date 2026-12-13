@@ -42,8 +42,8 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
         <span className="text-xs font-bold uppercase tracking-wider text-secondary">
           Promise Period:
         </span>
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-bg text-success border border-success/20">
+          <span className="w-1.5 h-1.5 rounded-full bg-success" />
           {activeCount} {activeCount === 1 ? 'Commitment Due' : 'Commitments Due'}
         </span>
       </div>
@@ -109,7 +109,7 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
               )}
             </div>
             {isInvalidRange && (
-              <p role="alert" className="text-[11px] text-danger flex items-center gap-1">
+              <p role="alert" className="text-micro text-danger flex items-center gap-1">
                 <AlertCircle size={11} /> Start date cannot be after end date.
               </p>
             )}

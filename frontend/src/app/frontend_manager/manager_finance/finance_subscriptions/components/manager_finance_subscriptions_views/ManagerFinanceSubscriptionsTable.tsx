@@ -1,7 +1,7 @@
 'use client';
 
 import { ManagerFinanceSubscriptionsEmptyState } from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_empty_states/ManagerFinanceSubscriptionsEmptyState';
-import type { MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/ManagerFinanceSubscriptionsDemoRepository';
+import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { ArrowDown,ArrowUp,ArrowUpDown,Eye,RefreshCw,TrendingUp } from 'lucide-react';
 
 const STATUS_BADGE: Record<string, string> = {
@@ -21,8 +21,8 @@ function daysLeftBadgeClass(days: number) {
 export type SubSortField = 'studentName' | 'smartId' | 'plan' | 'startDate' | 'endDate' | 'daysLeft' | 'total' | 'due' | 'status';
 
 export interface ManagerFinanceSubscriptionsTableProps {
-  filteredRows: typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS;
-  paginated: typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS;
+  filteredRows: SubscriptionListRecord[];
+  paginated: SubscriptionListRecord[];
   searchQuery: string;
   totalRows: number;
   startItem: number;
@@ -36,9 +36,9 @@ export interface ManagerFinanceSubscriptionsTableProps {
   onPageSizeChange: (size: number) => void;
   onPrevPage: () => void;
   onNextPage: () => void;
-  onSelectSubscription: (sub: (typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS)[0]) => void;
-  onRenewSubscription?: (sub: (typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS)[0]) => void;
-  onUpgradeSubscription?: (sub: (typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS)[0]) => void;
+  onSelectSubscription: (sub: SubscriptionListRecord) => void;
+  onRenewSubscription?: (sub: SubscriptionListRecord) => void;
+  onUpgradeSubscription?: (sub: SubscriptionListRecord) => void;
   formatCurrency: (amount: number) => string;
   formatDate: (date: string) => string;
   displayPlan: (val: string) => string;
@@ -177,7 +177,7 @@ export default function ManagerFinanceSubscriptionsTable({
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 cursor-pointer motion-safe:transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-success-bg text-success hover:opacity-90 border border-success/20 cursor-pointer motion-safe:transition-colors shadow-xs"
                       onClick={() => (onRenewSubscription ? onRenewSubscription(s) : onSelectSubscription(s))}
                       title={`Renew subscription plan for ${s.studentName}`}
                     >
@@ -196,7 +196,7 @@ export default function ManagerFinanceSubscriptionsTable({
                     )}
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 cursor-pointer motion-safe:transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-info-bg text-info hover:opacity-90 border border-info/20 cursor-pointer motion-safe:transition-colors shadow-xs"
                       onClick={() => onSelectSubscription(s)}
                       title="View Subscription Details"
                     >

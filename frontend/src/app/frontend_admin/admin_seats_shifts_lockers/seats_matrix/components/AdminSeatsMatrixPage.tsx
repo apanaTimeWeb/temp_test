@@ -22,7 +22,6 @@ import {
   exportSeatMatrixExcelFile,
 } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/utils/adminSeatsMatrixSpreadsheet';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { format } from 'date-fns';
 import { Clock, Filter, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -37,8 +36,7 @@ function parseStatusFilter(value: string): SeatStatusFilter {
 
 export function AdminSeatMatrixSeatMatrixPage() {
   useTranslations('ADMIN_SEAT_MATRIX');
-  const isDemo = isFrontendDemoModeEnabled();
-  const { allocateSeat, vacateSeat, toggleMaintenance, quickShiftChange, bulkGenerateSeats } = useAdminSeatsMatrixMutations(isDemo);
+  const { allocateSeat, vacateSeat, toggleMaintenance, quickShiftChange, bulkGenerateSeats } = useAdminSeatsMatrixMutations();
 
   const { selectedBranch, isAllBranches, branches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');

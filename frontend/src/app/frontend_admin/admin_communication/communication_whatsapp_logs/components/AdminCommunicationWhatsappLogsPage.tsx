@@ -18,7 +18,7 @@ import {
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/AdminCommunicationWhatsappLogsFilterUtils';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { CheckCircle2, Download, FileSpreadsheet, MessageSquare, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, MessageSquare, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -53,7 +53,7 @@ export function AdminCommunicationWhatsappLogsPage() {
     setViewLog((prev) => (prev?.id === id ? { ...prev, status: 'Sent', error: '' } : prev));
   }, []);
 
-  const { isDemoMode, logs, selectedBranch, isAllBranches, handleRetry } =
+  const { logs, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches, handleRetry } =
     useAdminCommunicationWhatsappLogsData(showToast, handleRetrySuccess);
 
   const urlTablePage0 = Math.max(0, parseInt(urlTablePage || '0', 10) || 0);
@@ -118,6 +118,29 @@ export function AdminCommunicationWhatsappLogsPage() {
 
   return (
     <div className="min-h-screen space-y-6">
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage || 'Failed to load WhatsApp logs.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
+      {isLoading && logs.length === 0 && (
+        <div role="status" aria-label="Loading WhatsApp logs" className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
+      )}
       {toast && (
         <div
           className="fixed bottom-6 right-6 z-50 rounded-xl border border-success bg-card px-4 py-3 text-xs font-bold text-text-primary shadow-toast flex items-center gap-2"
@@ -138,13 +161,13 @@ export function AdminCommunicationWhatsappLogsPage() {
               <MessageSquare size={18} />
             </div>
             <span>{t('WHATSAPP_LOGS_TITLE')}</span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-text bg-success-bg border border-success px-2.5 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg border border-success px-2.5 py-0.5 rounded-full">
               <ShieldCheck size={12} />
               Live Dispatch History
             </span>
           </h1>
           <p className="mt-0.5 text-xs text-text-secondary">
-            {isDemoMode ? t('WHATSAPP_LOGS_DEMO_SUBTITLE') : 'Live WhatsApp dispatch and delivery history across your library branches.'}
+            {'Live WhatsApp dispatch and delivery history across your library branches.'}
           </p>
         </div>
 
@@ -202,7 +225,7 @@ export function AdminCommunicationWhatsappLogsPage() {
               📱
             </div>
             <p data-testid="admin_communication-page-state-013" className="text-base font-bold text-text-primary max-w-sm">
-              {isDemoMode ? t('WHATSAPP_LOGS_EMPTY_DEMO') : t('WHATSAPP_LOGS_EMPTY_LIVE')}
+              {t('WHATSAPP_LOGS_EMPTY_LIVE')}
             </p>
             <p className="text-xs text-text-secondary">Try adjusting your filter settings or search terms.</p>
             {hasActiveFilters && (

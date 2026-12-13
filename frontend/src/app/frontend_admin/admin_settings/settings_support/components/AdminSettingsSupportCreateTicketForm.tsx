@@ -30,7 +30,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const locale = useLocale();
-  const { submitTicket, isDemoMode } = useAdminCreateSupportTicket();
+  const { submitTicket } = useAdminCreateSupportTicket();
   const { selectedBranch, branches } = useAdminBranch();
   const [createdTicket, setCreatedTicket] = useState<CreatedSupportTicketItem | null>(null);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<AdminSupportTicketFormValues>({
@@ -67,13 +67,13 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <CheckCircle2 size={20} aria-hidden="true" />
           </div>
           <div>
-            <h2 id="admin-support-ticket-created-title" className="text-base font-bold text-text-primary">{t('DEMO_TICKET_CREATED_TITLE')}</h2>
-            <p className="text-xs text-text-secondary mt-0.5">Your ticket has been logged in this session preview.</p>
+            <h2 id="admin-support-ticket-created-title" className="text-base font-bold text-text-primary">Support Ticket Created</h2>
+            <p className="text-xs text-text-secondary mt-0.5">Your ticket has been submitted to support.</p>
           </div>
         </div>
 
         <p role="status" className="rounded-xl border border-success bg-success-bg p-3.5 text-xs text-success-text font-medium">
-          {t('DEMO_TICKET_CREATED', { id: createdTicket.id })}
+          Ticket Reference: {createdTicket.id}
         </p>
 
         <dl className="grid gap-3.5 sm:grid-cols-2 rounded-2xl border border-border bg-surface-highlight p-4 sm:p-5">
@@ -132,12 +132,6 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           {t('CANCEL')}
         </button>
       </div>
-
-      {isDemoMode && (
-        <p role="status" className="rounded-xl border border-border-focus bg-primary-subtle p-3 text-xs text-primary">
-          {t('DEMO_TICKET_NOTICE')}
-        </p>
-      )}
 
       <form data-testid="admin_support-AdminSettingsSupportMain-control-006" onSubmit={handleCreateTicket} noValidate className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -263,7 +257,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             disabled={isSubmitting}
           >
             <Send size={14} strokeWidth={2} aria-hidden="true" />
-            <span>{isDemoMode ? t('CREATE_TICKET_DEMO') : 'Submit Ticket'}</span>
+            <span>Submit Ticket</span>
           </button>
         </div>
       </form>

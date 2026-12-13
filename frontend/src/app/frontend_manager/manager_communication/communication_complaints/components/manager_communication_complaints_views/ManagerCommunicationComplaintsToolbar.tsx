@@ -50,25 +50,25 @@ export function ManagerCommunicationComplaintsToolbar({
   > = {
     All: {
       icon: Layers,
-      iconClass: 'text-indigo-600 dark:text-indigo-400',
+      iconClass: 'text-primary',
       activeClass: 'mc-tab--indigo-active',
       badgeActiveClass: 'mc-tab-badge--indigo-active',
     },
     Open: {
       icon: AlertCircle,
-      iconClass: 'text-rose-600 dark:text-rose-400',
+      iconClass: 'text-danger',
       activeClass: 'mc-tab--rose-active',
       badgeActiveClass: 'mc-tab-badge--rose-active',
     },
     'In-Progress': {
       icon: Clock,
-      iconClass: 'text-amber-600 dark:text-amber-400',
+      iconClass: 'text-warning',
       activeClass: 'mc-tab--amber-active',
       badgeActiveClass: 'mc-tab-badge--amber-active',
     },
     Resolved: {
       icon: CheckCircle2,
-      iconClass: 'text-emerald-600 dark:text-emerald-400',
+      iconClass: 'text-success',
       activeClass: 'mc-tab--emerald-active',
       badgeActiveClass: 'mc-tab-badge--emerald-active',
     },
@@ -106,7 +106,7 @@ export function ManagerCommunicationComplaintsToolbar({
                 />
                 <span>{item}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold border motion-safe:transition-colors ${
+                  className={`px-1.5 py-0.2 rounded-full text-micro font-bold border motion-safe:transition-colors ${
                     isActive
                       ? config.badgeActiveClass
                       : 'bg-surface border-border text-secondary group-hover:text-primary'
@@ -135,7 +135,7 @@ export function ManagerCommunicationComplaintsToolbar({
           <button
             type="button"
             onClick={onExportCsv}
-            className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-emerald-500/10 hover:border-emerald-500/30 hover:text-emerald-400 motion-safe:transition-colors cursor-pointer"
+            className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-success/10 hover:border-success/30 hover:text-success motion-safe:transition-colors cursor-pointer"
             title="Export Complaints CSV"
           >
             <Download size={13} />
@@ -145,7 +145,7 @@ export function ManagerCommunicationComplaintsToolbar({
             <button
               type="button"
               onClick={onExportExcel}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-success/30 bg-success/10 text-success hover:bg-success/20 motion-safe:transition-colors cursor-pointer"
               title="Export Complaints Excel"
             >
               <FileSpreadsheet size={13} />
@@ -212,7 +212,7 @@ export function ManagerCommunicationComplaintsToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 cursor-pointer motion-safe:transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-danger hover:border-danger/30 hover:bg-danger/10 cursor-pointer motion-safe:transition-colors whitespace-nowrap"
               title="Reset all filters"
             >
               <X size={13} />

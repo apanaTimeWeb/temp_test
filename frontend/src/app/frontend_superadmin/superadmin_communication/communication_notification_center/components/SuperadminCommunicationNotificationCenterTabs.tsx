@@ -67,7 +67,7 @@ export function SuperadminCommunicationNotificationCenterTabs() {
       label: 'Delivery Audit Logs',
       icon: History,
       badge: failedCount > 0 ? `${failedCount} Failed` : undefined,
-      badgeClass: 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40',
+      badgeClass: 'bg-danger-bg text-danger-text border border-border',
     },
     { id: 'usage', label: 'Usage Analytics', icon: BarChart3 },
     { id: 'wallet', label: 'Prepaid WhatsApp Wallet', icon: Wallet, badge: 'Escrow' },
@@ -77,7 +77,7 @@ export function SuperadminCommunicationNotificationCenterTabs() {
     <div className="w-full overflow-x-auto pb-1">
       <nav
         aria-label="Notification Center Views"
-        className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-50/80 dark:bg-slate-950/80 border border-indigo-500/25 backdrop-blur-md shadow-xl min-w-max"
+        className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-card border border-border shadow-card min-w-max"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -90,17 +90,17 @@ export function SuperadminCommunicationNotificationCenterTabs() {
               aria-current={isActive ? 'page' : undefined}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
               }`}
               data-testid={`notif-tab-${tab.id}`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-on-primary' : 'text-text-secondary'}`} />
               <span>{tab.label}</span>
               {tab.badge && (
                 <span
-                  className={`text-2xs px-2 py-0.5 rounded-full font-bold ${
-                    tab.badgeClass ?? 'bg-indigo-500/25 text-indigo-700 dark:text-indigo-200 border border-indigo-500/40'
+                  className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                    tab.badgeClass ?? 'bg-primary-subtle text-primary-text border border-border'
                   }`}
                 >
                   {tab.badge}

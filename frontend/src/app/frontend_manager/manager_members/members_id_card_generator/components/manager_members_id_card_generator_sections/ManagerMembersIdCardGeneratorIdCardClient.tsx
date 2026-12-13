@@ -109,7 +109,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
   if (isError) return <div className="mgr-page mgr-students-theme"><div className="mgr-state-card mgr-state-card-error" role="alert"><p className="mgr-state-title">{tManagerUi('unable_to_load_students')}</p><p className="mgr-state-description">{tManagerUi('please_retry_from_the_students_directory')}</p><button type="button" className="mgr-btn-primary mgr-btn-sm mt-3 inline-flex items-center gap-1.5" onClick={() => { void refetch(); }} disabled={isFetching}>{isFetching ? <ButtonLoader icon="id-card" /> : null}<span>{isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span></button></div></div>;
 
   const activeTheme = cardData ? resolveIdCardPlanTheme(cardData.plan) : 'monthly';
-  const themeBadgeClass = activeTheme === 'quarterly' ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30' : activeTheme === 'half-yearly' ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : activeTheme === 'full-year' ? 'bg-surface text-text-primary border border-border shadow-xs' : 'bg-primary-subtle text-primary border border-border';
+  const themeBadgeClass = activeTheme === 'quarterly' ? 'bg-warning-bg text-warning border border-warning-border' : activeTheme === 'half-yearly' ? 'bg-success-bg text-success border border-success-border' : activeTheme === 'full-year' ? 'bg-surface text-text-primary border border-border shadow-xs' : 'bg-primary-subtle text-primary border border-border';
 
   return (
     <div className="mgr-page mgr-students-theme">
@@ -125,7 +125,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             <h2 className="mgr-section-title"><IdCard size={18} strokeWidth={2} /> {tManagerUi('select_student')}</h2>
             <div className="flex flex-wrap items-center gap-2">
               {filtered.length > 0 && (
-                <button type="button" onClick={() => setIsBulkModalOpen(true)} data-testid="manager-id-card-bulk-whatsapp-btn" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer" title="Send ID cards via WhatsApp to all filtered students">
+                <button type="button" onClick={() => setIsBulkModalOpen(true)} data-testid="manager-id-card-bulk-whatsapp-btn" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer" title="Send ID cards via WhatsApp to all filtered students">
                   <MessageSquare size={13} /><span>Bulk WhatsApp ({filtered.length})</span>
                 </button>
               )}
@@ -196,18 +196,18 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 w-full no-print bg-surface p-2.5 rounded-xl border border-border">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
                   <p className="mgr-page-subtitle mgr-idcard-preview-label mb-0 font-bold">{tManagerUi('preview')} {selected?.name}</p>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${themeBadgeClass}`}>{cardData.plan || 'Monthly'}</span>
-                  <span className="text-[10px] font-mono font-bold text-primary bg-primary-subtle border border-border px-2 py-0.5 rounded-full hidden sm:inline-block">85.60 mm × 53.98 mm (8.56 cm × 5.4 cm)</span>
+                  <span className={`text-micro font-bold px-2 py-0.5 rounded-full ${themeBadgeClass}`}>{cardData.plan || 'Monthly'}</span>
+                  <span className="text-micro font-mono font-bold text-primary bg-primary-subtle border border-border px-2 py-0.5 rounded-full hidden sm:inline-block">85.60 mm × 53.98 mm (8.56 cm × 5.4 cm)</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-card border border-border text-[10px] font-semibold text-secondary">
+                  <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-card border border-border text-micro font-semibold text-secondary">
                     {([{ val: '100', label: '100%', title: '100% 1:1 Physical Print Size' }, { val: '133', label: 'HD', title: '133% HD Studio Size' }, { val: '150', label: '150%', title: '150% Studio Ultra Size' }] as const).map((opt) => (
                       <button key={opt.val} type="button" onClick={() => setPreviewScale(opt.val)} className={`px-2 py-0.5 rounded motion-safe:transition-colors cursor-pointer ${previewScale === opt.val ? 'bg-primary text-primary-foreground font-bold shadow-xs' : 'hover:text-foreground'}`} title={opt.title}>{opt.label}</button>
                     ))}
                   </div>
-                  <span className="text-[11px] font-bold text-secondary bg-surface px-2.5 py-1 rounded-full border border-border">PVC CR-80</span>
+                  <span className="text-micro font-bold text-secondary bg-surface px-2.5 py-1 rounded-full border border-border">PVC CR-80</span>
                 </div>
               </div>
 
@@ -215,7 +215,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
                 <div className="mgr-idcard-workbench">
                   <ManagerMembersIdCardThemedCard theme={activeTheme} data={cardData} side={cardSide} scale={previewScale} onSideChange={setCardSide} forceSide="interactive" />
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-secondary mt-2 px-1 no-print">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-micro text-secondary mt-2 px-1 no-print">
                   <span className="flex items-center gap-1.5 flex-wrap">
                     <span>Standard ISO/IEC 7810 ID-1 PVC Format</span><span className="hidden sm:inline">·</span>
                     <span className="font-mono font-medium text-foreground">85.60 mm × 53.98 mm (8.56 cm × 5.4 cm)</span>

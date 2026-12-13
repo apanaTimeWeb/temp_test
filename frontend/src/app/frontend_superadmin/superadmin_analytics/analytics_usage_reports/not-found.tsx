@@ -8,13 +8,13 @@ import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadm
 
 export default function SuperadminAnalyticsUsageReportsNotFound() {
   return (
-    <div className="p-12 text-center rounded-2xl border border-border bg-card/60 flex flex-col items-center justify-center space-y-4">
-      <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+    <div className="p-8 sm:p-12 text-center rounded-2xl border border-border bg-card shadow-card flex flex-col items-center justify-center space-y-4">
+      <div className="w-12 h-12 rounded-full bg-success-bg text-success-text flex items-center justify-center">
         <Gauge size={24} aria-hidden="true" />
       </div>
       <div>
-        <h2 className="text-lg font-bold text-foreground">Usage Report Not Found</h2>
-        <p className="mt-1 text-xs text-muted-foreground">The requested usage report segment does not exist.</p>
+        <h2 className="text-lg font-bold text-text-primary">Usage Report Not Found</h2>
+        <p className="mt-1 text-xs text-text-secondary">The requested usage report segment does not exist.</p>
       </div>
       <Link
         href={SUPERADMIN_NAVIGATION_ROUTES.analytics_usage_reports}

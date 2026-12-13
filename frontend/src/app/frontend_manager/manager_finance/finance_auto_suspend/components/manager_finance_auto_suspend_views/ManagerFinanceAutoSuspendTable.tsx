@@ -135,7 +135,7 @@ export default function ManagerFinanceAutoSuspendTable({
                 </td>
                 <td className="py-3 px-4 text-xs text-secondary">—</td>
                 <td className="py-3 px-4">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-danger/10 text-danger border border-danger/20">
                     {s.daysOverdue}{labels.daysSuffix}
                   </span>
                 </td>
@@ -147,7 +147,7 @@ export default function ManagerFinanceAutoSuspendTable({
                         type="button"
                         data-testid={`test-gate-btn-${s.id}`}
                         onClick={() => onTestKioskScan(s)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger/20 bg-danger/10 hover:bg-danger/20 text-danger text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
                         title={`Test Gate Kiosk scan for ${s.studentName}`}
                       >
                         <QrCode size={13} />
@@ -159,18 +159,18 @@ export default function ManagerFinanceAutoSuspendTable({
                       onClick={() => onSendReminder(s)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95 ${
                         remindedStudents[s.id]
-                          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                          : 'border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                          ? 'border-success/40 bg-success/15 text-success'
+                          : 'border-success/20 bg-success/10 hover:bg-success/20 text-success'
                       }`}
                       title={remindedStudents[s.id] ? `WhatsApp notice sent at ${remindedStudents[s.id]}` : `Send WhatsApp notice to ${s.studentName}`}
                     >
-                      <MessageCircle size={13} className="text-emerald-500" />
+                      <MessageCircle size={13} className="text-success" />
                       <span>{remindedStudents[s.id] ? 'Reminded ✓' : 'WhatsApp'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onRestoreStudent(s)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-600 hover:text-white text-emerald-600 dark:text-emerald-400 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-success/20 bg-success/10 hover:bg-success hover:text-primary-foreground text-success text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
                       title={`Manually restore ${s.studentName}`}
                     >
                       <RotateCcw size={13} />

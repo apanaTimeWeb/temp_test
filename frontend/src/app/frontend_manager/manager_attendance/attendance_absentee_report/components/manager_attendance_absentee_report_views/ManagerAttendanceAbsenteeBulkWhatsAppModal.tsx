@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/ManagerAttendanceAbsenteeReportDemoRepository';
+import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 import { CheckCircle2, MessageSquare, Send, ShieldCheck, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
