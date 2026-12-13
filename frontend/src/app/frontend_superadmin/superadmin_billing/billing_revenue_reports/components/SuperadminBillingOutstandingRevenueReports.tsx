@@ -20,7 +20,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function SuperadminBillingOutstandingRevenueReports() {
-  const { records, kpis, applyLocalLateFee } = useSuperadminBillingRevenueReportsData();
+  const { records, kpis, applyLateFee } = useSuperadminBillingRevenueReportsData();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
@@ -161,7 +161,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
                           <button type="button" onClick={() => handleSendReminder(r.tenant, r.phone)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-colors" title="Dispatch WhatsApp Dunning Reminder">
                             <Send size={11} /> Remind
                           </button>
-                          <button type="button" onClick={() => applyLocalLateFee(r.id)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-warning-bg text-warning-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-colors" title="Apply Late Fee Penalty">
+                          <button type="button" onClick={() => void applyLateFee(r.invoiceId)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-warning-bg text-warning-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-colors" title="Apply Late Fee Penalty">
                             +₹500 Fee
                           </button>
                         </div>

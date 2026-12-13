@@ -4,7 +4,6 @@ import SuperadminAuditLogsOverviewSemanticTable from '@/app/frontend_superadmin/
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { useSuperadminSystemAuditLogs } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/hooks/useSuperadminSystemAuditLogs';
 import SuperadminAuditLogsListSkeleton from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsListSkeleton';
-import { AlertCircle } from 'lucide-react';
 import SuperadminAuditLogsOverviewHeroHeader from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewHeroHeader';
 import SuperadminAuditLogsOverviewToolbar from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewToolbar';
 import { buildSuperadminAuditLogsSampleCsv } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/utils/SuperadminAuditLogsOverviewExportUtilities';
@@ -145,14 +144,6 @@ export default function SuperadminAuditLogsOverviewPageClient() {
         </div>
       )}
       {selected && <SuperadminAuditLogsOverviewDetailDrawer log={selected} onClose={closeSelected} />}
-
-      {/* Notice Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-warning-border bg-warning-bg p-4 text-sm text-warning-text" role="status">
-        <AlertCircle size={18} className="mt-0.5 shrink-0 text-warning-text" aria-hidden="true" />
-        <p className="min-w-0 flex-1 leading-relaxed">
-          {t('COPY.SAMPLE_AUDIT_DATA_ONLY_THIS_ARCHIVE_IS_NOT_CONNECTED_TO_A_LIVE_AUDIT_STREAM_THESE_ROWS_DO_NOT_VERIFY_REAL_OPERATIONS')}
-        </p>
-      </div>
 
       <SuperadminAuditLogsOverviewHeroHeader t={t} />
 

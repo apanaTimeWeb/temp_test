@@ -171,7 +171,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
 
       {/* Invoices Workspace */}
       <div className="space-y-6">
-          <SuperadminBillingInvoicesKpiCards />
+          <SuperadminBillingInvoicesKpiCards invoices={invoices} />
           <SuperadminBillingInvoicesFilterBar
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}

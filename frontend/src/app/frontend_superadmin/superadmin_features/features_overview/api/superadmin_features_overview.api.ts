@@ -114,7 +114,10 @@ export async function deleteTenantOverride(
 ): Promise<FeaturesApiResponse<{ id: string }>> {
   const res = await apiFetch<{ id: string }>(
     SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.TENANT_OVERRIDE_DELETE(overrideId),
-    { method: 'DELETE' },
+    {
+      method: 'DELETE',
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
+    },
   );
   if (!res.success) {
     return { success: false, data: { id: overrideId }, message: res.error || 'Delete failed.' };
@@ -133,6 +136,10 @@ export async function simulateApiGuard(
     SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.SIMULATE_API_GUARD,
     {
       method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': crypto.randomUUID(),
+      },
       body: JSON.stringify(payload),
     },
   );

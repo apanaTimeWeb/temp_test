@@ -4,25 +4,22 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchSuperadminBranchesApi,
   fetchSuperadminBranchesLibrariesApi,
 } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api';
 import { useSuperadminBranchesOverviewMutations } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/hooks/useSuperadminBranchesOverviewMutations';
-import type { SuperadminBranchRecord, BranchAuditLog, BranchOperatingStatus } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
-import { INITIAL_BRANCHES_DATA, INITIAL_BRANCH_AUDIT_LOGS, SUPERADMIN_AVAILABLE_LIBRARIES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/constants/SuperadminBranchesOverviewData';
+import type {
+  SuperadminBranchRecord,
+  BranchAuditLog,
+  BranchOperatingStatus,
+  SuperadminLibraryOption,
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
 export function useSuperadminBranchesOverview() {
-  const [branches, setBranches] = useState<SuperadminBranchRecord[]>(() =>
-    isFrontendDemoModeEnabled() ? INITIAL_BRANCHES_DATA : [],
-  );
-  const [auditLogs, setAuditLogs] = useState<BranchAuditLog[]>(() =>
-    isFrontendDemoModeEnabled() ? INITIAL_BRANCH_AUDIT_LOGS : [],
-  );
-  const [availableLibraries, setAvailableLibraries] = useState<typeof SUPERADMIN_AVAILABLE_LIBRARIES>(() =>
-    isFrontendDemoModeEnabled() ? SUPERADMIN_AVAILABLE_LIBRARIES : [],
-  );
+  const [branches, setBranches] = useState<SuperadminBranchRecord[]>([]);
+  const [auditLogs, setAuditLogs] = useState<BranchAuditLog[]>([]);
+  const [availableLibraries, setAvailableLibraries] = useState<SuperadminLibraryOption[]>([]);
   const [search, setSearch] = useState('');
   const [selectedLibraryId, setSelectedLibraryId] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | BranchOperatingStatus>('all');

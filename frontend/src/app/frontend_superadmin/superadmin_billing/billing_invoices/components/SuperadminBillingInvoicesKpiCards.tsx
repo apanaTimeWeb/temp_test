@@ -2,19 +2,64 @@
 /** Data-Flow: leaf-owned props or hook state -> SuperadminBillingInvoicesKpiCards formatting/filtering -> accessible feature presentation; persistence stays at the leaf API boundary. */
 'use client';
 
+import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { AlertCircle, CheckCircle, CreditCard, TrendingUp } from 'lucide-react';
-import { SUPERADMIN_BILLING_SAMPLE_OVERVIEW_KPIS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/mocks/fixtures/SuperadminBillingInvoicesSampleMockFixtures';
 import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesFormatters';
+import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 
-/** Renders billing's illustrative KPI cards with Cyber-Luxury styling from minor-unit preview fixtures. */
-export default function SuperadminBillingInvoicesKpiCards() {
+interface Props {
+  invoices?: SuperadminBillingInvoiceSample[];
+}
+
+/** Renders billing KPI cards computed from live invoice records. */
+export default function SuperadminBillingInvoicesKpiCards({ invoices = [] }: Props) {
   const tCopy = useTranslations('SUPERADMIN_BILLING');
   const locale = useLocale();
-  const { lifetimeCollectionsMinor, overduePaymentsMinor, nextPayoutMinor, currencyCode } = isFrontendDemoModeEnabled()
-    ? SUPERADMIN_BILLING_SAMPLE_OVERVIEW_KPIS
-    : { lifetimeCollectionsMinor: 0, overduePaymentsMinor: 0, nextPayoutMinor: 0, currencyCode: 'INR' };
+  const currencyCode = 'INR';
+
+  const {
+    lifetimeCollectionsMinor,
+    overduePaymentsMinor,
+    nextPayoutMinor,
+    paidCount,
+    overdueCount,
+    pendingCount,
+    successRateText,
+  } = useMemo(() => {
+    let collected = 0;
+    let overdue = 0;
+    let pending = 0;
+    let paid = 0;
+    let overdueCnt = 0;
+    let pendingCnt = 0;
+
+    for (const inv of invoices) {
+      if (inv.status === 'Paid' || inv.status === 'Partially Paid') {
+        collected += Math.round((inv.paidAmount ?? inv.amount ?? 0) * 100);
+        if (inv.status === 'Paid') paid += 1;
+      }
+      if (inv.status === 'Overdue' || inv.status === 'Failed') {
+        overdue += Math.round((inv.balanceDue ?? inv.amount ?? 0) * 100);
+        overdueCnt += 1;
+      }
+      if (inv.status === 'Pending') {
+        pending += Math.round((inv.balanceDue ?? inv.amount ?? 0) * 100);
+        pendingCnt += 1;
+      }
+    }
+
+    const rate = invoices.length > 0 ? Math.round((paid / invoices.length) * 1000) / 10 : 0;
+    return {
+      lifetimeCollectionsMinor: collected,
+      overduePaymentsMinor: overdue,
+      nextPayoutMinor: pending,
+      paidCount: paid,
+      overdueCount: overdueCnt,
+      pendingCount: pendingCnt,
+      successRateText: `${rate}% Paid (${paid}/${invoices.length})`,
+    };
+  }, [invoices]);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-6">
@@ -35,7 +80,7 @@ export default function SuperadminBillingInvoicesKpiCards() {
           <span className="inline-flex items-center gap-1.5 text-success-text font-semibold bg-success-bg px-2.5 py-0.5 rounded-full border border-border">
             <CheckCircle size={12} /> {tCopy('COPY.ILLUSTRATIVE_LIFETIME_COLLECTIONS')}
           </span>
-          <span className="text-xs text-text-secondary font-medium">99.4% Success Rate</span>
+          <span className="text-xs text-text-secondary font-medium">{successRateText}</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-input">
           <div className="h-full sa-w-92 bg-success" />
@@ -59,7 +104,7 @@ export default function SuperadminBillingInvoicesKpiCards() {
           <span className="inline-flex items-center gap-1.5 text-danger-text font-semibold bg-danger-bg px-2.5 py-0.5 rounded-full border border-border">
             <AlertCircle size={12} /> {tCopy('COPY.ILLUSTRATIVE_OVERDUE_PAYMENTS')}
           </span>
-          <span className="text-xs text-warning-text font-medium">Dunning Active</span>
+          <span className="text-xs text-warning-text font-medium">{overdueCount} Overdue</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-input">
           <div className="h-full sa-w-18 bg-danger" />
@@ -83,7 +128,7 @@ export default function SuperadminBillingInvoicesKpiCards() {
           <span className="inline-flex items-center gap-1.5 text-info-text font-semibold bg-info-bg px-2.5 py-0.5 rounded-full border border-border">
             <CreditCard size={12} /> {tCopy('COPY.ILLUSTRATIVE_DATE_1_NOV')}
           </span>
-          <span className="text-xs text-text-secondary font-medium">Scheduled Batch</span>
+          <span className="text-xs text-text-secondary font-medium">{pendingCount} Pending</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-input">
           <div className="h-full sa-w-64 bg-info" />

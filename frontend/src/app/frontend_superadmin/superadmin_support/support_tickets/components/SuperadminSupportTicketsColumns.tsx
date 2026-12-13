@@ -96,12 +96,14 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
         flex: 0.9,
         minWidth: 110,
         cellRenderer: (p: SemanticCellParams<SuperadminSupportTicket>) => {
-          const isUnassigned = p.value === 'Unassigned';
+          const isUnassigned = !p.value || p.value === 'Unassigned';
           const label = isUnassigned
             ? t('COPY.ASSIGNEE_UNASSIGNED')
             : p.value === 'Sample Agent A'
             ? t('COPY.ASSIGNEE_SAMPLE_AGENT_A')
-            : t('COPY.ASSIGNEE_SAMPLE_AGENT_B');
+            : p.value === 'Sample Agent B'
+            ? t('COPY.ASSIGNEE_SAMPLE_AGENT_B')
+            : String(p.value);
           return (
             <div className="flex items-center gap-1.5 min-w-0 max-w-[120px]" title={label}>
               <span className={`w-1.5 h-1.5 rounded-full ${isUnassigned ? 'bg-warning-text motion-safe:animate-pulse' : 'bg-success-text'} shrink-0`} />
@@ -189,7 +191,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
           if (!p.data) return null;
           const tkt = p.data;
           const testIdSuffix = getSuperadminInteractiveTestIdSuffix(p.data);
-          const rawPhone = tkt.phone || '9876543210';
+          const rawPhone = tkt.phone?.trim() ?? '';
           let digits = rawPhone.replace(/\D/g, '');
           if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
           const waPhone = digits.length === 10 ? `91${digits}` : digits;
@@ -212,20 +214,22 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
                 <span>View</span>
               </button>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const popup = window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`, '_blank', 'noopener,noreferrer');
-                  if (popup) popup.opener = null;
-                  showToast(`Opened WhatsApp for Ticket ${tkt.id}`);
-                }}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-150 shadow-xs cursor-pointer shrink-0 active:scale-[0.97]"
-                title={`WhatsApp reply to ${tkt.tenant}`}
-                aria-label={`WhatsApp for ticket ${tkt.id}`}
-              >
-                <MessageSquare size={11} className="text-success-text" />
-              </button>
+              {waPhone && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const popup = window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`, '_blank', 'noopener,noreferrer');
+                    if (popup) popup.opener = null;
+                    showToast(`Opened WhatsApp for Ticket ${tkt.id}`);
+                  }}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-150 shadow-xs cursor-pointer shrink-0 active:scale-[0.97]"
+                  title={`WhatsApp reply to ${tkt.tenant}`}
+                  aria-label={`WhatsApp for ticket ${tkt.id}`}
+                >
+                  <MessageSquare size={11} className="text-success-text" />
+                </button>
+              )}
 
               {tkt.email && (
                 <a

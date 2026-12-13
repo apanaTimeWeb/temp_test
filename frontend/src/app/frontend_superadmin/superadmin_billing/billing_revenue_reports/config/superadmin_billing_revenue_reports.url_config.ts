@@ -8,4 +8,5 @@ export const SUPERADMIN_BILLING_REVENUE_REPORTS_ROUTES = {
 
 export const SUPERADMIN_BILLING_REVENUE_REPORTS_API = {
   list: '/api/v1/superadmin/billing/outstanding-revenue-reports',
+  applyLateFee: '/api/v1/superadmin/billing/outstanding-revenue-reports/late-fee',
 } as const;

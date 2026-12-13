@@ -15,7 +15,7 @@ export default function SuperadminSupportTicketsOverviewKpiCards({
   totalCount,
 }: SuperadminSupportTicketsKpiCardsProps) {
   const t = useTranslations('SUPERADMIN_SUPPORT_TICKETS');
-  const computedTotal = totalCount ?? (openCount + 12);
+  const computedTotal = totalCount ?? openCount;
 
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" aria-label={t("COPY.SAMPLE_SUPPORT_TICKET_METRICS")}>

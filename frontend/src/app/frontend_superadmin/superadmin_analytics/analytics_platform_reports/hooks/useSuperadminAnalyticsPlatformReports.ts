@@ -4,7 +4,6 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_PLATFORM_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/api/superadmin_analytics_platform_reports.query_keys';
 import { fetchPlatformReportsOverview } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/api/superadmin_analytics_platform_reports.api';
 import { DEFAULT_PLATFORM_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
@@ -54,7 +53,7 @@ export function useSuperadminAnalyticsPlatformReports() {
     queryKey: SUPERADMIN_PLATFORM_REPORTS_QUERY_KEYS.overview(queryFilters as unknown as Record<string, unknown>),
     queryFn: async () => {
       const res = await fetchPlatformReportsOverview(filters);
-      if (!res.success && !isFrontendDemoModeEnabled()) {
+      if (!res.success) {
         throw new Error(res.message || 'Failed to load platform reports');
       }
       return res;

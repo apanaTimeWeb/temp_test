@@ -75,10 +75,14 @@ export default function SuperadminUsersDirectoryPageClient() {
 
   const handleQuickWhatsApp = useCallback(
     (user: SuperadminUserData) => {
-      const rawPhone = user.phone || '9876543210';
+      const rawPhone = user.phone?.trim() ?? '';
       let digits = rawPhone.replace(/\D/g, '');
       if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
       const phone = digits.length === 10 ? `91${digits}` : digits;
+      if (!phone) {
+        showToast(`No valid phone number on file for ${user.name}`);
+        return;
+      }
       const msg = `Hello ${user.name}, greetings from Smart Library SuperAdmin!`;
       const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
       if (popup) popup.opener = null;

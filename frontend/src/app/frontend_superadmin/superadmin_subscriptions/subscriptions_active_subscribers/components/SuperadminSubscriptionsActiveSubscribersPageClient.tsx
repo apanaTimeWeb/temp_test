@@ -150,25 +150,27 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
         const sub = p.data as unknown as SuperadminSubscriptionRecord | undefined;
         if (!sub) return null;
         const testIdSuffix = getSuperadminInteractiveTestIdSuffix(sub);
-        const rawPhone = sub.phone || '9876543210';
+        const rawPhone = sub.phone?.trim() ?? '';
         let digits = rawPhone.replace(/\D/g, '');
         if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
         const normalizedPhone = digits.length === 10 ? `91${digits}` : digits;
 
         return (
           <div className="flex items-center gap-1.5 py-1">
-            <a
-              href={`https://wa.me/${normalizedPhone}?text=${encodeURIComponent(`Hello ${sub.tenant}, this is Smart Library SaaS regarding your ${sub.plan} subscription.`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => showToast(`Opening WhatsApp Web for ${sub.tenant} (Zero API Cost)`)}
-              className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-success/30 bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all shadow-xs cursor-pointer"
-              title={`WhatsApp ${sub.tenant} (Free Web)`}
-              aria-label={`WhatsApp ${sub.tenant}`}
-              data-testid={`superadmin-subscriptions-active-subscribers-whatsapp-${testIdSuffix}`}
-            >
-              <MessageSquare size={13} />
-            </a>
+            {normalizedPhone && (
+              <a
+                href={`https://wa.me/${normalizedPhone}?text=${encodeURIComponent(`Hello ${sub.tenant}, this is Smart Library SaaS regarding your ${sub.plan} subscription.`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => showToast(`Opening WhatsApp Web for ${sub.tenant} (Zero API Cost)`)}
+                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-success/30 bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all shadow-xs cursor-pointer"
+                title={`WhatsApp ${sub.tenant} (Free Web)`}
+                aria-label={`WhatsApp ${sub.tenant}`}
+                data-testid={`superadmin-subscriptions-active-subscribers-whatsapp-${testIdSuffix}`}
+              >
+                <MessageSquare size={13} />
+              </a>
+            )}
 
             {sub.email && (
               <a

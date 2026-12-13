@@ -179,7 +179,7 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
       <SuperadminSupportTicketsOverviewKpiCards
         openCount={openCount}
         slaBreachCount={slaBreachCount}
-        avgResponse="1.8 hrs"
+        avgResponse={tickets.length > 0 ? `${Math.round(((tickets.length - slaBreachCount) / tickets.length) * 100)}% SLA` : '—'}
         totalCount={tickets.length}
       />
 

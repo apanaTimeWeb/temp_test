@@ -152,31 +152,35 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
               <History size={12} />
               <span>Audit</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                const raw = sub.phone || '9876543210';
-                let digits = raw.replace(/\D/g, '');
-                if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-                const phone = digits.length === 10 ? `91${digits}` : digits;
-                const msg = `Hello ${sub.tenant}, greetings from SaaS SuperAdmin regarding your ${sub.plan} subscription (${sub.status}).`;
-                const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
-                if (popup) popup.opener = null;
-                showToast(`Opened WhatsApp chat for ${sub.tenant}`);
-              }}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
-              title="Chat on WhatsApp"
-            >
-              <MessageSquare size={12} />
-            </button>
-            <button
-              type="button"
-              onClick={() => showToast(`Sent subscription renewal notification to ${sub.email || 'admin@' + sub.tenant.toLowerCase().replace(/\s+/g, '') + '.in'}`)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-500/25 cursor-pointer"
-              title="Email Subscription Notice"
-            >
-              <Mail size={12} />
-            </button>
+            {sub.phone && (
+              <button
+                type="button"
+                onClick={() => {
+                  const raw = sub.phone ?? '';
+                  let digits = raw.replace(/\D/g, '');
+                  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+                  const phone = digits.length === 10 ? `91${digits}` : digits;
+                  if (!phone) return;
+                  const msg = `Hello ${sub.tenant}, greetings from SaaS SuperAdmin regarding your ${sub.plan} subscription (${sub.status}).`;
+                  const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+                  if (popup) popup.opener = null;
+                  showToast(`Opened WhatsApp chat for ${sub.tenant}`);
+                }}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+                title="Chat on WhatsApp"
+              >
+                <MessageSquare size={12} />
+              </button>
+            )}
+            {sub.email && (
+              <a
+                href={`mailto:${sub.email}?subject=${encodeURIComponent(`Smart Library SaaS Subscription Notice - ${sub.tenant}`)}&body=${encodeURIComponent(`Hello ${sub.tenant},\n\nRegarding your ${sub.plan} subscription (${sub.status}).\n`)}`}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-500/25 cursor-pointer"
+                title="Email Subscription Notice"
+              >
+                <Mail size={12} />
+              </a>
+            )}
             
             {/* Kept disabled test id hook for compatibility */}
             <button

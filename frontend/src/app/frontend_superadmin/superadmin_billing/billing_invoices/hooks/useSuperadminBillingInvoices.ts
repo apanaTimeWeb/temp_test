@@ -4,7 +4,6 @@ import { useRef, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import {
   fetchBillingInvoices,
@@ -12,7 +11,6 @@ import {
   issueCreditNote,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
 import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.query_keys';
-import { SUPERADMIN_BILLING_SAMPLE_INVOICES } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/mocks/fixtures/SuperadminBillingInvoicesSampleMockFixtures';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 
 function toCreateInvoicePayload(inv: SuperadminBillingInvoiceSample): Record<string, unknown> {
@@ -42,18 +40,12 @@ export function useSuperadminBillingInvoices() {
   const invoicesQuery = useQuery({
     queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.lists(),
     queryFn: async () => {
-      try {
-        const res = await fetchBillingInvoices();
-        if (!res.success) {
-          if (isFrontendDemoModeEnabled()) return [...SUPERADMIN_BILLING_SAMPLE_INVOICES];
-          throw new Error(res.message || 'Failed to load billing invoices');
-        }
-        const items = extractSuperadminArray(res);
-        return (items as SuperadminBillingInvoiceSample[]) ?? [];
-      } catch (err) {
-        if (isFrontendDemoModeEnabled()) return [...SUPERADMIN_BILLING_SAMPLE_INVOICES];
-        throw err;
+      const res = await fetchBillingInvoices();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load billing invoices');
       }
+      const items = extractSuperadminArray(res);
+      return (items as SuperadminBillingInvoiceSample[]) ?? [];
     },
   });
 

@@ -159,7 +159,6 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
         role="dialog"
         aria-modal="true"
         aria-labelledby="superadmin-user-modal-title"
-        aria-describedby="superadmin-user-modal-description"
         tabIndex={-1}
       >
         <div className="flex items-center justify-between mb-5 pb-4 border-b border-border/80">
@@ -179,9 +178,6 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        <p id="superadmin-user-modal-description" className="mb-4 text-xs sm:text-sm text-muted-foreground">
-          {t("COPY.CHANGES_IN_THIS_SCREEN_UPDATE_SAMPLE_DATA_IN_THIS_PAGE_ONLY_NO_USER_ACCOUNT_IS_CREATED_OR_CHANGED_ON_THE_SERVER")}
-        </p>
 
         <form onSubmit={onSubmit} noValidate data-testid="superadmin-superadmin-users-overview-modal-form-line-123">
           <div className="space-y-4 mb-6">
