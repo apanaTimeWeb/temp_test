@@ -85,4 +85,20 @@ export class AdminFinanceRefundStatusDto {
   declare rejectionReason?: string;
 }
 
-export class AdminFinanceRefundsListQueryDto extends PaginationQueryDto {}
+export class AdminFinanceRefundsListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED', 'REJECTED'] })
+  @IsOptional()
+  @IsIn(['PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED', 'REJECTED'])
+  declare status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare format?: string;
+}

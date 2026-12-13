@@ -32,33 +32,56 @@ export class AdminCommunicationNotificationCenterRepository {
     category?: string,
     priority?: string,
     unreadOnly?: boolean,
-  ): Promise<AdminCommunicationNotificationDomain[]> {
+    page = 1,
+    limit = 25,
+    search?: string,
+  ): Promise<{ items: AdminCommunicationNotificationDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let sql = `
-      SELECT n.*, b.name AS branch_name
-        FROM public.admin_notifications n
-        LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
-       WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL
-    `;
+    let whereSql = ` WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      sql += ` AND n.branch_id = $${params.length}::uuid`;
+      whereSql += ` AND n.branch_id = $${params.length}::uuid`;
     }
     if (category) {
       params.push(category);
-      sql += ` AND LOWER(n.category) = LOWER($${params.length})`;
+      whereSql += ` AND LOWER(n.category) = LOWER($${params.length})`;
     }
     if (priority) {
       params.push(priority);
-      sql += ` AND n.priority = $${params.length}`;
+      whereSql += ` AND n.priority = $${params.length}`;
     }
     if (unreadOnly) {
-      sql += ` AND n.is_read = false`;
+      whereSql += ` AND n.is_read = false`;
     }
-    sql += ` ORDER BY n.created_at DESC LIMIT 200`;
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      whereSql += ` AND (n.title ILIKE $${idx} OR n.message ILIKE $${idx} OR n.category ILIKE $${idx})`;
+    }
 
-    const rows = (await manager.query(sql, params)) as AdminNotificationSqlRow[];
-    return rows.map(mapAdminNotificationRow);
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::text AS total FROM public.admin_notifications n${whereSql}`,
+      params,
+    )) as Array<{ total: string }>;
+    const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
+
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
+    const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
+    const dataParams = [...params, safeLimit, offset];
+    const limitIdx = dataParams.length - 1;
+    const offsetIdx = dataParams.length;
+
+    const sql = `
+      SELECT n.*, b.name AS branch_name
+        FROM public.admin_notifications n
+        LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
+       ${whereSql}
+       ORDER BY n.created_at DESC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}
+    `;
+
+    const rows = (await manager.query(sql, dataParams)) as AdminNotificationSqlRow[];
+    return { items: rows.map(mapAdminNotificationRow), total };
   }
 
   async createNotification(

@@ -12,6 +12,7 @@ import { validateSync } from 'class-validator';
 import {
   AdminStaffPayrollCreateDto,
   AdminStaffPayrollDisburseDto,
+  AdminStaffPayrollListQueryDto,
 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll.dto.js';
 import {
   AdminStaffPayrollDatabaseUnavailableException,
@@ -19,6 +20,7 @@ import {
   AdminStaffPayrollValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-exceptions/admin-staff-payroll.exceptions.js';
 import { AdminStaffPayrollRepository } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll.repository.js';
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -56,19 +58,42 @@ export class AdminStaffPayrollService {
     branchId?: string,
     payrollMonth?: string,
     status?: string,
+    query?: AdminStaffPayrollListQueryDto,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+
+    let page = 1;
+    let limit = 100;
+    let offset = 0;
+    try {
+      ({ page, limit, offset } = parseNumberedPage({
+        ...(query?.page !== undefined ? { page: query.page } : {}),
+        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
+      }));
+    } catch {
+      throw new AdminStaffPayrollValidationException('Invalid pagination parameters');
+    }
+
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listPayrolls(
+      const { items, total } = await this.repository.listPayrolls(
         ds.manager,
         validLibraryId,
         validBranchId,
         payrollMonth?.trim() || undefined,
         status?.trim() || undefined,
+        limit,
+        offset,
       );
-      return { success: true, message: 'ADMIN.STAFF_PAYROLL_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return {
+        success: true,
+        message: 'ADMIN.STAFF_PAYROLL_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminStaffPayrollTransactionFailedException();

@@ -88,4 +88,21 @@ export class AdminCommunicationWhatsappTemplateUpdateDto {
   dispatchMode?: AdminWhatsappDispatchModeType;
 }
 
-export class AdminCommunicationWhatsappTemplatesListQueryDto extends PaginationQueryDto {}
+export class AdminCommunicationWhatsappTemplatesListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ example: 'Finance' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  category?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_WA_DISPATCH_MODE_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_WA_DISPATCH_MODE_VALUES)
+  dispatchMode?: AdminWhatsappDispatchModeType;
+
+  @ApiPropertyOptional({ example: 'rag' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  format?: string;
+}

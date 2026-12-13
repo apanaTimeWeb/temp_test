@@ -109,4 +109,15 @@ export class AdminMembersPlanUpdateDto {
   declare status?: 'ACTIVE' | 'INACTIVE';
 }
 
-export class AdminMembersPlansListQueryDto extends PaginationQueryDto {}
+export class AdminMembersPlansListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'] })
+  @IsOptional()
+  @IsIn(['ACTIVE', 'INACTIVE'])
+  declare status?: 'ACTIVE' | 'INACTIVE';
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare format?: string;
+}

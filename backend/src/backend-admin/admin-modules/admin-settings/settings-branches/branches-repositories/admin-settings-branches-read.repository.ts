@@ -16,9 +16,27 @@ export class AdminSettingsBranchesReadRepository {
   constructor(private readonly mapper: AdminSettingsBranchesMapper) {}
 
   /**
-   * [Scope: TENANT_DB] Lists branch settings for a gym/tenant.
+   * [Scope: TENANT_DB] Lists branch settings for a library/tenant with SQL-level branch scoping and pagination.
    */
-  async listByLibraryId(manager: EntityManager, libraryId: string): Promise<AdminSettingsBranchDomain[]> {
+  async listByLibraryId(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    limit = 100,
+    offset = 0,
+  ): Promise<{ items: AdminSettingsBranchDomain[]; total: number }> {
+    const baseParams: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    const branchClause = branchId ? ' AND b.id = $2::uuid' : '';
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+       FROM public.branches b
+       WHERE b.library_id = $1::uuid${branchClause} AND b.deleted_at IS NULL`,
+      baseParams,
+    )) as Array<{ total: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const limitIdx = baseParams.length + 1;
+    const offsetIdx = baseParams.length + 2;
     const rows = (await manager.query(
       `SELECT b.id::text AS id,
               b.library_id::text AS library_id,
@@ -42,12 +60,13 @@ export class AdminSettingsBranchesReadRepository {
          ON abs.branch_id = b.id
         AND abs.library_id = b.library_id
         AND abs.deleted_at IS NULL
-       WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL
-       ORDER BY b.created_at ASC`,
-      [libraryId],
+       WHERE b.library_id = $1::uuid${branchClause} AND b.deleted_at IS NULL
+       ORDER BY b.created_at ASC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      [...baseParams, limit, offset],
     )) as AdminSettingsBranchDbRow[];
 
-    return rows.map((r) => this.mapper.toDomain(r));
+    return { items: rows.map((r) => this.mapper.toDomain(r)), total };
   }
 
   /**

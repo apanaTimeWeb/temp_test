@@ -5,6 +5,8 @@ import { randomInt, randomUUID } from 'node:crypto';
 
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
 import {
   AdminSettingsSupportMapper,
   type AdminSupportTicketDbRow,
@@ -33,7 +35,7 @@ export class AdminSettingsSupportWriteRepository {
   ): Promise<AdminSettingsSupportTicketDomain> {
     const ticketCode = `SUP-${randomInt(10000, 99999)}`;
     const normalizedPriority = input.priority.toUpperCase() === 'CRITICAL' ? 'URGENT' : input.priority.toUpperCase();
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_support_tickets
         (id, library_id, branch_id, ticket_code, category, subject, description, priority, status, replies_count)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 'OPEN', 0)

@@ -11,34 +11,39 @@ import type { AdminSeatsMatrixCellDomain } from '@/backend-admin/admin-modules/a
 @Injectable()
 export class AdminSeatsMatrixRepository {
   /**
-   * [Scope: TENANT_DB] Loads real-time seat occupancy matrix for a gym/branch.
+   * [Scope: TENANT_DB] Loads real-time seat occupancy matrix for a library/branch.
    */
   async getSeatMatrix(
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
-  ): Promise<AdminSeatsMatrixCellDomain[]> {
+    limit = 100,
+    offset = 0,
+  ): Promise<{ items: AdminSeatsMatrixCellDomain[]; total: number }> {
+    const baseParams: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    const branchClause = branchId ? ' AND s.branch_id = $2::uuid' : '';
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+       FROM public.admin_seats s
+       WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL`,
+      baseParams,
+    )) as Array<{ total: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const limitIdx = baseParams.length + 1;
+    const offsetIdx = baseParams.length + 2;
     const rows = (await manager.query(
-      branchId
-        ? `SELECT s.id::text AS id, s.seat_code, s.zone_label, s.shift_id::text AS shift_id, s.branch_id::text AS branch_id,
-                  s.status AS hardware_status, m.name AS student_name, m.member_code, sh.name AS shift_name,
-                  m.expiry_date::text AS expiry_date
-           FROM public.admin_seats s
-           LEFT JOIN public.admin_members m
-             ON m.seat_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-           LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
-           WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL
-           ORDER BY s.seat_code ASC`
-        : `SELECT s.id::text AS id, s.seat_code, s.zone_label, s.shift_id::text AS shift_id, s.branch_id::text AS branch_id,
-                  s.status AS hardware_status, m.name AS student_name, m.member_code, sh.name AS shift_name,
-                  m.expiry_date::text AS expiry_date
-           FROM public.admin_seats s
-           LEFT JOIN public.admin_members m
-             ON m.seat_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-           LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
-           WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
-           ORDER BY s.seat_code ASC`,
-      branchId ? [libraryId, branchId] : [libraryId],
+      `SELECT s.id::text AS id, s.seat_code, s.zone_label, s.shift_id::text AS shift_id, s.branch_id::text AS branch_id,
+              s.status AS hardware_status, m.name AS student_name, m.member_code, sh.name AS shift_name,
+              m.expiry_date::text AS expiry_date
+       FROM public.admin_seats s
+       LEFT JOIN public.admin_members m
+         ON m.seat_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
+       WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL
+       ORDER BY s.seat_code ASC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      [...baseParams, limit, offset],
     )) as Array<{
       id: string;
       seat_code: string;
@@ -53,7 +58,7 @@ export class AdminSeatsMatrixRepository {
     }>;
 
     const nowMs = Date.now();
-    return rows.map((r) => {
+    const items = rows.map((r) => {
       let occupancyStatus: AdminSeatsMatrixCellDomain['occupancyStatus'] = 'free';
       if (r.hardware_status === 'MAINTENANCE' || r.hardware_status === 'BROKEN') {
         occupancyStatus = 'maintenance';
@@ -77,6 +82,22 @@ export class AdminSeatsMatrixRepository {
         expiryDate: r.expiry_date,
       };
     });
+
+    return { items, total };
+  }
+
+  /**
+   * [Scope: TENANT_DB] Checks if a seat currently has an active member assigned.
+   */
+  async hasActiveMember(manager: EntityManager, libraryId: string, seatId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS found
+       FROM public.admin_members
+       WHERE library_id = $1::uuid AND seat_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL
+       LIMIT 1`,
+      [libraryId, seatId],
+    )) as Array<{ found: number }>;
+    return Boolean(rows[0]);
   }
 
   /**

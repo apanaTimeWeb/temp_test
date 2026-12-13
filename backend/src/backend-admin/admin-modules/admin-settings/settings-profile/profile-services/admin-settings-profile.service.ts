@@ -97,14 +97,7 @@ export class AdminSettingsProfileService {
     try {
       const domain = await this.readRepository.findByLibraryId(ds.manager, validLibraryId);
       if (!domain) {
-        const libRows = (await ds.manager.query(
-          `SELECT id::text AS id, name, contact_email, contact_phone
-             FROM public.superadmin_libraries
-            WHERE id = $1::uuid AND deleted_at IS NULL
-            LIMIT 1`,
-          [validLibraryId],
-        ).catch(() => [])) as Array<{ id: string; name?: string | null; contact_email?: string | null; contact_phone?: string | null }>;
-        const lib = libRows[0];
+        const lib = await this.readRepository.findLibraryFallback(ds.manager, validLibraryId);
         const libraryName = (lib?.name ?? 'Library Admin').trim() || 'Library Admin';
         const initials = libraryName.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || 'LA';
         return {
@@ -219,15 +212,7 @@ export class AdminSettingsProfileService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const rows = (await manager.query(
-          `SELECT id::text AS id, email, password_hash
-           FROM public.users
-           WHERE id = $1::uuid AND deleted_at IS NULL
-           FOR UPDATE`,
-          [trimmedUserId],
-        )) as Array<{ id: string; email: string; password_hash: string | null }>;
-
-        const user = rows[0];
+        const user = await this.readRepository.findUserForPasswordChange(manager, trimmedUserId);
         if (!user || !user.password_hash || !verifyScryptPassword(parsed.data.currentPassword, user.password_hash)) {
           throw new AdminSettingsProfileValidationException('Current password is incorrect', {
             currentPassword: ['Current password is incorrect'],
@@ -238,30 +223,7 @@ export class AdminSettingsProfileService {
         const derived = scryptSync(parsed.data.newPassword, salt, 64).toString('hex');
         const newHash = `${salt}:${derived}`;
 
-        await manager.query(
-          `ALTER TABLE public.users ADD COLUMN IF NOT EXISTS is_temporary_password BOOLEAN NOT NULL DEFAULT false`,
-        );
-        await manager.query(
-          `UPDATE public.users
-           SET password_hash = $1,
-               is_temporary_password = false,
-               revision = revision + 1,
-               updated_at = CURRENT_TIMESTAMP
-           WHERE id = $2::uuid`,
-          [newHash, trimmedUserId],
-        );
-
-        try {
-          await manager.query(
-            `UPDATE public.superadmin_users_directory_records
-             SET payload = jsonb_set(payload, '{isTemporaryPassword}', 'false'::jsonb),
-                 updated_at = NOW()
-             WHERE lower(email) = lower($1) AND deleted_at IS NULL`,
-            [user.email],
-          );
-        } catch {
-          // Directory table may not exist in isolated admin-only test environments
-        }
+        await this.writeRepository.updateUserPassword(manager, trimmedUserId, user.email, newHash);
 
         return {
           success: true,

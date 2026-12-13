@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import type { DataSource, EntityManager } from 'typeorm';
 
 import {
+  AdminAccountingSettlementConflictException,
   AdminAccountingSettlementDatabaseUnavailableException,
   AdminAccountingSettlementValidationException,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.js';
@@ -108,5 +109,54 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     assert.equal(res.data.differenceMinor, '-500');
     assert.equal(calls[0]?.params?.[11], '55000');
     assert.equal(calls[0]?.params?.[13], '-500');
+  });
+
+  it('returns backend-driven pagination metadata and rejects re-verifying an already approved settlement', async () => {
+    const manager = {
+      query: async (sql: string) => {
+        if (sql.includes('COUNT(*)')) return [{ total: 30 }];
+        return [
+          {
+            id: '44444444-4444-4444-8444-444444444444',
+            library_id: LIBRARY_ID,
+            branch_id: BRANCH_ID,
+            settlement_date: '2026-12-13',
+            shift_name: 'Morning Shift',
+            manager_id: MANAGER_ID,
+            manager_name: 'Ravi',
+            opening_cash_minor: '10000',
+            cash_collected_minor: '50000',
+            upi_collected_minor: '25000',
+            expenses_paid_minor: '5000',
+            expected_closing_cash_minor: '55000',
+            actual_handover_cash_minor: '55000',
+            difference_minor: '0',
+            currency: 'INR',
+            bank_deposit_slip_url: null,
+            bank_reference_number: null,
+            manager_notes: null,
+            admin_notes: null,
+            status: 'APPROVED',
+            resolution_action: null,
+            approved_by: MANAGER_ID,
+            approved_at: '2026-12-13T11:00:00.000Z',
+            created_at: '2026-12-13T10:00:00.000Z',
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+
+    const ds = { isInitialized: true, manager } as unknown as DataSource;
+    const service = new AdminAccountingDailySettlementService(ds, new AdminAccountingDailySettlementRepository());
+    const listed = await service.listSettlements(LIBRARY_ID, BRANCH_ID, { page: 2, limit: 10 });
+    assert.equal(listed.meta?.total, 30);
+    assert.equal(listed.meta?.totalPages, 3);
+    assert.equal(listed.meta?.hasNextPage, true);
+    assert.equal(listed.meta?.hasPrevPage, true);
+
+    await assert.rejects(
+      () => service.verifySettlement(LIBRARY_ID, '44444444-4444-4444-8444-444444444444', { status: 'APPROVED' }, BRANCH_ID, MANAGER_ID),
+      (err: unknown) => err instanceof AdminAccountingSettlementConflictException,
+    );
   });
 });

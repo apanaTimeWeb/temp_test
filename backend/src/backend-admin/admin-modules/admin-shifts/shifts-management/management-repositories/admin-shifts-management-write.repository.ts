@@ -35,7 +35,7 @@ export class AdminShiftsManagementWriteRepository {
       capacity: number;
     },
   ): Promise<AdminShiftsManagementDomain> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_shifts
         (id, library_id, branch_id, name, start_time, end_time, monthly_price_minor, currency, capacity, active, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7::bigint, $8, $9, true, 0)
@@ -112,7 +112,7 @@ export class AdminShiftsManagementWriteRepository {
   async softDeleteShift(manager: EntityManager, libraryId: string, shiftId: string, branchId?: string): Promise<boolean> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_shifts
-       SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
+       SET deleted_at = clock_timestamp(), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id`,
       [libraryId, shiftId, branchId ?? null],

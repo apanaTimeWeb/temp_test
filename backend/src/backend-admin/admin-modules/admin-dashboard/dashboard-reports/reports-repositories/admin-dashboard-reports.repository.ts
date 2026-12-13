@@ -99,7 +99,8 @@ export class AdminDashboardReportsRepository {
          FROM public.admin_shifts sh
         WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL AND sh.active = true${branchId ? ` AND sh.branch_id = $2::uuid` : ''}
         GROUP BY sh.id, sh.name
-        ORDER BY sh.name ASC`,
+        ORDER BY sh.name ASC
+        LIMIT 500`,
       params,
     )) as ShiftOccRow[];
 
@@ -119,7 +120,8 @@ export class AdminDashboardReportsRepository {
               (SELECT COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)), 0)::text FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.branch_id = b.id AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED') AND p.payment_date >= ${startExpr}) AS revenue_minor
          FROM public.branches b
         WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL${branchFilterP}
-        ORDER BY b.name ASC`,
+        ORDER BY b.name ASC
+        LIMIT 500`,
       params,
     )) as BranchSumRow[];
 

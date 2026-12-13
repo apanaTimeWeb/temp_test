@@ -12,6 +12,7 @@ import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin
 import { mapAdminSettingsProfileListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile-rag.mapper.js';
 import { ADMIN_SETTINGS_PROFILE_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
 import { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
+import { AdminSettingsProfileQueryDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-update-request.dto.js';
 import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,10 +33,10 @@ export class AdminSettingsProfileQueryController {
   @ApiQuery({ name: 'format', required: false })
   async getProfile(
     @AdminTenantId() libraryId?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminSettingsProfileQueryDto,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto> | unknown> {
     const res = await this.service.getProfile(libraryId);
-    if (format === 'rag') {
+    if (query?.format === 'rag') {
       return mapAdminSettingsProfileListToRag([res.data]);
     }
     return res;

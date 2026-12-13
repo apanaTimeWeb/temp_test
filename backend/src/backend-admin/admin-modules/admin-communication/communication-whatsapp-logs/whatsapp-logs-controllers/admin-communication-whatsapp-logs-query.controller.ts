@@ -1,21 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for WhatsApp delivery logs (Rule 48).
 // FLOW: HTTP request -> AdminCommunicationWhatsappLogsQueryController -> AdminCommunicationWhatsappLogsService -> response envelope
 
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminCommunicationWhatsappLogsListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-mappers/admin-communication-whatsapp-logs-rag.mapper.js';
 import { ADMIN_WA_LOGS_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.js';
-import {
-  AdminCommunicationWhatsappLogCreateDto,
-  AdminCommunicationWhatsappLogStatusDto,
-} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-dto/admin-communication-whatsapp-logs.dto.js';
+import { AdminCommunicationWhatsappLogsListQueryDto } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-dto/admin-communication-whatsapp-logs.dto.js';
 import { AdminCommunicationWhatsappLogsService } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-services/admin-communication-whatsapp-logs.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -37,17 +33,25 @@ export class AdminCommunicationWhatsappLogsQueryController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'messageType', required: false })
   @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
   async listLogs(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('status') status?: string,
-    @Query('messageType') messageType?: string,
-    @Query('format') format?: string,
+    @Query() query: AdminCommunicationWhatsappLogsListQueryDto = new AdminCommunicationWhatsappLogsListQueryDto(),
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain[]> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listLogs(libraryId, authorizedBranchId, status, messageType);
-    if (format === 'rag') {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
+    const res = await this.service.listLogs(
+      libraryId,
+      authorizedBranchId,
+      query.status,
+      query.messageType,
+      query.page,
+      query.limit,
+      query.search,
+    );
+    if (query.format === 'rag') {
       return mapAdminCommunicationWhatsappLogsListToRag(res.data);
     }
     return res;

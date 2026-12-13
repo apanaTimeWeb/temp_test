@@ -60,3 +60,17 @@ export class AdminStaffAttendanceTransactionFailedException extends HttpExceptio
     );
   }
 }
+
+export class AdminStaffAttendanceConflictException extends HttpException {
+  readonly errorCode = 'ADMIN.STAFF_ATTENDANCE.CONFLICT';
+  constructor(detail?: string) {
+    super(
+      {
+        error: 'CONFLICT',
+        errorCode: 'ADMIN.STAFF_ATTENDANCE.CONFLICT',
+        message: detail ?? 'Leave request has already been decided',
+      },
+      HttpStatus.CONFLICT,
+    );
+  }
+}

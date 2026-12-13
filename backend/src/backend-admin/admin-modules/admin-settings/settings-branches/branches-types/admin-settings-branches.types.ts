@@ -6,6 +6,6 @@ export interface UpsertBranchSettingInput {
   readonly branchId: string;
   readonly managerName: string | null;
   readonly timingLabel: string | null;
-  readonly totalCapacity: number;
-  readonly status: 'ACTIVE' | 'INACTIVE';
+  readonly totalCapacity: number | null;
+  readonly status: 'ACTIVE' | 'INACTIVE' | null;
 }

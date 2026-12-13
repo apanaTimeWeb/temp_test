@@ -1,18 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for persistent notification center (Rule 48).
 // FLOW: HTTP request -> AdminCommunicationNotificationCenterQueryController -> AdminCommunicationNotificationCenterService -> response envelope
 
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminCommunicationNotificationCenterListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-mappers/admin-communication-notification-center-rag.mapper.js';
 import { ADMIN_NOTIFICATION_CENTER_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-constants/admin-communication-notification-center.constants.js';
-import { AdminCommunicationNotificationCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-dto/admin-communication-notification-center.dto.js';
+import { AdminCommunicationNotificationCenterListQueryDto } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-dto/admin-communication-notification-center.dto.js';
 import { AdminCommunicationNotificationCenterService } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-services/admin-communication-notification-center.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -35,18 +34,26 @@ export class AdminCommunicationNotificationCenterQueryController {
   @ApiQuery({ name: 'priority', required: false })
   @ApiQuery({ name: 'unreadOnly', required: false })
   @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
   async listNotifications(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('category') category?: string,
-    @Query('priority') priority?: string,
-    @Query('unreadOnly') unreadOnly?: string,
-    @Query('format') format?: string,
+    @Query() query: AdminCommunicationNotificationCenterListQueryDto = new AdminCommunicationNotificationCenterListQueryDto(),
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain[]> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listNotifications(libraryId, authorizedBranchId, category, priority, unreadOnly);
-    if (format === 'rag') {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
+    const res = await this.service.listNotifications(
+      libraryId,
+      authorizedBranchId,
+      query.category,
+      query.priority,
+      query.unreadOnly,
+      query.page,
+      query.limit,
+      query.search,
+    );
+    if (query.format === 'rag') {
       return mapAdminCommunicationNotificationCenterListToRag(res.data);
     }
     return res;

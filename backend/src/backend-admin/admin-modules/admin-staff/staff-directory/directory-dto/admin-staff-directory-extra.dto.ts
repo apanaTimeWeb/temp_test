@@ -66,4 +66,25 @@ export class AdminStaffDirectoryUpdateDto {
   bankDetails?: AdminStaffBankDetailsDto;
 }
 
-export class AdminStaffDirectoryListQueryDto extends PaginationQueryDto {}
+export class AdminStaffDirectoryListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_STAFF_STATUS_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_STAFF_STATUS_VALUES)
+  status?: AdminStaffAccountStatus;
+
+  @ApiPropertyOptional({ maxLength: 40 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  roleLabel?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
+}

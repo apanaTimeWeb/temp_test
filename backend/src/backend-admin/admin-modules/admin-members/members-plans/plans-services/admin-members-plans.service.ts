@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
+
 import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-dto/admin-members-plans.dto.js';
 import {
   AdminMembersPlansConflictException,
@@ -56,12 +58,33 @@ export class AdminMembersPlansService {
    * @description Executes listPlans operation.
    * @returns Promise resolving to the operation result.
    */
-  async listPlans(libraryId?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
+  async listPlans(
+    libraryId?: string,
+    status?: string,
+    page?: number,
+    limit?: number,
+    search?: string,
+  ): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const { page: safePage, limit: safeLimit } = parseNumberedPage(page, limit);
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId);
-      return { success: true, message: 'ADMIN.MEMBERS_PLANS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.listByLibraryId(
+        ds.manager,
+        validLibraryId,
+        status?.trim() || undefined,
+        safePage,
+        safeLimit,
+        search?.trim() || undefined,
+      );
+      return {
+        success: true,
+        message: 'ADMIN.MEMBERS_PLANS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminMembersPlansTransactionFailedException();

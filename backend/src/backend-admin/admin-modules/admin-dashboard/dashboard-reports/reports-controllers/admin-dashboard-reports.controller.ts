@@ -11,6 +11,7 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { mapAdminDashboardReportsListToRag } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-mappers/admin-dashboard-reports-rag.mapper.js';
 import { ADMIN_DASHBOARD_REPORTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-constants/admin-dashboard-reports.constants.js';
+import { AdminDashboardReportsQueryDto } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-dto/admin-dashboard-reports.dto.js';
 import { AdminDashboardReportsService } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-services/admin-dashboard-reports.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -34,13 +35,11 @@ export class AdminDashboardReportsQueryController {
   async getReports(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('range') range?: string,
-    @Query('format') format?: string,
+    @Query() query: AdminDashboardReportsQueryDto = new AdminDashboardReportsQueryDto(),
   ): Promise<ApiSuccess<AdminDashboardReportsDomain> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.getReports(libraryId, authorizedBranchId, range);
-    if (format === 'rag') {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
+    const res = await this.service.getReports(libraryId, authorizedBranchId, query.range);
+    if (query.format === 'rag') {
       return mapAdminDashboardReportsListToRag([res.data]);
     }
     return res;

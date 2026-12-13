@@ -6,6 +6,15 @@ import assert from 'node:assert/strict';
 import { ADMINSETTINGSSECURITY_8_STATES } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-tests/fixtures/admin-settings-security-8states.fixture.js';
 import { createAdminSettingsSecurityHarness } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-tests/harness/admin-settings-security.harness.js';
 import { mapAdminSettingsSecurityListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security-rag.mapper.js';
+import { AdminSettingsSecurityReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-read.repository.js';
+import { AdminSettingsSecurityWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-write.repository.js';
+import { AdminSettingsSecurityService } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-services/admin-settings-security.service.js';
+import { AdminSettingsSecurityValidationException } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-exceptions/admin-settings-security.exceptions.js';
+
+import type { DataSource, EntityManager } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
 
 describe('AdminSettingsSecurity unit suite', () => {
   it('provides all 8 canonical fixture states', () => {
@@ -20,6 +29,7 @@ describe('AdminSettingsSecurity unit suite', () => {
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
+
   it('strips PII and returns RAG projection for ?format=rag', () => {
     const rag = mapAdminSettingsSecurityListToRag(ADMINSETTINGSSECURITY_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag.length, 1);
@@ -27,4 +37,58 @@ describe('AdminSettingsSecurity unit suite', () => {
     assert.equal('email' in rag[0].metadata, false);
   });
 
+  it('getPolicy returns default policy when none persisted and upsertPolicy merges existing values', async () => {
+    let existingPolicy: Record<string, unknown> | null = null;
+    const readRepo = {
+      findPolicyByLibraryId: async () => existingPolicy,
+    } as unknown as AdminSettingsSecurityReadRepository;
+    const writeRepo = {
+      upsertPolicy: async (_m: EntityManager, input: Record<string, unknown>) => ({
+        id: LIB_ID,
+        ...input,
+        updatedAt: new Date().toISOString(),
+      }),
+    } as unknown as AdminSettingsSecurityWriteRepository;
+    const ds = {
+      isInitialized: true,
+      manager: {},
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
+    } as unknown as DataSource;
+    const service = new AdminSettingsSecurityService(ds, readRepo, writeRepo);
+
+    const def = await service.getPolicy(LIB_ID);
+    assert.equal(def.data.sessionTimeoutMinutes, 60);
+    assert.equal(def.data.mfaRequired, false);
+
+    existingPolicy = {
+      id: LIB_ID,
+      libraryId: LIB_ID,
+      mfaRequired: true,
+      sessionTimeoutMinutes: 30,
+      maxFailedAttempts: 3,
+      ipAllowlist: ['10.0.0.1'],
+      updatedAt: new Date().toISOString(),
+    };
+    const updated = await service.upsertPolicy(LIB_ID, { sessionTimeoutMinutes: 45 });
+    assert.equal(updated.data.mfaRequired, true);
+    assert.equal(updated.data.sessionTimeoutMinutes, 45);
+    assert.deepEqual(updated.data.ipAllowlist, ['10.0.0.1']);
+  });
+
+  it('listFraudAlerts validates UUID/pagination and returns canonical meta', async () => {
+    const readRepo = {
+      listFraudAlerts: async () => ({ items: [], total: 0 }),
+    } as unknown as AdminSettingsSecurityReadRepository;
+    const writeRepo = {} as AdminSettingsSecurityWriteRepository;
+    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
+    const service = new AdminSettingsSecurityService(ds, readRepo, writeRepo);
+
+    await assert.rejects(() => service.listFraudAlerts('bad'), AdminSettingsSecurityValidationException);
+    await assert.rejects(() => service.listFraudAlerts(LIB_ID, BRANCH_ID, { limit: 500 }), AdminSettingsSecurityValidationException);
+
+    const res = await service.listFraudAlerts(LIB_ID, BRANCH_ID, { page: 1, limit: 25 });
+    assert.equal(res.success, true);
+    assert.equal(res.meta?.total, 0);
+    assert.equal(res.meta?.limit, 25);
+  });
 });

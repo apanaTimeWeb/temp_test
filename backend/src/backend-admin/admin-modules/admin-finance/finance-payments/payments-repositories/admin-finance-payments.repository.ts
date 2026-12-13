@@ -20,22 +20,61 @@ export class AdminFinancePaymentsRepository {
   constructor(private readonly mapper: AdminFinancePaymentsMapper) {}
 
   /**
-   * [Scope: TENANT_DB] Lists payments for tenant/branch.
+   * [Scope: TENANT_DB] Lists payments for tenant/branch with pagination and filters.
    */
-  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminFinancePaymentDomain[]> {
+  async listByLibraryId(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    status?: string,
+    mode?: string,
+    page = 1,
+    limit = 25,
+    search?: string,
+  ): Promise<{ items: AdminFinancePaymentDomain[]; total: number }> {
+    const params: unknown[] = [libraryId];
+    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    if (branchId) {
+      params.push(branchId);
+      whereSql += ` AND branch_id = $${params.length}::uuid`;
+    }
+    if (status) {
+      params.push(status);
+      whereSql += ` AND status = $${params.length}`;
+    }
+    if (mode) {
+      params.push(mode);
+      whereSql += ` AND mode = $${params.length}`;
+    }
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      whereSql += ` AND (receipt_number ILIKE $${idx} OR COALESCE(txn_id, '') ILIKE $${idx} OR COALESCE(remark, '') ILIKE $${idx})`;
+    }
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::text AS total FROM public.admin_payments${whereSql}`,
+      params,
+    )) as Array<{ total: string }>;
+    const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
+
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
+    const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
+    const dataParams = [...params, safeLimit, offset];
+    const limitIdx = dataParams.length - 1;
+    const offsetIdx = dataParams.length;
+
     const rows = (await manager.query(
       `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, receipt_number,
               member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
               amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
               mode, txn_id, received_by, status, remark, created_at
-       FROM public.admin_payments
-       WHERE library_id = $1::uuid
-         AND ($2::uuid IS NULL OR branch_id = $2::uuid)
-         AND deleted_at IS NULL
-       ORDER BY payment_date DESC, created_at DESC LIMIT 500`,
-      [libraryId, branchId ?? null],
+       FROM public.admin_payments${whereSql}
+       ORDER BY payment_date DESC, created_at DESC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      dataParams,
     )) as AdminPaymentDbRow[];
-    return rows.map((r) => this.mapper.toDomain(r));
+    return { items: rows.map((r) => this.mapper.toDomain(r)), total };
   }
 
   /**

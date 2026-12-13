@@ -79,4 +79,26 @@ export class AdminCommunicationWhatsappLogStatusDto {
   providerMessageId?: string;
 }
 
-export class AdminCommunicationWhatsappLogsListQueryDto extends PaginationQueryDto {}
+export class AdminCommunicationWhatsappLogsListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_WA_DELIVERY_STATUS_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_WA_DELIVERY_STATUS_VALUES)
+  status?: AdminWhatsappDeliveryStatusType;
+
+  @ApiPropertyOptional({ example: 'fee_reminder' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  messageType?: string;
+
+  @ApiPropertyOptional({ example: 'rag' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  format?: string;
+}

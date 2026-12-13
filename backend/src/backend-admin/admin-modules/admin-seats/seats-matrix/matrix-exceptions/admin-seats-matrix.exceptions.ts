@@ -19,6 +19,13 @@ export class AdminSeatsMatrixNotFoundException extends HttpException {
   }
 }
 
+export class AdminSeatsMatrixConflictException extends HttpException {
+  readonly errorCode = ADMIN_SEATS_MATRIX_ERRORS.CONFLICT.errorCode;
+  constructor(detail?: string) {
+    super({ error: ADMIN_SEATS_MATRIX_ERRORS.CONFLICT.error, errorCode: ADMIN_SEATS_MATRIX_ERRORS.CONFLICT.errorCode, message: detail ?? 'ADMIN.SEATS_MATRIX.CONFLICT' }, HttpStatus.CONFLICT);
+  }
+}
+
 export class AdminSeatsMatrixDatabaseUnavailableException extends HttpException {
   readonly errorCode = ADMIN_SEATS_MATRIX_ERRORS.DATABASE_UNAVAILABLE.errorCode;
   constructor() {

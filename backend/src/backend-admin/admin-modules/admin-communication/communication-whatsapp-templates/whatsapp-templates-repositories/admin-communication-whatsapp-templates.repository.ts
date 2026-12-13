@@ -29,15 +29,51 @@ export class AdminCommunicationWhatsappTemplatesRepository {
    * @description Executes listTemplates operation.
    * @returns Promise resolving to the operation result.
    */
-  async listTemplates(manager: EntityManager, libraryId: string): Promise<AdminCommunicationWhatsappTemplateDomain[]> {
+  async listTemplates(
+    manager: EntityManager,
+    libraryId: string,
+    category?: string,
+    dispatchMode?: string,
+    page = 1,
+    limit = 25,
+    search?: string,
+  ): Promise<{ items: AdminCommunicationWhatsappTemplateDomain[]; total: number }> {
+    const params: unknown[] = [libraryId];
+    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    if (category) {
+      params.push(category);
+      whereSql += ` AND LOWER(COALESCE(category, '')) = LOWER($${params.length})`;
+    }
+    if (dispatchMode) {
+      params.push(dispatchMode);
+      whereSql += ` AND dispatch_mode = $${params.length}`;
+    }
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      whereSql += ` AND (template_key ILIKE $${idx} OR title ILIKE $${idx} OR body ILIKE $${idx})`;
+    }
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::text AS total FROM public.admin_whatsapp_templates${whereSql}`,
+      params,
+    )) as Array<{ total: string }>;
+    const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
+
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
+    const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
+    const dataParams = [...params, safeLimit, offset];
+    const limitIdx = dataParams.length - 1;
+    const offsetIdx = dataParams.length;
+
     const rows = (await manager.query(
       `SELECT id, library_id, template_key, title, category, icon, body, trigger_event, dispatch_mode, created_at, updated_at
-       FROM public.admin_whatsapp_templates
-       WHERE library_id = $1::uuid AND deleted_at IS NULL
-       ORDER BY created_at ASC`,
-      [libraryId],
+       FROM public.admin_whatsapp_templates${whereSql}
+       ORDER BY created_at ASC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      dataParams,
     )) as AdminWhatsappTemplateSqlRow[];
-    return rows.map(mapAdminWhatsappTemplateRow);
+    return { items: rows.map(mapAdminWhatsappTemplateRow), total };
   }
 
   async createTemplate(

@@ -1,29 +1,21 @@
 // RESPONSIBILITY: Query & command controllers for CRM enquiries (Rule 48).
 // FLOW: HTTP request -> AdminMembersEnquiriesQueryController -> AdminMembersEnquiriesService -> response envelope
 
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminMembersEnquiriesListToRag } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-mappers/admin-members-enquiries-rag.mapper.js';
 import { ADMIN_MEMBERS_ENQUIRIES_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-constants/admin-members-enquiries.constants.js';
-import {
-  AdminMembersEnquiryCreateDto,
-  AdminMembersEnquiryFollowUpDto,
-  AdminMembersEnquiryStatusUpdateDto,
-} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-dto/admin-members-enquiries.dto.js';
+import { AdminMembersEnquiriesListQueryDto } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-dto/admin-members-enquiries.dto.js';
 import { AdminMembersEnquiriesService } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-services/admin-members-enquiries.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminMembersEnquiryDomain,
-  AdminMembersEnquiryFollowUpDomain,
-} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-domain/admin-members-enquiries.domain.js';
+import type { AdminMembersEnquiryDomain } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-domain/admin-members-enquiries.domain.js';
 
 @ApiTags('Admin Members - Enquiries (CRM)')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -38,15 +30,25 @@ export class AdminMembersEnquiriesQueryController {
   @ApiOperation({ summary: 'List member enquiries' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
   async listEnquiries(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query: AdminMembersEnquiriesListQueryDto = new AdminMembersEnquiriesListQueryDto(),
   ): Promise<ApiSuccess<AdminMembersEnquiryDomain[]> | unknown> {
-    const res = await this.service.listEnquiries(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
-    return format === 'rag' ? mapAdminMembersEnquiriesListToRag(res.data) : res;
+    const res = await this.service.listEnquiries(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query.branchId),
+      query.status,
+      query.page,
+      query.limit,
+      query.search,
+    );
+    return query.format === 'rag' ? mapAdminMembersEnquiriesListToRag(res.data) : res;
   }
 
   @Get(':id')

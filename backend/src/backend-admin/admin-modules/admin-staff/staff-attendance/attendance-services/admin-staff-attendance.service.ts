@@ -17,11 +17,17 @@ import {
   AdminStaffRosterUpsertDto,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-dto/admin-staff-attendance.dto.js';
 import {
+  AdminStaffAttendanceListQueryDto,
+  AdminStaffLeavesListQueryDto,
+  AdminStaffRosterListQueryDto,
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-dto/admin-staff-attendance-extra.dto.js';
+import {
   AdminStaffAttendanceDatabaseUnavailableException,
   AdminStaffAttendanceTransactionFailedException,
   AdminStaffAttendanceValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-exceptions/admin-staff-attendance.exceptions.js';
 import { AdminStaffAttendanceRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance.repository.js';
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -58,27 +64,49 @@ export class AdminStaffAttendanceService {
     return this.dataSource;
   }
 
+  private parsePage(query?: { page?: number; limit?: number }): Readonly<{ page: number; limit: number; offset: number }> {
+    try {
+      return parseNumberedPage({
+        ...(query?.page !== undefined ? { page: query.page } : {}),
+        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
+      });
+    } catch {
+      throw new AdminStaffAttendanceValidationException('Invalid pagination parameters');
+    }
+  }
+
   async listAttendance(
     libraryId?: string,
     branchId?: string,
     staffId?: string,
     attendanceDate?: string,
     status?: string,
+    query?: AdminStaffAttendanceListQueryDto,
   ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const validStaffId = staffId?.trim() ? this.assertUuid(staffId, 'staffId') : undefined;
+    const { page, limit, offset } = this.parsePage(query);
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listAttendance(
+      const { items, total } = await this.repository.listAttendance(
         ds.manager,
         validLibraryId,
         validBranchId,
         validStaffId,
         attendanceDate?.trim().slice(0, 10) || undefined,
         status?.trim() || undefined,
+        limit,
+        offset,
       );
-      return { success: true, message: 'ADMIN.STAFF_ATTENDANCE_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return {
+        success: true,
+        message: 'ADMIN.STAFF_ATTENDANCE_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminStaffAttendanceTransactionFailedException();
@@ -161,16 +189,28 @@ export class AdminStaffAttendanceService {
   }
 
   /**
-   * @description Executes listRoster operation.
-   * @returns Promise resolving to the operation result.
+   * @description Executes listRoster operation with bounded pagination.
+   * @returns Promise resolving to the paginated roster slots.
    */
-  async listRoster(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminStaffRosterSlotDomain[]>> {
+  async listRoster(
+    libraryId?: string,
+    branchId?: string,
+    query?: AdminStaffRosterListQueryDto,
+  ): Promise<ApiSuccess<AdminStaffRosterSlotDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { page, limit, offset } = this.parsePage(query);
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listRoster(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: 'ADMIN.STAFF_ROSTER_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.listRoster(ds.manager, validLibraryId, validBranchId, limit, offset);
+      return {
+        success: true,
+        message: 'ADMIN.STAFF_ROSTER_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminStaffAttendanceTransactionFailedException();
@@ -208,16 +248,36 @@ export class AdminStaffAttendanceService {
   }
 
   /**
-   * @description Executes listLeaves operation.
-   * @returns Promise resolving to the operation result.
+   * @description Executes listLeaves operation with bounded pagination.
+   * @returns Promise resolving to the paginated leave requests.
    */
-  async listLeaves(libraryId?: string, branchId?: string, status?: string): Promise<ApiSuccess<AdminStaffLeaveRequestDomain[]>> {
+  async listLeaves(
+    libraryId?: string,
+    branchId?: string,
+    status?: string,
+    query?: AdminStaffLeavesListQueryDto,
+  ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { page, limit, offset } = this.parsePage(query);
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listLeaves(ds.manager, validLibraryId, validBranchId, status?.trim() || undefined);
-      return { success: true, message: 'ADMIN.STAFF_LEAVES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.listLeaves(
+        ds.manager,
+        validLibraryId,
+        validBranchId,
+        status?.trim() || undefined,
+        limit,
+        offset,
+      );
+      return {
+        success: true,
+        message: 'ADMIN.STAFF_LEAVES_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminStaffAttendanceTransactionFailedException();
@@ -278,7 +338,9 @@ export class AdminStaffAttendanceService {
 
     const ds = this.assertDb();
     try {
-      const decided = await this.repository.decideLeaveRequest(ds.manager, validLibraryId, validId, dto.status, validBranchId);
+      const decided = await ds.transaction((manager) =>
+        this.repository.decideLeaveRequest(manager, validLibraryId, validId, dto.status, validBranchId),
+      );
       return { success: true, message: 'ADMIN.STAFF_LEAVE_DECIDED', data: decided, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

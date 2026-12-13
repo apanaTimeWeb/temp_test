@@ -6,6 +6,11 @@ import assert from 'node:assert/strict';
 import { ADMINDASHBOARDREPORTS_8_STATES } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-tests/fixtures/admin-dashboard-reports-8states.fixture.js';
 import { createAdminDashboardReportsHarness } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-tests/harness/admin-dashboard-reports.harness.js';
 import { mapAdminDashboardReportsListToRag } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-mappers/admin-dashboard-reports-rag.mapper.js';
+import { AdminDashboardReportsRepository } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-repositories/admin-dashboard-reports.repository.js';
+import { AdminDashboardReportsService } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-services/admin-dashboard-reports.service.js';
+import { AdminDashboardReportsValidationException } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-exceptions/admin-dashboard-reports.exceptions.js';
+
+import type { DataSource, EntityManager } from 'typeorm';
 
 describe('AdminDashboardReports unit suite', () => {
   it('provides all 8 canonical fixture states', () => {
@@ -20,6 +25,7 @@ describe('AdminDashboardReports unit suite', () => {
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
+
   it('strips PII and returns RAG projection for ?format=rag', () => {
     const rag = mapAdminDashboardReportsListToRag(ADMINDASHBOARDREPORTS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag.length, 1);
@@ -27,4 +33,27 @@ describe('AdminDashboardReports unit suite', () => {
     assert.equal('email' in rag[0].metadata, false);
   });
 
+  it('fails closed on invalid libraryId/range and computes BigInt netProfitMinor accurately', async () => {
+    const mockManager = {
+      query: async (sql: string) => {
+        if (sql.includes('total_revenue_minor')) {
+          return [{ total_revenue_minor: '9007199254740993', total_expense_minor: '1000000000000000' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
+    const repo = new AdminDashboardReportsRepository();
+    const service = new AdminDashboardReportsService(mockDs, repo);
+
+    await assert.rejects(() => service.getReports(undefined), AdminDashboardReportsValidationException);
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    await assert.rejects(() => service.getReports(libraryId, undefined, 'invalidRange'), AdminDashboardReportsValidationException);
+
+    const res = await service.getReports(libraryId, undefined, 'last3Months');
+    assert.equal(res.data.totalRevenueMinor, '9007199254740993');
+    assert.equal(res.data.totalExpenseMinor, '1000000000000000');
+    assert.equal(res.data.netProfitMinor, '8007199254740993');
+    assert.equal(res.data.currencyCode, 'INR');
+  });
 });

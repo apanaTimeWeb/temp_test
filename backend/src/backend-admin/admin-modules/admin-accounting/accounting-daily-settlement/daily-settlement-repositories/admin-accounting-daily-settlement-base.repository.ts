@@ -8,7 +8,7 @@ import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
 
-interface SettlementRow {
+export interface SettlementRow {
   id: string; library_id: string; branch_id: string; settlement_date: string; shift_name: string;
   manager_id: string; manager_name: string | null; opening_cash_minor: string; cash_collected_minor: string;
   upi_collected_minor: string; expenses_paid_minor: string; expected_closing_cash_minor: string;
@@ -50,9 +50,37 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
 
 
   /**
-   * [Scope: TENANT_DB] Lists daily settlements for tenant/branch.
+   * [Scope: TENANT_DB] Lists daily settlements for tenant/branch with pagination and filters.
    */
-  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminAccountingDailySettlementDomain[]> {
+  async listByLibraryId(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    filters?: { page?: number; limit?: number; status?: string; startDate?: string; endDate?: string },
+  ): Promise<{ items: AdminAccountingDailySettlementDomain[]; total: number }> {
+    const page = filters?.page && filters.page >= 1 ? filters.page : 1;
+    const limit = filters?.limit && filters.limit >= 1 && filters.limit <= 100 ? filters.limit : 20;
+    const offset = (page - 1) * limit;
+    const params: unknown[] = [
+      libraryId,
+      branchId ?? null,
+      filters?.status ?? null,
+      filters?.startDate ?? null,
+      filters?.endDate ?? null,
+    ];
+    const whereClause = `WHERE library_id = $1::uuid
+       AND ($2::uuid IS NULL OR branch_id = $2::uuid)
+       AND ($3::text IS NULL OR status = $3::text)
+       AND ($4::date IS NULL OR settlement_date >= $4::date)
+       AND ($5::date IS NULL OR settlement_date <= $5::date)
+       AND deleted_at IS NULL`;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_daily_settlements ${whereClause}`,
+      params,
+    )) as Array<{ total?: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
     const rows = (await manager.query(
       `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
               shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
@@ -62,11 +90,11 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
               currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
               status, resolution_action, approved_by, approved_at, created_at
        FROM public.admin_daily_settlements
-       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
-       ORDER BY settlement_date DESC, created_at DESC LIMIT 200`,
-      [libraryId, branchId ?? null],
+       ${whereClause}
+       ORDER BY settlement_date DESC, created_at DESC LIMIT $6 OFFSET $7`,
+      [...params, limit, offset],
     )) as SettlementRow[];
-    return rows.map((r) => this.mapRow(r));
+    return { items: rows.map((r) => this.mapRow(r)), total };
   }
 
 

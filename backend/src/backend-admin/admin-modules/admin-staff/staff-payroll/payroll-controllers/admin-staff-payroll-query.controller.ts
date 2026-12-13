@@ -1,21 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for staff payroll & salary slips (Rule 48).
 // FLOW: HTTP request -> AdminStaffPayrollQueryController -> AdminStaffPayrollService -> response envelope
 
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminStaffPayrollListToRag } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll-rag.mapper.js';
 import { ADMIN_STAFF_PAYROLL_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
-import {
-  AdminStaffPayrollCreateDto,
-  AdminStaffPayrollDisburseDto,
-} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll.dto.js';
+import { AdminStaffPayrollListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll.dto.js';
 import { AdminStaffPayrollService } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-services/admin-staff-payroll.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -40,13 +36,16 @@ export class AdminStaffPayrollQueryController {
   async listPayrolls(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
-    @Query('branchId') branchId?: string,
-    @Query('payrollMonth') payrollMonth?: string,
-    @Query('status') status?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminStaffPayrollListQueryDto,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain[]> | unknown> {
-    const res = await this.service.listPayrolls(libraryId, resolveAuthorizedBranchId(tenantContext, branchId), payrollMonth, status);
-    return format === 'rag' ? mapAdminStaffPayrollListToRag(res.data) : res;
+    const res = await this.service.listPayrolls(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query?.branchId),
+      query?.payrollMonth,
+      query?.status,
+      query,
+    );
+    return query?.format === 'rag' ? mapAdminStaffPayrollListToRag(res.data) : res;
   }
 
   @Get(':id/slip')

@@ -44,28 +44,42 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     category?: string,
     status?: string,
     amcStatus?: string,
-  ): Promise<AdminAssetDomain[]> {
+    page = 1,
+    limit = 20,
+  ): Promise<{ items: AdminAssetDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let sql = SQL_QUERY_1;
+    let filterSql = '';
     if (branchId) {
       params.push(branchId);
-      sql += ` AND a.branch_id = $${params.length}::uuid`;
+      filterSql += ` AND a.branch_id = $${params.length}::uuid`;
     }
     if (category) {
       params.push(category);
-      sql += ` AND a.category = $${params.length}`;
+      filterSql += ` AND a.category = $${params.length}`;
     }
     if (status) {
       params.push(status);
-      sql += ` AND a.status = $${params.length}`;
+      filterSql += ` AND a.status = $${params.length}`;
     }
     if (amcStatus) {
       params.push(amcStatus);
-      sql += ` AND a.amc_status = $${params.length}`;
+      filterSql += ` AND a.amc_status = $${params.length}`;
     }
-    sql += ` ORDER BY a.created_at DESC`;
-    const rows = (await manager.query(sql, params)) as AdminAssetSqlRow[];
-    return rows.map(mapAdminAssetRowToDomain);
+    const safePage = Number.isSafeInteger(page) && page >= 1 ? page : 1;
+    const safeLimit = Number.isSafeInteger(limit) ? Math.min(100, Math.max(1, limit)) : 20;
+    const offset = (safePage - 1) * safeLimit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_assets a WHERE a.library_id = $1::uuid AND a.deleted_at IS NULL${filterSql}`,
+      params,
+    )) as Array<{ total?: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const rows = (await manager.query(
+      `${SQL_QUERY_1}${filterSql} ORDER BY a.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, safeLimit, offset],
+    )) as AdminAssetSqlRow[];
+    return { items: rows.map(mapAdminAssetRowToDomain), total };
   }
   /**
    * @description Executes getKpis operation.

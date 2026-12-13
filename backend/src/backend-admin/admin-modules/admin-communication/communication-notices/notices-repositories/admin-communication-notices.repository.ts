@@ -28,29 +28,41 @@ export class AdminCommunicationNoticesRepository {
     branchId?: string,
     priority?: string,
     activeOnly?: boolean,
-  ): Promise<AdminCommunicationNoticeDomain[]> {
+    page = 1,
+    limit = 20,
+  ): Promise<{ items: AdminCommunicationNoticeDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let sql = `
-      SELECT n.*, b.name AS branch_name
-        FROM public.admin_notices n
-        LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
-       WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL
-    `;
+    let filterSql = '';
     if (branchId) {
       params.push(branchId);
-      sql += ` AND n.branch_id = $${params.length}::uuid`;
+      filterSql += ` AND n.branch_id = $${params.length}::uuid`;
     }
     if (priority) {
       params.push(priority);
-      sql += ` AND n.priority = $${params.length}`;
+      filterSql += ` AND n.priority = $${params.length}`;
     }
     if (activeOnly) {
-      sql += ` AND n.valid_till >= CURRENT_DATE`;
+      filterSql += ` AND n.valid_till >= CURRENT_DATE`;
     }
-    sql += ` ORDER BY n.created_at DESC`;
+    const safePage = Number.isSafeInteger(page) && page >= 1 ? page : 1;
+    const safeLimit = Number.isSafeInteger(limit) ? Math.min(100, Math.max(1, limit)) : 20;
+    const offset = (safePage - 1) * safeLimit;
 
-    const rows = (await manager.query(sql, params)) as AdminNoticeSqlRow[];
-    return rows.map(mapAdminNoticeRow);
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_notices n WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL${filterSql}`,
+      params,
+    )) as Array<{ total?: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const rows = (await manager.query(
+      `SELECT n.*, b.name AS branch_name
+         FROM public.admin_notices n
+         LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
+        WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL${filterSql}
+        ORDER BY n.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, safeLimit, offset],
+    )) as AdminNoticeSqlRow[];
+    return { items: rows.map(mapAdminNoticeRow), total };
   }
 
   async createNotice(

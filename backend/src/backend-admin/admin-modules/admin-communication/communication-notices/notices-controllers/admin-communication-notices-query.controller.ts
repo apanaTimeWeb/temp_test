@@ -1,18 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for communication notices (Rule 48).
 // FLOW: HTTP request -> AdminCommunicationNoticesQueryController -> AdminCommunicationNoticesService -> response envelope
 
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminCommunicationNoticesListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-mappers/admin-communication-notices-rag.mapper.js';
 import { ADMIN_COMMUNICATION_NOTICES_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
-import { AdminCommunicationNoticeCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-dto/admin-communication-notices.dto.js';
+import { AdminCommunicationNoticesListQueryDto } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-dto/admin-communication-notices.dto.js';
 import { AdminCommunicationNoticesService } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-services/admin-communication-notices.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -33,18 +32,24 @@ export class AdminCommunicationNoticesQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'priority', required: false })
   @ApiQuery({ name: 'activeOnly', required: false })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false })
   async listNotices(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('priority') priority?: string,
-    @Query('activeOnly') activeOnly?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminCommunicationNoticesListQueryDto,
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain[]> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listNotices(libraryId, authorizedBranchId, priority, activeOnly);
-    if (format === 'rag') {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
+    const res = await this.service.listNotices(
+      libraryId,
+      authorizedBranchId,
+      query?.priority,
+      query?.activeOnly,
+      query?.page,
+      query?.limit,
+    );
+    if (query?.format === 'rag') {
       return mapAdminCommunicationNoticesListToRag(res.data);
     }
     return res;

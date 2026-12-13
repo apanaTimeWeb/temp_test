@@ -30,34 +30,47 @@ export class AdminCommunicationComplaintsRepository {
     status?: string,
     priority?: string,
     escalated?: boolean,
-  ): Promise<AdminCommunicationComplaintDomain[]> {
+    page = 1,
+    limit = 20,
+  ): Promise<{ items: AdminCommunicationComplaintDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let sql = `
-      SELECT c.*, b.name AS branch_name
-        FROM public.admin_complaints c
-        LEFT JOIN public.branches b ON b.id = c.branch_id AND b.library_id = c.library_id AND b.deleted_at IS NULL
-       WHERE c.library_id = $1::uuid AND c.deleted_at IS NULL
-    `;
+    let filterSql = '';
     if (branchId) {
       params.push(branchId);
-      sql += ` AND c.branch_id = $${params.length}::uuid`;
+      filterSql += ` AND c.branch_id = $${params.length}::uuid`;
     }
     if (status) {
       params.push(status);
-      sql += ` AND c.status = $${params.length}`;
+      filterSql += ` AND c.status = $${params.length}`;
     }
     if (priority) {
       params.push(priority);
-      sql += ` AND c.priority = $${params.length}`;
+      filterSql += ` AND c.priority = $${params.length}`;
     }
     if (escalated !== undefined) {
       params.push(escalated);
-      sql += ` AND c.is_escalated_to_hq = $${params.length}`;
+      filterSql += ` AND c.is_escalated_to_hq = $${params.length}`;
     }
-    sql += ` ORDER BY c.created_at DESC`;
 
-    const rows = (await manager.query(sql, params)) as AdminComplaintSqlRow[];
-    return rows.map(mapAdminComplaintRow);
+    const safePage = Number.isSafeInteger(page) && page >= 1 ? page : 1;
+    const safeLimit = Number.isSafeInteger(limit) ? Math.min(100, Math.max(1, limit)) : 20;
+    const offset = (safePage - 1) * safeLimit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_complaints c WHERE c.library_id = $1::uuid AND c.deleted_at IS NULL${filterSql}`,
+      params,
+    )) as Array<{ total?: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const rows = (await manager.query(
+      `SELECT c.*, b.name AS branch_name
+         FROM public.admin_complaints c
+         LEFT JOIN public.branches b ON b.id = c.branch_id AND b.library_id = c.library_id AND b.deleted_at IS NULL
+        WHERE c.library_id = $1::uuid AND c.deleted_at IS NULL${filterSql}
+        ORDER BY c.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, safeLimit, offset],
+    )) as AdminComplaintSqlRow[];
+    return { items: rows.map(mapAdminComplaintRow), total };
   }
 
   async createComplaint(

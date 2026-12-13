@@ -11,6 +11,7 @@ import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminT
 
 import { mapAdminAccountingDailySettlementListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-mappers/admin-accounting-daily-settlement-rag.mapper.js';
 import { ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
+import { AdminAccountingDailySettlementListQueryDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement.dto.js';
 import { AdminAccountingDailySettlementService } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-services/admin-accounting-daily-settlement.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,15 +33,21 @@ export class AdminAccountingDailySettlementQueryController {
   @ApiResponse({ status: 403, description: 'Forbidden.' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'status', required: false, enum: ['PENDING_APPROVAL', 'APPROVED', 'DISCREPANCY_FLAGGED'] })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listSettlements(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminAccountingDailySettlementListQueryDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]> | unknown> {
-    const res = await this.service.listSettlements(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
-    return format === 'rag' ? mapAdminAccountingDailySettlementListToRag(res.data) : res;
+    const res = await this.service.listSettlements(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query?.branchId),
+      query,
+    );
+    return query?.format === 'rag' ? mapAdminAccountingDailySettlementListToRag(res.data) : res;
   }
 
   @Get('kpis')

@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
+
 import {
   AdminFinanceReferralCreateDto,
   AdminFinanceReferralVoucherCreateDto,
@@ -57,13 +59,26 @@ export class AdminFinanceReferralsService {
    * @description Executes listReferrals operation.
    * @returns Promise resolving to the operation result.
    */
-  async listReferrals(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceReferralDomain[]>> {
+  async listReferrals(
+    libraryId?: string,
+    branchId?: string,
+    page?: number,
+    limit?: number,
+  ): Promise<ApiSuccess<AdminFinanceReferralDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { page: safePage, limit: safeLimit } = parseNumberedPage(page, limit);
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: 'ADMIN.FINANCE_REFERRALS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId, safePage, safeLimit);
+      return {
+        success: true,
+        message: 'ADMIN.FINANCE_REFERRALS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinanceReferralsTransactionFailedException();

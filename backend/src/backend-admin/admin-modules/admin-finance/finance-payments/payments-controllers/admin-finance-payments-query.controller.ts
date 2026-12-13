@@ -1,18 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for finance payments (Rule 48).
 // FLOW: HTTP request -> AdminFinancePaymentsQueryController -> AdminFinancePaymentsService -> response envelope
 
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminFinancePaymentsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-mappers/admin-finance-payments-rag.mapper.js';
 import { ADMIN_FINANCE_PAYMENTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
-import { AdminFinancePaymentCreateDto } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-dto/admin-finance-payments.dto.js';
+import { AdminFinancePaymentsListQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-dto/admin-finance-payments.dto.js';
 import { AdminFinancePaymentsService } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-services/admin-finance-payments.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -31,14 +30,26 @@ export class AdminFinancePaymentsQueryController {
   @ApiOperation({ summary: 'List member fee payments' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  @ApiQuery({ name: 'mode', required: false })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
   async listPayments(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query: AdminFinancePaymentsListQueryDto = new AdminFinancePaymentsListQueryDto(),
   ): Promise<ApiSuccess<AdminFinancePaymentDomain[]> | unknown> {
-    const res = await this.service.listPayments(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
-    return format === 'rag' ? mapAdminFinancePaymentsListToRag(res.data) : res;
+    const res = await this.service.listPayments(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query.branchId),
+      query.status,
+      query.mode,
+      query.page,
+      query.limit,
+      query.search,
+    );
+    return query.format === 'rag' ? mapAdminFinancePaymentsListToRag(res.data) : res;
   }
 }

@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
+
 import {
   AdminCommunicationComplaintCreateDto,
   AdminCommunicationComplaintUpdateStatusDto,
@@ -57,21 +59,34 @@ export class AdminCommunicationComplaintsService {
     status?: string,
     priority?: string,
     escalated?: string,
+    page = 1,
+    limit = 20,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const escalatedFlag = escalated === 'true' ? true : escalated === 'false' ? false : undefined;
+    const safePage = Number.isSafeInteger(Number(page)) && Number(page) >= 1 ? Number(page) : 1;
+    const safeLimit = Number.isSafeInteger(Number(limit)) ? Math.min(100, Math.max(1, Number(limit))) : 20;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listComplaints(
+      const { items, total } = await this.repository.listComplaints(
         ds.manager,
         validLibraryId,
         validBranchId,
         status?.trim() || undefined,
         priority?.trim() || undefined,
         escalatedFlag,
+        safePage,
+        safeLimit,
       );
-      return { success: true, message: 'ADMIN.COMPLAINTS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return {
+        success: true,
+        message: 'ADMIN.COMPLAINTS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminCommunicationComplaintsTransactionFailedException();

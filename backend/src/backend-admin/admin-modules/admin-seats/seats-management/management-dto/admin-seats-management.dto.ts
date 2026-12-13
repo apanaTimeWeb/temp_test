@@ -91,4 +91,20 @@ export class AdminSeatsUpdateRequestDto {
   declare lastMaintenanceDate?: string;
 }
 
-export class AdminSeatsManagementListQueryDto extends PaginationQueryDto {}
+export class AdminSeatsManagementListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: SEAT_STATUS_VALUES })
+  @IsOptional()
+  @IsIn(SEAT_STATUS_VALUES)
+  declare status?: (typeof SEAT_STATUS_VALUES)[number];
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare format?: string;
+}

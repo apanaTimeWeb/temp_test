@@ -79,4 +79,20 @@ export class AdminFinanceSecurityDepositSettleDto {
   declare refundedDate?: string;
 }
 
-export class AdminFinanceSecurityDepositsListQueryDto extends PaginationQueryDto {}
+export class AdminFinanceSecurityDepositsListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['HELD', 'REFUNDED', 'FORFEITED'] })
+  @IsOptional()
+  @IsIn(['HELD', 'REFUNDED', 'FORFEITED'])
+  declare status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare format?: string;
+}

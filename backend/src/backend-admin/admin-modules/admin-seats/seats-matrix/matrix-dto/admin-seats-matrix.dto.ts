@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Request DTO for updating seat status from matrix view.
 // FLOW: AdminSeatsMatrixCommandController | AdminSeatsMatrixQueryController | AdminSeatsMatrixService -> AdminSeatsMatrixStatusUpdateDto
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn } from 'class-validator';
+import { IsIn, IsOptional, IsUUID } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -15,4 +15,14 @@ export class AdminSeatsMatrixStatusUpdateDto {
   declare status: (typeof SEAT_MATRIX_STATUS_VALUES)[number];
 }
 
-export class AdminSeatsMatrixListQueryDto extends PaginationQueryDto {}
+export class AdminSeatsMatrixListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['rag'] })
+  @IsOptional()
+  @IsIn(['rag'])
+  declare format?: 'rag';
+}

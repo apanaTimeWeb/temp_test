@@ -16,20 +16,35 @@ export class AdminSettingsSupportReadRepository {
   constructor(private readonly mapper: AdminSettingsSupportMapper) {}
 
   /**
-   * [Scope: TENANT_DB] Lists support tickets for a tenant.
+   * [Scope: TENANT_DB] Lists support tickets for a tenant with bounded pagination.
    */
-  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminSettingsSupportTicketDomain[]> {
+  async listByLibraryId(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    limit = 25,
+    offset = 0,
+  ): Promise<{ items: AdminSettingsSupportTicketDomain[]; total: number }> {
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+       FROM public.admin_support_tickets
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL`,
+      [libraryId, branchId ?? null],
+    )) as Array<{ total: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
     const rows = (await manager.query(
       `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
               ticket_code, category, subject, description, priority, status, replies_count,
               superadmin_ticket_id::text AS superadmin_ticket_id, created_at
        FROM public.admin_support_tickets
        WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
-       ORDER BY created_at DESC LIMIT 100`,
-      [libraryId, branchId ?? null],
+       ORDER BY created_at DESC
+       LIMIT $3 OFFSET $4`,
+      [libraryId, branchId ?? null, limit, offset],
     )) as AdminSupportTicketDbRow[];
 
-    return rows.map((r) => this.mapper.toDomain(r));
+    return { items: rows.map((r) => this.mapper.toDomain(r)), total };
   }
 
   /**

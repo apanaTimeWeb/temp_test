@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsArray, IsBoolean, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -35,7 +35,9 @@ export class AdminSettingsSecurityPolicyUpsertDto {
   @ApiPropertyOptional({ type: [String], default: [] })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(100)
   @IsString({ each: true })
+  @MaxLength(64, { each: true })
   declare ipAllowlist?: string[];
 }
 
@@ -62,4 +64,16 @@ export class AdminSettingsSecurityPolicyResponseDto {
   declare updatedAt: string;
 }
 
-export class AdminSettingsSecurityListQueryDto extends PaginationQueryDto {}
+export class AdminSettingsSecurityPolicyQueryDto {
+  @ApiPropertyOptional({ enum: ['rag'] })
+  @IsOptional()
+  @IsIn(['rag'])
+  declare format?: 'rag';
+}
+
+export class AdminSettingsSecurityListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+}

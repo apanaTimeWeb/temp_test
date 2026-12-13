@@ -9,34 +9,39 @@ import type { AdminShiftsGapItemDomain } from '@/backend-admin/admin-modules/adm
 @Injectable()
 export class AdminShiftsGapReadRepository {
   /**
-   * [Scope: TENANT_DB] Computes shift occupancy gap across admin_shifts and admin_members.
+   * [Scope: TENANT_DB] Computes shift occupancy gap across admin_shifts and admin_members with bounded pagination.
    */
   async computeShiftGaps(
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
-  ): Promise<AdminShiftsGapItemDomain[]> {
+    limit = 100,
+    offset = 0,
+  ): Promise<{ items: AdminShiftsGapItemDomain[]; total: number }> {
+    const baseParams: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    const branchClause = branchId ? ' AND s.branch_id = $2::uuid' : '';
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+       FROM public.admin_shifts s
+       WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL`,
+      baseParams,
+    )) as Array<{ total: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const limitIdx = baseParams.length + 1;
+    const offsetIdx = baseParams.length + 2;
     const rows = (await manager.query(
-      branchId
-        ? `SELECT s.id::text AS shift_id, s.branch_id::text AS branch_id, s.name AS shift_name,
-                  s.start_time, s.end_time, s.capacity,
-                  COUNT(m.id)::int AS occupied_seats
-           FROM public.admin_shifts s
-           LEFT JOIN public.admin_members m
-             ON m.shift_id = s.id AND m.library_id = s.library_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-           WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL
-           GROUP BY s.id, s.branch_id, s.name, s.start_time, s.end_time, s.capacity
-           ORDER BY s.start_time ASC`
-        : `SELECT s.id::text AS shift_id, s.branch_id::text AS branch_id, s.name AS shift_name,
-                  s.start_time, s.end_time, s.capacity,
-                  COUNT(m.id)::int AS occupied_seats
-           FROM public.admin_shifts s
-           LEFT JOIN public.admin_members m
-             ON m.shift_id = s.id AND m.library_id = s.library_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-           WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
-           GROUP BY s.id, s.branch_id, s.name, s.start_time, s.end_time, s.capacity
-           ORDER BY s.start_time ASC`,
-      branchId ? [libraryId, branchId] : [libraryId],
+      `SELECT s.id::text AS shift_id, s.branch_id::text AS branch_id, s.name AS shift_name,
+              s.start_time, s.end_time, s.capacity,
+              COUNT(m.id)::int AS occupied_seats
+       FROM public.admin_shifts s
+       LEFT JOIN public.admin_members m
+         ON m.shift_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
+       WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL
+       GROUP BY s.id, s.branch_id, s.name, s.start_time, s.end_time, s.capacity
+       ORDER BY s.start_time ASC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      [...baseParams, limit, offset],
     )) as Array<{
       shift_id: string;
       branch_id: string;
@@ -47,7 +52,7 @@ export class AdminShiftsGapReadRepository {
       occupied_seats: number;
     }>;
 
-    return rows.map((r) => {
+    const items = rows.map((r) => {
       const cap = Math.max(0, Number(r.capacity));
       const occ = Math.max(0, Number(r.occupied_seats));
       const vacant = Math.max(0, cap - occ);
@@ -64,5 +69,7 @@ export class AdminShiftsGapReadRepository {
         occupancyPercent: pct,
       };
     });
+
+    return { items, total };
   }
 }

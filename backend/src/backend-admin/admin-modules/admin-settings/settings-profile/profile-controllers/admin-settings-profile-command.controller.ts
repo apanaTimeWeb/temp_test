@@ -12,7 +12,10 @@ import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin
 
 import { ADMIN_SETTINGS_PROFILE_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
 import { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
-import { AdminSettingsProfileUpdateRequestDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-update-request.dto.js';
+import {
+  AdminSettingsProfileChangePasswordDto,
+  AdminSettingsProfileUpdateRequestDto,
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-update-request.dto.js';
 import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -45,7 +48,7 @@ export class AdminSettingsProfileCommandController {
   @ApiOperation({ summary: 'Change authenticated admin password (clears temporary password flag)' })
   changePassword(
     @Req() req: { user?: { actorId?: string; sub?: string } },
-    @Body() body: unknown,
+    @Body() body: AdminSettingsProfileChangePasswordDto,
   ): Promise<ApiSuccess<{ updated: boolean; mustChangePassword: boolean }>> {
     const userId = req.user?.actorId ?? req.user?.sub;
     return this.service.changePassword(userId, body);

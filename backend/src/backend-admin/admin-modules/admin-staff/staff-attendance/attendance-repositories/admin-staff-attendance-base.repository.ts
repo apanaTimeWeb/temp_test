@@ -49,34 +49,46 @@ export abstract class AdminStaffAttendanceRepositoryBase {
     staffId?: string,
     attendanceDate?: string,
     status?: string,
-  ): Promise<AdminStaffAttendanceRecordDomain[]> {
+    limit = 25,
+    offset = 0,
+  ): Promise<{ items: AdminStaffAttendanceRecordDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let sql = `
-      SELECT a.*, s.name AS staff_name
-        FROM public.admin_staff_attendance a
-        LEFT JOIN public.admin_staff s ON s.id = a.staff_id AND s.deleted_at IS NULL
-       WHERE a.library_id = $1::uuid AND a.deleted_at IS NULL
-    `;
+    let whereSql = ` WHERE a.library_id = $1::uuid AND a.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      sql += ` AND a.branch_id = $${params.length}::uuid`;
+      whereSql += ` AND a.branch_id = $${params.length}::uuid`;
     }
     if (staffId) {
       params.push(staffId);
-      sql += ` AND a.staff_id = $${params.length}::uuid`;
+      whereSql += ` AND a.staff_id = $${params.length}::uuid`;
     }
     if (attendanceDate) {
       params.push(attendanceDate);
-      sql += ` AND a.attendance_date = $${params.length}::date`;
+      whereSql += ` AND a.attendance_date = $${params.length}::date`;
     }
     if (status) {
       params.push(status);
-      sql += ` AND a.status = $${params.length}`;
+      whereSql += ` AND a.status = $${params.length}`;
     }
-    sql += ` ORDER BY a.attendance_date DESC, a.created_at DESC`;
 
-    const rows = (await manager.query(sql, params)) as AdminStaffAttendanceSqlRow[];
-    return rows.map(mapAttendanceRow);
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_staff_attendance a${whereSql}`,
+      params,
+    )) as Array<{ total: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const limitIdx = params.length + 1;
+    const offsetIdx = params.length + 2;
+    const rows = (await manager.query(
+      `SELECT a.*, s.name AS staff_name
+         FROM public.admin_staff_attendance a
+         LEFT JOIN public.admin_staff s ON s.id = a.staff_id AND s.library_id = a.library_id AND s.deleted_at IS NULL
+        ${whereSql}
+        ORDER BY a.attendance_date DESC, a.created_at DESC
+        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      [...params, limit, offset],
+    )) as AdminStaffAttendanceSqlRow[];
+    return { items: rows.map(mapAttendanceRow), total };
   }
 
 
@@ -141,24 +153,40 @@ export abstract class AdminStaffAttendanceRepositoryBase {
 
 
   /**
-   * @description Executes listRoster operation.
-   * @returns Promise resolving to the operation result.
+   * @description Executes listRoster operation with bounded pagination.
+   * @returns Promise resolving to the paginated roster slots.
    */
-  async listRoster(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminStaffRosterSlotDomain[]> {
+  async listRoster(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    limit = 25,
+    offset = 0,
+  ): Promise<{ items: AdminStaffRosterSlotDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let sql = `
-      SELECT r.*, s.name AS staff_name
-        FROM public.admin_staff_roster_slots r
-        LEFT JOIN public.admin_staff s ON s.id = r.staff_id AND s.deleted_at IS NULL
-       WHERE r.library_id = $1::uuid AND r.deleted_at IS NULL
-    `;
+    let whereSql = ` WHERE r.library_id = $1::uuid AND r.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      sql += ` AND r.branch_id = $${params.length}::uuid`;
+      whereSql += ` AND r.branch_id = $${params.length}::uuid`;
     }
-    sql += ` ORDER BY r.created_at DESC`;
 
-    const rows = (await manager.query(sql, params)) as AdminStaffRosterSqlRow[];
-    return rows.map(mapRosterRow);
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_staff_roster_slots r${whereSql}`,
+      params,
+    )) as Array<{ total: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const limitIdx = params.length + 1;
+    const offsetIdx = params.length + 2;
+    const rows = (await manager.query(
+      `SELECT r.*, s.name AS staff_name
+         FROM public.admin_staff_roster_slots r
+         LEFT JOIN public.admin_staff s ON s.id = r.staff_id AND s.library_id = r.library_id AND s.deleted_at IS NULL
+        ${whereSql}
+        ORDER BY r.created_at DESC
+        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      [...params, limit, offset],
+    )) as AdminStaffRosterSqlRow[];
+    return { items: rows.map(mapRosterRow), total };
   }
 }

@@ -19,6 +19,13 @@ export class AdminAccountingExpensesNotFoundException extends HttpException {
   }
 }
 
+export class AdminAccountingExpensesConflictException extends HttpException {
+  readonly errorCode = ADMIN_ACCOUNTING_EXPENSES_ERRORS.CONFLICT.errorCode;
+  constructor(detail?: string) {
+    super({ error: ADMIN_ACCOUNTING_EXPENSES_ERRORS.CONFLICT.error, errorCode: ADMIN_ACCOUNTING_EXPENSES_ERRORS.CONFLICT.errorCode, message: detail ?? 'ADMIN.ACCOUNTING_EXPENSES.CONFLICT' }, HttpStatus.CONFLICT);
+  }
+}
+
 export class AdminAccountingExpensesDatabaseUnavailableException extends HttpException {
   readonly errorCode = ADMIN_ACCOUNTING_EXPENSES_ERRORS.DATABASE_UNAVAILABLE.errorCode;
   constructor() {

@@ -13,28 +13,23 @@ import type {
   AdminFinanceReferralVoucherDomain,
 } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-domain/admin-finance-referrals.domain.js';
 
+interface ReferralSqlRow {
+  id: string;
+  library_id: string;
+  branch_id: string;
+  referrer_member_id: string;
+  referred_member_names: string[];
+  bonus_earned_minor: string;
+  redeemed_minor: string;
+  balance_minor: string;
+  currency: string;
+  created_at: Date | string;
+}
+
 @Injectable()
 export class AdminFinanceReferralsRepository {
-  /**
-   * [Scope: TENANT_DB] Lists referral bonus accounts for tenant/branch.
-   */
-  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminFinanceReferralDomain[]> {
-    const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
-              referrer_member_id::text AS referrer_member_id, referred_member_names,
-              bonus_earned_minor::text AS bonus_earned_minor, redeemed_minor::text AS redeemed_minor,
-              balance_minor::text AS balance_minor, currency, created_at
-       FROM public.admin_referrals
-       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
-       ORDER BY created_at DESC LIMIT 300`,
-      [libraryId, branchId ?? null],
-    )) as Array<{
-      id: string; library_id: string; branch_id: string; referrer_member_id: string;
-      referred_member_names: string[]; bonus_earned_minor: string; redeemed_minor: string;
-      balance_minor: string; currency: string; created_at: Date | string;
-    }>;
-
-    return rows.map((r) => ({
+  private mapReferralRow(r: ReferralSqlRow): AdminFinanceReferralDomain {
+    return {
       id: r.id,
       libraryId: r.library_id,
       branchId: r.branch_id,
@@ -45,7 +40,43 @@ export class AdminFinanceReferralsRepository {
       balanceMinor: String(r.balance_minor),
       currency: r.currency,
       createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
-    }));
+    };
+  }
+
+  /**
+   * [Scope: TENANT_DB] Lists referral bonus accounts for tenant/branch with pagination.
+   */
+  async listByLibraryId(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    page = 1,
+    limit = 25,
+  ): Promise<{ items: AdminFinanceReferralDomain[]; total: number }> {
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::text AS total
+       FROM public.admin_referrals
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL`,
+      [libraryId, branchId ?? null],
+    )) as Array<{ total: string }>;
+    const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
+
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
+    const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
+
+    const rows = (await manager.query(
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+              referrer_member_id::text AS referrer_member_id, referred_member_names,
+              bonus_earned_minor::text AS bonus_earned_minor, redeemed_minor::text AS redeemed_minor,
+              balance_minor::text AS balance_minor, currency, created_at
+       FROM public.admin_referrals
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
+       ORDER BY created_at DESC
+       LIMIT $3 OFFSET $4`,
+      [libraryId, branchId ?? null, safeLimit, offset],
+    )) as ReferralSqlRow[];
+
+    return { items: rows.map((r) => this.mapReferralRow(r)), total };
   }
 
   /**
@@ -64,11 +95,7 @@ export class AdminFinanceReferralsRepository {
                  bonus_earned_minor::text AS bonus_earned_minor, redeemed_minor::text AS redeemed_minor,
                  balance_minor::text AS balance_minor, currency, created_at`,
       [randomUUID(), input.libraryId, input.branchId, input.referrerMemberId, JSON.stringify(input.referredMemberNames), String(input.bonusEarnedMinor), input.currency],
-    )) as Array<{
-      id: string; library_id: string; branch_id: string; referrer_member_id: string;
-      referred_member_names: string[]; bonus_earned_minor: string; redeemed_minor: string;
-      balance_minor: string; currency: string; created_at: Date | string;
-    }>;
+    )) as ReferralSqlRow[];
     if (!rows[0]) throw new InternalServerErrorException('REFERRAL_INSERT_EMPTY_RESULT');
     const r = rows[0];
     if (BigInt(input.bonusEarnedMinor) > 0n) {
@@ -82,18 +109,7 @@ export class AdminFinanceReferralsRepository {
         [randomUUID(), input.libraryId, journalId, String(input.bonusEarnedMinor), input.currency, randomUUID()],
       );
     }
-    return {
-      id: r.id,
-      libraryId: r.library_id,
-      branchId: r.branch_id,
-      referrerMemberId: r.referrer_member_id,
-      referredMemberNames: Array.isArray(r.referred_member_names) ? r.referred_member_names : [],
-      bonusEarnedMinor: String(r.bonus_earned_minor),
-      redeemedMinor: String(r.redeemed_minor),
-      balanceMinor: String(r.balance_minor),
-      currency: r.currency,
-      createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
-    };
+    return this.mapReferralRow(r);
   }
 
   /**

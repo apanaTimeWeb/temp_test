@@ -19,6 +19,13 @@ export class AdminFinanceRefundsNotFoundException extends HttpException {
   }
 }
 
+export class AdminFinanceRefundsConflictException extends HttpException {
+  readonly errorCode = 'ADMIN_FINANCE_REFUNDS_CONFLICT';
+  constructor(detail?: string) {
+    super({ error: 'CONFLICT', errorCode: 'ADMIN_FINANCE_REFUNDS_CONFLICT', message: detail ?? 'ADMIN.FINANCE_REFUNDS.CONFLICT' }, HttpStatus.CONFLICT);
+  }
+}
+
 export class AdminFinanceRefundsDatabaseUnavailableException extends HttpException {
   readonly errorCode = ADMIN_FINANCE_REFUNDS_ERRORS.DATABASE_UNAVAILABLE.errorCode;
   constructor() {

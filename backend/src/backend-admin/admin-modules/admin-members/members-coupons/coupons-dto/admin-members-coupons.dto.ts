@@ -70,4 +70,15 @@ export class AdminMembersCouponUpdateDto {
   declare validUntil?: string;
 }
 
-export class AdminMembersCouponsListQueryDto extends PaginationQueryDto {}
+export class AdminMembersCouponsListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ enum: ['ACTIVE', 'EXPIRED', 'DISABLED'] })
+  @IsOptional()
+  @IsIn(['ACTIVE', 'EXPIRED', 'DISABLED'])
+  declare status?: 'ACTIVE' | 'EXPIRED' | 'DISABLED';
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare format?: string;
+}

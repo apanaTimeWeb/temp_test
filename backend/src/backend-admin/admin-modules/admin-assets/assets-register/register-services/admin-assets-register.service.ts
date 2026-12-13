@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
+
 import {
   AdminAssetsRegisterCreateDto,
   AdminAssetsRegisterUpdateAmcDto,
@@ -61,20 +63,33 @@ export class AdminAssetsRegisterService {
     category?: string,
     status?: string,
     amcStatus?: string,
+    page = 1,
+    limit = 20,
   ): Promise<ApiSuccess<AdminAssetDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const safePage = Number.isSafeInteger(Number(page)) && Number(page) >= 1 ? Number(page) : 1;
+    const safeLimit = Number.isSafeInteger(Number(limit)) ? Math.min(100, Math.max(1, Number(limit))) : 20;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listAssets(
+      const { items, total } = await this.repository.listAssets(
         ds.manager,
         validLibraryId,
         validBranchId,
         category?.trim() || undefined,
         status?.trim() || undefined,
         amcStatus?.trim() || undefined,
+        safePage,
+        safeLimit,
       );
-      return { success: true, message: 'ADMIN.ASSETS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return {
+        success: true,
+        message: 'ADMIN.ASSETS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminAssetsRegisterTransactionFailedException();

@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import {
+  AdminStaffAttendanceConflictException,
   AdminStaffAttendanceNotFoundException,
   AdminStaffAttendanceValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-exceptions/admin-staff-attendance.exceptions.js';
@@ -46,7 +47,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     },
   ): Promise<AdminStaffRosterSlotDomain> {
     await this.assertBranchAndStaff(manager, input.libraryId, input.branchId, input.staffId);
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_staff_roster_slots (
         library_id, branch_id, staff_id, shift_type, timing, days_active
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::jsonb)
@@ -62,26 +63,38 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     libraryId: string,
     branchId?: string,
     status?: string,
-  ): Promise<AdminStaffLeaveRequestDomain[]> {
+    limit = 25,
+    offset = 0,
+  ): Promise<{ items: AdminStaffLeaveRequestDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let sql = `
-      SELECT l.*, s.name AS staff_name
-        FROM public.admin_staff_leave_requests l
-        LEFT JOIN public.admin_staff s ON s.id = l.staff_id AND s.library_id = l.library_id AND s.deleted_at IS NULL
-       WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL
-    `;
+    let whereSql = ` WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      sql += ` AND l.branch_id = $${params.length}::uuid`;
+      whereSql += ` AND l.branch_id = $${params.length}::uuid`;
     }
     if (status) {
       params.push(status);
-      sql += ` AND l.status = $${params.length}`;
+      whereSql += ` AND l.status = $${params.length}`;
     }
-    sql += ` ORDER BY l.created_at DESC`;
 
-    const rows = (await manager.query(sql, params)) as AdminStaffLeaveSqlRow[];
-    return rows.map(mapLeaveRow);
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_staff_leave_requests l${whereSql}`,
+      params,
+    )) as Array<{ total: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const limitIdx = params.length + 1;
+    const offsetIdx = params.length + 2;
+    const rows = (await manager.query(
+      `SELECT l.*, s.name AS staff_name
+         FROM public.admin_staff_leave_requests l
+         LEFT JOIN public.admin_staff s ON s.id = l.staff_id AND s.library_id = l.library_id AND s.deleted_at IS NULL
+        ${whereSql}
+        ORDER BY l.created_at DESC
+        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      [...params, limit, offset],
+    )) as AdminStaffLeaveSqlRow[];
+    return { items: rows.map(mapLeaveRow), total };
   }
 
 
@@ -99,7 +112,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     },
   ): Promise<AdminStaffLeaveRequestDomain> {
     await this.assertBranchAndStaff(manager, input.libraryId, input.branchId, input.staffId);
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_staff_leave_requests (
         library_id, branch_id, staff_id, from_date, to_date, leave_type, days_count, reason, status
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $5::date, $6, $7, $8, 'PENDING')
@@ -126,14 +139,25 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     status: 'APPROVED' | 'REJECTED',
     branchId?: string,
   ): Promise<AdminStaffLeaveRequestDomain> {
+    const existingRows = (await manager.query(
+      `SELECT status FROM public.admin_staff_leave_requests
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ status: string }>;
+    if (existingRows.length === 0) throw new AdminStaffAttendanceNotFoundException();
+    if (existingRows[0]!.status !== 'PENDING') {
+      throw new AdminStaffAttendanceConflictException(`Leave request is already ${existingRows[0]!.status}`);
+    }
+
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_staff_leave_requests
           SET status = $3, updated_at = NOW(), revision = revision + 1
-        WHERE library_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND status = 'PENDING' AND deleted_at IS NULL
         RETURNING *`,
       [libraryId, id, status, branchId ?? null],
     )) as AdminStaffLeaveSqlRow[];
-    if (rows.length === 0) throw new AdminStaffAttendanceNotFoundException();
+    if (rows.length === 0) throw new AdminStaffAttendanceConflictException();
     return mapLeaveRow(rows[0]!);
   }
 }

@@ -20,14 +20,45 @@ export abstract class AdminMembersDirectoryRepositoryBase {
   constructor(protected readonly mapper: AdminMembersDirectoryMapper) {}
 
   /**
-   * [Scope: TENANT_DB] Lists members scoped to libraryId with optional branchId and status filter.
+   * [Scope: TENANT_DB] Lists members scoped to libraryId with optional branchId, status, search, and pagination.
    */
   async listByLibraryId(
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
     status?: string,
-  ): Promise<AdminMembersDirectoryDomain[]> {
+    page = 1,
+    limit = 25,
+    search?: string,
+  ): Promise<{ items: AdminMembersDirectoryDomain[]; total: number }> {
+    const params: unknown[] = [libraryId];
+    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    if (branchId) {
+      params.push(branchId);
+      whereSql += ` AND branch_id = $${params.length}::uuid`;
+    }
+    if (status) {
+      params.push(status);
+      whereSql += ` AND status::text = $${params.length}`;
+    }
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      whereSql += ` AND (name ILIKE $${idx} OR email ILIKE $${idx} OR phone ILIKE $${idx} OR COALESCE(member_code, '') ILIKE $${idx})`;
+    }
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::text AS total FROM public.admin_members${whereSql}`,
+      params,
+    )) as Array<{ total: string }>;
+    const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
+
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
+    const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
+    const dataParams = [...params, safeLimit, offset];
+    const limitIdx = dataParams.length - 1;
+    const offsetIdx = dataParams.length;
+
     const rows = (await manager.query(
       `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
               master_user_id::text AS master_user_id, member_code, name, email, phone,
@@ -36,16 +67,13 @@ export abstract class AdminMembersDirectoryRepositoryBase {
               status, fee_status, join_date::text AS join_date, expiry_date::text AS expiry_date,
               total_paid_minor::text AS total_paid_minor, due_fee_minor::text AS due_fee_minor,
               currency, consecutive_absent_days, created_at
-       FROM public.admin_members
-       WHERE library_id = $1::uuid
-         AND ($2::uuid IS NULL OR branch_id = $2::uuid)
-         AND ($3::text IS NULL OR status::text = $3)
-         AND deleted_at IS NULL
-       ORDER BY created_at DESC LIMIT 500`,
-      [libraryId, branchId ?? null, status ?? null],
+       FROM public.admin_members${whereSql}
+       ORDER BY created_at DESC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      dataParams,
     )) as AdminMemberDbRow[];
 
-    return rows.map((r) => this.mapper.toDomain(r));
+    return { items: rows.map((r) => this.mapper.toDomain(r)), total };
   }
 
 

@@ -1,22 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for assets register (Rule 48).
 // FLOW: HTTP request -> AdminAssetsRegisterQueryController -> AdminAssetsRegisterService -> response envelope
 
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminAssetsRegisterListToRag } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-mappers/admin-assets-register-rag.mapper.js';
 import { ADMIN_ASSETS_REGISTER_RATE_TIER } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
-import {
-  AdminAssetsRegisterCreateDto,
-  AdminAssetsRegisterUpdateAmcDto,
-  AdminAssetsRegisterUpdateDto,
-} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-dto/admin-assets-register.dto.js';
+import { AdminAssetsRegisterListQueryDto } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-dto/admin-assets-register-extra.dto.js';
 import { AdminAssetsRegisterService } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-services/admin-assets-register.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -41,19 +36,25 @@ export class AdminAssetsRegisterQueryController {
   @ApiQuery({ name: 'category', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'amcStatus', required: false })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false })
   async listAssets(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('category') category?: string,
-    @Query('status') status?: string,
-    @Query('amcStatus') amcStatus?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminAssetsRegisterListQueryDto,
   ): Promise<ApiSuccess<AdminAssetDomain[]> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listAssets(libraryId, authorizedBranchId, category, status, amcStatus);
-    if (format === 'rag') {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
+    const res = await this.service.listAssets(
+      libraryId,
+      authorizedBranchId,
+      query?.category,
+      query?.status,
+      query?.amcStatus,
+      query?.page,
+      query?.limit,
+    );
+    if (query?.format === 'rag') {
       return mapAdminAssetsRegisterListToRag(res.data);
     }
     return res;

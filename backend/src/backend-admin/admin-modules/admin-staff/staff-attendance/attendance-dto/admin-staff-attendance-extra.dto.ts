@@ -67,4 +67,48 @@ export class AdminStaffLeaveDecisionDto {
   status!: 'APPROVED' | 'REJECTED';
 }
 
-export class AdminStaffAttendanceListQueryDto extends PaginationQueryDto {}
+export class AdminStaffAttendanceListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  staffId?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-07' })
+  @IsOptional()
+  @IsDateString()
+  attendanceDate?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_STAFF_ATTENDANCE_STATUS_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_STAFF_ATTENDANCE_STATUS_VALUES)
+  status?: AdminStaffAttendanceStatus;
+
+  @ApiPropertyOptional({ enum: ['rag'] })
+  @IsOptional()
+  @IsIn(['rag'])
+  format?: 'rag';
+}
+
+export class AdminStaffRosterListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+}
+
+export class AdminStaffLeavesListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['PENDING', 'APPROVED', 'REJECTED'] })
+  @IsOptional()
+  @IsIn(['PENDING', 'APPROVED', 'REJECTED'])
+  status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+}

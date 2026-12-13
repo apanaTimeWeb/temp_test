@@ -86,4 +86,14 @@ export class AdminShiftsUpdateRequestDto {
   declare status?: 'ACTIVE' | 'INACTIVE';
 }
 
-export class AdminShiftsManagementListQueryDto extends PaginationQueryDto {}
+export class AdminShiftsManagementListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['rag'] })
+  @IsOptional()
+  @IsIn(['rag'])
+  declare format?: 'rag';
+}

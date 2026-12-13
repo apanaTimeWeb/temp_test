@@ -119,4 +119,24 @@ export class AdminAccountingDailySettlementVerifyDto {
   declare adminNotes?: string;
 }
 
-export class AdminAccountingDailySettlementListQueryDto extends PaginationQueryDto {}
+export class AdminAccountingDailySettlementListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['PENDING_APPROVAL', 'APPROVED', 'DISCREPANCY_FLAGGED'] })
+  @IsOptional()
+  @IsIn(['PENDING_APPROVAL', 'APPROVED', 'DISCREPANCY_FLAGGED'])
+  declare status?: 'PENDING_APPROVAL' | 'APPROVED' | 'DISCREPANCY_FLAGGED';
+
+  @ApiPropertyOptional({ example: '2026-11-01' })
+  @IsOptional()
+  @IsDateString()
+  declare startDate?: string;
+
+  @ApiPropertyOptional({ example: '2026-11-30' })
+  @IsOptional()
+  @IsDateString()
+  declare endDate?: string;
+}

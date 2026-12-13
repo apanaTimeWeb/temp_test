@@ -104,4 +104,29 @@ export class AdminAccountingExpenseApprovalDto {
   declare rejectionReason?: string;
 }
 
-export class AdminAccountingExpensesListQueryDto extends PaginationQueryDto {}
+export class AdminAccountingExpensesListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['PENDING_APPROVAL', 'APPROVED', 'REJECTED'] })
+  @IsOptional()
+  @IsIn(['PENDING_APPROVAL', 'APPROVED', 'REJECTED'])
+  declare status?: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED';
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare categoryId?: string;
+
+  @ApiPropertyOptional({ example: '2026-11-01' })
+  @IsOptional()
+  @IsDateString()
+  declare startDate?: string;
+
+  @ApiPropertyOptional({ example: '2026-11-30' })
+  @IsOptional()
+  @IsDateString()
+  declare endDate?: string;
+}

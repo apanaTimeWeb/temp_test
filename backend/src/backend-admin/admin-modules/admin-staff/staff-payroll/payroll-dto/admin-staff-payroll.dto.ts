@@ -106,4 +106,25 @@ export class AdminStaffPayrollDisburseDto {
   transactionRef?: string;
 }
 
-export class AdminStaffPayrollListQueryDto extends PaginationQueryDto {}
+export class AdminStaffPayrollListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ example: '2026-12' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/)
+  payrollMonth?: string;
+
+  @ApiPropertyOptional({ enum: ['PENDING', 'DISBURSED', 'ON_HOLD'] })
+  @IsOptional()
+  @IsIn(['PENDING', 'DISBURSED', 'ON_HOLD'])
+  status?: 'PENDING' | 'DISBURSED' | 'ON_HOLD';
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
+}

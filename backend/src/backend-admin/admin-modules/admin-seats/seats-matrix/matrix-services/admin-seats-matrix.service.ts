@@ -9,14 +9,19 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
-import { AdminSeatsMatrixStatusUpdateDto } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix.dto.js';
 import {
+  AdminSeatsMatrixListQueryDto,
+  AdminSeatsMatrixStatusUpdateDto,
+} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix.dto.js';
+import {
+  AdminSeatsMatrixConflictException,
   AdminSeatsMatrixDatabaseUnavailableException,
   AdminSeatsMatrixNotFoundException,
   AdminSeatsMatrixQueryFailedException,
   AdminSeatsMatrixValidationException,
 } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
 import { AdminSeatsMatrixRepository } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix.repository.js';
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -48,16 +53,40 @@ export class AdminSeatsMatrixService {
   }
 
   /**
-   * @description Executes getMatrix operation.
-   * @returns Promise resolving to the operation result.
+   * @description Executes getMatrix operation with bounded pagination.
+   * @returns Promise resolving to the paginated seat matrix cells.
    */
-  async getMatrix(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminSeatsMatrixCellDomain[]>> {
+  async getMatrix(
+    libraryId?: string,
+    branchId?: string,
+    query?: AdminSeatsMatrixListQueryDto,
+  ): Promise<ApiSuccess<AdminSeatsMatrixCellDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+
+    let page = 1;
+    let limit = 100;
+    let offset = 0;
+    try {
+      ({ page, limit, offset } = parseNumberedPage({
+        ...(query?.page !== undefined ? { page: query.page } : {}),
+        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
+      }));
+    } catch {
+      throw new AdminSeatsMatrixValidationException('Invalid pagination parameters');
+    }
+
     const ds = this.assertDb();
     try {
-      const cells = await this.repository.getSeatMatrix(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: 'ADMIN.SEAT_MATRIX_RETRIEVED', data: cells, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.getSeatMatrix(ds.manager, validLibraryId, validBranchId, limit, offset);
+      return {
+        success: true,
+        message: 'ADMIN.SEAT_MATRIX_RETRIEVED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminSeatsMatrixQueryFailedException();
@@ -80,7 +109,15 @@ export class AdminSeatsMatrixService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateSeatStatus(ds.manager, validLibraryId, validSeatId, dto.status, validBranchId);
+      const updated = await ds.transaction(async (manager) => {
+        if (dto.status === 'FREE') {
+          const occupied = await this.repository.hasActiveMember(manager, validLibraryId, validSeatId);
+          if (occupied) {
+            throw new AdminSeatsMatrixConflictException('Seat has an active member assigned; unassign member before marking FREE');
+          }
+        }
+        return this.repository.updateSeatStatus(manager, validLibraryId, validSeatId, dto.status, validBranchId);
+      });
       if (!updated) throw new AdminSeatsMatrixNotFoundException();
       return {
         success: true,

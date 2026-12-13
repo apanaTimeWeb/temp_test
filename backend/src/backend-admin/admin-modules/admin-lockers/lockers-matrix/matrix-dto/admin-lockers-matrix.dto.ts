@@ -47,4 +47,20 @@ export class AdminLockersUpdateDto {
   declare expiryDate?: string;
 }
 
-export class AdminLockersMatrixListQueryDto extends PaginationQueryDto {}
+export class AdminLockersMatrixListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['FREE', 'OCCUPIED', 'MAINTENANCE', 'EXPIRED', 'UNKNOWN'] })
+  @IsOptional()
+  @IsIn(['FREE', 'OCCUPIED', 'MAINTENANCE', 'EXPIRED', 'UNKNOWN'])
+  declare status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare format?: string;
+}

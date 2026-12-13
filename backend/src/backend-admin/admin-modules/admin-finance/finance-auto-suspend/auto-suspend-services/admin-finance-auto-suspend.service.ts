@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
+
 import { AdminFinanceAutoSuspendUpsertDto } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-dto/admin-finance-auto-suspend.dto.js';
 import {
   AdminFinanceAutoSuspendDatabaseUnavailableException,
@@ -50,13 +52,26 @@ export class AdminFinanceAutoSuspendService {
    * @description Executes listRules operation.
    * @returns Promise resolving to the operation result.
    */
-  async listRules(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]>> {
+  async listRules(
+    libraryId?: string,
+    branchId?: string,
+    page?: number,
+    limit?: number,
+  ): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { page: safePage, limit: safeLimit } = parseNumberedPage(page, limit);
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: 'ADMIN.AUTO_SUSPEND_RULES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId, safePage, safeLimit);
+      return {
+        success: true,
+        message: 'ADMIN.AUTO_SUSPEND_RULES_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinanceAutoSuspendTransactionFailedException();

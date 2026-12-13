@@ -9,7 +9,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
-import { AdminSettingsSupportCreateTicketDto } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
+import {
+  AdminSettingsSupportCreateTicketDto,
+  AdminSettingsSupportListQueryDto,
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
 import {
   AdminSettingsSupportDatabaseUnavailableException,
   AdminSettingsSupportNotFoundException,
@@ -18,6 +21,7 @@ import {
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-exceptions/admin-settings-support.exceptions.js';
 import { AdminSettingsSupportReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-read.repository.js';
 import { AdminSettingsSupportWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-write.repository.js';
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -56,19 +60,37 @@ export class AdminSettingsSupportService {
   }
 
   /**
-   * @description Executes listTickets operation.
-   * @returns Promise resolving to the operation result.
+   * @description Executes listTickets operation with bounded pagination.
+   * @returns Promise resolving to the paginated support tickets.
    */
-  async listTickets(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
+  async listTickets(
+    libraryId?: string,
+    branchId?: string,
+    query?: AdminSettingsSupportListQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+
+    let page = 1;
+    let limit = 100;
+    let offset = 0;
+    try {
+      ({ page, limit, offset } = parseNumberedPage({
+        ...(query?.page !== undefined ? { page: query.page } : {}),
+        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
+      }));
+    } catch {
+      throw new AdminSettingsSupportValidationException('Invalid pagination parameters');
+    }
+
     const ds = this.assertDb();
     try {
-      const items = await this.readRepository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
+      const { items, total } = await this.readRepository.listByLibraryId(ds.manager, validLibraryId, validBranchId, limit, offset);
       return {
         success: true,
         message: 'ADMIN.SETTINGS_SUPPORT_LISTED',
         data: items,
+        meta: buildPaginationMeta(total, page, limit),
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
