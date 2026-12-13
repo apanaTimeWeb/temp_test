@@ -1,12 +1,15 @@
 import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
 
-/** Canonical route contract for the admin navigation sidebar. Existing nine domain destinations are unchanged. */
+/** Canonical route contract for the admin navigation sidebar across all eleven canonical domains. */
 export const ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES = {
   DASHBOARD: ADMIN_ROUTES.DASHBOARD,
   MEMBERS: ADMIN_ROUTES.MEMBERS,
-  SEATS_SHIFTS_LOCKERS: ADMIN_ROUTES.SEATS_SHIFTS_LOCKERS,
+  SEATS: ADMIN_ROUTES.SEATS,
+  SHIFTS: ADMIN_ROUTES.SHIFTS,
+  LOCKERS: ADMIN_ROUTES.LOCKERS,
   FINANCE: ADMIN_ROUTES.FINANCE,
-  ACCOUNTS_ASSETS: ADMIN_ROUTES.ACCOUNTS_ASSETS,
+  ACCOUNTING: ADMIN_ROUTES.ACCOUNTING,
+  ASSETS: ADMIN_ROUTES.ASSETS,
   STAFF: ADMIN_ROUTES.STAFF,
   SETTINGS: ADMIN_ROUTES.SETTINGS,
   COMMUNICATION: ADMIN_ROUTES.COMMUNICATION,

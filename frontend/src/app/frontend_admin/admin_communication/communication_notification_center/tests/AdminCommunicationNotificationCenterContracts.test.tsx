@@ -19,7 +19,7 @@ describe('AdminCommunicationNotificationCenter canonical routes', () => {
     expect(ADMIN_COMMUNICATION_NOTIFICATION_TARGET_ROUTES.FINANCE_RENEWALS).toBe('/admin/admin_finance/finance_payments');
     expect(ADMIN_COMMUNICATION_NOTIFICATION_TARGET_ROUTES.FINANCE_PAYMENT_PROMISES).toBe('/admin/admin_finance/finance_payments');
     expect(ADMIN_COMMUNICATION_NOTIFICATION_TARGET_ROUTES.FINANCE_LATE_FEES).toBe('/admin/admin_finance/finance_payments');
-    expect(ADMIN_COMMUNICATION_NOTIFICATION_TARGET_ROUTES.SEAT_MAINTENANCE).toBe('/admin/admin_seats_shifts_lockers/seats_management');
+    expect(ADMIN_COMMUNICATION_NOTIFICATION_TARGET_ROUTES.SEAT_MAINTENANCE).toBe('/admin/admin_seats/seats_management');
   });
 });
 

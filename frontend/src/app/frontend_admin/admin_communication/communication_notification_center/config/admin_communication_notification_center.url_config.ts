@@ -13,7 +13,7 @@ export const ADMIN_COMMUNICATION_NOTIFICATION_CENTER_ROUTES = {
   FINANCE_RENEWALS: '/admin/admin_finance/finance_payments',
   FINANCE_PAYMENT_PROMISES: '/admin/admin_finance/finance_payments',
   FINANCE_LATE_FEES: '/admin/admin_finance/finance_payments',
-  SEAT_MAINTENANCE: '/admin/admin_seats_shifts_lockers/seats_management',
+  SEAT_MAINTENANCE: '/admin/admin_seats/seats_management',
 } as const;
 
 export const ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API = {

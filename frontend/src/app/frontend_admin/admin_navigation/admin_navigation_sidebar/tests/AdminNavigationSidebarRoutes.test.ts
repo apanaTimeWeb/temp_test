@@ -6,9 +6,12 @@ import { describe,expect,it } from 'vitest';
 const EXPECTED_DOMAIN_DESTINATIONS = [
   ['DASHBOARD', '/admin/admin_dashboard'],
   ['MEMBERS', '/admin/admin_members'],
-  ['SEATS_SHIFTS_LOCKERS', '/admin/admin_seats_shifts_lockers'],
+  ['SEATS', '/admin/admin_seats'],
+  ['SHIFTS', '/admin/admin_shifts'],
+  ['LOCKERS', '/admin/admin_lockers'],
   ['FINANCE', '/admin/admin_finance'],
-  ['ACCOUNTS_ASSETS', '/admin/admin_accounts_assets'],
+  ['ACCOUNTING', '/admin/admin_accounting'],
+  ['ASSETS', '/admin/admin_assets'],
   ['COMMUNICATION', '/admin/admin_communication'],
   ['STAFF', '/admin/admin_staff'],
   ['SETTINGS', '/admin/admin_settings'],
@@ -18,8 +21,8 @@ describe('Admin primary navigation', () => {
   it('exposes exactly one clickable destination for each approved domain', () => {
     const clickable = ADMIN_SIDEBAR_NAV.filter((item) => 'href' in item) as Array<Extract<AdminNavItem, { href: string }> & { labelKey: string }>;
     expect(clickable.map((item) => item.labelKey)).toEqual(EXPECTED_DOMAIN_DESTINATIONS.map(([key]) => key));
-    expect(clickable).toHaveLength(8);
-    expect(new Set(clickable.map((item) => item.href)).size).toBe(8);
+    expect(clickable).toHaveLength(11);
+    expect(new Set(clickable.map((item) => item.href)).size).toBe(11);
     expect(clickable.map((item) => item.href)).toEqual(EXPECTED_DOMAIN_DESTINATIONS.map(([, href]) => href));
     expect(clickable.every((item) => Object.values(ADMIN_NAVIGATION_URLS).includes(item.href as never))).toBe(true);
   });
