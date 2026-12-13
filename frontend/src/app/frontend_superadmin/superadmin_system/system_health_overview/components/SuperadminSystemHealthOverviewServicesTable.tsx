@@ -23,8 +23,10 @@ const CATEGORIES = ['All', 'Database', 'Cache', 'Security', 'Compute', 'Integrat
 
 export default function SuperadminSystemHealthOverviewServicesTable({
   remoteServices,
+  onRefresh,
 }: {
   remoteServices?: ServiceNode[];
+  onRefresh?: () => void;
 }) {
   const [services, setServices] = useState<ServiceNode[]>(() => remoteServices ?? []);
 
@@ -81,46 +83,21 @@ export default function SuperadminSystemHealthOverviewServicesTable({
   const handlePing = (name: string, id?: string) => {
     const targetId = id || services.find((s) => s.name === name)?.id;
     if (targetId) setPingingId(targetId);
-
-    if (pingTimerRef.current !== null) {
-      window.clearTimeout(pingTimerRef.current);
-    }
-    pingTimerRef.current = window.setTimeout(() => {
-      pingTimerRef.current = null;
-      const randomPing = (Math.random() * 20 + 2).toFixed(1) + 'ms';
-      setServices((prev) =>
-        prev.map((s) => (s.name === name ? { ...s, latency: randomPing } : s))
-      );
-      setPingingId(null);
-      toast.success(`Service check: ${name} responded OK (200 in ${randomPing})`, {
-        id: `superadmin:system_health:service-ping:${targetId || name}`,
-      });
-    }, 400);
+    onRefresh?.();
+    const matched = services.find((s) => s.name === name || s.id === targetId);
+    setPingingId(null);
+    toast.success(`Live health check refreshed for ${name} (${matched?.latency ?? 'N/A'})`, {
+      id: `superadmin:system_health:service-ping:${targetId || name}`,
+    });
   };
 
   const handlePingAll = () => {
     setPingAllActive(true);
-    toast.info('Pinging all 8 cluster services simultaneously...', {
+    onRefresh?.();
+    setPingAllActive(false);
+    toast.success(`Refreshed live health telemetry for ${services.length} service(s)`, {
       id: 'superadmin:system_health:ping-all',
     });
-
-    if (pingAllTimerRef.current !== null) {
-      window.clearTimeout(pingAllTimerRef.current);
-    }
-    pingAllTimerRef.current = window.setTimeout(() => {
-      pingAllTimerRef.current = null;
-      setServices((prev) =>
-        prev.map((s) => ({
-          ...s,
-          latency: (Math.random() * 25 + 1.5).toFixed(1) + 'ms',
-          status: 'Healthy' as const,
-        }))
-      );
-      setPingAllActive(false);
-      toast.success('All cluster services responded OK (HTTP 200)', {
-        id: 'superadmin:system_health:ping-all',
-      });
-    }, 800);
   };
 
   const handleRestartComplete = (serviceId: string) => {

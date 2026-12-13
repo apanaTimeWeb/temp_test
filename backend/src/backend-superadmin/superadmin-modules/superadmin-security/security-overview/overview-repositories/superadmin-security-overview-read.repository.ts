@@ -9,11 +9,25 @@ import type { DataSource } from 'typeorm';
 import { UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminSecurityOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-exceptions/superadmin-security-overview-exceptions.js';
 
+export interface SecurityOverviewThreatEvent {
+  readonly id: string;
+  readonly timestamp: string;
+  readonly event: string;
+  readonly originIp: string;
+  readonly location: string;
+  readonly targetUser: string;
+  readonly severity: 'Critical' | 'High' | 'Medium' | 'Low';
+  readonly actionTaken: string;
+  readonly status: 'Blocked' | 'Mitigated' | 'Monitoring';
+}
+
 export interface SecurityOverviewPosture {
   readonly securityScore: number;
   readonly activeSessionsCount: number;
   readonly blockedIpsCount: number;
   readonly activeThreatsCount: number;
+  readonly failedLoginsCount: number;
+  readonly threatEvents: readonly SecurityOverviewThreatEvent[];
   readonly mfaEnforcedRoles: readonly string[];
   readonly generatedAt: string;
 }
@@ -54,7 +68,11 @@ export class SuperadminSecurityOverviewReadRepository {
     this.seeded = true;
   }
 
-  private computePosture(data: SecurityOverviewSeedData): SecurityOverviewPosture {
+  private computePosture(
+    data: SecurityOverviewSeedData,
+    failedLoginsCount = 0,
+    threatEvents: readonly SecurityOverviewThreatEvent[] = [],
+  ): SecurityOverviewPosture {
     const mfaEnforcedRoles: string[] = [];
     if (data.enforcedForSuperadmin) mfaEnforcedRoles.push(UserRole.SUPERADMIN);
     if (data.enforcedForLibraryAdmin) mfaEnforcedRoles.push(UserRole.ADMIN);
@@ -69,6 +87,8 @@ export class SuperadminSecurityOverviewReadRepository {
       activeSessionsCount: data.activeSessionsCount,
       blockedIpsCount: data.blockedIpsCount,
       activeThreatsCount: data.activeThreatsCount,
+      failedLoginsCount,
+      threatEvents,
       mfaEnforcedRoles,
       generatedAt: new Date().toISOString(),
     };
@@ -82,7 +102,7 @@ export class SuperadminSecurityOverviewReadRepository {
 
     if (ds) {
       try {
-        const [sessionRows, ipRows, threatRows, mfaRows] = await Promise.all([
+        const [sessionRows, ipRows, threatRows, mfaRows, threatDetailRows, failedLoginRows] = await Promise.all([
           ds.query(
             `SELECT COUNT(*)::int AS cnt FROM public.superadmin_security_active_sessions_records
              WHERE deleted_at IS NULL AND COALESCE(payload->>'status', 'ACTIVE') = 'ACTIVE'`,
@@ -101,16 +121,64 @@ export class SuperadminSecurityOverviewReadRepository {
           ) as Promise<
             Array<{ payload?: { enforcedForSuperadmin?: boolean; enforcedForLibraryAdmin?: boolean } }>
           >,
+          ds.query(
+            `SELECT id, payload, updated_at FROM public.superadmin_security_threats_records
+             WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 50`,
+          ) as Promise<Array<{ id: string; payload?: Record<string, unknown>; updated_at?: Date | string }>>,
+          ds.query(
+            `SELECT COUNT(*)::int AS cnt FROM public.user_login_attempts
+             WHERE success = false AND created_at >= NOW() - INTERVAL '24 hours'`,
+          ).catch(() => [{ cnt: 0 }]) as Promise<Array<{ cnt: number }>>,
         ]);
 
         const mfaPayload = mfaRows[0]?.payload;
-        return this.computePosture({
-          activeSessionsCount: Number(sessionRows[0]?.cnt ?? 0),
-          blockedIpsCount: Number(ipRows[0]?.cnt ?? 0),
-          activeThreatsCount: Number(threatRows[0]?.cnt ?? 0),
-          enforcedForSuperadmin: Boolean(mfaPayload?.enforcedForSuperadmin),
-          enforcedForLibraryAdmin: Boolean(mfaPayload?.enforcedForLibraryAdmin),
+        const threatEvents: SecurityOverviewThreatEvent[] = threatDetailRows.map((row) => {
+          const p = row.payload ?? {};
+          const rawSeverity = String(p.severity ?? 'Medium');
+          const severity: SecurityOverviewThreatEvent['severity'] =
+            rawSeverity === 'Critical' || rawSeverity === 'CRITICAL'
+              ? 'Critical'
+              : rawSeverity === 'High' || rawSeverity === 'HIGH'
+                ? 'High'
+                : rawSeverity === 'Low' || rawSeverity === 'LOW'
+                  ? 'Low'
+                  : 'Medium';
+          const rawStatus = String(p.status ?? 'Monitoring').toUpperCase();
+          const status: SecurityOverviewThreatEvent['status'] =
+            rawStatus === 'BLOCKED'
+              ? 'Blocked'
+              : rawStatus === 'MITIGATED' || rawStatus === 'RESOLVED'
+                ? 'Mitigated'
+                : 'Monitoring';
+          return {
+            id: row.id,
+            timestamp:
+              typeof p.detectedAt === 'string' && p.detectedAt
+                ? p.detectedAt
+                : row.updated_at instanceof Date
+                  ? row.updated_at.toISOString()
+                  : String(row.updated_at ?? ''),
+            event: String(p.title ?? p.event ?? p.type ?? 'Security Threat'),
+            originIp: String(p.originIp ?? p.sourceIp ?? '0.0.0.0'),
+            location: String(p.location ?? 'Unknown'),
+            targetUser: String(p.targetUser ?? p.actorId ?? 'Platform'),
+            severity,
+            actionTaken: String(p.actionTaken ?? (status === 'Blocked' ? 'Blocked' : 'Logged')),
+            status,
+          };
         });
+
+        return this.computePosture(
+          {
+            activeSessionsCount: Number(sessionRows[0]?.cnt ?? 0),
+            blockedIpsCount: Number(ipRows[0]?.cnt ?? 0),
+            activeThreatsCount: Number(threatRows[0]?.cnt ?? 0),
+            enforcedForSuperadmin: Boolean(mfaPayload?.enforcedForSuperadmin),
+            enforcedForLibraryAdmin: Boolean(mfaPayload?.enforcedForLibraryAdmin),
+          },
+          Number(failedLoginRows[0]?.cnt ?? 0),
+          threatEvents,
+        );
       } catch (err) {
         if (err instanceof SuperadminSecurityOverviewInternalException) throw err;
         throw new SuperadminSecurityOverviewInternalException(

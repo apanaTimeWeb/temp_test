@@ -39,6 +39,24 @@ export class SuperadminBillingOutstandingRevenueReportsQueryService {
         (!filter?.agingBucket || item.agingBucket === filter.agingBucket) &&
         (!filter?.status || item.status === filter.status),
     );
-    return this.responseMapper.toProjectionResponse(filtered);
+    const mapped = this.responseMapper.toProjectionResponse(filtered);
+    const collected =
+      typeof this.repository.getCollectedRevenueSummary === 'function'
+        ? await this.repository.getCollectedRevenueSummary()
+        : { monthlyCollectionsInr: 0, annualRevenueInr: 0, annualGstInr: 0 };
+
+    const overdue0To30Count = filtered.filter((i) => i.agingBucket === '0-7d' || i.agingBucket === '8-30d').length;
+    const overdue31PlusCount = filtered.filter((i) => i.agingBucket === '31-60d' || i.agingBucket === '60+d').length;
+
+    return {
+      ...mapped,
+      kpis: {
+        ...collected,
+        overdue0To30Inr: mapped.projection.bucket0To7Days + mapped.projection.bucket8To30Days,
+        overdue0To30Count,
+        overdue31PlusInr: mapped.projection.bucket31To60Days + mapped.projection.bucket60PlusDays,
+        overdue31PlusCount,
+      },
+    };
   }
 }

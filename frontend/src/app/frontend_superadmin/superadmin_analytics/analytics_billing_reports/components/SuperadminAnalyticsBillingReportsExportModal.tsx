@@ -1,10 +1,17 @@
 'use client';
 // RESPONSIBILITY: Modal dialog providing 5 export modes (Excel, PDF, CSV, Print, Download) for Billing Reports.
 
-import React from 'react';
+import React, { useState } from 'react';
 import { X, FileSpreadsheet, FileText, Printer, Download } from 'lucide-react';
 import { toast } from 'sonner';
-import type { BillingReportTableRecord, BillingReportsOverviewData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
+import type {
+  BillingReportTableRecord,
+  BillingReportsOverviewData,
+  ExportFormatType,
+  SuperadminAnalyticsBillingReportsFilters,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
+import { requestBillingReportExport } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/api/superadmin_analytics_billing_reports.api';
+import { DEFAULT_BILLING_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
 import {
   exportBillingRecordsAsCsv,
   exportBillingRecordsAsExcel,
@@ -17,6 +24,7 @@ interface Props {
   onClose: () => void;
   records: BillingReportTableRecord[];
   overviewData?: BillingReportsOverviewData;
+  filters?: SuperadminAnalyticsBillingReportsFilters;
 }
 
 export function SuperadminAnalyticsBillingReportsExportModal({
@@ -24,42 +32,87 @@ export function SuperadminAnalyticsBillingReportsExportModal({
   onClose,
   records,
   overviewData,
+  filters,
 }: Props) {
+  const [isExporting, setIsExporting] = useState(false);
+
   if (!isOpen) return null;
 
-  const handleExcelExport = () => {
-    exportBillingRecordsAsExcel(records, `billing_reports_${new Date().toISOString().slice(0, 10)}.xls`);
-    toast.success('Excel billing report generated and downloaded', { id: 'export-excel-billing' });
-    onClose();
-  };
-
-  const handleCsvExport = () => {
-    exportBillingRecordsAsCsv(records, `billing_reports_${new Date().toISOString().slice(0, 10)}.csv`);
-    toast.success('CSV billing report generated and downloaded', { id: 'export-csv-billing' });
-    onClose();
-  };
-
-  const handlePrint = () => {
-    toast.info('Opening print dialog for billing reports...', { id: 'print-billing' });
-    printBillingReportsRoster(records);
-    onClose();
-  };
-
-  const handlePdfExport = () => {
-    toast.info('Preparing formatted PDF billing report...', { id: 'pdf-billing' });
-    printBillingReportsRoster(records);
-    onClose();
-  };
-
-  const handleJsonDownload = () => {
-    if (overviewData) {
-      downloadBillingReportJson(overviewData, `billing_summary_${new Date().toISOString().slice(0, 10)}.json`);
-      toast.success('Full financial summary dataset downloaded', { id: 'download-json-billing' });
-    } else {
-      exportBillingRecordsAsCsv(records, `billing_data_${new Date().toISOString().slice(0, 10)}.csv`);
-      toast.success('Billing records dataset downloaded', { id: 'download-csv-billing' });
+  const syncBackendExport = async (format: ExportFormatType): Promise<void> => {
+    setIsExporting(true);
+    try {
+      const idempotencyKey =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `billing-export-${Date.now()}`;
+      await requestBillingReportExport({
+        format,
+        filters: filters ?? DEFAULT_BILLING_REPORTS_FILTERS,
+        idempotencyKey,
+      });
+    } finally {
+      setIsExporting(false);
     }
-    onClose();
+  };
+
+  const handleExcelExport = async () => {
+    try {
+      await syncBackendExport('excel');
+      exportBillingRecordsAsExcel(records, `billing_reports_${new Date().toISOString().slice(0, 10)}.xls`);
+      toast.success('Excel billing report generated and downloaded', { id: 'export-excel-billing' });
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export Excel report', { id: 'export-excel-billing' });
+    }
+  };
+
+  const handleCsvExport = async () => {
+    try {
+      await syncBackendExport('csv');
+      exportBillingRecordsAsCsv(records, `billing_reports_${new Date().toISOString().slice(0, 10)}.csv`);
+      toast.success('CSV billing report generated and downloaded', { id: 'export-csv-billing' });
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export CSV report', { id: 'export-csv-billing' });
+    }
+  };
+
+  const handlePrint = async () => {
+    try {
+      await syncBackendExport('print');
+      toast.info('Opening print dialog for billing reports...', { id: 'print-billing' });
+      printBillingReportsRoster(records);
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to prepare print view', { id: 'print-billing' });
+    }
+  };
+
+  const handlePdfExport = async () => {
+    try {
+      await syncBackendExport('pdf');
+      toast.info('Preparing formatted PDF billing report...', { id: 'pdf-billing' });
+      printBillingReportsRoster(records);
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export PDF report', { id: 'pdf-billing' });
+    }
+  };
+
+  const handleJsonDownload = async () => {
+    try {
+      await syncBackendExport('download');
+      if (overviewData) {
+        downloadBillingReportJson(overviewData, `billing_summary_${new Date().toISOString().slice(0, 10)}.json`);
+        toast.success('Full financial summary dataset downloaded', { id: 'download-json-billing' });
+      } else {
+        exportBillingRecordsAsCsv(records, `billing_data_${new Date().toISOString().slice(0, 10)}.csv`);
+        toast.success('Billing records dataset downloaded', { id: 'download-csv-billing' });
+      }
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to download report dataset', { id: 'download-json-billing' });
+    }
   };
 
   return (

@@ -19,7 +19,7 @@ import { useTranslations } from 'next-intl';
 import type { SuperadminSecurityOperationsPanelsProps } from '@/app/frontend_superadmin/superadmin_security/security_threats/types/SuperadminSecurityThreatsOperationsPanelsComponentTypes';
 
 /** Displays sample threat records. No policy, firewall, API-key, or session mutation is performed here. */
-export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins, handleExportLogs }: SuperadminSecurityOperationsPanelsProps) {
+export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins, handleExportLogs, onRefresh }: SuperadminSecurityOperationsPanelsProps) {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -53,19 +53,17 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
     };
   }, []);
 
-  const handleRefresh = useCallback(() => {
+  const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    if (refreshTimerRef.current !== null) {
-      window.clearTimeout(refreshTimerRef.current);
-    }
-    refreshTimerRef.current = window.setTimeout(() => {
-      refreshTimerRef.current = null;
-      setIsRefreshing(false);
-      toast.success('Threat radar telemetry refreshed from WAF clusters', {
+    try {
+      await onRefresh?.();
+      toast.success('Threat radar telemetry refreshed from backend', {
         id: 'superadmin:security:threats:refresh',
       });
-    }, 450);
-  }, []);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [onRefresh]);
 
   const handleResetFilters = useCallback(() => {
     setSearchQuery('');

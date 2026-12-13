@@ -11,6 +11,7 @@ import { SuperadminSystemHealthOverviewReleasesControlsCard } from '@/app/fronte
 interface DashboardSectionsProps {
   refreshTrigger?: number;
   remoteHealth?: Record<string, unknown> | null;
+  onRefresh?: () => void;
 }
 
 const HEALTH_CATEGORIES = [
@@ -27,6 +28,7 @@ type HealthCategoryId = typeof HEALTH_CATEGORIES[number]['id'];
 export default function SuperadminSystemHealthOverviewDashboardSections({
   refreshTrigger = 0,
   remoteHealth = null,
+  onRefresh,
 }: DashboardSectionsProps) {
   const remoteServices = Array.isArray(remoteHealth?.services) ? (remoteHealth.services as ServiceNode[]) : undefined;
   const remoteInfraNodes = Array.isArray(remoteHealth?.infraNodes)
@@ -104,7 +106,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
 
       {/* 2. Core Microservices Table (Application/Server Status, Latency, CPU, Memory) */}
       {(isVisible('server') || isVisible('database')) && (
-        <SuperadminSystemHealthOverviewServicesTable remoteServices={remoteServices} />
+        <SuperadminSystemHealthOverviewServicesTable remoteServices={remoteServices} onRefresh={onRefresh} />
       )}
 
       {/* 3. Compute & Database Capacity Infrastructure */}

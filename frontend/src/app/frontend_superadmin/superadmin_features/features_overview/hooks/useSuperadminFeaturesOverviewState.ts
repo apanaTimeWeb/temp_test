@@ -61,7 +61,7 @@ export function useSuperadminFeaturesOverviewState() {
   }, []);
 
   const selectedTenant: FeatureTenantOption | undefined = useMemo(() => tenantsList.find((t) => t.id === selectedTenantId), [tenantsList, selectedTenantId]);
-  const selectedBranch = useMemo(() => (!selectedTenant || selectedBranchId === 'all' ? undefined : selectedTenant.branches.find((b) => b.id === selectedBranchId)), [selectedTenant, selectedBranchId]);
+  const selectedBranch = useMemo(() => (!selectedTenant || selectedBranchId === 'all' ? undefined : (selectedTenant.branches ?? []).find((b) => b.id === selectedBranchId)), [selectedTenant, selectedBranchId]);
 
   const togglePlatformDefault = useCallback((moduleId: string) => {
     setPlatformStates((prev) => prev.map((s) => {

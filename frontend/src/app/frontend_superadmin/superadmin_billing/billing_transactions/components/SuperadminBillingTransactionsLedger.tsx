@@ -20,7 +20,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function SuperadminBillingTransactionsLedger() {
-  const { transactions } = useSuperadminBillingTransactionsData();
+  const { transactions, refetch } = useSuperadminBillingTransactionsData();
   const [searchQuery, setSearchQuery] = useState('');
   const [methodFilter, setMethodFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -42,11 +42,11 @@ export default function SuperadminBillingTransactionsLedger() {
   );
 
   const handleRetry = (txnId: string) => {
-    toast.promise(new Promise((resolve) => setTimeout(resolve, 1200)), {
+    toast.promise(refetch(), {
       id: `superadmin:billing_transactions:txn-retry:${txnId}`,
-      loading: `Re-dispatching gateway webhook query for ${txnId}...`,
-      success: `Payment gateway re-queried: ${txnId} status updated.`,
-      error: 'Failed to reconnect with payment gateway.',
+      loading: `Re-querying transactions ledger for ${txnId}...`,
+      success: `Transactions ledger refreshed for ${txnId}.`,
+      error: 'Failed to refresh transactions ledger from backend.',
     });
   };
 

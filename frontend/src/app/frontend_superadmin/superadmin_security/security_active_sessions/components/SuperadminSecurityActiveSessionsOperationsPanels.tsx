@@ -57,11 +57,11 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
                       <span className="font-mono text-xs text-primary-text bg-card px-2 py-0.5 rounded border border-border">{s.ip}</span>
                     </h4>
                     <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-text-secondary">
-                      <span className="text-text-primary bg-card px-2 py-0.5 rounded border border-border">{tCopy(`COPY.${s.device}`)}</span>
+                      <span className="text-text-primary bg-card px-2 py-0.5 rounded border border-border">{s.device}</span>
                       <span>•</span>
                       <span className="inline-flex items-center gap-1 text-info-text bg-info-bg px-2 py-0.5 rounded border border-border">
                         <Globe size={11} className="text-info-text" />
-                        {tCopy(`COPY.${s.location}`)}
+                        {s.location}
                       </span>
                     </div>
                   </div>
@@ -70,7 +70,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
                 <div className="flex flex-wrap items-center gap-3 shrink-0 self-end md:self-center">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-success-bg px-3 py-1 text-xs font-semibold text-success-text shadow-xs">
                     <Clock size={12} className="text-success-text" />
-                    <span>{tCopy(`COPY.${s.time}`)}</span>
+                    <span>{s.time}</span>
                   </span>
                   <button
                     type="button"

@@ -74,13 +74,15 @@ export class SuperadminExportManagementQueryController {
     @Query('dataset') dataset?: string,
     @Query('status') status?: string,
     @Query('libraryId') libraryId?: string,
+    @Query('tenantId') tenantId?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
+    const resolvedLib = libraryId ?? tenantId;
     const filter = {
-      ...(dataset ? { dataset } : {}),
-      ...(status ? { status } : {}),
-      ...(libraryId ? { libraryId } : {}),
+      ...(dataset && dataset !== 'ALL' ? { dataset } : {}),
+      ...(status && status !== 'ALL' ? { status } : {}),
+      ...(resolvedLib && resolvedLib !== 'ALL' ? { libraryId: resolvedLib } : {}),
       ...(page ? { page } : {}),
       ...(limit ? { limit } : {}),
     };
@@ -105,8 +107,9 @@ export class SuperadminExportManagementQueryController {
   getBranches(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query('libraryId') libraryId?: string,
+    @Query('tenantId') tenantId?: string,
   ) {
-    return this.service.listBranches(this.extractActor(req), libraryId);
+    return this.service.listBranches(this.extractActor(req), libraryId ?? tenantId);
   }
 
   @ApiOperation({ summary: 'GET export-management (jobs/:id/download)' })

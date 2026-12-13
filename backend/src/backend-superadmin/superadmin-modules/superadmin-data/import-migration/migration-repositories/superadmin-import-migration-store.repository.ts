@@ -34,6 +34,10 @@ export interface ImportOverviewMetrics {
   readonly committedBatches: number;
   readonly rolledBackBatches: number;
   readonly failedBatches: number;
+  readonly totalBatchesRun?: number;
+  readonly totalRecordsIngested?: number;
+  readonly lastMigrationAt?: string | null;
+  readonly activeRollbackSnapshotsCount?: number;
 }
 
 interface ImportBatchRow {
@@ -248,7 +252,9 @@ export class SuperadminImportMigrationStoreRepository {
            COUNT(*) FILTER (WHERE status = 'VALIDATED')::bigint AS validated_batches,
            COUNT(*) FILTER (WHERE status = 'COMMITTED')::bigint AS committed_batches,
            COUNT(*) FILTER (WHERE status = 'ROLLED_BACK')::bigint AS rolled_back_batches,
-           COUNT(*) FILTER (WHERE status = 'FAILED')::bigint AS failed_batches
+           COUNT(*) FILTER (WHERE status = 'FAILED')::bigint AS failed_batches,
+           COALESCE(SUM(row_count) FILTER (WHERE status = 'COMMITTED'), 0)::bigint AS total_records_ingested,
+           MAX(updated_at) AS last_migration_at
          FROM public.superadmin_import_migration_batches`,
       )) as ReadonlyArray<{
         total_batches: string | number;
@@ -256,14 +262,22 @@ export class SuperadminImportMigrationStoreRepository {
         committed_batches: string | number;
         rolled_back_batches: string | number;
         failed_batches: string | number;
+        total_records_ingested: string | number;
+        last_migration_at: Date | string | null;
       }>;
       const row = rows[0];
+      const totalBatches = Number(row?.total_batches ?? 0);
+      const committedBatches = Number(row?.committed_batches ?? 0);
       return {
-        totalBatches: Number(row?.total_batches ?? 0),
+        totalBatches,
         validatedBatches: Number(row?.validated_batches ?? 0),
-        committedBatches: Number(row?.committed_batches ?? 0),
+        committedBatches,
         rolledBackBatches: Number(row?.rolled_back_batches ?? 0),
         failedBatches: Number(row?.failed_batches ?? 0),
+        totalBatchesRun: totalBatches,
+        totalRecordsIngested: Number(row?.total_records_ingested ?? 0),
+        lastMigrationAt: row?.last_migration_at ? new Date(row.last_migration_at).toISOString() : null,
+        activeRollbackSnapshotsCount: committedBatches,
       };
     } catch (error) {
       if (error instanceof SuperadminImportMigrationInternalException) throw error;

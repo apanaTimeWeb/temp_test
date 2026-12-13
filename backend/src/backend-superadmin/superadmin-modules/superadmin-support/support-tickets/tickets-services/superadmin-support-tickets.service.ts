@@ -29,12 +29,19 @@ export const SuperadminSupportTicketCreateSchema = z
     category: z.string().trim().min(2).max(80),
     priority: z.enum(['Urgent', 'High', 'Medium', 'Low']),
     subject: z.string().trim().min(3).max(200),
+    desc: z.string().trim().max(4000).optional(),
+    contact: z.string().trim().max(120).optional(),
+    phone: z.string().trim().max(40).optional(),
+    email: z.string().trim().max(160).optional(),
+    messages: z.array(z.record(z.string(), z.unknown())).optional(),
   })
   .strict();
 
 export const SuperadminSupportTicketTransitionSchema = z
   .object({
     status: z.enum(['Open', 'In-Progress', 'Escalated', 'Resolved', 'Closed', 'Reopened']),
+    priority: z.enum(['Urgent', 'High', 'Medium', 'Low']).optional(),
+    assignedTo: z.string().trim().max(120).optional(),
     escalatedTo: z
       .enum([
         'Tier-2 Technical Specialist',
@@ -43,7 +50,15 @@ export const SuperadminSupportTicketTransitionSchema = z
         'Billing Operations Lead',
       ])
       .optional(),
+    escalation: z.record(z.string(), z.unknown()).optional(),
     resolutionNotes: z.string().trim().max(1000).optional(),
+    resolution: z.record(z.string(), z.unknown()).optional(),
+    messages: z.array(z.record(z.string(), z.unknown())).optional(),
+    internalNotes: z.array(z.record(z.string(), z.unknown())).optional(),
+    attachmentsList: z.array(z.record(z.string(), z.unknown())).optional(),
+    timeLimitedAccess: z.record(z.string(), z.unknown()).optional(),
+    replies: z.number().int().min(0).optional(),
+    hasAttachment: z.boolean().optional(),
   })
   .strict();
 
@@ -110,6 +125,8 @@ export class SuperadminSupportTicketsService {
       id: randomUUID(),
       ticketNumber: `TKT-2026-${String(count + 1001)}`,
       ...parsed.data,
+      replies: parsed.data.messages ? parsed.data.messages.length : 0,
+      hasAttachment: false,
       status: 'Open',
       createdAt: now,
       updatedAt: now,
@@ -143,8 +160,18 @@ export class SuperadminSupportTicketsService {
     const updated: SupportTicketRecord = {
       ...existing,
       status: parsed.data.status,
+      priority: parsed.data.priority ?? existing.priority,
+      assignedTo: parsed.data.assignedTo ?? existing.assignedTo,
       escalatedTo: parsed.data.escalatedTo ?? existing.escalatedTo,
+      escalation: parsed.data.escalation ?? existing.escalation,
       resolutionNotes: parsed.data.resolutionNotes ?? existing.resolutionNotes,
+      resolution: parsed.data.resolution ?? existing.resolution,
+      messages: parsed.data.messages ?? existing.messages,
+      internalNotes: parsed.data.internalNotes ?? existing.internalNotes,
+      attachmentsList: parsed.data.attachmentsList ?? existing.attachmentsList,
+      timeLimitedAccess: parsed.data.timeLimitedAccess ?? existing.timeLimitedAccess,
+      replies: parsed.data.replies ?? existing.replies,
+      hasAttachment: parsed.data.hasAttachment ?? existing.hasAttachment,
       updatedAt: new Date().toISOString(),
     };
     return this.repo.saveAsync(updated);

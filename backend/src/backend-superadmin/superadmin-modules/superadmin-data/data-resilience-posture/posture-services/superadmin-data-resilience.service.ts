@@ -43,6 +43,38 @@ export class SuperadminDataResilienceService {
   }
 
   /**
+   * Returns Data Overview DR metrics for the frontend cockpit.
+   */
+  async getOverviewMetrics(actor: SuperadminDataResilienceActor) {
+    assertSuperadminActor(actor, 'superadmin.data_resilience.view', 'DATA_RESILIENCE.FORBIDDEN');
+    return this.assertRepository().getOverviewMetricsAsync();
+  }
+
+  /**
+   * Returns RPO/RTO compliance metrics for the frontend cockpit.
+   */
+  async getRpoRtoStatus(actor: SuperadminDataResilienceActor) {
+    assertSuperadminActor(actor, 'superadmin.data_resilience.view', 'DATA_RESILIENCE.FORBIDDEN');
+    return this.assertRepository().getRpoRtoStatusAsync();
+  }
+
+  /**
+   * Returns recent data operations activity items.
+   */
+  async getRecentActivity(actor: SuperadminDataResilienceActor) {
+    assertSuperadminActor(actor, 'superadmin.data_resilience.view', 'DATA_RESILIENCE.FORBIDDEN');
+    return this.assertRepository().getRecentActivityAsync();
+  }
+
+  /**
+   * Returns PostgreSQL storage breakdown categories.
+   */
+  async getStorageBreakdown(actor: SuperadminDataResilienceActor) {
+    assertSuperadminActor(actor, 'superadmin.data_resilience.view', 'DATA_RESILIENCE.FORBIDDEN');
+    return this.assertRepository().getStorageBreakdownAsync();
+  }
+
+  /**
    * Queues a full-platform quick backup in PostgreSQL with fail-closed QUEUED status.
    */
   async triggerQuickBackup(actor: SuperadminDataResilienceActor): Promise<QuickBackupCommandRecord> {

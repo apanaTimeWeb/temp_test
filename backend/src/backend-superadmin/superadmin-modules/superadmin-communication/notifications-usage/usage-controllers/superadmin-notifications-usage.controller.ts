@@ -22,8 +22,6 @@ import { SuperadminNotificationsUsageService } from '@/backend-superadmin/supera
   'api/v1/superadmin/notifications/usage',
   'superadmin/communication/usage',
   'api/v1/superadmin/communication/usage',
-  'superadmin/communication/accounts',
-  'api/v1/superadmin/communication/accounts',
 ])
 export class SuperadminNotificationsUsageController {
   constructor(private readonly service: SuperadminNotificationsUsageService) {}
@@ -45,5 +43,28 @@ export class SuperadminNotificationsUsageController {
       return SuperadminNotificationsUsageRagMapper.toRagDocument([summary as unknown as Record<string, unknown>]);
     }
     return summary;
+  }
+}
+
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiTags('Superadmin - notifications-usage')
+@Controller([
+  'superadmin/communication/accounts',
+  'api/v1/superadmin/communication/accounts',
+])
+export class SuperadminNotificationsAccountsController {
+  constructor(private readonly service: SuperadminNotificationsUsageService) {}
+
+  @ApiOperation({ summary: 'GET communication/accounts (target library accounts)' })
+  @ApiResponse({ status: 200, description: 'Target library accounts retrieved.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @Get()
+  async getAccounts(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+  ) {
+    const actor = resolveVerifiedSuperadminActor(req);
+    return this.service.getAccounts(actor);
   }
 }

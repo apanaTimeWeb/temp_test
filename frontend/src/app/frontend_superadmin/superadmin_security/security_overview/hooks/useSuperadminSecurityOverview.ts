@@ -74,19 +74,29 @@ export function useSuperadminSecurityOverview() {
 
   const threatEvents: ThreatEvent[] = remoteOverview?.threatEvents ?? [];
 
-  const handleRunThreatScan = useCallback(() => {
+  const handleRunThreatScan = useCallback(async () => {
     setIsScanning(true);
     toast.message('Initiating security threat scan across all clusters...', { id: 'threat-scan' });
-    if (threatScanTimerRef.current !== null) {
-      window.clearTimeout(threatScanTimerRef.current);
-    }
-    threatScanTimerRef.current = window.setTimeout(() => {
-      threatScanTimerRef.current = null;
-      setIsScanning(false);
-      toast.success('Security scan completed: 0 active vulnerabilities detected', {
+    try {
+      const res = await fetchSecurityOverview();
+      if (!res.success) {
+        throw new Error(res.message || 'Security threat scan failed');
+      }
+      const payloadObj = extractSuperadminObject(res) as (SecurityOverviewPayload & { activeThreatsCount?: number }) | null;
+      if (payloadObj) {
+        setRemoteOverview(payloadObj);
+      }
+      const count = payloadObj?.activeThreatsCount ?? payloadObj?.threatEvents?.length ?? 0;
+      toast.success(`Security scan completed: ${count} active threat(s) detected`, {
         id: 'superadmin:security_overview:threat-scan-complete',
       });
-    }, 1200);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Security threat scan failed', {
+        id: 'superadmin:security_overview:threat-scan-error',
+      });
+    } finally {
+      setIsScanning(false);
+    }
   }, []);
 
   const handleExportSecurityAudit = useCallback(() => {

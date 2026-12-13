@@ -43,7 +43,12 @@ export function useSuperadminFeaturesOverrides({
     setOverrides((prev) => [newOverride, ...filterOutOverride(prev, override.tenantId, override.branchId, override.moduleId)]);
     const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...strictPayload } = newOverride;
     void saveTenantOverride(strictPayload)
-      .then((res) => { if (!res.success) throw new Error(res.message || 'Operation failed'); })
+      .then((res) => {
+        if (!res.success) throw new Error(res.message || 'Operation failed');
+        if (res.data?.id) {
+          setOverrides((prev) => prev.map((o) => (o.id === newOverride.id ? res.data : o)));
+        }
+      })
       .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin:features_overview:save-override-error' }); });
     showNotification(`Custom override saved for ${override.moduleName}.`, 'success');
   }, [showNotification]);
@@ -66,7 +71,12 @@ export function useSuperadminFeaturesOverrides({
     setOverrides((prev) => [newOverride, ...filterOutOverride(prev, selectedTenant.id, branchTarget?.id, moduleId)]);
     const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...strictPayload } = newOverride;
     void saveTenantOverride(strictPayload)
-      .then((res) => { if (!res.success) throw new Error(res.message || 'Operation failed'); })
+      .then((res) => {
+        if (!res.success) throw new Error(res.message || 'Operation failed');
+        if (res.data?.id) {
+          setOverrides((prev) => prev.map((o) => (o.id === newOverride.id ? res.data : o)));
+        }
+      })
       .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin:features_overview:toggle-override-error' }); });
     const label = newOverride.overrideStatus === 'Force_Enabled' ? 'Enabled' : 'Disabled';
     showNotification(`${mod.name} is now ${label} for ${selectedTenant.name}.`, 'success');
@@ -86,7 +96,7 @@ export function useSuperadminFeaturesOverrides({
     showNotification(`${mod?.name ?? 'Module'} reset to plan defaults.`, 'info');
   }, [selectedTenantId, selectedTenant, selectedBranchId, overrides, showNotification]);
 
-  const bulkOps = useSuperadminFeaturesBulkOverrides({ selectedTenant, selectedTenantId, selectedBranch, selectedBranchId, setOverrides, showNotification });
+  const bulkOps = useSuperadminFeaturesBulkOverrides({ selectedTenant, selectedTenantId, selectedBranch, selectedBranchId, overrides, setOverrides, showNotification });
 
   return { overrides, saveOverride, removeOverride, toggleLibraryModule, resetModuleOverride, ...bulkOps };
 }

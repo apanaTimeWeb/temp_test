@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { toast } from 'sonner';
 import { X, MessageSquare, ExternalLink } from 'lucide-react';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
 
@@ -52,19 +53,23 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
 
   if (!isOpen) return null;
 
-  const sanitizePhone = (rawPhone?: string): string => {
-    if (!rawPhone) return '919876543210';
+  const sanitizePhone = (rawPhone?: string): string | null => {
+    if (!rawPhone?.trim()) return null;
     let digits = rawPhone.replace(/\D/g, '');
     if (digits.length === 11 && digits.startsWith('0')) {
       digits = digits.slice(1);
     }
     if (digits.length === 10) return `91${digits}`;
     if (digits.length === 12 && digits.startsWith('91')) return digits;
-    return digits;
+    return digits || null;
   };
 
   const handleOpenChat = (sub: SuperadminSubscriptionRecord) => {
     const phone = sanitizePhone(sub.phone);
+    if (!phone) {
+      toast.error(`No valid phone number on file for ${sub.tenant || 'subscriber'}.`);
+      return;
+    }
     const personalized = template
       .replace(/\{tenant\}/gi, sub.tenant || 'Library Partner')
       .replace(/\{plan\}/gi, sub.plan || 'Plan')

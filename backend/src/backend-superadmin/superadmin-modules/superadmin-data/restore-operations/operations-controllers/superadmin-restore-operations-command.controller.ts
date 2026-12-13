@@ -58,7 +58,7 @@ export class SuperadminRestoreOperationsCommandController {
   @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Post('sandbox-drill')
   sandboxDrill(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
-    return this.service.executeRestore(this.extractActor(req), body, 'SANDBOX_DRILL');
+    return this.service.executeSandboxDrill(this.extractActor(req), body);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)

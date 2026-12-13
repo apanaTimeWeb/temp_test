@@ -39,6 +39,17 @@ export class SuperadminNotificationsUsageService {
       );
     }
 
+    if (typeof this.repo.getUsageAnalyticsAsync === 'function') {
+      return this.repo.getUsageAnalyticsAsync(filter);
+    }
     return this.repo.getSummaryAsync(filter);
+  }
+
+  /**
+   * @description Lists target library accounts from PostgreSQL for notification dispatch targeting.
+   */
+  async getAccounts(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.notifications.usage.view', 'NOTIFICATIONS.USAGE.FORBIDDEN');
+    return this.repo.listTargetAccountsAsync();
   }
 }

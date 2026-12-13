@@ -63,10 +63,11 @@ export class SuperadminImportMigrationCommandController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Import batch not found.' })
   @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Import batch cannot be rolled back in current state.' })
   @Post('batches/:batchId/rollback')
-  rollbackBatch(
+  async rollbackBatch(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Param('batchId') batchId: string,
   ) {
-    return this.service.rollbackBatch(this.extractActor(req), batchId);
+    const res = await this.service.rollbackBatch(this.extractActor(req), batchId);
+    return { ...res, success: true, batchId: res.id };
   }
 }

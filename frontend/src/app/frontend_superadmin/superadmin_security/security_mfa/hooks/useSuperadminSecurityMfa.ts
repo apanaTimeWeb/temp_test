@@ -51,19 +51,20 @@ export function useSuperadminSecurityMfa() {
     return () => { active = false; };
   }, []);
 
-  const syncMfaPolicy = useCallback((next: MfaPolicyState) => {
+  const syncMfaPolicy = useCallback(async (next: MfaPolicyState): Promise<boolean> => {
     const key = updateKeyRef.current ?? createIdempotencyKey();
     updateKeyRef.current = key;
-    void updateMfaPolicy(buildMfaPolicyPayload(next), key)
-      .then((res) => {
-        if (!res.success) throw new Error(res.message || 'Failed to update MFA policy');
-        updateKeyRef.current = null;
-      })
-      .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Operation failed', {
-          id: 'superadmin:security_mfa:update-error',
-        });
+    try {
+      const res = await updateMfaPolicy(buildMfaPolicyPayload(next), key);
+      if (!res.success) throw new Error(res.message || 'Failed to update MFA policy');
+      updateKeyRef.current = null;
+      return true;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Operation failed', {
+        id: 'superadmin:security_mfa:update-error',
       });
+      return false;
+    }
   }, []);
 
   const updateField = useCallback(
@@ -103,9 +104,11 @@ export function useSuperadminSecurityMfa() {
     setTwoFA((prev) => ({ ...prev, recoveryCodes: generateMfaRecoveryCodes(), recoveryCodesGenerated: true }));
     toast.success('10 Fresh emergency recovery codes generated successfully', { id: 'mfa-gen-codes' });
   }, []);
-  const handleSave = useCallback(() => {
-    syncMfaPolicy(twoFA);
-    toast.success('Multi-Factor Authentication policy rules saved.', { id: 'mfa-save-success' });
+  const handleSave = useCallback(async () => {
+    const ok = await syncMfaPolicy(twoFA);
+    if (ok) {
+      toast.success('Multi-Factor Authentication policy rules saved.', { id: 'mfa-save-success' });
+    }
   }, [syncMfaPolicy, twoFA]);
 
   return {

@@ -77,14 +77,30 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
 
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
-  const buildStepPayload = (targetStep: number) => ({
-    libraryId,
-    step: targetStep,
-    branchDetails: { name: branch.name, address: branch.address, city: branch.city, ...(branch.gst ? { gst: branch.gst } : {}) },
-    shifts: shifts.shifts,
-    seats,
-    plans: plans.plans,
-  });
+  const buildStepPayload = (targetStep: number) => {
+    const payload: Record<string, unknown> = {
+      libraryId,
+      step: targetStep,
+    };
+    if (branch.name.trim().length >= 2 && branch.address.trim().length >= 5 && branch.city.trim().length >= 2) {
+      payload.branchDetails = {
+        name: branch.name.trim(),
+        address: branch.address.trim(),
+        city: branch.city.trim(),
+        ...(branch.gst?.trim() ? { gst: branch.gst.trim() } : {}),
+      };
+    }
+    if (shifts.shifts.length > 0) {
+      payload.shifts = shifts.shifts;
+    }
+    if (seats.count >= 1 && seats.prefix.trim().length >= 1) {
+      payload.seats = { count: seats.count, prefix: seats.prefix.trim() };
+    }
+    if (plans.plans.length > 0) {
+      payload.plans = plans.plans;
+    }
+    return payload;
+  };
 
   const nextStep = useCallback(() => {
     void saveOnboardingStep(buildStepPayload(step), createIdempotencyKey())

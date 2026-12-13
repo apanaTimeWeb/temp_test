@@ -27,6 +27,12 @@ export class SuperadminAnalyticsUsageReportsCommandResponseDto {
   format!: SuperadminAnalyticsUsageReportsExportFormat;
 
   @ApiProperty({
+    description: 'Human-readable export summary message.',
+    example: 'Exported 10 usage records as CSV',
+  })
+  message?: string;
+
+  @ApiProperty({
     description: 'Authoritative usage report snapshot.',
     type: SuperadminAnalyticsUsageReportsUsageReportOverviewResponseDto,
   })

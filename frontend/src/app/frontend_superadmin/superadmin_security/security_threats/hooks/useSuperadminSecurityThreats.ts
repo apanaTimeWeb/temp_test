@@ -20,32 +20,44 @@ export function useSuperadminSecurityThreats() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
+  const loadThreats = useCallback(async (signal?: { active: boolean }) => {
     setLoading(true);
     setErrorMessage(null);
-    void fetchSecurityThreats()
-      .then((res) => {
-        if (!res.success) {
-          throw new Error(res.message || 'Failed to load security threats');
-        }
-        const items = extractSuperadminArray(res);
-        if (active && items) {
-          setSecurityRows(items as SecurityThreatRow[]);
-        }
-      })
-      .catch((err) => {
-        const msg = err instanceof Error ? err.message : 'Failed to load security threats';
-        if (active) setErrorMessage(msg);
-        toast.error(msg, { id: 'superadmin:security_threats:load-error' });
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+    try {
+      const res = await fetchSecurityThreats();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load security threats');
+      }
+      const items = extractSuperadminArray(res) ?? [];
+      const normalized = items.map((raw) => {
+        const rec = (raw ?? {}) as Record<string, unknown>;
+        return {
+          id: (rec.id as string | number) ?? '',
+          ip: String(rec.ip ?? rec.sourceIp ?? '0.0.0.0'),
+          user: String(rec.user ?? (rec.severity ? `${String(rec.severity)} (${String(rec.status ?? 'OPEN')})` : 'System')),
+          time: String(rec.time ?? rec.detectedAt ?? ''),
+          reason: String(rec.reason ?? rec.description ?? 'Security Anomaly'),
+        } as SecurityThreatRow;
       });
-    return () => {
-      active = false;
-    };
+      if (!signal || signal.active) {
+        setSecurityRows(normalized);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to load security threats';
+      if (!signal || signal.active) setErrorMessage(msg);
+      toast.error(msg, { id: 'superadmin:security_threats:load-error' });
+    } finally {
+      if (!signal || signal.active) setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    const signal = { active: true };
+    void loadThreats(signal);
+    return () => {
+      signal.active = false;
+    };
+  }, [loadThreats]);
 
   const handleExportLogs = useCallback(() => {
     const cell = (value: unknown) => {
@@ -75,5 +87,6 @@ export function useSuperadminSecurityThreats() {
     loading,
     errorMessage,
     handleExportLogs,
+    refetch: () => loadThreats(),
   };
 }

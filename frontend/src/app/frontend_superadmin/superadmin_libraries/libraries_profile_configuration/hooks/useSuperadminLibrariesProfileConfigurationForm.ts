@@ -53,6 +53,10 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     let active = true;
     void fetchLibraryProfile()
       .then((res) => {
+        if (!res.success) {
+          if (active) setProfileErrorMessage(res.message || 'Failed to load profile.');
+          return;
+        }
         const payloadObj = extractSuperadminObject(res);
         if (active && payloadObj) {
           reset({
@@ -61,7 +65,9 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
           });
         }
       })
-      .catch(() => undefined);
+      .catch((err) => {
+        if (active) setProfileErrorMessage(err instanceof Error ? err.message : 'Failed to load profile.');
+      });
     return () => {
       active = false;
     };

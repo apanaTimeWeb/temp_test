@@ -50,16 +50,24 @@ export class SuperadminRestoreOperationsQueryController {
   @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Get('overview')
   getOverview(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.service.list(this.extractActor(req));
+    return this.service.getOverview(this.extractActor(req));
   }
 
   @ApiOperation({ summary: 'GET restore-operations (snapshots)' })
+  @ApiQuery({ name: 'scope', required: false })
+  @ApiQuery({ name: 'tenantId', required: false })
+  @ApiQuery({ name: 'search', required: false })
   @ApiResponse({ status: 200, description: 'Restore snapshots retrieved.' })
   @ApiResponse({ status: 401, description: 'Unauthorized.' })
   @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Get('snapshots')
-  getSnapshots(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.service.list(this.extractActor(req), 'RESTORE');
+  getSnapshots(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('scope') scope?: string,
+    @Query('tenantId') tenantId?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.service.listSnapshots(this.extractActor(req), { scope, tenantId, search });
   }
 
   @ApiOperation({ summary: 'GET restore-operations (drills)' })
@@ -68,6 +76,6 @@ export class SuperadminRestoreOperationsQueryController {
   @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Get('drills')
   getDrills(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.service.list(this.extractActor(req), 'SANDBOX_DRILL');
+    return this.service.listDrills(this.extractActor(req));
   }
 }

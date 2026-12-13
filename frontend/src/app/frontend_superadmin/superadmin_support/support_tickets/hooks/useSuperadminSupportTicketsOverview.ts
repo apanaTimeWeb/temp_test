@@ -66,10 +66,20 @@ export function useSuperadminSupportTicketsOverview() {
   ) => {
     const transitionPayload: Record<string, unknown> = {
       status: updated.status,
+      priority: updated.priority,
+      assignedTo: updated.assignee,
       ...(updated.escalation?.escalatedTo ? { escalatedTo: updated.escalation.escalatedTo } : {}),
+      ...(updated.escalation ? { escalation: updated.escalation } : {}),
       ...(updated.resolution?.notes ? { resolutionNotes: updated.resolution.notes } : {}),
+      ...(updated.resolution ? { resolution: updated.resolution } : {}),
+      ...(updated.messages ? { messages: updated.messages, replies: updated.messages.length } : {}),
+      ...(updated.internalNotes ? { internalNotes: updated.internalNotes } : {}),
+      ...(updated.attachmentsList
+        ? { attachmentsList: updated.attachmentsList, hasAttachment: updated.attachmentsList.length > 0 }
+        : {}),
+      ...(updated.timeLimitedAccess ? { timeLimitedAccess: updated.timeLimitedAccess } : {}),
     };
-    const key = getIdempotencyKey(`transition-${updated.id}-${updated.status}`);
+    const key = getIdempotencyKey(`transition-${updated.id}-${updated.status}-${Date.now()}`);
     try {
       const res = await transitionSupportTicket(updated.id, transitionPayload, key);
       if (!res.success) {
@@ -77,8 +87,10 @@ export function useSuperadminSupportTicketsOverview() {
         return;
       }
       idempotencyRef.current = null;
-      setTickets((current) => current.map((ticket) => (ticket.id === updated.id ? updated : ticket)));
-      onSuccess(updated);
+      const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
+      const savedTicket = mapBackendTicketToUi(raw ?? {}, updated);
+      setTickets((current) => current.map((ticket) => (ticket.id === updated.id ? savedTicket : ticket)));
+      onSuccess(savedTicket);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update ticket', {
         id: 'superadmin:support_tickets:update-error',
@@ -90,14 +102,19 @@ export function useSuperadminSupportTicketsOverview() {
     newTicket: SuperadminSupportTicket,
     onSuccess: (saved: SuperadminSupportTicket) => void,
   ) => {
-    const payload = {
+    const payload: Record<string, unknown> = {
       libraryId: newTicket.tenant.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lib-default',
       tenantName: newTicket.tenant.trim(),
       category: newTicket.category,
       priority: newTicket.priority,
       subject: newTicket.subject.trim(),
+      ...(newTicket.desc?.trim() ? { desc: newTicket.desc.trim() } : {}),
+      ...(newTicket.contact?.trim() ? { contact: newTicket.contact.trim() } : {}),
+      ...(newTicket.phone?.trim() ? { phone: newTicket.phone.trim() } : {}),
+      ...(newTicket.email?.trim() ? { email: newTicket.email.trim() } : {}),
+      ...(newTicket.messages && newTicket.messages.length > 0 ? { messages: newTicket.messages } : {}),
     };
-    const key = getIdempotencyKey(`create-${payload.libraryId}-${payload.subject}`);
+    const key = getIdempotencyKey(`create-${String(payload.libraryId)}-${String(payload.subject)}`);
     try {
       const res = await createSupportTicket(payload, key);
       if (!res.success) {

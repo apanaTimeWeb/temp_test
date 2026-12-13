@@ -115,6 +115,9 @@ export async function updatePlanEntitlement(
     }),
     idempotencyKey,
   });
+  if (!res.success) {
+    return res as ApiResponse<PlanEntitlementItem>;
+  }
   const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
   const grouped = groupBackendEntitlements([raw ?? { planCode: resolveBackendPlanCode(planId), providerKey: resolveBackendProviderKey(providerKey), allowed: enabled }]);
   return {

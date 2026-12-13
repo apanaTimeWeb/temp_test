@@ -120,6 +120,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
         onClose={() => setIsExportModalOpen(false)}
         records={filteredRecords}
         overviewData={reportData ?? undefined}
+        filters={filters}
       />
 
       {/* ── 6. Detail Inspection Modal ── */}

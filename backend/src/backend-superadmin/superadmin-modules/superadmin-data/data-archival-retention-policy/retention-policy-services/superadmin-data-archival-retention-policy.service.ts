@@ -32,6 +32,7 @@ export const RetentionPolicySchema = z
 export const LegalHoldToggleSchema = z
   .object({
     legalHold: z.boolean().optional(),
+    reason: z.string().trim().max(500).optional(),
   })
   .strict();
 
@@ -148,7 +149,7 @@ export class SuperadminDataArchivalRetentionPolicyService {
   async unarchiveRecord(
     actor: SuperadminDataArchivalActor,
     recordId: string,
-  ): Promise<{ recordId: string; status: string; actorId: string }> {
+  ): Promise<{ success: boolean; recordId: string; status: string; actorId: string }> {
     assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
     const cleanId = recordId.trim();
     if (!cleanId) {
@@ -161,7 +162,7 @@ export class SuperadminDataArchivalRetentionPolicyService {
       updatedAt: now,
       actorId: actor.actorId,
     });
-    return { recordId: cleanId, status: 'QUEUED_UNARCHIVE', actorId: actor.actorId };
+    return { success: true, recordId: cleanId, status: 'QUEUED_UNARCHIVE', actorId: actor.actorId };
   }
 
   /**
@@ -171,7 +172,7 @@ export class SuperadminDataArchivalRetentionPolicyService {
     actor: SuperadminDataArchivalActor,
     recordId: string,
     rawBody?: unknown,
-  ): Promise<{ recordId: string; legalHold: boolean; actorId: string }> {
+  ): Promise<{ success: boolean; recordId: string; legalHold: boolean; isLegalHold: boolean; actorId: string }> {
     assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
     const cleanId = recordId.trim();
     if (!cleanId) {
@@ -185,9 +186,41 @@ export class SuperadminDataArchivalRetentionPolicyService {
     await this.assertRepository().saveRecordActionAsync({
       recordId: cleanId,
       legalHold,
+      reason: parsed.data.reason,
       updatedAt: new Date().toISOString(),
       actorId: actor.actorId,
     });
-    return { recordId: cleanId, legalHold, actorId: actor.actorId };
+    return { success: true, recordId: cleanId, legalHold, isLegalHold: legalHold, actorId: actor.actorId };
+  }
+
+  /**
+   * Returns retention overview metrics combined with active policy defaults.
+   */
+  async getOverview(actor: SuperadminDataArchivalActor) {
+    assertSuperadminActor(actor, 'superadmin.data_archival.view', 'DATA_ARCHIVAL.FORBIDDEN');
+    const repo = this.assertRepository();
+    const [policy, stats] = await Promise.all([
+      repo.getPolicyAsync(),
+      typeof repo.getOverviewStatsAsync === 'function'
+        ? repo.getOverviewStatsAsync()
+        : Promise.resolve({
+            totalArchivedCount: 0,
+            totalArchivedRecords: 0,
+            totalColdStorageBytes: 0,
+            activeRetentionRulesCount: 1,
+            activeLegalHoldsCount: 0,
+          }),
+    ]);
+    return { ...policy, ...stats };
+  }
+
+  /**
+   * Lists archived records from PostgreSQL.
+   */
+  async listArchiveRecords(actor: SuperadminDataArchivalActor, filters?: { entityType?: string; storageTier?: string }) {
+    assertSuperadminActor(actor, 'superadmin.data_archival.view', 'DATA_ARCHIVAL.FORBIDDEN');
+    const repo = this.assertRepository();
+    const items = typeof repo.listArchiveRecordsAsync === 'function' ? await repo.listArchiveRecordsAsync(filters) : [];
+    return { total: items.length, items };
   }
 }

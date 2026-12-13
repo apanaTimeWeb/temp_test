@@ -1,7 +1,18 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { History, X, Calendar, User, ShieldCheck } from 'lucide-react';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { fetchSubscriptionHistory } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
+
+interface HistoryEntry {
+  id: string;
+  date: string;
+  action: string;
+  note: string;
+  actor: string;
+}
 
 interface SuperadminSubscriptionsOverviewHistoryModalProps {
   subscription: SuperadminSubscriptionRecord | null;
@@ -14,17 +25,46 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
   isOpen,
   onClose,
 }: SuperadminSubscriptionsOverviewHistoryModalProps) {
+  const [remoteHistory, setRemoteHistory] = useState<HistoryEntry[] | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || !subscription?.id) return;
+    let active = true;
+    setLoading(true);
+    void fetchSubscriptionHistory(subscription.id)
+      .then((res) => {
+        if (!active) return;
+        const items = extractSuperadminArray(res);
+        if (items) {
+          setRemoteHistory(
+            items.map((raw, idx) => {
+              const rec = (raw ?? {}) as Record<string, unknown>;
+              return {
+                id: String(rec.id ?? `hist-${idx}`),
+                date: String(rec.date ?? rec.createdAt ?? rec.occurredAt ?? ''),
+                action: String(rec.action ?? rec.eventType ?? 'Lifecycle Event'),
+                note: String(rec.note ?? rec.reason ?? rec.summary ?? ''),
+                actor: String(rec.actor ?? rec.actorId ?? 'SuperAdmin'),
+              };
+            }),
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setRemoteHistory(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, subscription?.id]);
+
   if (!isOpen || !subscription) return null;
 
-  const history = subscription.history || [
-    {
-      id: 'default-1',
-      date: subscription.startDate || '2026-01-01',
-      action: 'Account Provisioned',
-      note: `Initialized on ${subscription.plan} tier`,
-      actor: 'SuperAdmin',
-    },
-  ];
+  const history: HistoryEntry[] = remoteHistory ?? subscription.history ?? [];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto" onClick={onClose}>

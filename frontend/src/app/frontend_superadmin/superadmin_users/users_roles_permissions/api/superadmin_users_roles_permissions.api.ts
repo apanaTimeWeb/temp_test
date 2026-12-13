@@ -46,8 +46,12 @@ export async function deleteRole(
   });
 }
 
+export async function fetchSecurityAccountUsers(): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.USERS_DIRECTORY);
+}
+
 export async function lockSecurityAccount(
-  payload: { targetUserId: string; lock: boolean; reason?: string },
+  payload: { userId: string; reason: string },
   idempotencyKey?: string,
 ): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.LOCK_ACCOUNT, {
@@ -58,7 +62,7 @@ export async function lockSecurityAccount(
 }
 
 export async function grantSecurityTempElevation(
-  payload: { targetUserId: string; permissionKey: string; durationHours: number; reason: string },
+  payload: { userId: string; elevatedRole: string; durationHours: number; justification: string },
   idempotencyKey?: string,
 ): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.TEMP_ELEVATION, {

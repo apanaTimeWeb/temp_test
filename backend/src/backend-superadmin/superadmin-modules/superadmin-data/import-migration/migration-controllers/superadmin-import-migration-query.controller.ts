@@ -70,15 +70,17 @@ export class SuperadminImportMigrationQueryController {
   getBatches(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query('libraryId') libraryId?: string,
+    @Query('tenantId') tenantId?: string,
     @Query('entityType') entityType?: string,
     @Query('status') status?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
+    const resolvedLib = libraryId ?? tenantId;
     const filter = {
-      ...(libraryId ? { libraryId } : {}),
-      ...(entityType ? { entityType } : {}),
-      ...(status ? { status } : {}),
+      ...(resolvedLib && resolvedLib !== 'ALL' ? { libraryId: resolvedLib } : {}),
+      ...(entityType && entityType !== 'ALL' ? { entityType } : {}),
+      ...(status && status !== 'ALL' ? { status } : {}),
       ...(page ? { page } : {}),
       ...(limit ? { limit } : {}),
     };

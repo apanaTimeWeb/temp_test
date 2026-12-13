@@ -15,12 +15,12 @@ export default function SuperadminSystemHealthOverviewInspectModal({
 }: InspectModalProps) {
   if (!service) return null;
 
-  const mockLogs = [
-    `[INFO] [${service.id}] Health check probe responded HTTP 200 in ${service.latency}.`,
-    `[DEBUG] [${service.id}] Active connections: 42 pool leases, 0 queue wait.`,
-    `[INFO] [${service.id}] TLS 1.3 handshake completed with cluster peer edge.`,
-    `[INFO] [${service.id}] Memory RSS verified nominal (${service.memory}).`,
-    `[TRACE] [${service.id}] Worker thread pool: 8 active, 0 idle stalls.`,
+  const telemetryLines = [
+    `[TELEMETRY] [${service.id}] Node endpoint: ${service.node} (Category: ${service.category})`,
+    `[STATUS] [${service.id}] Current health status: ${service.status} | Uptime: ${service.uptime}`,
+    `[LATENCY] [${service.id}] Measured probe latency: ${service.latency}`,
+    `[MEMORY] [${service.id}] Reported memory footprint: ${service.memory}`,
+    `[CPU] [${service.id}] Reported CPU utilization: ${service.cpu}%`,
   ];
 
   return (
@@ -122,7 +122,7 @@ export default function SuperadminSystemHealthOverviewInspectModal({
             <Terminal size={12} />
             <span>Streaming Node Audit Log</span>
           </div>
-          {mockLogs.map((log, idx) => (
+          {telemetryLines.map((log, idx) => (
             <div key={idx} className="text-text-secondary hover:text-text-primary">
               {log}
             </div>

@@ -11,7 +11,7 @@ import { useSuperadminSecurityThreats } from '@/app/frontend_superadmin/superadm
 export default function SuperadminSecurityThreatsPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
   const activeTab = 'Audit & Threats';
-  const { securityRows, loading, errorMessage, handleExportLogs } = useSuperadminSecurityThreats();
+  const { securityRows, loading, errorMessage, handleExportLogs, refetch } = useSuperadminSecurityThreats();
 
   if (loading && securityRows.length === 0) {
     return <SuperadminSecurityThreatsListSkeleton />;
@@ -127,7 +127,7 @@ export default function SuperadminSecurityThreatsPageClient() {
         data-active-tab={activeTab}
         tabIndex={0}
       >
-        <SuperadminSecurityThreatsOperationsPanels failedLogins={securityRows} handleExportLogs={handleExportLogs} />
+        <SuperadminSecurityThreatsOperationsPanels failedLogins={securityRows} handleExportLogs={handleExportLogs} onRefresh={refetch} />
       </div>
     </div>
   );

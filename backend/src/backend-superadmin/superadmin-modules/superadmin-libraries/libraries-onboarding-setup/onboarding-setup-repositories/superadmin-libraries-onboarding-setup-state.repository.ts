@@ -54,10 +54,28 @@ export class SuperadminLibrariesOnboardingSetupStateRepository
       const updated = extractReturningRows<{ id: string; revision: number }>(
         await this.dataSource.query(
           `UPDATE public.superadmin_libraries_onboarding_setups
-           SET library_name = $2, address = $3, city = $4, gst = $5, seat_count = $6, seat_prefix = $7,
-               shift_draft = $8::jsonb, plan_draft = $9::jsonb, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+           SET library_name = COALESCE($2, library_name),
+               address = COALESCE($3, address),
+               city = COALESCE($4, city),
+               gst = COALESCE($5, gst),
+               seat_count = COALESCE($6, seat_count),
+               seat_prefix = COALESCE($7, seat_prefix),
+               shift_draft = COALESCE($8::jsonb, shift_draft),
+               plan_draft = COALESCE($9::jsonb, plan_draft),
+               revision = revision + 1,
+               updated_at = CURRENT_TIMESTAMP
            WHERE id = $1::uuid AND deleted_at IS NULL RETURNING id::text, revision`,
-          [existing[0].id, libName, address, city, p.branchDetails?.gst ?? null, seatCount, seatPrefix, shifts, plans],
+          [
+            existing[0].id,
+            p.branchDetails?.name ?? null,
+            p.branchDetails?.address ?? null,
+            p.branchDetails?.city ?? null,
+            p.branchDetails?.gst ?? null,
+            p.seats?.count ?? null,
+            p.seats?.prefix ?? null,
+            p.shifts ? JSON.stringify(p.shifts) : null,
+            p.plans ? JSON.stringify(p.plans) : null,
+          ],
         ),
       );
       return {
@@ -98,25 +116,53 @@ export class SuperadminLibrariesOnboardingSetupStateRepository
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(libraryId);
     const rows = (await this.dataSource.query(
       isUuid
-        ? `SELECT id::text, library_id::text, revision
+        ? `SELECT id::text, library_id::text, revision, library_name, address, city, gst, seat_count, seat_prefix, shift_draft, plan_draft
            FROM public.superadmin_libraries_onboarding_setups
            WHERE (library_id = $1::uuid OR id = $1::uuid OR library_id IS NULL) AND deleted_at IS NULL
            ORDER BY created_at DESC LIMIT 1`
-        : `SELECT id::text, library_id::text, revision
+        : `SELECT id::text, library_id::text, revision, library_name, address, city, gst, seat_count, seat_prefix, shift_draft, plan_draft
            FROM public.superadmin_libraries_onboarding_setups
            WHERE library_id IS NULL AND deleted_at IS NULL
            ORDER BY created_at DESC LIMIT 1`,
       isUuid ? [libraryId] : [],
-    )) as { id: string; library_id: string | null; revision: number }[];
+    )) as {
+      id: string;
+      library_id: string | null;
+      revision: number;
+      library_name?: string | null;
+      address?: string | null;
+      city?: string | null;
+      gst?: string | null;
+      seat_count?: number | null;
+      seat_prefix?: string | null;
+      shift_draft?: { name: string; start: string; end: string }[] | null;
+      plan_draft?: { name: string; days: number; price: number }[] | null;
+    }[];
     if (rows.length === 0) return null;
+    const row = rows[0];
     return {
-      id: rows[0].id,
-      libraryId: rows[0].library_id ?? libraryId,
+      id: row.id,
+      libraryId: row.library_id ?? libraryId,
       currentStep: 1,
       completedSteps: [1],
       skipped: false,
       completed: false,
-      revision: rows[0].revision,
+      revision: row.revision,
+      ...(row.library_name
+        ? {
+            branch: {
+              name: row.library_name,
+              address: row.address ?? '',
+              city: row.city ?? '',
+              ...(row.gst ? { gst: row.gst } : {}),
+            },
+          }
+        : {}),
+      ...(Array.isArray(row.shift_draft) ? { shifts: { shifts: row.shift_draft } } : {}),
+      ...(typeof row.seat_count === 'number'
+        ? { seats: { count: row.seat_count, prefix: row.seat_prefix ?? '' } }
+        : {}),
+      ...(Array.isArray(row.plan_draft) ? { plans: { plans: row.plan_draft } } : {}),
     };
   }
 }

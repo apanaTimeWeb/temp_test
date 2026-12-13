@@ -48,21 +48,13 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
   }, [lastUpdated]);
 
   const handleManualRefresh = () => {
-    setLocalRefreshing(true);
     setSecondsAgo(0);
     if (onRefresh) {
       onRefresh();
     }
-    if (refreshTimerRef.current !== null) {
-      window.clearTimeout(refreshTimerRef.current);
-    }
-    refreshTimerRef.current = window.setTimeout(() => {
-      refreshTimerRef.current = null;
-      setLocalRefreshing(false);
-      toast.success('Telemetry matrix refreshed across 8 cluster nodes (18ms response)', {
-        id: 'superadmin:system_health:telemetry-refresh',
-      });
-    }, 500);
+    toast.success(`Telemetry matrix refresh requested across ${services.length} active node(s)`, {
+      id: 'superadmin:system_health:telemetry-refresh',
+    });
   };
 
   const refreshing = isRefreshing || localRefreshing;

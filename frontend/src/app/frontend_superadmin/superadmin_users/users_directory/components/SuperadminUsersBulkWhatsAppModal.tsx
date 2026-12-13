@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { X, Send, CheckCircle2, MessageSquare, ExternalLink } from 'lucide-react';
+import { toast } from 'sonner';
 import type { SuperadminUserData } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 
 export interface SuperadminUsersBulkWhatsAppModalProps {
@@ -52,19 +53,26 @@ export default function SuperadminUsersBulkWhatsAppModal({
 
   if (!isOpen) return null;
 
-  const sanitizePhone = (rawPhone?: string): string => {
-    if (!rawPhone) return '919876543210'; // default demo recipient
+  const sanitizePhone = (rawPhone?: string): string | null => {
+    if (!rawPhone) return null;
     let digits = rawPhone.replace(/\D/g, '');
+    if (!digits) return null;
     if (digits.length === 11 && digits.startsWith('0')) {
       digits = digits.slice(1);
     }
     if (digits.length === 10) return `91${digits}`;
     if (digits.length === 12 && digits.startsWith('91')) return digits;
-    return digits;
+    return digits.length >= 8 ? digits : null;
   };
 
   const handleOpenChat = (user: SuperadminUserData) => {
     const phone = sanitizePhone(user.phone);
+    if (!phone) {
+      toast.error(`No valid phone number on record for ${user.name || user.email}`, {
+        id: `superadmin:users_directory:whatsapp-missing-phone:${user.id}`,
+      });
+      return;
+    }
     const personalized = template
       .replace(/\{name\}/gi, user.name || 'User')
       .replace(/\{role\}/gi, user.role || 'Member')

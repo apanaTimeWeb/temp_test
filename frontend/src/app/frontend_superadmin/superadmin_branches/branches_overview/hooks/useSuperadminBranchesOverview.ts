@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Own state, query hydration, and filtering for Branch Management (Module 03).
 // DATA FLOW: API (fetchSuperadminBranchesApi) -> useSuperadminBranchesOverview -> SuperadminBranchesOverviewPageClient.
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import { toast } from 'sonner';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
@@ -35,7 +36,13 @@ export function useSuperadminBranchesOverview() {
           setBranches(items as SuperadminBranchRecord[]);
         }
       })
-      .catch(() => undefined);
+      .catch((err) => {
+        if (active) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load branches', {
+            id: 'superadmin:branches_overview:load-error',
+          });
+        }
+      });
     void fetchSuperadminBranchesLibrariesApi()
       .then((res) => {
         const items = extractSuperadminArray(res);
@@ -54,7 +61,13 @@ export function useSuperadminBranchesOverview() {
           .filter((l) => Boolean(l.id));
         if (mapped.length > 0) setAvailableLibraries(mapped);
       })
-      .catch(() => undefined);
+      .catch((err) => {
+        if (active) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load libraries lookup', {
+            id: 'superadmin:branches_overview:libraries-load-error',
+          });
+        }
+      });
     return () => {
       active = false;
     };

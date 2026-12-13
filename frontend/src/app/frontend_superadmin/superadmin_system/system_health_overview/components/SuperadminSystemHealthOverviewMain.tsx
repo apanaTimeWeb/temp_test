@@ -41,7 +41,7 @@ export default function SuperadminSystemHealthOverviewMain() {
         setAutoRefreshInterval={setAutoRefreshInterval}
         services={remoteServices}
       />
-      <SuperadminSystemHealthOverviewDashboardSections refreshTrigger={refreshTrigger} remoteHealth={remoteHealth} />
+      <SuperadminSystemHealthOverviewDashboardSections refreshTrigger={refreshTrigger} remoteHealth={remoteHealth} onRefresh={handleRefresh} />
     </div>
   );
 }

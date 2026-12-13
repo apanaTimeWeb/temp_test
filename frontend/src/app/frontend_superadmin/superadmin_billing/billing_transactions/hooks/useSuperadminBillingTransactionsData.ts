@@ -1,7 +1,7 @@
 // DATA FLOW: SuperadminBillingTransactionsLedger -> useSuperadminBillingTransactionsData -> fetchBillingTransactionsLedger API.
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { fetchBillingTransactionsLedger } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/api/superadmin_billing_transactions.api';
@@ -15,35 +15,39 @@ export function useSuperadminBillingTransactionsData() {
     isDemoMode ? SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS : [],
   );
 
+  const loadTransactions = useCallback(async () => {
+    if (isDemoMode) return;
+    const res = await fetchBillingTransactionsLedger();
+    if (!res.success) {
+      throw new Error(res.error || res.message || 'Failed to load transactions ledger');
+    }
+    const envelopeData = (res as {
+      data?: { items?: unknown[]; projection?: { items?: unknown[] } };
+    })?.data;
+    const items = Array.isArray(envelopeData?.projection?.items)
+      ? envelopeData.projection.items
+      : Array.isArray(envelopeData?.items)
+        ? envelopeData.items
+        : extractSuperadminArray(res);
+    if (items) {
+      setTransactions(items as SuperadminPaymentTransaction[]);
+    }
+  }, [isDemoMode]);
+
   useEffect(() => {
     if (isDemoMode) return;
     let active = true;
-    void fetchBillingTransactionsLedger()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.error || res.message || 'Failed to load transactions ledger', {
-            id: 'superadmin:billing_transactions:txn-load-error',
-          });
-          return;
-        }
-        const payload = (res as { data?: { items?: unknown[] } })?.data;
-        const items = Array.isArray(payload?.items) ? payload.items : extractSuperadminArray(res);
-        if (items) {
-          setTransactions(items as SuperadminPaymentTransaction[]);
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load transactions ledger', {
-            id: 'superadmin:billing_transactions:txn-load-error',
-          });
-        }
-      });
+    void loadTransactions().catch((err) => {
+      if (active) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load transactions ledger', {
+          id: 'superadmin:billing_transactions:txn-load-error',
+        });
+      }
+    });
     return () => {
       active = false;
     };
-  }, [isDemoMode]);
+  }, [isDemoMode, loadTransactions]);
 
-  return { transactions };
+  return { transactions, refetch: loadTransactions };
 }

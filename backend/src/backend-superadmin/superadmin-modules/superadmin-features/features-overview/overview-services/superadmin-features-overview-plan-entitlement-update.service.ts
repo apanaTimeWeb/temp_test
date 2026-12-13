@@ -7,7 +7,10 @@ import type {
   FeaturesOverviewAuditPort,
   FeaturesOverviewOutboxPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/contracts/core-contracts.stub.js';
-import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
+import {
+  buildCanonicalModuleDefault,
+  SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
 import { SUPERADMIN_FEATURES_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-events.constants.js';
 import { SuperadminFeaturesOverviewPlanEntitlementUpdateSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-plan-entitlement-update-request.dto.js';
 import {
@@ -50,7 +53,9 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
       throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
     }
 
-    const existing = await this.repository.findByIdAsync(parsed.data.moduleId);
+    const existing =
+      (await this.repository.findByIdAsync(parsed.data.moduleId)) ??
+      buildCanonicalModuleDefault(parsed.data.moduleId);
     if (!existing) {
       throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
     }

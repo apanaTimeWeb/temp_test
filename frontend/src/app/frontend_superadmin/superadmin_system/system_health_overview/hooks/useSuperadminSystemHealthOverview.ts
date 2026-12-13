@@ -13,7 +13,6 @@ export function useSuperadminSystemHealthOverview() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [remoteHealth, setRemoteHealth] = useState<Record<string, unknown> | null>(null);
-  const refreshTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -42,30 +41,18 @@ export function useSuperadminSystemHealthOverview() {
         toast.error(message, { id: 'superadmin:system_health:load-error' });
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          setIsRefreshing(false);
+        }
       });
     return () => { active = false; };
   }, [refreshTrigger]);
-
-  useEffect(() => {
-    return () => {
-      if (refreshTimerRef.current !== null) {
-        window.clearTimeout(refreshTimerRef.current);
-      }
-    };
-  }, []);
 
   const handleRefresh = useCallback(() => {
     setIsRefreshing(true);
     setLastUpdated(new Date());
     setRefreshTrigger((prev) => prev + 1);
-    if (refreshTimerRef.current !== null) {
-      window.clearTimeout(refreshTimerRef.current);
-    }
-    refreshTimerRef.current = window.setTimeout(() => {
-      refreshTimerRef.current = null;
-      setIsRefreshing(false);
-    }, 400);
   }, []);
 
   useEffect(() => {

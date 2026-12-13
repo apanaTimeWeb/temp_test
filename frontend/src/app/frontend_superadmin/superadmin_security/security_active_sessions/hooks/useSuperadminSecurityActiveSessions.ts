@@ -30,8 +30,24 @@ export function useSuperadminSecurityActiveSessions() {
       if (!res.success) {
         throw new Error(res.message || 'Failed to load active sessions');
       }
-      const items = extractSuperadminArray(res);
-      setSessions((items as SuperadminSecuritySession[]) ?? []);
+      const items = extractSuperadminArray(res) ?? [];
+      const normalized: SuperadminSecuritySession[] = items
+        .filter((raw) => {
+          const rec = (raw ?? {}) as Record<string, unknown>;
+          return String(rec.status ?? 'ACTIVE').toUpperCase() !== 'REVOKED';
+        })
+        .map((raw) => {
+          const rec = (raw ?? {}) as Record<string, unknown>;
+          return {
+            id: (rec.id as string | number) ?? String(rec.sessionId ?? ''),
+            user: String(rec.user ?? rec.actorId ?? 'Unknown'),
+            ip: String(rec.ip ?? rec.ipAddress ?? '0.0.0.0'),
+            device: String(rec.device ?? rec.userAgent ?? 'Unknown Device'),
+            location: String(rec.location ?? 'Unknown'),
+            time: String(rec.time ?? rec.createdAt ?? ''),
+          };
+        });
+      setSessions(normalized);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load active sessions';
       setErrorMessage(msg);
@@ -60,9 +76,9 @@ export function useSuperadminSecurityActiveSessions() {
   }, [sessionScope, sessions]);
 
   const handleForceLogout = useCallback(
-    (id: number) => {
-      const removed = sessions.find((s) => s.id === id);
-      setSessions((prev) => prev.filter((s) => s.id !== id));
+    (id: string | number) => {
+      const removed = sessions.find((s) => String(s.id) === String(id));
+      setSessions((prev) => prev.filter((s) => String(s.id) !== String(id)));
       void revokeActiveSession(String(id), createIdempotencyKey())
         .then((res) => {
           if (res.success) {

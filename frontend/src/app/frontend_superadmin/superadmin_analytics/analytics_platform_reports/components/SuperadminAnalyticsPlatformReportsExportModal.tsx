@@ -1,10 +1,17 @@
 'use client';
 // RESPONSIBILITY: Modal dialog providing 5 export modes (Excel, PDF, CSV, Print, Download) for Platform Reports.
 
-import React from 'react';
+import React, { useState } from 'react';
 import { X, FileSpreadsheet, FileText, Printer, Download } from 'lucide-react';
 import { toast } from 'sonner';
-import type { PlatformReportTableRecord, PlatformReportsOverviewData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
+import type {
+  PlatformReportTableRecord,
+  PlatformReportsOverviewData,
+  ExportFormatType,
+  SuperadminAnalyticsPlatformReportsFilters,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
+import { requestPlatformReportExport } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/api/superadmin_analytics_platform_reports.api';
+import { DEFAULT_PLATFORM_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
 import {
   exportPlatformRecordsAsCsv,
   exportPlatformRecordsAsExcel,
@@ -17,6 +24,7 @@ interface Props {
   onClose: () => void;
   records: PlatformReportTableRecord[];
   overviewData?: PlatformReportsOverviewData;
+  filters?: SuperadminAnalyticsPlatformReportsFilters;
 }
 
 export function SuperadminAnalyticsPlatformReportsExportModal({
@@ -24,42 +32,87 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
   onClose,
   records,
   overviewData,
+  filters,
 }: Props) {
+  const [isExporting, setIsExporting] = useState(false);
+
   if (!isOpen) return null;
 
-  const handleExcelExport = () => {
-    exportPlatformRecordsAsExcel(records, `platform_reports_${new Date().toISOString().slice(0, 10)}.xls`);
-    toast.success('Excel platform report generated and downloaded', { id: 'export-excel-platform' });
-    onClose();
-  };
-
-  const handleCsvExport = () => {
-    exportPlatformRecordsAsCsv(records, `platform_reports_${new Date().toISOString().slice(0, 10)}.csv`);
-    toast.success('CSV platform report generated and downloaded', { id: 'export-csv-platform' });
-    onClose();
-  };
-
-  const handlePrint = () => {
-    toast.info('Opening print dialog for platform reports...', { id: 'print-platform' });
-    printPlatformReportsRoster(records);
-    onClose();
-  };
-
-  const handlePdfExport = () => {
-    toast.info('Preparing formatted PDF document...', { id: 'pdf-platform' });
-    printPlatformReportsRoster(records);
-    onClose();
-  };
-
-  const handleJsonDownload = () => {
-    if (overviewData) {
-      downloadPlatformReportJson(overviewData, `platform_summary_${new Date().toISOString().slice(0, 10)}.json`);
-      toast.success('Full platform overview dataset downloaded', { id: 'download-json-platform' });
-    } else {
-      exportPlatformRecordsAsCsv(records, `platform_data_${new Date().toISOString().slice(0, 10)}.csv`);
-      toast.success('Platform records dataset downloaded', { id: 'download-csv-platform' });
+  const syncBackendExport = async (format: ExportFormatType): Promise<void> => {
+    setIsExporting(true);
+    try {
+      const idempotencyKey =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `platform-export-${Date.now()}`;
+      await requestPlatformReportExport({
+        format,
+        filters: filters ?? DEFAULT_PLATFORM_REPORTS_FILTERS,
+        idempotencyKey,
+      });
+    } finally {
+      setIsExporting(false);
     }
-    onClose();
+  };
+
+  const handleExcelExport = async () => {
+    try {
+      await syncBackendExport('excel');
+      exportPlatformRecordsAsExcel(records, `platform_reports_${new Date().toISOString().slice(0, 10)}.xls`);
+      toast.success('Excel platform report generated and downloaded', { id: 'export-excel-platform' });
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export Excel report', { id: 'export-excel-platform' });
+    }
+  };
+
+  const handleCsvExport = async () => {
+    try {
+      await syncBackendExport('csv');
+      exportPlatformRecordsAsCsv(records, `platform_reports_${new Date().toISOString().slice(0, 10)}.csv`);
+      toast.success('CSV platform report generated and downloaded', { id: 'export-csv-platform' });
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export CSV report', { id: 'export-csv-platform' });
+    }
+  };
+
+  const handlePrint = async () => {
+    try {
+      await syncBackendExport('print');
+      toast.info('Opening print dialog for platform reports...', { id: 'print-platform' });
+      printPlatformReportsRoster(records);
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to prepare print view', { id: 'print-platform' });
+    }
+  };
+
+  const handlePdfExport = async () => {
+    try {
+      await syncBackendExport('pdf');
+      toast.info('Preparing formatted PDF document...', { id: 'pdf-platform' });
+      printPlatformReportsRoster(records);
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export PDF report', { id: 'pdf-platform' });
+    }
+  };
+
+  const handleJsonDownload = async () => {
+    try {
+      await syncBackendExport('download');
+      if (overviewData) {
+        downloadPlatformReportJson(overviewData, `platform_summary_${new Date().toISOString().slice(0, 10)}.json`);
+        toast.success('Full platform overview dataset downloaded', { id: 'download-json-platform' });
+      } else {
+        exportPlatformRecordsAsCsv(records, `platform_data_${new Date().toISOString().slice(0, 10)}.csv`);
+        toast.success('Platform records dataset downloaded', { id: 'download-csv-platform' });
+      }
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to download report dataset', { id: 'download-json-platform' });
+    }
   };
 
   return (

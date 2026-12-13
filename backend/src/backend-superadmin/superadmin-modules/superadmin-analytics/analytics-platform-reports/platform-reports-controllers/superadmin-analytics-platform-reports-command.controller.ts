@@ -64,6 +64,17 @@ export class SuperadminAnalyticsPlatformReportsCommandController {
   ): Promise<PlatformAnalyticsReportOverview> {
     return this.service.getReport(resolveVerifiedSuperadminActor(req), {
       libraryId: body?.libraryId,
+      branchId: body?.branchId,
+      plan: body?.plan,
+      status: body?.status,
+      adminId: body?.adminId,
+      paymentStatus: body?.paymentStatus,
+      dateRange: body?.dateRange,
+      searchQuery: body?.searchQuery,
+      page: body?.page,
+      limit: body?.limit,
+      sortBy: body?.sortBy,
+      sortOrder: body?.sortOrder,
       startDate: body?.startDate,
       endDate: body?.endDate,
     });
@@ -93,6 +104,8 @@ export class SuperadminAnalyticsPlatformReportsCommandController {
       startDate: body?.startDate,
       endDate: body?.endDate,
       exportFormat: body?.exportFormat,
+      format: body?.format,
+      filters: body?.filters,
     });
   }
 }

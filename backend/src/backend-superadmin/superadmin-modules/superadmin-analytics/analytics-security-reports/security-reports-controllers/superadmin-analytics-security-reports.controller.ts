@@ -98,6 +98,18 @@ export class SuperadminAnalyticsSecurityReportsController {
     res?: HttpHeaderSetter,
   ): Promise<SecurityAnalyticsReportOverview | string> {
     const report = await this.service.getReport(resolveVerifiedSuperadminActor(req), {
+      libraryId: query?.libraryId,
+      branchId: query?.branchId,
+      plan: query?.plan,
+      status: query?.status,
+      adminId: query?.adminId,
+      paymentStatus: query?.paymentStatus,
+      dateRange: query?.dateRange,
+      searchQuery: query?.searchQuery,
+      page: query?.page,
+      limit: query?.limit,
+      sortBy: query?.sortBy,
+      sortOrder: query?.sortOrder,
       startDate: query?.startDate,
       endDate: query?.endDate,
     });

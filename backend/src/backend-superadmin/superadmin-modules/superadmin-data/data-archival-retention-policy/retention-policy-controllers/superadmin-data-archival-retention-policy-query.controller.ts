@@ -37,10 +37,10 @@ export class SuperadminDataArchivalRetentionPolicyQueryController {
   }
 
   @ApiOperation({ summary: 'GET data-archival-retention-policy (retention/overview)' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Retention overview policy.' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Retention overview policy and archival counts.' })
   @Get('retention/overview')
   getRetentionOverview(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.service.getPolicy(resolveVerifiedSuperadminActor(req), 'json');
+    return this.service.getOverview(resolveVerifiedSuperadminActor(req));
   }
 
   @ApiOperation({ summary: 'GET data-archival-retention-policy (retention/rules)' })
@@ -51,9 +51,13 @@ export class SuperadminDataArchivalRetentionPolicyQueryController {
   }
 
   @ApiOperation({ summary: 'GET data-archival-retention-policy (archive/records)' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Retention policy summary for archive records.' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'List of archived records.' })
   @Get('archive/records')
-  listArchiveRecords(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.service.getPolicy(resolveVerifiedSuperadminActor(req), 'json');
+  listArchiveRecords(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('entityType') entityType?: string,
+    @Query('storageTier') storageTier?: string,
+  ) {
+    return this.service.listArchiveRecords(resolveVerifiedSuperadminActor(req), { entityType, storageTier });
   }
 }

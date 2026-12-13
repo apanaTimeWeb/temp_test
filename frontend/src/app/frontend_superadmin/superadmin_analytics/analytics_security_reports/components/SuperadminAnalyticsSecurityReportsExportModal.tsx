@@ -1,10 +1,17 @@
 'use client';
 // RESPONSIBILITY: Modal dialog providing 5 export modes (Excel, PDF, CSV, Print, Download) for Security Reports.
 
-import React from 'react';
+import React, { useState } from 'react';
 import { X, FileSpreadsheet, FileText, Printer, Download } from 'lucide-react';
 import { toast } from 'sonner';
-import type { SecurityReportTableRecord, SecurityReportsOverviewData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/types/SuperadminAnalyticsSecurityReportsTypes';
+import type {
+  SecurityReportTableRecord,
+  SecurityReportsOverviewData,
+  ExportFormatType,
+  SuperadminAnalyticsSecurityReportsFilters,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/types/SuperadminAnalyticsSecurityReportsTypes';
+import { requestSecurityReportExport } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/api/superadmin_analytics_security_reports.api';
+import { DEFAULT_SECURITY_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/constants/SuperadminAnalyticsSecurityReportsConstants';
 import {
   exportSecurityRecordsAsCsv,
   exportSecurityRecordsAsExcel,
@@ -17,6 +24,7 @@ interface Props {
   onClose: () => void;
   records: SecurityReportTableRecord[];
   overviewData?: SecurityReportsOverviewData;
+  filters?: SuperadminAnalyticsSecurityReportsFilters;
 }
 
 export function SuperadminAnalyticsSecurityReportsExportModal({
@@ -24,42 +32,87 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
   onClose,
   records,
   overviewData,
+  filters,
 }: Props) {
+  const [isExporting, setIsExporting] = useState(false);
+
   if (!isOpen) return null;
 
-  const handleExcelExport = () => {
-    exportSecurityRecordsAsExcel(records, `security_audit_report_${new Date().toISOString().slice(0, 10)}.xls`);
-    toast.success('Excel security audit report generated and downloaded', { id: 'export-excel-security' });
-    onClose();
-  };
-
-  const handleCsvExport = () => {
-    exportSecurityRecordsAsCsv(records, `security_audit_report_${new Date().toISOString().slice(0, 10)}.csv`);
-    toast.success('CSV security audit report generated and downloaded', { id: 'export-csv-security' });
-    onClose();
-  };
-
-  const handlePrint = () => {
-    toast.info('Opening print dialog for security audit reports...', { id: 'print-security' });
-    printSecurityReportsRoster(records);
-    onClose();
-  };
-
-  const handlePdfExport = () => {
-    toast.info('Preparing formatted PDF document for security audit...', { id: 'pdf-security' });
-    printSecurityReportsRoster(records);
-    onClose();
-  };
-
-  const handleJsonDownload = () => {
-    if (overviewData) {
-      downloadSecurityReportJson(overviewData, `security_audit_summary_${new Date().toISOString().slice(0, 10)}.json`);
-      toast.success('Full security overview JSON downloaded', { id: 'download-json-security' });
-    } else {
-      exportSecurityRecordsAsCsv(records, `security_audit_data_${new Date().toISOString().slice(0, 10)}.csv`);
-      toast.success('Security audit dataset downloaded', { id: 'download-csv-security' });
+  const syncBackendExport = async (format: ExportFormatType): Promise<void> => {
+    setIsExporting(true);
+    try {
+      const idempotencyKey =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `security-export-${Date.now()}`;
+      await requestSecurityReportExport({
+        format,
+        filters: filters ?? DEFAULT_SECURITY_REPORTS_FILTERS,
+        idempotencyKey,
+      });
+    } finally {
+      setIsExporting(false);
     }
-    onClose();
+  };
+
+  const handleExcelExport = async () => {
+    try {
+      await syncBackendExport('excel');
+      exportSecurityRecordsAsExcel(records, `security_audit_report_${new Date().toISOString().slice(0, 10)}.xls`);
+      toast.success('Excel security audit report generated and downloaded', { id: 'export-excel-security' });
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export Excel report', { id: 'export-excel-security' });
+    }
+  };
+
+  const handleCsvExport = async () => {
+    try {
+      await syncBackendExport('csv');
+      exportSecurityRecordsAsCsv(records, `security_audit_report_${new Date().toISOString().slice(0, 10)}.csv`);
+      toast.success('CSV security audit report generated and downloaded', { id: 'export-csv-security' });
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export CSV report', { id: 'export-csv-security' });
+    }
+  };
+
+  const handlePrint = async () => {
+    try {
+      await syncBackendExport('print');
+      toast.info('Opening print dialog for security audit reports...', { id: 'print-security' });
+      printSecurityReportsRoster(records);
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to prepare print view', { id: 'print-security' });
+    }
+  };
+
+  const handlePdfExport = async () => {
+    try {
+      await syncBackendExport('pdf');
+      toast.info('Preparing formatted PDF document for security audit...', { id: 'pdf-security' });
+      printSecurityReportsRoster(records);
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export PDF report', { id: 'pdf-security' });
+    }
+  };
+
+  const handleJsonDownload = async () => {
+    try {
+      await syncBackendExport('download');
+      if (overviewData) {
+        downloadSecurityReportJson(overviewData, `security_audit_summary_${new Date().toISOString().slice(0, 10)}.json`);
+        toast.success('Full security overview JSON downloaded', { id: 'download-json-security' });
+      } else {
+        exportSecurityRecordsAsCsv(records, `security_audit_data_${new Date().toISOString().slice(0, 10)}.csv`);
+        toast.success('Security audit dataset downloaded', { id: 'download-csv-security' });
+      }
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to download security report', { id: 'download-json-security' });
+    }
   };
 
   return (

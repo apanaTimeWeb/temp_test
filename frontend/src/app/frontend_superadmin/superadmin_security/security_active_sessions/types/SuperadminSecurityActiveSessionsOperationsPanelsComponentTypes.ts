@@ -22,7 +22,7 @@ export type SuperadminSecurityApiKey = { id: string; name: string; prefix: strin
  * @property location Value defined by the existing feature-local contract. Declared type: string.
  * @property user Value defined by the existing feature-local contract. Declared type: string.
  */
-export type SuperadminSecuritySession = { id: number; ip: string; device: string; time: string; location: string; user: string };
+export type SuperadminSecuritySession = { id: string | number; ip: string; device: string; time: string; location: string; user: string };
 
 /**
  * Defines the public SuperadminSecurityFailedLogin contract for security active sessions. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
@@ -57,7 +57,7 @@ export interface SuperadminSecurityOperationsPanelsProps {
   sessions: readonly SuperadminSecuritySession[];
   failedLogins: readonly SuperadminSecurityFailedLogin[];
   handleAddIp: () => void;
-  handleForceLogout: (id: number) => void;
+  handleForceLogout: (id: string | number) => void;
   handleExportLogs: () => void;
   showToast: (message: string) => void;
 }

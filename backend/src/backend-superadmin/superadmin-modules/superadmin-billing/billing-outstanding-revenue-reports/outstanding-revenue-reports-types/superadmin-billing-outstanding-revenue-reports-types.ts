@@ -10,6 +10,18 @@ export interface OutstandingRevenueBucketRecord {
   readonly agingBucket: '0-7d' | '8-30d' | '31-60d' | '60+d';
   readonly outstandingAmount: number;
   readonly status: 'Overdue' | 'Partially Paid' | 'Failed';
+  readonly contact?: string;
+  readonly phone?: string;
+}
+
+export interface OutstandingRevenueKpiSummary {
+  readonly monthlyCollectionsInr: number;
+  readonly annualRevenueInr: number;
+  readonly annualGstInr: number;
+  readonly overdue0To30Inr: number;
+  readonly overdue0To30Count: number;
+  readonly overdue31PlusInr: number;
+  readonly overdue31PlusCount: number;
 }
 
 export interface OutstandingRevenueProjection {

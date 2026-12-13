@@ -79,12 +79,59 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository
           agingBucket,
           outstandingAmount: Number(p.balanceDue ?? p.amount ?? p.subtotal ?? 0),
           status,
+          contact: String(p.email ?? p.contact ?? 'Billing Contact'),
+          phone: String(p.phone ?? '—'),
         };
       });
     } catch (error: unknown) {
       if (error instanceof SuperadminOutstandingRevenueReportsInternalException) throw error;
       throw new SuperadminOutstandingRevenueReportsInternalException(
         'Failed to query outstanding revenue reports from PostgreSQL',
+      );
+    }
+  }
+
+  /**
+   * Aggregates collected revenue and GST totals from non-deleted billing invoice records.
+   */
+  async getCollectedRevenueSummary(): Promise<{
+    monthlyCollectionsInr: number;
+    annualRevenueInr: number;
+    annualGstInr: number;
+  }> {
+    if (!this.dataSource) {
+      if (this.seededForOfflineTest) {
+        return { monthlyCollectionsInr: 0, annualRevenueInr: 0, annualGstInr: 0 };
+      }
+      throw new SuperadminOutstandingRevenueReportsInternalException(
+        'PostgreSQL DataSource is required for outstanding revenue reports',
+      );
+    }
+    if (!this.dataSource.isInitialized) {
+      throw new SuperadminOutstandingRevenueReportsInternalException(
+        'PostgreSQL DataSource is not initialized for outstanding revenue reports',
+      );
+    }
+
+    try {
+      const [row] = (await this.dataSource.query(
+        `SELECT
+           COALESCE(SUM(CASE WHEN updated_at >= DATE_TRUNC('month', NOW()) AND UPPER(COALESCE(payload->>'status', '')) = 'PAID' THEN COALESCE((payload->>'amount')::numeric, 0) ELSE 0 END), 0)::float8 AS monthly_collected,
+           COALESCE(SUM(CASE WHEN updated_at >= DATE_TRUNC('year', NOW()) AND UPPER(COALESCE(payload->>'status', '')) IN ('PAID', 'PARTIALLY PAID') THEN COALESCE((payload->>'paidAmount')::numeric, (payload->>'amount')::numeric, 0) ELSE 0 END), 0)::float8 AS annual_revenue,
+           COALESCE(SUM(CASE WHEN updated_at >= DATE_TRUNC('year', NOW()) AND UPPER(COALESCE(payload->>'status', '')) IN ('PAID', 'PARTIALLY PAID') THEN COALESCE((payload->>'cgst')::numeric, 0) + COALESCE((payload->>'sgst')::numeric, 0) + COALESCE((payload->>'igst')::numeric, 0) ELSE 0 END), 0)::float8 AS annual_gst
+         FROM public.superadmin_billing_invoices_records
+         WHERE deleted_at IS NULL`,
+      )) as Array<{ monthly_collected?: number; annual_revenue?: number; annual_gst?: number }>;
+
+      return {
+        monthlyCollectionsInr: Math.round(Number(row?.monthly_collected ?? 0)),
+        annualRevenueInr: Math.round(Number(row?.annual_revenue ?? 0)),
+        annualGstInr: Math.round(Number(row?.annual_gst ?? 0)),
+      };
+    } catch (error: unknown) {
+      if (error instanceof SuperadminOutstandingRevenueReportsInternalException) throw error;
+      throw new SuperadminOutstandingRevenueReportsInternalException(
+        'Failed to aggregate collected revenue summary from PostgreSQL',
       );
     }
   }

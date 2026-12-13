@@ -22,19 +22,6 @@ export async function fetchRestoreOverview(): Promise<RestoreOperationsOverview>
     throw new Error(res.message || 'Failed to load restore overview');
   }
   if (res.data) {
-    const items = extractSuperadminArray(res);
-    if (items) {
-      return {
-        totalSnapshots: items.length,
-        verifiedSnapshots: 0,
-        lastDrillResult: {
-          status: 'PASSED',
-          simulatedRtoMinutes: 0,
-          executedAt: '',
-        },
-        tenantIsolationGuarantee: true,
-      };
-    }
     return res.data as RestoreOperationsOverview;
   }
   throw new Error('Unexpected response from restore overview endpoint');

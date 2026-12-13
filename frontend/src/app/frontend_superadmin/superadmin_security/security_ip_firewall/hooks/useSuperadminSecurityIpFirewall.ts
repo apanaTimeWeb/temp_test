@@ -38,9 +38,20 @@ export function useSuperadminSecurityIpFirewall() {
       if (!res.success) {
         throw new Error(res.message || 'Failed to load IP firewall rules');
       }
-      const items = extractSuperadminArray(res);
+      const items = extractSuperadminArray(res) ?? [];
+      const normalized = items.map((raw) => {
+        const rec = (raw ?? {}) as Record<string, unknown>;
+        const rawAction = String(rec.type ?? rec.action ?? 'BLOCK').toUpperCase();
+        return {
+          id: rec.id as number,
+          ip: String(rec.ip ?? rec.cidr ?? ''),
+          type: rawAction === 'ALLOW' || rawAction === 'ALLOWED' ? 'ALLOWED' : 'BLOCKED',
+          reason: String(rec.reason ?? ''),
+          date: String(rec.date ?? rec.createdAt ?? ''),
+        } as SuperadminSecurityIpRuleRow;
+      });
       if (!signal || signal.active) {
-        setIpRules((items ?? []) as SuperadminSecurityIpRuleRow[]);
+        setIpRules(normalized);
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load IP firewall rules';

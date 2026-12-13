@@ -39,6 +39,10 @@ export interface ExportOverviewMetrics {
   readonly readyJobs: number;
   readonly cancelledJobs: number;
   readonly failedJobs: number;
+  readonly activeJobsCount?: number;
+  readonly completedTodayCount?: number;
+  readonly totalStorageUsedBytes?: number;
+  readonly totalExportsGenerated?: number;
 }
 
 export interface ExportTenantLookupItem {
@@ -277,13 +281,21 @@ export class SuperadminExportManagementStoreRepository {
         failed_jobs: string | number;
       }>;
       const row = rows[0];
+      const totalJobs = Number(row?.total_jobs ?? 0);
+      const queuedJobs = Number(row?.queued_jobs ?? 0);
+      const processingJobs = Number(row?.processing_jobs ?? 0);
+      const readyJobs = Number(row?.ready_jobs ?? 0);
       return {
-        totalJobs: Number(row?.total_jobs ?? 0),
-        queuedJobs: Number(row?.queued_jobs ?? 0),
-        processingJobs: Number(row?.processing_jobs ?? 0),
-        readyJobs: Number(row?.ready_jobs ?? 0),
+        totalJobs,
+        queuedJobs,
+        processingJobs,
+        readyJobs,
         cancelledJobs: Number(row?.cancelled_jobs ?? 0),
         failedJobs: Number(row?.failed_jobs ?? 0),
+        activeJobsCount: queuedJobs + processingJobs,
+        completedTodayCount: readyJobs,
+        totalStorageUsedBytes: 0,
+        totalExportsGenerated: totalJobs,
       };
     } catch (error) {
       if (error instanceof SuperadminExportManagementInternalException) {

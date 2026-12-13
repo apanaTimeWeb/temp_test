@@ -63,6 +63,18 @@ export class SuperadminAnalyticsSecurityReportsCommandController {
     @Body() body: SuperadminAnalyticsSecurityReportsFilterDto,
   ): Promise<SecurityAnalyticsReportOverview> {
     return this.service.getReport(resolveVerifiedSuperadminActor(req), {
+      libraryId: body?.libraryId,
+      branchId: body?.branchId,
+      plan: body?.plan,
+      status: body?.status,
+      adminId: body?.adminId,
+      paymentStatus: body?.paymentStatus,
+      dateRange: body?.dateRange,
+      searchQuery: body?.searchQuery,
+      page: body?.page,
+      limit: body?.limit,
+      sortBy: body?.sortBy,
+      sortOrder: body?.sortOrder,
       startDate: body?.startDate,
       endDate: body?.endDate,
     });
@@ -88,9 +100,12 @@ export class SuperadminAnalyticsSecurityReportsCommandController {
     @Body() body: SuperadminAnalyticsSecurityReportsSecurityReportExportRequestDto,
   ): Promise<SecurityAnalyticsExportResult> {
     return this.service.exportReport(resolveVerifiedSuperadminActor(req), {
+      libraryId: body?.libraryId,
       startDate: body?.startDate,
       endDate: body?.endDate,
       exportFormat: body?.exportFormat,
+      format: body?.format,
+      filters: body?.filters,
     });
   }
 }

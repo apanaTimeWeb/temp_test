@@ -43,6 +43,9 @@ export async function createWebhookEndpoint(
     }),
     idempotencyKey,
   });
+  if (!res.success) {
+    return res as ApiResponse<WebhookEndpointItem>;
+  }
   const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
   return {
     ...(res as ApiResponse<unknown>),
@@ -108,6 +111,9 @@ export async function createApiKey(
     }),
     idempotencyKey,
   });
+  if (!res.success) {
+    return res as ApiResponse<ApiKeyCreatedResult>;
+  }
   const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
   const keyItem = normalizeApiKeyItem(raw ?? { label: payload.name, scopes: [payload.roleScope] });
   return {
@@ -122,6 +128,9 @@ export async function createApiKey(
 
 export async function rotateApiKey(keyId: string, idempotencyKey: string): Promise<ApiResponse<ApiKeyCreatedResult>> {
   const res = await apiFetch<unknown>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeyRotate(keyId), { method: 'POST', idempotencyKey });
+  if (!res.success) {
+    return res as ApiResponse<ApiKeyCreatedResult>;
+  }
   const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
   const keyItem = normalizeApiKeyItem(raw ?? { id: keyId });
   return {

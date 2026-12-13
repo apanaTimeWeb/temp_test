@@ -8,6 +8,7 @@
  */
 
 import React from 'react';
+import { toast } from 'sonner';
 import { useSuperadminDataRestoreOperations } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/hooks/useSuperadminDataRestoreOperations';
 import { SuperadminDataRestoreOperationsSkeleton } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsSkeleton';
 import { SuperadminDataRestoreOperationsTenantIsolationBanner } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsTenantIsolationBanner';
@@ -80,12 +81,17 @@ export function SuperadminDataRestoreOperationsMain() {
       {/* 2. Automated Restore Verification & Sandbox Drills */}
       <SuperadminDataRestoreOperationsSandboxDrillCard
         lastDrill={lastDrill}
-        onTriggerDrill={() =>
+        onTriggerDrill={() => {
+          const targetSnapshotId = snapshots[0]?.id;
+          if (!targetSnapshotId) {
+            toast.error('No backup snapshot available to run sandbox drill.');
+            return;
+          }
           triggerDrill({
-            snapshotId: snapshots[0]?.id ?? 'snp-001',
+            snapshotId: targetSnapshotId,
             notes: 'Weekly automated sandbox disaster recovery verification',
-          })
-        }
+          });
+        }}
         isTriggering={isTriggeringDrill}
       />
 

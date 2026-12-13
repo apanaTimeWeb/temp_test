@@ -1,10 +1,17 @@
 'use client';
 // RESPONSIBILITY: Modal dialog providing 5 export modes (Excel, PDF, CSV, Print, Download) for Usage Reports.
 
-import React from 'react';
+import React, { useState } from 'react';
 import { X, FileSpreadsheet, FileText, Printer, Download } from 'lucide-react';
 import { toast } from 'sonner';
-import type { UsageReportTableRecord, UsageReportsOverviewData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
+import type {
+  UsageReportTableRecord,
+  UsageReportsOverviewData,
+  ExportFormatType,
+  SuperadminAnalyticsUsageReportsFilters,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
+import { requestUsageReportExport } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.api';
+import { DEFAULT_USAGE_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/constants/SuperadminAnalyticsUsageReportsConstants';
 import {
   exportUsageRecordsAsCsv,
   exportUsageRecordsAsExcel,
@@ -17,6 +24,7 @@ interface Props {
   onClose: () => void;
   records: UsageReportTableRecord[];
   overviewData?: UsageReportsOverviewData;
+  filters?: SuperadminAnalyticsUsageReportsFilters;
 }
 
 export function SuperadminAnalyticsUsageReportsExportModal({
@@ -24,42 +32,87 @@ export function SuperadminAnalyticsUsageReportsExportModal({
   onClose,
   records,
   overviewData,
+  filters,
 }: Props) {
+  const [isExporting, setIsExporting] = useState(false);
+
   if (!isOpen) return null;
 
-  const handleExcelExport = () => {
-    exportUsageRecordsAsExcel(records, `usage_reports_${new Date().toISOString().slice(0, 10)}.xls`);
-    toast.success('Excel usage report generated and downloaded', { id: 'export-excel-usage' });
-    onClose();
-  };
-
-  const handleCsvExport = () => {
-    exportUsageRecordsAsCsv(records, `usage_reports_${new Date().toISOString().slice(0, 10)}.csv`);
-    toast.success('CSV usage report generated and downloaded', { id: 'export-csv-usage' });
-    onClose();
-  };
-
-  const handlePrint = () => {
-    toast.info('Opening print dialog for usage reports...', { id: 'print-usage' });
-    printUsageReportsRoster(records);
-    onClose();
-  };
-
-  const handlePdfExport = () => {
-    toast.info('Preparing formatted PDF document for usage reports...', { id: 'pdf-usage' });
-    printUsageReportsRoster(records);
-    onClose();
-  };
-
-  const handleJsonDownload = () => {
-    if (overviewData) {
-      downloadUsageReportJson(overviewData, `usage_summary_${new Date().toISOString().slice(0, 10)}.json`);
-      toast.success('Full usage overview JSON downloaded', { id: 'download-json-usage' });
-    } else {
-      exportUsageRecordsAsCsv(records, `usage_data_${new Date().toISOString().slice(0, 10)}.csv`);
-      toast.success('Usage records dataset downloaded', { id: 'download-csv-usage' });
+  const syncBackendExport = async (format: ExportFormatType): Promise<void> => {
+    setIsExporting(true);
+    try {
+      const idempotencyKey =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `usage-export-${Date.now()}`;
+      await requestUsageReportExport({
+        format,
+        filters: filters ?? DEFAULT_USAGE_REPORTS_FILTERS,
+        idempotencyKey,
+      });
+    } finally {
+      setIsExporting(false);
     }
-    onClose();
+  };
+
+  const handleExcelExport = async () => {
+    try {
+      await syncBackendExport('excel');
+      exportUsageRecordsAsExcel(records, `usage_reports_${new Date().toISOString().slice(0, 10)}.xls`);
+      toast.success('Excel usage report generated and downloaded', { id: 'export-excel-usage' });
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export Excel report', { id: 'export-excel-usage' });
+    }
+  };
+
+  const handleCsvExport = async () => {
+    try {
+      await syncBackendExport('csv');
+      exportUsageRecordsAsCsv(records, `usage_reports_${new Date().toISOString().slice(0, 10)}.csv`);
+      toast.success('CSV usage report generated and downloaded', { id: 'export-csv-usage' });
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export CSV report', { id: 'export-csv-usage' });
+    }
+  };
+
+  const handlePrint = async () => {
+    try {
+      await syncBackendExport('print');
+      toast.info('Opening print dialog for usage reports...', { id: 'print-usage' });
+      printUsageReportsRoster(records);
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to prepare print view', { id: 'print-usage' });
+    }
+  };
+
+  const handlePdfExport = async () => {
+    try {
+      await syncBackendExport('pdf');
+      toast.info('Preparing formatted PDF document for usage reports...', { id: 'pdf-usage' });
+      printUsageReportsRoster(records);
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export PDF report', { id: 'pdf-usage' });
+    }
+  };
+
+  const handleJsonDownload = async () => {
+    try {
+      await syncBackendExport('download');
+      if (overviewData) {
+        downloadUsageReportJson(overviewData, `usage_summary_${new Date().toISOString().slice(0, 10)}.json`);
+        toast.success('Full usage overview JSON downloaded', { id: 'download-json-usage' });
+      } else {
+        exportUsageRecordsAsCsv(records, `usage_data_${new Date().toISOString().slice(0, 10)}.csv`);
+        toast.success('Usage records dataset downloaded', { id: 'download-csv-usage' });
+      }
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to download usage report', { id: 'download-json-usage' });
+    }
   };
 
   return (

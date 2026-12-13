@@ -20,7 +20,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function SuperadminBillingOutstandingRevenueReports() {
-  const { records, applyLocalLateFee } = useSuperadminBillingRevenueReportsData();
+  const { records, kpis, applyLocalLateFee } = useSuperadminBillingRevenueReportsData();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
@@ -85,27 +85,27 @@ export default function SuperadminBillingOutstandingRevenueReports() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl border border-border bg-card shadow-card">
-          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">November Collections</div>
-          <div className="text-2xl font-extrabold text-success-text font-mono">₹42,939</div>
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">Monthly Collections</div>
+          <div className="text-2xl font-extrabold text-success-text font-mono">₹{kpis.monthlyCollectionsInr.toLocaleString('en-IN')}</div>
           <div className="text-xs text-text-secondary mt-1 flex items-center gap-1">
-            <TrendingUp size={12} className="text-success-text" /> +14.2% MoM growth
+            <TrendingUp size={12} className="text-success-text" /> Current month paid invoices
           </div>
         </div>
         <div className="p-4 rounded-2xl border border-border bg-card shadow-card">
-          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">Annual FY26-27 Revenue</div>
-          <div className="text-2xl font-extrabold text-primary-text font-mono">₹4,82,600</div>
-          <div className="text-xs text-text-secondary mt-1">₹73,616 GST Collected (18%)</div>
+          <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">Annual Revenue (YTD)</div>
+          <div className="text-2xl font-extrabold text-primary-text font-mono">₹{kpis.annualRevenueInr.toLocaleString('en-IN')}</div>
+          <div className="text-xs text-text-secondary mt-1">₹{kpis.annualGstInr.toLocaleString('en-IN')} GST Collected</div>
         </div>
         <div className="p-4 rounded-2xl border border-border bg-card shadow-card">
           <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">0-30 Days Overdue</div>
-          <div className="text-2xl font-extrabold text-warning-text font-mono">₹14,750</div>
-          <div className="text-xs text-text-secondary mt-1">2 Delinquent Libraries</div>
+          <div className="text-2xl font-extrabold text-warning-text font-mono">₹{kpis.overdue0To30Inr.toLocaleString('en-IN')}</div>
+          <div className="text-xs text-text-secondary mt-1">{kpis.overdue0To30Count} Delinquent Libraries</div>
         </div>
         <div className="p-4 rounded-2xl border border-border bg-card shadow-card">
           <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">31-60+ Days Overdue</div>
-          <div className="text-2xl font-extrabold text-danger-text font-mono">₹5,900</div>
+          <div className="text-2xl font-extrabold text-danger-text font-mono">₹{kpis.overdue31PlusInr.toLocaleString('en-IN')}</div>
           <div className="text-xs mt-1 flex items-center gap-1 text-danger-text">
-            <ShieldAlert size={12} /> Eligible for Suspension
+            <ShieldAlert size={12} /> {kpis.overdue31PlusCount} Eligible for Suspension
           </div>
         </div>
       </div>

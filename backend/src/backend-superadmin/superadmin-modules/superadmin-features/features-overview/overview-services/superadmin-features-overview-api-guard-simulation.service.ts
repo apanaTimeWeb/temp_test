@@ -3,7 +3,10 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
+import {
+  buildCanonicalModuleDefault,
+  SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
 import { SuperadminFeaturesOverviewApiGuardSimulationSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-api-guard-simulation-request.dto.js';
 import {
   SuperadminFeaturesOverviewNotFoundException,
@@ -37,7 +40,9 @@ export class SuperadminFeaturesOverviewApiGuardSimulationService {
       throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
     }
 
-    const mod = await this.repository.findByIdAsync(parsed.data.moduleId);
+    const mod =
+      (await this.repository.findByIdAsync(parsed.data.moduleId)) ??
+      buildCanonicalModuleDefault(parsed.data.moduleId);
     if (!mod) {
       throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
     }

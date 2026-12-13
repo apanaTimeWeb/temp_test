@@ -134,6 +134,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
         onClose={() => setIsExportModalOpen(false)}
         records={filteredRecords}
         overviewData={reportData ?? undefined}
+        filters={filters}
       />
     </div>
   );

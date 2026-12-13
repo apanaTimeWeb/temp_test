@@ -51,27 +51,27 @@ export class SuperadminDataResilienceController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Resilience metrics posture.' })
   @Get('metrics')
   getMetrics(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.getPosture(req, 'json');
+    return this.service.getOverviewMetrics(resolveVerifiedSuperadminActor(req));
   }
 
   @ApiOperation({ summary: 'GET data-resilience-posture (rpo-rto-status)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'RPO/RTO posture.' })
   @Get('rpo-rto-status')
   getRpoRto(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.getPosture(req, 'json');
+    return this.service.getRpoRtoStatus(resolveVerifiedSuperadminActor(req));
   }
 
   @ApiOperation({ summary: 'GET data-resilience-posture (recent-activity)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Recent resilience activity posture.' })
   @Get('recent-activity')
   getRecentActivity(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.getPosture(req, 'json');
+    return this.service.getRecentActivity(resolveVerifiedSuperadminActor(req));
   }
 
   @ApiOperation({ summary: 'GET data-resilience-posture (storage-breakdown)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Storage breakdown posture.' })
   @Get('storage-breakdown')
   getStorageBreakdown(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.getPosture(req, 'json');
+    return this.service.getStorageBreakdown(resolveVerifiedSuperadminActor(req));
   }
 }

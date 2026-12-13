@@ -158,4 +158,216 @@ export class SuperadminNotificationsUsageRepository {
       generatedAt: new Date().toISOString(),
     };
   }
+
+  /**
+   * @description Aggregates full UI usage analytics (channels, daily volume, recent failures) from PostgreSQL.
+   */
+  async getUsageAnalyticsAsync(filter: NotificationUsageFilter = {}) {
+    const summary = await this.getSummaryAsync(filter);
+    const ds = this.assertReadableSource();
+
+    const makeEmptyAnalytics = () => {
+      const totalFailed = Math.max(0, summary.totalSent - summary.deliveredCount);
+      const buildChannel = (channel: 'EMAIL' | 'SMS' | 'WHATSAPP', sentCount: number) => ({
+        channel,
+        sentCount,
+        deliveredCount: sentCount,
+        failedCount: 0,
+        monthlyQuota: channel === 'EMAIL' ? 50000 : channel === 'SMS' ? 10000 : 10000,
+        quotaUsedPercent: sentCount > 0 ? Math.min(100, Math.round((sentCount / (channel === 'EMAIL' ? 50000 : 10000)) * 1000) / 10) : 0,
+        deliverySuccessRate: summary.deliveryRatePercent,
+        costInMinorUnits: channel === 'EMAIL' ? sentCount * 10 : channel === 'SMS' ? sentCount * 25 : sentCount * 80,
+      });
+
+      return {
+        ...summary,
+        period: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+        totalDispatched: summary.totalSent,
+        totalDelivered: summary.deliveredCount,
+        totalFailed,
+        overallDeliveryRate: summary.deliveryRatePercent,
+        activeAutomatedTriggersCount: 0,
+        channels: {
+          email: buildChannel('EMAIL', summary.emailSent),
+          sms: buildChannel('SMS', summary.smsSent),
+          whatsapp: buildChannel('WHATSAPP', summary.whatsappSent),
+        },
+        dailyVolume: [] as Array<{ date: string; email: number; sms: number; whatsapp: number; failures: number }>,
+        recentFailures: [] as Array<{
+          id: string;
+          category: string;
+          channel: 'EMAIL' | 'SMS' | 'WHATSAPP';
+          recipientName: string;
+          targetAccountName?: string;
+          failureReason: string;
+          timestamp: string;
+          retryable: boolean;
+        }>,
+      };
+    };
+
+    if (!ds) {
+      return makeEmptyAnalytics();
+    }
+
+    try {
+      const days = filter.days ?? 30;
+      const [channelRows, dailyRows, failureRows, triggerRows] = await Promise.all([
+        ds.query(
+          `SELECT
+             channel,
+             COUNT(*)::int AS sent_count,
+             COUNT(*) FILTER (WHERE status IN ('DELIVERED', 'SENT'))::int AS delivered_count,
+             COUNT(*) FILTER (WHERE status IN ('FAILED', 'BOUNCED'))::int AS failed_count
+           FROM public.superadmin_notifications_delivery_logs_records
+           WHERE deleted_at IS NULL AND sent_at >= NOW() - ($1::int * INTERVAL '1 day')
+           GROUP BY channel`,
+          [days],
+        ) as Promise<Array<{ channel: string; sent_count: number; delivered_count: number; failed_count: number }>>,
+
+        ds.query(
+          `SELECT
+             TO_CHAR(DATE_TRUNC('day', sent_at), 'YYYY-MM-DD') AS date,
+             COUNT(*) FILTER (WHERE channel = 'EMAIL')::int AS email,
+             COUNT(*) FILTER (WHERE channel = 'SMS')::int AS sms,
+             COUNT(*) FILTER (WHERE channel = 'WHATSAPP')::int AS whatsapp,
+             COUNT(*) FILTER (WHERE status IN ('FAILED', 'BOUNCED'))::int AS failures
+           FROM public.superadmin_notifications_delivery_logs_records
+           WHERE deleted_at IS NULL AND sent_at >= NOW() - ($1::int * INTERVAL '1 day')
+           GROUP BY DATE_TRUNC('day', sent_at)
+           ORDER BY DATE_TRUNC('day', sent_at) ASC
+           LIMIT 30`,
+          [days],
+        ) as Promise<Array<{ date: string; email: number; sms: number; whatsapp: number; failures: number }>>,
+
+        ds.query(
+          `SELECT id::text AS id, channel, payload, sent_at
+           FROM public.superadmin_notifications_delivery_logs_records
+           WHERE deleted_at IS NULL AND status IN ('FAILED', 'BOUNCED')
+           ORDER BY sent_at DESC
+           LIMIT 10`,
+        ) as Promise<Array<{ id: string; channel: string; payload?: Record<string, unknown>; sent_at: string }>>,
+
+        ds.query(
+          `SELECT COUNT(*)::int AS cnt FROM public.superadmin_notifications_templates_records WHERE deleted_at IS NULL`,
+        ) as Promise<Array<{ cnt?: number }>>,
+      ]);
+
+      const byChannel = new Map(channelRows.map((r) => [r.channel, r]));
+      const buildCh = (ch: 'EMAIL' | 'SMS' | 'WHATSAPP') => {
+        const row = byChannel.get(ch);
+        const sentCount = Number(row?.sent_count ?? 0);
+        const deliveredCount = Number(row?.delivered_count ?? 0);
+        const failedCount = Number(row?.failed_count ?? 0);
+        const quota = ch === 'EMAIL' ? 50000 : 10000;
+        return {
+          channel: ch,
+          sentCount,
+          deliveredCount,
+          failedCount,
+          monthlyQuota: quota,
+          quotaUsedPercent: Math.min(100, Math.round((sentCount / quota) * 1000) / 10),
+          deliverySuccessRate: sentCount > 0 ? Math.round((deliveredCount / sentCount) * 1000) / 10 : 0,
+          costInMinorUnits: ch === 'EMAIL' ? sentCount * 10 : ch === 'SMS' ? sentCount * 25 : sentCount * 80,
+        };
+      };
+
+      return {
+        ...summary,
+        period: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+        totalDispatched: summary.totalSent,
+        totalDelivered: summary.deliveredCount,
+        totalFailed: Math.max(0, summary.totalSent - summary.deliveredCount),
+        overallDeliveryRate: summary.deliveryRatePercent,
+        activeAutomatedTriggersCount: Number(triggerRows[0]?.cnt ?? 0),
+        channels: {
+          email: buildCh('EMAIL'),
+          sms: buildCh('SMS'),
+          whatsapp: buildCh('WHATSAPP'),
+        },
+        dailyVolume: dailyRows.map((d) => ({
+          date: String(d.date ?? ''),
+          email: Number(d.email ?? 0),
+          sms: Number(d.sms ?? 0),
+          whatsapp: Number(d.whatsapp ?? 0),
+          failures: Number(d.failures ?? 0),
+        })),
+        recentFailures: failureRows.map((f) => {
+          const p = f.payload ?? {};
+          const ch = f.channel === 'SMS' || f.channel === 'WHATSAPP' ? f.channel : 'EMAIL';
+          return {
+            id: f.id,
+            category: String(p.category ?? 'SYSTEM_OUTAGE_NOTIFICATION'),
+            channel: ch as 'EMAIL' | 'SMS' | 'WHATSAPP',
+            recipientName: String(p.recipientName ?? p.recipient ?? 'Recipient'),
+            targetAccountName: p.targetAccountName ? String(p.targetAccountName) : undefined,
+            failureReason: String(p.failureReason ?? 'Delivery failed'),
+            timestamp: f.sent_at ? new Date(f.sent_at).toISOString() : new Date().toISOString(),
+            retryable: true,
+          };
+        }),
+      };
+    } catch (err) {
+      if (err instanceof SuperadminNotificationsUsageInternalException) throw err;
+      throw new SuperadminNotificationsUsageInternalException(
+        'NOTIFICATIONS.USAGE.QUERY_FAILED',
+        'Failed to aggregate notification usage analytics from PostgreSQL.',
+      );
+    }
+  }
+
+  /**
+   * @description Lists non-deleted library accounts for notification dispatch targeting.
+   */
+  async listTargetAccountsAsync() {
+    const ds = this.assertReadableSource();
+    if (!ds) return [];
+    try {
+      const rows = (await ds.query(
+        `SELECT
+           l.id::text AS id,
+           l.name,
+           l.code,
+           COALESCE(l.contact_email, '') AS email,
+           COALESCE(l.contact_phone, '') AS phone,
+           COALESCE(p.name, 'Standard') AS plan_name,
+           COALESCE(p.branch_limit, 1)::int AS branch_count,
+           UPPER(l.status) AS status
+         FROM public.libraries l
+         LEFT JOIN LATERAL (
+           SELECT s.plan_id
+           FROM public.superadmin_saas_subscriptions s
+           WHERE s.library_id = l.id AND s.deleted_at IS NULL
+           ORDER BY s.created_at DESC
+           LIMIT 1
+         ) sub ON true
+         LEFT JOIN public.superadmin_saas_plans p ON p.id = sub.plan_id AND p.deleted_at IS NULL
+         WHERE l.deleted_at IS NULL
+         ORDER BY l.name ASC
+         LIMIT 200`,
+      )) as Array<Record<string, unknown>>;
+
+      return rows.map((r) => {
+        const rawStatus = String(r.status ?? 'ACTIVE');
+        const status: 'ACTIVE' | 'SUSPENDED' | 'TRIAL' =
+          rawStatus === 'SUSPENDED' ? 'SUSPENDED' : rawStatus === 'TRIAL' ? 'TRIAL' : 'ACTIVE';
+        return {
+          id: String(r.id),
+          name: String(r.name ?? 'Unnamed Library'),
+          code: String(r.code ?? ''),
+          email: String(r.email ?? ''),
+          phone: String(r.phone ?? ''),
+          planName: String(r.plan_name ?? 'Standard'),
+          branchCount: Number(r.branch_count ?? 1),
+          status,
+        };
+      });
+    } catch (err) {
+      if (err instanceof SuperadminNotificationsUsageInternalException) throw err;
+      throw new SuperadminNotificationsUsageInternalException(
+        'NOTIFICATIONS.USAGE.QUERY_FAILED',
+        'Failed to load target accounts from PostgreSQL.',
+      );
+    }
+  }
 }

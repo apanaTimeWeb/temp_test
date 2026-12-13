@@ -77,8 +77,13 @@ export class SuperadminBackupOperationsCommandController {
   async toggleSchedule(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Param('id', new ParseUUIDPipe()) id: string,
-  ): Promise<{ scheduleId: string; enabled: boolean; status: string; toggledAt: string; actorId: string }> {
-    return this.service.toggleSchedule(resolveVerifiedSuperadminActor(req), id);
+  ): Promise<{ id: string; isActive: boolean; scheduleId: string; enabled: boolean; status: string; toggledAt: string; actorId: string }> {
+    const res = await this.service.toggleSchedule(resolveVerifiedSuperadminActor(req), id);
+    return {
+      ...res,
+      id: res.scheduleId,
+      isActive: res.enabled,
+    };
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
@@ -88,7 +93,12 @@ export class SuperadminBackupOperationsCommandController {
   @Post('full-platform-backup')
   async triggerFullBackup(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
-  ): Promise<SuperadminBackupOperationsCommandResponseDto> {
-    return this.service.trigger(resolveVerifiedSuperadminActor(req), { scope: 'PLATFORM_FULL' });
+  ): Promise<SuperadminBackupOperationsCommandResponseDto & { snapshotId: string; estimatedCompletionTime: string }> {
+    const created = await this.service.trigger(resolveVerifiedSuperadminActor(req), { scope: 'PLATFORM_FULL' });
+    return {
+      ...created,
+      snapshotId: created.id,
+      estimatedCompletionTime: '2 minutes',
+    };
   }
 }

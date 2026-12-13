@@ -23,6 +23,18 @@ export interface SupportTicketRecord {
   readonly assignedTo?: string;
   readonly escalatedTo?: string;
   readonly resolutionNotes?: string;
+  readonly desc?: string;
+  readonly contact?: string;
+  readonly phone?: string;
+  readonly email?: string;
+  readonly replies?: number;
+  readonly hasAttachment?: boolean;
+  readonly escalation?: Record<string, unknown>;
+  readonly resolution?: Record<string, unknown>;
+  readonly messages?: Array<Record<string, unknown>>;
+  readonly internalNotes?: Array<Record<string, unknown>>;
+  readonly attachmentsList?: Array<Record<string, unknown>>;
+  readonly timeLimitedAccess?: Record<string, unknown>;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
