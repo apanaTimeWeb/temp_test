@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of users-security-accounts: serves POST /superadmin/users/security-accounts/lock, POST /superadmin/users/security-accounts/temp-elevation; verifies the actor via guards and delegates to SuperadminUsersSecurityAccountsGovernanceService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminUsersSecurityAccountsController -> SuperadminUsersSecurityAccountsGovernanceService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -21,6 +21,9 @@ export class SuperadminUsersSecurityAccountsController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST users-security-accounts (lock)' })
+  @ApiResponse({ status: 201, description: 'Account locked.' })
+  @ApiResponse({ status: 400, description: 'Validation failed or self-lock attempted.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Post('lock')
   lock(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.lockAccount(this.extractActor(req), body);
@@ -28,6 +31,9 @@ export class SuperadminUsersSecurityAccountsController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST users-security-accounts (temp-elevation)' })
+  @ApiResponse({ status: 201, description: 'Temporary elevation granted.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 403, description: 'Forbidden or self-elevation attempted.' })
   @Post('temp-elevation')
   elevate(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.grantTempElevation(this.extractActor(req), body);

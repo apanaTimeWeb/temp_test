@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of usage-quota-requests: serves POST /superadmin/usage/quota-requests/approve, POST /superadmin/usage/quota-requests/:id/approve, POST /superadmin/usage/quota-requests/reject, POST /superadmin/usage/quota-requests/:id/reject; verifies the actor via guards and delegates to SuperadminUsageQuotaRequestsOrchestratorService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminUsageQuotaRequestsCommandController -> SuperadminUsageQuotaRequestsOrchestratorService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Param, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Param, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -27,6 +27,11 @@ export class SuperadminUsageQuotaRequestsCommandController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST usage-quota-requests (approve)' })
+  @ApiResponse({ status: 201, description: 'Quota request approved.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Quota request not found.' })
+  @ApiResponse({ status: 409, description: 'Quota request already reviewed.' })
   @Post('approve')
   approve(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.orchestrator.approve(this.extractActor(req), body);
@@ -34,6 +39,11 @@ export class SuperadminUsageQuotaRequestsCommandController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST usage-quota-requests (:id/approve)' })
+  @ApiResponse({ status: 201, description: 'Quota request approved.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Quota request not found.' })
+  @ApiResponse({ status: 409, description: 'Quota request already reviewed.' })
   @Post(':id/approve')
   approveById(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
@@ -46,6 +56,11 @@ export class SuperadminUsageQuotaRequestsCommandController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST usage-quota-requests (reject)' })
+  @ApiResponse({ status: 201, description: 'Quota request rejected.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Quota request not found.' })
+  @ApiResponse({ status: 409, description: 'Quota request already reviewed.' })
   @Post('reject')
   reject(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.orchestrator.reject(this.extractActor(req), body);
@@ -53,6 +68,11 @@ export class SuperadminUsageQuotaRequestsCommandController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST usage-quota-requests (:id/reject)' })
+  @ApiResponse({ status: 201, description: 'Quota request rejected.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Quota request not found.' })
+  @ApiResponse({ status: 409, description: 'Quota request already reviewed.' })
   @Post(':id/reject')
   rejectById(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },

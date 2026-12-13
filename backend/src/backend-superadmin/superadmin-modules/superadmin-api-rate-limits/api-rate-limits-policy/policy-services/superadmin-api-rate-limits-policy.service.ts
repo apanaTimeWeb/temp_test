@@ -1,17 +1,27 @@
-// RESPONSIBILITY: Application service for api-rate-limits-policy (api rate limits policy): orchestrates SuperadminApiRateLimitsPolicyRepository; owns no SQL (Rule 7).
-// FLOW: SuperadminApiRateLimitsPolicyCommandController | SuperadminApiRateLimitsPolicyQueryController -> SuperadminApiRateLimitsPolicyService -> SuperadminApiRateLimitsPolicyRepository
+// RESPONSIBILITY: Application service for api-rate-limits-policy: enforces RBAC, validates policy bounds, and orchestrates SuperadminApiRateLimitsPolicyRepository.
+// FLOW: Controllers -> SuperadminApiRateLimitsPolicyService -> SuperadminApiRateLimitsPolicyRepository
 
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
-
+import { Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
+import {
+  SUPERADMIN_API_RATE_LIMITS_PLAN_CODES,
+  SUPERADMIN_API_RATE_LIMITS_POLICY_ERRORS,
+  SUPERADMIN_API_RATE_LIMITS_POLICY_PERMISSIONS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-constants/superadmin-api-rate-limits-policy-constants.js';
+import type { SuperadminApiRateLimitsPolicyFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-dto/superadmin-api-rate-limits-policy-filter.dto.js';
+import type { SuperadminApiRateLimitsPolicyProjectionResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-dto/superadmin-api-rate-limits-policy-projection-response.dto.js';
+import {
+  SuperadminApiRateLimitsPolicyInternalException,
+  SuperadminApiRateLimitsPolicyValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-exceptions/superadmin-api-rate-limits-policy-exceptions.js';
 import { SuperadminApiRateLimitsPolicyRepository } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy.repository.js';
 
 export const ApiRateLimitPolicySchema = z
   .object({
-    planCode: z.enum(['STARTER', 'PRO', 'ENTERPRISE']),
+    planCode: z.enum(SUPERADMIN_API_RATE_LIMITS_PLAN_CODES),
     requestsPerMinute: z.coerce.number().int().min(10).max(100000),
     burstLimit: z.coerce.number().int().min(10).max(200000),
   })
@@ -24,39 +34,62 @@ export interface ApiRateLimitPolicyRecord {
   readonly updatedAt: string;
 }
 
+export interface SuperadminApiRateLimitsPolicyActor {
+  actorId: string;
+  roleId: string;
+  permissions: readonly string[];
+}
+
 /**
- * superadmin-api-rate-limits-policy.service implementation.
+ * Application service for querying and upserting superadmin API rate-limit policies.
  */
 @Injectable()
 export class SuperadminApiRateLimitsPolicyService {
-  private readonly repo: SuperadminApiRateLimitsPolicyRepository;
+  constructor(@Optional() private readonly repo?: SuperadminApiRateLimitsPolicyRepository) {}
 
-  constructor(@Optional() repository?: SuperadminApiRateLimitsPolicyRepository) {
-    this.repo = repository ?? new SuperadminApiRateLimitsPolicyRepository();
+  private assertRepository(): SuperadminApiRateLimitsPolicyRepository {
+    if (!this.repo) {
+      throw new SuperadminApiRateLimitsPolicyInternalException('Rate-limit policy repository is not available');
+    }
+    return this.repo;
   }
 
   /**
-   * @description Executes list operation.
-   * @returns Promise resolving to the operation result.
+   * Lists rate-limit policies matching optional planCode filter.
    */
-  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    assertSuperadminActor(actor, 'superadmin.api_rate_limits.view', 'API_RATE_LIMITS.FORBIDDEN');
-    const items = await this.repo.findAllAsync();
+  async list(
+    actor: SuperadminApiRateLimitsPolicyActor,
+    filter?: Pick<SuperadminApiRateLimitsPolicyFilterDto, 'planCode'>,
+  ): Promise<SuperadminApiRateLimitsPolicyProjectionResponseDto> {
+    assertSuperadminActor(
+      actor,
+      SUPERADMIN_API_RATE_LIMITS_POLICY_PERMISSIONS.VIEW,
+      SUPERADMIN_API_RATE_LIMITS_POLICY_ERRORS.FORBIDDEN,
+    );
+    const items = await this.assertRepository().findAllAsync({ planCode: filter?.planCode });
     return { total: items.length, items };
   }
 
   /**
-   * @description Executes upsert operation.
-   * @returns Promise resolving to the operation result.
+   * Validates and upserts a rate-limit policy for a subscription plan code.
    */
-  async upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    assertSuperadminActor(actor, 'superadmin.api_rate_limits.manage', 'API_RATE_LIMITS.FORBIDDEN');
+  async upsert(
+    actor: SuperadminApiRateLimitsPolicyActor,
+    rawInput: unknown,
+  ): Promise<ApiRateLimitPolicyRecord> {
+    assertSuperadminActor(
+      actor,
+      SUPERADMIN_API_RATE_LIMITS_POLICY_PERMISSIONS.MANAGE,
+      SUPERADMIN_API_RATE_LIMITS_POLICY_ERRORS.FORBIDDEN,
+    );
     const parsed = ApiRateLimitPolicySchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
+    if (!parsed.success) {
+      throw new SuperadminApiRateLimitsPolicyValidationException(parsed.error.message);
+    }
     const record: ApiRateLimitPolicyRecord = {
       ...parsed.data,
       updatedAt: new Date().toISOString(),
     };
-    return this.repo.saveAsync(record);
+    return this.assertRepository().saveAsync(record);
   }
 }

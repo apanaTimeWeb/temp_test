@@ -1,8 +1,8 @@
-// RESPONSIBILITY: HTTP boundary of webhooks-endpoints: serves POST /superadmin/webhooks/endpoints, PUT /superadmin/webhooks/endpoints/:id, PATCH /superadmin/webhooks/endpoints/:id, POST /superadmin/webhooks/endpoints/:id/ping; verifies the actor via guards and delegates to SuperadminWebhooksEndpointsService (no business logic or SQL).
+// RESPONSIBILITY: HTTP boundary of webhooks-endpoints: serves POST /superadmin/webhooks/endpoints, PUT /superadmin/webhooks/endpoints/:id, PATCH /superadmin/webhooks/endpoints/:id, DELETE /superadmin/webhooks/endpoints/:id, POST /superadmin/webhooks/endpoints/:id/ping; verifies the actor via guards and delegates to SuperadminWebhooksEndpointsService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminWebhooksEndpointsCommandController -> SuperadminWebhooksEndpointsService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Param, Patch, Post, Put, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -21,6 +21,9 @@ export class SuperadminWebhooksEndpointsCommandController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST webhooks-endpoints (root)' })
+  @ApiResponse({ status: 201, description: 'Webhook endpoint registered.' })
+  @ApiResponse({ status: 400, description: 'Validation failed or unsafe URL.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Post()
   register(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.register(this.extractActor(req), body);
@@ -31,19 +34,29 @@ export class SuperadminWebhooksEndpointsCommandController {
   }
 
   @ApiOperation({ summary: 'PUT webhooks-endpoints (:id)' })
+  @ApiResponse({ status: 200, description: 'Webhook endpoint updated.' })
+  @ApiResponse({ status: 400, description: 'Validation failed or unsafe URL.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Webhook endpoint not found.' })
   @Put(':id')
   updateWebhook(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string, @Body() body: unknown) {
-    void id;
-    return this.register(req, body);
+    return this.service.update(this.extractActor(req), id, body);
   }
 
   @ApiOperation({ summary: 'PATCH webhooks-endpoints (:id)' })
+  @ApiResponse({ status: 200, description: 'Webhook endpoint patched.' })
+  @ApiResponse({ status: 400, description: 'Validation failed or unsafe URL.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Webhook endpoint not found.' })
   @Patch(':id')
   patchWebhook(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string, @Body() body: unknown) {
-    return this.updateWebhook(req, id, body);
+    return this.service.update(this.extractActor(req), id, body);
   }
 
   @ApiOperation({ summary: 'DELETE webhooks-endpoints (:id)' })
+  @ApiResponse({ status: 200, description: 'Webhook endpoint soft-deleted.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Webhook endpoint not found.' })
   @Delete(':id')
   deleteWebhook(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
     return this.service.remove(this.extractActor(req), id);
@@ -51,6 +64,9 @@ export class SuperadminWebhooksEndpointsCommandController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST webhooks-endpoints (:id/ping)' })
+  @ApiResponse({ status: 201, description: 'Webhook endpoint pinged.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Webhook endpoint not found.' })
   @Post(':id/ping')
   pingWebhook(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
     return this.service.pingWebhook(this.extractActor(req), id);

@@ -5,11 +5,12 @@ import { Module } from '@nestjs/common';
 
 import { SuperadminImportMigrationQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-controllers/superadmin-import-migration-query.controller.js';
 import { SuperadminImportMigrationCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-controllers/superadmin-import-migration-command.controller.js';
+import { SuperadminImportMigrationStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-store.repository.js';
 import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-services/superadmin-import-migration.service.js';
 
 @Module({
   controllers: [SuperadminImportMigrationQueryController, SuperadminImportMigrationCommandController],
-  providers: [SuperadminImportMigrationService],
+  providers: [SuperadminImportMigrationStoreRepository, SuperadminImportMigrationService],
   exports: [SuperadminImportMigrationService],
 })
 export class ImportMigrationModule {}

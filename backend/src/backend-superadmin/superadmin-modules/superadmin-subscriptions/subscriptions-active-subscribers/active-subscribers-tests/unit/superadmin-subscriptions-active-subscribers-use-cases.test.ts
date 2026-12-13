@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { SuperadminSubscriptionsActiveSubscribersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-repositories/superadmin-subscriptions-active-subscribers-read.repository.js';
+import { SuperadminSubscriptionsActiveSubscribersAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-authorization.service.js';
+import { SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch.service.js';
 import { createActiveSubscribersHarness } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-tests/harness/subscriptions-active-subscribers.harness.js';
 
 test('active-subscribers lists 8 seeded subscribers, filters overdue, computes KPIs, and emits RAG format', async () => {
@@ -51,5 +54,30 @@ test('active-subscribers bulk whatsapp filters missing phone & overdue-only and 
         },
       ),
     /PERMISSION_DENIED/,
+  );
+});
+
+test('active-subscribers fails closed without DataSource and without configured WhatsApp port', async () => {
+  const { superadminActor } = createActiveSubscribersHarness();
+  const unseededRepo = new SuperadminSubscriptionsActiveSubscribersReadRepository();
+  await assert.rejects(
+    () => unseededRepo.list({ page: 1, limit: 10 }),
+    /DATASOURCE_UNAVAILABLE/,
+  );
+
+  const seededRepo = new SuperadminSubscriptionsActiveSubscribersReadRepository();
+  seededRepo.seed([]);
+  const serviceWithoutPort = new SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService(
+    new SuperadminSubscriptionsActiveSubscribersAuthorizationService(),
+    seededRepo,
+  );
+  await assert.rejects(
+    () =>
+      serviceWithoutPort.execute(superadminActor, {
+        subscriberIds: ['sub-act-03'],
+        templateKey: 'OVERDUE_REMINDER_V1',
+        message: 'Reminder',
+      }),
+    /WHATSAPP_PORT_UNAVAILABLE/,
   );
 });

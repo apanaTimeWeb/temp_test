@@ -1,40 +1,53 @@
 // RESPONSIBILITY: Persistence layer for billing-transactions-ledger (read): parameterized PostgreSQL data access; ORM rows never leave this layer (Rule 89).
-// FLOW: SuperadminBillingTransactionsLedgerQueryService -> SuperadminBillingTransactionsLedgerReadRepository -> PostgreSQL (superadmin_billing_invoices_records)
+// FLOW: SuperadminBillingTransactionsLedgerQueryService -> SuperadminBillingTransactionsLedgerReadRepository -> PostgreSQL (public.superadmin_billing_invoices_records)
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 import type { TransactionsLedgerReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/contracts/core-contracts.stub.js';
+import { SuperadminTransactionsLedgerInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-exceptions/superadmin-billing-transactions-ledger-exceptions.js';
 import type { SuperadminPaymentTransactionRecord } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-types/superadmin-billing-transactions-ledger-types.js';
 
 /**
- * superadmin-billing-transactions-ledger-read.repository implementation.
+ * Authoritative PostgreSQL read repository for payment transactions ledger projections.
  */
 @Injectable()
 export class SuperadminBillingTransactionsLedgerReadRepository
   implements TransactionsLedgerReadPort
 {
   private records: SuperadminPaymentTransactionRecord[] = [];
+  private seededForOfflineTest = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
   /**
-   * @description Seeds in-memory records for isolated unit tests when DataSource is not provided.
-   * @returns Void.
+   * Seeds in-memory records for isolated unit tests when DataSource is not provided.
    */
   seed(records: readonly SuperadminPaymentTransactionRecord[]): void {
+    this.seededForOfflineTest = true;
     this.records = [...records];
   }
 
   /**
-   * @description Lists payment transactions projected from durable PostgreSQL billing invoice records.
-   * @returns Promise resolving to SuperadminPaymentTransactionRecord[].
+   * Lists payment transactions projected from durable PostgreSQL billing invoice records.
+   * Fails closed when DataSource is uninitialized or SQL queries fail.
    */
   async listTransactions(): Promise<readonly SuperadminPaymentTransactionRecord[]> {
-    if (!this.dataSource?.isInitialized) {
-      return this.records;
+    if (!this.dataSource) {
+      if (this.seededForOfflineTest) {
+        return this.records;
+      }
+      throw new SuperadminTransactionsLedgerInternalException(
+        'PostgreSQL DataSource is required for transactions ledger',
+      );
     }
+    if (!this.dataSource.isInitialized) {
+      throw new SuperadminTransactionsLedgerInternalException(
+        'PostgreSQL DataSource is not initialized for transactions ledger',
+      );
+    }
+
     try {
       const rows = (await this.dataSource.query(
         `SELECT id::text AS id, payload, updated_at
@@ -44,18 +57,18 @@ export class SuperadminBillingTransactionsLedgerReadRepository
          LIMIT 200`,
       )) as Array<{ id: string; payload: Record<string, unknown>; updated_at: string }>;
 
-      if (rows.length === 0 && this.records.length > 0) {
-        return this.records;
-      }
-
       return rows.map((r) => {
         const p = r.payload ?? {};
         const amount = Number(p.amount ?? p.subtotal ?? 0);
         const fee = Math.round(amount * 0.02);
         const rawMethod = String(p.method ?? 'UPI');
-        const method = (['UPI', 'Card', 'Netbanking', 'Direct Transfer'].includes(rawMethod) ? rawMethod : 'UPI') as SuperadminPaymentTransactionRecord['method'];
+        const method = (['UPI', 'Card', 'Netbanking', 'Direct Transfer'].includes(rawMethod)
+          ? rawMethod
+          : 'UPI') as SuperadminPaymentTransactionRecord['method'];
         const rawGateway = String(p.gateway ?? 'Razorpay');
-        const gateway = (['Razorpay', 'Stripe', 'Cashfree', 'Dynamic UPI QR'].includes(rawGateway) ? rawGateway : 'Razorpay') as SuperadminPaymentTransactionRecord['gateway'];
+        const gateway = (['Razorpay', 'Stripe', 'Cashfree', 'Dynamic UPI QR'].includes(rawGateway)
+          ? rawGateway
+          : 'Razorpay') as SuperadminPaymentTransactionRecord['gateway'];
         const rawStatus = String(p.status ?? 'Pending');
         const status: SuperadminPaymentTransactionRecord['status'] =
           rawStatus === 'Paid' || rawStatus === 'Success'
@@ -80,8 +93,11 @@ export class SuperadminBillingTransactionsLedgerReadRepository
           status,
         };
       });
-    } catch {
-      return this.records;
+    } catch (error: unknown) {
+      if (error instanceof SuperadminTransactionsLedgerInternalException) throw error;
+      throw new SuperadminTransactionsLedgerInternalException(
+        'Failed to query transactions ledger from PostgreSQL',
+      );
     }
   }
 }

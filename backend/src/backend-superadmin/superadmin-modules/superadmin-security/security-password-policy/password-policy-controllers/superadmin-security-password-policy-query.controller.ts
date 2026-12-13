@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of security-password-policy: serves GET /superadmin/security/password-policy; verifies the actor via guards and delegates to SuperadminSecurityPasswordPolicyService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSecurityPasswordPolicyQueryController -> SuperadminSecurityPasswordPolicyService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -18,17 +18,26 @@ import { SuperadminSecurityPasswordPolicyService } from '@/backend-superadmin/su
 export class SuperadminSecurityPasswordPolicyQueryController {
   constructor(private readonly service: SuperadminSecurityPasswordPolicyService) {}
 
-  @ApiOperation({ summary: 'GET security-password-policy (root)' })
-  @Get()
-  getPolicy(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
-    @Query('format') format?: string) {
-    if (format === 'rag') {
-      return Promise.resolve(this.service.getPolicy(this.extractActor(req))).then((res) => ({ format: 'rag', data: res }));
-    }
-    return this.service.getPolicy(this.extractActor(req));
-  }
-
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return resolveVerifiedSuperadminActor(req);
+  }
+
+  @ApiOperation({ summary: 'GET security-password-policy (root)' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: 200, description: 'Password policy retrieved.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Password policy not configured.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
+  @Get()
+  async getPolicy(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('format') format?: string,
+  ) {
+    const res = await this.service.getPolicy(this.extractActor(req));
+    if (format === 'rag') {
+      return { format: 'rag', data: res };
+    }
+    return res;
   }
 }

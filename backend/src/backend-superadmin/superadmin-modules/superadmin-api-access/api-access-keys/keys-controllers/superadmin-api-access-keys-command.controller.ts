@@ -1,45 +1,92 @@
-// RESPONSIBILITY: HTTP boundary of api-access-keys: serves POST /superadmin/api-access/keys, DELETE /superadmin/api-access/keys/:keyId, POST /superadmin/api-access/keys/:keyId/rotate; verifies the actor via guards and delegates to SuperadminApiAccessKeysService (no business logic or SQL).
-// FLOW: HTTP request -> SuperadminApiAccessKeysCommandController -> SuperadminApiAccessKeysService -> response envelope
+// RESPONSIBILITY: HTTP command boundary of api-access-keys: serves POST /keys, DELETE /keys/:keyId, POST /keys/:keyId/rotate with DTO validation and idempotency.
+// FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminIdempotencyInterceptor -> SuperadminValidationPipe -> SuperadminApiAccessKeysCommandController
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Delete, Get, Param, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Req,
+  UseGuards,
+  UseInterceptors,
+  UsePipes,
+} from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
-import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
+import { SUPERADMIN_API_ACCESS_KEYS_ROUTE_PREFIXES } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-constants/superadmin-api-access-keys-constants.js';
+import { SuperadminApiAccessKeysApiKeyCreateRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-dto/superadmin-api-access-keys-api-key-create-request.dto.js';
+import { SuperadminApiAccessKeysCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-dto/superadmin-api-access-keys-command-response.dto.js';
 import { SuperadminApiAccessKeysService } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-services/superadmin-api-access-keys.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@UsePipes(new SuperadminValidationPipe())
 @ApiTags('Superadmin - api-access-keys')
-@Controller(['superadmin/api-access/keys', 'api/v1/superadmin/api-access/keys', 'superadmin/integrations/api-keys', 'api/v1/superadmin/integrations/api-keys'])
+@Controller([...SUPERADMIN_API_ACCESS_KEYS_ROUTE_PREFIXES])
 export class SuperadminApiAccessKeysCommandController {
   constructor(private readonly service: SuperadminApiAccessKeysService) {}
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST api-access-keys (root)' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'API access key issued.',
+    type: SuperadminApiAccessKeysCommandResponseDto,
+  })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid key creation payload.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Post()
-  issue(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
-    return this.service.issue(this.extractActor(req), body);
+  async issue(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: SuperadminApiAccessKeysApiKeyCreateRequestDto,
+  ): Promise<SuperadminApiAccessKeysCommandResponseDto> {
+    return this.service.issue(resolveVerifiedSuperadminActor(req), body);
   }
 
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'DELETE api-access-keys (:keyId)' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'API access key revoked.',
+    type: SuperadminApiAccessKeysCommandResponseDto,
+  })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid keyId UUID.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'API access key not found.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Delete(':keyId')
-  revoke(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('keyId') keyId: string) {
-    return this.service.revoke(this.extractActor(req), keyId);
-  }
-
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return resolveVerifiedSuperadminActor(req);
+  async revoke(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('keyId', new ParseUUIDPipe()) keyId: string,
+  ): Promise<SuperadminApiAccessKeysCommandResponseDto> {
+    return this.service.revoke(resolveVerifiedSuperadminActor(req), keyId);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST api-access-keys (:keyId/rotate)' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'API access key rotated.',
+    type: SuperadminApiAccessKeysCommandResponseDto,
+  })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid keyId UUID.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'API access key not found.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Cannot rotate a revoked key.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Post(':keyId/rotate')
-  rotate(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('keyId') keyId: string) {
-    return this.service.rotate(this.extractActor(req), keyId);
+  async rotate(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('keyId', new ParseUUIDPipe()) keyId: string,
+  ): Promise<SuperadminApiAccessKeysCommandResponseDto> {
+    return this.service.rotate(resolveVerifiedSuperadminActor(req), keyId);
   }
 }

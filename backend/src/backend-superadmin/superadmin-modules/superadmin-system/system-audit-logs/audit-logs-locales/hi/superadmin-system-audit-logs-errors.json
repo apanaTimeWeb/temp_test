@@ -1,1 +1,6 @@
-{}
+{
+  "SYSTEM_AUDIT_LOGS_BAD_REQUEST": "सिस्टम ऑडिट लॉग क्वेरी पैरामीटर अमान्य हैं।",
+  "SYSTEM_AUDIT_LOGS_FORBIDDEN": "आपको सिस्टम ऑडिट लॉग देखने की अनुमति नहीं है।",
+  "SYSTEM_AUDIT_LOGS_DATASOURCE_UNAVAILABLE": "सिस्टम ऑडिट लॉग डेटाबेस कनेक्शन उपलब्ध नहीं है।",
+  "SYSTEM_AUDIT_LOGS_QUERY_FAILED": "डेटाबेस से सिस्टम ऑडिट लॉग प्राप्त करने में विफल।"
+}

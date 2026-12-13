@@ -1,10 +1,16 @@
 // RESPONSIBILITY: Application service for notifications-delivery-logs (notifications delivery logs): orchestrates SuperadminNotificationsDeliveryLogsRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminNotificationsDeliveryLogsController -> SuperadminNotificationsDeliveryLogsService -> SuperadminNotificationsDeliveryLogsRepository
 
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+
+import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
+import {
+  SuperadminNotificationsDeliveryLogsInternalException,
+  SuperadminNotificationsDeliveryLogsValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-exceptions/superadmin-notifications-delivery-logs-exceptions.js';
 import { SuperadminNotificationsDeliveryLogsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs.repository.js';
 
 export interface NotificationDeliveryLogRecord {
@@ -15,32 +21,53 @@ export interface NotificationDeliveryLogRecord {
   readonly sentAt: string;
 }
 
+export const NotificationDeliveryLogFilterSchema = z
+  .object({
+    channel: z.enum(['ALL', 'EMAIL', 'SMS', 'WHATSAPP']).optional(),
+    status: z.enum(['DELIVERED', 'SENT', 'PENDING', 'FAILED', 'BOUNCED']).optional(),
+    page: z.coerce.number().int().min(1).max(1000).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  })
+  .strict();
+
 /**
  * superadmin-notifications-delivery-logs.service implementation.
  */
 @Injectable()
 export class SuperadminNotificationsDeliveryLogsService {
-  private readonly repo: SuperadminNotificationsDeliveryLogsRepository;
+  constructor(private readonly repo: SuperadminNotificationsDeliveryLogsRepository) {}
 
-  constructor(@Optional() repository?: SuperadminNotificationsDeliveryLogsRepository) {
-    this.repo = repository ?? new SuperadminNotificationsDeliveryLogsRepository();
+  private assertRepository(): SuperadminNotificationsDeliveryLogsRepository {
+    if (!this.repo) {
+      throw new SuperadminNotificationsDeliveryLogsInternalException(
+        'NOTIFICATIONS.DELIVERY_LOGS.REPOSITORY_UNAVAILABLE',
+        'Notification delivery logs repository is not registered.',
+      );
+    }
+    return this.repo;
   }
 
-  /**
-   * @description Executes seed operation.
-   * @returns Operation result.
-   */
   seed(items: readonly NotificationDeliveryLogRecord[]): void {
-    this.repo.seed(items);
+    this.assertRepository().seed(items);
   }
 
-  /**
-   * @description Executes list operation.
-   * @returns Operation result.
-   */
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, channel?: string) {
+  async list(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    channel?: string,
+    rawFilter: unknown = {},
+  ): Promise<{ readonly total: number; readonly items: NotificationDeliveryLogRecord[] }> {
     assertSuperadminActor(actor, 'superadmin.notifications.delivery_logs.view', 'NOTIFICATIONS.DELIVERY_LOGS.FORBIDDEN');
-    const items = this.repo.findByChannel(channel);
-    return { total: items.length, items };
+    const mergedFilter = {
+      ...(typeof rawFilter === 'object' && rawFilter !== null ? rawFilter : {}),
+      ...(channel ? { channel } : {}),
+    };
+    const parsed = NotificationDeliveryLogFilterSchema.safeParse(mergedFilter);
+    if (!parsed.success) {
+      throw new SuperadminNotificationsDeliveryLogsValidationException(
+        'NOTIFICATIONS.DELIVERY_LOGS.INVALID_FILTER',
+        parsed.error.message,
+      );
+    }
+    return this.assertRepository().findByFilterAsync(parsed.data);
   }
 }

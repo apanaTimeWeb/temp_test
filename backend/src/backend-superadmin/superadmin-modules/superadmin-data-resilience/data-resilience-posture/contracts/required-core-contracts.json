@@ -3,12 +3,15 @@
   "role": "superadmin",
   "domain": "superadmin-data-resilience",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe"
+  ],
   "emittedEvents": [],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "data-resilience-posture",
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

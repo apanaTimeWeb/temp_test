@@ -1,37 +1,56 @@
-// RESPONSIBILITY: HTTP boundary of billing-outstanding-revenue-reports: serves GET /superadmin/billing/outstanding-revenue-reports; verifies the actor via guards and delegates to SuperadminBillingOutstandingRevenueReportsQueryService (no business logic or SQL).
-// FLOW: HTTP request -> SuperadminBillingOutstandingRevenueReportsQueryController -> SuperadminBillingOutstandingRevenueReportsQueryService -> response envelope
+// RESPONSIBILITY: HTTP boundary of billing-outstanding-revenue-reports with DTO validation, OpenAPI metadata, and ?format=rag projection.
+// FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminValidationPipe -> SuperadminBillingOutstandingRevenueReportsQueryController -> SuperadminBillingOutstandingRevenueReportsQueryService
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
-import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
-import {
-  SUPERADMIN_BILLING_OUTSTANDING_REPORTS_PERMISSION,
-  SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX,
-} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
+import { SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
+import { SuperadminBillingOutstandingRevenueReportsFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-dto/superadmin-billing-outstanding-revenue-reports-filter.dto.js';
+import { SuperadminBillingOutstandingRevenueReportsProjectionResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-dto/superadmin-billing-outstanding-revenue-reports-projection-response.dto.js';
+import { SuperadminBillingOutstandingRevenueReportsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-mappers/superadmin-billing-outstanding-revenue-reports-rag.mapper.js';
 import { SuperadminBillingOutstandingRevenueReportsQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-services/superadmin-billing-outstanding-revenue-reports-query.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@UsePipes(new SuperadminValidationPipe())
 @ApiTags('Superadmin - billing-outstanding-revenue-reports')
-@Controller([SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX, `api/v1/${SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX}`])
+@Controller([
+  SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX,
+  `api/v1/${SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX}`,
+])
 export class SuperadminBillingOutstandingRevenueReportsQueryController {
   constructor(
     private readonly queryService: SuperadminBillingOutstandingRevenueReportsQueryService,
   ) {}
 
   @ApiOperation({ summary: 'GET billing-outstanding-revenue-reports (root)' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Outstanding revenue projection (or RAG document when ?format=rag).',
+    type: SuperadminBillingOutstandingRevenueReportsProjectionResponseDto,
+  })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Get()
-  getProjection(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
-    @Query('format') format?: string
-  ) {
-    const ragRequested = format === 'rag';
-    void ragRequested;
-    
-    return this.queryService.execute(resolveVerifiedSuperadminActor(req));
+  async getProjection(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query() filter: SuperadminBillingOutstandingRevenueReportsFilterDto,
+  ): Promise<
+    | SuperadminBillingOutstandingRevenueReportsProjectionResponseDto
+    | { format: 'rag'; module: string; total: number; document: string }
+  > {
+    const result = await this.queryService.execute(resolveVerifiedSuperadminActor(req), filter);
+    if (filter?.format === 'rag') {
+      return SuperadminBillingOutstandingRevenueReportsRagMapper.toRagDocument([
+        result.projection as unknown as Record<string, unknown>,
+      ]);
+    }
+    return result;
   }
 }

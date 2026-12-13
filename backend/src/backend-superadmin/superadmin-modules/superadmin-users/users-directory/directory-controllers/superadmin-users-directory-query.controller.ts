@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of users-directory: serves GET /superadmin/users/directory; verifies the actor via guards and delegates to SuperadminUsersDirectoryUserCreateService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminUsersDirectoryQueryController -> SuperadminUsersDirectoryUserCreateService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -25,16 +25,17 @@ export class SuperadminUsersDirectoryQueryController {
   constructor(private readonly service: SuperadminUsersDirectoryUserCreateService) {}
 
   @ApiOperation({ summary: 'GET users-directory (root)' })
+  @ApiResponse({ status: 200, description: 'Users directory list or RAG document retrieved.' })
+  @ApiResponse({ status: 400, description: 'Invalid filter query.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Get()
   list(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query() query: Record<string, unknown>,
-  
-    @Query('format') format?: string) {
-    if (format === 'rag') {
-      return Promise.resolve(this.service.list(this.extractActor(req), query)).then((res) => ({ format: 'rag', data: res }));
-    }
-    return this.service.list(this.extractActor(req), query);
+    @Query('format') format?: string,
+  ) {
+    const effectiveQuery = format ? { ...query, format } : query;
+    return this.service.list(this.extractActor(req), effectiveQuery);
   }
 
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {

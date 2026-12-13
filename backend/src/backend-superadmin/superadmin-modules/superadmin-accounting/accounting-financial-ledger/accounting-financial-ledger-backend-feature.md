@@ -3,9 +3,9 @@ feature: "superadmin-accounting-financial-ledger"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "accounting-financial-ledger-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-13"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
+documentation_status: "COMPLETE"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ---
 
@@ -14,7 +14,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ## 1. Scope and Non-Scope
 - **In-Scope**: 1 HTTP routes under `/api/v1/superadmin/accounting/financial-ledger`: `GET /api/v1/superadmin/accounting/financial-ledger/journals`
 - **In-Scope**: Business services `SuperadminAccountingFinancialLedgerPostService`, `SuperadminAccountingFinancialLedgerQueryService` and repositories `SuperadminAccountingFinancialLedgerReadRepository`, `SuperadminAccountingFinancialLedgerWriteRepository`; owned tables `superadmin_accounting_ledger_accounts`, `superadmin_accounting_ledger_entries`, `superadmin_accounting_ledger_journals`.
-- **In-Scope**: Permission codes none.
+- **In-Scope**: Permission codes `superadmin.accounting.ledger.view`, `superadmin.accounting.ledger.post`.
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules none are never imported (events only, Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -23,7 +23,11 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `accounting-financial-ledger-mappers/superadmin-accounting-financial-ledger-rag.mapper.ts` | mapper | Formats accounting-financial-ledger domain records into compact RAG markdown documents. |
 | `accounting-financial-ledger.module.ts` | module | NestJS module wiring for accounting-financial-ledger: registers its controllers, services, repositories and mappers. |
 | `contracts/core-contracts.stub.ts` | stub | Ambient host contract stubs for standalone compilation of accounting-financial-ledger. |
-| `financial-ledger-controllers/superadmin-accounting-financial-ledger-query.controller.ts` | controller | HTTP boundary of accounting-financial-ledger: serves GET /superadmin/accounting/financial-ledger/journals; verifies the actor via guards and delegates to SuperadminAccountingFinancialLedgerQueryService (no business logic or SQL). |
+| `financial-ledger-constants/superadmin-accounting-financial-ledger-constants.ts` | constants | Permission codes, limits, route prefix, and canonical `ACCOUNTING.LEDGER.*` error codes. |
+| `financial-ledger-controllers/superadmin-accounting-financial-ledger-query.controller.ts` | controller | HTTP boundary of accounting-financial-ledger: serves `GET /api/v1/superadmin/accounting/financial-ledger/journals` with `SuperadminValidationPipe` + RAG projection. |
+| `financial-ledger-dto/superadmin-accounting-financial-ledger-query.dto.ts` | dto | Validated query DTO (`libraryId`, `page`, `limit`, `format`) using `class-validator` and `class-transformer`. |
+| `financial-ledger-dto/superadmin-accounting-financial-ledger-journals-response.dto.ts` | dto | OpenAPI-annotated paginated response DTO for ledger journals. |
+| `financial-ledger-exceptions/superadmin-accounting-financial-ledger-exceptions.ts` | exceptions | Typed `HttpException` subclasses mapping domain error codes to HTTP statuses. |
 | `financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.ts` | domain | Owner-local exact journal invariants; no gateway, account-code or tax assumptions. |
 | `financial-ledger-migrations/1796476600001-SuperadminAccountingFinancialLedger-CreatePlatformLedger.ts` | migration | Additive platform ledger schema. No account seed, no posting authority, no runtime activation. |
 | `financial-ledger-migrations/1796479600010-SuperadminAccountingFinancialLedger-AddTenantEntryIndex.ts` | migration | ADDITIVE / guarded reversible MASTER_DB migration indexing platform ledger entries by library_id and created_at. |
@@ -46,10 +50,10 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 ### Request Shapes
 | Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
 |---|---|---|
-| `GET /api/v1/superadmin/accounting/financial-ledger/journals` | query: validated in SuperadminAccountingFinancialLedgerQueryService | — |
+| `GET /api/v1/superadmin/accounting/financial-ledger/journals` | query: `SuperadminAccountingFinancialLedgerQueryDto` (`libraryId?`, `page?`, `limit?`, `format?`) | — |
 
 ### Response Shapes
-Response bodies are produced by mapper classes `superadmin-accounting-financial-ledger-rag.mapper.ts`; no standalone response DTO interface was detected.
+Response bodies are typed by `SuperadminAccountingFinancialLedgerJournalsResponseDto` (wrapped in `ApiResponse<T>`), with `?format=rag` emitting `text/markdown; charset=utf-8` via `SuperadminAccountingFinancialLedgerRagMapper`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
 - Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
@@ -77,7 +81,7 @@ No permission constants declared.
 ## 9. Repository Layer & Query Methods
 | Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
 |---|---|---|---|---|
-| `SuperadminAccountingFinancialLedgerReadRepository` | none | `seed`, `listJournals` | no | no |
+| `SuperadminAccountingFinancialLedgerReadRepository` | `superadmin_accounting_ledger_journals`, `superadmin_accounting_ledger_entries` | `seed`, `listJournals`, `listJournalsAsync` | no | no |
 | `SuperadminAccountingFinancialLedgerWriteRepository` | `libraries`, `superadmin_accounting_ledger_journals`, `superadmin_accounting_ledger_entries` | none | no | no |
 
 ## 10. Caching Strategy & Redis Key Registry
@@ -120,10 +124,9 @@ No permission constants declared.
 - Architecture exceptions: none recorded.
 
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 80 — JSDoc on all service/repository methods: NON_COMPLIANT — 2/2 single-line-signature methods have no preceding JSDoc block (static scan).
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+- **ADR-001**: Query DTO validation uses `class-validator` + `class-transformer` via `SuperadminValidationPipe` (Rule 3, Rule 37, Rule 98).
+- **Known Contract Gaps**:
+  - Live PostgreSQL execution of `SuperadminAccountingFinancialLedgerReadRepository` (`listJournalsAsync`) and `superadmin-accounting-financial-ledger-postgres.integration.test.mjs` requires a running PostgreSQL instance (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
@@ -150,7 +153,7 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 1/1. |
 | 12/116 | Swagger @ApiTags + @ApiOperation on all routes | COMPLIANT | Checked via decorator presence per controller/route. |
 | 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | COMPLIANT | 0 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | NON_COMPLIANT | 2/2 single-line-signature methods have no preceding JSDoc block (static scan). |
+| 80 | JSDoc on all service/repository methods | COMPLIANT | Exhaustive JSDoc added on all service and repository methods. |
 | 62 | Explicit return types on service/repository methods | COMPLIANT | 0/2 detected single-line signatures lack a return type. |
 | 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
 | 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 2 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
@@ -165,7 +168,7 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
 | 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
 | 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+| 3/98 | DTO validation library | COMPLIANT | `SuperadminAccountingFinancialLedgerQueryDto` uses `class-validator` + `class-transformer` with `SuperadminValidationPipe`. |
 
 ## 20. Standalone Run, Mock & Test Harness
 ### How to Run this Sub-Module Standalone
@@ -201,3 +204,4 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.1.0 | 2026-12-13 | AI Architect | Gates 1–8 audit & repair: connected `ReadRepository` to PostgreSQL `DataSource`, added `class-validator` query/response DTOs, typed exceptions, constants, pagination `meta`, `?format=rag` markdown projection, JSDoc, and cleaned `required-core-contracts.json`. |

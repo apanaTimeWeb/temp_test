@@ -1,3 +1,4 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-backup-operations-backup-schedules-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Re-exports OpenAPI list response DTO for backup operations and schedules.
+// FLOW: Controllers / Services -> SuperadminBackupOperationsBackupSchedulesResponseDto
+
+export { SuperadminBackupOperationsBackupSchedulesResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-dto/superadmin-backup-operations-command-response.dto.js';

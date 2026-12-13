@@ -1,3 +1,35 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-analytics-billing-reports-filter.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Validated filter DTO for analytics-billing-reports queries and report runs (Rule 3, Rule 17, Rule 37, Rule 98).
+// FLOW: HTTP Query/Body -> SuperadminValidationPipe -> SuperadminAnalyticsBillingReportsFilterDto -> Controller
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
+
+import { IsIn, IsISO8601, IsOptional, IsUUID } from 'class-validator';
+
+/**
+ * Filter DTO for superadmin billing analytics report queries.
+ * Intent: Validate optional libraryId, ISO-8601 date range, and RAG projection format.
+ * Edge Cases: Rejects unknown properties via SuperadminValidationPipe (forbidNonWhitelisted).
+ * Side Effects: None.
+ * AI Notes: Local WET DTO for analytics-billing-reports.
+ */
+export class SuperadminAnalyticsBillingReportsFilterDto {
+  @ApiPropertyOptional({ description: 'Optional UUIDv4 library tenant filter', format: 'uuid' })
+  @IsOptional()
+  @IsUUID('4')
+  libraryId?: string;
+
+  @ApiPropertyOptional({ description: 'Inclusive ISO-8601 start timestamp filter', format: 'date-time' })
+  @IsOptional()
+  @IsISO8601()
+  startDate?: string;
+
+  @ApiPropertyOptional({ description: 'Inclusive ISO-8601 end timestamp filter', format: 'date-time' })
+  @IsOptional()
+  @IsISO8601()
+  endDate?: string;
+
+  @ApiPropertyOptional({ description: 'Output format projection', enum: ['json', 'rag'], default: 'json' })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag' = 'json';
+}

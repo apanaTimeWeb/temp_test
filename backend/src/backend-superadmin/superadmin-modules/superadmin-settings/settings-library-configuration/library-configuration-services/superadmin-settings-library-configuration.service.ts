@@ -1,13 +1,21 @@
-// RESPONSIBILITY: Application service for settings-library-configuration (settings library configuration): orchestrates domain rules; owns no SQL (Rule 7).
-// FLOW: SuperadminSettingsLibraryConfigurationCommandController | SuperadminSettingsLibraryConfigurationQueryController -> SuperadminSettingsLibraryConfigurationService -> domain rules only
+// RESPONSIBILITY: Application service for settings-library-configuration: orchestrates SuperadminSettingsLibraryConfigurationReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSettingsLibraryConfigurationCommandController | SuperadminSettingsLibraryConfigurationQueryController -> SuperadminSettingsLibraryConfigurationService -> SuperadminSettingsLibraryConfigurationReadRepository
 
 import { randomUUID } from 'node:crypto';
 
-import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import {
+  SuperadminSettingsLibraryConfigurationNotFoundException,
+  SuperadminSettingsLibraryConfigurationValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-exceptions/superadmin-settings-library-configuration-exceptions.js';
+import {
+  SuperadminSettingsLibraryConfigurationReadRepository,
+  type SuperadminLibraryConfigurationDefaultsRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-repositories/superadmin-settings-library-configuration-read.repository.js';
 
 export const SuperadminLibraryConfigurationDefaultsSchema = z
   .object({
@@ -31,68 +39,84 @@ export const SuperadminLibraryConfigurationDefaultsSchema = z
   })
   .strict();
 
-export type SuperadminLibraryConfigurationDefaults = z.infer<
-  typeof SuperadminLibraryConfigurationDefaultsSchema
-> & { readonly updatedAt: string };
+export type SuperadminLibraryConfigurationDefaults = SuperadminLibraryConfigurationDefaultsRecord;
 
 /**
  * superadmin-settings-library-configuration.service implementation.
  */
 @Injectable()
 export class SuperadminSettingsLibraryConfigurationService {
-  private defaults: SuperadminLibraryConfigurationDefaults = {
-    appName: 'LibraryOS',
-    primaryColor: '#2563EB',
-    secondaryColor: '#FACC15',
-    gracePeriod: 7,
-    penaltyPerDay: 50,
-    enableLateFees: true,
-    daysBefore: 14,
-    enableAutoSuspend: true,
-    enableAutoRestore: true,
-    upiId: 'libraryos@upi',
-    acceptCash: true,
-    acceptUpi: true,
-    acceptCard: true,
-    acceptBank: true,
-    libraryName: 'Default Library Template',
-    libraryTimezone: 'Asia/Kolkata',
-    libraryCurrency: 'INR',
-    updatedAt: '2026-06-01T00:00:00.000Z',
-  };
+  private readonly repo: SuperadminSettingsLibraryConfigurationReadRepository;
 
-  /**
-   * @description Executes getDefaults operation.
-   * @returns Operation result.
-   */
-  getDefaults(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    assertSuperadminActor(actor, 'superadmin.settings.library_config.view', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
-    return this.defaults;
+  constructor(@Optional() repository?: SuperadminSettingsLibraryConfigurationReadRepository) {
+    this.repo = repository ?? new SuperadminSettingsLibraryConfigurationReadRepository();
   }
 
   /**
-   * @description Executes updateDefaults operation.
-   * @returns Operation result.
+   * @description Seeds library configuration defaults strictly for offline unit test harnesses.
    */
-  updateDefaults(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  seed(
+    defaults: SuperadminLibraryConfigurationDefaults | null,
+    activeProvidersCount = 0,
+  ): void {
+    this.repo.seed(defaults, activeProvidersCount);
+  }
+
+  /**
+   * @description Retrieves persisted library configuration defaults.
+   */
+  async getDefaults(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.settings.library_config.view', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
+    const defaults = await this.repo.getDefaultsAsync();
+    if (!defaults) {
+      throw new SuperadminSettingsLibraryConfigurationNotFoundException(
+        'SETTINGS.LIBRARY_CONFIG.NOT_FOUND',
+        'No library configuration defaults have been configured yet.',
+      );
+    }
+    return defaults;
+  }
+
+  /**
+   * @description Validates and persists library configuration defaults.
+   */
+  async updateDefaults(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    rawInput: unknown,
+  ) {
     assertSuperadminActor(actor, 'superadmin.settings.library_config.update', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
     const parsed = SuperadminLibraryConfigurationDefaultsSchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
-    this.defaults = { ...parsed.data, updatedAt: new Date().toISOString() };
-    return this.defaults;
+    if (!parsed.success) {
+      throw new SuperadminSettingsLibraryConfigurationValidationException(
+        'SETTINGS.LIBRARY_CONFIG.VALIDATION_FAILED',
+        parsed.error.message,
+      );
+    }
+    const nextDefaults: SuperadminLibraryConfigurationDefaults = {
+      ...parsed.data,
+      updatedAt: new Date().toISOString(),
+    };
+    return this.repo.saveDefaultsAsync(nextDefaults);
   }
 
   /**
-   * @description Verifies notification channel configuration readiness for superadmin settings.
-   * @returns Connection check status with timestamp.
+   * @description Verifies notification channel configuration readiness from authoritative database state.
    */
-  testNotificationConnection(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async testNotificationConnection(actor: {
+    actorId: string;
+    roleId: string;
+    permissions: readonly string[];
+  }) {
     assertSuperadminActor(actor, 'superadmin.settings.library_config.update', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
+    const readiness = await this.repo.checkNotificationReadinessAsync();
     return {
       success: true as const,
-      message: 'Notification connection verified',
+      message: readiness.connected
+        ? 'Notification connection verified'
+        : 'No active notification provider configured',
       data: {
-        connected: true,
+        connected: readiness.connected,
+        activeProvidersCount: readiness.activeProvidersCount,
         channel: 'notifications',
         checkedAt: new Date().toISOString(),
       },

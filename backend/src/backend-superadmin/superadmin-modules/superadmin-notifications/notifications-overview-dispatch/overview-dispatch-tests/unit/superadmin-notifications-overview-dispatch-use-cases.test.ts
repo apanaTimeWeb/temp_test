@@ -1,19 +1,24 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-notifications-overview-dispatch-use-cases.test.ts.
+// RESPONSIBILITY: Behavioral unit tests for superadmin-notifications-overview-dispatch.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { SuperadminNotificationsOverviewDispatchRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-mappers/superadmin-notifications-overview-dispatch-rag.mapper.js';
+import { SuperadminNotificationsOverviewDispatchReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-read.repository.js';
 import { SuperadminNotificationsOverviewDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-services/superadmin-notifications-overview-dispatch.service.js';
 
-test('notifications-overview-dispatch validates channels and dispatches notification', async () => {
-  const service = new SuperadminNotificationsOverviewDispatchService();
-  const actor = {
-    actorId: 'superadmin-1',
-    roleId: 'SUPERADMIN',
-    permissions: ['superadmin.notifications.dispatch.view', 'superadmin.notifications.dispatch.create'],
-  };
+const fullActor = {
+  actorId: 'superadmin-1',
+  roleId: 'SUPERADMIN',
+  permissions: ['superadmin.notifications.dispatch.view', 'superadmin.notifications.dispatch.create'],
+};
 
-  const dispatched = await service.dispatch(actor, {
+test('notifications-overview-dispatch validates channels, dispatches, retries, and emits RAG', async () => {
+  const repo = new SuperadminNotificationsOverviewDispatchReadRepository();
+  repo.seed([]);
+  const service = new SuperadminNotificationsOverviewDispatchService(repo);
+
+  const dispatched = await service.dispatch(fullActor, {
     category: 'PAYMENT_REMINDER',
     title: 'Monthly Subscription Due',
     message: 'Your monthly subscription invoice is due within 3 days.',
@@ -23,5 +28,38 @@ test('notifications-overview-dispatch validates channels and dispatches notifica
     priority: 'HIGH',
   });
   assert.equal(dispatched.status, 'DISPATCHED');
-  assert.equal((await service.list(actor)).total, 1);
+  assert.equal((await service.list(fullActor)).total, 1);
+
+  const retried = await service.retry(fullActor, dispatched.id);
+  assert.equal(retried.status, 'DISPATCHED');
+
+  const rag = SuperadminNotificationsOverviewDispatchRagMapper.toRagDocument([dispatched]);
+  assert.equal(rag.format, 'rag');
+  assert.equal(rag.totalRecords, 1);
+});
+
+test('notifications-overview-dispatch fails closed on uninitialized DataSource, invalid scope, and bad retry id', async () => {
+  const unseededRepo = new SuperadminNotificationsOverviewDispatchReadRepository(undefined);
+  await assert.rejects(() => unseededRepo.findAllAsync(), /not initialized/i);
+
+  const seededRepo = new SuperadminNotificationsOverviewDispatchReadRepository();
+  seededRepo.seed([]);
+  const service = new SuperadminNotificationsOverviewDispatchService(seededRepo);
+
+  await assert.rejects(
+    () =>
+      service.dispatch(fullActor, {
+        category: 'PAYMENT_REMINDER',
+        title: 'Account Specific Alert',
+        message: 'Target account id should be required for ACCOUNT_SPECIFIC.',
+        targetScope: 'ACCOUNT_SPECIFIC',
+        channels: ['EMAIL'],
+      }),
+    /targetAccountId is required/,
+  );
+  await assert.rejects(() => service.retry(fullActor, 'not-a-uuid'), /valid UUID/);
+  await assert.rejects(
+    () => service.list({ actorId: 'a1', roleId: 'SUPERADMIN', permissions: [] }),
+    /FORBIDDEN/,
+  );
 });

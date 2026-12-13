@@ -1,1 +1,5 @@
-{}
+{
+  "SYSTEM_HEALTH_OVERVIEW_BAD_REQUEST": "सिस्टम हेल्थ ओवरव्यू क्वेरी पैरामीटर अमान्य हैं।",
+  "SYSTEM_HEALTH_OVERVIEW_FORBIDDEN": "आपको सिस्टम हेल्थ ओवरव्यू देखने की अनुमति नहीं है।",
+  "SYSTEM_HEALTH_OVERVIEW_INTERNAL_ERROR": "सिस्टम हेल्थ ओवरव्यू का मूल्यांकन करने में विफल।"
+}

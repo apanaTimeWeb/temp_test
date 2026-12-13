@@ -1,37 +1,44 @@
-// RESPONSIBILITY: Application service for notifications-usage (notifications usage): orchestrates SuperadminNotificationsUsageRepository; owns no SQL (Rule 7).
+// RESPONSIBILITY: Application service for notifications-usage: orchestrates SuperadminNotificationsUsageRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminNotificationsUsageController -> SuperadminNotificationsUsageService -> SuperadminNotificationsUsageRepository
 
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import {
+  SuperadminNotificationsUsageRepository,
+  type NotificationChannelUsageRecord,
+  type NotificationUsageFilter,
+} from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage/usage-repositories/superadmin-notifications-usage.repository.js';
+import { SuperadminNotificationsUsageValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage/usage-exceptions/superadmin-notifications-usage-exceptions.js';
 
-import { SuperadminNotificationsUsageRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage/usage-repositories/superadmin-notifications-usage.repository.js';
-
-export interface NotificationChannelUsageSummary {
-  readonly emailSent: number;
-  readonly smsSent: number;
-  readonly whatsappSent: number;
-  readonly deliveryRatePercent: number;
-  readonly generatedAt: string;
-}
+export type NotificationChannelUsageSummary = NotificationChannelUsageRecord;
 
 /**
  * superadmin-notifications-usage.service implementation.
  */
 @Injectable()
 export class SuperadminNotificationsUsageService {
-  private readonly repo: SuperadminNotificationsUsageRepository;
-
-  constructor(@Optional() repository?: SuperadminNotificationsUsageRepository) {
-    this.repo = repository ?? new SuperadminNotificationsUsageRepository();
-  }
+  constructor(private readonly repo: SuperadminNotificationsUsageRepository) {}
 
   /**
-   * @description Executes getUsage operation.
-   * @returns Operation result.
+   * @description Executes getUsage operation against authoritative delivery log persistence.
+   * @param actor Verified superadmin actor context.
+   * @param filter Optional day-window filter.
+   * @returns Aggregated notification channel usage summary.
    */
-  getUsage(actor: { actorId: string; roleId: string; permissions: readonly string[] }): NotificationChannelUsageSummary {
+  async getUsage(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    filter: NotificationUsageFilter = {},
+  ): Promise<NotificationChannelUsageSummary> {
     assertSuperadminActor(actor, 'superadmin.notifications.usage.view', 'NOTIFICATIONS.USAGE.FORBIDDEN');
-    return this.repo.getSummary();
+
+    if (filter.days !== undefined && (!Number.isInteger(filter.days) || filter.days < 1 || filter.days > 365)) {
+      throw new SuperadminNotificationsUsageValidationException(
+        'NOTIFICATIONS.USAGE.VALIDATION_FAILED',
+        'days must be an integer between 1 and 365.',
+      );
+    }
+
+    return this.repo.getSummaryAsync(filter);
   }
 }

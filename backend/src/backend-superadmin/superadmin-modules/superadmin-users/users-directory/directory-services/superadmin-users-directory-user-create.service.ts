@@ -3,18 +3,16 @@
 
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
 
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
-import {
-  createUsersDirectoryCoreStubs,
-  type UsersDirectoryAuditPort,
-} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/contracts/core-contracts.stub.js';
+import type { UsersDirectoryAuditPort } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/contracts/core-contracts.stub.js';
 import { SUPERADMIN_USERS_DIRECTORY_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
 import { SUPERADMIN_USERS_DIRECTORY_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-events.constants.js';
 import { SuperadminUsersDirectoryFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-filter.dto.js';
 import { SuperadminUsersDirectoryUserCreateSchema } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-user-create-request.dto.js';
 import {
   SuperadminUsersDirectoryConflictException,
+  SuperadminUsersDirectoryNotFoundException,
   SuperadminUsersDirectoryValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-exceptions/superadmin-users-directory-exceptions.js';
 import { SuperadminUsersDirectoryRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-rag.mapper.js';
@@ -33,8 +31,6 @@ import type {
  */
 @Injectable()
 export class SuperadminUsersDirectoryUserCreateService {
-  private readonly stubs = createUsersDirectoryCoreStubs();
-
   constructor(
     private readonly auth: SuperadminUsersDirectoryAuthorizationService,
     private readonly repository: SuperadminUsersDirectorySearchRepository,
@@ -106,7 +102,7 @@ export class SuperadminUsersDirectoryUserCreateService {
       await this.repository.provisionIdentityAccountAsync(record, passwordHash, true);
     }
 
-    await (this.audit ?? this.stubs.audit).record({
+    await this.audit?.record({
       actor,
       operation: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_CREATED,
       resourceId: record.id,
@@ -142,7 +138,7 @@ export class SuperadminUsersDirectoryUserCreateService {
       ...(typeof input.branch === 'string' && input.branch.trim() ? { branch: input.branch.trim() } : {}),
       ...(typeof input.twoFactor === 'boolean' ? { twoFactor: input.twoFactor } : {}),
     });
-    if (!updated) throw new NotFoundException('USERS.DIRECTORY.NOT_FOUND');
+    if (!updated) throw new SuperadminUsersDirectoryNotFoundException(id);
     return this.responseMapper.toCommandResponse({
       operation: 'update',
       user: updated,
@@ -165,7 +161,7 @@ export class SuperadminUsersDirectoryUserCreateService {
       throw new SuperadminUsersDirectoryValidationException('status must be Active or Suspended');
     }
     const updated = await this.repository.updateByIdAsync(id, { status });
-    if (!updated) throw new NotFoundException('USERS.DIRECTORY.NOT_FOUND');
+    if (!updated) throw new SuperadminUsersDirectoryNotFoundException(id);
     return this.responseMapper.toCommandResponse({
       operation: 'status',
       user: updated,

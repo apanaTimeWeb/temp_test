@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of security-mfa: serves PUT /superadmin/security/mfa; verifies the actor via guards and delegates to SuperadminSecurityMfaService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSecurityMfaCommandController -> SuperadminSecurityMfaService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import {Body, Controller, Get, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Put, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -20,13 +20,21 @@ import { SuperadminSecurityMfaService } from '@/backend-superadmin/superadmin-mo
 export class SuperadminSecurityMfaCommandController {
   constructor(private readonly service: SuperadminSecurityMfaService) {}
 
-  @ApiOperation({ summary: 'PUT security-mfa (root)' })
-  @Put()
-  updatePolicy(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
-    return this.service.updatePolicy(this.extractActor(req), body);
-  }
-
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return resolveVerifiedSuperadminActor(req);
+  }
+
+  @ApiOperation({ summary: 'PUT security-mfa (root)' })
+  @ApiResponse({ status: 200, description: 'MFA policy updated.' })
+  @ApiResponse({ status: 400, description: 'Invalid MFA policy payload.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
+  @Put()
+  updatePolicy(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: unknown,
+  ) {
+    return this.service.updatePolicy(this.extractActor(req), body);
   }
 }

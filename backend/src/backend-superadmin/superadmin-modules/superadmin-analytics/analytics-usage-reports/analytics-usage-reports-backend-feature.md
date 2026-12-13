@@ -3,9 +3,9 @@ feature: "superadmin-analytics-usage-reports"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "analytics-usage-reports-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-13"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
+documentation_status: "COMPLETE"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ---
 
@@ -14,7 +14,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ## 1. Scope and Non-Scope
 - **In-Scope**: 4 HTTP routes under `/api/v1/superadmin/analytics/usage-reports`: `POST /api/v1/superadmin/analytics/usage-reports/overview`, `POST /api/v1/superadmin/analytics/usage-reports/export`, `GET /api/v1/superadmin/analytics/usage-reports`, `GET /api/v1/superadmin/analytics/usage-reports/overview`
 - **In-Scope**: Business services `superadmin-analytics-usage-reports-authorization.service.ts`, `superadmin-analytics-usage-reports-execution-authorization.service.ts`, `superadmin-analytics-usage-reports-usage-report-export.service.ts`, `superadmin-analytics-usage-reports-usage-report-overview-query.service.ts`, `SuperadminAnalyticsUsageReportsService` and repositories `superadmin-analytics-usage-reports-analytics.repository.ts`, `SuperadminAnalyticsUsageReportsReadRepository`, `superadmin-analytics-usage-reports-search.repository.ts`.
-- **In-Scope**: Permission codes none.
+- **In-Scope**: Permission code `superadmin.analytics.view` (plus `UserRole.SUPERADMIN` / `UserRole.PLATFORM_ADMIN`).
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules `analytics-billing-reports`, `analytics-platform-reports`, `analytics-security-reports` are never imported (events only, Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -23,7 +23,14 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `analytics-usage-reports.module.ts` | module | NestJS module wiring for analytics-usage-reports: registers its controllers, services, repositories and mappers. |
 | `usage-reports-controllers/superadmin-analytics-usage-reports-command.controller.ts` | controller | Command controller for analytics usage reports & export (Rule 48, ISSUE-036). |
 | `usage-reports-controllers/superadmin-analytics-usage-reports.controller.ts` | controller | HTTP boundary of analytics-usage-reports: serves GET /superadmin/analytics/usage-reports, GET /superadmin/analytics/usage-reports/overview; verifies the actor via guards and delegates to SuperadminAnalyticsUsageReportsService (no business logic or SQL). |
-| `usage-reports-repositories/superadmin-analytics-usage-reports-read.repository.ts` | repository | Executes PostgreSQL read queries for superadmin usage analytics reports. |
+| `usage-reports-constants/superadmin-analytics-usage-reports-constants.ts` | constants | Defines route prefixes, permission codes, export formats, and error codes. |
+| `usage-reports-dto/superadmin-analytics-usage-reports-filter.dto.ts` | dto | Validates query/body filter parameters (`startDate`, `endDate`, `format`). |
+| `usage-reports-dto/superadmin-analytics-usage-reports-usage-report-export-request.dto.ts` | dto | Validates export request payload (`startDate`, `endDate`, `exportFormat`). |
+| `usage-reports-dto/superadmin-analytics-usage-reports-usage-report-overview-response.dto.ts` | dto | OpenAPI response DTO for usage report overview metrics. |
+| `usage-reports-dto/superadmin-analytics-usage-reports-command-response.dto.ts` | dto | OpenAPI response DTO for usage report export command. |
+| `usage-reports-exceptions/superadmin-analytics-usage-reports-exceptions.ts` | exceptions | Typed `HttpException` subclasses for validation, forbidden, and internal errors. |
+| `usage-reports-mappers/superadmin-analytics-usage-reports-rag.mapper.ts` | mapper | Projects usage report overview into compact markdown for `?format=rag`. |
+| `usage-reports-repositories/superadmin-analytics-usage-reports-read.repository.ts` | repository | Executes parameterized PostgreSQL read queries for superadmin usage analytics reports (`public.audit_logs`, `pg_database_size`). |
 | `usage-reports-services/superadmin-analytics-usage-reports.service.ts` | service | Application service for analytics-usage-reports (analytics usage reports): orchestrates SuperadminAnalyticsUsageReportsReadRepository; owns no SQL (Rule 7). |
 
 Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **24** files.

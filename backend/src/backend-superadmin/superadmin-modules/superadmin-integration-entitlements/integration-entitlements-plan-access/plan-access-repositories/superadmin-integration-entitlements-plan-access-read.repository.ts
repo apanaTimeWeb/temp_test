@@ -1,62 +1,122 @@
-// RESPONSIBILITY: Persists and queries plan-provider entitlements in PostgreSQL.
+// RESPONSIBILITY: Fail-closed PostgreSQL repository for integration-entitlements-plan-access.
 // FLOW: SuperadminIntegrationEntitlementsPlanAccessService -> SuperadminIntegrationEntitlementsPlanAccessReadRepository -> PostgreSQL (superadmin_integration_entitlements_records)
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+
+import { SuperadminIntegrationEntitlementsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-exceptions/superadmin-integration-entitlements-plan-access-exceptions.js';
 import type { PlanProviderEntitlementRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-types/superadmin-integration-entitlements-plan-access-record.types.js';
+
+export interface PlanEntitlementFilter {
+  readonly planCode?: string;
+  readonly providerKey?: string;
+  readonly allowed?: boolean;
+}
 
 @Injectable()
 export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
   private readonly entitlements = new Map<string, PlanProviderEntitlementRecord>();
-  private schemaEnsured = false;
+  private seeded = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_integration_entitlements_records (
-        id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource!.query(`ALTER TABLE public.superadmin_integration_entitlements_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
-    this.schemaEnsured = true;
-    return true;
-  }
-
-  /**
-   * @description Executes findAllAsync operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async findAllAsync(): Promise<PlanProviderEntitlementRecord[]> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_integration_entitlements_records WHERE deleted_at IS NULL ORDER BY id ASC`,
-      )) as Array<{ payload: PlanProviderEntitlementRecord }>;
-      if (rows.length > 0) return rows.map((r) => r.payload);
+  private assertReadableSource(): DataSource | null {
+    if (this.dataSource?.isInitialized) {
+      return this.dataSource;
     }
-    return Array.from(this.entitlements.values());
+    if (this.seeded) {
+      return null;
+    }
+    throw new SuperadminIntegrationEntitlementsInternalException(
+      'INTEGRATION_ENTITLEMENTS.DATASOURCE_UNAVAILABLE',
+      'Authoritative PostgreSQL DataSource is not initialized for integration entitlements.',
+    );
+  }
+
+  seed(records: readonly PlanProviderEntitlementRecord[]): void {
+    this.entitlements.clear();
+    for (const record of records) {
+      this.entitlements.set(`${record.planCode}:${record.providerKey}`, record);
+    }
+    this.seeded = true;
   }
 
   /**
-   * @description Executes saveAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Queries plan-provider entitlements with optional filtering.
+   */
+  async findAllAsync(filter: PlanEntitlementFilter = {}): Promise<PlanProviderEntitlementRecord[]> {
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        const conditions: string[] = ['deleted_at IS NULL'];
+        const params: unknown[] = [];
+
+        if (filter.planCode) {
+          params.push(filter.planCode);
+          conditions.push(`payload->>'planCode' = $${params.length}`);
+        }
+        if (filter.providerKey) {
+          params.push(filter.providerKey);
+          conditions.push(`payload->>'providerKey' = $${params.length}`);
+        }
+        if (filter.allowed !== undefined) {
+          params.push(String(filter.allowed));
+          conditions.push(`payload->>'allowed' = $${params.length}`);
+        }
+
+        const rows = (await ds.query(
+          `SELECT payload FROM public.superadmin_integration_entitlements_records
+           WHERE ${conditions.join(' AND ')}
+           ORDER BY id ASC`,
+          params,
+        )) as Array<{ payload: PlanProviderEntitlementRecord }>;
+        return rows.map((r) => r.payload);
+      } catch (error) {
+        if (error instanceof SuperadminIntegrationEntitlementsInternalException) {
+          throw error;
+        }
+        throw new SuperadminIntegrationEntitlementsInternalException(
+          'INTEGRATION_ENTITLEMENTS.QUERY_FAILED',
+          'Failed to query integration entitlements from PostgreSQL.',
+        );
+      }
+    }
+
+    return Array.from(this.entitlements.values()).filter((item) => {
+      if (filter.planCode && item.planCode !== filter.planCode) return false;
+      if (filter.providerKey && item.providerKey !== filter.providerKey) return false;
+      if (filter.allowed !== undefined && item.allowed !== filter.allowed) return false;
+      return true;
+    });
+  }
+
+  /**
+   * @description Persists a plan-provider entitlement record in PostgreSQL.
    */
   async saveAsync(key: string, record: PlanProviderEntitlementRecord): Promise<PlanProviderEntitlementRecord> {
-    this.entitlements.set(key, record);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
-        `INSERT INTO public.superadmin_integration_entitlements_records (id, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        [key, JSON.stringify(record)],
-      );
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        await ds.query(
+          `INSERT INTO public.superadmin_integration_entitlements_records (id, payload, updated_at)
+           VALUES ($1, $2::jsonb, NOW())
+           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, deleted_at = NULL, updated_at = NOW()`,
+          [key, JSON.stringify(record)],
+        );
+        return record;
+      } catch (error) {
+        if (error instanceof SuperadminIntegrationEntitlementsInternalException) {
+          throw error;
+        }
+        throw new SuperadminIntegrationEntitlementsInternalException(
+          'INTEGRATION_ENTITLEMENTS.SAVE_FAILED',
+          'Failed to persist integration entitlement to PostgreSQL.',
+        );
+      }
     }
+    this.entitlements.set(key, record);
     return record;
   }
 }

@@ -1,35 +1,98 @@
 // RESPONSIBILITY: Command controller for analytics platform reports & export (Rule 48, ISSUE-036).
-// FLOW: HTTP request -> SuperadminAnalyticsPlatformReportsCommandController -> SuperadminAnalyticsPlatformReportsService -> response envelope
+// FLOW: HTTP request -> SuperadminValidationPipe -> SuperadminAnalyticsPlatformReportsCommandController -> SuperadminAnalyticsPlatformReportsService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpStatus, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import {
+  Roles,
+  UserRole,
+} from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
-import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
-import { SuperadminAnalyticsPlatformReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-services/superadmin-analytics-platform-reports.service.js';
+import { SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-constants/superadmin-analytics-platform-reports-constants.js';
+import { SuperadminAnalyticsPlatformReportsCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-dto/superadmin-analytics-platform-reports-command-response.dto.js';
+import { SuperadminAnalyticsPlatformReportsFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-dto/superadmin-analytics-platform-reports-filter.dto.js';
+import { SuperadminAnalyticsPlatformReportsPlatformReportExportRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-dto/superadmin-analytics-platform-reports-platform-report-export-request.dto.js';
+import { SuperadminAnalyticsPlatformReportsPlatformReportOverviewResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-dto/superadmin-analytics-platform-reports-platform-report-overview-response.dto.js';
+import {
+  SuperadminAnalyticsPlatformReportsService,
+  type PlatformAnalyticsExportResult,
+  type PlatformAnalyticsReportOverview,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-services/superadmin-analytics-platform-reports.service.js';
 
+/**
+ * Command controller for platform analytics report queries and exports.
+ * Intent: Handle validated POST report queries and awaited export commands with idempotency protection.
+ * Edge Cases: Rejects unknown payload fields via SuperadminValidationPipe.
+ * Side Effects: Enforces Idempotency-Key header via SuperadminIdempotencyInterceptor.
+ * AI Notes: Thin HTTP boundary only (Rule 48).
+ */
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@UsePipes(new SuperadminValidationPipe())
 @ApiTags('Superadmin - analytics-platform-reports')
-@Controller(['superadmin/analytics/platform-reports', 'api/v1/superadmin/analytics/platform-reports'])
+@Controller([
+  `api/v1/${SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_ROUTE_PREFIX}`,
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_ROUTE_PREFIX,
+])
 export class SuperadminAnalyticsPlatformReportsCommandController {
   constructor(private readonly service: SuperadminAnalyticsPlatformReportsService) {}
 
+  /**
+   * @description Executes a parameterized platform analytics report query via POST.
+   * @param req - Authenticated HTTP request carrying verified actor claims.
+   * @param body - Validated filter DTO.
+   * @returns Promise resolving to PlatformAnalyticsReportOverview.
+   */
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST analytics-platform-reports (root)' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'Computed platform analytics report',
+    type: SuperadminAnalyticsPlatformReportsPlatformReportOverviewResponseDto,
+  })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter body or missing Idempotency-Key' })
   @Post()
-  queryReport(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() _body: unknown) {
-    return this.service.getReport(resolveVerifiedSuperadminActor(req));
+  async queryReport(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: SuperadminAnalyticsPlatformReportsFilterDto,
+  ): Promise<PlatformAnalyticsReportOverview> {
+    return this.service.getReport(resolveVerifiedSuperadminActor(req), {
+      libraryId: body?.libraryId,
+      startDate: body?.startDate,
+      endDate: body?.endDate,
+    });
   }
 
+  /**
+   * @description Generates an awaited platform analytics report export payload.
+   * @param req - Authenticated HTTP request carrying verified actor claims.
+   * @param body - Validated export request DTO.
+   * @returns Promise resolving to PlatformAnalyticsExportResult.
+   */
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST analytics-platform-reports (export)' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'Exported platform analytics report snapshot',
+    type: SuperadminAnalyticsPlatformReportsCommandResponseDto,
+  })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid export body or missing Idempotency-Key' })
   @Post('export')
-  exportReport(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() _body: unknown) {
-    return { exportedAt: new Date().toISOString(), format: 'CSV', report: this.service.getReport(resolveVerifiedSuperadminActor(req)) };
+  async exportReport(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: SuperadminAnalyticsPlatformReportsPlatformReportExportRequestDto,
+  ): Promise<PlatformAnalyticsExportResult> {
+    return this.service.exportReport(resolveVerifiedSuperadminActor(req), {
+      libraryId: body?.libraryId,
+      startDate: body?.startDate,
+      endDate: body?.endDate,
+      exportFormat: body?.exportFormat,
+    });
   }
 }

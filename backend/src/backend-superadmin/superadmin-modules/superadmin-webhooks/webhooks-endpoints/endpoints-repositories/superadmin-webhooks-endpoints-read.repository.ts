@@ -5,71 +5,122 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+
+import { SuperadminWebhooksEndpointsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-exceptions/superadmin-webhooks-endpoints-exceptions.js';
 import type { WebhookEndpointRecord } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-types/superadmin-webhooks-endpoints-record.types.js';
 
 @Injectable()
 export class SuperadminWebhooksEndpointsReadRepository {
   private readonly endpoints = new Map<string, WebhookEndpointRecord>();
-  private schemaEnsured = false;
+  private seeded = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_webhooks_endpoints_records (
-        id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource!.query(`ALTER TABLE public.superadmin_webhooks_endpoints_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
-    this.schemaEnsured = true;
-    return true;
+  /**
+   * @description Seeds in-memory endpoint records for isolated unit tests.
+   */
+  seed(items: readonly WebhookEndpointRecord[] = []): void {
+    this.endpoints.clear();
+    for (const item of items) {
+      this.endpoints.set(item.id, item);
+    }
+    this.seeded = true;
   }
 
   /**
-   * @description Executes findAllAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Lists active webhook endpoint records from PostgreSQL (or seeded test store).
    */
   async findAllAsync(): Promise<WebhookEndpointRecord[]> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        return Array.from(this.endpoints.values());
+      }
+      throw new SuperadminWebhooksEndpointsInternalException('WEBHOOKS.ENDPOINTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const rows = (await this.dataSource.query(
         `SELECT payload FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: WebhookEndpointRecord }>;
       return rows.map((r) => r.payload);
+    } catch (error) {
+      throw new SuperadminWebhooksEndpointsInternalException(
+        `WEBHOOKS.ENDPOINTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
     }
-    return Array.from(this.endpoints.values());
-  }
-
-  async softDeleteAsync(id: string): Promise<boolean> {
-    const existed = this.endpoints.delete(id);
-    if (await this.ensureTables()) {
-      const result = (await this.dataSource!.query(
-        `UPDATE public.superadmin_webhooks_endpoints_records SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id`,
-        [id],
-      )) as unknown[];
-      const updatedRows = Array.isArray(result[0]) ? (result[0] as Array<{ id: string }>) : (result as Array<{ id: string }>);
-      return updatedRows.length > 0;
-    }
-    return existed;
   }
 
   /**
-   * @description Executes saveAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Finds an active webhook endpoint by ID from PostgreSQL (or seeded test store).
    */
-  async saveAsync(record: WebhookEndpointRecord): Promise<WebhookEndpointRecord> {
-    this.endpoints.set(record.id, record);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
-        `INSERT INTO public.superadmin_webhooks_endpoints_records (id, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        [record.id, JSON.stringify(record)],
+  async findByIdAsync(id: string): Promise<WebhookEndpointRecord | undefined> {
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        return this.endpoints.get(id);
+      }
+      throw new SuperadminWebhooksEndpointsInternalException('WEBHOOKS.ENDPOINTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const rows = (await this.dataSource.query(
+        `SELECT payload FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        [id],
+      )) as Array<{ payload: WebhookEndpointRecord }>;
+      return rows[0]?.payload;
+    } catch (error) {
+      throw new SuperadminWebhooksEndpointsInternalException(
+        `WEBHOOKS.ENDPOINTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
       );
     }
-    return record;
+  }
+
+  /**
+   * @description Soft-deletes a webhook endpoint by ID in PostgreSQL (or seeded test store).
+   */
+  async softDeleteAsync(id: string): Promise<boolean> {
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        return this.endpoints.delete(id);
+      }
+      throw new SuperadminWebhooksEndpointsInternalException('WEBHOOKS.ENDPOINTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const result = (await this.dataSource.query(
+        `UPDATE public.superadmin_webhooks_endpoints_records SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id`,
+        [id],
+      )) as unknown[];
+      this.endpoints.delete(id);
+      const updatedRows = Array.isArray(result[0]) ? (result[0] as Array<{ id: string }>) : (result as Array<{ id: string }>);
+      return updatedRows.length > 0;
+    } catch (error) {
+      throw new SuperadminWebhooksEndpointsInternalException(
+        `WEBHOOKS.ENDPOINTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
+    }
+  }
+
+  /**
+   * @description Upserts a webhook endpoint record in PostgreSQL (or seeded test store).
+   */
+  async saveAsync(record: WebhookEndpointRecord): Promise<WebhookEndpointRecord> {
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        this.endpoints.set(record.id, record);
+        return record;
+      }
+      throw new SuperadminWebhooksEndpointsInternalException('WEBHOOKS.ENDPOINTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      await this.dataSource.query(
+        `INSERT INTO public.superadmin_webhooks_endpoints_records (id, payload, updated_at, deleted_at)
+         VALUES ($1, $2::jsonb, NOW(), NULL)
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
+        [record.id, JSON.stringify(record)],
+      );
+      this.endpoints.set(record.id, record);
+      return record;
+    } catch (error) {
+      throw new SuperadminWebhooksEndpointsInternalException(
+        `WEBHOOKS.ENDPOINTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
+    }
   }
 }

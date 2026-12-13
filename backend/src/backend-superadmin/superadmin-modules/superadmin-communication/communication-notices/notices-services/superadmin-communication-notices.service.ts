@@ -1,15 +1,32 @@
-// RESPONSIBILITY: Application service for communication-notices (communication notices): orchestrates SuperadminCommunicationNoticesOverviewRepository; owns no SQL (Rule 7).
-// FLOW: SuperadminCommunicationNoticesCommandController | SuperadminCommunicationNoticesQueryController -> SuperadminCommunicationNoticesService -> SuperadminCommunicationNoticesOverviewRepository
+// RESPONSIBILITY: Application service for communication-notices: enforces RBAC, validates notice metadata & calendar dates, and orchestrates SuperadminCommunicationNoticesOverviewRepository.
+// FLOW: Controllers -> SuperadminCommunicationNoticesService -> SuperadminCommunicationNoticesOverviewRepository
 
 import { randomUUID } from 'node:crypto';
 
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
-
+import { Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
+import { validateNoticeDate } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
+import {
+  SuperadminCommunicationNoticesInternalException,
+  SuperadminCommunicationNoticesNotFoundException,
+  SuperadminCommunicationNoticesValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-exceptions/superadmin-communication-notices-exceptions.js';
 import { SuperadminCommunicationNoticesOverviewRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-overview.repository.js';
+import type { CommunicationNoticeRecord } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-types/superadmin-communication-notices-record.types.js';
+
+export type { CommunicationNoticeRecord };
+
+function isStrictIsoCalendarDate(value: string): boolean {
+  try {
+    validateNoticeDate(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export const SuperadminCommunicationNoticeCreateSchema = z
   .object({
@@ -18,7 +35,7 @@ export const SuperadminCommunicationNoticeCreateSchema = z
     validTill: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
-      .refine((v) => !Number.isNaN(new Date(`${v}T00:00:00.000Z`).getTime())),
+      .refine(isStrictIsoCalendarDate, { message: 'validTill must be a valid calendar YYYY-MM-DD date' }),
     targetLibrariesCount: z.coerce.number().int().min(1).default(1),
   })
   .strict();
@@ -30,89 +47,142 @@ export const SuperadminCommunicationNoticeUpdateSchema = z
     validTill: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
-      .refine((v) => !Number.isNaN(new Date(`${v}T00:00:00.000Z`).getTime()))
+      .refine(isStrictIsoCalendarDate, { message: 'validTill must be a valid calendar YYYY-MM-DD date' })
       .optional(),
     targetLibrariesCount: z.coerce.number().int().min(1).optional(),
   })
   .strict();
 
-import type { CommunicationNoticeRecord } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-types/superadmin-communication-notices-record.types.js';
-export type { CommunicationNoticeRecord };
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export interface SuperadminCommunicationNoticesActor {
+  actorId: string;
+  roleId: string;
+  permissions: readonly string[];
+}
 
 /**
- * superadmin-communication-notices.service implementation.
+ * Application service for publishing, updating, listing, broadcasting, and soft-deleting communication notices.
  */
 @Injectable()
 export class SuperadminCommunicationNoticesService {
-  private readonly repo: SuperadminCommunicationNoticesOverviewRepository;
+  constructor(@Optional() private readonly repo?: SuperadminCommunicationNoticesOverviewRepository) {}
 
-  constructor(@Optional() repository?: SuperadminCommunicationNoticesOverviewRepository) {
-    this.repo = repository ?? new SuperadminCommunicationNoticesOverviewRepository();
-  }
-
-  private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
+  private assertAuth(actor: SuperadminCommunicationNoticesActor, perm: string): void {
     assertSuperadminActor(actor, perm, 'COMMUNICATION.NOTICES.FORBIDDEN');
   }
 
+  private assertRepository(): SuperadminCommunicationNoticesOverviewRepository {
+    if (!this.repo) {
+      throw new SuperadminCommunicationNoticesInternalException('Communication notices repository is not available');
+    }
+    return this.repo;
+  }
+
+  private assertValidNoticeId(id: string): void {
+    if (!id || !UUID_REGEX.test(id.trim())) {
+      throw new SuperadminCommunicationNoticesValidationException('id must be a valid UUID');
+    }
+  }
+
   /**
-   * @description Executes list operation.
-   * @returns Promise resolving to the operation result.
+   * Lists communication notices in JSON or compact RAG markdown format.
    */
-  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {
+  async list(
+    actor: SuperadminCommunicationNoticesActor,
+    format?: 'json' | 'rag',
+  ): Promise<
+    | { total: number; items: CommunicationNoticeRecord[] }
+    | { format: 'rag'; module: 'superadmin-communication-notices'; document: string }
+  > {
     this.assertAuth(actor, 'superadmin.communication.notices.view');
-    const items = await this.repo.findAllAsync();
+    const items = await this.assertRepository().findAllAsync();
     if (format === 'rag') {
-      const lines = ['# Superadmin Communication Notices', ...items.map((n) => `- [${n.id}] ${n.title} (Valid till ${n.validTill}) | ${n.status}`)];
-      return { format: 'rag' as const, module: 'superadmin-communication-notices' as const, document: lines.join('\n') };
+      const lines = [
+        '# Superadmin Communication Notices',
+        ...items.map((n) => `- [${n.id}] ${n.title} (Valid till ${n.validTill}) | ${n.status}`),
+      ];
+      return {
+        format: 'rag' as const,
+        module: 'superadmin-communication-notices' as const,
+        document: lines.join('\n'),
+      };
     }
     return { total: items.length, items };
   }
 
   /**
-   * @description Executes publish operation.
-   * @returns Promise resolving to the operation result.
+   * Publishes a new active communication notice.
    */
-  async publish(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async publish(actor: SuperadminCommunicationNoticesActor, rawInput: unknown): Promise<CommunicationNoticeRecord> {
     this.assertAuth(actor, 'superadmin.communication.notices.create');
     const parsed = SuperadminCommunicationNoticeCreateSchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
+    if (!parsed.success) {
+      throw new SuperadminCommunicationNoticesValidationException(parsed.error.message);
+    }
     const notice: CommunicationNoticeRecord = {
       id: randomUUID(),
       ...parsed.data,
       status: 'ACTIVE',
       createdAt: new Date().toISOString(),
     };
-    return this.repo.saveAsync(notice);
+    return this.assertRepository().saveAsync(notice);
   }
 
-  async update(actor: { actorId: string; roleId: string; permissions: readonly string[] }, id: string, rawInput: unknown) {
+  /**
+   * Updates an existing communication notice by UUID.
+   */
+  async update(
+    actor: SuperadminCommunicationNoticesActor,
+    id: string,
+    rawInput: unknown,
+  ): Promise<CommunicationNoticeRecord> {
     this.assertAuth(actor, 'superadmin.communication.notices.update');
+    this.assertValidNoticeId(id);
     const parsed = SuperadminCommunicationNoticeUpdateSchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
-    const existing = await this.repo.findByIdAsync(id);
-    if (!existing) throw new NotFoundException(`COMMUNICATION.NOTICES.NOT_FOUND:${id}`);
+    if (!parsed.success) {
+      throw new SuperadminCommunicationNoticesValidationException(parsed.error.message);
+    }
+    const repo = this.assertRepository();
+    const existing = await repo.findByIdAsync(id);
+    if (!existing) {
+      throw new SuperadminCommunicationNoticesNotFoundException(id);
+    }
     const updated: CommunicationNoticeRecord = {
       ...existing,
       ...parsed.data,
     };
-    return this.repo.saveAsync(updated);
+    return repo.saveAsync(updated);
   }
 
-  async remove(actor: { actorId: string; roleId: string; permissions: readonly string[] }, id: string) {
+  /**
+   * Soft-deletes a communication notice by UUID.
+   */
+  async remove(actor: SuperadminCommunicationNoticesActor, id: string): Promise<{ id: string; deleted: true }> {
     this.assertAuth(actor, 'superadmin.communication.notices.delete');
-    const deleted = await this.repo.softDeleteAsync(id);
-    if (!deleted) throw new NotFoundException(`COMMUNICATION.NOTICES.NOT_FOUND:${id}`);
+    this.assertValidNoticeId(id);
+    const deleted = await this.assertRepository().softDeleteAsync(id);
+    if (!deleted) {
+      throw new SuperadminCommunicationNoticesNotFoundException(id);
+    }
     return { id, deleted: true };
   }
 
-  async broadcast(actor: { actorId: string; roleId: string; permissions: readonly string[] }, id: string) {
+  /**
+   * Records a broadcast timestamp on an existing notice.
+   */
+  async broadcast(actor: SuperadminCommunicationNoticesActor, id: string): Promise<CommunicationNoticeRecord> {
     this.assertAuth(actor, 'superadmin.communication.notices.update');
-    const existing = await this.repo.findByIdAsync(id);
-    if (!existing) throw new NotFoundException(`COMMUNICATION.NOTICES.NOT_FOUND:${id}`);
+    this.assertValidNoticeId(id);
+    const repo = this.assertRepository();
+    const existing = await repo.findByIdAsync(id);
+    if (!existing) {
+      throw new SuperadminCommunicationNoticesNotFoundException(id);
+    }
     const updated: CommunicationNoticeRecord = {
       ...existing,
       lastBroadcastAt: new Date().toISOString(),
     };
-    return this.repo.saveAsync(updated);
+    return repo.saveAsync(updated);
   }
 }

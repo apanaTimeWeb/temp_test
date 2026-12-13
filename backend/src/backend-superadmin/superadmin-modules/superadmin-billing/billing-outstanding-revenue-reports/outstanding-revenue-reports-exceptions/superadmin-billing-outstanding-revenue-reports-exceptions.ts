@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Typed exception classes and error codes for billing-outstanding-revenue-reports.
-// FLOW: SuperadminBillingOutstandingRevenueReportsQueryService -> SuperadminOutstandingRevenueReportsForbiddenException -> HTTP error mapping
+// FLOW: QueryService / ReadRepository -> SuperadminOutstandingRevenueReports*Exception -> HTTP error mapping
 
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, InternalServerErrorException } from '@nestjs/common';
 
 export class SuperadminOutstandingRevenueReportsForbiddenException extends ForbiddenException {
   constructor(message = 'BILLING.OUTSTANDING_REPORTS.FORBIDDEN') {
@@ -11,6 +11,12 @@ export class SuperadminOutstandingRevenueReportsForbiddenException extends Forbi
 
 export class SuperadminOutstandingRevenueReportsValidationException extends BadRequestException {
   constructor(message = 'BILLING.OUTSTANDING_REPORTS.VALIDATION_FAILED') {
+    super(message);
+  }
+}
+
+export class SuperadminOutstandingRevenueReportsInternalException extends InternalServerErrorException {
+  constructor(message = 'BILLING.OUTSTANDING_REPORTS.INTERNAL_ERROR') {
     super(message);
   }
 }

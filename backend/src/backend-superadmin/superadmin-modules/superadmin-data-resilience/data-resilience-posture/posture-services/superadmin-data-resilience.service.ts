@@ -1,32 +1,59 @@
-// RESPONSIBILITY: Application service for data-resilience-posture (data resilience): orchestrates SuperadminDataResilienceRepository; owns no SQL (Rule 7).
-// FLOW: SuperadminDataResilienceController -> SuperadminDataResilienceService -> SuperadminDataResilienceRepository
+// RESPONSIBILITY: Application service for data-resilience-posture: enforces RBAC and orchestrates SuperadminDataResilienceRepository.
+// FLOW: Controllers -> SuperadminDataResilienceService -> SuperadminDataResilienceRepository
 
-import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+
+import { Injectable, Optional } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
+import { SuperadminDataResilienceInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-exceptions/superadmin-data-resilience-posture-exceptions.js';
 import {
-  SuperadminDataResilienceRepository,
   type DataResiliencePostureRecord,
+  type QuickBackupCommandRecord,
+  SuperadminDataResilienceRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-repositories/superadmin-data-resilience.repository.js';
 
+export interface SuperadminDataResilienceActor {
+  actorId: string;
+  roleId: string;
+  permissions: readonly string[];
+}
+
 /**
- * superadmin-data-resilience.service implementation.
+ * Application service for superadmin data resilience posture queries and quick-backup triggers.
  */
 @Injectable()
 export class SuperadminDataResilienceService {
-  private readonly repo: SuperadminDataResilienceRepository;
+  constructor(@Optional() private readonly repo?: SuperadminDataResilienceRepository) {}
 
-  constructor(@Optional() repository?: SuperadminDataResilienceRepository) {
-    this.repo = repository ?? new SuperadminDataResilienceRepository();
+  private assertRepository(): SuperadminDataResilienceRepository {
+    if (!this.repo) {
+      throw new SuperadminDataResilienceInternalException('Data resilience repository is not available');
+    }
+    return this.repo;
   }
 
-  getPosture(actor: {
-    actorId: string;
-    roleId: string;
-    permissions: readonly string[];
-  }): DataResiliencePostureRecord {
+  /**
+   * Returns current data resilience posture metrics from PostgreSQL.
+   */
+  async getPosture(actor: SuperadminDataResilienceActor): Promise<DataResiliencePostureRecord> {
     assertSuperadminActor(actor, 'superadmin.data_resilience.view', 'DATA_RESILIENCE.FORBIDDEN');
-    return this.repo.getPosture();
+    return this.assertRepository().getPostureAsync();
+  }
+
+  /**
+   * Queues a full-platform quick backup in PostgreSQL with fail-closed QUEUED status.
+   */
+  async triggerQuickBackup(actor: SuperadminDataResilienceActor): Promise<QuickBackupCommandRecord> {
+    assertSuperadminActor(actor, 'superadmin.data_resilience.manage', 'DATA_RESILIENCE.FORBIDDEN');
+    const entry: QuickBackupCommandRecord = {
+      id: randomUUID(),
+      scope: 'PLATFORM_FULL',
+      status: 'QUEUED',
+      actorId: actor.actorId,
+      createdAt: new Date().toISOString(),
+    };
+    return this.assertRepository().queueQuickBackupAsync(entry);
   }
 }

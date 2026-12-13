@@ -1,14 +1,13 @@
 // RESPONSIBILITY: HTTP boundary of security-threats: serves GET /superadmin/security/threats; verifies the actor via guards and delegates to SuperadminSecurityThreatsService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSecurityThreatsQueryController -> SuperadminSecurityThreatsService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
-import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 
 import { SuperadminSecurityThreatsService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-services/superadmin-security-threats.service.js';
 
@@ -19,17 +18,25 @@ import { SuperadminSecurityThreatsService } from '@/backend-superadmin/superadmi
 export class SuperadminSecurityThreatsQueryController {
   constructor(private readonly service: SuperadminSecurityThreatsService) {}
 
-  @ApiOperation({ summary: 'GET security-threats (root)' })
-  @Get()
-  list(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
-    @Query('format') format?: string) {
-    if (format === 'rag') {
-      return Promise.resolve(this.service.list(this.extractActor(req))).then((res) => ({ format: 'rag', data: res }));
-    }
-    return this.service.list(this.extractActor(req));
-  }
-
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return resolveVerifiedSuperadminActor(req);
+  }
+
+  @ApiOperation({ summary: 'GET security-threats (root)' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: 200, description: 'Security threats listed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
+  @Get()
+  async list(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('format') format?: string,
+  ) {
+    const res = await this.service.list(this.extractActor(req));
+    if (format === 'rag') {
+      return { format: 'rag', data: res };
+    }
+    return res;
   }
 }

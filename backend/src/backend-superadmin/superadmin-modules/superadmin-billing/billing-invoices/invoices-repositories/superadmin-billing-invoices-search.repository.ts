@@ -1,22 +1,24 @@
-// RESPONSIBILITY: Persistence layer for billing-invoices (search): parameterized data access on superadmin_billing_invoices_records, superadmin_billing_failure_policies; ORM rows never leave this layer (Rule 89).
-// FLOW: SuperadminBillingInvoicesCreditNoteIssueService | SuperadminBillingInvoicesInvoiceCreateService | SuperadminBillingInvoicesInvoiceDetailQueryService | SuperadminBillingInvoicesInvoiceListQueryService | +2 more -> SuperadminBillingInvoicesSearchRepository -> PostgreSQL (superadmin_billing_invoices_records, superadmin_billing_failure_policies)
-// ARCHITECTURE-EXCEPTION: Rule 75 [atomic search + DDL bootstrap repository within 1.5x ceiling (<= 300 lines)] [2026-12-10]
+// RESPONSIBILITY: Persistence layer for billing-invoices (search): parameterized PostgreSQL access on superadmin_billing_invoices_records and superadmin_billing_failure_policies (no runtime DDL, fail-closed when DataSource unavailable unless explicitly seeded in offline test harness).
+// FLOW: Services -> SuperadminBillingInvoicesSearchRepository -> PostgreSQL
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+
+import { SuperadminBillingInvoicesInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
 import type {
   SuperadminBillingInvoiceRecord,
   SuperadminPaymentFailurePolicy,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 /**
- * superadmin-billing-invoices-search.repository implementation.
+ * Authoritative persistence repository for billing invoices and payment failure policies.
  */
 @Injectable()
 export class SuperadminBillingInvoicesSearchRepository {
   private readonly records = new Map<string, SuperadminBillingInvoiceRecord>();
+  private seededForOfflineTest = false;
   private failurePolicy: SuperadminPaymentFailurePolicy = {
     maxRetries: 3,
     retryIntervalHours: 24,
@@ -26,58 +28,47 @@ export class SuperadminBillingInvoicesSearchRepository {
     notifyEmailOnFailure: true,
     updatedAt: '2026-01-01T00:00:00.000Z',
   };
-  private schemaEnsured = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_billing_invoices_records (
-        id TEXT PRIMARY KEY,
-        invoice_number TEXT NOT NULL,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_billing_failure_policies (
-        id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource!.query(`ALTER TABLE public.superadmin_billing_invoices_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
-    await this.dataSource!.query(`ALTER TABLE public.superadmin_billing_failure_policies ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
-    this.schemaEnsured = true;
-    return true;
+  private assertDbOrTestHarness(): DataSource | null {
+    if (this.dataSource) {
+      if (!this.dataSource.isInitialized) {
+        throw new SuperadminBillingInvoicesInternalException(
+          'PostgreSQL DataSource is not initialized for billing invoices',
+        );
+      }
+      return this.dataSource;
+    }
+    if (this.seededForOfflineTest) {
+      return null;
+    }
+    throw new SuperadminBillingInvoicesInternalException(
+      'PostgreSQL DataSource is required for billing invoices persistence',
+    );
   }
 
   private async loadAllRecords(): Promise<readonly SuperadminBillingInvoiceRecord[]> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
+    const ds = this.assertDbOrTestHarness();
+    if (!ds) {
+      return Array.from(this.records.values());
+    }
+    try {
+      const rows = (await ds.query(
         `SELECT payload FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: SuperadminBillingInvoiceRecord }>;
-      if (rows.length > 0) return rows.map((r) => r.payload);
-      if (this.records.size > 0) {
-        for (const rec of this.records.values()) {
-          await this.dataSource!.query(
-            `INSERT INTO public.superadmin_billing_invoices_records (id, invoice_number, payload, updated_at)
-             VALUES ($1, $2, $3::jsonb, NOW()) ON CONFLICT (id) DO NOTHING`,
-            [rec.id, rec.invoiceNumber, JSON.stringify(rec)],
-          );
-        }
-      }
+      return rows.map((r) => r.payload);
+    } catch (error: unknown) {
+      if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
+      throw new SuperadminBillingInvoicesInternalException('Failed to load billing invoices from PostgreSQL');
     }
-    return Array.from(this.records.values());
   }
 
   /**
-   * @description Executes seed operation.
-   * @returns Operation result.
+   * Test-harness-only seeder when constructed without a PostgreSQL DataSource.
    */
   seed(records: readonly SuperadminBillingInvoiceRecord[]): void {
+    this.seededForOfflineTest = true;
     this.records.clear();
     for (const item of records) {
       this.records.set(item.id, item);
@@ -85,48 +76,53 @@ export class SuperadminBillingInvoicesSearchRepository {
   }
 
   /**
-   * @description Executes save operation.
-   * @returns Operation result.
+   * Synchronous save for offline test harness only.
    */
   save(record: SuperadminBillingInvoiceRecord): void {
+    if (!this.seededForOfflineTest) {
+      throw new SuperadminBillingInvoicesInternalException('Synchronous save is only supported in offline test harness');
+    }
     this.records.set(record.id, record);
   }
 
   /**
-   * @description Executes saveAsync operation.
-   * @returns Promise resolving to the operation result.
+   * Persists an invoice record in PostgreSQL (or seeded test harness).
    */
   async saveAsync(record: SuperadminBillingInvoiceRecord): Promise<void> {
-    this.records.set(record.id, record);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
+    const ds = this.assertDbOrTestHarness();
+    if (!ds) {
+      this.records.set(record.id, record);
+      return;
+    }
+    try {
+      await ds.query(
         `INSERT INTO public.superadmin_billing_invoices_records (id, invoice_number, payload, updated_at)
          VALUES ($1, $2, $3::jsonb, NOW())
          ON CONFLICT (id) DO UPDATE SET invoice_number = EXCLUDED.invoice_number, payload = EXCLUDED.payload, updated_at = NOW()`,
         [record.id, record.invoiceNumber, JSON.stringify(record)],
       );
+    } catch (error: unknown) {
+      if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
+      throw new SuperadminBillingInvoicesInternalException('Failed to persist billing invoice in PostgreSQL');
     }
   }
 
   /**
-   * @description Executes all operation.
-   * @returns Operation result.
+   * Synchronous list for offline test harness only.
    */
   all(): readonly SuperadminBillingInvoiceRecord[] {
     return Array.from(this.records.values());
   }
 
   /**
-   * @description Executes allAsync operation.
-   * @returns Promise resolving to the operation result.
+   * Returns all non-deleted billing invoice records.
    */
   async allAsync(): Promise<readonly SuperadminBillingInvoiceRecord[]> {
     return this.loadAllRecords();
   }
 
   /**
-   * @description Executes findByIdOrNumber operation.
-   * @returns Operation result.
+   * Synchronous lookup for offline test harness only.
    */
   findByIdOrNumber(idOrNumber: string): SuperadminBillingInvoiceRecord | null {
     const direct = this.records.get(idOrNumber);
@@ -138,48 +134,53 @@ export class SuperadminBillingInvoicesSearchRepository {
   }
 
   /**
-   * @description Executes findByIdOrNumberAsync operation.
-   * @returns Promise resolving to the operation result.
+   * Finds a non-deleted invoice by UUID or invoice number.
    */
   async findByIdOrNumberAsync(idOrNumber: string): Promise<SuperadminBillingInvoiceRecord | null> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL AND id = $1 OR invoice_number = $1 LIMIT 1`,
+    const ds = this.assertDbOrTestHarness();
+    if (!ds) {
+      return this.findByIdOrNumber(idOrNumber);
+    }
+    try {
+      const rows = (await ds.query(
+        `SELECT payload FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL AND (id = $1 OR invoice_number = $1) LIMIT 1`,
         [idOrNumber],
       )) as Array<{ payload: SuperadminBillingInvoiceRecord }>;
-      if (rows[0]?.payload) return rows[0].payload;
+      return rows[0]?.payload ?? null;
+    } catch (error: unknown) {
+      if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
+      throw new SuperadminBillingInvoicesInternalException('Failed to query billing invoice from PostgreSQL');
     }
-    return this.findByIdOrNumber(idOrNumber);
   }
 
   /**
-   * @description Executes getFailurePolicy operation.
-   * @returns Operation result.
+   * Synchronous policy getter for offline test harness only.
    */
   getFailurePolicy(): SuperadminPaymentFailurePolicy {
     return this.failurePolicy;
   }
 
   /**
-   * @description Executes getFailurePolicyAsync operation.
-   * @returns Promise resolving to the operation result.
+   * Returns the platform payment failure policy from PostgreSQL (or seeded test harness).
    */
   async getFailurePolicyAsync(): Promise<SuperadminPaymentFailurePolicy> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
+    const ds = this.assertDbOrTestHarness();
+    if (!ds) {
+      return this.failurePolicy;
+    }
+    try {
+      const rows = (await ds.query(
         `SELECT payload FROM public.superadmin_billing_failure_policies WHERE deleted_at IS NULL AND id = 'default' LIMIT 1`,
       )) as Array<{ payload: SuperadminPaymentFailurePolicy }>;
-      if (rows[0]?.payload) {
-        this.failurePolicy = rows[0].payload;
-        return rows[0].payload;
-      }
+      return rows[0]?.payload ?? this.failurePolicy;
+    } catch (error: unknown) {
+      if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
+      throw new SuperadminBillingInvoicesInternalException('Failed to query payment failure policy from PostgreSQL');
     }
-    return this.failurePolicy;
   }
 
   /**
-   * @description Executes saveFailurePolicy operation.
-   * @returns Operation result.
+   * Synchronous policy setter for offline test harness only.
    */
   saveFailurePolicy(policy: SuperadminPaymentFailurePolicy): SuperadminPaymentFailurePolicy {
     this.failurePolicy = policy;
@@ -187,20 +188,27 @@ export class SuperadminBillingInvoicesSearchRepository {
   }
 
   /**
-   * @description Executes saveFailurePolicyAsync operation.
-   * @returns Promise resolving to the operation result.
+   * Persists the platform payment failure policy in PostgreSQL (or seeded test harness).
    */
   async saveFailurePolicyAsync(policy: SuperadminPaymentFailurePolicy): Promise<SuperadminPaymentFailurePolicy> {
-    this.failurePolicy = policy;
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
+    const ds = this.assertDbOrTestHarness();
+    if (!ds) {
+      this.failurePolicy = policy;
+      return this.failurePolicy;
+    }
+    try {
+      const rows = (await ds.query(
         `INSERT INTO public.superadmin_billing_failure_policies (id, payload, updated_at)
          VALUES ('default', $1::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
+         RETURNING payload`,
         [JSON.stringify(policy)],
-      );
+      )) as Array<{ payload?: SuperadminPaymentFailurePolicy }>;
+      return rows[0]?.payload ?? policy;
+    } catch (error: unknown) {
+      if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
+      throw new SuperadminBillingInvoicesInternalException('Failed to persist payment failure policy in PostgreSQL');
     }
-    return this.failurePolicy;
   }
 
   list(filters: {

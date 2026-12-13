@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of system-health-overview: serves GET /superadmin/system/health-overview; verifies the actor via guards and delegates to SuperadminSystemHealthOverviewService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSystemHealthOverviewController -> SuperadminSystemHealthOverviewService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -9,6 +9,7 @@ import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/sup
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 
+import { SuperadminSystemHealthOverviewQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-dto/superadmin-system-health-overview-query.dto.js';
 import { SuperadminSystemHealthOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-services/superadmin-system-health-overview.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
@@ -18,14 +19,15 @@ import { SuperadminSystemHealthOverviewService } from '@/backend-superadmin/supe
 export class SuperadminSystemHealthOverviewController {
   constructor(private readonly service: SuperadminSystemHealthOverviewService) {}
 
-  @ApiOperation({ summary: 'GET system-health-overview (root)' })
+  @ApiOperation({ summary: 'Get system health overview (supports ?format=rag)' })
+  @ApiResponse({ status: 200, description: 'System health overview retrieved successfully.' })
+  @ApiResponse({ status: 400, description: 'Invalid query parameters.' })
+  @ApiResponse({ status: 403, description: 'Forbidden: missing superadmin.system.health.view permission.' })
   @Get()
-  getHealth(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
-    @Query('format') format?: string
+  getHealth(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query() query: SuperadminSystemHealthOverviewQueryDto = {},
   ) {
-    const ragRequested = format === 'rag';
-    void ragRequested;
-    
-    return this.service.getHealth(resolveVerifiedSuperadminActor(req));
+    return this.service.getHealth(resolveVerifiedSuperadminActor(req), query);
   }
 }

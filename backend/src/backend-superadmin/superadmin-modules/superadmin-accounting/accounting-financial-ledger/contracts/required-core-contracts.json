@@ -3,12 +3,17 @@
   "role": "superadmin",
   "domain": "superadmin-accounting",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "PaginationUtils",
+    "ImmutableBaseEntity",
+    "BaseMasterEntity"
+  ],
   "emittedEvents": [],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "accounting-financial-ledger",
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

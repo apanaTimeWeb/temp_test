@@ -1,16 +1,19 @@
 // RESPONSIBILITY: HTTP boundary of libraries-overview: serves GET /superadmin/libraries/directory/plans, GET /superadmin/libraries/directory/:libraryId/organization, GET /superadmin/libraries/directory; verifies the actor via guards and delegates to LibraryDirectoryQueryService (no business logic or SQL).
 // FLOW: HTTP request -> LibraryDirectoryQueryController -> LibraryDirectoryQueryService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 // Serve a bounded library directory page through the platform authentication and error contracts.
-import { Controller, Get, Header, Inject, Param, Query, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Inject, Param, Query, Req, Res, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 import { newRequestId } from '@/core/http/services/core-platform-request.service.js';
 import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
 
+import { mapLibrariesOverviewToRagMarkdown } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-mappers/superadmin-libraries-overview-rag.mapper.js';
 import { LibraryDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-library-directory-query.service.js';
+import type { LibraryOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-types/superadmin-libraries-overview-types.js';
 
 type DirectoryRequest = { headers: { authorization?: string }; socket: { remoteAddress?: string } };
 type DirectoryResponse = { setHeader(key: string, value: string): void };
@@ -19,25 +22,34 @@ type DirectoryResponse = { setHeader(key: string, value: string): void };
 @ApiTags('Superadmin - libraries-overview')
 @Controller(['api/v1/superadmin/libraries/directory', 'api/v1/superadmin/libraries'])
 @UseGuards(CorePlatformJwtGuard)
+@UsePipes(new SuperadminValidationPipe())
 @UseFilters(CoreApiExceptionFilter)
 export class LibraryDirectoryQueryController {
   constructor(@Inject(LibraryDirectoryQueryService) private readonly directory: LibraryDirectoryQueryService) {}
 
   @ApiOperation({ summary: 'GET libraries-overview (plans)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Library plans retrieved successfully.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
   @Get('plans')
   @Header('Cache-Control', 'no-store')
-  async plans(@Req() request: DirectoryRequest, @Query() query: unknown, @Res({ passthrough: true }) response: DirectoryResponse,
-    @Query('format') format?: string
+  async plans(
+    @Req() request: DirectoryRequest,
+    @Query() query: unknown,
+    @Res({ passthrough: true }) response: DirectoryResponse,
+    @Query('format') format?: string,
   ) {
-    const ragRequested = format === 'rag';
-    void ragRequested;
     const id = newRequestId();
     const result = await this.directory.plans(request.headers.authorization, request.socket.remoteAddress, id, query);
     response.setHeader('X-Request-Id', id);
+    if (format === 'rag') {
+      return { format: 'rag', module: 'libraries-overview-plans', data: result };
+    }
     return result;
   }
 
   @ApiOperation({ summary: 'GET libraries-overview (:libraryId/organization)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Library organization retrieved successfully.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Library not found.' })
   @Get(':libraryId/organization')
   @Header('Cache-Control', 'no-store')
   async organization(@Req() request: DirectoryRequest, @Param('libraryId') libraryId: string, @Res({ passthrough: true }) response: DirectoryResponse) {
@@ -48,16 +60,23 @@ export class LibraryDirectoryQueryController {
   }
 
   @ApiOperation({ summary: 'GET libraries-overview (root)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Library directory retrieved successfully.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid directory filter query.' })
   @Get()
   @Header('Cache-Control', 'no-store')
   async list(
     @Req() request: DirectoryRequest,
     @Query() query: unknown,
     @Res({ passthrough: true }) response: DirectoryResponse,
+    @Query('format') format?: string,
   ) {
     const requestId = newRequestId();
     const result = await this.directory.list(request.headers.authorization, request.socket.remoteAddress, requestId, query);
     response.setHeader('X-Request-Id', requestId);
+    if (format === 'rag') {
+      const items = ((result as { data?: { items?: readonly LibraryOverviewDomainRecord[] } })?.data?.items ?? []) as readonly LibraryOverviewDomainRecord[];
+      return { format: 'rag', module: 'libraries-overview', document: mapLibrariesOverviewToRagMarkdown(items) };
+    }
     return result;
   }
 }

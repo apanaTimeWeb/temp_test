@@ -1,11 +1,19 @@
-// RESPONSIBILITY: Application service for security-password-policy (security password policy): orchestrates domain rules; owns no SQL (Rule 7).
-// FLOW: SuperadminSecurityPasswordPolicyCommandController | SuperadminSecurityPasswordPolicyQueryController -> SuperadminSecurityPasswordPolicyService -> domain rules only
+// RESPONSIBILITY: Application service for security-password-policy: orchestrates SuperadminSecurityPasswordPolicyReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSecurityPasswordPolicyCommandController | SuperadminSecurityPasswordPolicyQueryController -> SuperadminSecurityPasswordPolicyService -> SuperadminSecurityPasswordPolicyReadRepository
 
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import {
+  SuperadminSecurityPasswordPolicyNotFoundException,
+  SuperadminSecurityPasswordPolicyValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-exceptions/superadmin-security-password-policy-exceptions.js';
+import {
+  SuperadminSecurityPasswordPolicyReadRepository,
+  type SuperadminSecurityPasswordPolicyRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-read.repository.js';
 
 export const SuperadminSecurityPasswordPolicySchema = z
   .object({
@@ -16,41 +24,60 @@ export const SuperadminSecurityPasswordPolicySchema = z
   })
   .strict();
 
-export type SuperadminSecurityPasswordPolicy = z.infer<typeof SuperadminSecurityPasswordPolicySchema> & {
-  readonly updatedAt: string;
-};
+export type SuperadminSecurityPasswordPolicy = SuperadminSecurityPasswordPolicyRecord;
 
 /**
  * superadmin-security-password-policy.service implementation.
  */
 @Injectable()
 export class SuperadminSecurityPasswordPolicyService {
-  private policy: SuperadminSecurityPasswordPolicy = {
-    upper: true,
-    symbol: true,
-    length: 12,
-    expiry: 90,
-    updatedAt: '2026-06-01T00:00:00.000Z',
-  };
+  private readonly repo: SuperadminSecurityPasswordPolicyReadRepository;
 
-  /**
-   * @description Executes getPolicy operation.
-   * @returns Operation result.
-   */
-  getPolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    assertSuperadminActor(actor, 'superadmin.security.password_policy.view', 'SECURITY.PASSWORD_POLICY.FORBIDDEN');
-    return this.policy;
+  constructor(@Optional() repository?: SuperadminSecurityPasswordPolicyReadRepository) {
+    this.repo = repository ?? new SuperadminSecurityPasswordPolicyReadRepository();
   }
 
   /**
-   * @description Executes updatePolicy operation.
-   * @returns Operation result.
+   * @description Seeds password policy strictly for offline unit test harnesses.
    */
-  updatePolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  seed(policy: SuperadminSecurityPasswordPolicy | null): void {
+    this.repo.seed(policy);
+  }
+
+  /**
+   * @description Retrieves the persisted password policy.
+   */
+  async getPolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.security.password_policy.view', 'SECURITY.PASSWORD_POLICY.FORBIDDEN');
+    const policy = await this.repo.getPolicyAsync();
+    if (!policy) {
+      throw new SuperadminSecurityPasswordPolicyNotFoundException(
+        'SECURITY.PASSWORD_POLICY.NOT_FOUND',
+        'No password policy has been configured yet.',
+      );
+    }
+    return policy;
+  }
+
+  /**
+   * @description Validates and persists the password policy.
+   */
+  async updatePolicy(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    rawInput: unknown,
+  ) {
     assertSuperadminActor(actor, 'superadmin.security.password_policy.update', 'SECURITY.PASSWORD_POLICY.FORBIDDEN');
     const parsed = SuperadminSecurityPasswordPolicySchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
-    this.policy = { ...parsed.data, updatedAt: new Date().toISOString() };
-    return this.policy;
+    if (!parsed.success) {
+      throw new SuperadminSecurityPasswordPolicyValidationException(
+        'SECURITY.PASSWORD_POLICY.VALIDATION_FAILED',
+        parsed.error.message,
+      );
+    }
+    const nextPolicy: SuperadminSecurityPasswordPolicy = {
+      ...parsed.data,
+      updatedAt: new Date().toISOString(),
+    };
+    return this.repo.savePolicyAsync(nextPolicy);
   }
 }

@@ -3,6 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import type { DataSource } from 'typeorm';
+
+import { SuperadminUsersDirectoryInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-exceptions/superadmin-users-directory-exceptions.js';
+import { SuperadminUsersDirectorySearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-repositories/superadmin-users-directory-search.repository.js';
 import { createUsersDirectoryHarness } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-tests/harness/users-directory.harness.js';
 
 test('users-directory lists, creates user, dispatches whatsapp, and emits RAG', async () => {
@@ -25,7 +29,7 @@ test('users-directory lists, creates user, dispatches whatsapp, and emits RAG', 
   assert.equal(created.success, true);
   assert.equal(stubs.auditLog.length, 1);
 
-  const wa = whatsappService.execute(actor, {
+  const wa = await whatsappService.execute(actor, {
     userIds: ['usr-001', 'usr-003'],
     message: 'Security audit reminder',
   });
@@ -35,4 +39,32 @@ test('users-directory lists, creates user, dispatches whatsapp, and emits RAG', 
   const rag = await userService.list(actor, { format: 'rag' });
   assert.ok('format' in rag && rag.format === 'rag');
   assert.match(rag.document, /# Superadmin Users Directory/);
+});
+
+test('users-directory repository fails closed when DataSource is unavailable and not seeded', async () => {
+  const repo = new SuperadminUsersDirectorySearchRepository(undefined);
+  await assert.rejects(
+    () => repo.allAsync(),
+    (err: unknown) => err instanceof SuperadminUsersDirectoryInternalException,
+  );
+  await assert.rejects(
+    () => repo.findByIdAsync('usr-001'),
+    (err: unknown) => err instanceof SuperadminUsersDirectoryInternalException,
+  );
+});
+
+test('users-directory repository uses parenthesized deleted_at predicate in username/email lookup', async () => {
+  const calls: Array<{ sql: string; params?: unknown[] }> = [];
+  const ds = {
+    isInitialized: true,
+    query: async (sql: string, params?: unknown[]) => {
+      calls.push({ sql, params });
+      return [];
+    },
+  } as unknown as DataSource;
+
+  const repo = new SuperadminUsersDirectorySearchRepository(ds);
+  await repo.findByUsernameOrEmailAsync('alice', 'alice@example.com');
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].sql, /WHERE deleted_at IS NULL AND \(LOWER\(username\) = LOWER\(\$1\) OR LOWER\(email\) = LOWER\(\$2\)\)/);
 });

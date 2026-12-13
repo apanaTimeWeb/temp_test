@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of settings-general: serves PUT /superadmin/settings/general, PATCH /superadmin/settings/general, POST /superadmin/settings/general/reset; verifies the actor via guards and delegates to SuperadminSettingsGeneralService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSettingsGeneralCommandController -> SuperadminSettingsGeneralService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Patch, Post, Put, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -19,26 +19,45 @@ import { SuperadminSettingsGeneralService } from '@/backend-superadmin/superadmi
 export class SuperadminSettingsGeneralCommandController {
   constructor(private readonly service: SuperadminSettingsGeneralService) {}
 
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
+  }
+
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'PUT settings-general (root)' })
+  @ApiResponse({ status: 200, description: 'General settings updated.' })
+  @ApiResponse({ status: 400, description: 'Invalid general settings payload.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Put()
-  updateGeneral(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+  updateGeneral(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: unknown,
+  ) {
     return this.service.updateGeneral(this.extractActor(req), body);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'PATCH settings-general (root)' })
+  @ApiResponse({ status: 200, description: 'General settings patched.' })
+  @ApiResponse({ status: 400, description: 'Invalid general settings payload.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Patch()
-  patchGeneral(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+  patchGeneral(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: unknown,
+  ) {
     return this.service.updateGeneral(this.extractActor(req), body);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST settings-general (reset)' })
+  @ApiResponse({ status: 201, description: 'General settings reset to defaults.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Post('reset')
   resetGeneral(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return this.service.resetGeneral(this.extractActor(req));
-  }
-
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return resolveVerifiedSuperadminActor(req);
   }
 }

@@ -3,9 +3,9 @@ feature: "superadmin-backup-operations"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "backup-operations-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-13"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
+documentation_status: "COMPLETE"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ---
 
@@ -14,7 +14,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ## 1. Scope and Non-Scope
 - **In-Scope**: 7 HTTP routes under `/api/v1/superadmin/backup/operations`: `POST /api/v1/superadmin/backup/operations`, `POST /api/v1/superadmin/backup/operations/schedules`, `PATCH /api/v1/superadmin/backup/operations/schedules/:id`, `PATCH /api/v1/superadmin/backup/operations/schedules/:id/toggle`, `POST /api/v1/superadmin/backup/operations/full-platform-backup`, `GET /api/v1/superadmin/backup/operations`, `GET /api/v1/superadmin/backup/operations/schedules`
 - **In-Scope**: Business services `superadmin-backup-operations-authorization.service.ts`, `superadmin-backup-operations-backup-schedules-query.service.ts`, `superadmin-backup-operations-execution-authorization.service.ts`, `superadmin-backup-operations-full-platform-backup.service.ts`, `superadmin-backup-operations-orchestrator.service.ts`, `superadmin-backup-operations-schedule-create.service.ts`, `superadmin-backup-operations-schedule-toggle.service.ts`, `superadmin-backup-operations-schedule-update.service.ts`, `SuperadminBackupOperationsService` and repositories `superadmin-backup-operations-read.repository.ts`, `superadmin-backup-operations-search.repository.ts`, `SuperadminBackupOperationsStoreRepository`, `SuperadminBackupOperationsTenantSnapshotReadRepository`, `superadmin-backup-operations-write.repository.ts`; owned tables `superadmin_backup_executions`, `superadmin_backup_schedules`, `superadmin_backup_snapshots`.
-- **In-Scope**: Permission codes none.
+- **In-Scope**: Permission codes `superadmin.backup.view`, `superadmin.backup.trigger` (plus `UserRole.SUPERADMIN` / `UserRole.PLATFORM_ADMIN`).
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules none are never imported (events only, Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -27,7 +27,15 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `operations-repositories/superadmin-backup-operations-backup-execution.entity.ts` | entity | Conditional MASTER_DB backup-execution persistence owned by backup-operations. |
 | `operations-repositories/superadmin-backup-operations-backup-schedule.entity.ts` | entity | Conditional MASTER_DB backup-schedule persistence owned by backup-operations. |
 | `operations-repositories/superadmin-backup-operations-backup-snapshot.entity.ts` | entity | Conditional MASTER_DB backup-snapshot persistence owned by backup-operations. |
-| `operations-repositories/superadmin-backup-operations-store.repository.ts` | repository | Repository for superadmin-backup-operations (Rule 7). |
+| `operations-constants/superadmin-backup-operations-constants.ts` | constants | Defines route prefixes, permission codes, backup scopes, statuses, and error codes. |
+| `operations-dto/superadmin-backup-operations-filter.dto.ts` | dto | Validates query filter parameters (`scope`, `status`, `libraryId`, `format`). |
+| `operations-dto/superadmin-backup-operations-full-platform-backup-request.dto.ts` | dto | Validates backup trigger payload (`scope`, `libraryId`). |
+| `operations-dto/superadmin-backup-operations-schedule-create-request.dto.ts` | dto | Validates schedule creation payload (`name`, `cronExpression`, `scope`, `libraryId`, `enabled`). |
+| `operations-dto/superadmin-backup-operations-schedule-update-request.dto.ts` | dto | Validates schedule update payload. |
+| `operations-dto/superadmin-backup-operations-command-response.dto.ts` | dto | OpenAPI response DTOs for backup operations and schedule lists. |
+| `operations-exceptions/superadmin-backup-operations-exceptions.ts` | exceptions | Typed `HttpException` subclasses for validation, forbidden, not-found, and internal errors. |
+| `operations-mappers/superadmin-backup-operations-rag.mapper.ts` | mapper | Projects backup operations into compact markdown for `?format=rag`. |
+| `operations-repositories/superadmin-backup-operations-store.repository.ts` | repository | PostgreSQL persistence repository for `public.superadmin_backup_operations_records` (fail-closed, no in-memory fallback). |
 | `operations-repositories/superadmin-backup-operations-tenant-snapshot-read.repository.ts` | repository | Owner-local read-only conditional metadata projection; no storage access or execution authority. |
 | `operations-services/superadmin-backup-operations.service.ts` | service | Application service for backup-operations (backup operations): orchestrates SuperadminBackupOperationsStoreRepository; owns no SQL (Rule 7). |
 

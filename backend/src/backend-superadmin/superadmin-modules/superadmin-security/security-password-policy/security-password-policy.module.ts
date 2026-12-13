@@ -5,11 +5,12 @@ import { Module } from '@nestjs/common';
 
 import { SuperadminSecurityPasswordPolicyQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-controllers/superadmin-security-password-policy-query.controller.js';
 import { SuperadminSecurityPasswordPolicyCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-controllers/superadmin-security-password-policy-command.controller.js';
+import { SuperadminSecurityPasswordPolicyReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-read.repository.js';
 import { SuperadminSecurityPasswordPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-services/superadmin-security-password-policy.service.js';
 
 @Module({
   controllers: [SuperadminSecurityPasswordPolicyQueryController, SuperadminSecurityPasswordPolicyCommandController],
-  providers: [SuperadminSecurityPasswordPolicyService],
-  exports: [SuperadminSecurityPasswordPolicyService],
+  providers: [SuperadminSecurityPasswordPolicyReadRepository, SuperadminSecurityPasswordPolicyService],
+  exports: [SuperadminSecurityPasswordPolicyReadRepository, SuperadminSecurityPasswordPolicyService],
 })
 export class SecurityPasswordPolicyModule {}

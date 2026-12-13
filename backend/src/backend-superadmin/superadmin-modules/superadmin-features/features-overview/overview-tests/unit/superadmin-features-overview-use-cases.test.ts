@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { SuperadminFeaturesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-search.repository.js';
 import { createFeaturesOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/harness/features-overview.harness.js';
 
 test('features-overview lists modules, toggles platform/plan levels, simulates API guard, and emits RAG', async () => {
@@ -58,4 +59,20 @@ test('features-overview lists modules, toggles platform/plan levels, simulates A
   assert.ok('format' in rag && rag.format === 'rag');
   assert.match(rag.document, /# Superadmin Features & Module Governance/);
   assert.ok(stubs.auditLog.length >= 2);
+});
+
+test('features-overview fails closed on uninitialized DataSource and rejects unknown module toggle', async () => {
+  const unseededRepo = new SuperadminFeaturesOverviewSearchRepository(undefined);
+  await assert.rejects(() => unseededRepo.allAsync(), /not initialized/i);
+
+  const { toggleService, superadminActor } = createFeaturesOverviewHarness();
+  await assert.rejects(
+    () =>
+      toggleService.execute(superadminActor, {
+        moduleId: 'mod-does-not-exist',
+        level: 'platform_default',
+        enabled: false,
+      }),
+    /NOT_FOUND:mod-does-not-exist/,
+  );
 });

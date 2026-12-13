@@ -5,11 +5,10 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable, Optional } from '@nestjs/common';
 
-import {
-  createInMemoryCoreStubs,
-  type CoreAuditPort,
-  type CoreIdempotencyPort,
-  type CoreOutboxPort,
+import type {
+  CoreAuditPort,
+  CoreIdempotencyPort,
+  CoreOutboxPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/contracts/core-contracts.stub.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-events.constants.js';
@@ -39,8 +38,6 @@ import type {
  */
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionActionService {
-  private readonly stubs = createInMemoryCoreStubs();
-
   constructor(
     private readonly auth: SuperadminSubscriptionsOverviewAuthorizationService,
     private readonly repository: SuperadminSubscriptionsOverviewSearchRepository,
@@ -63,9 +60,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
 
     const input = parsed.data;
     const key = idempotencyKey?.trim() || `${input.subscriptionId}:${input.status}:${randomUUID()}`;
-    const runner = this.idempotency ?? this.stubs.idempotency;
-
-    return runner.execute(key, 'subscriptions.overview.action', async () => {
+    const run = async (): Promise<SuperadminSubscriptionsOverviewCommandResponseDto> => {
       const existing = await this.repository.findById(input.subscriptionId);
       if (!existing) {
         throw new SuperadminSubscriptionsOverviewNotFoundException(input.subscriptionId);
@@ -116,16 +111,20 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
         occurredAt: now,
       });
 
-      await (this.audit ?? this.stubs.audit).record({
-        actor,
-        operation: eventType,
-        resourceId: existing.id,
-        payload: { previousStatus: existing.status, nextStatus, reason: input.reason ?? null },
-      });
-      await (this.outbox ?? this.stubs.outbox).publish(eventType, existing.id, {
-        revision: nextRevision,
-        nextStatus,
-      });
+      if (this.audit) {
+        await this.audit.record({
+          actor,
+          operation: eventType,
+          resourceId: existing.id,
+          payload: { previousStatus: existing.status, nextStatus, reason: input.reason ?? null },
+        });
+      }
+      if (this.outbox) {
+        await this.outbox.publish(eventType, existing.id, {
+          revision: nextRevision,
+          nextStatus,
+        });
+      }
 
       return this.responseMapper.toCommandResponse({
         operation: 'action',
@@ -133,6 +132,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
         idempotencyKey: key,
         eventType,
       });
-    });
+    };
+    return this.idempotency ? this.idempotency.execute(key, 'subscriptions.overview.action', run) : run();
   }
 }

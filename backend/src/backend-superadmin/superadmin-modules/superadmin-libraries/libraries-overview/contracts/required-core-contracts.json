@@ -19,16 +19,6 @@
     "LIBRARIES.MODULES.UPDATED"
   ],
   "consumedEvents": [],
-  "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "libraries-overview",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
 }

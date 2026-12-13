@@ -3,12 +3,17 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
+import {
+  SuperadminNotificationsOverviewDispatchInternalException,
+  SuperadminNotificationsOverviewDispatchNotFoundException,
+  SuperadminNotificationsOverviewDispatchValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-exceptions/superadmin-notifications-overview-dispatch-exceptions.js';
 import { SuperadminNotificationsOverviewDispatchReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-read.repository.js';
 
 export const SuperadminNotificationDispatchSchema = z
@@ -28,14 +33,25 @@ export const SuperadminNotificationDispatchSchema = z
     title: z.string().trim().min(3).max(150),
     message: z.string().trim().min(10).max(2000),
     targetScope: z.enum(['GLOBAL', 'ACCOUNT_SPECIFIC', 'BRANCH_SPECIFIC', 'ROLE_SPECIFIC']),
-    targetAccountId: z.string().optional().nullable(),
+    targetAccountId: z.string().trim().min(1).optional().nullable(),
     targetRole: z
       .enum(['SUPERADMIN', 'LIBRARY_ADMIN', 'BRANCH_MANAGER', 'STAFF', 'MEMBER', 'ALL_ROLES'])
       .default('ALL_ROLES'),
     channels: z.array(z.enum(['EMAIL', 'SMS', 'WHATSAPP'])).min(1),
     priority: z.enum(['LOW', 'NORMAL', 'HIGH', 'URGENT']).default('NORMAL'),
   })
-  .strict();
+  .strict()
+  .superRefine((val, ctx) => {
+    if ((val.targetScope === 'ACCOUNT_SPECIFIC' || val.targetScope === 'BRANCH_SPECIFIC') && !val.targetAccountId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['targetAccountId'],
+        message: 'targetAccountId is required when targetScope is ACCOUNT_SPECIFIC or BRANCH_SPECIFIC.',
+      });
+    }
+  });
+
+const DispatchIdSchema = z.string().uuid();
 
 import type { NotificationDispatchRecord } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-types/superadmin-notifications-overview-dispatch-record.types.js';
 export type { NotificationDispatchRecord };
@@ -45,34 +61,37 @@ export type { NotificationDispatchRecord };
  */
 @Injectable()
 export class SuperadminNotificationsOverviewDispatchService {
-  private readonly repo: SuperadminNotificationsOverviewDispatchReadRepository;
-
-  constructor(@Optional() repository?: SuperadminNotificationsOverviewDispatchReadRepository) {
-    this.repo = repository ?? new SuperadminNotificationsOverviewDispatchReadRepository();
-  }
+  constructor(private readonly repo: SuperadminNotificationsOverviewDispatchReadRepository) {}
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
     assertSuperadminActor(actor, perm, 'NOTIFICATIONS.DISPATCH.FORBIDDEN');
   }
 
-  /**
-   * @description Executes list operation.
-   * @returns Promise resolving to the operation result.
-   */
+  private assertRepository(): SuperadminNotificationsOverviewDispatchReadRepository {
+    if (!this.repo) {
+      throw new SuperadminNotificationsOverviewDispatchInternalException(
+        'NOTIFICATIONS.DISPATCH.REPOSITORY_UNAVAILABLE',
+        'Notification dispatch repository is not registered.',
+      );
+    }
+    return this.repo;
+  }
+
   async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.view');
-    const items = await this.repo.findAllAsync();
+    const items = await this.assertRepository().findAllAsync();
     return { total: items.length, items };
   }
 
-  /**
-   * @description Executes dispatch operation.
-   * @returns Promise resolving to the operation result.
-   */
   async dispatch(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.create');
     const parsed = SuperadminNotificationDispatchSchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
+    if (!parsed.success) {
+      throw new SuperadminNotificationsOverviewDispatchValidationException(
+        'NOTIFICATIONS.DISPATCH.INVALID_REQUEST',
+        parsed.error.message,
+      );
+    }
     const record: NotificationDispatchRecord = {
       id: randomUUID(),
       category: parsed.data.category,
@@ -83,17 +102,30 @@ export class SuperadminNotificationsOverviewDispatchService {
       status: 'DISPATCHED',
       createdAt: new Date().toISOString(),
     };
-    return this.repo.saveAsync(record);
+    return this.assertRepository().saveAsync(record);
   }
 
   async retry(actor: { actorId: string; roleId: string; permissions: readonly string[] }, id: string) {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.create');
-    const existing = await this.repo.findByIdAsync(id);
-    if (!existing) throw new NotFoundException(`NOTIFICATIONS.DISPATCH.NOT_FOUND:${id}`);
+    const parsedId = DispatchIdSchema.safeParse(id);
+    if (!parsedId.success) {
+      throw new SuperadminNotificationsOverviewDispatchValidationException(
+        'NOTIFICATIONS.DISPATCH.INVALID_ID',
+        'Dispatch id must be a valid UUID.',
+      );
+    }
+    const repo = this.assertRepository();
+    const existing = await repo.findByIdAsync(parsedId.data);
+    if (!existing) {
+      throw new SuperadminNotificationsOverviewDispatchNotFoundException(
+        'NOTIFICATIONS.DISPATCH.NOT_FOUND',
+        `Notification dispatch ${parsedId.data} was not found.`,
+      );
+    }
     const retried: NotificationDispatchRecord = {
       ...existing,
       status: 'DISPATCHED',
     };
-    return this.repo.saveAsync(retried);
+    return repo.saveAsync(retried);
   }
 }

@@ -4,11 +4,12 @@
 import { Module } from '@nestjs/common';
 
 import { SuperadminSystemAuditLogsController } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-controllers/superadmin-system-audit-logs.controller.js';
+import { SuperadminSystemAuditLogsStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-repositories/superadmin-system-audit-logs-store.repository.js';
 import { SuperadminSystemAuditLogsService } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-services/superadmin-system-audit-logs.service.js';
 
 @Module({
   controllers: [SuperadminSystemAuditLogsController],
-  providers: [SuperadminSystemAuditLogsService],
-  exports: [SuperadminSystemAuditLogsService],
+  providers: [SuperadminSystemAuditLogsStoreRepository, SuperadminSystemAuditLogsService],
+  exports: [SuperadminSystemAuditLogsStoreRepository, SuperadminSystemAuditLogsService],
 })
 export class SystemAuditLogsModule {}

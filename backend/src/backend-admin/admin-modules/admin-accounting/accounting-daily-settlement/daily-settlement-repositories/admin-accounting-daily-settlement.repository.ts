@@ -37,8 +37,9 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
       bankDepositSlipUrl: string | null; bankReferenceNumber: string | null; managerNotes: string | null;
     },
   ): Promise<AdminAccountingDailySettlementDomain> {
-    const expectedClosing = input.openingCashMinor + input.cashCollectedMinor - input.expensesPaidMinor;
-    const difference = input.actualHandoverCashMinor - expectedClosing;
+    const expectedClosing =
+      BigInt(input.openingCashMinor) + BigInt(input.cashCollectedMinor) - BigInt(input.expensesPaidMinor);
+    const difference = BigInt(input.actualHandoverCashMinor) - expectedClosing;
     const rows = (await manager.query(
       `INSERT INTO public.admin_daily_settlements
         (id, library_id, branch_id, settlement_date, shift_name, manager_id, manager_name, opening_cash_minor,

@@ -6,9 +6,19 @@ import { Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 import {
+  SuperadminSystemAuditLogsRagMapper,
+  type SystemAuditLogsRagResponse,
+} from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-mappers/superadmin-system-audit-logs-rag.mapper.js';
+import {
   SuperadminSystemAuditLogsStoreRepository,
+  type SystemAuditLogPaginatedResult,
+  type SystemAuditLogQueryFilter,
   type SystemAuditLogRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-repositories/superadmin-system-audit-logs-store.repository.js';
+
+export interface SystemAuditLogsListQuery extends SystemAuditLogQueryFilter {
+  readonly format?: 'rag' | string;
+}
 
 /**
  * superadmin-system-audit-logs.service implementation.
@@ -21,20 +31,24 @@ export class SuperadminSystemAuditLogsService {
   ) {}
 
   /**
-   * @description Executes seed operation.
-   * @returns Operation result.
+   * @description Seeds deterministic audit logs in test environments.
    */
   seed(items: SystemAuditLogRecord[]): void {
     this.repository.seed(items);
   }
 
   /**
-   * @description Executes list operation.
-   * @returns Promise resolving to the operation result.
+   * @description Lists filtered/paginated system audit logs or returns RAG-formatted chunks when format='rag'.
    */
-  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async list(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    query: SystemAuditLogsListQuery = {},
+  ): Promise<SystemAuditLogPaginatedResult | SystemAuditLogsRagResponse> {
     assertSuperadminActor(actor, 'superadmin.system.audit_logs.view', 'SYSTEM.AUDIT_LOGS.FORBIDDEN');
-    const items = await this.repository.list();
-    return { total: items.length, items };
+    const result = await this.repository.listPaginated(query);
+    if (query.format === 'rag') {
+      return SuperadminSystemAuditLogsRagMapper.toRagResponse(result);
+    }
+    return result;
   }
 }

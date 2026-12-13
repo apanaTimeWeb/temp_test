@@ -1,4 +1,26 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-api-rate-limits-policy-rate-limit-policy-response.dto.ts.
-// FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-dto/superadmin-api-access-keys-rate-limits-rate-limit-policy-response.dto.ts; no executable behavior.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+// RESPONSIBILITY: OpenAPI response DTO for a single API rate-limit policy record.
+// FLOW: SuperadminApiRateLimitsPolicyService -> SuperadminApiRateLimitsPolicyRateLimitPolicyResponseDto
+
+import { ApiProperty } from '@nestjs/swagger';
+
+import {
+  SUPERADMIN_API_RATE_LIMITS_PLAN_CODES,
+  type SuperadminApiRateLimitPlanCode,
+} from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-constants/superadmin-api-rate-limits-policy-constants.js';
+
+/**
+ * Rate-limit policy record returned by upsert and list endpoints.
+ */
+export class SuperadminApiRateLimitsPolicyRateLimitPolicyResponseDto {
+  @ApiProperty({ enum: SUPERADMIN_API_RATE_LIMITS_PLAN_CODES, example: 'ENTERPRISE' })
+  planCode!: SuperadminApiRateLimitPlanCode | string;
+
+  @ApiProperty({ example: 5000 })
+  requestsPerMinute!: number;
+
+  @ApiProperty({ example: 10000 })
+  burstLimit!: number;
+
+  @ApiProperty({ example: '2026-12-13T10:00:00.000Z' })
+  updatedAt!: string;
+}

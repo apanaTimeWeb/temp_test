@@ -6,6 +6,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { SuperadminDashboardOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-exceptions/superadmin-dashboard-overview-exceptions.js';
+
 export interface DashboardCountRow {
   total?: string | number;
   active?: string | number;
@@ -69,12 +71,19 @@ export class SuperadminDashboardOverviewReadRepository {
     return Boolean(this.dataSource?.isInitialized);
   }
 
-  private async safeQuery<T>(sql: string, params: unknown[] = []): Promise<T[]> {
-    if (!this.dataSource?.isInitialized) return [];
+  private async runQuery<T>(sql: string, params: unknown[] = []): Promise<T[]> {
+    if (!this.dataSource?.isInitialized) {
+      throw new SuperadminDashboardOverviewInternalException(
+        'PostgreSQL DataSource is not initialized for dashboard overview',
+      );
+    }
     try {
       return (await this.dataSource.query(sql, params)) as T[];
-    } catch {
-      return [];
+    } catch (error: unknown) {
+      if (error instanceof SuperadminDashboardOverviewInternalException) throw error;
+      throw new SuperadminDashboardOverviewInternalException(
+        'Failed to query PostgreSQL metrics for dashboard overview',
+      );
     }
   }
 
@@ -96,30 +105,30 @@ export class SuperadminDashboardOverviewReadRepository {
     loginRows: DashboardLoginRow[];
     auditRows: DashboardAuditRow[];
   }> {
-    const [libStats] = await this.safeQuery<DashboardCountRow>(
+    const [libStats] = await this.runQuery<DashboardCountRow>(
       `SELECT count(*)::int AS total,
               count(*) FILTER (WHERE UPPER(status) = 'ACTIVE')::int AS active,
               count(*) FILTER (WHERE UPPER(status) = 'SUSPENDED')::int AS suspended
        FROM public.libraries WHERE deleted_at IS NULL`,
     );
-    const [branchStats] = await this.safeQuery<DashboardCountRow>(
+    const [branchStats] = await this.runQuery<DashboardCountRow>(
       `SELECT count(*)::int AS total,
               count(*) FILTER (WHERE LOWER(status) = 'active')::int AS active
        FROM public.branches WHERE deleted_at IS NULL`,
     );
-    const [adminStats] = await this.safeQuery<DashboardCountRow>(
+    const [adminStats] = await this.runQuery<DashboardCountRow>(
       `SELECT count(DISTINCT rua.user_id)::int AS total
        FROM public.role_user_assignments rua
        JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
        WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'admin'`,
     );
-    const [staffStats] = await this.safeQuery<DashboardCountRow>(
+    const [staffStats] = await this.runQuery<DashboardCountRow>(
       `SELECT count(DISTINCT rua.user_id)::int AS total
        FROM public.role_user_assignments rua
        JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
        WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'manager'`,
     );
-    const [subStats] = await this.safeQuery<DashboardCountRow>(
+    const [subStats] = await this.runQuery<DashboardCountRow>(
       `SELECT count(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', '')) IN ('ACTIVE', 'TRIAL'))::int AS active,
               COALESCE(SUM(CASE
                 WHEN UPPER(COALESCE(payload->>'status', '')) IN ('ACTIVE', 'TRIAL')
@@ -129,16 +138,16 @@ export class SuperadminDashboardOverviewReadRepository {
        FROM public.superadmin_subscriptions_overview_records
        WHERE deleted_at IS NULL`,
     );
-    const [ticketStats] = await this.safeQuery<DashboardCountRow>(
+    const [ticketStats] = await this.runQuery<DashboardCountRow>(
       `SELECT count(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', 'OPEN')) IN ('OPEN', 'IN_PROGRESS', 'PENDING', 'ESCALATED'))::int AS active
        FROM public.superadmin_support_tickets_records
        WHERE deleted_at IS NULL`,
     );
-    const [sessionStats] = await this.safeQuery<DashboardCountRow>(
+    const [sessionStats] = await this.runQuery<DashboardCountRow>(
       `SELECT count(*) FILTER (WHERE status = 'ACTIVE')::int AS active
        FROM public.user_sessions`,
     );
-    const recentLibRows = await this.safeQuery<DashboardRecentLibraryRow>(
+    const recentLibRows = await this.runQuery<DashboardRecentLibraryRow>(
       `SELECT l.id::text AS id, l.name, l.owner_name, l.city, l.status, l.created_at,
               (SELECT count(*)::int FROM public.branches b WHERE b.library_id = l.id AND b.deleted_at IS NULL) AS branch_count
        FROM public.libraries l
@@ -146,7 +155,7 @@ export class SuperadminDashboardOverviewReadRepository {
        ORDER BY l.created_at DESC
        LIMIT 10`,
     );
-    const recentBranchRows = await this.safeQuery<DashboardRecentBranchRow>(
+    const recentBranchRows = await this.runQuery<DashboardRecentBranchRow>(
       `SELECT b.id::text AS id, b.name, b.city, b.capacity, b.status, b.created_at, l.name AS library_name
        FROM public.branches b
        LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
@@ -154,14 +163,14 @@ export class SuperadminDashboardOverviewReadRepository {
        ORDER BY b.created_at DESC
        LIMIT 10`,
     );
-    const loginRows = await this.safeQuery<DashboardLoginRow>(
+    const loginRows = await this.runQuery<DashboardLoginRow>(
       `SELECT ula.id::text AS id, u.email, u.display_name, ula.status, ula.created_at
        FROM public.user_login_attempts ula
        LEFT JOIN public.users u ON u.id = ula.user_id
        ORDER BY ula.created_at DESC
        LIMIT 10`,
     );
-    const pendingBranchRows = await this.safeQuery<DashboardRecentBranchRow>(
+    const pendingBranchRows = await this.runQuery<DashboardRecentBranchRow>(
       `SELECT b.id::text AS id, b.name, b.city, b.capacity, b.status, b.created_at, l.name AS library_name
        FROM public.branches b
        LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
@@ -169,7 +178,7 @@ export class SuperadminDashboardOverviewReadRepository {
        ORDER BY b.created_at DESC
        LIMIT 10`,
     );
-    const openTicketRows = await this.safeQuery<DashboardTicketRow>(
+    const openTicketRows = await this.runQuery<DashboardTicketRow>(
       `SELECT id::text AS id, payload, updated_at
        FROM public.superadmin_support_tickets_records
        WHERE deleted_at IS NULL
@@ -177,7 +186,7 @@ export class SuperadminDashboardOverviewReadRepository {
        ORDER BY updated_at DESC
        LIMIT 10`,
     );
-    const auditRows = await this.safeQuery<DashboardAuditRow>(
+    const auditRows = await this.runQuery<DashboardAuditRow>(
       `SELECT id::text AS id, actor_id::text AS actor_id, actor_role, operation, outcome, ip_address, occurred_at
        FROM public.audit_logs
        ORDER BY occurred_at DESC

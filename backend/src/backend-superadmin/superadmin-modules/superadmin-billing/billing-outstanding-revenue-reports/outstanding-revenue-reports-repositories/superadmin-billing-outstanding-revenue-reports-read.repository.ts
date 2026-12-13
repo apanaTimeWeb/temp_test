@@ -1,40 +1,53 @@
 // RESPONSIBILITY: Persistence layer for billing-outstanding-revenue-reports (read): parameterized PostgreSQL data access; ORM rows never leave this layer (Rule 89).
-// FLOW: SuperadminBillingOutstandingRevenueReportsQueryService -> SuperadminBillingOutstandingRevenueReportsReadRepository -> PostgreSQL (superadmin_billing_invoices_records)
+// FLOW: SuperadminBillingOutstandingRevenueReportsQueryService -> SuperadminBillingOutstandingRevenueReportsReadRepository -> PostgreSQL (public.superadmin_billing_invoices_records)
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 import type { OutstandingRevenueReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/contracts/core-contracts.stub.js';
+import { SuperadminOutstandingRevenueReportsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-exceptions/superadmin-billing-outstanding-revenue-reports-exceptions.js';
 import type { OutstandingRevenueBucketRecord } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.js';
 
 /**
- * superadmin-billing-outstanding-revenue-reports-read.repository implementation.
+ * Authoritative PostgreSQL read repository for outstanding revenue aging reports.
  */
 @Injectable()
 export class SuperadminBillingOutstandingRevenueReportsReadRepository
   implements OutstandingRevenueReadPort
 {
   private records: OutstandingRevenueBucketRecord[] = [];
+  private seededForOfflineTest = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
   /**
-   * @description Seeds in-memory records for isolated unit tests when DataSource is not provided.
-   * @returns Void.
+   * Seeds in-memory records for isolated unit tests when DataSource is not provided.
    */
   seed(records: readonly OutstandingRevenueBucketRecord[]): void {
+    this.seededForOfflineTest = true;
     this.records = [...records];
   }
 
   /**
-   * @description Lists outstanding/overdue invoices from PostgreSQL billing records with aging buckets.
-   * @returns Promise resolving to OutstandingRevenueBucketRecord[].
+   * Lists outstanding/overdue invoices from PostgreSQL billing records with aging buckets.
+   * Fails closed when DataSource is uninitialized or SQL queries fail.
    */
   async listOutstanding(): Promise<readonly OutstandingRevenueBucketRecord[]> {
-    if (!this.dataSource?.isInitialized) {
-      return this.records;
+    if (!this.dataSource) {
+      if (this.seededForOfflineTest) {
+        return this.records;
+      }
+      throw new SuperadminOutstandingRevenueReportsInternalException(
+        'PostgreSQL DataSource is required for outstanding revenue reports',
+      );
     }
+    if (!this.dataSource.isInitialized) {
+      throw new SuperadminOutstandingRevenueReportsInternalException(
+        'PostgreSQL DataSource is not initialized for outstanding revenue reports',
+      );
+    }
+
     try {
       const rows = (await this.dataSource.query(
         `SELECT id::text AS id, payload, updated_at
@@ -44,10 +57,6 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository
          ORDER BY updated_at DESC
          LIMIT 200`,
       )) as Array<{ id: string; payload: Record<string, unknown>; updated_at: string }>;
-
-      if (rows.length === 0 && this.records.length > 0) {
-        return this.records;
-      }
 
       const nowMs = Date.now();
       return rows.map((r) => {
@@ -68,12 +77,15 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository
           dueDate: dueStr,
           daysOverdue,
           agingBucket,
-          outstandingAmount: Number(p.amount ?? p.subtotal ?? 0),
+          outstandingAmount: Number(p.balanceDue ?? p.amount ?? p.subtotal ?? 0),
           status,
         };
       });
-    } catch {
-      return this.records;
+    } catch (error: unknown) {
+      if (error instanceof SuperadminOutstandingRevenueReportsInternalException) throw error;
+      throw new SuperadminOutstandingRevenueReportsInternalException(
+        'Failed to query outstanding revenue reports from PostgreSQL',
+      );
     }
   }
 }

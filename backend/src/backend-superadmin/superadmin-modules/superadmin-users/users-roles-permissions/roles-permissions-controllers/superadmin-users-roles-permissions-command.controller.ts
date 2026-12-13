@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of users-roles-permissions: serves POST /superadmin/users/roles-permissions, PUT /superadmin/users/roles-permissions/matrix; verifies the actor via guards and delegates to SuperadminUsersRolesPermissionsRoleCreateService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminUsersRolesPermissionsCommandController -> SuperadminUsersRolesPermissionsRoleCreateService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Delete, Param, Post, Put, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -25,18 +25,30 @@ export class SuperadminUsersRolesPermissionsCommandController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST users-roles-permissions (root)' })
+  @ApiResponse({ status: 201, description: 'Custom role created.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 409, description: 'Role already exists.' })
   @Post()
   create(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.create(this.extractActor(req), body);
   }
 
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'PUT users-roles-permissions (matrix)' })
+  @ApiResponse({ status: 200, description: 'Role permissions matrix updated.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Role not found.' })
   @Put('matrix')
   updateMatrix(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.updatePermissions(this.extractActor(req), body);
   }
 
   @ApiOperation({ summary: 'DELETE users-roles-permissions (:roleKey)' })
+  @ApiResponse({ status: 200, description: 'Custom role soft-deleted.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Role not found.' })
   @Delete(':roleKey')
   deleteRole(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },

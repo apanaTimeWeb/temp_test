@@ -1,38 +1,44 @@
-// RESPONSIBILITY: Application service for security-overview (security overview): orchestrates domain rules; owns no SQL (Rule 7).
-// FLOW: SuperadminSecurityOverviewQueryController -> SuperadminSecurityOverviewService -> domain rules only
+// RESPONSIBILITY: Application service for security-overview: orchestrates SuperadminSecurityOverviewReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSecurityOverviewQueryController -> SuperadminSecurityOverviewService -> SuperadminSecurityOverviewReadRepository
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
-import { UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import {
+  SuperadminSecurityOverviewReadRepository,
+  type SecurityOverviewPosture,
+  type SecurityOverviewSeedData,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-repositories/superadmin-security-overview-read.repository.js';
 
-export interface SecurityOverviewPosture {
-  readonly securityScore: number;
-  readonly activeSessionsCount: number;
-  readonly blockedIpsCount: number;
-  readonly activeThreatsCount: number;
-  readonly mfaEnforcedRoles: readonly string[];
-  readonly generatedAt: string;
-}
+export type { SecurityOverviewPosture, SecurityOverviewSeedData };
 
 /**
  * superadmin-security-overview.service implementation.
  */
 @Injectable()
 export class SuperadminSecurityOverviewService {
+  private readonly repo: SuperadminSecurityOverviewReadRepository;
+
+  constructor(@Optional() repository?: SuperadminSecurityOverviewReadRepository) {
+    this.repo = repository ?? new SuperadminSecurityOverviewReadRepository();
+  }
+
   /**
-   * @description Executes getPosture operation.
-   * @returns Operation result.
+   * @description Seeds security overview counters strictly for offline unit test harnesses.
    */
-  getPosture(actor: { actorId: string; roleId: string; permissions: readonly string[] }): SecurityOverviewPosture {
+  seed(data: SecurityOverviewSeedData): void {
+    this.repo.seed(data);
+  }
+
+  /**
+   * @description Computes real security overview posture from authoritative security tables.
+   */
+  async getPosture(actor: {
+    actorId: string;
+    roleId: string;
+    permissions: readonly string[];
+  }): Promise<SecurityOverviewPosture> {
     assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
-    return {
-      securityScore: 94,
-      activeSessionsCount: 18,
-      blockedIpsCount: 4,
-      activeThreatsCount: 1,
-      mfaEnforcedRoles: [UserRole.SUPERADMIN, UserRole.ADMIN],
-      generatedAt: new Date().toISOString(),
-    };
+    return this.repo.getPostureAsync();
   }
 }

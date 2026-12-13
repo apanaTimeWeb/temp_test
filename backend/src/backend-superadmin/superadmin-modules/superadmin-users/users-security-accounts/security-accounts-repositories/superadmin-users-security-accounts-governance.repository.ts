@@ -6,6 +6,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { SuperadminUsersSecurityAccountsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-exceptions/superadmin-users-security-accounts-exceptions.js';
+
 export interface LockedAccountEntry {
   readonly userId: string;
   readonly reason: string;
@@ -26,34 +28,23 @@ export interface TempElevationEntry {
 export class SuperadminUsersSecurityAccountsGovernanceRepository {
   private readonly lockedAccounts = new Map<string, LockedAccountEntry>();
   private readonly elevations = new Map<string, TempElevationEntry>();
-  private schemaEnsured = false;
+  private seeded = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_security_account_locks (
-        user_id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_security_account_elevations (
-        user_id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    this.schemaEnsured = true;
-    return true;
+  /**
+   * @description Enables isolated in-memory test mode.
+   */
+  seed(locks: readonly LockedAccountEntry[] = [], elevations: readonly TempElevationEntry[] = []): void {
+    this.lockedAccounts.clear();
+    this.elevations.clear();
+    for (const l of locks) this.lockedAccounts.set(l.userId, l);
+    for (const e of elevations) this.elevations.set(e.userId, e);
+    this.seeded = true;
   }
 
   /**
-   * @description Executes saveLock operation.
-   * @returns Operation result.
+   * @description Executes saveLock operation (in-memory).
    */
   saveLock(entry: LockedAccountEntry): LockedAccountEntry {
     this.lockedAccounts.set(entry.userId, entry);
@@ -61,25 +52,34 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository {
   }
 
   /**
-   * @description Executes saveLockAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Persists an account lock record to PostgreSQL (or seeded test store).
    */
   async saveLockAsync(entry: LockedAccountEntry): Promise<LockedAccountEntry> {
-    this.lockedAccounts.set(entry.userId, entry);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        this.lockedAccounts.set(entry.userId, entry);
+        return entry;
+      }
+      throw new SuperadminUsersSecurityAccountsInternalException('USERS.SECURITY_ACCOUNTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      await this.dataSource.query(
         `INSERT INTO public.superadmin_security_account_locks (user_id, payload, updated_at)
          VALUES ($1, $2::jsonb, NOW())
          ON CONFLICT (user_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
         [entry.userId, JSON.stringify(entry)],
       );
+      this.lockedAccounts.set(entry.userId, entry);
+      return entry;
+    } catch (error) {
+      throw new SuperadminUsersSecurityAccountsInternalException(
+        `USERS.SECURITY_ACCOUNTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
     }
-    return entry;
   }
 
   /**
-   * @description Executes saveElevation operation.
-   * @returns Operation result.
+   * @description Executes saveElevation operation (in-memory).
    */
   saveElevation(entry: TempElevationEntry): TempElevationEntry {
     this.elevations.set(entry.userId, entry);
@@ -87,34 +87,78 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository {
   }
 
   /**
-   * @description Executes saveElevationAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Persists a temporary elevation record to PostgreSQL (or seeded test store).
    */
   async saveElevationAsync(entry: TempElevationEntry): Promise<TempElevationEntry> {
-    this.elevations.set(entry.userId, entry);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        this.elevations.set(entry.userId, entry);
+        return entry;
+      }
+      throw new SuperadminUsersSecurityAccountsInternalException('USERS.SECURITY_ACCOUNTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      await this.dataSource.query(
         `INSERT INTO public.superadmin_security_account_elevations (user_id, payload, updated_at)
          VALUES ($1, $2::jsonb, NOW())
          ON CONFLICT (user_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
         [entry.userId, JSON.stringify(entry)],
       );
+      this.elevations.set(entry.userId, entry);
+      return entry;
+    } catch (error) {
+      throw new SuperadminUsersSecurityAccountsInternalException(
+        `USERS.SECURITY_ACCOUNTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
     }
-    return entry;
   }
 
   /**
-   * @description Executes getLock operation.
-   * @returns Operation result.
+   * @description Reads an account lock from PostgreSQL (or seeded test store).
    */
+  async getLockAsync(userId: string): Promise<LockedAccountEntry | undefined> {
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) return this.lockedAccounts.get(userId);
+      throw new SuperadminUsersSecurityAccountsInternalException('USERS.SECURITY_ACCOUNTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const rows = (await this.dataSource.query(
+        `SELECT payload FROM public.superadmin_security_account_locks WHERE user_id = $1 LIMIT 1`,
+        [userId],
+      )) as Array<{ payload: LockedAccountEntry }>;
+      return rows[0]?.payload;
+    } catch (error) {
+      throw new SuperadminUsersSecurityAccountsInternalException(
+        `USERS.SECURITY_ACCOUNTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
+    }
+  }
+
+  /**
+   * @description Reads a temporary elevation from PostgreSQL (or seeded test store).
+   */
+  async getElevationAsync(userId: string): Promise<TempElevationEntry | undefined> {
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) return this.elevations.get(userId);
+      throw new SuperadminUsersSecurityAccountsInternalException('USERS.SECURITY_ACCOUNTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const rows = (await this.dataSource.query(
+        `SELECT payload FROM public.superadmin_security_account_elevations WHERE user_id = $1 LIMIT 1`,
+        [userId],
+      )) as Array<{ payload: TempElevationEntry }>;
+      return rows[0]?.payload;
+    } catch (error) {
+      throw new SuperadminUsersSecurityAccountsInternalException(
+        `USERS.SECURITY_ACCOUNTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
+    }
+  }
+
   getLock(userId: string): LockedAccountEntry | undefined {
     return this.lockedAccounts.get(userId);
   }
 
-  /**
-   * @description Executes getElevation operation.
-   * @returns Operation result.
-   */
   getElevation(userId: string): TempElevationEntry | undefined {
     return this.elevations.get(userId);
   }

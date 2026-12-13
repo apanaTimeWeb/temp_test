@@ -6,6 +6,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { SuperadminWebhookDeliveriesRetriesInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-exceptions/superadmin-webhook-deliveries-retries-exceptions.js';
+
 export interface WebhookDeliveryEntityRecord {
   readonly id: string;
   readonly endpointId: string;
@@ -21,91 +23,80 @@ export interface WebhookDeliveryEntityRecord {
 @Injectable()
 export class SuperadminWebhookDeliveriesRetriesRepository {
   private readonly deliveries = new Map<string, WebhookDeliveryEntityRecord>();
-  private schemaEnsured = false;
+  private seeded = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_webhook_deliveries_records (
-        id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource!.query(`ALTER TABLE public.superadmin_webhook_deliveries_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
-    this.schemaEnsured = true;
-    return true;
-  }
-
   /**
-   * @description Executes seed operation.
-   * @returns Operation result.
+   * @description Seeds in-memory records for isolated unit tests.
    */
   seed(items: readonly WebhookDeliveryEntityRecord[]): void {
     this.deliveries.clear();
     for (const d of items) this.deliveries.set(d.id, d);
+    this.seeded = true;
   }
 
   /**
-   * @description Executes findAll operation.
-   * @returns Operation result.
+   * @description Executes findAll operation (in-memory).
    */
   findAll(): WebhookDeliveryEntityRecord[] {
     return Array.from(this.deliveries.values());
   }
 
   /**
-   * @description Executes findAllAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Lists active webhook delivery records from PostgreSQL (or seeded test store).
    */
   async findAllAsync(): Promise<WebhookDeliveryEntityRecord[]> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        return Array.from(this.deliveries.values());
+      }
+      throw new SuperadminWebhookDeliveriesRetriesInternalException('WEBHOOK_DELIVERIES.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const rows = (await this.dataSource.query(
         `SELECT payload FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: WebhookDeliveryEntityRecord }>;
-      if (rows.length > 0) return rows.map((r) => r.payload);
-      if (this.deliveries.size > 0) {
-        for (const d of this.deliveries.values()) {
-          await this.dataSource!.query(
-            `INSERT INTO public.superadmin_webhook_deliveries_records (id, payload, updated_at)
-             VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (id) DO NOTHING`,
-            [d.id, JSON.stringify(d)],
-          );
-        }
-      }
+      return rows.map((r) => r.payload);
+    } catch (error) {
+      throw new SuperadminWebhookDeliveriesRetriesInternalException(
+        `WEBHOOK_DELIVERIES.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
     }
-    return Array.from(this.deliveries.values());
   }
 
   /**
-   * @description Executes findById operation.
-   * @returns Operation result.
+   * @description Executes findById operation (in-memory).
    */
   findById(deliveryId: string): WebhookDeliveryEntityRecord | undefined {
     return this.deliveries.get(deliveryId);
   }
 
   /**
-   * @description Executes findByIdAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Finds a webhook delivery record by ID from PostgreSQL (or seeded test store).
    */
   async findByIdAsync(deliveryId: string): Promise<WebhookDeliveryEntityRecord | undefined> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        return this.deliveries.get(deliveryId);
+      }
+      throw new SuperadminWebhookDeliveriesRetriesInternalException('WEBHOOK_DELIVERIES.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const rows = (await this.dataSource.query(
         `SELECT payload FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [deliveryId],
       )) as Array<{ payload: WebhookDeliveryEntityRecord }>;
-      if (rows[0]?.payload) return rows[0].payload;
+      return rows[0]?.payload;
+    } catch (error) {
+      throw new SuperadminWebhookDeliveriesRetriesInternalException(
+        `WEBHOOK_DELIVERIES.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
     }
-    return this.deliveries.get(deliveryId);
   }
 
   /**
-   * @description Executes save operation.
-   * @returns Operation result.
+   * @description Executes save operation (in-memory).
    */
   save(record: WebhookDeliveryEntityRecord): WebhookDeliveryEntityRecord {
     this.deliveries.set(record.id, record);
@@ -113,19 +104,29 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
   }
 
   /**
-   * @description Executes saveAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Persists a webhook delivery record to PostgreSQL (or seeded test store).
    */
   async saveAsync(record: WebhookDeliveryEntityRecord): Promise<WebhookDeliveryEntityRecord> {
-    this.deliveries.set(record.id, record);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        this.deliveries.set(record.id, record);
+        return record;
+      }
+      throw new SuperadminWebhookDeliveriesRetriesInternalException('WEBHOOK_DELIVERIES.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      await this.dataSource.query(
         `INSERT INTO public.superadmin_webhook_deliveries_records (id, payload, updated_at)
          VALUES ($1, $2::jsonb, NOW())
          ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
         [record.id, JSON.stringify(record)],
       );
+      this.deliveries.set(record.id, record);
+      return record;
+    } catch (error) {
+      throw new SuperadminWebhookDeliveriesRetriesInternalException(
+        `WEBHOOK_DELIVERIES.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
     }
-    return record;
   }
 }

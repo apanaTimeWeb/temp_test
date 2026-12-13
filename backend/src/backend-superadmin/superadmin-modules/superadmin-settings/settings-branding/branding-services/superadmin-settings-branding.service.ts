@@ -1,11 +1,19 @@
-// RESPONSIBILITY: Application service for settings-branding (settings branding): orchestrates domain rules; owns no SQL (Rule 7).
-// FLOW: SuperadminSettingsBrandingCommandController | SuperadminSettingsBrandingQueryController -> SuperadminSettingsBrandingService -> domain rules only
+// RESPONSIBILITY: Application service for settings-branding: orchestrates SuperadminSettingsBrandingReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSettingsBrandingCommandController | SuperadminSettingsBrandingQueryController -> SuperadminSettingsBrandingService -> SuperadminSettingsBrandingReadRepository
 
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import {
+  SuperadminSettingsBrandingNotFoundException,
+  SuperadminSettingsBrandingValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-exceptions/superadmin-settings-branding-exceptions.js';
+import {
+  SuperadminSettingsBrandingReadRepository,
+  type SuperadminSettingsBrandingRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-repositories/superadmin-settings-branding-read.repository.js';
 
 const sixDigitHex = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -18,41 +26,60 @@ export const SuperadminSettingsBrandingSchema = z
   })
   .strict();
 
-export type SuperadminSettingsBrandingState = z.infer<typeof SuperadminSettingsBrandingSchema> & {
-  readonly updatedAt: string;
-};
+export type SuperadminSettingsBrandingState = SuperadminSettingsBrandingRecord;
 
 /**
  * superadmin-settings-branding.service implementation.
  */
 @Injectable()
 export class SuperadminSettingsBrandingService {
-  private state: SuperadminSettingsBrandingState = {
-    libraryName: 'LibraryOS Platform',
-    tagline: 'Enterprise Library Management System',
-    primaryColor: '#2563EB',
-    accentColor: '#FACC15',
-    updatedAt: '2026-06-01T00:00:00.000Z',
-  };
+  private readonly repo: SuperadminSettingsBrandingReadRepository;
 
-  /**
-   * @description Executes getBranding operation.
-   * @returns Operation result.
-   */
-  getBranding(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    assertSuperadminActor(actor, 'superadmin.settings.branding.view', 'SETTINGS.BRANDING.FORBIDDEN');
-    return this.state;
+  constructor(@Optional() repository?: SuperadminSettingsBrandingReadRepository) {
+    this.repo = repository ?? new SuperadminSettingsBrandingReadRepository();
   }
 
   /**
-   * @description Executes updateBranding operation.
-   * @returns Operation result.
+   * @description Seeds branding settings strictly for offline unit test harnesses.
    */
-  updateBranding(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  seed(state: SuperadminSettingsBrandingState | null): void {
+    this.repo.seed(state);
+  }
+
+  /**
+   * @description Retrieves the persisted branding settings.
+   */
+  async getBranding(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.settings.branding.view', 'SETTINGS.BRANDING.FORBIDDEN');
+    const state = await this.repo.getBrandingAsync();
+    if (!state) {
+      throw new SuperadminSettingsBrandingNotFoundException(
+        'SETTINGS.BRANDING.NOT_FOUND',
+        'No branding settings have been configured yet.',
+      );
+    }
+    return state;
+  }
+
+  /**
+   * @description Validates and persists the branding settings.
+   */
+  async updateBranding(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    rawInput: unknown,
+  ) {
     assertSuperadminActor(actor, 'superadmin.settings.branding.update', 'SETTINGS.BRANDING.FORBIDDEN');
     const parsed = SuperadminSettingsBrandingSchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
-    this.state = { ...parsed.data, updatedAt: new Date().toISOString() };
-    return this.state;
+    if (!parsed.success) {
+      throw new SuperadminSettingsBrandingValidationException(
+        'SETTINGS.BRANDING.VALIDATION_FAILED',
+        parsed.error.message,
+      );
+    }
+    const nextState: SuperadminSettingsBrandingState = {
+      ...parsed.data,
+      updatedAt: new Date().toISOString(),
+    };
+    return this.repo.saveBrandingAsync(nextState);
   }
 }

@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of webhook-deliveries-retries: serves POST /superadmin/webhook-deliveries/retries/:deliveryId, POST /superadmin/webhook-deliveries/retries/:deliveryId/retry; verifies the actor via guards and delegates to SuperadminWebhookDeliveriesRetriesService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminWebhookDeliveriesRetriesCommandController -> SuperadminWebhookDeliveriesRetriesService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Controller, Get, Param, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Param, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -21,6 +21,11 @@ export class SuperadminWebhookDeliveriesRetriesCommandController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST webhook-deliveries-retries (:deliveryId)' })
+  @ApiResponse({ status: 201, description: 'Webhook delivery retry scheduled.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Webhook delivery not found.' })
+  @ApiResponse({ status: 409, description: 'Delivery already delivered.' })
   @Post(':deliveryId')
   retry(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
@@ -35,6 +40,11 @@ export class SuperadminWebhookDeliveriesRetriesCommandController {
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST webhook-deliveries-retries (:deliveryId/retry)' })
+  @ApiResponse({ status: 201, description: 'Webhook delivery retry scheduled.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Webhook delivery not found.' })
+  @ApiResponse({ status: 409, description: 'Delivery already delivered.' })
   @Post(':deliveryId/retry')
   retryAlias(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('deliveryId') deliveryId: string) {
     return this.retry(req, deliveryId);

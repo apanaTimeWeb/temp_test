@@ -3,52 +3,240 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
-import { SuperadminExportManagementStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-store.repository.js';
+import {
+  SuperadminExportManagementConflictException,
+  SuperadminExportManagementInternalException,
+  SuperadminExportManagementNotFoundException,
+  SuperadminExportManagementValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-exceptions/superadmin-export-management-exceptions.js';
+import {
+  ExportBranchLookupItem,
+  ExportJobRecord,
+  ExportOverviewMetrics,
+  ExportTenantLookupItem,
+  SuperadminExportManagementStoreRepository,
+} from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-store.repository.js';
 
 export const ExportJobRequestSchema = z
   .object({
     dataset: z.enum(['SUBSCRIPTIONS', 'INVOICES', 'USAGE', 'AUDIT_LOGS']),
     format: z.enum(['CSV', 'JSON', 'XLSX']),
+    libraryId: z.string().uuid().optional(),
+    reason: z.string().trim().min(1).max(500).optional(),
   })
   .strict();
+
+export const ExportJobFilterSchema = z
+  .object({
+    dataset: z.enum(['SUBSCRIPTIONS', 'INVOICES', 'USAGE', 'AUDIT_LOGS']).optional(),
+    format: z.enum(['CSV', 'JSON', 'XLSX']).optional(),
+    status: z.enum(['QUEUED', 'PROCESSING', 'READY', 'CANCELLED', 'FAILED']).optional(),
+    libraryId: z.string().uuid().optional(),
+    page: z.coerce.number().int().min(1).max(1000).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  })
+  .strict();
+
+const ExportJobIdSchema = z.string().uuid();
+
+export interface SuperadminActorContext {
+  readonly actorId: string;
+  readonly roleId: string;
+  readonly permissions: readonly string[];
+}
 
 /**
  * superadmin-export-management.service implementation.
  */
 @Injectable()
 export class SuperadminExportManagementService {
-  constructor(
-    @Optional()
-    private readonly repository: SuperadminExportManagementStoreRepository = new SuperadminExportManagementStoreRepository(),
-  ) {}
+  constructor(private readonly repository: SuperadminExportManagementStoreRepository) {}
+
+  private assertRepository(): SuperadminExportManagementStoreRepository {
+    if (!this.repository) {
+      throw new SuperadminExportManagementInternalException(
+        'EXPORT.MANAGEMENT.REPOSITORY_UNAVAILABLE',
+        'Export management repository is not registered.',
+      );
+    }
+    return this.repository;
+  }
+
+  private parseJobId(id: string): string {
+    const parsed = ExportJobIdSchema.safeParse(id);
+    if (!parsed.success) {
+      throw new SuperadminExportManagementValidationException(
+        'EXPORT.MANAGEMENT.INVALID_JOB_ID',
+        'Export job id must be a valid UUID.',
+      );
+    }
+    return parsed.data;
+  }
 
   /**
-   * @description Executes list operation.
-   * @returns Operation result.
+   * @description Lists export jobs with validated filtering and pagination.
    */
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async list(
+    actor: SuperadminActorContext,
+    rawFilter: unknown = {},
+  ): Promise<{ readonly total: number; readonly items: readonly ExportJobRecord[] }> {
     assertSuperadminActor(actor, 'superadmin.export.view', 'EXPORT.MANAGEMENT.FORBIDDEN');
-    const items = this.repository.list();
+    const parsedFilter = ExportJobFilterSchema.safeParse(rawFilter ?? {});
+    if (!parsedFilter.success) {
+      throw new SuperadminExportManagementValidationException(
+        'EXPORT.MANAGEMENT.INVALID_FILTER',
+        parsedFilter.error.message,
+      );
+    }
+    return this.assertRepository().listAsync(parsedFilter.data);
+  }
+
+  /**
+   * @description Returns aggregated export job metrics from PostgreSQL.
+   */
+  async getOverview(actor: SuperadminActorContext): Promise<ExportOverviewMetrics> {
+    assertSuperadminActor(actor, 'superadmin.export.view', 'EXPORT.MANAGEMENT.FORBIDDEN');
+    return this.assertRepository().getOverviewAsync();
+  }
+
+  /**
+   * @description Lists export jobs for the /jobs route.
+   */
+  async listJobs(
+    actor: SuperadminActorContext,
+    rawFilter: unknown = {},
+  ): Promise<{ readonly total: number; readonly items: readonly ExportJobRecord[] }> {
+    return this.list(actor, rawFilter);
+  }
+
+  /**
+   * @description Lists active tenant libraries available for export scoping.
+   */
+  async listTenants(actor: SuperadminActorContext): Promise<{
+    readonly total: number;
+    readonly items: readonly ExportTenantLookupItem[];
+  }> {
+    assertSuperadminActor(actor, 'superadmin.export.view', 'EXPORT.MANAGEMENT.FORBIDDEN');
+    const items = await this.assertRepository().listTenantsAsync();
     return { total: items.length, items };
   }
 
   /**
-   * @description Executes requestExport operation.
-   * @returns Operation result.
+   * @description Lists active branches available for export scoping, optionally filtered by libraryId.
    */
-  requestExport(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async listBranches(
+    actor: SuperadminActorContext,
+    libraryId?: string,
+  ): Promise<{
+    readonly total: number;
+    readonly items: readonly ExportBranchLookupItem[];
+  }> {
+    assertSuperadminActor(actor, 'superadmin.export.view', 'EXPORT.MANAGEMENT.FORBIDDEN');
+    if (libraryId !== undefined && libraryId !== '') {
+      const parsedLibraryId = ExportJobIdSchema.safeParse(libraryId);
+      if (!parsedLibraryId.success) {
+        throw new SuperadminExportManagementValidationException(
+          'EXPORT.MANAGEMENT.INVALID_LIBRARY_ID',
+          'libraryId must be a valid UUID.',
+        );
+      }
+      const items = await this.assertRepository().listBranchesAsync(parsedLibraryId.data);
+      return { total: items.length, items };
+    }
+    const items = await this.assertRepository().listBranchesAsync();
+    return { total: items.length, items };
+  }
+
+  /**
+   * @description Queues a new export job in PostgreSQL.
+   */
+  async requestExport(actor: SuperadminActorContext, rawInput: unknown): Promise<ExportJobRecord> {
     assertSuperadminActor(actor, 'superadmin.export.create', 'EXPORT.MANAGEMENT.FORBIDDEN');
     const parsed = ExportJobRequestSchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
+    if (!parsed.success) {
+      throw new SuperadminExportManagementValidationException(
+        'EXPORT.MANAGEMENT.INVALID_REQUEST',
+        parsed.error.message,
+      );
+    }
     // Never mark READY without generated artifact, checksum, and storage confirmation (ISSUE-129).
-    const job = { id: randomUUID(), ...parsed.data, status: 'QUEUED' };
-    this.repository.save(job);
-    return job;
+    return this.assertRepository().saveAsync({
+      id: randomUUID(),
+      dataset: parsed.data.dataset,
+      format: parsed.data.format,
+      status: 'QUEUED',
+      libraryId: parsed.data.libraryId ?? null,
+      requestedBy: actor.actorId,
+      reason: parsed.data.reason ?? null,
+    });
+  }
+
+  /**
+   * @description Cancels a QUEUED or PROCESSING export job.
+   */
+  async cancelExport(actor: SuperadminActorContext, rawId: string): Promise<ExportJobRecord> {
+    assertSuperadminActor(actor, 'superadmin.export.cancel', 'EXPORT.MANAGEMENT.FORBIDDEN');
+    const id = this.parseJobId(rawId);
+    const repo = this.assertRepository();
+    const existing = await repo.findByIdAsync(id);
+    if (!existing) {
+      throw new SuperadminExportManagementNotFoundException(
+        'EXPORT.MANAGEMENT.NOT_FOUND',
+        `Export job ${id} was not found.`,
+      );
+    }
+    const cancelled = await repo.cancelAsync(id, actor.actorId);
+    if (!cancelled) {
+      throw new SuperadminExportManagementConflictException(
+        'EXPORT.MANAGEMENT.CANNOT_CANCEL',
+        `Export job ${id} in status ${existing.status} cannot be cancelled.`,
+      );
+    }
+    return cancelled;
+  }
+
+  /**
+   * @description Returns verified artifact download metadata only when an export job is READY.
+   */
+  async downloadJob(
+    actor: SuperadminActorContext,
+    rawId: string,
+  ): Promise<{
+    readonly jobId: string;
+    readonly status: string;
+    readonly artifactRef: string;
+    readonly sha256Checksum: string | null;
+    readonly sizeBytes: number | null;
+    readonly actorId: string;
+  }> {
+    assertSuperadminActor(actor, 'superadmin.export.view', 'EXPORT.MANAGEMENT.FORBIDDEN');
+    const id = this.parseJobId(rawId);
+    const existing = await this.assertRepository().findByIdAsync(id);
+    if (!existing) {
+      throw new SuperadminExportManagementNotFoundException(
+        'EXPORT.MANAGEMENT.NOT_FOUND',
+        `Export job ${id} was not found.`,
+      );
+    }
+    if (existing.status !== 'READY' || !existing.artifactRef) {
+      throw new SuperadminExportManagementConflictException(
+        'EXPORT.MANAGEMENT.ARTIFACT_NOT_READY',
+        `Export job ${id} is in status ${existing.status} and has no verified artifact ready for download.`,
+      );
+    }
+    return {
+      jobId: existing.id,
+      status: existing.status,
+      artifactRef: existing.artifactRef,
+      sha256Checksum: existing.sha256Checksum,
+      sizeBytes: existing.sizeBytes,
+      actorId: actor.actorId,
+    };
   }
 }

@@ -8,7 +8,7 @@ Base path: `/api/v1/superadmin/api-rate-limits/policy` • Guards: `SuperadminJw
 - **Request Headers**:
   - `Authorization: Bearer <jwt>` (Required)
 - **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
+- **Validated input**: validated via `SuperadminValidationPipe` using `SuperadminApiRateLimitsPolicyRateLimitUpdateRequestDto` (PUT) and `SuperadminApiRateLimitsPolicyFilterDto` (GET).
 - **Response Body (canonical envelope)**:
   ```json
   { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
@@ -20,7 +20,7 @@ Base path: `/api/v1/superadmin/api-rate-limits/policy` • Guards: `SuperadminJw
 - **Request Headers**:
   - `Authorization: Bearer <jwt>` (Required)
 - **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
+- **Validated input**: validated via `SuperadminValidationPipe` using `SuperadminApiRateLimitsPolicyRateLimitUpdateRequestDto` (PUT) and `SuperadminApiRateLimitsPolicyFilterDto` (GET).
 - **Response Body (canonical envelope)**:
   ```json
   { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }

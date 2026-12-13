@@ -1,4 +1,33 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-webhooks-endpoints-exceptions.ts.
-// FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-exceptions/superadmin-webhooks-endpoints-deliveries-exceptions.ts; no executable behavior.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+// RESPONSIBILITY: Typed exception classes for superadmin-webhooks-endpoints.
+// FLOW: Service/Repository -> SuperadminWebhooksEndpoints*Exception -> HTTP error mapping
+
+import {
+  BadRequestException,
+  ForbiddenException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
+
+export class SuperadminWebhooksEndpointsForbiddenException extends ForbiddenException {
+  constructor(message = 'WEBHOOKS.ENDPOINTS.FORBIDDEN') {
+    super(message);
+  }
+}
+
+export class SuperadminWebhooksEndpointsNotFoundException extends NotFoundException {
+  constructor(webhookId: string) {
+    super(`WEBHOOKS.ENDPOINTS.NOT_FOUND:${webhookId}`);
+  }
+}
+
+export class SuperadminWebhooksEndpointsValidationException extends BadRequestException {
+  constructor(message = 'WEBHOOKS.ENDPOINTS.VALIDATION_FAILED') {
+    super(message);
+  }
+}
+
+export class SuperadminWebhooksEndpointsInternalException extends InternalServerErrorException {
+  constructor(message = 'WEBHOOKS.ENDPOINTS.INTERNAL_ERROR') {
+    super(message);
+  }
+}

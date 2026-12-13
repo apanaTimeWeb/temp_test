@@ -14,6 +14,11 @@ import { ConfigService } from '@nestjs/config';
 
 import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
 
+interface VerifiedSuperadminJwtHeader {
+  alg?: unknown;
+  typ?: unknown;
+}
+
 interface VerifiedSuperadminJwtPayload {
   sub?: unknown;
   actorId?: unknown;
@@ -35,6 +40,15 @@ export class SuperadminJwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('AUTH.TOKEN.INVALID');
     }
     const [headerB64, payloadB64, sigB64] = parts;
+    let header: VerifiedSuperadminJwtHeader;
+    try {
+      header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8')) as VerifiedSuperadminJwtHeader;
+    } catch {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
+    if (!header || header.alg !== 'HS256') {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
     const expected = createHmac('sha256', secret)
       .update(`${headerB64}.${payloadB64}`)
       .digest('base64url');
@@ -65,7 +79,10 @@ export class SuperadminJwtAuthGuard implements CanActivate {
 
     const secret = this.configService?.get<string>('JWT_SECRET');
     const payload = this.verifyAndDecode(token, secret);
-    if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
+    if (payload.exp * 1000 <= Date.now()) {
       throw new UnauthorizedException('AUTH.TOKEN.EXPIRED');
     }
 
@@ -82,7 +99,7 @@ export class SuperadminJwtAuthGuard implements CanActivate {
     const permissions = Array.isArray(rawPerms) ? rawPerms.filter((p): p is string => typeof p === 'string') : [];
     const reqIdRaw = request?.headers?.['x-request-id'];
     const requestId = (Array.isArray(reqIdRaw) ? reqIdRaw[0] : reqIdRaw) || randomUUID();
-    const expiresAtMs = typeof payload.exp === 'number' ? payload.exp * 1000 : Date.now() + 900_000;
+    const expiresAtMs = payload.exp * 1000;
     request.user = { ...payload, actorId, sessionId, roleId, permissions, roles, requestId, expiresAtMs };
     return true;
   }

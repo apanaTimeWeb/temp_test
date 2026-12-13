@@ -1,4 +1,44 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-notifications-overview-dispatch-rag.mapper.ts.
-// FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-mappers/superadmin-communication-notification-center-rag.mapper.ts; no executable behavior.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+// RESPONSIBILITY: RAG projection mapper for superadmin-notifications-overview-dispatch.
+// FLOW: SuperadminNotificationsOverviewDispatchQueryController -> SuperadminNotificationsOverviewDispatchRagMapper -> RAG document
+
+import type { NotificationDispatchRecord } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-types/superadmin-notifications-overview-dispatch-record.types.js';
+
+export interface NotificationsOverviewDispatchRagDocument {
+  readonly format: 'rag';
+  readonly module: 'notifications-overview-dispatch';
+  readonly generatedAt: string;
+  readonly totalRecords: number;
+  readonly documents: readonly {
+    readonly id: string;
+    readonly text: string;
+    readonly metadata: {
+      readonly category: string;
+      readonly targetScope: string;
+      readonly priority: string;
+      readonly status: string;
+      readonly createdAt: string;
+    };
+  }[];
+}
+
+export class SuperadminNotificationsOverviewDispatchRagMapper {
+  static toRagDocument(records: readonly NotificationDispatchRecord[]): NotificationsOverviewDispatchRagDocument {
+    return {
+      format: 'rag',
+      module: 'notifications-overview-dispatch',
+      generatedAt: new Date().toISOString(),
+      totalRecords: records.length,
+      documents: records.map((record) => ({
+        id: record.id,
+        text: `Dispatch ${record.id} (${record.category}, ${record.priority}) "${record.title}" targeting ${record.targetScope} via [${record.channels.join(', ')}] is ${record.status}.`,
+        metadata: {
+          category: record.category,
+          targetScope: record.targetScope,
+          priority: record.priority,
+          status: record.status,
+          createdAt: record.createdAt,
+        },
+      })),
+    };
+  }
+}

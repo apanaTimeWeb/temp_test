@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of security-password-policy: serves PUT /superadmin/security/password-policy; verifies the actor via guards and delegates to SuperadminSecurityPasswordPolicyService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSecurityPasswordPolicyCommandController -> SuperadminSecurityPasswordPolicyService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import {Body, Controller, Get, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Put, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -20,13 +20,21 @@ import { SuperadminSecurityPasswordPolicyService } from '@/backend-superadmin/su
 export class SuperadminSecurityPasswordPolicyCommandController {
   constructor(private readonly service: SuperadminSecurityPasswordPolicyService) {}
 
-  @ApiOperation({ summary: 'PUT security-password-policy (root)' })
-  @Put()
-  updatePolicy(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
-    return this.service.updatePolicy(this.extractActor(req), body);
-  }
-
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return resolveVerifiedSuperadminActor(req);
+  }
+
+  @ApiOperation({ summary: 'PUT security-password-policy (root)' })
+  @ApiResponse({ status: 200, description: 'Password policy updated.' })
+  @ApiResponse({ status: 400, description: 'Invalid password policy payload.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
+  @Put()
+  updatePolicy(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: unknown,
+  ) {
+    return this.service.updatePolicy(this.extractActor(req), body);
   }
 }

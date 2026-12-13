@@ -3,9 +3,9 @@ feature: "superadmin-api-rate-limits-policy"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "api-rate-limits-policy-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-13"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
+documentation_status: "COMPLETE"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ---
 
@@ -14,7 +14,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ## 1. Scope and Non-Scope
 - **In-Scope**: 2 HTTP routes under `/api/v1/superadmin/api-rate-limits/policy`: `PUT /api/v1/superadmin/api-rate-limits/policy`, `GET /api/v1/superadmin/api-rate-limits/policy`
 - **In-Scope**: Business services `superadmin-api-rate-limits-policy-query.service.ts`, `superadmin-api-rate-limits-policy-rate-limit-policy-query.service.ts`, `superadmin-api-rate-limits-policy-rate-limit-update.service.ts`, `SuperadminApiRateLimitsPolicyService` and repositories `SuperadminApiRateLimitsPolicyRepository`; owned tables `superadmin_api_rate_limits_api_rate_limit_policies`.
-- **In-Scope**: Permission codes none.
+- **In-Scope**: Permission codes `superadmin.api_rate_limits.view`, `superadmin.api_rate_limits.manage` (plus `UserRole.SUPERADMIN` / `UserRole.PLATFORM_ADMIN`).
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules none are never imported (events only, Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -27,7 +27,13 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `policy-mappers/superadmin-api-rate-limits-policy-rag.mapper.ts` | mapper | Formats api-rate-limits-policy domain records into compact RAG markdown documents. |
 | `policy-migrations/1796477700004-SuperadminApiRateLimitsPolicy-CreateConditionalPolicy.ts` | migration | TypeORM migration for api-rate-limits-policy: 1796477700004 SuperadminApiRateLimitsPolicy CreateConditionalPolicy.ts. |
 | `policy-repositories/superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts` | entity | ORM entity SuperadminApiRateLimitsPolicyApiRateLimitPolicyEntity mapped to table superadmin_api_rate_limits_api_rate_limit_policies for api-rate-limits-policy; persistence-only shape (Rule 89). |
-| `policy-repositories/superadmin-api-rate-limits-policy.repository.ts` | repository | Persistence layer for api-rate-limits-policy (api rate limits policy): parameterized data access on superadmin_api_rate_limits_records; ORM rows never leave this layer (Rule 89). |
+| `policy-constants/superadmin-api-rate-limits-policy-constants.ts` | constants | Defines route prefixes, permission codes, plan codes, and error codes. |
+| `policy-dto/superadmin-api-rate-limits-policy-filter.dto.ts` | dto | Validates query filter parameters (`planCode`, `format`). |
+| `policy-dto/superadmin-api-rate-limits-policy-rate-limit-update-request.dto.ts` | dto | Validates rate-limit policy upsert payload (`planCode`, `requestsPerMinute`, `burstLimit`). |
+| `policy-dto/superadmin-api-rate-limits-policy-rate-limit-policy-response.dto.ts` | dto | OpenAPI response DTO for a rate-limit policy record. |
+| `policy-dto/superadmin-api-rate-limits-policy-projection-response.dto.ts` | dto | OpenAPI response DTO for rate-limit policy list responses. |
+| `policy-exceptions/superadmin-api-rate-limits-policy-exceptions.ts` | exceptions | Typed `HttpException` subclasses for validation, forbidden, and internal errors. |
+| `policy-repositories/superadmin-api-rate-limits-policy.repository.ts` | repository | Persistence layer for api-rate-limits-policy: parameterized PostgreSQL access on `superadmin_api_rate_limits_records` (fail-closed, no runtime DDL or in-memory Map fallback). |
 | `policy-services/superadmin-api-rate-limits-policy.service.ts` | service | Application service for api-rate-limits-policy (api rate limits policy): orchestrates SuperadminApiRateLimitsPolicyRepository; owns no SQL (Rule 7). |
 
 Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **14** files.
@@ -79,7 +85,7 @@ No permission constants declared.
 ## 9. Repository Layer & Query Methods
 | Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
 |---|---|---|---|---|
-| `SuperadminApiRateLimitsPolicyRepository` | `superadmin_api_rate_limits_records` | `findAll`, `findAllAsync`, `save`, `saveAsync` | no | yes (test-only path; do not rely on it in production) |
+| `SuperadminApiRateLimitsPolicyRepository` | `superadmin_api_rate_limits_records` | `findAllAsync`, `saveAsync` | no | no (removed; fail-closed PostgreSQL persistence) |
 
 ## 10. Caching Strategy & Redis Key Registry
 - Redis/cache references detected in source; review the files importing redis/cache before changing key formats (Rule 106).

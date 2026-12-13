@@ -1,52 +1,59 @@
-// RESPONSIBILITY: HTTP boundary of data-archival-retention-policy: serves GET /superadmin/data-archival/retention-policy, GET /superadmin/data-archival/retention-policy/retention/overview, GET /superadmin/data-archival/retention-policy/archive/records; verifies the actor via guards and delegates to SuperadminDataArchivalRetentionPolicyService (no business logic or SQL).
-// FLOW: HTTP request -> SuperadminDataArchivalRetentionPolicyQueryController -> SuperadminDataArchivalRetentionPolicyService -> response envelope
+// RESPONSIBILITY: HTTP query boundary of data-archival-retention-policy with RBAC, validation pipe, and OpenAPI metadata.
+// FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminValidationPipe -> SuperadminDataArchivalRetentionPolicyQueryController
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
-import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SuperadminDataArchivalRetentionPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-services/superadmin-data-archival-retention-policy.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@UsePipes(new SuperadminValidationPipe())
 @ApiTags('Superadmin - data-archival-retention-policy')
-@Controller(['superadmin/data-archival/retention-policy', 'api/v1/superadmin/data-archival/retention-policy', 'superadmin/data', 'api/v1/superadmin/data'])
+@Controller([
+  'superadmin/data-archival/retention-policy',
+  'api/v1/superadmin/data-archival/retention-policy',
+  'superadmin/data',
+  'api/v1/superadmin/data',
+])
 export class SuperadminDataArchivalRetentionPolicyQueryController {
   constructor(private readonly service: SuperadminDataArchivalRetentionPolicyService) {}
 
   @ApiOperation({ summary: 'GET data-archival-retention-policy (root)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Retention policy or RAG projection.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Get()
-  getPolicy(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
-    @Query('format') format?: string) {
-    if (format === 'rag') {
-      return Promise.resolve(this.service.getPolicy(this.extractActor(req))).then((res) => ({ format: 'rag', data: res }));
-    }
-    return this.service.getPolicy(this.extractActor(req));
-  }
-
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return resolveVerifiedSuperadminActor(req);
+  getPolicy(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('format') format?: 'json' | 'rag',
+  ) {
+    return this.service.getPolicy(resolveVerifiedSuperadminActor(req), format);
   }
 
   @ApiOperation({ summary: 'GET data-archival-retention-policy (retention/overview)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Retention overview policy.' })
   @Get('retention/overview')
   getRetentionOverview(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.getPolicy(req, 'json');
+    return this.service.getPolicy(resolveVerifiedSuperadminActor(req), 'json');
   }
 
   @ApiOperation({ summary: 'GET data-archival-retention-policy (retention/rules)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'List of retention rules.' })
   @Get('retention/rules')
   listRetentionRules(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.getPolicy(req, 'json');
+    return this.service.listRules(resolveVerifiedSuperadminActor(req));
   }
 
   @ApiOperation({ summary: 'GET data-archival-retention-policy (archive/records)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Retention policy summary for archive records.' })
   @Get('archive/records')
   listArchiveRecords(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.getPolicy(req, 'json');
+    return this.service.getPolicy(resolveVerifiedSuperadminActor(req), 'json');
   }
 }

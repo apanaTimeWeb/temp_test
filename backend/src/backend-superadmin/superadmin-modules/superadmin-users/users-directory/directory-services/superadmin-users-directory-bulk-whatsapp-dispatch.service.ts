@@ -21,10 +21,10 @@ export class SuperadminUsersDirectoryBulkWhatsappDispatchService {
     private readonly repository: SuperadminUsersDirectorySearchRepository,
   ) {}
 
-  execute(
+  async execute(
     actor: UsersDirectoryActorContext,
     rawInput: unknown,
-  ): { dispatchedCount: number; skippedCount: number; eligibleUserIds: readonly string[] } {
+  ): Promise<{ dispatchedCount: number; skippedCount: number; eligibleUserIds: readonly string[] }> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.WHATSAPP_DISPATCH);
     const parsed = SuperadminUsersDirectoryBulkWhatsappDispatchSchema.safeParse(rawInput);
     if (!parsed.success) {
@@ -32,9 +32,10 @@ export class SuperadminUsersDirectoryBulkWhatsappDispatchService {
     }
 
     const idSet = new Set(parsed.data.userIds);
-    const eligible = this.repository
-      .all()
-      .filter((u) => idSet.has(u.id) && typeof u.phone === 'string' && u.phone.trim().length > 0);
+    const allUsers = await this.repository.allAsync();
+    const eligible = allUsers.filter(
+      (u) => idSet.has(u.id) && typeof u.phone === 'string' && u.phone.trim().length > 0,
+    );
 
     return {
       dispatchedCount: eligible.length,

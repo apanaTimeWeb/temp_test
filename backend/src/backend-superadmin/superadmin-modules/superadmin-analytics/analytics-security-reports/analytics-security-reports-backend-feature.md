@@ -3,9 +3,9 @@ feature: "superadmin-analytics-security-reports"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "analytics-security-reports-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-13"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
+documentation_status: "COMPLETE"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ---
 
@@ -14,7 +14,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ## 1. Scope and Non-Scope
 - **In-Scope**: 4 HTTP routes under `/api/v1/superadmin/analytics/security-reports`: `POST /api/v1/superadmin/analytics/security-reports/overview`, `POST /api/v1/superadmin/analytics/security-reports/export`, `GET /api/v1/superadmin/analytics/security-reports`, `GET /api/v1/superadmin/analytics/security-reports/overview`
 - **In-Scope**: Business services `superadmin-analytics-security-reports-authorization.service.ts`, `superadmin-analytics-security-reports-execution-authorization.service.ts`, `superadmin-analytics-security-reports-security-report-export.service.ts`, `superadmin-analytics-security-reports-security-report-overview-query.service.ts`, `SuperadminAnalyticsSecurityReportsService` and repositories `superadmin-analytics-security-reports-analytics.repository.ts`, `SuperadminAnalyticsSecurityReportsReadRepository`, `superadmin-analytics-security-reports-search.repository.ts`.
-- **In-Scope**: Permission codes none.
+- **In-Scope**: Permission code `superadmin.analytics.view` (plus `UserRole.SUPERADMIN` / `UserRole.PLATFORM_ADMIN`).
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules `analytics-billing-reports`, `analytics-platform-reports`, `analytics-usage-reports` are never imported (events only, Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -23,7 +23,14 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `analytics-security-reports.module.ts` | module | NestJS module wiring for analytics-security-reports: registers its controllers, services, repositories and mappers. |
 | `security-reports-controllers/superadmin-analytics-security-reports-command.controller.ts` | controller | Command controller for analytics security reports & export (Rule 48, ISSUE-036). |
 | `security-reports-controllers/superadmin-analytics-security-reports.controller.ts` | controller | HTTP boundary of analytics-security-reports: serves GET /superadmin/analytics/security-reports, GET /superadmin/analytics/security-reports/overview; verifies the actor via guards and delegates to SuperadminAnalyticsSecurityReportsService (no business logic or SQL). |
-| `security-reports-repositories/superadmin-analytics-security-reports-read.repository.ts` | repository | Executes PostgreSQL read queries for superadmin security analytics reports. |
+| `security-reports-constants/superadmin-analytics-security-reports-constants.ts` | constants | Defines route prefix, permission codes, export formats, and error codes. |
+| `security-reports-dto/superadmin-analytics-security-reports-filter.dto.ts` | dto | Validates query/filter parameters (`startDate`, `endDate`, `format`). |
+| `security-reports-dto/superadmin-analytics-security-reports-security-report-export-request.dto.ts` | dto | Validates export request payload (`startDate`, `endDate`, `exportFormat`). |
+| `security-reports-dto/superadmin-analytics-security-reports-security-report-overview-response.dto.ts` | dto | OpenAPI response DTO for security report overview metrics. |
+| `security-reports-dto/superadmin-analytics-security-reports-command-response.dto.ts` | dto | OpenAPI response DTO for security report export command. |
+| `security-reports-exceptions/superadmin-analytics-security-reports-exceptions.ts` | exceptions | Typed `HttpException` subclasses for validation, forbidden, and internal errors. |
+| `security-reports-mappers/superadmin-analytics-security-reports-rag.mapper.ts` | mapper | Projects security report overview into compact markdown for `?format=rag`. |
+| `security-reports-repositories/superadmin-analytics-security-reports-read.repository.ts` | repository | Executes parameterized PostgreSQL read queries for superadmin security analytics reports. |
 | `security-reports-services/superadmin-analytics-security-reports.service.ts` | service | Application service for analytics-security-reports (analytics security reports): orchestrates SuperadminAnalyticsSecurityReportsReadRepository; owns no SQL (Rule 7). |
 
 Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **24** files.

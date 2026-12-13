@@ -1,4 +1,20 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-api-access-keys-api-key-list-response.dto.ts.
-// FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-dto/superadmin-api-access-keys-rate-limits-api-key-list-response.dto.ts; no executable behavior.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+// RESPONSIBILITY: OpenAPI response DTO for listing superadmin API access keys.
+// FLOW: SuperadminApiAccessKeysService.list -> SuperadminApiAccessKeysApiKeyListResponseDto
+
+import { ApiProperty } from '@nestjs/swagger';
+
+import { SuperadminApiAccessKeysCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-dto/superadmin-api-access-keys-command-response.dto.js';
+
+/**
+ * List response payload for superadmin API access keys.
+ */
+export class SuperadminApiAccessKeysApiKeyListResponseDto {
+  @ApiProperty({ description: 'Total matching API access keys.', example: 1 })
+  total!: number;
+
+  @ApiProperty({
+    description: 'Matching API access key metadata records.',
+    type: [SuperadminApiAccessKeysCommandResponseDto],
+  })
+  items!: SuperadminApiAccessKeysCommandResponseDto[];
+}

@@ -1,59 +1,94 @@
-// RESPONSIBILITY: HTTP boundary of backup-operations: serves POST /superadmin/backup/operations, POST /superadmin/backup/operations/schedules, PATCH /superadmin/backup/operations/schedules/:id, PATCH /superadmin/backup/operations/schedules/:id/toggle, POST /superadmin/backup/operations/full-platform-backup; verifies the actor via guards and delegates to SuperadminBackupOperationsService (no business logic or SQL).
-// FLOW: HTTP request -> SuperadminBackupOperationsCommandController -> SuperadminBackupOperationsService -> response envelope
+// RESPONSIBILITY: HTTP command boundary of backup-operations with DTO validation, idempotency, and schedule lifecycle delegation.
+// FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminIdempotencyInterceptor -> SuperadminValidationPipe -> SuperadminBackupOperationsCommandController
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
-import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
+import { SUPERADMIN_BACKUP_OPERATIONS_ROUTE_PREFIXES } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-constants/superadmin-backup-operations-constants.js';
+import { SuperadminBackupOperationsCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-dto/superadmin-backup-operations-command-response.dto.js';
+import { SuperadminBackupOperationsFullPlatformBackupRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-dto/superadmin-backup-operations-full-platform-backup-request.dto.js';
+import { SuperadminBackupOperationsScheduleCreateRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-dto/superadmin-backup-operations-schedule-create-request.dto.js';
+import { SuperadminBackupOperationsScheduleUpdateRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-dto/superadmin-backup-operations-schedule-update-request.dto.js';
 import { SuperadminBackupOperationsService } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-services/superadmin-backup-operations.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@UsePipes(new SuperadminValidationPipe())
 @ApiTags('Superadmin - backup-operations')
-@Controller(['superadmin/backup/operations', 'api/v1/superadmin/backup/operations', 'superadmin/data/backup-operations', 'api/v1/superadmin/data/backup-operations'])
+@Controller([...SUPERADMIN_BACKUP_OPERATIONS_ROUTE_PREFIXES])
 export class SuperadminBackupOperationsCommandController {
   constructor(private readonly service: SuperadminBackupOperationsService) {}
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST backup-operations (root)' })
+  @ApiResponse({ status: HttpStatus.CREATED, type: SuperadminBackupOperationsCommandResponseDto })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid backup trigger payload.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Post()
-  trigger(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
-    return this.service.trigger(this.extractActor(req), body);
-  }
-
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return resolveVerifiedSuperadminActor(req);
+  async trigger(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: SuperadminBackupOperationsFullPlatformBackupRequestDto,
+  ): Promise<SuperadminBackupOperationsCommandResponseDto> {
+    return this.service.trigger(resolveVerifiedSuperadminActor(req), body);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST backup-operations (schedules)' })
+  @ApiResponse({ status: HttpStatus.CREATED, type: SuperadminBackupOperationsCommandResponseDto })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid backup schedule payload.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Post('schedules')
-  createSchedule(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
-    return this.trigger(req, body);
+  async createSchedule(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: SuperadminBackupOperationsScheduleCreateRequestDto,
+  ): Promise<SuperadminBackupOperationsCommandResponseDto> {
+    return this.service.createSchedule(resolveVerifiedSuperadminActor(req), body);
   }
 
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'PATCH backup-operations (schedules/:id)' })
+  @ApiResponse({ status: HttpStatus.OK, type: SuperadminBackupOperationsCommandResponseDto })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid schedule ID or payload.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Backup schedule not found.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Patch('schedules/:id')
-  updateSchedule(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string, @Body() body: unknown) {
-    void id;
-    return this.trigger(req, body);
+  async updateSchedule(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: SuperadminBackupOperationsScheduleUpdateRequestDto,
+  ): Promise<SuperadminBackupOperationsCommandResponseDto> {
+    return this.service.updateSchedule(resolveVerifiedSuperadminActor(req), id, body);
   }
 
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'PATCH backup-operations (schedules/:id/toggle)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Schedule toggled.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid schedule ID.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Backup schedule not found.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Patch('schedules/:id/toggle')
-  toggleSchedule(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
-    return this.service.toggleSchedule(this.extractActor(req), id);
+  async toggleSchedule(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ): Promise<{ scheduleId: string; enabled: boolean; status: string; toggledAt: string; actorId: string }> {
+    return this.service.toggleSchedule(resolveVerifiedSuperadminActor(req), id);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST backup-operations (full-platform-backup)' })
+  @ApiResponse({ status: HttpStatus.CREATED, type: SuperadminBackupOperationsCommandResponseDto })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Post('full-platform-backup')
-  triggerFullBackup(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return this.trigger(req, { scope: 'PLATFORM_FULL' });
+  async triggerFullBackup(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+  ): Promise<SuperadminBackupOperationsCommandResponseDto> {
+    return this.service.trigger(resolveVerifiedSuperadminActor(req), { scope: 'PLATFORM_FULL' });
   }
 }

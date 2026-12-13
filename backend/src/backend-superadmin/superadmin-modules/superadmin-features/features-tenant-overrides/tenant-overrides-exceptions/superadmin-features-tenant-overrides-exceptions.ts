@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Typed exception classes and error codes for features-tenant-overrides.
 // FLOW: SuperadminFeaturesTenantOverridesQueryService -> SuperadminTenantOverridesForbiddenException -> HTTP error mapping
 
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 
 export class SuperadminTenantOverridesForbiddenException extends ForbiddenException {
   constructor(message = 'FEATURES.TENANT_OVERRIDES.FORBIDDEN') {
@@ -18,5 +23,11 @@ export class SuperadminTenantOverridesNotFoundException extends NotFoundExceptio
 export class SuperadminTenantOverridesValidationException extends BadRequestException {
   constructor(message = 'FEATURES.TENANT_OVERRIDES.VALIDATION_FAILED') {
     super(message);
+  }
+}
+
+export class SuperadminTenantOverridesInternalException extends InternalServerErrorException {
+  constructor(errorCode = 'FEATURES.TENANT_OVERRIDES.INTERNAL_ERROR', message = 'Tenant overrides persistence failed.') {
+    super({ errorCode, message });
   }
 }

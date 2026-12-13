@@ -1,10 +1,13 @@
-// RESPONSIBILITY: Persistence layer for api-rate-limits-policy (api rate limits policy): parameterized data access on superadmin_api_rate_limits_records; ORM rows never leave this layer (Rule 89).
-// FLOW: SuperadminApiRateLimitsPolicyService -> SuperadminApiRateLimitsPolicyRepository -> PostgreSQL (superadmin_api_rate_limits_records)
+// RESPONSIBILITY: Persistence layer for api-rate-limits-policy: parameterized PostgreSQL access on superadmin_api_rate_limits_records (no runtime DDL or in-memory Map fallback).
+// FLOW: SuperadminApiRateLimitsPolicyService -> SuperadminApiRateLimitsPolicyRepository -> PostgreSQL (public.superadmin_api_rate_limits_records)
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+
+import type { SuperadminApiRateLimitPlanCode } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-constants/superadmin-api-rate-limits-policy-constants.js';
+import { SuperadminApiRateLimitsPolicyInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-exceptions/superadmin-api-rate-limits-policy-exceptions.js';
 
 export interface ApiRateLimitPolicyEntityRecord {
   readonly planCode: string;
@@ -13,76 +16,68 @@ export interface ApiRateLimitPolicyEntityRecord {
   readonly updatedAt: string;
 }
 
+export interface ApiRateLimitPolicyFilter {
+  planCode?: SuperadminApiRateLimitPlanCode;
+}
+
 /**
- * superadmin-api-rate-limits-policy.repository implementation.
+ * Authoritative PostgreSQL repository for superadmin API rate-limit policies.
  */
 @Injectable()
 export class SuperadminApiRateLimitsPolicyRepository {
-  private readonly policies = new Map<string, ApiRateLimitPolicyEntityRecord>();
-  private schemaEnsured = false;
-
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_api_rate_limits_records (
-        plan_code TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource!.query(`ALTER TABLE public.superadmin_api_rate_limits_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
-    this.schemaEnsured = true;
-    return true;
-  }
-
-  /**
-   * @description Executes findAll operation.
-   * @returns Operation result.
-   */
-  findAll(): ApiRateLimitPolicyEntityRecord[] {
-    return Array.from(this.policies.values());
-  }
-
-  /**
-   * @description Executes findAllAsync operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async findAllAsync(): Promise<ApiRateLimitPolicyEntityRecord[]> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_api_rate_limits_records WHERE deleted_at IS NULL ORDER BY plan_code ASC`,
-      )) as Array<{ payload: ApiRateLimitPolicyEntityRecord }>;
-      if (rows.length > 0) return rows.map((r) => r.payload);
-    }
-    return Array.from(this.policies.values());
-  }
-
-  /**
-   * @description Executes save operation.
-   * @returns Operation result.
-   */
-  save(record: ApiRateLimitPolicyEntityRecord): ApiRateLimitPolicyEntityRecord {
-    this.policies.set(record.planCode, record);
-    return record;
-  }
-
-  /**
-   * @description Executes saveAsync operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async saveAsync(record: ApiRateLimitPolicyEntityRecord): Promise<ApiRateLimitPolicyEntityRecord> {
-    this.policies.set(record.planCode, record);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
-        `INSERT INTO public.superadmin_api_rate_limits_records (plan_code, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (plan_code) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        [record.planCode, JSON.stringify(record)],
+  private assertReady(): DataSource {
+    if (!this.dataSource?.isInitialized) {
+      throw new SuperadminApiRateLimitsPolicyInternalException(
+        'PostgreSQL DataSource is not initialized for API rate-limit policies',
       );
     }
-    return record;
+    return this.dataSource;
+  }
+
+  /**
+   * Lists non-deleted rate-limit policy records matching optional planCode filter.
+   */
+  async findAllAsync(filter?: ApiRateLimitPolicyFilter): Promise<ApiRateLimitPolicyEntityRecord[]> {
+    const ds = this.assertReady();
+    const conditions: string[] = ['deleted_at IS NULL'];
+    const params: string[] = [];
+
+    if (filter?.planCode) {
+      params.push(filter.planCode);
+      conditions.push(`plan_code = $${params.length}`);
+    }
+
+    try {
+      const rows = (await ds.query(
+        `SELECT payload FROM public.superadmin_api_rate_limits_records WHERE ${conditions.join(' AND ')} ORDER BY plan_code ASC`,
+        params,
+      )) as Array<{ payload: ApiRateLimitPolicyEntityRecord }>;
+      return rows.map((r) => r.payload);
+    } catch (error: unknown) {
+      if (error instanceof SuperadminApiRateLimitsPolicyInternalException) throw error;
+      throw new SuperadminApiRateLimitsPolicyInternalException('Failed to query API rate-limit policies from PostgreSQL');
+    }
+  }
+
+  /**
+   * Inserts or updates a rate-limit policy record in PostgreSQL.
+   */
+  async saveAsync(record: ApiRateLimitPolicyEntityRecord): Promise<ApiRateLimitPolicyEntityRecord> {
+    const ds = this.assertReady();
+    try {
+      const rows = (await ds.query(
+        `INSERT INTO public.superadmin_api_rate_limits_records (plan_code, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (plan_code) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
+         RETURNING payload`,
+        [record.planCode, JSON.stringify(record)],
+      )) as Array<{ payload?: ApiRateLimitPolicyEntityRecord }>;
+      return rows[0]?.payload ?? record;
+    } catch (error: unknown) {
+      if (error instanceof SuperadminApiRateLimitsPolicyInternalException) throw error;
+      throw new SuperadminApiRateLimitsPolicyInternalException('Failed to persist API rate-limit policy in PostgreSQL');
+    }
   }
 }

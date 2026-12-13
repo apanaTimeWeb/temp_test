@@ -3,9 +3,9 @@ feature: "superadmin-analytics-billing-reports"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "analytics-billing-reports-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-13"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
+documentation_status: "COMPLETE"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ---
 
@@ -14,7 +14,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ## 1. Scope and Non-Scope
 - **In-Scope**: 3 HTTP routes under `/api/v1/superadmin/analytics/billing-reports`: `POST /api/v1/superadmin/analytics/billing-reports`, `POST /api/v1/superadmin/analytics/billing-reports/export`, `GET /api/v1/superadmin/analytics/billing-reports`
 - **In-Scope**: Business services `superadmin-analytics-billing-reports-authorization.service.ts`, `superadmin-analytics-billing-reports-billing-report-export.service.ts`, `superadmin-analytics-billing-reports-billing-report-overview-query.service.ts`, `superadmin-analytics-billing-reports-execution-authorization.service.ts`, `SuperadminAnalyticsBillingReportsService` and repositories `superadmin-analytics-billing-reports-analytics.repository.ts`, `SuperadminAnalyticsBillingReportsReadRepository`, `superadmin-analytics-billing-reports-search.repository.ts`.
-- **In-Scope**: Permission codes none.
+- **In-Scope**: Permission codes `superadmin.analytics.view`.
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules `analytics-platform-reports`, `analytics-security-reports`, `analytics-usage-reports` are never imported (events only, Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -23,7 +23,13 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `analytics-billing-reports.module.ts` | module | NestJS module wiring for analytics-billing-reports: registers its controllers, services, repositories and mappers. |
 | `billing-reports-controllers/superadmin-analytics-billing-reports-command.controller.ts` | controller | Command controller for analytics billing reports & export (Rule 48, ISSUE-036). |
 | `billing-reports-controllers/superadmin-analytics-billing-reports.controller.ts` | controller | HTTP boundary of analytics-billing-reports: serves GET /superadmin/analytics/billing-reports; verifies the actor via guards and delegates to SuperadminAnalyticsBillingReportsService (no business logic or SQL). |
-| `billing-reports-repositories/superadmin-analytics-billing-reports-read.repository.ts` | repository | Executes PostgreSQL read queries for superadmin billing analytics reports. |
+| `billing-reports-dto/superadmin-analytics-billing-reports-filter.dto.ts` | dto | Validated `class-validator` query/body filter DTO (`libraryId`, `startDate`, `endDate`, `format`). |
+| `billing-reports-dto/superadmin-analytics-billing-reports-billing-report-export-request.dto.ts` | dto | Validated `class-validator` export request DTO (`libraryId`, `startDate`, `endDate`, `exportFormat`). |
+| `billing-reports-dto/superadmin-analytics-billing-reports-billing-report-overview-response.dto.ts` | dto | OpenAPI-annotated overview response DTO (`mrrInr`, `arrInr`, `paidMinor`, `totalMinor`, `currency`, `collectionEfficiencyPercent`). |
+| `billing-reports-dto/superadmin-analytics-billing-reports-command-response.dto.ts` | dto | OpenAPI-annotated export response DTO (`exportedAt`, `format`, `report`). |
+| `billing-reports-exceptions/superadmin-analytics-billing-reports-exceptions.ts` | exceptions | Typed `HttpException` subclasses with `ANALYTICS.BILLING_REPORTS.*` error codes. |
+| `billing-reports-mappers/superadmin-analytics-billing-reports-rag.mapper.ts` | mapper | Self-contained RAG markdown projection mapper (Rule 117). |
+| `billing-reports-repositories/superadmin-analytics-billing-reports-read.repository.ts` | repository | Executes PostgreSQL read queries on `superadmin_billing_invoices` (`amount_minor`, `payment_status`). |
 | `billing-reports-services/superadmin-analytics-billing-reports.service.ts` | service | Application service for analytics-billing-reports (analytics billing reports): orchestrates SuperadminAnalyticsBillingReportsReadRepository; owns no SQL (Rule 7). |
 
 Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **24** files.

@@ -5,6 +5,7 @@ import { Injectable, Optional } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
+import { SuperadminDashboardOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-exceptions/superadmin-dashboard-overview-exceptions.js';
 import { SuperadminDashboardOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-repositories/superadmin-dashboard-overview-read.repository.js';
 
 /**
@@ -24,6 +25,12 @@ export class SuperadminDashboardOverviewService {
   async getOverview(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {
     assertSuperadminActor(actor, 'superadmin.dashboard.overview.view', 'DASHBOARD.OVERVIEW.FORBIDDEN');
 
+    if (!this.readRepository) {
+      throw new SuperadminDashboardOverviewInternalException(
+        'Dashboard overview read repository is not available',
+      );
+    }
+
     const {
       libStats,
       branchStats,
@@ -38,14 +45,7 @@ export class SuperadminDashboardOverviewService {
       openTicketRows,
       loginRows,
       auditRows,
-    } = (await this.readRepository?.fetchOverviewSnapshot()) ?? {
-      recentLibRows: [],
-      pendingBranchRows: [],
-      recentBranchRows: [],
-      openTicketRows: [],
-      loginRows: [],
-      auditRows: [],
-    };
+    } = await this.readRepository.fetchOverviewSnapshot();
 
     const totalLibraries = Number(libStats?.total ?? 0);
     const activeLibraries = Number(libStats?.active ?? 0);

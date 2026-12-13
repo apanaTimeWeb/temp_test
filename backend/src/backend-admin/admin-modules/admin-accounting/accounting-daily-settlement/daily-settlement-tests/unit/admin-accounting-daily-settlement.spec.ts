@@ -1,11 +1,23 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-accounting-daily-settlement (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, tenant isolation, and fail-closed service/repository behavior for admin-accounting-daily-settlement.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import type { DataSource, EntityManager } from 'typeorm';
+
+import {
+  AdminAccountingSettlementDatabaseUnavailableException,
+  AdminAccountingSettlementValidationException,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.js';
+import { mapAdminAccountingDailySettlementListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-mappers/admin-accounting-daily-settlement-rag.mapper.js';
+import { AdminAccountingDailySettlementRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement.repository.js';
+import { AdminAccountingDailySettlementService } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-services/admin-accounting-daily-settlement.service.js';
 import { ADMINACCOUNTINGDAILYSETTLEMENT_8_STATES } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-tests/fixtures/admin-accounting-daily-settlement-8states.fixture.js';
 import { createAdminAccountingDailySettlementHarness } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-tests/harness/admin-accounting-daily-settlement.harness.js';
-import { mapAdminAccountingDailySettlementListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-mappers/admin-accounting-daily-settlement-rag.mapper.js';
+
+const LIBRARY_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const MANAGER_ID = '33333333-3333-4333-8333-333333333333';
 
 describe('AdminAccountingDailySettlement unit suite', () => {
   it('provides all 8 canonical fixture states', () => {
@@ -20,6 +32,7 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
+
   it('strips PII and returns RAG projection for ?format=rag', () => {
     const rag = mapAdminAccountingDailySettlementListToRag(ADMINACCOUNTINGDAILYSETTLEMENT_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag.length, 1);
@@ -27,4 +40,73 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     assert.equal('email' in rag[0].metadata, false);
   });
 
+  it('fails closed when libraryId is missing/invalid or DataSource is unavailable', async () => {
+    const service = new AdminAccountingDailySettlementService(undefined, new AdminAccountingDailySettlementRepository());
+    await assert.rejects(
+      () => service.listSettlements(undefined),
+      (err: unknown) => err instanceof AdminAccountingSettlementValidationException,
+    );
+    await assert.rejects(
+      () => service.listSettlements(LIBRARY_ID),
+      (err: unknown) => err instanceof AdminAccountingSettlementDatabaseUnavailableException,
+    );
+  });
+
+  it('computes expected closing and difference using BigInt minor units and enforces libraryId/branchId SQL predicates', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        return [
+          {
+            id: '44444444-4444-4444-8444-444444444444',
+            library_id: LIBRARY_ID,
+            branch_id: BRANCH_ID,
+            settlement_date: '2026-12-13',
+            shift_name: 'Morning Shift',
+            manager_id: MANAGER_ID,
+            manager_name: 'Ravi',
+            opening_cash_minor: '10000',
+            cash_collected_minor: '50000',
+            upi_collected_minor: '25000',
+            expenses_paid_minor: '5000',
+            expected_closing_cash_minor: '55000',
+            actual_handover_cash_minor: '54500',
+            difference_minor: '-500',
+            currency: 'INR',
+            bank_deposit_slip_url: null,
+            bank_reference_number: null,
+            manager_notes: null,
+            admin_notes: null,
+            status: 'PENDING_APPROVAL',
+            resolution_action: null,
+            approved_by: null,
+            approved_at: null,
+            created_at: '2026-12-13T10:00:00.000Z',
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+
+    const ds = { isInitialized: true, manager } as unknown as DataSource;
+    const service = new AdminAccountingDailySettlementService(ds, new AdminAccountingDailySettlementRepository());
+    const res = await service.createSettlement(LIBRARY_ID, {
+      branchId: BRANCH_ID,
+      settlementDate: '2026-12-13',
+      shiftName: 'Morning Shift',
+      managerId: MANAGER_ID,
+      openingCashMinor: 10000,
+      cashCollectedMinor: 50000,
+      upiCollectedMinor: 25000,
+      expensesPaidMinor: 5000,
+      actualHandoverCashMinor: 54500,
+      currency: 'INR',
+    });
+
+    assert.equal(res.statusCode, 201);
+    assert.equal(res.data.expectedClosingCashMinor, '55000');
+    assert.equal(res.data.differenceMinor, '-500');
+    assert.equal(calls[0]?.params?.[11], '55000');
+    assert.equal(calls[0]?.params?.[13], '-500');
+  });
 });

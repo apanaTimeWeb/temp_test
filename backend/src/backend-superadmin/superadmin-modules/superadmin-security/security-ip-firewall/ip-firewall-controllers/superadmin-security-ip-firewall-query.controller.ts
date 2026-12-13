@@ -1,14 +1,13 @@
 // RESPONSIBILITY: HTTP boundary of security-ip-firewall: serves GET /superadmin/security/ip-firewall; verifies the actor via guards and delegates to SuperadminSecurityIpFirewallService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSecurityIpFirewallQueryController -> SuperadminSecurityIpFirewallService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
-import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 
 import { SuperadminSecurityIpFirewallService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-services/superadmin-security-ip-firewall.service.js';
 
@@ -19,17 +18,25 @@ import { SuperadminSecurityIpFirewallService } from '@/backend-superadmin/supera
 export class SuperadminSecurityIpFirewallQueryController {
   constructor(private readonly service: SuperadminSecurityIpFirewallService) {}
 
-  @ApiOperation({ summary: 'GET security-ip-firewall (root)' })
-  @Get()
-  list(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
-    @Query('format') format?: string) {
-    if (format === 'rag') {
-      return Promise.resolve(this.service.listRules(this.extractActor(req))).then((res) => ({ format: 'rag', data: res }));
-    }
-    return this.service.listRules(this.extractActor(req));
-  }
-
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return resolveVerifiedSuperadminActor(req);
+  }
+
+  @ApiOperation({ summary: 'GET security-ip-firewall (root)' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: 200, description: 'IP firewall rules listed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
+  @Get()
+  async list(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('format') format?: string,
+  ) {
+    const res = await this.service.listRules(this.extractActor(req));
+    if (format === 'rag') {
+      return { format: 'rag', data: res };
+    }
+    return res;
   }
 }

@@ -4,6 +4,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import type { DataSource } from 'typeorm';
+
+import {
+  BranchNotFoundException,
+  SuperadminBranchesOverviewException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
+import { SuperadminBranchesOverviewRuntimeRepository } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-runtime.repository.js';
+
 import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
 import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
 import { SuperadminBranchesOverviewBranchCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
@@ -86,4 +94,31 @@ test('branch closure rejects unpaid dues or unreturned books before calling writ
     reason: 'Regional rotation approved by superadmin',
   });
   assert.equal(transferred.success, true);
+});
+
+test('runtime repository fails closed when uninitialized and throws BranchNotFoundException on 0-row close/transfer', async () => {
+  const uninitRepo = new SuperadminBranchesOverviewRuntimeRepository({ isInitialized: false } as DataSource);
+  await assert.rejects(() => uninitRepo.listBranches({}), SuperadminBranchesOverviewException);
+
+  const emptyDs = {
+    isInitialized: true,
+    query: async () => [],
+  } as unknown as DataSource;
+  const repo = new SuperadminBranchesOverviewRuntimeRepository(emptyDs);
+
+  assert.equal('onModuleInit' in repo, false);
+  await assert.rejects(
+    () => repo.closeBranch('a1', 'k1', { branchId: '00000000-0000-4000-8000-000000000001', closureNotes: 'test' }),
+    BranchNotFoundException,
+  );
+  await assert.rejects(
+    () =>
+      repo.transferManager('a1', 'k2', {
+        branchId: '00000000-0000-4000-8000-000000000001',
+        newManagerName: 'A',
+        newManagerEmail: 'a@b.com',
+        newManagerPhone: '+919876543210',
+      }),
+    BranchNotFoundException,
+  );
 });

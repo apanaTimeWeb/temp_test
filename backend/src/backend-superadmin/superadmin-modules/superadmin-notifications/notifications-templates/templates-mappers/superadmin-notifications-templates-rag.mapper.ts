@@ -1,9 +1,23 @@
 // RESPONSIBILITY: Formats notifications-templates domain records into compact RAG markdown documents.
-// FLOW: services -> SuperadminNotificationsTemplatesRagMapper -> mapped output
+// FLOW: controllers -> SuperadminNotificationsTemplatesRagMapper -> mapped output
+
+import type { NotificationTemplateRecord } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-services/superadmin-notifications-templates.service.js';
 
 export class SuperadminNotificationsTemplatesRagMapper {
-  static toRagDocument(records: readonly Record<string, unknown>[]): { format: 'rag'; module: string; total: number; document: string } {
-    const lines = records.map((r, i) => `${i + 1}. ${JSON.stringify(r)}`);
-    return { format: 'rag', module: 'superadmin-notifications-templates', total: records.length, document: lines.join('\n') };
+  static toRagDocument(records: readonly NotificationTemplateRecord[]): {
+    format: 'rag';
+    module: string;
+    total: number;
+    document: string;
+  } {
+    const lines = records.map(
+      (r, i) => `${i + 1}. [${r.id}] ${r.name} (priority=${r.defaultPriority}) - ${r.description}`,
+    );
+    return {
+      format: 'rag',
+      module: 'superadmin-notifications-templates',
+      total: records.length,
+      document: lines.join('\n'),
+    };
   }
 }

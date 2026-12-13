@@ -3,9 +3,9 @@ feature: "superadmin-api-access-keys"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "api-access-keys-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-13"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
+documentation_status: "COMPLETE"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ---
 
@@ -14,7 +14,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ## 1. Scope and Non-Scope
 - **In-Scope**: 4 HTTP routes under `/api/v1/superadmin/api-access/keys`: `POST /api/v1/superadmin/api-access/keys`, `DELETE /api/v1/superadmin/api-access/keys/:keyId`, `POST /api/v1/superadmin/api-access/keys/:keyId/rotate`, `GET /api/v1/superadmin/api-access/keys`
 - **In-Scope**: Business services `superadmin-api-access-keys-api-key-create.service.ts`, `superadmin-api-access-keys-api-key-list-query.service.ts`, `superadmin-api-access-keys-api-key-revoke.service.ts`, `superadmin-api-access-keys-api-key-rotate.service.ts`, `superadmin-api-access-keys-authorization.service.ts`, `superadmin-api-access-keys-orchestrator.service.ts`, `SuperadminApiAccessKeysService` and repositories `SuperadminApiAccessKeysReadRepository`, `superadmin-api-access-keys-search.repository.ts`, `superadmin-api-access-keys-write.repository.ts`; owned tables `superadmin_api_access_api_keys`.
-- **In-Scope**: Permission codes none.
+- **In-Scope**: Permission codes `superadmin.api_access.keys.view`, `superadmin.api_access.keys.create`, `superadmin.api_access.keys.revoke` (plus `UserRole.SUPERADMIN` / `UserRole.PLATFORM_ADMIN`).
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules none are never imported (events only, Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -26,7 +26,14 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `keys-domain/superadmin-api-access-keys-key-material.domain.ts` | domain | Framework-free domain rules/models for api-access-keys (key material). |
 | `keys-migrations/1796477700003-SuperadminApiAccessKeys-CreateConditionalMetadata.ts` | migration | TypeORM migration for api-access-keys: 1796477700003 SuperadminApiAccessKeys CreateConditionalMetadata.ts. |
 | `keys-repositories/superadmin-api-access-keys-api-key.entity.ts` | entity | ORM entity SuperadminApiAccessKeysApiKeyEntity mapped to table superadmin_api_access_api_keys for api-access-keys; persistence-only shape (Rule 89). |
-| `keys-repositories/superadmin-api-access-keys-read.repository.ts` | repository | Persists and queries superadmin API access keys in PostgreSQL. |
+| `keys-constants/superadmin-api-access-keys-constants.ts` | constants | Defines route prefixes, permission codes, key statuses, and error codes. |
+| `keys-dto/superadmin-api-access-keys-api-key-create-request.dto.ts` | dto | Validates API access key creation payload (`libraryId`, `label`, `scopes`). |
+| `keys-dto/superadmin-api-access-keys-filter.dto.ts` | dto | Validates query filter parameters (`libraryId`, `status`, `format`). |
+| `keys-dto/superadmin-api-access-keys-command-response.dto.ts` | dto | OpenAPI response DTO for API access key metadata records. |
+| `keys-dto/superadmin-api-access-keys-api-key-list-response.dto.ts` | dto | OpenAPI response DTO for API access key list responses. |
+| `keys-exceptions/superadmin-api-access-keys-exceptions.ts` | exceptions | Typed `HttpException` subclasses for validation, forbidden, not-found, conflict, and internal errors. |
+| `keys-mappers/superadmin-api-access-keys-rag.mapper.ts` | mapper | Projects API access key list into compact markdown for `?format=rag`. |
+| `keys-repositories/superadmin-api-access-keys-read.repository.ts` | repository | Persists and queries superadmin API access keys in PostgreSQL (fail-closed, no runtime DDL or in-memory fallback). |
 | `keys-services/superadmin-api-access-keys.service.ts` | service | Application service for api-access-keys (api access keys): orchestrates SuperadminApiAccessKeysReadRepository; owns no SQL (Rule 7). |
 | `keys-types/superadmin-api-access-keys-record.types.ts` | types | Shared domain record type for api-access-keys. |
 
@@ -93,7 +100,7 @@ No permission constants declared.
 ## 9. Repository Layer & Query Methods
 | Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
 |---|---|---|---|---|
-| `SuperadminApiAccessKeysReadRepository` | `superadmin_api_access_keys_records` | `findAllAsync`, `findByIdAsync`, `saveAsync` | no | yes (test-only path; do not rely on it in production) |
+| `SuperadminApiAccessKeysReadRepository` | `superadmin_api_access_keys_records` | `findAllAsync`, `findByIdAsync`, `saveAsync` | no | no (removed; fail-closed PostgreSQL persistence) |
 | `superadmin-api-access-keys-search.repository.ts` | none | none | no | no |
 | `superadmin-api-access-keys-write.repository.ts` | none | none | no | no |
 

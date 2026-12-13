@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of subscriptions-active-subscribers: serves GET /superadmin/subscriptions/active-subscribers; verifies the actor via guards and delegates to SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService, SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSubscriptionsActiveSubscribersQueryQueryController -> SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService | SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Get, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -30,6 +30,12 @@ export class SuperadminSubscriptionsActiveSubscribersQueryQueryController {
   ) {}
 
   @ApiOperation({ summary: 'GET subscriptions-active-subscribers (root)' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: 200, description: 'Active subscribers listed.' })
+  @ApiResponse({ status: 400, description: 'Invalid filter query.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
   @Get()
   list(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },

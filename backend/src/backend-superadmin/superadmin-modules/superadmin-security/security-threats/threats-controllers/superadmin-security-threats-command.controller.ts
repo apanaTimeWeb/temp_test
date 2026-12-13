@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of security-threats: serves POST /superadmin/security/threats; verifies the actor via guards and delegates to SuperadminSecurityThreatsService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSecurityThreatsCommandController -> SuperadminSecurityThreatsService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -19,14 +19,19 @@ import { SuperadminSecurityThreatsService } from '@/backend-superadmin/superadmi
 export class SuperadminSecurityThreatsCommandController {
   constructor(private readonly service: SuperadminSecurityThreatsService) {}
 
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
+  }
+
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST security-threats (root)' })
+  @ApiResponse({ status: 201, description: 'Security threat reported.' })
+  @ApiResponse({ status: 400, description: 'Invalid security threat payload.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
   @Post()
   report(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.report(this.extractActor(req), body);
-  }
-
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return resolveVerifiedSuperadminActor(req);
   }
 }

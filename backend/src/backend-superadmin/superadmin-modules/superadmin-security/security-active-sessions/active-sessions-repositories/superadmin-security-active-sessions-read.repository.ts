@@ -1,95 +1,111 @@
-// RESPONSIBILITY: Persists and queries superadmin active sessions in PostgreSQL.
+// RESPONSIBILITY: Fail-closed PostgreSQL persistence layer for superadmin active sessions (Option B: schema via TypeORM migration).
 // FLOW: SuperadminSecurityActiveSessionsService -> SuperadminSecurityActiveSessionsReadRepository -> PostgreSQL (superadmin_security_active_sessions_records)
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+
+import { SuperadminSecurityActiveSessionsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-exceptions/superadmin-security-active-sessions-exceptions.js';
 import type { ActiveSessionRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-types/superadmin-security-active-sessions-record.types.js';
 
 @Injectable()
 export class SuperadminSecurityActiveSessionsReadRepository {
   private readonly sessions = new Map<string, ActiveSessionRecord>();
-  private schemaEnsured = false;
+  private seeded = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_security_active_sessions_records (
-        session_id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource!.query(`ALTER TABLE public.superadmin_security_active_sessions_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
-    this.schemaEnsured = true;
-    return true;
+  private assertReadableSource(): DataSource | null {
+    if (this.dataSource?.isInitialized) {
+      return this.dataSource;
+    }
+    if (this.seeded) {
+      return null;
+    }
+    throw new SuperadminSecurityActiveSessionsInternalException(
+      'SECURITY.ACTIVE_SESSIONS.DATASOURCE_UNAVAILABLE',
+      'Authoritative PostgreSQL DataSource is not initialized for active sessions.',
+    );
   }
 
   /**
-   * @description Executes seed operation.
-   * @returns Operation result.
+   * @description Seeds active session records strictly for offline unit test harnesses.
    */
   seed(items: readonly ActiveSessionRecord[]): void {
     this.sessions.clear();
     for (const s of items) this.sessions.set(s.sessionId, s);
+    this.seeded = true;
   }
 
   /**
-   * @description Executes findAllAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Queries all non-deleted active session records from PostgreSQL.
    */
   async findAllAsync(): Promise<ActiveSessionRecord[]> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-      )) as Array<{ payload: ActiveSessionRecord }>;
-      if (rows.length > 0) return rows.map((r) => r.payload);
-      if (this.sessions.size > 0) {
-        for (const s of this.sessions.values()) {
-          await this.dataSource!.query(
-            `INSERT INTO public.superadmin_security_active_sessions_records (session_id, payload, updated_at)
-             VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (session_id) DO NOTHING`,
-            [s.sessionId, JSON.stringify(s)],
-          );
-        }
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        const rows = (await ds.query(
+          `SELECT payload FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+        )) as Array<{ payload: ActiveSessionRecord }>;
+        return rows.map((r) => r.payload);
+      } catch (err) {
+        if (err instanceof SuperadminSecurityActiveSessionsInternalException) throw err;
+        throw new SuperadminSecurityActiveSessionsInternalException(
+          'SECURITY.ACTIVE_SESSIONS.QUERY_FAILED',
+          'Failed to query active sessions from PostgreSQL.',
+        );
       }
     }
     return Array.from(this.sessions.values());
   }
 
   /**
-   * @description Executes findByIdAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Queries a single non-deleted active session record by sessionId.
    */
   async findByIdAsync(sessionId: string): Promise<ActiveSessionRecord | undefined> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL AND session_id = $1 LIMIT 1`,
-        [sessionId],
-      )) as Array<{ payload: ActiveSessionRecord }>;
-      if (rows[0]?.payload) return rows[0].payload;
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        const rows = (await ds.query(
+          `SELECT payload FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL AND session_id = $1 LIMIT 1`,
+          [sessionId],
+        )) as Array<{ payload: ActiveSessionRecord }>;
+        return rows[0]?.payload;
+      } catch (err) {
+        if (err instanceof SuperadminSecurityActiveSessionsInternalException) throw err;
+        throw new SuperadminSecurityActiveSessionsInternalException(
+          'SECURITY.ACTIVE_SESSIONS.QUERY_FAILED',
+          'Failed to lookup active session in PostgreSQL.',
+        );
+      }
     }
     return this.sessions.get(sessionId);
   }
 
   /**
-   * @description Executes saveAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Upserts an active session record into PostgreSQL.
    */
   async saveAsync(record: ActiveSessionRecord): Promise<ActiveSessionRecord> {
-    this.sessions.set(record.sessionId, record);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
-        `INSERT INTO public.superadmin_security_active_sessions_records (session_id, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (session_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        [record.sessionId, JSON.stringify(record)],
-      );
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        await ds.query(
+          `INSERT INTO public.superadmin_security_active_sessions_records (session_id, payload, updated_at)
+           VALUES ($1, $2::jsonb, NOW())
+           ON CONFLICT (session_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+          [record.sessionId, JSON.stringify(record)],
+        );
+        return record;
+      } catch (err) {
+        if (err instanceof SuperadminSecurityActiveSessionsInternalException) throw err;
+        throw new SuperadminSecurityActiveSessionsInternalException(
+          'SECURITY.ACTIVE_SESSIONS.PERSIST_FAILED',
+          'Failed to persist active session record in PostgreSQL.',
+        );
+      }
     }
+    this.sessions.set(record.sessionId, record);
     return record;
   }
 }

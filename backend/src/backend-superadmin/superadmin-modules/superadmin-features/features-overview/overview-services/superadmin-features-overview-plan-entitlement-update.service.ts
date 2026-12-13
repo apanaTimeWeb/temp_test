@@ -3,10 +3,9 @@
 
 import { Injectable, Optional } from '@nestjs/common';
 
-import {
-  createFeaturesOverviewCoreStubs,
-  type FeaturesOverviewAuditPort,
-  type FeaturesOverviewOutboxPort,
+import type {
+  FeaturesOverviewAuditPort,
+  FeaturesOverviewOutboxPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/contracts/core-contracts.stub.js';
 import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
 import { SUPERADMIN_FEATURES_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-events.constants.js';
@@ -30,8 +29,6 @@ import type {
  */
 @Injectable()
 export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
-  private readonly stubs = createFeaturesOverviewCoreStubs();
-
   constructor(
     private readonly auth: SuperadminFeaturesOverviewAuthorizationService,
     private readonly repository: SuperadminFeaturesOverviewSearchRepository,
@@ -68,17 +65,21 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
 
     await this.repository.saveAsync(updated);
 
-    await (this.audit ?? this.stubs.audit).record({
-      actor,
-      operation: SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLAN_ENTITLEMENT_UPDATED,
-      resourceId: existing.moduleId,
-      payload: parsed.data,
-    });
-    await (this.outbox ?? this.stubs.outbox).publish(
-      SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLAN_ENTITLEMENT_UPDATED,
-      existing.moduleId,
-      parsed.data,
-    );
+    if (this.audit) {
+      await this.audit.record({
+        actor,
+        operation: SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLAN_ENTITLEMENT_UPDATED,
+        resourceId: existing.moduleId,
+        payload: parsed.data,
+      });
+    }
+    if (this.outbox) {
+      await this.outbox.publish(
+        SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLAN_ENTITLEMENT_UPDATED,
+        existing.moduleId,
+        parsed.data,
+      );
+    }
 
     return this.responseMapper.toCommandResponse({
       operation: 'plan_entitlement_update',

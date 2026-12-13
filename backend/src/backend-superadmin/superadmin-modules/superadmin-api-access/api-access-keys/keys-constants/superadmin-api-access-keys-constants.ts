@@ -1,4 +1,26 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-api-access-keys-constants.ts.
-// FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-constants/superadmin-api-access-keys-rate-limits-constants.ts; no executable behavior.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+// RESPONSIBILITY: Constants for api-access-keys: route prefixes, permissions, key statuses, and error codes.
+// FLOW: Controllers / Services / Repositories -> superadmin-api-access-keys-constants
+
+export const SUPERADMIN_API_ACCESS_KEYS_ROUTE_PREFIXES = [
+  'superadmin/api-access/keys',
+  'api/v1/superadmin/api-access/keys',
+  'superadmin/integrations/api-keys',
+  'api/v1/superadmin/integrations/api-keys',
+] as const;
+
+export const SUPERADMIN_API_ACCESS_KEYS_PERMISSIONS = {
+  VIEW: 'superadmin.api_access.keys.view',
+  CREATE: 'superadmin.api_access.keys.create',
+  REVOKE: 'superadmin.api_access.keys.revoke',
+} as const;
+
+export const SUPERADMIN_API_ACCESS_KEYS_STATUSES = ['ACTIVE', 'REVOKED'] as const;
+export type SuperadminApiAccessKeyStatus = (typeof SUPERADMIN_API_ACCESS_KEYS_STATUSES)[number];
+
+export const SUPERADMIN_API_ACCESS_KEYS_ERRORS = {
+  FORBIDDEN: 'API_ACCESS.KEYS.FORBIDDEN',
+  VALIDATION: 'API_ACCESS.KEYS.VALIDATION_FAILED',
+  NOT_FOUND: 'API_ACCESS.KEYS.NOT_FOUND',
+  CONFLICT: 'API_ACCESS.KEYS.CONFLICT',
+  INTERNAL: 'API_ACCESS.KEYS.INTERNAL_ERROR',
+} as const;

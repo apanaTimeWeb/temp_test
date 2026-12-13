@@ -1,20 +1,17 @@
-// RESPONSIBILITY: Application service for support-tickets (support tickets): orchestrates SuperadminSupportTicketsSearchRepository; owns no SQL (Rule 7).
+// RESPONSIBILITY: Application service for support-tickets: orchestrates SuperadminSupportTicketsSearchRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminSupportTicketsCommandController | SuperadminSupportTicketsQueryController -> SuperadminSupportTicketsService -> SuperadminSupportTicketsSearchRepository
 
 import { randomUUID } from 'node:crypto';
 
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-  Optional,
-} from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
-
+import {
+  SuperadminSupportTicketsNotFoundException,
+  SuperadminSupportTicketsValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-exceptions/superadmin-support-tickets-exceptions.js';
 import { SuperadminSupportTicketsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-search.repository.js';
 
 import type {
@@ -62,8 +59,7 @@ export class SuperadminSupportTicketsService {
   }
 
   /**
-   * @description Executes seed operation.
-   * @returns Operation result.
+   * @description Seeds support tickets strictly for offline unit test harnesses.
    */
   seed(items: readonly SupportTicketRecord[]): void {
     this.repo.seed(items);
@@ -74,10 +70,13 @@ export class SuperadminSupportTicketsService {
   }
 
   /**
-   * @description Executes list operation.
-   * @returns Promise resolving to the operation result.
+   * @description Lists support tickets with optional status filter and RAG formatting.
    */
-  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, status?: string, format?: 'json' | 'rag') {
+  async list(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    status?: string,
+    format?: 'json' | 'rag',
+  ) {
     this.assertAuth(actor, 'superadmin.support.tickets.view');
     const all = await this.repo.findAllAsync();
     const items = status && status !== 'ALL' ? all.filter((t) => t.status === status) : all;
@@ -94,13 +93,17 @@ export class SuperadminSupportTicketsService {
   }
 
   /**
-   * @description Executes create operation.
-   * @returns Promise resolving to the operation result.
+   * @description Validates and persists a new support ticket.
    */
   async create(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.support.tickets.create');
     const parsed = SuperadminSupportTicketCreateSchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
+    if (!parsed.success) {
+      throw new SuperadminSupportTicketsValidationException(
+        'SUPPORT.TICKETS.VALIDATION_FAILED',
+        parsed.error.message,
+      );
+    }
     const now = new Date().toISOString();
     const count = await this.repo.countAsync();
     const record: SupportTicketRecord = {
@@ -114,6 +117,9 @@ export class SuperadminSupportTicketsService {
     return this.repo.saveAsync(record);
   }
 
+  /**
+   * @description Transitions support ticket status/escalation and persists updates.
+   */
   async transition(
     actor: { actorId: string; roleId: string; permissions: readonly string[] },
     ticketId: string,
@@ -121,9 +127,19 @@ export class SuperadminSupportTicketsService {
   ) {
     this.assertAuth(actor, 'superadmin.support.tickets.update');
     const parsed = SuperadminSupportTicketTransitionSchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
+    if (!parsed.success) {
+      throw new SuperadminSupportTicketsValidationException(
+        'SUPPORT.TICKETS.VALIDATION_FAILED',
+        parsed.error.message,
+      );
+    }
     const existing = await this.repo.findByIdAsync(ticketId);
-    if (!existing) throw new NotFoundException(`SUPPORT.TICKETS.NOT_FOUND:${ticketId}`);
+    if (!existing) {
+      throw new SuperadminSupportTicketsNotFoundException(
+        'SUPPORT.TICKETS.NOT_FOUND',
+        `Support ticket ${ticketId} was not found.`,
+      );
+    }
     const updated: SupportTicketRecord = {
       ...existing,
       status: parsed.data.status,

@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of settings-branding: serves PUT /superadmin/settings/branding; verifies the actor via guards and delegates to SuperadminSettingsBrandingService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSettingsBrandingCommandController -> SuperadminSettingsBrandingService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import {Body, Controller, Get, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Put, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -20,13 +20,21 @@ import { SuperadminSettingsBrandingService } from '@/backend-superadmin/superadm
 export class SuperadminSettingsBrandingCommandController {
   constructor(private readonly service: SuperadminSettingsBrandingService) {}
 
-  @ApiOperation({ summary: 'PUT settings-branding (root)' })
-  @Put()
-  updateBranding(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
-    return this.service.updateBranding(this.extractActor(req), body);
-  }
-
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return resolveVerifiedSuperadminActor(req);
+  }
+
+  @ApiOperation({ summary: 'PUT settings-branding (root)' })
+  @ApiResponse({ status: 200, description: 'Branding settings updated.' })
+  @ApiResponse({ status: 400, description: 'Invalid branding settings payload.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
+  @Put()
+  updateBranding(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: unknown,
+  ) {
+    return this.service.updateBranding(this.extractActor(req), body);
   }
 }

@@ -1,10 +1,11 @@
 // RESPONSIBILITY: Typed exception classes and error codes for billing-invoices.
-// FLOW: SuperadminBillingInvoicesAuthorizationService | SuperadminBillingInvoicesCreditNoteIssueService | SuperadminBillingInvoicesInvoiceCreateService | SuperadminBillingInvoicesInvoiceDetailQueryService | +3 more -> SuperadminBillingInvoicesForbiddenException -> HTTP error mapping
+// FLOW: Services / Repositories -> SuperadminBillingInvoices*Exception -> HTTP error mapping
 
 import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 
@@ -28,6 +29,12 @@ export class SuperadminBillingInvoicesValidationException extends BadRequestExce
 
 export class SuperadminBillingInvoicesConflictException extends ConflictException {
   constructor(message = 'BILLING.INVOICES.CONFLICT') {
+    super(message);
+  }
+}
+
+export class SuperadminBillingInvoicesInternalException extends InternalServerErrorException {
+  constructor(message = 'BILLING.INVOICES.INTERNAL_ERROR') {
     super(message);
   }
 }

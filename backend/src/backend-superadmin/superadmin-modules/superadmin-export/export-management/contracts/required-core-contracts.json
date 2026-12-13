@@ -13,16 +13,6 @@
   ],
   "emittedEvents": [],
   "consumedEvents": [],
-  "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "export-management",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
 }

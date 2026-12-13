@@ -3,9 +3,9 @@ feature: "superadmin-branches-overview"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "branches-overview-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-13"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
+documentation_status: "COMPLETE"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ---
 

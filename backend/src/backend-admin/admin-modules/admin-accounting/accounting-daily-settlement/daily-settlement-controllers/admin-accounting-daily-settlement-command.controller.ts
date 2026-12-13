@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Query & command controllers for daily settlements (Rule 48).
 // FLOW: HTTP request -> AdminAccountingDailySettlementCommandController -> AdminAccountingDailySettlementService -> response envelope
 
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -10,7 +10,6 @@ import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/ad
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
-import { mapAdminAccountingDailySettlementListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-mappers/admin-accounting-daily-settlement-rag.mapper.js';
 import { ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
 import {
   AdminAccountingDailySettlementCreateDto,
@@ -34,6 +33,9 @@ export class AdminAccountingDailySettlementCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Submit a daily branch cash settlement' })
+  @ApiResponse({ status: 201, description: 'Daily branch cash settlement created.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 409, description: 'Duplicate settlement conflict.' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createSettlement(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
@@ -49,6 +51,8 @@ export class AdminAccountingDailySettlementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Approve or flag discrepancy on a settlement' })
+  @ApiResponse({ status: 200, description: 'Settlement verified.' })
+  @ApiResponse({ status: 404, description: 'Settlement not found.' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   verifySettlement(
@@ -64,6 +68,8 @@ export class AdminAccountingDailySettlementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Approve a pending daily cash settlement' })
+  @ApiResponse({ status: 200, description: 'Settlement approved.' })
+  @ApiResponse({ status: 404, description: 'Settlement not found.' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   approveSettlement(
@@ -79,6 +85,8 @@ export class AdminAccountingDailySettlementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Flag cash discrepancy on a daily cash settlement' })
+  @ApiResponse({ status: 200, description: 'Settlement discrepancy flagged.' })
+  @ApiResponse({ status: 404, description: 'Settlement not found.' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   flagDiscrepancy(

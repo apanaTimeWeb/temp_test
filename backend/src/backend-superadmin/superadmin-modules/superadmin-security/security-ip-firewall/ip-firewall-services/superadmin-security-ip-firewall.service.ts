@@ -1,26 +1,43 @@
-// RESPONSIBILITY: Application service for security-ip-firewall (security ip firewall): orchestrates SuperadminSecurityIpFirewallReadRepository; owns no SQL (Rule 7).
+// RESPONSIBILITY: Application service for security-ip-firewall: orchestrates SuperadminSecurityIpFirewallReadRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminSecurityIpFirewallCommandController | SuperadminSecurityIpFirewallQueryController -> SuperadminSecurityIpFirewallService -> SuperadminSecurityIpFirewallReadRepository
 
 import { randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
-
+import { SuperadminSecurityIpFirewallValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-exceptions/superadmin-security-ip-firewall-exceptions.js';
 import { SuperadminSecurityIpFirewallReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-read.repository.js';
+
+import type { IpFirewallRuleRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-types/superadmin-security-ip-firewall-record.types.js';
+export type { IpFirewallRuleRecord };
+
+function isValidCidrOrIp(value: string): boolean {
+  const [address, prefixRaw, ...extra] = value.split('/');
+  if (extra.length > 0) return false;
+  const ipVersion = isIP(address);
+  if (ipVersion === 0) return false;
+  if (prefixRaw === undefined) return true;
+  if (!/^\d+$/.test(prefixRaw)) return false;
+  const prefix = Number(prefixRaw);
+  return ipVersion === 4 ? prefix >= 0 && prefix <= 32 : prefix >= 0 && prefix <= 128;
+}
 
 export const SuperadminSecurityIpRuleSchema = z
   .object({
-    cidr: z.string().trim().min(7).max(64),
+    cidr: z
+      .string()
+      .trim()
+      .min(7)
+      .max(64)
+      .refine(isValidCidrOrIp, { message: 'cidr must be a valid IPv4/IPv6 address or CIDR block.' }),
     action: z.enum(['ALLOW', 'BLOCK']),
     reason: z.string().trim().min(3).max(200),
   })
   .strict();
-
-import type { IpFirewallRuleRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-types/superadmin-security-ip-firewall-record.types.js';
-export type { IpFirewallRuleRecord };
 
 /**
  * superadmin-security-ip-firewall.service implementation.
@@ -33,13 +50,19 @@ export class SuperadminSecurityIpFirewallService {
     this.repo = repository ?? new SuperadminSecurityIpFirewallReadRepository();
   }
 
+  /**
+   * @description Seeds IP firewall rules strictly for offline unit test harnesses.
+   */
+  seed(items: readonly IpFirewallRuleRecord[]): void {
+    this.repo.seed(items);
+  }
+
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
     assertSuperadminActor(actor, perm, 'SECURITY.IP_FIREWALL.FORBIDDEN');
   }
 
   /**
-   * @description Executes listRules operation.
-   * @returns Promise resolving to the operation result.
+   * @description Lists persisted IP firewall rules.
    */
   async listRules(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     this.assertAuth(actor, 'superadmin.security.ip_firewall.view');
@@ -48,13 +71,17 @@ export class SuperadminSecurityIpFirewallService {
   }
 
   /**
-   * @description Executes addRule operation.
-   * @returns Promise resolving to the operation result.
+   * @description Validates and persists a new IP firewall rule.
    */
   async addRule(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
     this.assertAuth(actor, 'superadmin.security.ip_firewall.manage');
     const parsed = SuperadminSecurityIpRuleSchema.safeParse(rawInput);
-    if (!parsed.success) throw new BadRequestException(parsed.error.message);
+    if (!parsed.success) {
+      throw new SuperadminSecurityIpFirewallValidationException(
+        'SECURITY.IP_FIREWALL.VALIDATION_FAILED',
+        parsed.error.message,
+      );
+    }
     const rule: IpFirewallRuleRecord = {
       id: randomUUID(),
       ...parsed.data,

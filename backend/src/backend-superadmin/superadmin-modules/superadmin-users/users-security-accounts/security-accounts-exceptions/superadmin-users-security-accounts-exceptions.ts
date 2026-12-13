@@ -1,0 +1,26 @@
+// RESPONSIBILITY: Typed exception classes for superadmin-users-security-accounts.
+// FLOW: Service/Repository -> SuperadminUsersSecurityAccounts*Exception -> HTTP error mapping
+
+import {
+  BadRequestException,
+  ForbiddenException,
+  InternalServerErrorException,
+} from '@nestjs/common';
+
+export class SuperadminUsersSecurityAccountsForbiddenException extends ForbiddenException {
+  constructor(message = 'USERS.SECURITY_ACCOUNTS.FORBIDDEN') {
+    super(message);
+  }
+}
+
+export class SuperadminUsersSecurityAccountsValidationException extends BadRequestException {
+  constructor(message = 'USERS.SECURITY_ACCOUNTS.VALIDATION_FAILED') {
+    super(message);
+  }
+}
+
+export class SuperadminUsersSecurityAccountsInternalException extends InternalServerErrorException {
+  constructor(message = 'USERS.SECURITY_ACCOUNTS.INTERNAL_ERROR') {
+    super(message);
+  }
+}

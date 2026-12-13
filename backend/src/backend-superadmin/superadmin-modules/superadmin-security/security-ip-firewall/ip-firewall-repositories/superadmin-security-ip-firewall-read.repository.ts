@@ -1,62 +1,88 @@
-// RESPONSIBILITY: Persists and queries superadmin IP firewall rules in PostgreSQL.
+// RESPONSIBILITY: Fail-closed PostgreSQL persistence layer for superadmin IP firewall rules (Option B: schema via TypeORM migration).
 // FLOW: SuperadminSecurityIpFirewallService -> SuperadminSecurityIpFirewallReadRepository -> PostgreSQL (superadmin_security_ip_firewall_records)
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+
+import { SuperadminSecurityIpFirewallInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-exceptions/superadmin-security-ip-firewall-exceptions.js';
 import type { IpFirewallRuleRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-types/superadmin-security-ip-firewall-record.types.js';
 
 @Injectable()
 export class SuperadminSecurityIpFirewallReadRepository {
   private readonly rules = new Map<string, IpFirewallRuleRecord>();
-  private schemaEnsured = false;
+  private seeded = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_security_ip_firewall_records (
-        id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource!.query(`ALTER TABLE public.superadmin_security_ip_firewall_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
-    this.schemaEnsured = true;
-    return true;
+  private assertReadableSource(): DataSource | null {
+    if (this.dataSource?.isInitialized) {
+      return this.dataSource;
+    }
+    if (this.seeded) {
+      return null;
+    }
+    throw new SuperadminSecurityIpFirewallInternalException(
+      'SECURITY.IP_FIREWALL.DATASOURCE_UNAVAILABLE',
+      'Authoritative PostgreSQL DataSource is not initialized for IP firewall rules.',
+    );
   }
 
   /**
-   * @description Executes findAllAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Seeds IP firewall rule records strictly for offline unit test harnesses.
+   */
+  seed(items: readonly IpFirewallRuleRecord[]): void {
+    this.rules.clear();
+    for (const rule of items) this.rules.set(rule.id, rule);
+    this.seeded = true;
+  }
+
+  /**
+   * @description Queries all non-deleted IP firewall rules from PostgreSQL.
    */
   async findAllAsync(): Promise<IpFirewallRuleRecord[]> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_security_ip_firewall_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-      )) as Array<{ payload: IpFirewallRuleRecord }>;
-      if (rows.length > 0) return rows.map((r) => r.payload);
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        const rows = (await ds.query(
+          `SELECT payload FROM public.superadmin_security_ip_firewall_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+        )) as Array<{ payload: IpFirewallRuleRecord }>;
+        return rows.map((r) => r.payload);
+      } catch (err) {
+        if (err instanceof SuperadminSecurityIpFirewallInternalException) throw err;
+        throw new SuperadminSecurityIpFirewallInternalException(
+          'SECURITY.IP_FIREWALL.QUERY_FAILED',
+          'Failed to query IP firewall rules from PostgreSQL.',
+        );
+      }
     }
     return Array.from(this.rules.values());
   }
 
   /**
-   * @description Executes saveAsync operation.
-   * @returns Promise resolving to the operation result.
+   * @description Upserts an IP firewall rule record into PostgreSQL.
    */
   async saveAsync(record: IpFirewallRuleRecord): Promise<IpFirewallRuleRecord> {
-    this.rules.set(record.id, record);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
-        `INSERT INTO public.superadmin_security_ip_firewall_records (id, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        [record.id, JSON.stringify(record)],
-      );
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        await ds.query(
+          `INSERT INTO public.superadmin_security_ip_firewall_records (id, payload, updated_at)
+           VALUES ($1, $2::jsonb, NOW())
+           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+          [record.id, JSON.stringify(record)],
+        );
+        return record;
+      } catch (err) {
+        if (err instanceof SuperadminSecurityIpFirewallInternalException) throw err;
+        throw new SuperadminSecurityIpFirewallInternalException(
+          'SECURITY.IP_FIREWALL.PERSIST_FAILED',
+          'Failed to persist IP firewall rule in PostgreSQL.',
+        );
+      }
     }
+    this.rules.set(record.id, record);
     return record;
   }
 }

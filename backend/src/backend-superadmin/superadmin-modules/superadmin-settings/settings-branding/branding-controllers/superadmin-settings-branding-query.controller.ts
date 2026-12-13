@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of settings-branding: serves GET /superadmin/settings/branding; verifies the actor via guards and delegates to SuperadminSettingsBrandingService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSettingsBrandingQueryController -> SuperadminSettingsBrandingService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -18,17 +18,26 @@ import { SuperadminSettingsBrandingService } from '@/backend-superadmin/superadm
 export class SuperadminSettingsBrandingQueryController {
   constructor(private readonly service: SuperadminSettingsBrandingService) {}
 
-  @ApiOperation({ summary: 'GET settings-branding (root)' })
-  @Get()
-  getBranding(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
-    @Query('format') format?: string) {
-    if (format === 'rag') {
-      return Promise.resolve(this.service.getBranding(this.extractActor(req))).then((res) => ({ format: 'rag', data: res }));
-    }
-    return this.service.getBranding(this.extractActor(req));
-  }
-
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return resolveVerifiedSuperadminActor(req);
+  }
+
+  @ApiOperation({ summary: 'GET settings-branding (root)' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: 200, description: 'Branding settings retrieved.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Branding settings not configured.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
+  @Get()
+  async getBranding(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('format') format?: string,
+  ) {
+    const res = await this.service.getBranding(this.extractActor(req));
+    if (format === 'rag') {
+      return { format: 'rag', data: res };
+    }
+    return res;
   }
 }

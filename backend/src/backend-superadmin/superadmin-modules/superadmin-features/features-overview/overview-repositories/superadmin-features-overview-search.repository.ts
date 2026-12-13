@@ -5,6 +5,8 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+
+import { SuperadminFeaturesOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
 import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 /**
@@ -13,113 +15,133 @@ import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-
 @Injectable()
 export class SuperadminFeaturesOverviewSearchRepository {
   private readonly records = new Map<string, PlatformModuleStateRecord>();
-  private schemaEnsured = false;
+  private seeded = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_features_overview_records (
-        module_id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource!.query(`ALTER TABLE public.superadmin_features_overview_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
-    this.schemaEnsured = true;
-    return true;
+  private assertReadableSource(): DataSource | null {
+    if (this.dataSource?.isInitialized) {
+      return this.dataSource;
+    }
+    if (this.seeded) {
+      return null;
+    }
+    throw new SuperadminFeaturesOverviewInternalException(
+      'FEATURES.OVERVIEW.DATASOURCE_UNAVAILABLE',
+      'Authoritative PostgreSQL DataSource is not initialized for features overview.',
+    );
   }
 
   private async loadAllRecords(): Promise<readonly PlatformModuleStateRecord[]> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL ORDER BY module_id ASC`,
-      )) as Array<{ payload: PlatformModuleStateRecord }>;
-      if (rows.length > 0) return rows.map((r) => r.payload);
-      if (this.records.size > 0) {
-        for (const mod of this.records.values()) {
-          await this.dataSource!.query(
-            `INSERT INTO public.superadmin_features_overview_records (module_id, payload, updated_at)
-             VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (module_id) DO NOTHING`,
-            [mod.moduleId, JSON.stringify(mod)],
-          );
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        const rows = (await ds.query(
+          `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL ORDER BY module_id ASC`,
+        )) as Array<{ payload: PlatformModuleStateRecord }>;
+        return rows.map((r) => r.payload);
+      } catch (error) {
+        if (error instanceof SuperadminFeaturesOverviewInternalException) {
+          throw error;
         }
+        throw new SuperadminFeaturesOverviewInternalException(
+          'FEATURES.OVERVIEW.QUERY_FAILED',
+          'Failed to query features overview records from PostgreSQL.',
+        );
       }
     }
     return Array.from(this.records.values());
   }
 
   /**
-   * @description Executes seed operation.
-   * @returns Operation result.
+   * @description Seeds in-memory records strictly for offline unit test harnesses.
    */
   seed(records: readonly PlatformModuleStateRecord[]): void {
     this.records.clear();
     for (const mod of records) {
       this.records.set(mod.moduleId, mod);
     }
+    this.seeded = true;
   }
 
   /**
    * @description Executes save operation.
-   * @returns Operation result.
    */
   save(record: PlatformModuleStateRecord): void {
+    this.assertReadableSource();
     this.records.set(record.moduleId, record);
   }
 
   /**
    * @description Executes saveAsync operation.
-   * @returns Promise resolving to the operation result.
    */
   async saveAsync(record: PlatformModuleStateRecord): Promise<void> {
-    this.records.set(record.moduleId, record);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
-        `INSERT INTO public.superadmin_features_overview_records (module_id, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (module_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        [record.moduleId, JSON.stringify(record)],
-      );
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        await ds.query(
+          `INSERT INTO public.superadmin_features_overview_records (module_id, payload, updated_at)
+           VALUES ($1, $2::jsonb, NOW())
+           ON CONFLICT (module_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+          [record.moduleId, JSON.stringify(record)],
+        );
+        return;
+      } catch (error) {
+        if (error instanceof SuperadminFeaturesOverviewInternalException) {
+          throw error;
+        }
+        throw new SuperadminFeaturesOverviewInternalException(
+          'FEATURES.OVERVIEW.SAVE_FAILED',
+          'Failed to persist features overview record to PostgreSQL.',
+        );
+      }
     }
+    this.records.set(record.moduleId, record);
   }
 
   /**
    * @description Executes findById operation.
-   * @returns Operation result.
    */
   findById(moduleId: string): PlatformModuleStateRecord | null {
+    this.assertReadableSource();
     return this.records.get(moduleId) ?? null;
   }
 
   /**
    * @description Executes findByIdAsync operation.
-   * @returns Promise resolving to the operation result.
    */
   async findByIdAsync(moduleId: string): Promise<PlatformModuleStateRecord | null> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL AND module_id = $1 LIMIT 1`,
-        [moduleId],
-      )) as Array<{ payload: PlatformModuleStateRecord }>;
-      if (rows[0]?.payload) return rows[0].payload;
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        const rows = (await ds.query(
+          `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL AND module_id = $1 LIMIT 1`,
+          [moduleId],
+        )) as Array<{ payload: PlatformModuleStateRecord }>;
+        return rows[0]?.payload ?? null;
+      } catch (error) {
+        if (error instanceof SuperadminFeaturesOverviewInternalException) {
+          throw error;
+        }
+        throw new SuperadminFeaturesOverviewInternalException(
+          'FEATURES.OVERVIEW.QUERY_FAILED',
+          'Failed to query features overview record from PostgreSQL.',
+        );
+      }
     }
     return this.records.get(moduleId) ?? null;
   }
 
   /**
    * @description Executes all operation.
-   * @returns Operation result.
    */
   all(): readonly PlatformModuleStateRecord[] {
+    this.assertReadableSource();
     return Array.from(this.records.values());
   }
 
   /**
    * @description Executes allAsync operation.
-   * @returns Promise resolving to the operation result.
    */
   async allAsync(): Promise<readonly PlatformModuleStateRecord[]> {
     return this.loadAllRecords();
@@ -127,15 +149,14 @@ export class SuperadminFeaturesOverviewSearchRepository {
 
   /**
    * @description Executes list operation.
-   * @returns Operation result.
    */
   list(filters: { search?: string; category?: string }): readonly PlatformModuleStateRecord[] {
+    this.assertReadableSource();
     return this.filterRows(Array.from(this.records.values()), filters);
   }
 
   /**
    * @description Executes listAsync operation.
-   * @returns Promise resolving to the operation result.
    */
   async listAsync(filters: { search?: string; category?: string }): Promise<readonly PlatformModuleStateRecord[]> {
     return this.filterRows(await this.loadAllRecords(), filters);

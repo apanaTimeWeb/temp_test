@@ -5,12 +5,14 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import { z } from 'zod';
+
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-constants/superadmin-features-tenant-overrides-constants.js';
 import { SuperadminTenantModuleOverrideSaveSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-dto/superadmin-features-tenant-overrides-save-request.dto.js';
 import {
-  SuperadminTenantOverridesForbiddenException,
+  SuperadminTenantOverridesInternalException,
   SuperadminTenantOverridesNotFoundException,
   SuperadminTenantOverridesValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-exceptions/superadmin-features-tenant-overrides-exceptions.js';
@@ -20,6 +22,8 @@ import type {
   TenantModuleOverrideRecord,
   TenantOverridesActorContext,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-types/superadmin-features-tenant-overrides-types.js';
+
+const NonEmptyIdSchema = z.string().trim().min(1).max(128);
 
 /**
  * superadmin-features-tenant-overrides-query.service implementation.
@@ -32,15 +36,32 @@ export class SuperadminFeaturesTenantOverridesQueryService {
     assertSuperadminActor(actor, perm, 'FEATURES.TENANT_OVERRIDES.FORBIDDEN');
   }
 
+  private assertRepository(): SuperadminFeaturesTenantOverridesSearchRepository {
+    if (!this.repository) {
+      throw new SuperadminTenantOverridesInternalException(
+        'FEATURES.TENANT_OVERRIDES.REPOSITORY_UNAVAILABLE',
+        'Tenant overrides repository is not registered.',
+      );
+    }
+    return this.repository;
+  }
+
   async list(actor: TenantOverridesActorContext, tenantId?: string): Promise<{ total: number; items: readonly TenantModuleOverrideRecord[] }> {
     this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.VIEW);
-    const items = await this.repository.listAsync(tenantId);
+    let normalizedTenantId: string | undefined;
+    if (tenantId !== undefined) {
+      const parsedTenant = NonEmptyIdSchema.safeParse(tenantId);
+      if (!parsedTenant.success) {
+        throw new SuperadminTenantOverridesValidationException('tenantId must be a non-empty identifier.');
+      }
+      normalizedTenantId = parsedTenant.data;
+    }
+    const items = await this.assertRepository().listAsync(normalizedTenantId);
     return { total: items.length, items };
   }
 
   /**
    * @description Executes save operation.
-   * @returns Promise resolving to the operation result.
    */
   async save(actor: TenantOverridesActorContext, rawInput: unknown): Promise<TenantModuleOverrideRecord> {
     this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.SAVE);
@@ -55,16 +76,20 @@ export class SuperadminFeaturesTenantOverridesQueryService {
       updatedAt: new Date().toISOString(),
       updatedBy: actor.actorId,
     });
-    await this.repository.saveAsync(record);
+    await this.assertRepository().saveAsync(record);
     return record;
   }
 
   async remove(actor: TenantOverridesActorContext, overrideId: string): Promise<{ deleted: boolean; id: string }> {
     this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.DELETE);
-    const removed = await this.repository.deleteByIdAsync(overrideId);
-    if (!removed) {
-      throw new SuperadminTenantOverridesNotFoundException(overrideId);
+    const parsedId = NonEmptyIdSchema.safeParse(overrideId);
+    if (!parsedId.success) {
+      throw new SuperadminTenantOverridesValidationException('overrideId must be a non-empty identifier.');
     }
-    return { deleted: true, id: overrideId };
+    const removed = await this.assertRepository().deleteByIdAsync(parsedId.data);
+    if (!removed) {
+      throw new SuperadminTenantOverridesNotFoundException(parsedId.data);
+    }
+    return { deleted: true, id: parsedId.data };
   }
 }

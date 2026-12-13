@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of support-tickets: serves POST /superadmin/support/tickets, PATCH /superadmin/support/tickets/:ticketId/transition; verifies the actor via guards and delegates to SuperadminSupportTicketsService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSupportTicketsCommandController -> SuperadminSupportTicketsService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Param, Patch, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -19,14 +19,33 @@ import { SuperadminSupportTicketsService } from '@/backend-superadmin/superadmin
 export class SuperadminSupportTicketsCommandController {
   constructor(private readonly service: SuperadminSupportTicketsService) {}
 
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
+  }
+
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST support-tickets (root)' })
+  @ApiResponse({ status: 201, description: 'Support ticket created.' })
+  @ApiResponse({ status: 400, description: 'Invalid ticket payload.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
   @Post()
-  create(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+  create(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: unknown,
+  ) {
     return this.service.create(this.extractActor(req), body);
   }
 
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'PATCH support-tickets (:ticketId/transition)' })
+  @ApiResponse({ status: 200, description: 'Support ticket transitioned.' })
+  @ApiResponse({ status: 400, description: 'Invalid transition payload.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Support ticket not found.' })
+  @ApiResponse({ status: 500, description: 'Internal persistence error.' })
   @Patch(':ticketId/transition')
   transition(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
@@ -34,9 +53,5 @@ export class SuperadminSupportTicketsCommandController {
     @Body() body: unknown,
   ) {
     return this.service.transition(this.extractActor(req), ticketId, body);
-  }
-
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return resolveVerifiedSuperadminActor(req);
   }
 }
