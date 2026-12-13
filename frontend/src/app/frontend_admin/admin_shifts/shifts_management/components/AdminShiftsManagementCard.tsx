@@ -107,25 +107,25 @@ export function AdminShiftsManagementCard({
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-3 border-t border-border">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => onEdit(shift)}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-3 py-2 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
               title="Edit shift timetable or monthly price"
             >
-              <Edit3 size={13} aria-hidden="true" />
+              <Edit3 size={14} aria-hidden="true" />
               <span>Edit</span>
             </button>
             <button
               type="button"
               onClick={() => onToggleActive(shift.id)}
-              className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold motion-safe:transition-opacity hover:opacity-90 cursor-pointer ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold motion-safe:transition-opacity hover:opacity-90 cursor-pointer ${
                 shift.active ? 'border-warning bg-warning-bg text-warning-text' : 'border-success bg-success-bg text-success-text'
               }`}
               title={shift.active ? 'Deactivate shift' : 'Activate shift'}
             >
-              <Power size={13} aria-hidden="true" />
+              <Power size={14} aria-hidden="true" />
               <span>{shift.active ? 'Deactivate' : 'Activate'}</span>
             </button>
           </div>
@@ -134,10 +134,10 @@ export function AdminShiftsManagementCard({
             type="button"
             onClick={() => onDelete(shift.id)}
             aria-label={`Delete shift ${shift.name}`}
-            className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
             title={`Delete shift ${shift.name}`}
           >
-            <Trash2 size={13} aria-hidden="true" />
+            <Trash2 size={14} aria-hidden="true" />
           </button>
         </div>
       </div>

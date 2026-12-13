@@ -14,8 +14,9 @@ import {
   exportBlacklistExcel,
   formatAdminBlacklistDate,
 } from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistCsvExcel';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { type DataGridCellParams, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
+import { displayValue } from '@/lib/display_value';
 import { AlertOctagon, Download, FileSpreadsheet, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -70,7 +71,7 @@ export default function AdminMembersBlacklistMain() {
               isNetwork ? 'bg-danger-bg text-danger-text border-danger' : 'bg-warning-bg text-warning-text border-warning'
             }`}
           >
-            {isNetwork ? '🌐 Network-Wide' : `🏢 ${data.branch || 'Branch'}`}
+            {isNetwork ? '🌐 Network-Wide' : `🏢 ${displayValue(data.branch)}`}
           </span>
         );
       },

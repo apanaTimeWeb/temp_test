@@ -118,7 +118,35 @@ export function AdminDashboardBranchLeaderboard({
         </div>
       </div>
 
-      <div className="w-full overflow-x-auto rounded-xl border border-border">
+      <div className="space-y-3 md:hidden" aria-label={t('LEADERBOARD_MOBILE_CARDS_ARIA')}>
+        {sortedBranches.map((item, index) => (
+          <article key={item.id} className="rounded-xl border border-border bg-surface-highlight/40 p-4 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-sm font-bold text-text-primary">#{index + 1} · {item.name}</p>
+                <p className="text-xs text-text-secondary">
+                  {t('LEADERBOARD_COL_OCCUPANCY')}: {item.occupancyRate}% ({item.occupiedSeats}/{item.totalSeats} {t('LEADERBOARD_SEATS_UNIT')})
+                </p>
+              </div>
+              <span className="font-mono text-sm font-bold text-success-text">
+                {formatRupees(item.profitDisplay ?? item.netProfitRupees)}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 border-t border-border pt-2 text-xs">
+              <div>
+                <span className="text-text-secondary block">{t('LEADERBOARD_COL_REVENUE_PERIOD', { period: periodLabel })}</span>
+                <span className="font-mono font-semibold text-text-primary">{formatRupees(item.revenueDisplay ?? item.revenueMtdRupees)}</span>
+              </div>
+              <div className="text-right">
+                <span className="text-text-secondary block">{t('LEADERBOARD_COL_BOTTLENECK_ALERT')}</span>
+                <span className="font-medium text-warning-text">{item.topBottleneck}</span>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-left text-xs border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">

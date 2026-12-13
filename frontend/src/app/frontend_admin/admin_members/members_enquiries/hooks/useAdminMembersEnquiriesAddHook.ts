@@ -1,31 +1,47 @@
 'use client';
 // DATA FLOW: AdminMembersEnquiriesAddPage -> useAdminMembersEnquiriesAddHook -> admin_members_enquiries_api -> backend.
 
+import { ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries.query_keys';
 import {
   createAdminEnquiry,
   fetchAdminEnquiryStaffOptions,
 } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
 import type { AddEnquiryFormData } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
-import { useEffect, useState } from 'react';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { createIdempotencyKey } from '@/lib/api';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { toast } from 'sonner';
 
 export function useAdminMembersEnquiriesAddHook() {
-  const [liveStaff, setLiveStaff] = useState<Array<{ id: string; name: string }>>([]);
+  const queryClient = useQueryClient();
+  const { selectedBranchId } = useAdminBranch();
+  const createKeyRef = useRef<string | null>(null);
 
-  // Effect contract: fetch live staff options on mount; cleanup prevents stale state updates.
-  useEffect(() => {
-    let active = true;
-    void fetchAdminEnquiryStaffOptions()
-      .then((items) => {
-        if (active) setLiveStaff(items);
-      })
-      .catch((err) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load staff options', { id: 'admin-enquiries-staff-load-error' });
-        }
-      });
-    return () => { active = false; };
-  }, []);
+  const staffQuery = useQuery({
+    queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.staff({ branchId: selectedBranchId }),
+    queryFn: fetchAdminEnquiryStaffOptions,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (vars: {
+      payload: {
+        branchId: string;
+        name: string;
+        phone: string;
+        preferredShift?: string;
+        source?: string;
+        handledBy?: string;
+        notes?: string;
+        enquiryDate?: string;
+      };
+      idempotencyKey: string;
+    }) => createAdminEnquiry(vars.payload, vars.idempotencyKey),
+    onSuccess: async () => {
+      createKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.lists() });
+    },
+  });
 
   const submitEnquiry = async (
     formData: AddEnquiryFormData,
@@ -37,21 +53,27 @@ export function useAdminMembersEnquiriesAddHook() {
       toast.error(failLabel, { id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-save-error' });
       return false;
     }
-    await createAdminEnquiry({
-      branchId: targetBranchId,
-      name: formData.name.trim(),
-      phone: formData.phone.trim(),
-      preferredShift: formData.preferredShift || 'Morning',
-      source: formData.source || undefined,
-      handledBy: formData.handledBy || 'Admin',
-      notes: formData.notes?.trim() || undefined,
-      enquiryDate: new Date().toISOString().slice(0, 10),
+    const idempotencyKey = createKeyRef.current ?? (createKeyRef.current = createIdempotencyKey());
+    await createMutation.mutateAsync({
+      payload: {
+        branchId: targetBranchId,
+        name: formData.name.trim(),
+        phone: formData.phone.trim(),
+        preferredShift: formData.preferredShift || undefined,
+        source: formData.source || undefined,
+        handledBy: formData.handledBy || undefined,
+        notes: formData.notes?.trim() || undefined,
+        enquiryDate: new Date().toISOString().slice(0, 10),
+      },
+      idempotencyKey,
     });
     return true;
   };
 
   return {
-    staffList: liveStaff,
+    staffList: staffQuery.data ?? [],
+    staffQuery,
     submitEnquiry,
+    isSubmitting: createMutation.isPending,
   };
 }

@@ -60,6 +60,7 @@ export function useAdminCommunicationNoticesMutations() {
   });
 
   return {
+    isMutating: createMutation.isPending || deleteMutation.isPending,
     createNotice: createMutation.mutateAsync,
     deleteNotice: deleteMutation.mutateAsync,
   };

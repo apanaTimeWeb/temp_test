@@ -4,9 +4,21 @@ import { printDailySettlementVoucher } from '@/app/frontend_admin/admin_accounti
 import dailySettlementMessages from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/locales/admin_accounts_daily_settlement_en.json';
 import { ADMIN_DAILY_SETTLEMENT_FIXTURES } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/mocks/fixtures/admin_accounts_daily_settlement.fixtures';
 import type { DailySettlementRecord } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const renderWithProviders = (ui: React.ReactElement) => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <NextIntlClientProvider locale="en" messages={dailySettlementMessages}>
+        {ui}
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
+};
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
@@ -14,7 +26,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock('@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
   useAdminBranch: () => ({
     selectedBranchId: 'ALL',
     selectedBranch: null,
@@ -37,11 +49,7 @@ describe('AdminAccountsDailySettlement Controls & Discrepancy Resolution', () =>
   });
 
   it('renders CSV, Excel, and Print Summary buttons on settlement page', () => {
-    render(
-      <NextIntlClientProvider locale="en" messages={dailySettlementMessages}>
-        <AdminAccountsDailySettlementPage />
-      </NextIntlClientProvider>,
-    );
+    renderWithProviders(<AdminAccountsDailySettlementPage />);
 
     expect(screen.getByRole('button', { name: /CSV/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Excel/i })).toBeInTheDocument();
@@ -53,11 +61,7 @@ describe('AdminAccountsDailySettlement Controls & Discrepancy Resolution', () =>
     globalThis.URL.createObjectURL = vi.fn().mockReturnValue('blob:mock-url');
     globalThis.URL.revokeObjectURL = vi.fn();
 
-    render(
-      <NextIntlClientProvider locale="en" messages={dailySettlementMessages}>
-        <AdminAccountsDailySettlementPage />
-      </NextIntlClientProvider>,
-    );
+    renderWithProviders(<AdminAccountsDailySettlementPage />);
 
     fireEvent.click(screen.getByRole('button', { name: /CSV/i }));
     expect(clickSpy).toHaveBeenCalled();

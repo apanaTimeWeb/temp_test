@@ -15,7 +15,7 @@ import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogD
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminCreateSupportTicket, type CreatedSupportTicketItem } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportData';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft,CheckCircle2,Paperclip,Send,Ticket } from 'lucide-react';
 import { useLocale,useTranslations } from 'next-intl';

@@ -5,7 +5,8 @@
 import AdminSupportCreateTicketForm from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportCreateTicketForm';
 import { AdminSettingsSupportKpiGrid } from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportKpiGrid';
 import { useAdminSupportTicketsData } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportData';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import {
   Clock,
   Mail,
@@ -22,9 +23,9 @@ export default function AdminSupportTicketsPanel() {
   const t = useTranslations('ADMIN_SUPPORT');
   const { selectedBranchId } = useAdminBranch();
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'resolved'>('all');
-  const { tickets, reload } = useAdminSupportTicketsData(selectedBranchId);
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'open' | 'resolved'>('status', 'all', { validValues: ['all', 'open', 'resolved'] });
+  const { tickets, isLoading, isError, error, reload } = useAdminSupportTicketsData(selectedBranchId);
 
   const kpis = useMemo(() => {
     return {
@@ -79,7 +80,7 @@ export default function AdminSupportTicketsPanel() {
           <button
             type="button"
             data-testid="admin_support-AdminSettingsSupportMain-control-002"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover shadow-card motion-safe:transition-colors cursor-pointer self-start sm:self-auto"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover shadow-card motion-safe:transition-colors cursor-pointer self-start sm:self-auto"
             onClick={() => setShowCreateForm(true)}
           >
             <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
@@ -88,11 +89,11 @@ export default function AdminSupportTicketsPanel() {
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => setStatusFilter('all')}
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
+              className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
                 statusFilter === 'all'
                   ? 'bg-primary-subtle border-border-focus text-primary'
                   : 'bg-surface-highlight border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -103,7 +104,7 @@ export default function AdminSupportTicketsPanel() {
             <button
               type="button"
               onClick={() => setStatusFilter('open')}
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
+              className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
                 statusFilter === 'open'
                   ? 'bg-warning-bg border-warning text-warning-text'
                   : 'bg-surface-highlight border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -114,7 +115,7 @@ export default function AdminSupportTicketsPanel() {
             <button
               type="button"
               onClick={() => setStatusFilter('resolved')}
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
+              className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
                 statusFilter === 'resolved'
                   ? 'bg-success-bg border-success text-success-text'
                   : 'bg-surface-highlight border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -124,7 +125,7 @@ export default function AdminSupportTicketsPanel() {
             </button>
           </div>
 
-          <div className="relative min-w-[220px]">
+          <div className="relative min-w-0 w-full sm:min-w-[220px] sm:w-auto">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
               maxLength={30}
@@ -132,10 +133,25 @@ export default function AdminSupportTicketsPanel() {
               placeholder="Search tickets by subject or ID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none"
+              className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none"
             />
           </div>
         </div>
+
+        {isError && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
+            <span>{error instanceof Error ? error.message : 'Failed to load support tickets.'}</span>
+            <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+              Retry
+            </button>
+          </div>
+        )}
+
+        {isLoading && filteredTickets.length === 0 && (
+          <div role="status" className="rounded-xl border border-border bg-surface-highlight p-6 text-center text-sm text-text-secondary">
+            Loading support tickets...
+          </div>
+        )}
 
         <div className="space-y-3">
           {filteredTickets.map((ticket) => (

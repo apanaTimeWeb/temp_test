@@ -64,6 +64,7 @@ export function useAdminCommunicationComplaintsMutations() {
   });
 
   return {
+    isMutating: createMutation.isPending || statusMutation.isPending,
     createComplaint: createMutation.mutateAsync,
     updateComplaintStatus: statusMutation.mutateAsync,
   };

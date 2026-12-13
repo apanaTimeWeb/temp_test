@@ -1,5 +1,5 @@
 import AdminCommunicationNoticesPage from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesPage';
-import { AdminBranchProvider } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { AdminBranchProvider } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent,render,screen } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
@@ -41,8 +41,8 @@ vi.mock('@/app/frontend_admin/admin_communication/communication_notices/api/admi
   deleteAdminCommunicationNotice: vi.fn(async () => ({ success: true, data: null })),
 }));
 
-vi.mock('@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider')>();
+vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider')>();
   return {
     ...actual,
     useAdminBranch: () => ({
@@ -96,7 +96,7 @@ describe('AdminCommunicationNotices Emergency Broadcast & Network-Wide Alerts Su
 
     const emergencyBtn = screen.getByTestId('admin_communication-emergency-broadcast-btn');
     expect(emergencyBtn).toBeTruthy();
-    expect(emergencyBtn.textContent).toContain('Emergency Broadcast');
+    expect(emergencyBtn.textContent).toContain('NOTICE_EMERGENCY_BROADCAST_BTN');
   });
 
   it('opens modal in emergency mode with quick presets for weather, holiday, and power outages', () => {

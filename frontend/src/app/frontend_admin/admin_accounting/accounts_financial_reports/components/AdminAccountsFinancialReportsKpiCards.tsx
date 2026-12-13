@@ -13,7 +13,13 @@ export function AdminAccountsFinancialReportsKpiCards({ totalIncomeMinor, totalE
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
   const netProfitMinor = totalIncomeMinor - totalExpenseMinor;
-  const periodLabel = period === 'quarterly' ? 'Quarterly' : period === 'yearly' ? 'Yearly' : period === 'custom' ? 'Custom Range' : 'Monthly';
+  const periodLabel = period === 'quarterly'
+    ? t('PERIOD_QUARTERLY')
+    : period === 'yearly'
+      ? t('PERIOD_YEARLY')
+      : period === 'custom'
+        ? t('PERIOD_CUSTOM')
+        : t('PERIOD_MONTHLY');
 
   const cards = [
     {

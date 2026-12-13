@@ -4,3 +4,19 @@ import { apiFetch } from '@/lib/api';
 export async function fetchAdminSecurityPolicy() {
   return apiFetch<unknown>(ADMIN_SETTINGS_SECURITY_API.GET, { method: 'GET' });
 }
+
+export async function upsertAdminSecurityPolicy(
+  body: Record<string, unknown>,
+  idempotencyKey: string,
+) {
+  return apiFetch<unknown>(ADMIN_SETTINGS_SECURITY_API.UPDATE, {
+    method: 'PUT',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+}
+
+export async function fetchAdminSecurityFraudAlerts(branchId?: string) {
+  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  return apiFetch<unknown>(`${ADMIN_SETTINGS_SECURITY_API.FRAUD_ALERTS}${qs}`, { method: 'GET' });
+}

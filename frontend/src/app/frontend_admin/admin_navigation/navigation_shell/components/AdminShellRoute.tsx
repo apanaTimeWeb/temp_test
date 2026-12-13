@@ -1,10 +1,10 @@
 'use client';
 import { AdminNavigationSidebar } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/components/AdminNavigationSidebar';
-import { AdminBranchProvider } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { AdminQueryProvider } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminQueryProvider';
-import { AdminShellHeader } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminShellHeader';
-import '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/application_infrastructure.css';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { AdminBranchProvider } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { AdminQueryProvider } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminQueryProvider';
+import { AdminShellHeader } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellHeader';
+import '@/app/frontend_admin/admin_navigation/navigation_shell/components/application_infrastructure.css';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import { ThemeProvider } from 'next-themes';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';

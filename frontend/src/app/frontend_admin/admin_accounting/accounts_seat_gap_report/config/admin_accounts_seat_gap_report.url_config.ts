@@ -2,7 +2,6 @@
 
 /**
  * Canonical UI/API contract for admin_accounts_seat_gap_report.
- * UI routes are source-verified; API operations remain explicitly unverified unless stated below.
  */
 export const ADMIN_ACCOUNTS_SEAT_GAP_REPORT_ROUTES = {
   ROOT: '/admin/admin_accounting/accounts_seat_gap_report',

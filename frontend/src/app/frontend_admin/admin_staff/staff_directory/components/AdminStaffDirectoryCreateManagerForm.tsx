@@ -13,7 +13,7 @@ import {
   type ManagerAppointmentCreds,
   printManagerAppointmentLetter,
 } from '@/app/frontend_admin/admin_staff/staff_directory/utils/adminStaffDirectoryExports';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';

@@ -2,7 +2,7 @@
 
 import { ADMIN_COMMUNICATION_COMPLAINT_STATUS } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.url_config';
 import type { CStatus, Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
-import type { AdminBranchItem } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBranchConstants';
+import type { AdminBranchItem } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
 import { AlertCircle, CheckCircle2, FileSpreadsheet, MessageSquare, Printer, RefreshCw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';

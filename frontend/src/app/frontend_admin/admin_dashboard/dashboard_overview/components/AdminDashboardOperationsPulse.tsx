@@ -1,7 +1,7 @@
 'use client';
 
 // RESPONSIBILITY: Render executive multi-branch operational pulse covering urgent grievances, daily EOD cash reconciliation, renewals dues pipeline, and staff/facility readiness.
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import {
   AlertTriangle,
   ArrowRight,

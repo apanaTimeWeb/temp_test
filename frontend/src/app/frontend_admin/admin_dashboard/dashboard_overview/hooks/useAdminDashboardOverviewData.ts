@@ -1,13 +1,15 @@
 // RESPONSIBILITY: Manage live dashboard overview loading, sync state, and KPI metric computation.
-// DATA FLOW: AdminDashboardOverviewMain -> useAdminDashboardOverviewData -> API -> backend controller.
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+// DATA FLOW: AdminDashboardOverviewMain -> useAdminDashboardOverviewData -> TanStack Query -> API -> backend controller.
 import { fetchAdminDashboardOverview } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.api';
+import { adminDashboardOverviewQueryKeys } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.query_keys';
 import type { AdminDashboardTimeRange } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboard';
 import { getAdminDashboardTimeMultiplier } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
 import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
+import { useMemo } from 'react';
+import { toast } from 'sonner';
 
 export interface AdminDashboardRemoteOverview {
   activeMembers?: number;
@@ -32,91 +34,59 @@ export function useAdminDashboardOverviewData(
 ) {
   const t = useTranslations('ADMIN_DASHBOARD');
   const locale = useLocale();
-  const { selectedBranchId, branches } = useAdminBranch();
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [remoteOverview, setRemoteOverview] = useState<AdminDashboardRemoteOverview | null>(null);
-  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { selectedBranchId, selectedBranch, isAllBranches, branches } = useAdminBranch();
+  const branchId = !isAllBranches && selectedBranchId && selectedBranchId !== 'all' && selectedBranchId !== 'ALL' ? selectedBranchId : undefined;
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
+  const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
 
-  // Effect contract: fetch live dashboard overview on branch change; cleanup prevents stale updates and clears timer.
-  useEffect(() => {
-    let active = true;
-    void fetchAdminDashboardOverview<AdminDashboardRemoteOverview>(selectedBranchId)
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load dashboard overview', { id: 'admin-dashboard-load-overview' });
-          return;
-        }
-        if (res.data && typeof res.data === 'object') {
-          setRemoteOverview(res.data);
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load dashboard overview', {
-            id: 'admin-dashboard-load-overview',
-          });
-        }
-      });
-    return () => {
-      active = false;
-      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
-    };
-  }, [selectedBranchId]);
+  const query = useQuery({
+    queryKey: adminDashboardOverviewQueryKeys.summary(scope),
+    queryFn: () => fetchAdminDashboardOverview(branchId),
+    placeholderData: keepPreviousData,
+  });
+
+  const remoteOverview = query.data ?? null;
 
   const rawMetrics = useMemo(() => {
     const emptyBase = {
       branches: selectedBranchId && selectedBranchId !== 'all' ? '1' : String(branches.length || 0),
       branchesSub: selectedBranchId && selectedBranchId !== 'all' ? t('KPI_BRANCHES_TREND_SINGLE') : t('KPI_BRANCHES_TREND_ALL'),
       members: '0',
-      membersSub: '0 total',
+      membersSub: t('MEMBERS_TOTAL_SUB', { count: 0 }),
       occupancy: '0%',
-      occupancySub: '0 / 0 seats',
+      occupancySub: t('SEATS_OCCUPIED_SUB', { occupied: 0, total: 0 }),
       revenue: formatAdminDashboardCurrency(0, locale),
       revenueNum: 0,
       revenueSub: t('REALIZED_CUSTOM_UNSET_SUB'),
     };
-    const base = emptyBase;
-    if (!remoteOverview) return base;
+    if (!remoteOverview) return emptyBase;
     const revMajor =
-      remoteOverview.monthlyRevenueMinor !== undefined ? Math.round(Number(remoteOverview.monthlyRevenueMinor) / 100) : base.revenueNum;
+      remoteOverview.monthlyRevenueMinor !== undefined ? Math.round(Number(remoteOverview.monthlyRevenueMinor) / 100) : emptyBase.revenueNum;
     const occPct =
       remoteOverview.totalSeats && remoteOverview.totalSeats > 0
         ? `${Math.round(((remoteOverview.occupiedSeats ?? 0) / remoteOverview.totalSeats) * 100)}%`
-        : base.occupancy;
+        : emptyBase.occupancy;
     return {
-      ...base,
+      ...emptyBase,
       branches: selectedBranchId && selectedBranchId !== 'all' ? '1' : String(branches.length || 1),
-      members: remoteOverview.activeMembers !== undefined ? String(remoteOverview.activeMembers) : base.members,
-      membersSub: remoteOverview.totalMembers !== undefined ? `${remoteOverview.totalMembers} total` : base.membersSub,
+      members: remoteOverview.activeMembers !== undefined ? String(remoteOverview.activeMembers) : emptyBase.members,
+      membersSub: remoteOverview.totalMembers !== undefined ? t('MEMBERS_TOTAL_SUB', { count: remoteOverview.totalMembers }) : emptyBase.membersSub,
       occupancy: occPct,
-      occupancySub: remoteOverview.totalSeats !== undefined ? `${remoteOverview.occupiedSeats ?? 0} / ${remoteOverview.totalSeats} seats` : base.occupancySub,
-      revenueNum: Number.isFinite(revMajor) ? revMajor : base.revenueNum,
-      revenue: Number.isFinite(revMajor) ? formatAdminDashboardCurrency(revMajor, locale) : base.revenue,
+      occupancySub: remoteOverview.totalSeats !== undefined ? t('SEATS_OCCUPIED_SUB', { occupied: remoteOverview.occupiedSeats ?? 0, total: remoteOverview.totalSeats }) : emptyBase.occupancySub,
+      revenueNum: Number.isFinite(revMajor) ? revMajor : emptyBase.revenueNum,
+      revenue: Number.isFinite(revMajor) ? formatAdminDashboardCurrency(revMajor, locale) : emptyBase.revenue,
     };
   }, [branches.length, locale, remoteOverview, selectedBranchId, t]);
 
-  const handleSyncOverview = () => {
-    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
-    setIsSyncing(true);
-    void fetchAdminDashboardOverview<AdminDashboardRemoteOverview>(selectedBranchId)
-      .then((res) => {
-        if (res.success && res.data && typeof res.data === 'object') {
-          setRemoteOverview(res.data);
-          toast.success(t('SYNC_SUCCESS_TOAST'), { id: 'admin-dashboard-sync-overview' });
-        } else {
-          toast.error((!res.success ? res.message : undefined) || 'Failed to sync dashboard overview', { id: 'admin-dashboard-sync-overview' });
-        }
-      })
-      .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to sync dashboard overview', { id: 'admin-dashboard-sync-overview' });
-      })
-      .finally(() => {
-        syncTimerRef.current = setTimeout(() => {
-          syncTimerRef.current = null;
-          setIsSyncing(false);
-        }, 250);
+  const handleSyncOverview = async () => {
+    const res = await query.refetch();
+    if (res.isError) {
+      toast.error(res.error instanceof Error ? res.error.message : t('SYNC_FAILED_TOAST'), {
+        id: 'admin-dashboard-sync-overview',
       });
+      return;
+    }
+    toast.success(t('SYNC_SUCCESS_TOAST'), { id: 'admin-dashboard-sync-overview' });
   };
 
   const dynamicRevenue = useMemo(() => {
@@ -136,5 +106,14 @@ export function useAdminDashboardOverviewData(
     return { value: rawMetrics.revenue, subtext: rawMetrics.revenueSub };
   }, [customEndDate, customStartDate, locale, rawMetrics, t, timeRange]);
 
-  return { selectedBranchId, isSyncing, remoteOverview, rawMetrics, dynamicRevenue, handleSyncOverview };
+  return {
+    selectedBranchId,
+    isSyncing: query.isFetching,
+    isError: query.isError,
+    errorMessage: query.error instanceof Error ? query.error.message : t('LOAD_FAILED'),
+    remoteOverview,
+    rawMetrics,
+    dynamicRevenue,
+    handleSyncOverview: () => { void handleSyncOverview(); },
+  };
 }

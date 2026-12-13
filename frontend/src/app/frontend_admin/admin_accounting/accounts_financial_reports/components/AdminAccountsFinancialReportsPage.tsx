@@ -14,14 +14,36 @@ import {
 } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsExporter';
 import { AlertTriangle, BarChart3, Calendar, Download, FileSpreadsheet, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+
+const VALID_PERIODS = new Set<AdminAccountingFinancialReportPeriod>(['monthly', 'quarterly', 'yearly', 'custom']);
 
 export function AdminAccountsFinancialReportsPage() {
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
-  const [period, setPeriod] = useState<AdminAccountingFinancialReportPeriod>('monthly');
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const rawPeriod = searchParams.get('period') as AdminAccountingFinancialReportPeriod | null;
+  const initialPeriod: AdminAccountingFinancialReportPeriod = rawPeriod && VALID_PERIODS.has(rawPeriod) ? rawPeriod : 'monthly';
+  const [period, setPeriod] = useState<AdminAccountingFinancialReportPeriod>(initialPeriod);
+  const [customStartDate, setCustomStartDate] = useState(searchParams.get('from') ?? '');
+  const [customEndDate, setCustomEndDate] = useState(searchParams.get('to') ?? '');
+
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams.toString());
+    if (period !== 'monthly') next.set('period', period); else next.delete('period');
+    if (period === 'custom' && customStartDate) next.set('from', customStartDate); else next.delete('from');
+    if (period === 'custom' && customEndDate) next.set('to', customEndDate); else next.delete('to');
+    const nextStr = next.toString();
+    const curStr = searchParams.toString();
+    if (nextStr !== curStr) {
+      router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
+    }
+  }, [period, customStartDate, customEndDate, pathname, router, searchParams]);
+
   const { isLoading, isError, errorMessage, refetch, rows, sourceMonthly, sourceCategories } = useAdminAccountsFinancialReportsData(period, customStartDate, customEndDate);
 
   const totalIncomeMinor = rows.reduce((sum, row) => sum + row.incomeMinor, 0);
@@ -39,22 +61,22 @@ export function AdminAccountsFinancialReportsPage() {
 
   const handleExportCsv = () => {
     exportFinancialReportCsv(exportSpec);
-    toast.success('Downloaded Financial Statement as CSV', { id: 'fin-report-csv' });
+    toast.success(t('TOAST_CSV'), { id: 'fin-report-csv' });
   };
 
   const handleExportExcel = () => {
     exportFinancialReportExcel(exportSpec);
-    toast.success('Downloaded Financial Statement as Excel (.xls)', { id: 'fin-report-excel' });
+    toast.success(t('TOAST_EXCEL'), { id: 'fin-report-excel' });
   };
 
   const handleExportPdf = () => {
     downloadFinancialReportPdf(exportSpec);
-    toast.success('Downloaded Financial Statement as PDF', { id: 'fin-report-pdf' });
+    toast.success(t('TOAST_PDF'), { id: 'fin-report-pdf' });
   };
 
   const handlePrint = () => {
     printFinancialReport(exportSpec);
-    toast.info('Opening A4 printable financial statement', { id: 'fin-report-print' });
+    toast.info(t('TOAST_PRINT'), { id: 'fin-report-print' });
   };
 
   return (
@@ -66,69 +88,69 @@ export function AdminAccountsFinancialReportsPage() {
         >
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{errorMessage || 'Failed to load financial reports.'}</span>
+            <span>{errorMessage || t('LOAD_FAILED')}</span>
           </div>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Retry</span>
+            <span>{t('RETRY')}</span>
           </button>
         </div>
       )}
 
       {isLoading && sourceMonthly.length === 0 && (
-        <div role="status" aria-label="Loading financial reports" className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
+        <div role="status" aria-label={t('LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
       )}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-2">
           <div className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
             <BarChart3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            <span>Executive Financial Audit</span>
+            <span>{t('EXECUTIVE_AUDIT')}</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('TITLE')}</h1>
           <p className="text-sm text-text-secondary">{t('SUBTITLE')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1.5 rounded-xl border border-border bg-card p-1 shadow-card">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-card p-1 shadow-card">
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
-                title="Print A4 Financial Statement Report"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                title={t('PRINT_TITLE')}
               >
                 <Printer className="h-3.5 w-3.5 text-text-secondary" aria-hidden="true" />
-                <span>Print</span>
+                <span>{t('PRINT_LABEL')}</span>
               </button>
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
-                title="Export P&L Report as CSV"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                title={t('CSV_TITLE')}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
-                <span>CSV</span>
+                <span>{t('CSV_LABEL')}</span>
               </button>
               <button
                 type="button"
                 onClick={handleExportExcel}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
-                title="Export P&L Report as Formatted Excel (.xls)"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                title={t('EXCEL_TITLE')}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
-                <span>Excel</span>
+                <span>{t('EXCEL_LABEL')}</span>
               </button>
               <button
                 type="button"
                 onClick={handleExportPdf}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
-                title="Download Financial Audit Statement as PDF"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                title={t('PDF_TITLE')}
               >
                 <Download className="h-3.5 w-3.5 text-danger-text" aria-hidden="true" />
-                <span>PDF</span>
+                <span>{t('PDF_LABEL')}</span>
               </button>
             </div>
 
@@ -139,7 +161,7 @@ export function AdminAccountsFinancialReportsPage() {
                   aria-pressed={period === nextPeriod}
                   key={nextPeriod}
                   onClick={() => setPeriod(nextPeriod)}
-                  className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     period === nextPeriod
                       ? 'border-primary bg-primary text-on-primary shadow-card'
                       : 'border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -157,38 +179,38 @@ export function AdminAccountsFinancialReportsPage() {
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
           <div className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary">
             <Calendar className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span>Custom Date Range:</span>
+            <span>{t('CUSTOM_DATE_RANGE')}</span>
           </div>
-          <div className="flex items-center gap-2">
-            <label htmlFor="custom-report-start" className="sr-only">Start Date</label>
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="custom-report-start" className="sr-only">{t('START_DATE_SR')}</label>
             <input
               maxLength={30}
               id="custom-report-start"
               type="date"
-              aria-label="Report start date"
+              aria-label={t('START_DATE_ARIA')}
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
-              className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-9"
+              className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-11"
             />
-            <span className="text-xs text-text-secondary">to</span>
-            <label htmlFor="custom-report-end" className="sr-only">End Date</label>
+            <span className="text-xs text-text-secondary">{t('RANGE_TO')}</span>
+            <label htmlFor="custom-report-end" className="sr-only">{t('END_DATE_SR')}</label>
             <input
               maxLength={30}
               id="custom-report-end"
               type="date"
-              aria-label="Report end date"
+              aria-label={t('END_DATE_ARIA')}
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
-              className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-9"
+              className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-11"
             />
           </div>
           {(customStartDate || customEndDate) && (
             <button
               type="button"
               onClick={() => { setCustomStartDate(''); setCustomEndDate(''); }}
-              className="rounded-lg border border-border px-2.5 py-1 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+              className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             >
-              Clear
+              {t('CLEAR')}
             </button>
           )}
         </div>

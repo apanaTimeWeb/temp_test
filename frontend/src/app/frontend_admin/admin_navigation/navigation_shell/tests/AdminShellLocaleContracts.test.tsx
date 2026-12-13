@@ -1,5 +1,5 @@
-import en from '@/app/frontend_admin/application_infrastructure/application_infrastructure_locales/admin_shell_en.json';
-import hi from '@/app/frontend_admin/application_infrastructure/application_infrastructure_locales/admin_shell_hi.json';
+import en from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_en.json';
+import hi from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_hi.json';
 import { describe,expect,it } from 'vitest';
 
 describe('admin shell locale contracts', () => {

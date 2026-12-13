@@ -7,6 +7,13 @@ import { parseApiResponseData } from '@/lib/apiSchema';
 function normalizeReportsEnvelope(rawPayload: unknown): unknown {
   if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
   const env = rawPayload as Record<string, unknown>;
+  if (env.success === false) {
+    const message =
+      typeof env.message === 'string' && env.message.trim().length > 0
+        ? env.message
+        : 'Failed to load dashboard reports';
+    throw new Error(message);
+  }
   if (env.data && !Array.isArray(env.data) && typeof env.data === 'object') {
     const obj = env.data as Record<string, unknown>;
     if ('totalRevenueMinor' in obj || 'branchSummary' in obj || 'monthlySeries' in obj) {
@@ -30,5 +37,3 @@ export async function fetchAdminDashboardReportsAnalytics(params?: {
   const payload = await apiFetch<unknown>(url);
   return parseApiResponseData(normalizeReportsEnvelope(payload), AdminDashboardReportsAnalyticsApiResponseSchema);
 }
-
-

@@ -3,6 +3,10 @@
     "TITLE": "Asset Register & AMC Maintenance Lifecycle",
     "SUBTITLE": "Govern high-value physical library infrastructure, warranty coverage, vendor AMC contracts, and preventative servicing schedules.",
     "LIVE_UNAVAILABLE": "Running in demonstration mode. Live backend sync is simulated.",
+    "LOAD_FAILED": "Failed to load asset register.",
+    "RETRY": "Retry",
+    "LOADING_ARIA": "Loading asset register",
+    "BADGE_TRACKING": "Physical Assets & AMC Tracking",
     "KPIS": {
       "TOTAL_ASSETS": "Total Physical Assets",
       "TOTAL_CAPEX": "Total Capital Expenditure",
@@ -56,12 +60,21 @@
       "AMC_STATUS": "Protection Status",
       "VENDOR": "Primary Vendor",
       "STATUS": "Operational Health",
-      "ACTIONS": "Actions"
+      "ACTIONS": "Actions",
+      "EXPIRES_IN": "Expires in {days}d",
+      "EXPIRED": "Expired",
+      "VALID": "Valid",
+      "MOBILE_CARD_LIST_ARIA": "Asset register cards"
     },
     "ACTIONS": {
       "ADD_ASSET": "Add Capital Asset",
       "MANAGE_AMC": "AMC & Service",
-      "VIEW_DETAILS": "View Lifecycle"
+      "VIEW_DETAILS": "View Lifecycle",
+      "VIEW_CARD": "View Asset Specification Card",
+      "EXPORT_CSV": "Export CSV",
+      "EXPORT_CSV_TITLE": "Export Asset Register as CSV",
+      "EXPORT_EXCEL": "Export Excel",
+      "EXPORT_EXCEL_TITLE": "Export Asset Register as Formatted Excel (.xls)"
     },
     "MODAL_ADD": {
       "TITLE": "Register New Capital Asset",
@@ -86,7 +99,8 @@
       "NOTES_LABEL": "Admin Notes (Optional)",
       "SUBMIT": "Register Asset",
       "CANCEL": "Cancel",
-      "SUCCESS_TOAST": "Asset {code} registered successfully."
+      "SUCCESS_TOAST": "Asset {code} registered successfully.",
+      "ERROR_TOAST": "Failed to register asset."
     },
     "MODAL_AMC": {
       "TITLE": "Update AMC & Preventative Service Contract",
@@ -102,7 +116,8 @@
       "NOTES_PLACEHOLDER": "e.g. Includes 4 quarterly preventative visits and chemical jet cleaning.",
       "SUBMIT": "Update AMC Contract",
       "CANCEL": "Dismiss",
-      "SUCCESS_TOAST": "AMC coverage updated for {name}."
+      "SUCCESS_TOAST": "AMC coverage updated for {name}.",
+      "ERROR_TOAST": "Failed to update AMC contract."
     },
     "EMPTY": {
       "TITLE": "No Assets Registered",

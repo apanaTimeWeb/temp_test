@@ -1,4 +1,4 @@
-import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBrandConfig';
+import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBrandConfig';
 import { describe,expect,it } from 'vitest';
 
 describe('admin brand configuration', () => {

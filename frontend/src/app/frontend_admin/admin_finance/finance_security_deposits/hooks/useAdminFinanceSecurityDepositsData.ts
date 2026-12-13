@@ -1,33 +1,42 @@
 'use client';
+// DATA FLOW: AdminFinanceSecurityDepositsPage -> useAdminFinanceSecurityDepositsData -> admin_finance_security_deposits.api -> backend.
 
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import {
   fetchAdminSecurityDeposits,
   settleAdminSecurityDeposit,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.api';
+import { ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.query_keys';
 import type {
   AdminFinanceSecurityDeposit,
   SecurityDepositStatus,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/types/AdminFinanceSecurityDepositsTypes';
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
+import { displayValue } from '@/lib/display_value';
 
 function mapDepositRow(
   r: Record<string, unknown>,
   idx: number,
   selectedBranchName: string | undefined,
-  uuidMap: Record<number, string>
+  uuidMap: Record<number, string>,
 ): AdminFinanceSecurityDeposit {
   const numericId = typeof r.id === 'number' ? r.id : idx + 1;
   uuidMap[numericId] = String(r.id ?? numericId);
   const st = String(r.status ?? 'held').trim().toUpperCase();
   const status: SecurityDepositStatus =
     st === 'REFUNDED' || st === 'SETTLED' ? 'refunded' : st === 'FORFEITED' ? 'forfeited' : 'held';
+  const rawName = r.memberName ?? r.studentName;
+  const rawCode = r.memberCode ?? r.smartId;
+  const rawBranch = r.branchName ?? r.branch ?? selectedBranchName;
   return {
     id: numericId,
-    studentName: String(r.memberName ?? r.studentName ?? 'Member'),
-    smartId: String(r.memberCode ?? r.smartId ?? '—'),
+    studentName: displayValue(typeof rawName === 'string' ? rawName : rawName != null ? String(rawName) : null),
+    smartId: displayValue(typeof rawCode === 'string' ? rawCode : rawCode != null ? String(rawCode) : null),
     depositAmount: r.amountMinor !== undefined ? Math.round(Number(r.amountMinor) / 100) : Number(r.depositAmount ?? 0),
-    collectedBy: String(r.collectedBy ?? 'Admin'),
+    collectedBy: displayValue(typeof r.collectedBy === 'string' ? r.collectedBy : null),
     collectedDate: String(r.collectedDate ?? r.createdAt ?? '').slice(0, 10),
     deductionAmount: r.deductedMinor !== undefined ? Math.round(Number(r.deductedMinor) / 100) : Number(r.deductionAmount ?? 0),
     deductionReason: r.deductionReason ? String(r.deductionReason) : undefined,
@@ -35,95 +44,169 @@ function mapDepositRow(
     refundedDate: r.refundedDate ? String(r.refundedDate).slice(0, 10) : undefined,
     seat: r.seatNumber ? String(r.seatNumber) : r.seat ? String(r.seat) : undefined,
     phone: r.phone ? String(r.phone) : undefined,
-    branch: String(r.branchName ?? r.branch ?? selectedBranchName ?? 'Main Branch'),
+    branch: displayValue(typeof rawBranch === 'string' ? rawBranch : null),
   };
 }
 
 export function useAdminFinanceSecurityDepositsData(
   selectedBranchId: string | undefined,
-  selectedBranchName: string | undefined
+  selectedBranchName: string | undefined,
 ) {
-  const [depositsList, setDepositsList] = useState<AdminFinanceSecurityDeposit[]>([]);
-  const [depositUuidMap, setDepositUuidMap] = useState<Record<number, string>>({});
+  const t = useTranslations('ADMIN_FINANCE_SECURITY_DEPOSITS');
+  const queryClient = useQueryClient();
+  const [localDeductions, setLocalDeductions] = useState<
+    Record<number, { deductionAmount: number; deductionReason: string }>
+  >({});
+  const settleKeyRef = useRef<{ signature: string; key: string } | null>(null);
 
-  // Effect contract: fetch live security deposits on branch change; cleanup prevents stale updates.
-  useEffect(() => {
-    let active = true;
-    void fetchAdminSecurityDeposits(selectedBranchId)
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load security deposits.', { id: 'security-deposits-load-error' });
-          setDepositsList([]);
-          return;
-        }
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const uuidMap: Record<number, string> = {};
-        const mapped = rows.map((raw, idx) => mapDepositRow(raw as Record<string, unknown>, idx, selectedBranchName, uuidMap));
-        setDepositUuidMap(uuidMap);
-        setDepositsList(mapped);
-      })
-      .catch((err) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load security deposits.', { id: 'security-deposits-load-error' });
-          setDepositsList([]);
-        }
+  const scope = useMemo(
+    () => ({ branchId: selectedBranchId ?? 'all' }),
+    [selectedBranchId],
+  );
+
+  const depositsQuery = useQuery({
+    queryKey: ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.list(scope),
+    queryFn: () => fetchAdminSecurityDeposits(selectedBranchId),
+    placeholderData: keepPreviousData,
+  });
+
+  const { depositsList, depositUuidMap } = useMemo(() => {
+    const rows = depositsQuery.data ?? [];
+    const uuidMap: Record<number, string> = {};
+    const mapped = rows.map((raw, idx) => {
+      const base = mapDepositRow(raw as Record<string, unknown>, idx, selectedBranchName, uuidMap);
+      const localOverride = localDeductions[base.id];
+      return localOverride ? { ...base, ...localOverride } : base;
+    });
+    return { depositsList: mapped, depositUuidMap: uuidMap };
+  }, [depositsQuery.data, selectedBranchName, localDeductions]);
+
+  const settleMutation = useMutation({
+    mutationFn: ({
+      backendId,
+      body,
+      idempotencyKey,
+    }: {
+      backendId: string;
+      body: {
+        status: 'REFUNDED' | 'FORFEITED';
+        deductionAmountMinor: number;
+        deductionReason?: string;
+        refundedDate?: string;
+      };
+      idempotencyKey: string;
+      successMessage: string;
+      onDone: () => void;
+    }) => settleAdminSecurityDeposit(backendId, body, idempotencyKey),
+    onSuccess: (_data, variables) => {
+      settleKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.lists(scope) });
+      toast.success(variables.successMessage, { id: 'security-deposit-settle-success' });
+      variables.onDone();
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : t('SETTLE_FAILED'), {
+        id: 'security-deposit-settle-error',
       });
-    return () => { active = false; };
-  }, [selectedBranchName, selectedBranchId]);
+    },
+  });
 
-  const confirmRefund = (target: AdminFinanceSecurityDeposit, refundMode: 'cash' | 'upi' | 'bank', onDone: () => void) => {
-    const netRefund = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
-    const today = new Date().toISOString().slice(0, 10);
-    const applyRefund = () => {
-      setDepositsList((prev) => prev.map((item) => (item.id === target.id ? { ...item, status: 'refunded', refundedDate: today } : item)));
-      toast.success(`Exit clearance complete! Refund of ₹${netRefund.toLocaleString('en-IN')} disbursed for ${target.studentName} via ${refundMode.toUpperCase()}.`, { id: 'security-deposit-refund-complete' });
-      onDone();
-    };
-    const backendId = depositUuidMap[target.id];
-    if (!backendId) { toast.error('Unable to resolve security deposit ID.', { id: 'security-deposit-refund-error' }); return; }
-    void settleAdminSecurityDeposit(backendId, {
-      status: 'REFUNDED',
-      deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
-      ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
-      refundedDate: today,
-    })
-      .then((res) => {
-        if (!res.success) { toast.error(res.message || 'Failed to settle security deposit', { id: 'security-deposit-refund-error' }); return; }
-        applyRefund();
-      })
-      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to settle security deposit', { id: 'security-deposit-refund-error' }));
+  const getIntentKey = (signature: string): string => {
+    if (settleKeyRef.current?.signature !== signature) {
+      settleKeyRef.current = { signature, key: createIdempotencyKey() };
+    }
+    return settleKeyRef.current.key;
   };
 
-  const confirmDeduction = (target: AdminFinanceSecurityDeposit, amountStr: string, reasonStr: string, onDone: () => void) => {
+  const confirmRefund = (
+    target: AdminFinanceSecurityDeposit,
+    refundMode: 'cash' | 'upi' | 'bank',
+    onDone: () => void,
+  ) => {
+    const backendId = depositUuidMap[target.id];
+    if (!backendId) {
+      toast.error(t('DEPOSIT_ID_MISSING'), { id: 'security-deposit-refund-error' });
+      return;
+    }
+    const netRefund = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
+    const today = new Date().toISOString().slice(0, 10);
+    const idempotencyKey = getIntentKey(`REFUND:${backendId}:${refundMode}`);
+
+    settleMutation.mutate({
+      backendId,
+      body: {
+        status: 'REFUNDED',
+        deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
+        ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
+        refundedDate: today,
+      },
+      idempotencyKey,
+      successMessage: t('REFUND_SUCCESS', {
+        amount: netRefund.toLocaleString('en-IN'),
+        name: target.studentName,
+        mode: refundMode.toUpperCase(),
+      }),
+      onDone,
+    });
+  };
+
+  const confirmDeduction = (
+    target: AdminFinanceSecurityDeposit,
+    amountStr: string,
+    reasonStr: string,
+    onDone: () => void,
+  ) => {
     const amt = Number(amountStr) || 0;
     const newDeductionTotal = (target.deductionAmount || 0) + amt;
     const reasonText = reasonStr.trim() || 'Penalty';
+
     if (newDeductionTotal >= target.depositAmount) {
       const backendId = depositUuidMap[target.id];
-      if (!backendId) { toast.error('Unable to resolve security deposit ID.', { id: 'security-deposit-deduction-error' }); return; }
-      void settleAdminSecurityDeposit(backendId, {
-        status: 'FORFEITED',
-        deductionAmountMinor: Math.max(0, Math.round(newDeductionTotal * 100)),
-        deductionReason: reasonText,
-      })
-        .then((res) => {
-          if (!res.success) { toast.error(res.message || 'Failed to forfeit security deposit.', { id: 'security-deposit-deduction-error' }); return; }
-          setDepositsList((prev) => prev.map((item) => (item.id === target.id ? { ...item, status: 'forfeited', deductionAmount: newDeductionTotal, deductionReason: reasonText } : item)));
-          toast.success(`Deposit forfeited with ₹${amt.toLocaleString('en-IN')} deduction for ${target.studentName}.`, { id: 'security-deposit-deduction-applied' });
-          onDone();
-        })
-        .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to forfeit security deposit.', { id: 'security-deposit-deduction-error' }));
+      if (!backendId) {
+        toast.error(t('DEPOSIT_ID_MISSING'), { id: 'security-deposit-deduction-error' });
+        return;
+      }
+      const idempotencyKey = getIntentKey(`FORFEIT:${backendId}:${newDeductionTotal}:${reasonText}`);
+      settleMutation.mutate({
+        backendId,
+        body: {
+          status: 'FORFEITED',
+          deductionAmountMinor: Math.max(0, Math.round(newDeductionTotal * 100)),
+          deductionReason: reasonText,
+        },
+        idempotencyKey,
+        successMessage: t('DEDUCTION_SUCCESS', {
+          amount: amt.toLocaleString('en-IN'),
+          name: target.studentName,
+          reason: reasonText,
+        }),
+        onDone,
+      });
       return;
     }
-    setDepositsList((prev) => prev.map((item) => (item.id === target.id ? { ...item, deductionAmount: newDeductionTotal, deductionReason: reasonText } : item)));
-    toast.success(`Deduction of ₹${amt.toLocaleString('en-IN')} applied to ${target.studentName} (${reasonStr}).`, { id: 'security-deposit-deduction-applied' });
+
+    setLocalDeductions((prev) => ({
+      ...prev,
+      [target.id]: { deductionAmount: newDeductionTotal, deductionReason: reasonText },
+    }));
+    toast.success(
+      t('DEDUCTION_SUCCESS', {
+        amount: amt.toLocaleString('en-IN'),
+        name: target.studentName,
+        reason: reasonText,
+      }),
+      { id: 'security-deposit-deduction-applied' },
+    );
     onDone();
   };
 
-  return { depositsList, confirmRefund, confirmDeduction };
+  return {
+    depositsList,
+    isLoading: depositsQuery.isPending,
+    isError: depositsQuery.isError,
+    isMutating: settleMutation.isPending,
+    refetch: depositsQuery.refetch,
+    confirmRefund,
+    confirmDeduction,
+  };
 }

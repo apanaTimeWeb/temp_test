@@ -1,8 +1,9 @@
 import { ADMIN_STAFF_ATTENDANCE_API } from '@/app/frontend_admin/admin_staff/staff_attendance/config/admin_staff_attendance.url_config';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 
-export async function fetchAdminStaffAttendance() {
-  return apiFetch<Array<Record<string, unknown>>>(ADMIN_STAFF_ATTENDANCE_API.LIST, { method: 'GET' });
+export async function fetchAdminStaffAttendance(branchId?: string) {
+  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  return apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_ATTENDANCE_API.LIST}${qs}`, { method: 'GET' });
 }
 
 export async function fetchAdminStaffRoster(branchId?: string) {
@@ -24,11 +25,11 @@ export async function regularizeAdminStaffAttendance(
     regularizationNote: string;
     totalHours?: string;
   },
-  idempotencyKey?: string,
+  idempotencyKey: string,
 ) {
   return apiFetch(ADMIN_STAFF_ATTENDANCE_API.REGULARIZE, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
 }
@@ -36,11 +37,11 @@ export async function regularizeAdminStaffAttendance(
 export async function decideAdminStaffLeave(
   leaveId: string,
   status: 'APPROVED' | 'REJECTED',
-  idempotencyKey?: string,
+  idempotencyKey: string,
 ) {
   return apiFetch(ADMIN_STAFF_ATTENDANCE_API.LEAVE_DECISION(leaveId), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({ status }),
   });
 }

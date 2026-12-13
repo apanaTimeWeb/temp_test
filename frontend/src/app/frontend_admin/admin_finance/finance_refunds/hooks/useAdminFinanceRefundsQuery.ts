@@ -1,17 +1,28 @@
 'use client';
 // DATA FLOW: AdminFinanceRefundsPage -> useAdminFinanceRefundsQuery -> admin_finance_refunds_api -> backend.
 
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ADMIN_FINANCE_REFUNDS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_refunds/api/admin_finance_refunds.query_keys';
-import { fetchAdminFinanceRefunds } from '@/app/frontend_admin/admin_finance/finance_refunds/api/admin_finance_refunds_api';
-import { useQuery } from '@tanstack/react-query';
+import {
+  fetchAdminFinanceRefunds,
+  type FetchAdminFinanceRefundsParams,
+} from '@/app/frontend_admin/admin_finance/finance_refunds/api/admin_finance_refunds_api';
 
 /** Owns the module list query while leaving presentation and local filters in the view. */
-export default function useAdminFinanceRefundsQuery() {
+export default function useAdminFinanceRefundsQuery(params?: FetchAdminFinanceRefundsParams) {
   return useQuery({
-    queryKey: ADMIN_FINANCE_REFUNDS_QUERY_KEYS.list({ resource: 'refunds' }),
+    queryKey: ADMIN_FINANCE_REFUNDS_QUERY_KEYS.list(
+      { branchId: params?.branchId ?? 'all' },
+      {
+        resource: 'refunds',
+        status: params?.status,
+        search: params?.search,
+      },
+    ),
     queryFn: async () => {
-      const data = await fetchAdminFinanceRefunds();
+      const data = await fetchAdminFinanceRefunds(params);
       return data ?? [];
     },
+    placeholderData: keepPreviousData,
   });
 }

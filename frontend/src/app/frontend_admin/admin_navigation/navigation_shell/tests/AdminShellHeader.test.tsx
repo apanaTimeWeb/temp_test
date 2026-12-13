@@ -1,5 +1,6 @@
-import { AdminBranchProvider } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { AdminShellHeader } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminShellHeader';
+import { AdminBranchProvider } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { DEFAULT_ADMIN_BRANCHES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
+import { AdminShellHeader } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellHeader';
 import { fireEvent,render,screen,within } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
 
@@ -43,7 +44,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => <a href={href} {...props}>{children}</a> }));
-vi.mock('@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminShellThemeToggle', () => ({ AdminShellThemeToggle: () => <button type="button">Theme</button> }));
+vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellThemeToggle', () => ({ AdminShellThemeToggle: () => <button type="button">Theme</button> }));
 const { toastMock } = vi.hoisted(() => {
   const toastMock = { info: vi.fn(), error: vi.fn(), success: vi.fn() };
   return { toastMock };
@@ -53,7 +54,7 @@ vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => 
 describe('AdminShellHeader branch selector contract', () => {
   it('renders an active global branch selector with all configured branches', () => {
     render(
-      <AdminBranchProvider>
+      <AdminBranchProvider initialBranches={DEFAULT_ADMIN_BRANCHES}>
         <AdminShellHeader />
       </AdminBranchProvider>,
     );
@@ -117,7 +118,7 @@ describe('AdminShellHeader logout modal viewport centering contract', () => {
 
   it('closes logout dialog on Escape key press', () => {
     render(
-      <AdminBranchProvider>
+      <AdminBranchProvider initialBranches={DEFAULT_ADMIN_BRANCHES}>
         <AdminShellHeader />
       </AdminBranchProvider>,
     );
@@ -134,7 +135,7 @@ describe('AdminShellHeader logout modal viewport centering contract', () => {
 
   it('toggles notifications popover on bell button click and closes on Escape', () => {
     render(
-      <AdminBranchProvider>
+      <AdminBranchProvider initialBranches={DEFAULT_ADMIN_BRANCHES}>
         <AdminShellHeader />
       </AdminBranchProvider>,
     );

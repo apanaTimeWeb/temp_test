@@ -1,10 +1,11 @@
 'use client';
 // DATA FLOW: settings_security route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
+import { ADMIN_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.query_keys';
 import { fetchAdminSecurityPolicy } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api';
 import type { AdminSecurityTab } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { useCallback, useMemo } from 'react';
 
 const TABS: readonly AdminSecurityTab[] = ['active-sessions', 'login-security', 'device-sessions', 'failed-logins', 'blocked-users', 'events', 'audit-trail'];
 
@@ -35,31 +36,38 @@ export interface AdminSecurityActiveSession {
 }
 
 export function useAdminSecurityPolicySessions() {
-  const [activeSessions, setActiveSessions] = useState<readonly AdminSecurityActiveSession[]>([]);
+  const queryClient = useQueryClient();
+  const queryKey = useMemo(() => ADMIN_SETTINGS_SECURITY_QUERY_KEYS.policy(), []);
 
-  useEffect(() => {
-    let active = true;
-    void fetchAdminSecurityPolicy()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load security policy', { id: 'admin-settings-security-load-error' });
-          return;
+  const policyQuery = useQuery({
+    queryKey,
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<readonly AdminSecurityActiveSession[]> => {
+      const res = await fetchAdminSecurityPolicy();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load security policy');
+      }
+      if (res.data && typeof res.data === 'object') {
+        const remote = res.data as { activeSessions?: readonly AdminSecurityActiveSession[] };
+        if (Array.isArray(remote.activeSessions)) {
+          return remote.activeSessions;
         }
-        if (res.data && typeof res.data === 'object') {
-          const remote = res.data as { activeSessions?: readonly AdminSecurityActiveSession[] };
-          if (Array.isArray(remote.activeSessions) && remote.activeSessions.length > 0) {
-            setActiveSessions(remote.activeSessions);
-          }
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load security policy', { id: 'admin-settings-security-load-error' });
-        }
+      }
+      return [];
+    },
+  });
+
+  const activeSessions = policyQuery.data ?? [];
+
+  const setActiveSessions = useCallback(
+    (updater: readonly AdminSecurityActiveSession[] | ((prev: readonly AdminSecurityActiveSession[]) => readonly AdminSecurityActiveSession[])) => {
+      queryClient.setQueryData<readonly AdminSecurityActiveSession[]>(queryKey, (prev) => {
+        const current = prev ?? [];
+        return typeof updater === 'function' ? updater(current) : updater;
       });
-    return () => { active = false; };
-  }, []);
+    },
+    [queryClient, queryKey],
+  );
 
   return [activeSessions, setActiveSessions] as const;
 }

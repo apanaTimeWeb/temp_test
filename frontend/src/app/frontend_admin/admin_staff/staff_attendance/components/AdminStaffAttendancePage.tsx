@@ -11,6 +11,7 @@ AdminStaffAttendanceLeavesSection,
 AdminStaffAttendanceRosterSection,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/components/AdminStaffAttendanceRosterSection';
 import { useAdminStaffAttendance } from '@/app/frontend_admin/admin_staff/staff_attendance/hooks/useAdminStaffAttendance';
+import { format, subDays } from 'date-fns';
 import { Calendar,CalendarCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -20,8 +21,8 @@ export function AdminStaffAttendancePage() {
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');
   const model = useAdminStaffAttendance();
 
-  const todayStr = '2026-11-04'; // Synced with system demo operational date
-  const yesterdayStr = '2026-11-03';
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  const yesterdayStr = format(subDays(new Date(), 1), 'yyyy-MM-dd');
   const [dateMode, setDateMode] = useState<'today' | 'yesterday' | 'custom'>('today');
 
   const handleDateModeChange = (mode: 'today' | 'yesterday' | 'custom', specificDate?: string) => {
@@ -40,7 +41,7 @@ export function AdminStaffAttendancePage() {
       <Toaster position="bottom-right" richColors closeButton />
 
       {/* Executive ERP Header & Specific Date Navigator */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-r from-surface to-surface-elevated p-6 shadow-sm">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
@@ -58,11 +59,11 @@ export function AdminStaffAttendancePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface p-2 shadow-sm">
-            <div className="flex items-center rounded-lg bg-surface-muted p-1 border border-border">
+            <div className="flex flex-wrap items-center rounded-lg bg-surface-muted p-1 border border-border">
               <button
                 type="button"
                 onClick={() => handleDateModeChange('today')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all ${
                   dateMode === 'today'
                     ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -73,7 +74,7 @@ export function AdminStaffAttendancePage() {
               <button
                 type="button"
                 onClick={() => handleDateModeChange('yesterday')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all ${
                   dateMode === 'yesterday'
                     ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -84,13 +85,13 @@ export function AdminStaffAttendancePage() {
               <button
                 type="button"
                 onClick={() => handleDateModeChange('custom')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all ${
                   dateMode === 'custom'
                     ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
-                <Calendar className="h-3 w-3 shrink-0 opacity-70" />
+                <Calendar className="h-3.5 w-3.5 shrink-0 opacity-70" />
                 Pick Date 📅
               </button>
             </div>
@@ -101,7 +102,7 @@ export function AdminStaffAttendancePage() {
                 value={model.filters.selectedDate}
                 onChange={(e) => handleDateModeChange('custom', e.target.value)}
                 aria-label="Select custom date"
-                className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs text-text-primary shadow-inner focus:outline-none focus:ring-1 focus:ring-primary"
+                className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-2 text-xs text-text-primary shadow-inner focus:outline-none focus:ring-1 focus:ring-primary"
               />
             )}
 

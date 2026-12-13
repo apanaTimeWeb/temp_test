@@ -1,9 +1,10 @@
 'use client';
 
+import { ADMIN_SHIFTS_GAP_QUERY_KEYS } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.query_keys';
 import { fetchAdminShiftsGap } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.api';
 import type { AdminShiftsShiftGapFixture } from '@/app/frontend_admin/admin_shifts/shifts_gap/types/AdminShiftsGapTypes';
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { displayValue } from '@/lib/display_value';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 function parseHour(timeStr: string, fallback: number): number {
   const m = /^(\d{1,2})/.exec(String(timeStr ?? '').trim());
@@ -20,7 +21,7 @@ function mapShiftGapRow(raw: unknown): AdminShiftsShiftGapFixture {
   const vacant = Math.max(0, Number(r.vacantSeats ?? capacity - occupied));
   return {
     id: String(r.shiftId ?? ''),
-    name: String(r.shiftName ?? 'Shift'),
+    name: displayValue(r.shiftName),
     occupied,
     capacity,
     booked: occupied > 0 ? [{ startH, endH, label: `${occupied} occupied` }] : [],
@@ -29,29 +30,24 @@ function mapShiftGapRow(raw: unknown): AdminShiftsShiftGapFixture {
 }
 
 export function useAdminShiftsGapData(selectedBranchId: string | undefined) {
-  const [liveShiftGaps, setLiveShiftGaps] = useState<AdminShiftsShiftGapFixture[]>([]);
+  const gapsQuery = useQuery({
+    queryKey: ADMIN_SHIFTS_GAP_QUERY_KEYS.list({ branchId: selectedBranchId }),
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<AdminShiftsShiftGapFixture[]> => {
+      const res = await fetchAdminShiftsGap(selectedBranchId);
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load shift gap analytics');
+      }
+      const rows = Array.isArray(res.data) ? res.data : [];
+      return rows.map(mapShiftGapRow);
+    },
+  });
 
-  useEffect(() => {
-    let active = true;
-    void fetchAdminShiftsGap(selectedBranchId)
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load shift gap analytics', { id: 'admin-shifts-gap-load-error' });
-          setLiveShiftGaps([]);
-          return;
-        }
-        const rows = Array.isArray(res.data) ? res.data : [];
-        setLiveShiftGaps(rows.map(mapShiftGapRow));
-      })
-      .catch((err) => {
-        if (active) {
-          setLiveShiftGaps([]);
-          toast.error(err instanceof Error ? err.message : 'Failed to load shift gap analytics', { id: 'admin-shifts-gap-load-error' });
-        }
-      });
-    return () => { active = false; };
-  }, [selectedBranchId]);
-
-  return liveShiftGaps;
+  return {
+    gaps: gapsQuery.data ?? [],
+    isLoading: gapsQuery.isLoading,
+    isError: gapsQuery.isError,
+    error: gapsQuery.error,
+    refetch: gapsQuery.refetch,
+  };
 }

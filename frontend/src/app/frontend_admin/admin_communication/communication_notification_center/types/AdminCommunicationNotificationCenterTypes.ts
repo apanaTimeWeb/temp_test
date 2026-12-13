@@ -21,9 +21,9 @@ export interface AdminCommunicationNotification {
   id: string;
   category: AdminCommunicationNotificationDomain;
   icon: string;
-  titleKey: AdminCommunicationNotificationMessageKey;
-  descriptionKey: AdminCommunicationNotificationMessageKey;
-  timeKey: AdminCommunicationNotificationMessageKey;
+  titleKey?: AdminCommunicationNotificationMessageKey;
+  descriptionKey?: AdminCommunicationNotificationMessageKey;
+  timeKey?: AdminCommunicationNotificationMessageKey;
   titleText?: string;
   descriptionText?: string;
   timeText?: string;

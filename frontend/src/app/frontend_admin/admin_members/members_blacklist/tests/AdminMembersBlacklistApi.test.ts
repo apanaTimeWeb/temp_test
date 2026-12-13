@@ -1,9 +1,9 @@
 import { fetchAdminBlacklist, nonBlankAdminBlacklistDisplayValue } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api';
 import { ADMIN_BLACKLIST_API_LIST } from '@/app/frontend_admin/admin_members/members_blacklist/config/admin_members_blacklist.url_config';
-import { apiFetch } from '@/app/frontend_admin/lib/api';
+import { apiFetch } from '@/lib/api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/app/frontend_admin/lib/api', () => ({
+vi.mock('@/lib/api', () => ({
   apiFetch: vi.fn(),
   createIdempotencyKey: vi.fn(() => 'idem-test-key'),
 }));
@@ -12,7 +12,7 @@ describe('fetchAdminBlacklist API contract boundary', () => {
   afterEach(() => vi.clearAllMocks());
 
   it('calls the configured blacklist endpoint and maps valid records', async () => {
-    vi.mocked(apiFetch).mockResolvedValueOnce({
+    vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce({
       success: true,
       message: 'OK',
       requestId: 'req-1',
@@ -26,7 +26,7 @@ describe('fetchAdminBlacklist API contract boundary', () => {
   });
 
   it('rejects malformed envelopes via Zod schema validation', async () => {
-    vi.mocked(apiFetch).mockResolvedValueOnce(undefined);
+    vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce(undefined);
     await expect(fetchAdminBlacklist()).rejects.toThrow();
   });
 });

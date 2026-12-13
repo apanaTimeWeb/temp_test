@@ -93,7 +93,7 @@ export function AdminMembersPlansPlanCard({
           type="button"
           data-testid={`admin_plans-AdminMembersPlansMain-edit-${plan.id}`}
           aria-label={`${t('EDIT')} ${plan.name}`}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-highlight text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface-highlight text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           onClick={() => onEdit(plan)}
           title={t('EDIT')}
         >
@@ -103,7 +103,7 @@ export function AdminMembersPlansPlanCard({
           type="button"
           data-testid={`admin_plans-AdminMembersPlansMain-delete-${plan.id}`}
           aria-label={`${t('DELETE')} ${plan.name}`}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-highlight text-danger-text hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface-highlight text-danger-text hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           onClick={() => onDelete(plan.id)}
           title={t('DELETE')}
         >

@@ -105,17 +105,17 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-xl border border-border bg-surface-highlight p-4">
                 <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={14} className="text-success-text" aria-hidden="true" /> Allocated Branch</span>
-                <p className="mt-1.5 text-sm font-semibold text-success-text">{enquiry.preferredBranch || 'Downtown Central'}</p>
+                <p className="mt-1.5 text-sm font-semibold text-success-text">{enquiry.preferredBranch || '—'}</p>
                 <p className="mt-0.5 text-micro text-text-secondary">Registered campus target</p>
               </div>
               <div className="rounded-xl border border-border bg-surface-highlight p-4">
                 <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Clock size={14} className="text-info-text" aria-hidden="true" /> Preferred Shift</span>
-                <p className="mt-1.5 text-sm font-semibold text-text-primary">{enquiry.shift || 'Flexible / Any'}</p>
+                <p className="mt-1.5 text-sm font-semibold text-text-primary">{enquiry.shift || '—'}</p>
                 <p className="mt-0.5 text-micro text-text-secondary">Candidate study schedule</p>
               </div>
               <div className="rounded-xl border border-border bg-surface-highlight p-4">
                 <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Tag size={14} className="text-primary" aria-hidden="true" /> Lead Source</span>
-                <p className="mt-1.5 text-sm font-semibold text-text-primary">{enquiry.source || 'Direct Walk-in'}</p>
+                <p className="mt-1.5 text-sm font-semibold text-text-primary">{enquiry.source || '—'}</p>
                 <p className="mt-0.5 text-micro text-text-secondary">Channel attribution</p>
               </div>
               <div className="rounded-xl border border-border bg-surface-highlight p-4">

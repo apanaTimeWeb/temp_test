@@ -1,8 +1,9 @@
 import { ADMIN_MEMBERS_PLANS_API,ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { AdminPlansApiResponseSchema } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
-import { apiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
+import { apiFetch } from '@/app/frontend_admin/lib/api';
 import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
+import { displayValue } from '@/lib/display_value';
 
 export class AdminPlansApiContractMissingError extends Error {
   constructor() {
@@ -37,7 +38,7 @@ function mapApiPlanRecord(plan: Record<string, unknown>): AdminPlansPlan {
     : undefined;
   return {
     id: String(plan.id),
-    name: String(plan.name ?? ''),
+    name: displayValue(plan.name),
     price: rawPrice,
     currencyCode: typeof plan.currency === 'string' ? plan.currency : typeof plan.currencyCode === 'string' ? plan.currencyCode : 'INR',
     amountUnit: typeof plan.amountUnit === 'string' ? (plan.amountUnit as 'minor' | 'major') : 'major',
@@ -78,13 +79,13 @@ export async function createAdminPlan(
     multiShiftDiscount?: string;
     branchApplicability?: string;
   },
-  idempotencyKey?: string
+  idempotencyKey: string
 ): Promise<AdminPlansPlan> {
   const endpoint = ADMIN_MEMBERS_PLANS_API.LIST;
   if (!endpoint) throw new AdminPlansApiContractMissingError();
   const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(endpoint, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
@@ -107,13 +108,13 @@ export async function updateAdminPlan(
     branchApplicability?: string;
     status?: 'ACTIVE' | 'INACTIVE';
   },
-  idempotencyKey?: string
+  idempotencyKey: string
 ): Promise<AdminPlansPlan> {
   const detailFn = ADMIN_MEMBERS_PLANS_API.DETAIL;
   if (!detailFn) throw new AdminPlansApiContractMissingError();
   const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(detailFn(id), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
@@ -123,12 +124,12 @@ export async function updateAdminPlan(
   return mapApiPlanRecord(data);
 }
 
-export async function deleteAdminPlan(id: string, idempotencyKey?: string): Promise<void> {
+export async function deleteAdminPlan(id: string, idempotencyKey: string): Promise<void> {
   const detailFn = ADMIN_MEMBERS_PLANS_API.DETAIL;
   if (!detailFn) throw new AdminPlansApiContractMissingError();
   const res = await apiFetch<{ success?: boolean; message?: string }>(detailFn(id), {
     method: 'DELETE',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
     throw new Error(res.message || 'Failed to delete plan');

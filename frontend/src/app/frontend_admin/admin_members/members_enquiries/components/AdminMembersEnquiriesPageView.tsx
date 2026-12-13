@@ -36,7 +36,7 @@ export type { AdminEnquiriesEnquiryKanbanCardProps };
 export default function AdminEnquiriesPageView() {
   const t = useTranslations('ADMIN_ENQUIRIES');
   const model = useEnquiriesPage();
-  const { router, view, setView, search, setSearch, statusFilter, setStatusFilter, filtered, setEnquiries } = model;
+  const { router, view, setView, search, setSearch, statusFilter, setStatusFilter, filtered, importEnquiries, isLoading, isError, error, refetch } = model;
   const [timeRange, setTimeRange] = useState<AdminCrmTimeRange>('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
@@ -44,9 +44,13 @@ export default function AdminEnquiriesPageView() {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [selectedEnquiryModal, setSelectedEnquiryModal] = useState<Enquiry | null>(null);
 
-  const handleImportLeads = (newLeads: Enquiry[]) => {
-    setEnquiries((prev) => [...newLeads, ...prev]);
-    toast.success(`Successfully imported ${newLeads.length} enquiry leads.`, { id: 'admin-enquiries-import-success' });
+  const handleImportLeads = async (newLeads: Enquiry[]) => {
+    try {
+      const saved = await importEnquiries(newLeads);
+      toast.success(`Successfully imported ${saved.length} enquiry leads.`, { id: 'admin-enquiries-import-success' });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to import enquiry leads', { id: 'admin-enquiries-import-error' });
+    }
   };
 
   const statusLabel = (status: string) => {
@@ -129,15 +133,15 @@ export default function AdminEnquiriesPageView() {
           timeRangeLabel={timeRangeLabel}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3 shadow-card">
-          <div className="relative min-w-0 flex-1 max-w-sm">
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="relative min-w-0 flex-1 sm:max-w-sm">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" strokeWidth={2} aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
               aria-label={t('SEARCH_ARIA')}
               disabled={false}
-              className="min-h-9 w-full rounded-xl border border-border bg-input px-3 py-1.5 pl-9 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 pl-9 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               placeholder={t('SEARCH_PLACEHOLDER')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -146,7 +150,7 @@ export default function AdminEnquiriesPageView() {
           <select
             data-testid="admin_enquiries-AdminEnquiriesPageView-control-009"
             aria-label={t('FILTER_ARIA')}
-            className="min-h-9 rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -154,61 +158,76 @@ export default function AdminEnquiriesPageView() {
               <option key={status} value={status}>{status === 'All' ? t('ALL_STATUSES') : statusLabel(status)}</option>
             ))}
           </select>
-          <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface-highlight p-1">
+          <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface-highlight p-1 self-start sm:self-auto">
             <button
               type="button"
               data-testid="admin_enquiries-AdminEnquiriesPageView-control-001"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${view === 'kanban' ? 'bg-primary text-on-primary shadow-card' : 'text-primary hover:bg-surface-hover'}`}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${view === 'kanban' ? 'bg-primary text-on-primary shadow-card' : 'text-primary hover:bg-surface-hover'}`}
               onClick={() => setView('kanban')}
               title={t('KANBAN_TITLE')}
               aria-label={t('KANBAN_SWITCH')}
               aria-pressed={view === 'kanban'}
             >
-              <LayoutGrid size={15} strokeWidth={2} aria-hidden="true" />
+              <LayoutGrid size={16} strokeWidth={2} aria-hidden="true" />
             </button>
             <button
               type="button"
               data-testid="admin_enquiries-AdminEnquiriesPageView-control-002"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${view === 'table' ? 'bg-primary text-on-primary shadow-card' : 'text-primary hover:bg-surface-hover'}`}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${view === 'table' ? 'bg-primary text-on-primary shadow-card' : 'text-primary hover:bg-surface-hover'}`}
               onClick={() => setView('table')}
               title={t('TABLE_TITLE')}
               aria-label={t('TABLE_SWITCH')}
               aria-pressed={view === 'table'}
             >
-              <List size={15} strokeWidth={2} aria-hidden="true" />
+              <List size={16} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={ADMIN_ENQUIRIES_URLS.ROUTE_ENQUIRIES_ADD}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Plus size={14} strokeWidth={2.2} aria-hidden="true" /> {t('ADD_ENQUIRY')}
             </Link>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-003" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-1.5 text-xs font-medium text-warning-text hover:opacity-90 motion-safe:transition-opacity" type="button" onClick={() => setIsImportModalOpen(true)} title={t('IMPORT_TITLE')}>
+            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-003" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3.5 py-2 text-xs font-medium text-warning-text hover:opacity-90 motion-safe:transition-opacity" type="button" onClick={() => setIsImportModalOpen(true)} title={t('IMPORT_TITLE')}>
               <Upload size={14} strokeWidth={2} aria-hidden="true" /> {t('IMPORT')}
             </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-004" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title={t('EXPORT_DEMO_TITLE')} onClick={downloadCsv}>
+            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-004" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title={t('EXPORT_DEMO_TITLE')} onClick={downloadCsv}>
               <Download size={14} strokeWidth={2} aria-hidden="true" /> {t('CSV')}
             </button>
-            <button className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title="Export Excel spreadsheet (.xls)" onClick={downloadExcel}>
+            <button className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title="Export Excel spreadsheet (.xls)" onClick={downloadExcel}>
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" /> Excel
             </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-005" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" onClick={() => printAdminEnquiriesRoster(timeFiltered)}>
+            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-005" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" onClick={() => printAdminEnquiriesRoster(timeFiltered)}>
               <Printer size={14} strokeWidth={2} aria-hidden="true" /> {t('PRINT')}
             </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-006" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title={t('WHATSAPP_TITLE')} onClick={() => setIsBulkWhatsAppOpen(true)}>
+            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-006" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title={t('WHATSAPP_TITLE')} onClick={() => setIsBulkWhatsAppOpen(true)}>
               <MessageSquare size={14} strokeWidth={2} aria-hidden="true" />
               <span>Bulk WhatsApp ({timeFiltered.length})</span>
             </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-007" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-info-text hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled title={t('SMS_TITLE')}>
+            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-007" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-medium text-info-text hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled title={t('SMS_TITLE')}>
               <Smartphone size={14} strokeWidth={2} aria-hidden="true" /> {t('SMS')}
             </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-008" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled title={t('EMAIL_TITLE')}>
+            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-008" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-medium text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled title={t('EMAIL_TITLE')}>
               <Mail size={14} strokeWidth={2} aria-hidden="true" /> {t('EMAIL')}
             </button>
           </div>
         </div>
+
+        {isError && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
+            <span>{error instanceof Error ? error.message : 'Failed to load enquiries'}</span>
+            <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+              Retry
+            </button>
+          </div>
+        )}
+
+        {isLoading && timeFiltered.length === 0 && (
+          <div role="status" className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-text-secondary">
+            {t('VIEW_LOADING')}
+          </div>
+        )}
 
         {view === 'kanban' && (
           timeFiltered.length === 0 ? (
@@ -225,7 +244,7 @@ export default function AdminEnquiriesPageView() {
                         <span className="truncate text-xs font-bold text-text-primary uppercase tracking-wider">{statusLabel(col.label)}</span>
                         <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-card px-2 text-micro font-bold text-text-secondary border border-border">{cards.length}</span>
                       </div>
-                      <button type="button" data-testid="admin_enquiries-AdminEnquiriesPageView-control-013" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40" title={t('COLUMN_ACTIONS_UNAVAILABLE')} aria-label={t('COLUMN_OPTIONS')} disabled>
+                      <button type="button" data-testid="admin_enquiries-AdminEnquiriesPageView-control-013" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40" title={t('COLUMN_ACTIONS_UNAVAILABLE')} aria-label={t('COLUMN_OPTIONS')} disabled>
                         <MoreHorizontal size={16} strokeWidth={2} aria-hidden="true" />
                       </button>
                     </div>

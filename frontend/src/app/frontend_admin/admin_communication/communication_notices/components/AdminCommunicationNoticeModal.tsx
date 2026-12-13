@@ -3,7 +3,7 @@
 import { applyNoticePreset, type NoticePresetType } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticePresets';
 import type { AdminCommunicationNoticeFormValues } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
 import type { Notice } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
-import type { AdminBranchItem } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBranchConstants';
+import type { AdminBranchItem } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';

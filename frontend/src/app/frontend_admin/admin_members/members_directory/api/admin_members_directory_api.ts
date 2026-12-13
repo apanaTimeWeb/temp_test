@@ -1,7 +1,8 @@
 import type { AdminMembersStatus } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
 import { ADMIN_MEMBERS_API_LIST } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
+import { displayValue } from '@/lib/display_value';
 
 function normalizeMemberStatus(raw: unknown): AdminMembersStatus {
   const s = String(raw ?? '').trim().toUpperCase();
@@ -28,12 +29,13 @@ function extractArray(raw: unknown): Array<Record<string, unknown>> {
 }
 
 export function mapDirectoryDomainToMember(row: Record<string, unknown>): AdminMembersMember {
+  const rawPlan = row.planName ?? row.planId ?? row.category;
   return {
     id: String(row.id ?? ''),
-    name: String(row.name ?? '—'),
-    email: String(row.email ?? '—'),
-    phone: String(row.phone ?? '—'),
-    plan: String(row.planName ?? row.planId ?? row.category ?? 'Standard'),
+    name: displayValue(typeof row.name === 'string' ? row.name : null),
+    email: displayValue(typeof row.email === 'string' ? row.email : null),
+    phone: displayValue(typeof row.phone === 'string' ? row.phone : null),
+    plan: displayValue(typeof rawPlan === 'string' ? rawPlan : rawPlan != null ? String(rawPlan) : null),
     status: normalizeMemberStatus(row.status),
     expiryDate: String(row.expiryDate ?? ''),
     joinDate: row.joinDate ? String(row.joinDate) : undefined,
@@ -68,11 +70,11 @@ export async function createAdminDirectoryMember(
     expiryDate: string;
     category?: string;
   },
-  idempotencyKey?: string
+  idempotencyKey: string,
 ): Promise<AdminMembersMember | null> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_API_LIST, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
@@ -84,11 +86,11 @@ export async function createAdminDirectoryMember(
 export async function updateAdminDirectoryMember(
   id: string,
   payload: { name?: string; phone?: string; category?: string },
-  idempotencyKey?: string
+  idempotencyKey: string,
 ): Promise<AdminMembersMember | null> {
   const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}`, {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
@@ -97,10 +99,10 @@ export async function updateAdminDirectoryMember(
   return mapDirectoryDomainToMember(res.data);
 }
 
-export async function deleteAdminDirectoryMember(id: string, idempotencyKey?: string): Promise<void> {
+export async function deleteAdminDirectoryMember(id: string, idempotencyKey: string): Promise<void> {
   const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}`, {
     method: 'DELETE',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
   });
   if (!res.success) {
     throw new Error(res.message || 'Failed to delete member');

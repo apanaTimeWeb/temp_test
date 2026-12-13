@@ -9,6 +9,7 @@ import {
 } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsExports';
 import AdminCommunicationEmptyState from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveEmptyState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
+import { displayValue } from '@/lib/display_value';
 import {
   ArrowDown, ArrowUp, ArrowUpDown, Building2, CheckCircle2, Clock,
   Eye, MessageCircle, RefreshCw, SearchX, ShieldAlert,
@@ -113,7 +114,7 @@ export function AdminCommunicationComplaintsTable({
         <p className="text-sm font-semibold">{t('COMPLAINT_LOAD_ERROR_PREFIX')} {errorMessage}</p>
         <button
           type="button"
-          className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors"
           onClick={onRetry}
         >
           <RefreshCw size={14} aria-hidden="true" />
@@ -138,17 +139,70 @@ export function AdminCommunicationComplaintsTable({
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-      <div className="w-full overflow-x-auto">
+      <div className="space-y-3 p-4 md:hidden" aria-label={t('COMPLAINT_MOBILE_CARD_LIST_ARIA')}>
+        {paginated.map((c) => {
+          const category = resolveComplaintCategory(c);
+          const priority = resolvePriority(c);
+          return (
+            <article key={c.id} className="rounded-xl border border-border bg-surface-highlight/40 p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-text-primary break-words">{c.title}</p>
+                  <p className="mt-0.5 text-xs text-text-secondary">
+                    <span className="font-mono font-semibold text-primary">#{c.id}</span> · {displayValue(c.branchName)}
+                  </p>
+                </div>
+                {statusBadge(c.status)}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border ${category.badgeClass}`}>
+                  {category.label}
+                </span>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border ${priority.badgeClass}`}>
+                  {priority.label}
+                </span>
+                <span className="text-text-secondary">{formatComplaintDate(c.date)}</span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">
+                <span className="text-text-secondary truncate">
+                  {t('TABLE_STUDENT')}: <strong className="text-text-primary">{displayValue(c.student)}</strong>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onView(c)}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle hover:text-primary"
+                  >
+                    <Eye size={14} className="text-primary" aria-hidden="true" />
+                    <span>{t('BUTTON_VIEW')}</span>
+                  </button>
+                  {c.status !== ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED && (
+                    <button
+                      type="button"
+                      onClick={() => onResolve(c)}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 text-xs font-semibold text-success-text hover:opacity-90"
+                    >
+                      <CheckCircle2 size={14} aria-hidden="true" />
+                      <span>{t('BUTTON_RESOLVE')}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <div className="hidden md:block w-full overflow-x-auto">
         <table className="w-full border-collapse text-xs text-left">
           <thead>
             <tr className="border-b border-border bg-surface-highlight">
-              <th className="py-3.5 px-4 text-left w-12 text-xs font-semibold text-text-secondary uppercase tracking-wider">#</th>
-              {renderSortableHeader('title', 'Ticket & Grievance Subject')}
-              {renderSortableHeader('student', 'Complainant')}
-              {renderSortableHeader('branchName', 'Branch')}
-              {renderSortableHeader('status', 'Status', 'center')}
-              {renderSortableHeader('date', 'Logged Date')}
-              <th className="py-3.5 px-4 text-right text-xs font-semibold text-text-secondary uppercase tracking-wider">Actions</th>
+              <th className="py-3.5 px-4 text-left w-12 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t('TABLE_NUMBER')}</th>
+              {renderSortableHeader('title', t('TABLE_TITLE'))}
+              {renderSortableHeader('student', t('TABLE_STUDENT'))}
+              {renderSortableHeader('branchName', t('TABLE_BRANCH'))}
+              {renderSortableHeader('status', t('TABLE_STATUS'), 'center')}
+              {renderSortableHeader('date', t('TABLE_DATE'))}
+              <th className="py-3.5 px-4 text-right text-xs font-semibold text-text-secondary uppercase tracking-wider">{t('TABLE_ACTIONS')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border text-text-primary">
@@ -210,7 +264,7 @@ export function AdminCommunicationComplaintsTable({
                   <td className="py-4 px-4 whitespace-nowrap">
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-2.5 py-1 text-xs font-semibold text-text-primary shadow-card">
                       <Building2 size={13} className="text-primary shrink-0" aria-hidden="true" />
-                      <span>{c.branchName ?? 'Downtown Central'}</span>
+                      <span>{displayValue(c.branchName)}</span>
                     </span>
                   </td>
                   <td className="py-4 px-4 text-center whitespace-nowrap">{statusBadge(c.status)}</td>
@@ -228,32 +282,32 @@ export function AdminCommunicationComplaintsTable({
                           href={phone ? `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}` : `https://wa.me/?text=${encodeURIComponent(waMsg)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
                           title={`Send WhatsApp update to ${c.student} (${c.studentPhone})`}
                           aria-label={`Send WhatsApp update to ${c.student}`}
                         >
-                          <MessageCircle size={14} aria-hidden="true" />
+                          <MessageCircle size={16} aria-hidden="true" />
                         </a>
                       )}
                       <button
                         type="button"
                         data-testid={`admin_communication-page-control-010-${c.id}`}
                         onClick={() => onView(c)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle hover:text-primary motion-safe:transition-colors shadow-card"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle hover:text-primary motion-safe:transition-colors shadow-card"
                         title={t('VIEW_DETAILS')}
                       >
                         <Eye size={14} className="text-primary" aria-hidden="true" />
-                        <span>View</span>
+                        <span>{t('BUTTON_VIEW')}</span>
                       </button>
                       {c.status !== ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED && (
                         <button
                           type="button"
                           onClick={() => onResolve(c)}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-2.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
                           title={t('BUTTON_MARK_RESOLVED')}
                         >
-                          <CheckCircle2 size={13} aria-hidden="true" />
-                          <span>Resolve</span>
+                          <CheckCircle2 size={14} aria-hidden="true" />
+                          <span>{t('BUTTON_RESOLVE')}</span>
                         </button>
                       )}
                     </div>

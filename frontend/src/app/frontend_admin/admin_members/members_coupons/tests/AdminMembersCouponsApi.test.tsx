@@ -4,12 +4,12 @@ import { ADMIN_COUPONS_API_LIST } from '@/app/frontend_admin/admin_members/membe
 import type { AdminCouponsCoupon } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import { AdminCouponsApiRecordSchema } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import type { DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { apiFetch } from '@/app/frontend_admin/lib/api';
+import { apiFetch } from '@/lib/api';
 import { fireEvent,render,screen } from '@testing-library/react';
 import { afterEach,describe,expect,it,vi } from 'vitest';
 
-vi.mock('@/app/frontend_admin/lib/api', () => ({ apiFetch: vi.fn(), createIdempotencyKey: vi.fn(() => 'idem-test') }));
-vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('@/lib/api', () => ({ apiFetch: vi.fn(), createIdempotencyKey: vi.fn(() => 'idem-test') }));
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key, useLocale: () => 'en' }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn() }),
   usePathname: () => '/admin/admin_members/members_coupons',
@@ -22,7 +22,7 @@ afterEach(() => vi.clearAllMocks());
 
 describe('fetchAdminCoupons API contract boundary', () => {
   it('calls the configured coupons endpoint and validates records', async () => {
-    vi.mocked(apiFetch).mockResolvedValueOnce({
+    vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce({
       success: true,
       message: 'OK',
       requestId: 'req-1',
@@ -36,7 +36,7 @@ describe('fetchAdminCoupons API contract boundary', () => {
   });
 
   it('rejects malformed envelopes via Zod schema validation', async () => {
-    vi.mocked(apiFetch).mockResolvedValueOnce(undefined);
+    vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce(undefined);
     await expect(fetchAdminCoupons()).rejects.toThrow();
   });
 

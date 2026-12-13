@@ -14,11 +14,17 @@ import { AdminMembersCreateSchema as Suite0_AdminMembersCreateSchema } from "@/a
 import { AdminMembersDirectoryHarness as Suite2_HarnessScenarioComponent } from "@/app/frontend_admin/admin_members/members_directory/tests/harness/AdminMembersDirectoryHarness";
 import { AdminMembersDirectoryScenarios as Suite2_HarnessScenarioList } from "@/app/frontend_admin/admin_members/members_directory/tests/harness/bootstrap";
 import { buildAdminMembersDemoCsv as suite0_buildAdminMembersDemoCsv, formatAdminMembersDate as suite0_formatAdminMembersDate } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
-import { ADMIN_ROUTES as Suite0_ADMIN_ROUTES } from "@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes";
+import { ADMIN_ROUTES as Suite0_ADMIN_ROUTES } from "@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes";
 import { mswTestServer as suite0_mswTestServer } from "@/app/frontend_admin/test/mswServer";
 import * as Suite2_HarnessTestingLibrary from "@testing-library/react";
 import { fireEvent as suite0_fireEvent,render as suite0_render,screen as suite0_screen,waitFor as suite0_waitFor,cleanup as suite1_cleanup,fireEvent as suite1_fireEvent,render as suite1_render,screen as suite1_screen,act as suite3_act,renderHook as suite3_renderHook } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider as Suite0_NextIntlClientProvider,NextIntlClientProvider as Suite1_NextIntlClientProvider } from "next-intl";
+
+function renderWithQueryClient(ui: Suite1_ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return suite1_render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
 import type { ComponentProps as Suite0_ComponentProps,ReactNode as Suite1_ReactNode } from "react";
 import * as Suite2_HarnessVitest from "vitest";
 import { describe as suite0_describe,expect as suite0_expect,it as suite0_it,vi as suite0_vi,afterEach as suite1_afterEach,describe as suite1_describe,expect as suite1_expect,it as suite1_it,vi as suite1_vi,describe as suite2_describe,expect as suite2_expect,it as suite2_it,afterEach as suite3_afterEach,describe as suite3_describe,expect as suite3_expect,it as suite3_it,vi as suite3_vi } from "vitest";
@@ -266,7 +272,7 @@ describe("Consolidated from AdminMembersDirectorySecondaryViewsRegressionSuite.t
             { id: 'MEM-002', name: 'Demo Member Two', email: 'member2@example.test', phone: '+910000000002', plan: 'Standard', status: 'Expired', expiryDate: '2026-06-30' },
         ];
         function renderLocalized(locale: 'en' | 'hi', children: Suite1_ReactNode) {
-            return suite1_render(<Suite1_NextIntlClientProvider locale={locale} messages={messages[locale]}>{children}</Suite1_NextIntlClientProvider>);
+            return renderWithQueryClient(<Suite1_NextIntlClientProvider locale={locale} messages={messages[locale]}>{children}</Suite1_NextIntlClientProvider>);
         }
         function DemoMembersScreen() {
             const baseModel = suite1_useAdminMembersDirectoryMain();
@@ -321,7 +327,7 @@ describe("Consolidated from AdminMembersDirectorySecondaryViewsRegressionSuite.t
                     };
                     return <Suite0_AdminMembersDirectorySecondaryViews model={model} />;
                 }
-                suite1_render(<Suite0_NextIntlClientProvider locale="en" messages={suite0_adminMembersEn}><TestCategories /></Suite0_NextIntlClientProvider>);
+                renderWithQueryClient(<Suite0_NextIntlClientProvider locale="en" messages={suite0_adminMembersEn}><TestCategories /></Suite0_NextIntlClientProvider>);
                 suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'Add Category' }));
                 suite1_fireEvent.change(suite1_screen.getByLabelText('Category name'), { target: { value: 'Session Category' } });
                 suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'Save demo category' }));
@@ -342,7 +348,7 @@ describe("Consolidated from AdminMembersDirectorySecondaryViewsRegressionSuite.t
                     };
                     return <Suite0_AdminMembersDirectorySecondaryViews model={model} />;
                 }
-                suite1_render(<Suite0_NextIntlClientProvider locale="en" messages={suite0_adminMembersEn}><TestDepartments /></Suite0_NextIntlClientProvider>);
+                renderWithQueryClient(<Suite0_NextIntlClientProvider locale="en" messages={suite0_adminMembersEn}><TestDepartments /></Suite0_NextIntlClientProvider>);
                 suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'Add Department' }));
                 suite1_fireEvent.change(suite1_screen.getByLabelText('Department name'), { target: { value: 'Demo Robotics' } });
                 suite1_fireEvent.change(suite1_screen.getByLabelText('Department head'), { target: { value: 'Demo Head' } });
@@ -377,7 +383,7 @@ describe("Consolidated from AdminMembersDirectorySecondaryViewsRegressionSuite.t
                     const model = suite1_useAdminMembersDirectoryMain();
                     return <Suite0_AdminMembersDirectorySecondaryViews model={{ ...model, activeTab: 'import' }} />;
                 }
-                suite1_render(<Suite0_NextIntlClientProvider locale="hi" messages={suite0_adminMembersHi}><TestImport /></Suite0_NextIntlClientProvider>);
+                renderWithQueryClient(<Suite0_NextIntlClientProvider locale="hi" messages={suite0_adminMembersHi}><TestImport /></Suite0_NextIntlClientProvider>);
                 suite1_expect(suite1_screen.getByRole('status').textContent).toContain('उपलब्ध नहीं');
                 const downloadButton = suite1_screen.getByRole('button', { name: 'टेम्पलेट फ़ाइल डाउनलोड करें' }) as HTMLButtonElement;
                 suite1_expect(downloadButton.disabled).toBe(true);

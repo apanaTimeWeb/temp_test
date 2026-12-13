@@ -2,7 +2,7 @@
 
 import type { ShiftGapAuditRecord } from '@/app/frontend_admin/admin_shifts/shifts_gap/types/AdminShiftsGapTypes';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/formatAdminShiftsGapCurrency';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Building2, Clock, IndianRupee, Lightbulb, Search, TrendingDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';

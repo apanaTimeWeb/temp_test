@@ -6,6 +6,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { displayValue } from '@/lib/display_value';
 import { Building2, Calendar, Check, CheckCircle2, Clock, Copy, MapPin, MessageSquare, Printer, Share2, ShieldAlert, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -51,7 +52,7 @@ export function AdminCommunicationComplaintDetailModal({
 
   const handleCopyTicket = () => {
     if (!viewItem) return;
-    const text = `Library Grievance Ticket #${viewItem.id}\nBranch: ${viewItem.branchName ?? 'Downtown Central'}\nStudent: ${viewItem.student}\nSubject: ${viewItem.title}\nStatus: ${viewItem.status}\nDetails: ${viewItem.description}`;
+    const text = `Library Grievance Ticket #${viewItem.id}\nBranch: ${displayValue(viewItem.branchName)}\nStudent: ${viewItem.student}\nSubject: ${viewItem.title}\nStatus: ${viewItem.status}\nDetails: ${viewItem.description}`;
     navigator.clipboard?.writeText(text);
     setCopied(true);
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
@@ -63,7 +64,7 @@ export function AdminCommunicationComplaintDetailModal({
 
   const handleShareWhatsApp = () => {
     if (!viewItem) return;
-    const msg = `*Library Grievance Update - Ticket #${viewItem.id}*\nHello ${viewItem.student}, regarding your ticket: "${viewItem.title}".\nCurrent Status: ${viewItem.status}\nBranch: ${viewItem.branchName ?? 'Downtown Central'}\n${viewItem.resolvedNote ? `Resolution: ${viewItem.resolvedNote}` : 'Our facility engineering team is actively investigating.'}`;
+    const msg = `*Library Grievance Update - Ticket #${viewItem.id}*\nHello ${viewItem.student}, regarding your ticket: "${viewItem.title}".\nCurrent Status: ${viewItem.status}\nBranch: ${displayValue(viewItem.branchName)}\n${viewItem.resolvedNote ? `Resolution: ${viewItem.resolvedNote}` : 'Our facility engineering team is actively investigating.'}`;
     const popup = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
   };
@@ -133,7 +134,7 @@ export function AdminCommunicationComplaintDetailModal({
                   <Building2 size={12} className="text-success-text" aria-hidden="true" />
                   Branch
                 </span>
-                <p className="text-xs font-bold text-text-primary truncate">{viewItem.branchName ?? 'Downtown Central'}</p>
+                <p className="text-xs font-bold text-text-primary truncate">{displayValue(viewItem.branchName)}</p>
                 <p className="text-xs text-text-secondary flex items-center gap-0.5"><MapPin size={10} aria-hidden="true" /> Physical Facility</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-3 space-y-1">
@@ -188,7 +189,7 @@ export function AdminCommunicationComplaintDetailModal({
                   {viewItem.resolvedNote}
                 </p>
                 <p className="text-xs text-text-secondary font-mono">
-                  Closed by: <span className="text-text-primary font-semibold">{viewItem.resolvedBy ?? 'Downtown HQ Admin'}</span>
+                  Closed by: <span className="text-text-primary font-semibold">{displayValue(viewItem.resolvedBy)}</span>
                 </p>
               </div>
             ) : (

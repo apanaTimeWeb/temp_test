@@ -1,21 +1,29 @@
 'use client';
-// DATA FLOW: communication_whatsapp_templates route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
+// DATA FLOW: communication_whatsapp_templates route/container -> this hook -> TanStack Query -> API -> backend controller.
 
 import {
   createAdminWhatsappTemplate,
   fetchAdminWhatsappTemplates,
   updateAdminWhatsappTemplate,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.api';
+import { adminCommunicationWhatsappTemplatesQueryKeys } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.query_keys';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { toast as sonnerToast } from 'sonner';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-export default function useAdminCommunicationWhatsappTemplateState() {
-  const [templates, setTemplates] = useState<AdminCommunicationWhatsappTemplate[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+export default function useAdminCommunicationWhatsappTemplateState(filters?: {
+  category?: string;
+  search?: string;
+}) {
+  const t = useTranslations('ADMIN_COMMUNICATION');
+  const queryClient = useQueryClient();
+  const { selectedBranch } = useAdminBranch();
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
+  const scope = useMemo(() => ({ libraryId }), [libraryId]);
+
   const [activeId, setActiveId] = useState('welcome');
   const [showTest, setShowTest] = useState(false);
   const [testPhone, setTestPhone] = useState('');
@@ -26,47 +34,53 @@ export default function useAdminCommunicationWhatsappTemplateState() {
   const getKey = useCallback((intent: string) => (keysRef.current[intent] ??= createIdempotencyKey()), []);
   const clearKey = useCallback((intent: string) => { delete keysRef.current[intent]; }, []);
 
-  const loadTemplates = useCallback(async (isMounted?: () => boolean) => {
-    setIsLoading(true);
-    setIsError(false);
-    setErrorMessage(null);
-    try {
-      const res = await fetchAdminWhatsappTemplates();
-      if (isMounted && !isMounted()) return;
-      if (!res.success) {
-        const msg = res.message || 'Failed to load WhatsApp templates';
-        setIsError(true);
-        setErrorMessage(msg);
-        sonnerToast.error(msg, { id: 'admin-whatsapp-templates-load-error' });
-        return;
-      }
-      const rows = Array.isArray(res.data)
-        ? res.data
-        : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-          ? ((res.data as { items: unknown[] }).items)
-          : [];
-      const mapped = rows as AdminCommunicationWhatsappTemplate[];
-      setTemplates(mapped);
-      if (mapped[0]?.id) setActiveId(mapped[0].id);
-    } catch (err) {
-      if (isMounted && !isMounted()) return;
-      const msg = err instanceof Error ? err.message : 'Failed to load WhatsApp templates';
-      setTemplates([]);
-      setIsError(true);
-      setErrorMessage(msg);
-      sonnerToast.error(msg, { id: 'admin-whatsapp-templates-load-error' });
-    } finally {
-      if (!isMounted || isMounted()) setIsLoading(false);
-    }
-  }, []);
+  useEffect(() => () => { if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current); }, []);
+
+  const query = useQuery({
+    queryKey: adminCommunicationWhatsappTemplatesQueryKeys.list(scope, filters),
+    queryFn: () =>
+      fetchAdminWhatsappTemplates({
+        category: filters?.category,
+        search: filters?.search,
+      }),
+    placeholderData: keepPreviousData,
+  });
+
+  const templates = useMemo(() => query.data ?? [], [query.data]);
 
   useEffect(() => {
-    let active = true;
-    void loadTemplates(() => active);
-    return () => { active = false; };
-  }, [loadTemplates]);
+    if (templates[0]?.id && !templates.some((item) => item.id === activeId)) {
+      setActiveId(templates[0].id);
+    }
+  }, [templates, activeId]);
 
-  useEffect(() => () => { if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current); }, []);
+  const updateMutation = useMutation({
+    mutationFn: ({
+      id,
+      body,
+      idempotencyKey,
+    }: {
+      id: string;
+      body: { title: string; category: string; triggerEvent?: string; body: string };
+      idempotencyKey: string;
+    }) => updateAdminWhatsappTemplate(id, body, idempotencyKey),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: adminCommunicationWhatsappTemplatesQueryKeys.all(scope) });
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: ({
+      body,
+      idempotencyKey,
+    }: {
+      body: { templateKey: string; title: string; category: string; icon: string; triggerEvent?: string; body: string; dispatchMode: string };
+      idempotencyKey: string;
+    }) => createAdminWhatsappTemplate(body, idempotencyKey),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: adminCommunicationWhatsappTemplatesQueryKeys.all(scope) });
+    },
+  });
 
   const saveTemplate = (
     params: { editingTemplate: AdminCommunicationWhatsappTemplate | null; title: string; category: string; trigger: string; body: string },
@@ -80,34 +94,52 @@ export default function useAdminCommunicationWhatsappTemplateState() {
     if (params.editingTemplate) {
       const targetId = params.editingTemplate.id;
       const intent = `update:${targetId}`;
-      void updateAdminWhatsappTemplate(targetId, { title, category, triggerEvent: triggerEvent || undefined, body }, getKey(intent))
-        .then((res) => {
-          if (!res.success) { notify(res.message || 'Failed to update template'); return; }
+      void updateMutation
+        .mutateAsync({
+          id: targetId,
+          body: { title, category, triggerEvent: triggerEvent || undefined, body },
+          idempotencyKey: getKey(intent),
+        })
+        .then(() => {
           clearKey(intent);
-          setTemplates((prev) => prev.map((tmpl) => (tmpl.id === targetId ? { ...tmpl, customTitle: title, category, triggerEvent, body } : tmpl)));
-          notify(`Template "${params.title}" updated successfully`);
+          notify(t('WHATSAPP_TEMPLATE_UPDATED_TOAST', { title: params.title }));
           onDone();
         })
-        .catch((err) => notify(err instanceof Error ? err.message : 'Failed to update template'));
+        .catch((err) => notify(err instanceof Error ? err.message : t('WHATSAPP_TEMPLATE_UPDATE_FAILED')));
     } else {
       const templateKey = title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || `tmpl_${Date.now()}`;
       const intent = `create:${templateKey}`;
-      void createAdminWhatsappTemplate({ templateKey, title, category, icon: '💬', triggerEvent: triggerEvent || undefined, body, dispatchMode: 'MANUAL_FREE_WEB' }, getKey(intent))
-        .then((res) => {
-          if (!res.success) { notify(res.message || 'Failed to create template'); return; }
+      void createMutation
+        .mutateAsync({
+          body: { templateKey, title, category, icon: '💬', triggerEvent: triggerEvent || undefined, body, dispatchMode: 'MANUAL_FREE_WEB' },
+          idempotencyKey: getKey(intent),
+        })
+        .then(() => {
           clearKey(intent);
-          const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String((res.data as Record<string, unknown>).id) : `custom_${Date.now()}`;
-          const newTmpl: AdminCommunicationWhatsappTemplate = {
-            id: createdId as AdminCommunicationWhatsappTemplate['id'],
-            labelKey: 'WHATSAPP_TEMPLATE_NOTICE', customTitle: title, icon: '💬', category, triggerEvent, dispatchMode: 'manual_free_web', body,
-          };
-          setTemplates((prev) => [newTmpl, ...prev]);
-          notify(`Template "${params.title}" created successfully`);
+          notify(t('WHATSAPP_TEMPLATE_CREATED_TOAST', { title: params.title }));
           onDone();
         })
-        .catch((err) => notify(err instanceof Error ? err.message : 'Failed to create template'));
+        .catch((err) => notify(err instanceof Error ? err.message : t('WHATSAPP_TEMPLATE_CREATE_FAILED')));
     }
   };
 
-  return { templates, isLoading, isError, errorMessage, refetch: () => loadTemplates(), setTemplates, activeId, setActiveId, showTest, setShowTest, testPhone, setTestPhone, toast, setToast, toastTimeoutRef, saveTemplate } as const;
+  return {
+    templates,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    errorMessage: query.error instanceof Error ? query.error.message : t('WHATSAPP_TEMPLATES_LOAD_FAILED'),
+    isSaving: updateMutation.isPending || createMutation.isPending,
+    refetch: () => query.refetch(),
+    activeId,
+    setActiveId,
+    showTest,
+    setShowTest,
+    testPhone,
+    setTestPhone,
+    toast,
+    setToast,
+    toastTimeoutRef,
+    saveTemplate,
+  } as const;
 }

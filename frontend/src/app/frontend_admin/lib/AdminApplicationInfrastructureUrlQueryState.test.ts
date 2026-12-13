@@ -1,4 +1,4 @@
-import { applyAdminApplicationInfrastructureQueryMutation,parseAdminApplicationInfrastructureUrlValue,resolveAdminApplicationInfrastructureNextValue } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { applyAdminApplicationInfrastructureQueryMutation,parseAdminApplicationInfrastructureUrlValue,resolveAdminApplicationInfrastructureNextValue } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { describe,expect,it } from 'vitest';
 
 describe('Admin application infrastructure URL query state parser', () => {

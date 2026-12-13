@@ -4,8 +4,9 @@
 import type { AdminAccountingExpense } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
 import type { AdminAccountsExpensesTableSectionProps } from '@/app/frontend_admin/admin_accounting/accounts_expenses/types/AdminAccountsExpensesComponentTypes';
 import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/AdminAccountsExpensesFormatCurrency';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid, type DataGridCellParams, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
+import { displayValue } from '@/lib/display_value';
 import { Building2, Check, CheckCircle2, Clock, Eye, Trash2, User, X, XCircle } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -47,7 +48,7 @@ export function AdminAccountsExpensesTableSection({
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => (
         <div className="flex items-center gap-1.5">
           <Building2 className="h-3.5 w-3.5 text-text-secondary shrink-0" aria-hidden="true" />
-          <span className="font-semibold text-text-primary text-xs">{params.data.branchName ?? 'Downtown Central'}</span>
+          <span className="font-semibold text-text-primary text-xs">{displayValue(params.data.branchName)}</span>
         </div>
       ),
     },
@@ -162,7 +163,7 @@ export function AdminAccountsExpensesTableSection({
       width: 160,
       sortable: true,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => {
-        const name = params.data.requestedBy ?? params.data.paidBy ?? 'Branch Staff';
+        const name = displayValue(params.data.requestedBy ?? params.data.paidBy);
         return (
           <div className="flex items-center gap-1.5">
             <div className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-highlight text-text-secondary border border-border shrink-0">
@@ -185,11 +186,11 @@ export function AdminAccountsExpensesTableSection({
             e.stopPropagation();
             if (onViewVoucher) onViewVoucher(params.data);
           }}
-          title={t('VIEW_VOUCHER') ?? 'View Expense Voucher'}
-          className="inline-flex items-center gap-1 justify-center rounded-lg border border-border bg-card px-2 py-1 text-xs font-semibold text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors"
+          title={t('VIEW_VOUCHER')}
+          className="inline-flex min-h-11 items-center gap-1 justify-center rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors"
         >
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>View</span>
+          <span>{t('VIEW_SHORT')}</span>
         </button>
       ),
     },
@@ -206,9 +207,9 @@ export function AdminAccountsExpensesTableSection({
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onRequestApprove(params.data); }}
                 title={t('APPROVE')}
-                className="inline-flex items-center justify-center rounded-lg bg-success hover:opacity-90 p-1.5 text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success min-h-[32px] min-w-[32px] motion-safe:transition-transform motion-safe:hover:scale-105"
+                className="inline-flex items-center justify-center rounded-lg bg-success hover:opacity-90 p-1.5 text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success min-h-11 min-w-11 motion-safe:transition-transform motion-safe:hover:scale-105"
               >
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <Check className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
             {isPending && onRequestReject && (
@@ -216,16 +217,16 @@ export function AdminAccountsExpensesTableSection({
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onRequestReject(params.data); }}
                 title={t('REJECT')}
-                className="inline-flex items-center justify-center rounded-lg border border-danger bg-danger-bg hover:opacity-90 p-1.5 text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-[32px] min-w-[32px] motion-safe:transition-transform motion-safe:hover:scale-105"
+                className="inline-flex items-center justify-center rounded-lg border border-danger bg-danger-bg hover:opacity-90 p-1.5 text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-11 min-w-11 motion-safe:transition-transform motion-safe:hover:scale-105"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
             <button
               type="button"
               data-testid={`admin_accounting-expenses-delete-${params.data.id}`}
               aria-label={t('DELETE_EXPENSE', { description: params.data.description })}
-              className="inline-flex items-center justify-center rounded-lg border border-danger p-1.5 text-danger-text bg-danger-bg hover:opacity-90 min-h-[32px] min-w-[32px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-opacity"
+              className="inline-flex items-center justify-center rounded-lg border border-danger p-1.5 text-danger-text bg-danger-bg hover:opacity-90 min-h-11 min-w-11 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-opacity"
               disabled={!canMutate}
               title={!canMutate ? t('DELETE_BLOCKED') : undefined}
               onClick={(event) => { event.stopPropagation(); onRequestDelete(params.data); }}
@@ -246,17 +247,114 @@ export function AdminAccountsExpensesTableSection({
           <p className="mt-1 text-sm text-text-secondary">{t('EMPTY_DESCRIPTION')}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <DataGrid
-            rowData={[...expenses]}
-            columnDefs={columnDefs}
-            rowHeight={56}
-            pagination
-            pageSize={10}
-            page={urlTablePage0}
-            onPageChange={setUrlTablePage0}
-          />
-        </div>
+        <>
+          <div className="space-y-3 md:hidden" aria-label={t('MOBILE_CARD_LIST_ARIA')}>
+            {expenses.map((expense) => {
+              const status = expense.status ?? 'APPROVED';
+              const isPending = status === 'PENDING_APPROVAL';
+              const catKey = CATEGORY_TRANSLATION_KEY[expense.category as keyof typeof CATEGORY_TRANSLATION_KEY];
+              return (
+                <article
+                  key={expense.id}
+                  className="rounded-xl border border-border bg-surface-highlight/40 p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-text-primary break-words">{expense.description}</p>
+                      <p className="mt-0.5 text-xs text-text-secondary">
+                        {expense.date} · {displayValue(expense.branchName)}
+                      </p>
+                    </div>
+                    <span className="font-mono text-sm font-bold text-text-primary shrink-0">
+                      {formatAdminAccountingCurrency(expense.amount, locale)}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="inline-flex items-center rounded-md border border-border px-2 py-0.5 font-medium bg-card text-text-primary">
+                      {catKey ? t(catKey) : expense.category}
+                    </span>
+                    <span className="uppercase font-semibold text-text-secondary">{expense.mode}</span>
+                    {status === 'PENDING_APPROVAL' ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-warning bg-warning-bg px-2 py-0.5 font-semibold text-warning-text">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        {t('STATUS_PENDING')}
+                      </span>
+                    ) : status === 'APPROVED' ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.5 font-semibold text-success-text">
+                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        {t('STATUS_APPROVED')}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.5 font-semibold text-danger-text">
+                        <XCircle className="h-3 w-3" aria-hidden="true" />
+                        {t('STATUS_REJECTED')}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">
+                    <span className="text-text-secondary truncate">
+                      {t('REQUESTED_BY')}: <strong className="text-text-primary">{displayValue(expense.requestedBy ?? expense.paidBy)}</strong>
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {onViewVoucher && (
+                        <button
+                          type="button"
+                          onClick={() => onViewVoucher(expense)}
+                          className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-primary hover:bg-surface-hover"
+                        >
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{t('VIEW_SHORT')}</span>
+                        </button>
+                      )}
+                      {isPending && onRequestApprove && (
+                        <button
+                          type="button"
+                          onClick={() => onRequestApprove(expense)}
+                          aria-label={t('APPROVE')}
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-success text-on-primary hover:opacity-90"
+                        >
+                          <Check className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
+                      {isPending && onRequestReject && (
+                        <button
+                          type="button"
+                          onClick={() => onRequestReject(expense)}
+                          aria-label={t('REJECT')}
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90"
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={t('DELETE_EXPENSE', { description: expense.description })}
+                        disabled={!canMutate}
+                        onClick={() => onRequestDelete(expense)}
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 disabled:opacity-50"
+                      >
+                        <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
+            <DataGrid
+              rowData={[...expenses]}
+              columnDefs={columnDefs}
+              rowHeight={56}
+              pagination
+              pageSize={10}
+              page={urlTablePage0}
+              onPageChange={setUrlTablePage0}
+            />
+          </div>
+        </>
       )}
     </section>
   );

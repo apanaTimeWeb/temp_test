@@ -42,7 +42,7 @@ export function AdminNavigationSidebarCollapsedNav({
             href={item.href}
             title={t(item.labelKey ?? item.label)}
             onClick={mobileOpen ? onMobileClose : undefined}
-            className={`admin-sidebar-link admin-sidebar-collapsed-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+            className={`admin-sidebar-link admin-sidebar-collapsed-link min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
               active ? 'admin-sidebar-link-active' : ''
             }`}
           >

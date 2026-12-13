@@ -16,9 +16,10 @@ import {
   parseWhatsappLogStatusFilter,
   parseWhatsappLogTypeFilter,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/AdminCommunicationWhatsappLogsFilterUtils';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, MessageSquare, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
+import { displayValue } from '@/lib/display_value';
+import { AlertTriangle, CheckCircle2, Download, Eye, FileSpreadsheet, MessageSquare, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -54,7 +55,11 @@ export function AdminCommunicationWhatsappLogsPage() {
   }, []);
 
   const { logs, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches, handleRetry } =
-    useAdminCommunicationWhatsappLogsData(showToast, handleRetrySuccess);
+    useAdminCommunicationWhatsappLogsData(showToast, handleRetrySuccess, {
+      status: statusFilter,
+      messageType: typeFilter,
+      search,
+    });
 
   const urlTablePage0 = Math.max(0, parseInt(urlTablePage || '0', 10) || 0);
   const setUrlTablePage0 = useCallback((p: number) => setUrlTablePage(String(p)), [setUrlTablePage]);
@@ -63,7 +68,7 @@ export function AdminCommunicationWhatsappLogsPage() {
     const handler = setTimeout(() => {
       setSearch(searchInput);
       setUrlTablePage0(0);
-    }, 250);
+    }, 300);
     return () => clearTimeout(handler);
   }, [searchInput, setSearch, setUrlTablePage0]);
 
@@ -89,20 +94,20 @@ export function AdminCommunicationWhatsappLogsPage() {
   const copyToClipboard = (text: string) => {
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(text);
-      showToast('Message text copied to clipboard.');
+      showToast(t('WHATSAPP_COPIED_TOAST'));
     }
   };
 
   const handleExportCsv = () => {
-    if (visibleLogs.length === 0) { showToast('No logs to export'); return; }
+    if (visibleLogs.length === 0) { showToast(t('WHATSAPP_NO_EXPORT')); return; }
     exportWhatsappLogsToCsv(visibleLogs);
-    showToast(`Exported ${visibleLogs.length} logs to CSV`);
+    showToast(t('WHATSAPP_EXPORT_CSV_TOAST', { count: visibleLogs.length }));
   };
 
   const handleExportExcel = () => {
-    if (visibleLogs.length === 0) { showToast('No logs to export'); return; }
+    if (visibleLogs.length === 0) { showToast(t('WHATSAPP_NO_EXPORT')); return; }
     exportWhatsappLogsToExcel(visibleLogs);
-    showToast(`Exported ${visibleLogs.length} logs to Excel`);
+    showToast(t('WHATSAPP_EXPORT_EXCEL_TOAST', { count: visibleLogs.length }));
   };
 
   const hasActiveFilters = typeFilter !== 'All' || statusFilter !== 'All' || dispatchModeFilter !== 'All' || search !== '' || dateFrom !== '' || dateTo !== '';
@@ -125,21 +130,21 @@ export function AdminCommunicationWhatsappLogsPage() {
         >
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{errorMessage || 'Failed to load WhatsApp logs.'}</span>
+            <span>{errorMessage || t('WHATSAPP_LOAD_FAILED')}</span>
           </div>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Retry</span>
+            <span>{t('WHATSAPP_RETRY_BTN')}</span>
           </button>
         </div>
       )}
 
       {isLoading && logs.length === 0 && (
-        <div role="status" aria-label="Loading WhatsApp logs" className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
+        <div role="status" aria-label={t('WHATSAPP_LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
       )}
       {toast && (
         <div
@@ -156,46 +161,46 @@ export function AdminCommunicationWhatsappLogsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold tracking-tight text-text-primary flex flex-wrap items-center gap-2.5">
             <div className="h-8 w-8 rounded-xl bg-success-bg border border-success flex items-center justify-center text-success-text">
               <MessageSquare size={18} />
             </div>
             <span>{t('WHATSAPP_LOGS_TITLE')}</span>
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg border border-success px-2.5 py-0.5 rounded-full">
               <ShieldCheck size={12} />
-              Live Dispatch History
+              {t('WHATSAPP_LIVE_BADGE')}
             </span>
           </h1>
           <p className="mt-0.5 text-xs text-text-secondary">
-            {'Live WhatsApp dispatch and delivery history across your library branches.'}
+            {t('WHATSAPP_LOGS_SUBTITLE')}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             data-testid="admin_communication-export-csv-btn"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-xs"
           >
-            <Download size={13} className="text-text-secondary" />
-            <span>Export CSV</span>
+            <Download size={14} className="text-text-secondary" />
+            <span>{t('WHATSAPP_EXPORT_CSV')}</span>
           </button>
           <button
             type="button"
             data-testid="admin_communication-export-excel-btn"
             onClick={handleExportExcel}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs"
           >
-            <FileSpreadsheet size={13} />
-            <span>Export Excel</span>
+            <FileSpreadsheet size={14} />
+            <span>{t('WHATSAPP_EXPORT_EXCEL')}</span>
           </button>
         </div>
       </div>
 
       <div className="flex items-center gap-2 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text">
         <ShieldCheck className="h-4 w-4 text-success-text shrink-0" />
-        <span><strong>Provider Cost Protection Active:</strong> Audit logs distinguishing 1x Server API triggers from Free client-side WhatsApp Web dispatches.</span>
+        <span><strong>{t('WHATSAPP_COST_PROTECTION_TITLE')}</strong> {t('WHATSAPP_COST_PROTECTION_DESC')}</span>
       </div>
 
       <AdminCommunicationWhatsappLogsKpis visibleLogs={visibleLogs} />
@@ -227,22 +232,71 @@ export function AdminCommunicationWhatsappLogsPage() {
             <p data-testid="admin_communication-page-state-013" className="text-base font-bold text-text-primary max-w-sm">
               {t('WHATSAPP_LOGS_EMPTY_LIVE')}
             </p>
-            <p className="text-xs text-text-secondary">Try adjusting your filter settings or search terms.</p>
+            <p className="text-xs text-text-secondary">{t('WHATSAPP_EMPTY_HINT')}</p>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
               >
-                <RotateCcw size={12} />
-                <span>Reset Filters</span>
+                <RotateCcw size={14} />
+                <span>{t('WHATSAPP_RESET_FILTERS')}</span>
               </button>
             )}
           </div>
         ) : (
-          <div className="min-w-0 overflow-x-auto rounded-xl border border-border bg-surface">
-            <DataGrid rowData={visibleLogs} columnDefs={colDefs} rowHeight={48} pagination={true} pageSize={10} page={urlTablePage0} onPageChange={setUrlTablePage0} />
-          </div>
+          <>
+            <div className="space-y-3 md:hidden" aria-label={t('WHATSAPP_MOBILE_CARD_LIST_ARIA')}>
+              {visibleLogs.map((log) => (
+                <article key={log.id} className="rounded-xl border border-border bg-surface-highlight/40 p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-text-primary truncate">{displayValue(log.student)}</p>
+                      <p className="text-xs font-mono text-success-text">{displayValue(log.phone)}</p>
+                    </div>
+                    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                      log.status === 'Delivered'
+                        ? 'border-success bg-success-bg text-success-text'
+                        : log.status === 'Failed'
+                          ? 'border-danger bg-danger-bg text-danger-text'
+                          : log.status === 'Pending'
+                            ? 'border-warning bg-warning-bg text-warning-text'
+                            : 'border-info bg-info-bg text-info-text'
+                    }`}>
+                      {log.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-text-secondary line-clamp-2">{displayValue(log.message)}</p>
+                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs">
+                    <span className="font-mono text-text-secondary">{displayValue(log.dateTime)}</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setViewLog(log)}
+                        className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover"
+                      >
+                        <Eye size={14} aria-hidden="true" />
+                        <span>{t('WHATSAPP_VIEW_SHORT')}</span>
+                      </button>
+                      {log.status === 'Failed' && (
+                        <button
+                          type="button"
+                          onClick={() => handleRetry(log.id)}
+                          className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90"
+                        >
+                          <RotateCcw size={14} aria-hidden="true" />
+                          <span>{t('WHATSAPP_RETRY_BTN')}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden md:block min-w-0 overflow-x-auto rounded-xl border border-border bg-surface">
+              <DataGrid rowData={visibleLogs} columnDefs={colDefs} rowHeight={48} pagination={true} pageSize={10} page={urlTablePage0} onPageChange={setUrlTablePage0} />
+            </div>
+          </>
         )}
       </div>
     </div>

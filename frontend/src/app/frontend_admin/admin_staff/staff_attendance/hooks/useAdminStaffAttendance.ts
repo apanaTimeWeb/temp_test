@@ -12,18 +12,19 @@ import type {
   StaffAttendanceKpiSummary,
   StaffAttendanceViewTab,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/types/AdminStaffAttendanceTypes';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   const { selectedBranchId: globalBranchId } = useAdminBranch();
 
-  const [tab, setTab] = useState<StaffAttendanceViewTab>('logs');
+  const [tab, setTab] = useAdminApplicationInfrastructureUrlQueryState<StaffAttendanceViewTab>('tab', 'logs', { validValues: ['logs', 'roster', 'leaves'] });
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
   const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [selectedShift, setSelectedShift] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [selectedShift, setSelectedShift] = useAdminApplicationInfrastructureUrlQueryState<string>('shift', 'all');
+  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('status', 'all');
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [inspectingRecord, setInspectingRecord] = useState<StaffAttendanceRecord | null>(null);
   const [regularizingRecord, setRegularizingRecord] = useState<StaffAttendanceRecord | null>(null);
 

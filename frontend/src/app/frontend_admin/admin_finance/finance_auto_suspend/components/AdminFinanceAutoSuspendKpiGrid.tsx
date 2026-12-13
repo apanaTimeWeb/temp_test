@@ -1,53 +1,57 @@
 'use client';
+// RESPONSIBILITY: Render KPI summary cards for auto-suspend policy thresholds and suspension counts.
 
 import type { AdminFinanceAutoSuspendConfig } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
 import { Ban, RotateCcw, Settings, UserCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface AdminFinanceAutoSuspendKpiGridProps {
   config: AdminFinanceAutoSuspendConfig;
 }
 
 export function AdminFinanceAutoSuspendKpiGrid({ config }: AdminFinanceAutoSuspendKpiGridProps) {
+  const t = useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
+
   const cards = [
     {
-      label: 'Days Before Suspend',
-      value: `${config.daysBeforeSuspend} Days`,
+      label: t('DAYS_BEFORE_SUSPEND'),
+      value: t('DAYS_UNIT', { days: config.daysBeforeSuspend }),
       icon: Settings,
       surfaceCls: 'admin-kpi-surface--info',
-      chip: 'Policy Threshold',
+      chip: t('POLICY_THRESHOLD'),
       chipCls: 'bg-info-bg text-info-text border-info',
       iconCls: 'bg-info-bg text-info-text border-info',
       stroke: 'var(--chart-info)',
       valColor: 'text-text-primary',
     },
     {
-      label: 'Currently Suspended',
-      value: `${config.currentlySuspended} Students`,
+      label: t('CURRENTLY_SUSPENDED'),
+      value: t('STUDENTS_UNIT', { count: config.currentlySuspended }),
       icon: Ban,
       surfaceCls: 'admin-kpi-surface--danger',
-      chip: 'Active Suspensions',
+      chip: t('ACTIVE_SUSPENSIONS'),
       chipCls: 'bg-danger-bg text-danger-text border-danger',
       iconCls: 'bg-danger-bg text-danger-text border-danger',
       stroke: 'var(--chart-danger)',
       valColor: 'text-danger-text',
     },
     {
-      label: 'Auto-Restored (Month)',
-      value: `${config.autoRestoredThisMonth} Restored`,
+      label: t('AUTO_RESTORED_MONTH'),
+      value: t('RESTORED_UNIT', { count: config.autoRestoredThisMonth }),
       icon: RotateCcw,
       surfaceCls: 'admin-kpi-surface--success',
-      chip: 'Auto-Settled',
+      chip: t('AUTO_SETTLED'),
       chipCls: 'bg-success-bg text-success-text border-success',
       iconCls: 'bg-success-bg text-success-text border-success',
       stroke: 'var(--chart-success)',
       valColor: 'text-success-text',
     },
     {
-      label: 'Manual Overrides',
-      value: `${config.manualRestores} Overrides`,
+      label: t('MANUAL_RESTORES'),
+      value: t('OVERRIDES_UNIT', { count: config.manualRestores }),
       icon: UserCheck,
       surfaceCls: 'admin-kpi-surface--primary',
-      chip: 'Admin Action',
+      chip: t('ADMIN_OVERRIDE'),
       chipCls: 'bg-purple-bg text-purple-text border-purple-text',
       iconCls: 'bg-purple-bg text-purple-text border-purple-text',
       stroke: 'var(--chart-primary)',
@@ -60,7 +64,7 @@ export function AdminFinanceAutoSuspendKpiGrid({ config }: AdminFinanceAutoSuspe
       {cards.map(({ label, value, icon: Icon, surfaceCls, chip, chipCls, iconCls, stroke, valColor }) => (
         <div
           key={label}
-          className={`group relative overflow-hidden p-5 rounded-2xl border shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] flex flex-col justify-between ${surfaceCls}`}
+          className={`group relative overflow-hidden p-5 rounded-2xl border shadow-card motion-safe:transition-transform motion-safe:duration-base motion-safe:hover:scale-[1.01] flex flex-col justify-between ${surfaceCls}`}
         >
           <svg
             aria-hidden="true"

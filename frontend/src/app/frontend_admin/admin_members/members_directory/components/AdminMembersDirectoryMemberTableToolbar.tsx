@@ -53,14 +53,14 @@ export function AdminMembersDirectoryMemberTableToolbar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search member by name, ID, phone, email, seat, plan..."
-            className="w-full rounded-xl border border-border bg-input pl-10 pr-9 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary motion-safe:transition-colors"
+            className="min-h-11 w-full rounded-xl border border-border bg-input pl-10 pr-10 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary motion-safe:transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary motion-safe:transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
               <X size={14} className="text-danger-text" aria-hidden="true" />
             </button>
@@ -68,13 +68,13 @@ export function AdminMembersDirectoryMemberTableToolbar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={onExportCsv} title="Download filtered members as CSV" className="inline-flex items-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card">
+          <button type="button" onClick={onExportCsv} title="Download filtered members as CSV" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer">
             <DownloadCloud size={14} className="shrink-0" aria-hidden="true" /> <span>CSV</span>
           </button>
-          <button type="button" onClick={onExportExcel} title="Download filtered members as Excel (.xls)" className="inline-flex items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card">
+          <button type="button" onClick={onExportExcel} title="Download filtered members as Excel (.xls)" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer">
             <FileSpreadsheet size={14} className="shrink-0" aria-hidden="true" /> <span>Excel</span>
           </button>
-          <button type="button" onClick={onPrint} title="Print member directory roster" className="inline-flex items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-2 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card">
+          <button type="button" onClick={onPrint} title="Print member directory roster" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-2 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer">
             <Printer size={14} className="shrink-0" aria-hidden="true" /> <span>Print</span>
           </button>
         </div>

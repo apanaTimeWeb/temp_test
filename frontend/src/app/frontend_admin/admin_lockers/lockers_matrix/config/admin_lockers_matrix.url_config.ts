@@ -1,4 +1,4 @@
-import { ADMIN_LOCKERS_ROOT } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/applicationInfrastructureAdminRouteConstants';
+import { ADMIN_LOCKERS_ROOT } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/applicationInfrastructureAdminRouteConstants';
 export { ADMIN_LOCKERS_ROOT };
 
 /** Canonical route and observed API URL contract for locker management. */

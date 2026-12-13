@@ -18,8 +18,8 @@ import {
   getRefundTimeRangeLabel,
   mapAdminFinanceRefund,
 } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsScope';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Download, FileSpreadsheet, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -33,16 +33,20 @@ export function AdminFinanceRefundsPage() {
     'all',
     { validValues: ['all', 'pending', 'approved', 'rejected', 'processed'] }
   );
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [detailModalRefund, setDetailModalRefund] = useState<AdminFinanceRefund | null>(null);
   const [disburseModalRefund, setDisburseModalRefund] = useState<AdminFinanceRefund | null>(null);
 
-  const [timeRange, setTimeRange] = useState<AdminFinanceRefundsTimeHorizon>('all');
+  const [timeRange, setTimeRange] = useAdminApplicationInfrastructureUrlQueryState<AdminFinanceRefundsTimeHorizon>(
+    'timeRange',
+    'all',
+    { validValues: ['all', 'today', 'this_week', 'this_month', 'custom'] },
+  );
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
   const timeRangeLabel = useMemo(() => getRefundTimeRangeLabel(timeRange), [timeRange]);
 
-  const refundsQuery = useAdminFinanceRefundsQuery();
+  const refundsQuery = useAdminFinanceRefundsQuery({ branchId: selectedBranchId });
   const {
     statusOverrides,
     refundDetailsOverrides,
@@ -141,14 +145,14 @@ export function AdminFinanceRefundsPage() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search student, smart ID, branch..."
             aria-label="Search refunds"
-            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+            className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="finance-refund-status">{t('FILTER_REFUND_STATUS')}</label>
           <select
             id="finance-refund-status"
-            className="min-h-10 rounded-md border border-border bg-input px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-40"
+            className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-40 cursor-pointer"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value as 'all' | AdminFinanceRefund['status'])}
           >
@@ -162,7 +166,7 @@ export function AdminFinanceRefundsPage() {
             <button
               type="button"
               onClick={() => { setSearch(''); setStatusFilter('all'); setTimeRange('all'); }}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             >
               <RotateCcw size={14} aria-hidden="true" />
               <span>Reset</span>
@@ -173,7 +177,7 @@ export function AdminFinanceRefundsPage() {
             <button
               type="button"
               onClick={() => exportAdminFinanceRefundsCsv(filtered, selectedBranch?.name)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer"
               title="Export refunds to CSV"
             >
               <Download size={14} className="text-success-text" aria-hidden="true" />
@@ -182,7 +186,7 @@ export function AdminFinanceRefundsPage() {
             <button
               type="button"
               onClick={() => exportAdminFinanceRefundsExcel(filtered, selectedBranch?.name)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer"
               title="Export refunds to Excel (.xls) for CA/Accountant"
             >
               <FileSpreadsheet size={14} className="text-success-text" aria-hidden="true" />

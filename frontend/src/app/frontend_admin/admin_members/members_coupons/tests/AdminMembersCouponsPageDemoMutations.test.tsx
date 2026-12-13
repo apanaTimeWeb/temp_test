@@ -149,7 +149,7 @@ describe('AdminCouponsPage live mutations', () => {
       expect(screen.getByText('DEMO10')).toBeTruthy();
       fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Remove Demo Coupon' }));
       await waitFor(() => expect(screen.queryByText('DEMO10')).toBeNull());
-      expect(deleteCouponMock).toHaveBeenCalledWith('COUPON-DEMO-001');
+      expect(deleteCouponMock).toHaveBeenCalledWith('COUPON-DEMO-001', expect.any(String));
       expect(toastSuccessMock).toHaveBeenCalledWith('Demo coupon DEMO10 removed from memory.', { id: 'admin-coupons-deleted' });
     } finally {
       unmount();

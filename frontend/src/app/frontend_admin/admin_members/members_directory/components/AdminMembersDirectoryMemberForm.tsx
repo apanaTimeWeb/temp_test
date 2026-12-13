@@ -5,7 +5,7 @@ import { ADMIN_MEMBERS_PLAN_OPTIONS,ADMIN_MEMBERS_SHIFT_OPTIONS } from '@/app/fr
 import useAdminMembersDirectoryUnsavedChangesGuard from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryUnsavedChangesGuard';
 import { AdminMembersCreateSchema,type AdminMembersCreateFormValues,type AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import type { AdminMembersDirectoryMemberFormProps } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';

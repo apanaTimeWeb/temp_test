@@ -60,20 +60,20 @@ export function AdminMembersPlansPricingRuleSettings() {
             Manager New Admission auto-calculates plan rates based on these shift rules, tenure tiers, and add-on surcharges.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isEditing ? (
             <>
               <button
                 type="button"
                 onClick={handleCancel}
-                className="rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSave}
-                className="rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover shadow-card motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover shadow-card motion-safe:transition-colors"
               >
                 Save Pricing Rules
               </button>
@@ -82,7 +82,7 @@ export function AdminMembersPlansPricingRuleSettings() {
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity shadow-card"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity shadow-card"
             >
               Configure Rates & Discounts
             </button>

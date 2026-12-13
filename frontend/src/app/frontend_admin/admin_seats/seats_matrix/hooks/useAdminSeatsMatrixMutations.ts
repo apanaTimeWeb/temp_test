@@ -7,20 +7,29 @@ import {
 } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix_api';
 import type { SeatAllocationInput } from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixSeatDetailModal';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
 
 export function useAdminSeatsMatrixMutations() {
   const queryClient = useQueryClient();
-  const queryKey = useMemo(() => ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ resource: 'seat-matrix' }), []);
+  const { selectedBranchId } = useAdminBranch();
+  const statusKeyRef = useRef<string | null>(null);
+  const queryKey = useMemo(
+    () => ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ branchId: selectedBranchId }, { resource: 'seat-matrix' }),
+    [selectedBranchId],
+  );
 
   const statusMutation = useMutation({
-    mutationFn: ({ uuid, status }: { uuid: string; status: string }) => updateAdminSeatMatrixStatus(uuid, status),
+    mutationFn: ({ uuid, status, idempotencyKey }: { uuid: string; status: string; idempotencyKey: string }) =>
+      updateAdminSeatMatrixStatus(uuid, status, idempotencyKey),
     onSuccess: () => {
+      statusKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.all });
     },
   });
@@ -43,8 +52,9 @@ export function useAdminSeatsMatrixMutations() {
       toast.error('Unable to resolve seat ID for status update.', { id: 'admin-seat-matrix-status-error' });
       return;
     }
+    const idempotencyKey = statusKeyRef.current ?? (statusKeyRef.current = createIdempotencyKey());
     statusMutation.mutate(
-      { uuid: seat.uuid, status: backendStatus },
+      { uuid: seat.uuid, status: backendStatus, idempotencyKey },
       {
         onSuccess: () => {
           updateSeatInCache(nextSeat);
@@ -67,7 +77,7 @@ export function useAdminSeatsMatrixMutations() {
       status: 'occupied',
       student: studentName,
       smartId: input.smartId.trim() || `SL-${selectedSeat.id}`,
-      phone: input.phone.trim() || '9876543210',
+      phone: input.phone.trim() || undefined,
       shift: input.shift,
       plan: input.plan,
       locker: input.locker.trim() || undefined,
@@ -108,7 +118,11 @@ export function useAdminSeatsMatrixMutations() {
 
   const bulkGenerateSeats = (newSeats: AdminSeatMatrixSeatMatrixViewModel[], targetBranchId: string | undefined) => {
     if (!targetBranchId) { toast.error('Select a branch before generating seats.', { id: 'admin-seat-matrix-bulk-error' }); return; }
-    void Promise.allSettled(newSeats.map((s) => createAdminMatrixSeat({ branchId: targetBranchId, seatCode: String(s.id) }))).then((results) => {
+    void Promise.allSettled(
+      newSeats.map((s) =>
+        createAdminMatrixSeat({ branchId: targetBranchId, seatCode: String(s.id) }, createIdempotencyKey()),
+      ),
+    ).then((results) => {
       const okCount = results.filter((r) => r.status === 'fulfilled').length;
       if (okCount > 0) {
         void queryClient.invalidateQueries({ queryKey });

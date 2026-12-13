@@ -13,8 +13,8 @@ import {
   exportDailySettlementsExcel,
   printDailySettlementSummary,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementExports';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { format } from 'date-fns';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { format, subDays } from 'date-fns';
 import { AlertTriangle, Download, FileSpreadsheet, Printer, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -40,17 +40,16 @@ export function AdminAccountsDailySettlementPage() {
     setApprovingRecord,
     flaggingRecord,
     setFlaggingRecord,
-    updateRecordStatus,
   } = useAdminAccountsDailySettlementState();
 
   const { isSubmitting, handleApprove, handleFlagDiscrepancy } =
-    useAdminAccountsDailySettlementMutations(updateRecordStatus);
+    useAdminAccountsDailySettlementMutations();
 
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
 
-  const demoTodayStr = '2026-11-01';
-  const demoYesterdayStr = '2026-10-31';
-  const [selectedDate, setSelectedDate] = useState<string>(demoTodayStr);
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  const yesterdayStr = format(subDays(new Date(), 1), 'yyyy-MM-dd');
+  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [dateMode, setDateMode] = useState<'all' | 'today' | 'yesterday' | 'custom'>('all');
 
   useEffect(() => {
@@ -76,7 +75,7 @@ export function AdminAccountsDailySettlementPage() {
 
   const dateFilteredRecords = filteredRecords.filter((r) => {
     if (dateMode === 'all' || !r.date) return true;
-    const target = dateMode === 'today' ? demoTodayStr : dateMode === 'yesterday' ? demoYesterdayStr : selectedDate;
+    const target = dateMode === 'today' ? todayStr : dateMode === 'yesterday' ? yesterdayStr : selectedDate;
     return r.date === target;
   });
 
@@ -84,11 +83,11 @@ export function AdminAccountsDailySettlementPage() {
   const flaggedCount = dateFilteredRecords.filter((r) => r.status === 'DISCREPANCY_FLAGGED').length;
   const dateModeLabel =
     dateMode === 'all'
-      ? 'All Dates'
+      ? t('DATE_ALL')
       : dateMode === 'today'
-        ? 'Today (01 Nov)'
+        ? t('DATE_TODAY')
         : dateMode === 'yesterday'
-          ? 'Yesterday (31 Oct)'
+          ? t('DATE_YESTERDAY')
           : format(new Date(selectedDate), 'dd MMM yyyy');
 
   return (
@@ -100,21 +99,21 @@ export function AdminAccountsDailySettlementPage() {
         >
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{errorMessage || 'Failed to load daily settlements.'}</span>
+            <span>{errorMessage || t('LOAD_ERROR')}</span>
           </div>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Retry</span>
+            <span>{t('RETRY')}</span>
           </button>
         </div>
       )}
 
       {isLoading && records.length === 0 && (
-        <div role="status" aria-label="Loading daily settlements" className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
+        <div role="status" aria-label={t('TITLE')} className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
       )}
 
       <AdminAccountsDailySettlementHeader
@@ -122,8 +121,8 @@ export function AdminAccountsDailySettlementPage() {
         setDateMode={setDateMode}
         selectedDate={selectedDate}
         setSelectedDate={setSelectedDate}
-        demoTodayStr={demoTodayStr}
-        demoYesterdayStr={demoYesterdayStr}
+        todayStr={todayStr}
+        yesterdayStr={yesterdayStr}
         dateModeLabel={dateModeLabel}
         filteredCount={dateFilteredRecords.length}
       />
@@ -228,19 +227,19 @@ export function AdminAccountsDailySettlementPage() {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  printDailySettlementSummary(
-                    dateFilteredRecords,
-                    selectedBranch ? selectedBranch.name : 'All Branches',
-                    dateModeLabel
-                  )
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
-                title="Print daily settlement summary report"
-              >
-                <Printer size={13} className="text-info-text" aria-hidden="true" />
-                <span>Print Summary</span>
-              </button>
+                  onClick={() =>
+                    printDailySettlementSummary(
+                      dateFilteredRecords,
+                      selectedBranch ? selectedBranch.name : t('FILTERS.ALL_BRANCHES'),
+                      dateModeLabel
+                    )
+                  }
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
+                  title={t('PRINT_SUMMARY')}
+                >
+                  <Printer size={13} className="text-info-text" aria-hidden="true" />
+                  <span>{t('PRINT_SUMMARY')}</span>
+                </button>
             </div>
           </div>
         </div>

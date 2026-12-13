@@ -49,8 +49,8 @@ export function buildExpenseVoucherPrintHtml(
             <div class="box-title">Claimant & Audit Trail</div>
             <div>Requested By: <strong>${escapeExpenseHtml(claimant)}</strong></div>
             <div>Status: <strong style="text-transform: uppercase;">${escapeExpenseHtml(expense.status ?? 'APPROVED')}</strong></div>
-            <div>Authorized By: <strong>${escapeExpenseHtml(expense.approvedBy ?? (isApproved ? 'Satyam Gupta (Admin)' : 'Pending Review'))}</strong></div>
-            <div>Branch: <strong>${escapeExpenseHtml(expense.branchName ?? 'Downtown Central')}</strong></div>
+            <div>Authorized By: <strong>${escapeExpenseHtml(expense.approvedBy ?? (isApproved ? '—' : 'Pending Review'))}</strong></div>
+            <div>Branch: <strong>${escapeExpenseHtml(expense.branchName ?? '—')}</strong></div>
           </div>
         </div>
         <table><thead><tr><th>Expense Item / Purpose</th><th>Category</th><th style="text-align: right;">Amount (INR)</th></tr></thead>
@@ -63,7 +63,7 @@ export function buildExpenseVoucherPrintHtml(
         <div class="net-box"><div style="font-size: 11px; color: #9f1239; font-weight: bold;">TOTAL DISBURSED / AUTHORIZED AMOUNT</div><div style="font-size: 20px; font-weight: 800; color: #be123c;">${escapeExpenseHtml(formatAdminAccountingCurrency(expense.amount, 'en'))}</div></div>
         <div class="grid" style="margin-top: 20px;">
           <div class="seal-box"><div style="height: 30px;"></div><div>Prepared & Claimed By</div><div style="font-weight: bold; color: #1e293b;">${escapeExpenseHtml(claimant)}</div></div>
-          <div class="seal-box"><div style="height: 30px;"></div><div>Authorized / Approved By</div><div style="font-weight: bold; color: #1e293b;">${escapeExpenseHtml(expense.approvedBy ?? 'Satyam Gupta (Admin)')}</div></div>
+          <div class="seal-box"><div style="height: 30px;"></div><div>Authorized / Approved By</div><div style="font-weight: bold; color: #1e293b;">${escapeExpenseHtml(expense.approvedBy ?? '—')}</div></div>
         </div>
         <div class="footer" style="margin-top: 15px;"><span>System Generated Financial Voucher · Valid with official signature</span><span>Printed on: ${escapeExpenseHtml(new Date().toLocaleString('en-IN'))}</span></div>
       </body></html>

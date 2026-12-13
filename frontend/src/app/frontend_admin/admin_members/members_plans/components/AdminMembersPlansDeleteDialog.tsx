@@ -33,7 +33,7 @@ export default function AdminPlansDeleteDialog({ open, planName, onClose, onConf
           <button
             type="button"
             data-testid="admin_plans-AdminMembersPlansMain-control-013"
-            className="admin-btn-ghost"
+            className="admin-btn-ghost min-h-11"
             onClick={onClose}
           >
             {t('CANCEL')}
@@ -41,7 +41,7 @@ export default function AdminPlansDeleteDialog({ open, planName, onClose, onConf
           <button
             type="button"
             data-testid="admin_plans-AdminMembersPlansMain-control-014"
-            className="admin-btn-danger"
+            className="admin-btn-danger min-h-11"
             onClick={onConfirm}
           >
             {t('DELETE_PLAN')}

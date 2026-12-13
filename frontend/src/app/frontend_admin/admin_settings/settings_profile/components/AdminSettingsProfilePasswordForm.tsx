@@ -3,7 +3,7 @@
 
 import { useAdminSettingsProfileMutations } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import { AdminProfilePasswordSchema,getAdminProfileValidationMessageKey,type AdminProfilePasswordFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2,Eye,EyeOff,KeyRound,Lock,ShieldCheck } from 'lucide-react';
@@ -89,7 +89,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
               id="admin-profile-current-password"
               type={showCurrentPassword ? 'text' : 'password'}
               autoComplete="current-password"
-              className={`w-full rounded-xl border bg-input px-4 py-2.5 pr-12 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
+              className={`min-h-11 w-full rounded-xl border bg-input px-4 py-2.5 pr-12 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
                 errors.currentPassword
                   ? 'border-danger ring-1 ring-danger'
                   : 'border-border hover:border-border-focus focus:border-primary'
@@ -101,7 +101,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
             />
             <button
               type="button"
-              className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors"
+              className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors"
               aria-label={showCurrentPassword ? t('ARIA_HIDE_CURRENT_PASSWORD') : t('ARIA_SHOW_CURRENT_PASSWORD')}
               aria-controls="admin-profile-current-password"
               onClick={() => setShowCurrentPassword((visible) => !visible)}
@@ -132,7 +132,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
                 id="admin-profile-new-password"
                 type={showNewPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                className={`w-full rounded-xl border bg-input px-4 py-2.5 pr-12 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
+                className={`min-h-11 w-full rounded-xl border bg-input px-4 py-2.5 pr-12 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
                   errors.newPassword
                     ? 'border-danger ring-1 ring-danger'
                     : 'border-border hover:border-border-focus focus:border-primary'
@@ -144,7 +144,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
               />
               <button
                 type="button"
-                className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors"
+                className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors"
                 aria-label={showNewPassword ? t('ARIA_HIDE_NEW_PASSWORD') : t('ARIA_SHOW_NEW_PASSWORD')}
                 aria-controls="admin-profile-new-password"
                 onClick={() => setShowNewPassword((visible) => !visible)}
@@ -173,7 +173,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
                 id="admin-profile-confirm-password"
                 type={showConfirmPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                className={`w-full rounded-xl border bg-input px-4 py-2.5 pr-12 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
+                className={`min-h-11 w-full rounded-xl border bg-input px-4 py-2.5 pr-12 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
                   errors.confirmPassword
                     ? 'border-danger ring-1 ring-danger'
                     : 'border-border hover:border-border-focus focus:border-primary'
@@ -185,7 +185,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
               />
               <button
                 type="button"
-                className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors"
+                className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors"
                 aria-label={showConfirmPassword ? t('ARIA_HIDE_CONFIRM_PASSWORD') : t('ARIA_SHOW_CONFIRM_PASSWORD')}
                 aria-controls="admin-profile-confirm-password"
                 onClick={() => setShowConfirmPassword((visible) => !visible)}

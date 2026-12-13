@@ -3,7 +3,7 @@ import {
 ALL_BRANCHES_ID,
 DEFAULT_ADMIN_BRANCHES,
 type AdminBranchItem,
-} from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBranchConstants';
+} from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
 import { fetchAdminSettingsBranchesEnvelope } from '@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api';
 import { readBrowserStorageItem,writeBrowserStorageItem } from '@/lib/browserStorage';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';

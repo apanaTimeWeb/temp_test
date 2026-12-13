@@ -1,46 +1,91 @@
 'use client';
 // DATA FLOW: members_enquiries route/container -> this hook -> admin_members_enquiries_api -> backend.
-import { fetchAdminEnquiries } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
+import { ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries.query_keys';
+import {
+  createAdminEnquiry,
+  fetchAdminEnquiries,
+} from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
 import type { Enquiry, EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import { matchesAdminEnquiriesEnquirySearch } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
+import { createIdempotencyKey } from '@/lib/api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { useMemo } from 'react';
 
 /** @description Owns CRM enquiry pipeline view/search/filter state and derives filtered records for the view layer. */
 export default function useAdminEnquiriesPage() {
   const router = useRouter();
-  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const queryClient = useQueryClient();
   const [view, setView] = useAdminApplicationInfrastructureUrlQueryState<'kanban' | 'table'>('displayMode', 'table', { validValues: ['kanban', 'table'] });
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('statusFilter', 'All', { validValues: ['All', 'New', 'Visited', 'Interested', 'Converted', 'Lost'] });
-  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, branches, isAllBranches } = useAdminBranch();
 
-  // Effect contract: fetch live enquiries on branch change; cleanup prevents stale state updates.
-  useEffect(() => {
-    let active = true;
-    void fetchAdminEnquiries(selectedBranchId)
-      .then((rows) => {
-        if (active) setEnquiries(rows);
-      })
-      .catch((err) => {
-        if (active) {
-          setEnquiries([]);
-          toast.error(err instanceof Error ? err.message : 'Failed to load enquiries', { id: 'admin-enquiries-load-error' });
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [selectedBranchId]);
+  const enquiriesQuery = useQuery({
+    queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.list({ branchId: selectedBranchId }),
+    queryFn: () => fetchAdminEnquiries(selectedBranchId),
+    placeholderData: keepPreviousData,
+  });
+
+  const enquiries = useMemo(() => enquiriesQuery.data ?? [], [enquiriesQuery.data]);
+
+  const importMutation = useMutation({
+    mutationFn: async (newLeads: Enquiry[]) => {
+      const fallbackBranchId = selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : branches[0]?.id;
+      if (!fallbackBranchId) {
+        throw new Error('Select a branch before importing enquiry leads.');
+      }
+      const results = await Promise.all(
+        newLeads.map((lead) =>
+          createAdminEnquiry(
+            {
+              branchId: fallbackBranchId,
+              name: lead.name,
+              phone: lead.phone,
+              preferredShift: lead.shift || undefined,
+              source: lead.source || undefined,
+              handledBy: lead.handledBy || undefined,
+              notes: lead.notes || undefined,
+              enquiryDate: lead.enquiryDate || lead.addedDate || undefined,
+            },
+            createIdempotencyKey(),
+          ),
+        ),
+      );
+      return results;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.lists() });
+    },
+  });
 
   const filtered = useMemo(() => enquiries.filter((enquiry) => {
     const matchBranch = isAllBranches || !selectedBranch || !enquiry.preferredBranch || enquiry.preferredBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(enquiry.preferredBranch.toLowerCase());
     const matchSearch = matchesAdminEnquiriesEnquirySearch(enquiry, search);
     return matchBranch && matchSearch && (statusFilter === 'All' || enquiry.status === statusFilter);
   }), [enquiries, search, statusFilter, isAllBranches, selectedBranch]);
+
   const colEnquiries = (status: EnquiryStatus) => filtered.filter((enquiry) => enquiry.status === status);
-  return { router, enquiries, setEnquiries, view, setView, search, setSearch, statusFilter, setStatusFilter, filtered, colEnquiries } as const;
+
+  return {
+    router,
+    enquiries,
+    enquiriesQuery,
+    isLoading: enquiriesQuery.isLoading,
+    isError: enquiriesQuery.isError,
+    error: enquiriesQuery.error,
+    refetch: enquiriesQuery.refetch,
+    importEnquiries: importMutation.mutateAsync,
+    isImporting: importMutation.isPending,
+    view,
+    setView,
+    search,
+    setSearch,
+    statusFilter,
+    setStatusFilter,
+    filtered,
+    colEnquiries,
+  } as const;
 }

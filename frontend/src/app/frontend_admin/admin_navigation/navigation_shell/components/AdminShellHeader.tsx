@@ -3,15 +3,15 @@
 // RESPONSIBILITY: Renders the top header for the admin module.
 // DATA FLOW: AdminShellRoute -> AdminShellHeader
 
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { AdminShellLogoutModal } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminShellLogoutModal';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { AdminShellLogoutModal } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellLogoutModal';
 import {
 AdminShellNotificationsMenu,
 type AdminShellHeaderNotificationItem,
-} from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminShellNotificationsMenu';
-import { AdminShellProfileMenu } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminShellProfileMenu';
-import { AdminShellThemeToggle } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminShellThemeToggle';
-import type { AdminShellHeaderProps } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/types/AdminApplicationInfrastructureApplicationInfrastructureComponentsComponentTypes';
+} from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellNotificationsMenu';
+import { AdminShellProfileMenu } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellProfileMenu';
+import { AdminShellThemeToggle } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellThemeToggle';
+import type { AdminShellHeaderProps } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/types/AdminApplicationInfrastructureApplicationInfrastructureComponentsComponentTypes';
 import Button from '@/components/ui/button/Button';
 import Select from '@/components/ui/select/Select';
 import SelectContent from '@/components/ui/select/SelectContent';

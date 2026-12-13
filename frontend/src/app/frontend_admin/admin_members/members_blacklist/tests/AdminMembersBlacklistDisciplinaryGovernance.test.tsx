@@ -1,6 +1,6 @@
 import { ADMIN_BLACKLIST_DEMO_FIXTURES } from '@/app/frontend_admin/admin_members/members_blacklist/mocks/scenarios/admin_members_blacklist.scenarios';
 import AdminMembersBlacklistMain from '@/app/frontend_admin/admin_members/members_blacklist/components/AdminMembersBlacklistMain';
-import { AdminBranchProvider } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { AdminBranchProvider } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent,render,screen } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';

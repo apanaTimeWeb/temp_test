@@ -41,19 +41,19 @@ export function buildAdminCommunicationNoticeColumns({
     },
     {
       field: 'targetBranch',
-      headerName: 'Target Branch',
+      headerName: t('NOTICE_COLUMN_TARGET_BRANCH'),
       width: 160,
       sortable: true,
       cellRenderer: (p: DataGridCellParams<Notice>) => (
         <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-text-primary mt-2 whitespace-nowrap">
           <Building2 size={12} className="text-primary-text shrink-0" />
-          <span>{p.data.targetBranch ?? 'All Branches'}</span>
+          <span>{p.data.targetBranch ?? t('NOTICE_ALL_BRANCHES')}</span>
         </span>
       ),
     },
     {
       field: 'channels',
-      headerName: 'Channels',
+      headerName: t('NOTICE_COLUMN_CHANNELS'),
       width: 130,
       sortable: false,
       cellRenderer: (p: DataGridCellParams<Notice>) => {

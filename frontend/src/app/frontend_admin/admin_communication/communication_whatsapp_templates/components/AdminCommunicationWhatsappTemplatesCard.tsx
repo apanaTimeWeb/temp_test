@@ -2,7 +2,7 @@
 
 import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/constants/AdminCommunicationWhatsappTemplatesConstants';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
-import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBrandConfig';
+import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBrandConfig';
 import { CheckCheck, Clock, Copy, Edit2, Send, Server, ShieldCheck, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -103,9 +103,9 @@ export function AdminCommunicationWhatsappTemplatesCard({
             <span className="font-mono text-text-secondary">Official Account</span>
           </div>
 
-          <div className="max-h-60 overflow-y-auto pr-1 text-[11.5px] leading-relaxed text-text-primary">
+          <div className="max-h-60 overflow-y-auto pr-1 text-xs leading-relaxed text-text-primary">
             <p className="whitespace-pre-wrap font-sans break-words">{templatePreview}</p>
-            <div className="mt-2 flex items-center justify-end gap-1 text-[9px] text-success-text">
+            <div className="mt-2 flex items-center justify-end gap-1 text-xs text-success-text">
               <span>10:42 AM</span>
               <CheckCheck size={13} className="text-info-text" />
             </div>
@@ -122,16 +122,16 @@ export function AdminCommunicationWhatsappTemplatesCard({
         </div>
       </div>
 
-      <div className="p-3 bg-surface border-t border-border flex items-center justify-between gap-2">
+      <div className="p-3 bg-surface border-t border-border flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => onCopy(template.body, label)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
-          title="Copy raw template"
-          aria-label="Copy template"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
+          title={t('WHATSAPP_COPY_TEMPLATE')}
+          aria-label={t('WHATSAPP_COPY_TEMPLATE')}
         >
           <Copy size={13} />
-          <span>Copy Template</span>
+          <span>{t('WHATSAPP_COPY_TEMPLATE')}</span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -139,19 +139,19 @@ export function AdminCommunicationWhatsappTemplatesCard({
             type="button"
             data-testid={`admin_communication-edit-template-${template.id}`}
             onClick={() => onEdit(template)}
-            className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
-            title="Edit Template"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
+            title={t('WHATSAPP_EDIT_TEMPLATE')}
           >
-            <Edit2 size={12} />
-            <span>Edit</span>
+            <Edit2 size={13} />
+            <span>{t('WHATSAPP_EDIT_SHORT')}</span>
           </button>
           <button
             type="button"
             onClick={() => onTest(template.id)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-success px-3.5 py-1.5 text-xs font-semibold text-on-primary shadow-sm hover:opacity-90 motion-safe:transition-all cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-1.5 text-xs font-semibold text-on-primary shadow-sm hover:opacity-90 motion-safe:transition-all cursor-pointer"
           >
-            <Send size={12} />
-            <span>Test Dispatch</span>
+            <Send size={13} />
+            <span>{t('WHATSAPP_TEST_DISPATCH')}</span>
           </button>
         </div>
       </div>

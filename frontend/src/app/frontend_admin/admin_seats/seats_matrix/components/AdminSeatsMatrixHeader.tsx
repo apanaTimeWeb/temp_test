@@ -39,7 +39,7 @@ export function AdminSeatsMatrixHeader({
             <button
               type="button"
               onClick={() => onSetViewMode('grid')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold motion-safe:transition-colors ${
                 viewMode === 'grid' ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -49,7 +49,7 @@ export function AdminSeatsMatrixHeader({
             <button
               type="button"
               onClick={() => onSetViewMode('table')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold motion-safe:transition-colors ${
                 viewMode === 'table' ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -60,7 +60,7 @@ export function AdminSeatsMatrixHeader({
 
           <button
             type="button"
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer"
             onClick={onOpenBulkGenerate}
             title="Bulk Generate consecutive desks for new hall/branch"
           >
@@ -70,7 +70,7 @@ export function AdminSeatsMatrixHeader({
 
           <button
             type="button"
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
             onClick={onExportCsv}
             title="Export Seat Matrix to CSV"
           >
@@ -79,7 +79,7 @@ export function AdminSeatsMatrixHeader({
           </button>
           <button
             type="button"
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
             onClick={onExportExcel}
             title="Export Formatted Seat Matrix to Excel (.xls)"
           >
@@ -88,7 +88,7 @@ export function AdminSeatsMatrixHeader({
           </button>
           <button
             type="button"
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
             onClick={onPrintRoster}
             title="Print Floor Plan & Seat Matrix Roster"
           >

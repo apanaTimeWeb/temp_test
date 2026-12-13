@@ -28,7 +28,7 @@ export default function AdminStaffDirectoryMain() {
             aria-label={t('BACK_TO_LIST')}
             title={t('BACK_TO_LIST')}
             data-testid="admin_staff_directory-AdminStaffDirectoryView-control-001"
-            className="admin-btn-icon"
+            className="admin-btn-icon min-h-11 min-w-11"
             onClick={() => setViewingManager(null)}
           >
             <ArrowLeft size={18} strokeWidth={2} />

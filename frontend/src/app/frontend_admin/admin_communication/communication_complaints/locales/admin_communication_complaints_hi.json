@@ -246,6 +246,19 @@
     "UNSAVED_CHANGES_TITLE": "बिना सहेजे बदलाव छोड़ें?",
     "UNSAVED_CHANGES_DESCRIPTION": "आपके बदलाव अभी सहेजे नहीं गए हैं। क्या आप वाकई जाना चाहते हैं? आपके बदलाव खो जाएँगे।",
     "UNSAVED_CHANGES_STAY": "इसी पेज पर रहें",
-    "UNSAVED_CHANGES_LEAVE": "बदलाव छोड़ें"
+    "UNSAVED_CHANGES_LEAVE": "बदलाव छोड़ें",
+    "COMPLAINT_CREATED": "शिकायत \"{title}\" सफलतापूर्वक दर्ज की गई।",
+    "COMPLAINT_STATUS_UPDATED": "शिकायत की स्थिति अपडेट की गई।",
+    "COMPLAINT_RESOLVED": "शिकायत \"{title}\" को हल चिह्नित किया गया।",
+    "COMPLAINT_RETRY_SHORT": "पुनः प्रयास करें",
+    "COMPLAINT_SUPPORT_BADGE": "छात्र सहायता डेस्क",
+    "COMPLAINT_EXPORT_CSV_TOAST": "{count} शिकायतें CSV में निर्यात की गईं",
+    "COMPLAINT_EXPORT_EXCEL_TOAST": "{count} शिकायतें Excel (.xls) में निर्यात की गईं",
+    "ALL_BRANCHES_LABEL": "सभी शाखाएं",
+    "COMPLAINT_MOBILE_CARD_LIST_ARIA": "शिकायत कार्ड",
+    "TABLE_BRANCH": "शाखा",
+    "BUTTON_VIEW": "देखें",
+    "BUTTON_RESOLVE": "समाधान करें",
+    "COMPLAINT_SUBMIT": "शिकायत दर्ज करें"
   }
 }

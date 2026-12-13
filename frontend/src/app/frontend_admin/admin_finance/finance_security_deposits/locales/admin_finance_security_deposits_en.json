@@ -33,6 +33,19 @@
     "REFUND_SUCCESS": "Refund of ₹{amount} processed for {name} via {mode}!",
     "DEDUCTION_SUCCESS": "Deduction of ₹{amount} logged for {name} ({reason})!",
     "CSV_SUCCESS": "Security deposits ledger exported to CSV successfully.",
-    "PRINT_SUCCESS": "Security deposits report sent to printer / PDF."
+    "PRINT_SUCCESS": "Security deposits report sent to printer / PDF.",
+    "LOAD_FAILED": "Failed to load security deposits. Please try again.",
+    "RETRY_BUTTON": "Retry",
+    "LOADING_LABEL": "Loading security deposits",
+    "RESET_FILTERS": "Reset Filters",
+    "RECORDS_TITLE": "Student Caution Money Records",
+    "RECORDS_SUBTITLE": "Active student caution money held in library escrow across all branches.",
+    "DEPOSITS_FOUND": "{count} Deposits Found",
+    "DEPOSIT_ID_MISSING": "Unable to resolve security deposit ID.",
+    "SETTLE_FAILED": "Failed to settle security deposit.",
+    "FORFEIT_FAILED": "Failed to forfeit security deposit.",
+    "REFUND_BTN": "Refund",
+    "DEDUCT_BTN": "Deduct",
+    "SETTLED_LABEL": "Settled"
   }
 }

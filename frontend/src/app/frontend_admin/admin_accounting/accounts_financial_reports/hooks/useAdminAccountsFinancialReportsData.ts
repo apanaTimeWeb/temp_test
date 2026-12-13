@@ -1,90 +1,52 @@
 // RESPONSIBILITY: Manage live financial reports loading and period aggregation for accounts_financial_reports.
-// DATA FLOW: AdminAccountsFinancialReportsPage -> useAdminAccountsFinancialReportsData -> API -> backend controller.
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+// DATA FLOW: AdminAccountsFinancialReportsPage -> useAdminAccountsFinancialReportsData -> TanStack Query -> API -> backend controller.
 import { fetchAdminFinancialReports } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/api/admin_accounts_financial_reports.api';
+import { adminAccountsFinancialReportsQueryKeys } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/api/admin_accounts_financial_reports.query_keys';
 import type {
-  AdminAccountingFinancialReportCategoryRow,
   AdminAccountingFinancialReportPeriod,
-  AdminAccountingFinancialReportPeriodRow,
 } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/types/AdminAccountsFinancialReportsTypes';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 
 export function useAdminAccountsFinancialReportsData(
   period: AdminAccountingFinancialReportPeriod,
   customStartDate: string,
   customEndDate: string,
 ) {
-  const { selectedBranchId } = useAdminBranch();
-  const [liveMonthlyRows, setLiveMonthlyRows] = useState<AdminAccountingFinancialReportPeriodRow[]>([]);
-  const [liveCategories, setLiveCategories] = useState<AdminAccountingFinancialReportCategoryRow[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
+  const { selectedBranchId, selectedBranch } = useAdminBranch();
+  const branchId = selectedBranchId && selectedBranchId !== 'ALL' && selectedBranchId !== 'all' ? selectedBranchId : undefined;
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
+  const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
 
-  const loadReports = useCallback(async (isMounted?: () => boolean) => {
-    setIsLoading(true);
-    setIsError(false);
-    setErrorMessage(null);
-    try {
-      const res = await fetchAdminFinancialReports({
-        branchId: selectedBranchId,
+  const query = useQuery({
+    queryKey: adminAccountsFinancialReportsQueryKeys.report(scope, {
+      period,
+      startDate: period === 'custom' ? customStartDate : undefined,
+      endDate: period === 'custom' ? customEndDate : undefined,
+    }),
+    queryFn: () =>
+      fetchAdminFinancialReports({
+        branchId,
         ...(period === 'custom' && customStartDate && customEndDate
           ? { startDate: customStartDate, endDate: customEndDate }
           : {}),
-      });
-      if (isMounted && !isMounted()) return;
-      if (!res.success) {
-        const msg = res.message || 'Failed to load financial reports';
-        setIsError(true);
-        setErrorMessage(msg);
-        toast.error(msg, { id: 'admin-accounts-financial-reports-load-error' });
-        return;
-      }
-      if (!res.data || typeof res.data !== 'object') return;
-      const d = res.data;
-      const mRows = Array.isArray(d.monthly)
-        ? (d.monthly as Array<Record<string, unknown>>).map((m) => ({
-            month: String(m.month ?? ''),
-            incomeMinor: Number(m.incomeMinor ?? 0),
-            expenseMinor: Number(m.expenseMinor ?? 0),
-          }))
-        : [];
-      const cRows = Array.isArray(d.expenseByCategory)
-        ? (d.expenseByCategory as Array<Record<string, unknown>>).map((c) => ({
-            category: String(c.category ?? 'Miscellaneous'),
-            amountMinor: Number(c.amountMinor ?? 0),
-            pct: Number(c.pct ?? 0),
-          }))
-        : [];
-      setLiveMonthlyRows(mRows);
-      setLiveCategories(cRows);
-    } catch (err) {
-      if (isMounted && !isMounted()) return;
-      const msg = err instanceof Error ? err.message : 'Failed to load financial reports';
-      setLiveMonthlyRows([]);
-      setLiveCategories([]);
-      setIsError(true);
-      setErrorMessage(msg);
-      toast.error(msg, { id: 'admin-accounts-financial-reports-load-error' });
-    } finally {
-      if (!isMounted || isMounted()) setIsLoading(false);
-    }
-  }, [customEndDate, customStartDate, period, selectedBranchId]);
+      }),
+    placeholderData: keepPreviousData,
+  });
 
-  useEffect(() => {
-    let active = true;
-    void loadReports(() => active);
-    return () => { active = false; };
-  }, [loadReports]);
+  const liveMonthlyRows = useMemo(() => query.data?.monthlyRows ?? [], [query.data]);
+  const liveCategories = useMemo(() => query.data?.categories ?? [], [query.data]);
 
   const rows = useMemo(() => {
     if (period === 'monthly') return liveMonthlyRows;
     if (period === 'quarterly') {
       const groups = [
-        { month: 'Oct–Dec', source: liveMonthlyRows.slice(0, 3) },
-        { month: 'Jan–Mar', source: liveMonthlyRows.slice(3, 6) },
-        { month: 'Apr', source: liveMonthlyRows.slice(6) },
+        { month: t('PERIOD_OCT_DEC'), source: liveMonthlyRows.slice(0, 3) },
+        { month: t('PERIOD_JAN_MAR'), source: liveMonthlyRows.slice(3, 6) },
+        { month: t('PERIOD_APR'), source: liveMonthlyRows.slice(6) },
       ];
       return groups.map((group) => ({
         month: group.month,
@@ -93,7 +55,7 @@ export function useAdminAccountsFinancialReportsData(
       }));
     }
     if (period === 'custom') {
-      const label = customStartDate && customEndDate ? `${customStartDate.slice(5)} ~ ${customEndDate.slice(5)}` : 'Custom Window';
+      const label = customStartDate && customEndDate ? `${customStartDate.slice(5)} ~ ${customEndDate.slice(5)}` : t('CUSTOM_WINDOW');
       return [{
         month: label,
         incomeMinor: Math.round(liveMonthlyRows.reduce((sum, item) => sum + item.incomeMinor, 0)),
@@ -101,11 +63,20 @@ export function useAdminAccountsFinancialReportsData(
       }];
     }
     return [{
-      month: 'Period Total',
+      month: t('PERIOD_TOTAL'),
       incomeMinor: liveMonthlyRows.reduce((sum, item) => sum + item.incomeMinor, 0),
       expenseMinor: liveMonthlyRows.reduce((sum, item) => sum + item.expenseMinor, 0),
     }];
-  }, [period, customStartDate, customEndDate, liveMonthlyRows]);
+  }, [period, customStartDate, customEndDate, liveMonthlyRows, t]);
 
-  return { isLoading, isError, errorMessage, refetch: () => loadReports(), rows, sourceMonthly: liveMonthlyRows, sourceCategories: liveCategories };
+  return {
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    errorMessage: query.error instanceof Error ? query.error.message : t('LOAD_FAILED'),
+    refetch: () => query.refetch(),
+    rows,
+    sourceMonthly: liveMonthlyRows,
+    sourceCategories: liveCategories,
+  };
 }

@@ -6,7 +6,7 @@ import { AdminSettingsProfileHistoryPanel } from '@/app/frontend_admin/admin_set
 import { AdminSettingsProfileSubscriptionPanel } from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileSubscriptionPanel';
 import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import type { AdminSettingsProfileReadOnlyPanelsProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import {
   Building2,
   Camera,

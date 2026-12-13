@@ -7,13 +7,15 @@ import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogD
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { Check,ExternalLink,ShieldCheck } from 'lucide-react';
+import { displayValue } from '@/lib/display_value';
+import { Check,ExternalLink,Loader2,ShieldCheck } from 'lucide-react';
 import { useLocale,useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
 export function AdminAccountsExpensesApprovalModal({
   expense,
   open,
+  isSubmitting = false,
   onConfirm,
   onCancel,
 }: AdminAccountsExpensesApprovalModalProps) {
@@ -43,11 +45,11 @@ export function AdminAccountsExpensesApprovalModal({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <span className="text-muted-foreground">{t('BRANCH')}:</span>
-                <p className="font-semibold text-foreground">{expense.branchName ?? 'Downtown Central'}</p>
+                <p className="font-semibold text-foreground">{displayValue(expense.branchName)}</p>
               </div>
               <div>
                 <span className="text-muted-foreground">{t('REQUESTED_BY')}:</span>
-                <p className="font-semibold text-foreground">{expense.requestedBy ?? expense.paidBy}</p>
+                <p className="font-semibold text-foreground">{displayValue(expense.requestedBy ?? expense.paidBy)}</p>
               </div>
             </div>
 
@@ -98,17 +100,19 @@ export function AdminAccountsExpensesApprovalModal({
           <DialogFooter className="gap-2 pt-2">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onCancel}
-              className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
             >
               {t('CANCEL')}
             </button>
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={() => onConfirm(expense.id)}
-              className="inline-flex items-center gap-1.5 rounded-md bg-success px-4 py-2 text-sm font-medium text-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-success px-4 py-2 text-sm font-medium text-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success motion-safe:transition-colors disabled:opacity-60"
             >
-              <Check className="h-4 w-4" />
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
               <span>{t('APPROVE')}</span>
             </button>
           </DialogFooter>

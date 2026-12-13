@@ -6,8 +6,9 @@ import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogD
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { displayValue } from '@/lib/display_value';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, Loader2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -22,6 +23,7 @@ type RejectionReasonValues = z.infer<typeof RejectionReasonSchema>;
 export function AdminAccountsExpensesRejectionModal({
   expense,
   open,
+  isSubmitting = false,
   onConfirm,
   onCancel,
 }: AdminAccountsExpensesRejectionModalProps) {
@@ -76,7 +78,7 @@ export function AdminAccountsExpensesRejectionModal({
 
           <div className="rounded-lg border border-border bg-muted p-3 text-xs space-y-1">
             <p className="font-semibold text-foreground">{expense.description}</p>
-            <p className="text-muted-foreground">Branch: {expense.branchName ?? 'Downtown Central'}</p>
+            <p className="text-muted-foreground">{t('BRANCH')}: {displayValue(expense.branchName)}</p>
           </div>
 
           <div className="space-y-1.5">
@@ -88,26 +90,30 @@ export function AdminAccountsExpensesRejectionModal({
               id="rejection-reason"
               rows={3}
               required
+              aria-invalid={Boolean(errors.reason)}
+              aria-describedby={errors.reason ? 'rejection-reason-error' : undefined}
               {...register('reason')}
-              placeholder="e.g. Quotation too high / Item already covered under AMC / Unapproved personal item"
+              placeholder={t('REJECTION_REASON_PLACEHOLDER')}
               className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
-            {errors.reason?.message && <p className="text-xs text-destructive font-medium">{errors.reason.message}</p>}
+            {errors.reason?.message && <p id="rejection-reason-error" role="alert" className="text-xs text-destructive font-medium">{errors.reason.message}</p>}
           </div>
 
           <DialogFooter className="gap-2 pt-2">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onCancel}
-              className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
             >
               {t('CANCEL')}
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-medium text-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger motion-safe:transition-opacity"
+              disabled={isSubmitting}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-medium text-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger motion-safe:transition-opacity disabled:opacity-60"
             >
-              <X className="h-4 w-4" />
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <X className="h-4 w-4" aria-hidden="true" />}
               <span>{t('REJECT')}</span>
             </button>
           </DialogFooter>

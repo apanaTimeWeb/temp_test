@@ -98,15 +98,15 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
           </div>
         </div>
 
-        <DialogFooter className="mt-2 flex justify-between border-t border-border pt-3">
-          <button type="button" onClick={onClose} className="min-h-10 rounded-md border border-border px-4 text-xs font-medium text-text-primary hover:bg-surface-hover">
+        <DialogFooter className="mt-2 flex flex-wrap justify-between gap-2 border-t border-border pt-3">
+          <button type="button" onClick={onClose} className="min-h-11 rounded-md border border-border px-4 text-xs font-medium text-text-primary hover:bg-surface-hover">
             {t('BTN_CLOSE')}
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => sharePayrollSlipWhatsApp(record)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-success bg-success-bg px-4 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-success bg-success-bg px-4 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors cursor-pointer"
             >
               <MessageSquare size={14} />
               <span>WhatsApp Salary Slip</span>
@@ -114,7 +114,7 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-semibold text-on-primary hover:bg-primary-hover"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-semibold text-on-primary hover:bg-primary-hover"
             >
               <Printer size={15} />
               {t('BTN_PRINT')}

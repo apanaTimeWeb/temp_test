@@ -1,69 +1,43 @@
 // RESPONSIBILITY: Manage live seat-gap report loading and error surfacing for accounts_seat_gap_report.
-// DATA FLOW: AdminAccountsSeatGapReportPage -> useAdminAccountsSeatGapReportData -> API -> backend controller.
-import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'sonner';
+// DATA FLOW: AdminAccountsSeatGapReportPage -> useAdminAccountsSeatGapReportData -> TanStack Query -> API -> backend controller.
 import { fetchAdminSeatGapReport } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/api/admin_accounts_seat_gap_report.api';
-import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { adminAccountsSeatGapReportQueryKeys } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/api/admin_accounts_seat_gap_report.query_keys';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 
-export function useAdminAccountsSeatGapReportData() {
+export function useAdminAccountsSeatGapReportData(filters?: { shift?: string; status?: string }) {
+  const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
-  const [sourceRows, setSourceRows] = useState<AdminAccountingSeatGapRow[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const branchId = selectedBranchId && selectedBranchId !== 'ALL' && selectedBranchId !== 'all' ? selectedBranchId : undefined;
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
+  const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
 
-  const loadSeatGap = useCallback(async (isMounted?: () => boolean) => {
-    setIsLoading(true);
-    setIsError(false);
-    setErrorMessage(null);
-    try {
-      const res = await fetchAdminSeatGapReport(selectedBranchId);
-      if (isMounted && !isMounted()) return;
-      if (!res.success) {
-        const msg = res.message || 'Failed to load seat gap report';
-        setIsError(true);
-        setErrorMessage(msg);
-        toast.error(msg, { id: 'admin-seat-gap-load-error' });
-        return;
-      }
-      if (!res.data) return;
-      const rows = Array.isArray(res.data.rows) ? (res.data.rows as Array<Record<string, unknown>>) : [];
-      const mapped: AdminAccountingSeatGapRow[] = rows.map((r) => {
-        const lastOcc = String(r.lastOccupiedDate ?? '').slice(0, 10) || '—';
-        const revLossMinor = Number(r.revenueLossMinor ?? 0);
-        return {
-          seatNo: String(r.seatCode ?? r.seatId ?? '—'),
-          floor: String(r.floorLabel ?? 'Ground Floor'),
-          shift: String(r.shiftName ?? 'Morning') as AdminAccountingSeatGapRow['shift'],
-          lastOccupied: lastOcc,
-          lastOccupiedDate: lastOcc,
-          gapDays: Number(r.gapDays ?? 0),
-          dailyRateMinor: Number(r.estimatedDailyRateMinor ?? 0),
-          revenueLoss: Math.round(revLossMinor / 100),
-          revenueLossMinor: revLossMinor,
-          status: r.status === 'maintenance' ? 'maintenance' : 'vacant',
-          branchName: r.branchName ? String(r.branchName) : undefined,
-        };
-      });
-      setSourceRows(mapped);
-    } catch (err) {
-      if (isMounted && !isMounted()) return;
-      const msg = err instanceof Error ? err.message : 'Failed to load seat gap report';
-      setSourceRows([]);
-      setIsError(true);
-      setErrorMessage(msg);
-      toast.error(msg, { id: 'admin-seat-gap-load-error' });
-    } finally {
-      if (!isMounted || isMounted()) setIsLoading(false);
-    }
-  }, [selectedBranchId]);
+  const query = useQuery({
+    queryKey: adminAccountsSeatGapReportQueryKeys.list(scope, {
+      shift: filters?.shift,
+      status: filters?.status,
+    }),
+    queryFn: () =>
+      fetchAdminSeatGapReport({
+        branchId,
+        shift: filters?.shift,
+        status: filters?.status,
+      }),
+    placeholderData: keepPreviousData,
+  });
 
-  useEffect(() => {
-    let active = true;
-    void loadSeatGap(() => active);
-    return () => { active = false; };
-  }, [loadSeatGap]);
+  const sourceRows = useMemo(() => query.data ?? [], [query.data]);
 
-  return { sourceRows, isLoading, isError, errorMessage, refetch: () => loadSeatGap(), selectedBranch, isAllBranches };
+  return {
+    sourceRows,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    errorMessage: query.error instanceof Error ? query.error.message : t('LOAD_FAILED'),
+    refetch: () => query.refetch(),
+    selectedBranch,
+    isAllBranches,
+  };
 }

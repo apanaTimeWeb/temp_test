@@ -1,4 +1,4 @@
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 
 /** Canonical UI route contract for admin_dashboard/dashboard_overview. */
 export const ADMIN_DASHBOARD_OVERVIEW_ROUTES = {

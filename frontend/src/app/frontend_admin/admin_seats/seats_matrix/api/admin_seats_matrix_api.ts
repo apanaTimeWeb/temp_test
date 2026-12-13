@@ -1,6 +1,6 @@
 import { ADMIN_SEAT_MATRIX_URLS } from "@/app/frontend_admin/admin_seats/seats_matrix/config/admin_seats_matrix.url_config";
 import { AdminSeatMatrixSeatListSchema } from "@/app/frontend_admin/admin_seats/seats_matrix/schemas/AdminSeatsMatrixApiSchema";
-import { apiFetch, createIdempotencyKey } from "@/app/frontend_admin/lib/api";
+import { apiFetch } from "@/app/frontend_admin/lib/api";
 import { parseApiResponseData } from "@/lib/apiSchema";
 
 function normalizeSeatMatrixEnvelope(rawPayload: unknown): unknown {
@@ -29,15 +29,16 @@ function normalizeSeatMatrixEnvelope(rawPayload: unknown): unknown {
   };
 }
 
-export async function fetchAdminSeatMatrixSeatMatrix() {
-  const payload = await apiFetch<unknown>(ADMIN_SEAT_MATRIX_URLS.SEAT_MATRIX);
+export async function fetchAdminSeatMatrixSeatMatrix(branchId?: string) {
+  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const payload = await apiFetch<unknown>(`${ADMIN_SEAT_MATRIX_URLS.SEAT_MATRIX}${qs}`);
   return parseApiResponseData(normalizeSeatMatrixEnvelope(payload), AdminSeatMatrixSeatListSchema);
 }
 
-export async function updateAdminSeatMatrixStatus(seatId: string, status: string, idempotencyKey?: string) {
+export async function updateAdminSeatMatrixStatus(seatId: string, status: string, idempotencyKey: string) {
   const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_SEAT_MATRIX_URLS.SEAT_STATUS(seatId), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({ status }),
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
@@ -52,11 +53,11 @@ export async function createAdminMatrixSeat(
     seatCode: string;
     zoneLabel?: string;
   },
-  idempotencyKey?: string
+  idempotencyKey: string
 ) {
   const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_SEAT_MATRIX_URLS.SEATS, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {

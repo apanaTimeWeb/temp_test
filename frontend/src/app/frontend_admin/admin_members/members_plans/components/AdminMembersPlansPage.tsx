@@ -17,7 +17,8 @@ import {
   removeAdminPlansDemoPlan,
   upsertAdminPlansDemoPlan,
 } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Download, FileSpreadsheet, Plus, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
@@ -32,8 +33,8 @@ export default function AdminPlansPage() {
   const plansQuery = useAdminPlans(true);
   const { createMutation, updateMutation, deleteMutation } = useAdminPlansMutations();
   const plans: AdminPlansPlan[] = plansQuery.data ?? [];
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Inactive'>('all');
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'Active' | 'Inactive'>('status', 'all', { validValues: ['all', 'Active', 'Inactive'] });
 
   const visiblePlans = useMemo(
     () =>
@@ -132,7 +133,7 @@ export default function AdminPlansPage() {
           <button
             type="button"
             data-testid="admin_plans-AdminMembersPlansMain-control-001"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             onClick={handleCreate}
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
@@ -145,8 +146,8 @@ export default function AdminPlansPage() {
 
       <AdminMembersPlansPricingRuleSettings />
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-3 shadow-card">
-        <div className="relative min-w-[260px] max-w-sm flex-1">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="relative min-w-0 w-full sm:min-w-[240px] sm:max-w-sm sm:flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" aria-hidden="true" />
           <input
             maxLength={100}
@@ -154,17 +155,17 @@ export default function AdminPlansPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search plans by name, feature, duration, or branch..."
-            className="w-full rounded-xl border border-border bg-input py-2 pl-9 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 pl-9 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-xl border border-border bg-surface-highlight p-1">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-surface-highlight p-1">
             {(['all', 'Active', 'Inactive'] as const).map((status) => (
               <button
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors ${
+                className={`inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-xs font-semibold motion-safe:transition-colors ${
                   statusFilter === status ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -172,14 +173,14 @@ export default function AdminPlansPage() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={() => exportPlansCsv(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Export Plans to CSV">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => exportPlansCsv(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Export Plans to CSV">
               <Download size={14} strokeWidth={2} aria-hidden="true" /><span>CSV</span>
             </button>
-            <button type="button" onClick={() => exportPlansExcel(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Export Plans to Excel (.xls)">
+            <button type="button" onClick={() => exportPlansExcel(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Export Plans to Excel (.xls)">
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" /><span>Excel</span>
             </button>
-            <button type="button" onClick={() => printPlansCatalogHtml(visiblePlans, selectedBranch?.name)} disabled={visiblePlans.length === 0} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Print Plans Roster">
+            <button type="button" onClick={() => printPlansCatalogHtml(visiblePlans, selectedBranch?.name)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Print Plans Roster">
               <Printer size={14} strokeWidth={2} aria-hidden="true" /><span>Print</span>
             </button>
           </div>
@@ -189,7 +190,7 @@ export default function AdminPlansPage() {
       {plansQuery.isError ? (
         <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-6 text-danger-text">
           {t('LOAD_ERROR')}
-          <button type="button" className="ml-3 rounded-xl border border-danger px-3 py-1.5 text-xs font-semibold text-danger-text hover:opacity-90" onClick={() => { void plansQuery.refetch(); }}>
+          <button type="button" className="ml-3 inline-flex min-h-11 items-center rounded-xl border border-danger px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90" onClick={() => { void plansQuery.refetch(); }}>
             {t('RETRY')}
           </button>
         </div>

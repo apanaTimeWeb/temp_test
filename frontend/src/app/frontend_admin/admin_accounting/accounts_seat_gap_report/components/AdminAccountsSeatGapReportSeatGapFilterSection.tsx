@@ -5,6 +5,7 @@ import {
   ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS,
 } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/config/admin_accounts_seat_gap_report.url_config';
 import { Download, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export default function AdminAccountingSeatGapFilterSection({
   shift, status, search = '', onSearchChange, onFilterChange, onExport, canExport, exportBlockedLabel, labels,
@@ -19,12 +20,13 @@ export default function AdminAccountingSeatGapFilterSection({
   exportBlockedLabel: string;
   labels: { shift: string; status: string; allShifts: string; morning: string; afternoon: string; night: string; allStatus: string; vacant: string; maintenance: string; export: string };
 }) {
+  const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
   return (
     <section className="flex flex-wrap items-end gap-4" aria-label={labels.status}>
       {onSearchChange && (
         <div className="relative flex-1 min-w-[200px] max-w-xs">
           <label className="mb-1.5 block text-body font-medium text-text-primary" htmlFor="seat-gap-search">
-            Search
+            {t('SEARCH_LABEL')}
           </label>
           <div className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
@@ -32,7 +34,7 @@ export default function AdminAccountingSeatGapFilterSection({
               maxLength={30}
               id="seat-gap-search"
               type="text"
-              placeholder="Search seat no, floor, shift..."
+              placeholder={t('SEARCH_PLACEHOLDER')}
               className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}

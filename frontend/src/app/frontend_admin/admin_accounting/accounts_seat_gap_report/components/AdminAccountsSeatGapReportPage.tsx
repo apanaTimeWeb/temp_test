@@ -41,8 +41,28 @@ export function AdminAccountsSeatGapReportPage() {
       ? (initialStatus as (typeof ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS)[number])
       : 'all'
   );
-  const [search, setSearch] = useState('');
-  const { sourceRows, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches } = useAdminAccountsSeatGapReportData();
+  const [search, setSearch] = useState(searchParams.get('q') ?? '');
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const { sourceRows, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches } = useAdminAccountsSeatGapReportData({
+    shift: shiftFilter,
+    status: statusFilter,
+  });
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (debouncedSearch.trim()) params.set('q', debouncedSearch.trim());
+    else params.delete('q');
+    const nextStr = params.toString();
+    const curStr = searchParams.toString();
+    if (nextStr !== curStr) {
+      router.replace(`${pathname}${nextStr ? `?${nextStr}` : ''}`, { scroll: false });
+    }
+  }, [debouncedSearch, pathname, router, searchParams]);
 
   // Global Time Horizon State
   const [timeRange, setTimeRange] = useState<AdminAccountsSeatGapTimeHorizon>('this_month');
@@ -52,19 +72,19 @@ export function AdminAccountsSeatGapReportPage() {
   const timeRangeLabel = useMemo(() => {
     switch (timeRange) {
       case 'all':
-        return 'All Time';
+        return t('RANGE_ALL_TIME');
       case 'today':
-        return 'Today';
+        return t('RANGE_TODAY');
       case 'this_week':
-        return 'This Week';
+        return t('RANGE_THIS_WEEK');
       case 'this_month':
-        return 'This Month';
+        return t('RANGE_THIS_MONTH');
       case 'custom':
-        return 'Custom Range';
+        return t('RANGE_CUSTOM');
       default:
-        return 'All Time';
+        return t('RANGE_ALL_TIME');
     }
-  }, [timeRange]);
+  }, [timeRange, t]);
 
   useEffect(() => {
     const nextShift = searchParams.get('shift');
@@ -88,41 +108,25 @@ export function AdminAccountsSeatGapReportPage() {
     router.replace(`${pathname}${params.size ? `?${params.toString()}` : ''}`, { scroll: false });
   };
 
-  const horizonMultiplier = useMemo(() => {
-    switch (timeRange) {
-      case 'today':
-        return 0.05;
-      case 'this_week':
-        return 0.3;
-      case 'this_month':
-        return 1.0;
-      case 'custom':
-        return 0.65;
-      case 'all':
-      default:
-        return 1.0;
-    }
-  }, [timeRange]);
-
   const visible = useMemo(
     () =>
       sourceRows.filter((row) => {
         const matchBranch = isAllBranches || !selectedBranch || !row.branch || row.branch.toLowerCase().includes(selectedBranch.name.toLowerCase());
         const matchShift = shiftFilter === 'all' || row.shift === shiftFilter;
         const matchStatus = statusFilter === 'all' || row.status === statusFilter;
-        const q = search.trim().toLowerCase();
+        const q = debouncedSearch.trim().toLowerCase();
         const matchSearch = !q || row.seatNo.toLowerCase().includes(q) || row.floor.toLowerCase().includes(q) || row.shift.toLowerCase().includes(q);
         return matchBranch && matchShift && matchStatus && matchSearch;
       }),
-    [sourceRows, shiftFilter, statusFilter, search, isAllBranches, selectedBranch]
+    [sourceRows, shiftFilter, statusFilter, debouncedSearch, isAllBranches, selectedBranch]
   );
 
-  const totalLoss = Math.round(visible.reduce((sum, row) => sum + row.revenueLoss, 0) * horizonMultiplier);
+  const totalLoss = visible.reduce((sum, row) => sum + row.revenueLoss, 0);
 
   const exportCsv = () => {
     const csv = buildAdminAccountsSeatGapReportCsv(visible);
     downloadAdminAccountingCsv('admin-accounting-seat-gap-report.csv', csv);
-    toast.info(t('DEMO_EXPORTED'), { id: 'admin_accounts_assets-accounts_seat_gap_report-exported' });
+    toast.success(t('EXPORT_SUCCESS'), { id: 'admin_accounts_assets-accounts_seat_gap_report-exported' });
   };
 
   const columns: DataGridColumn<AdminAccountingSeatGapRow>[] = [
@@ -170,26 +174,26 @@ export function AdminAccountsSeatGapReportPage() {
         >
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{errorMessage || 'Failed to load seat gap report.'}</span>
+            <span>{errorMessage || t('LOAD_FAILED')}</span>
           </div>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Retry</span>
+            <span>{t('RETRY')}</span>
           </button>
         </div>
       )}
 
       {isLoading && sourceRows.length === 0 && (
-        <div role="status" aria-label="Loading seat gap report" className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
+        <div role="status" aria-label={t('LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
       )}
       <div className="flex flex-col gap-2">
         <div className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
           <TrendingUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-          <span>Seat Occupancy Efficiency</span>
+          <span>{t('OCCUPANCY_BADGE')}</span>
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('TITLE')}</h1>
         <p className="text-sm text-text-secondary">{t('SUBTITLE')}</p>

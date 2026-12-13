@@ -2,6 +2,17 @@
   "ADMIN_ACCOUNTS_DAILY_SETTLEMENT": {
     "TITLE": "Daily Cash Settlement & Handover Audit",
     "SUBTITLE": "Review, verify, and approve branch manager end-of-shift cash handovers, bank deposits, and drawer reconciliation.",
+    "BREADCRUMB": "Accounts / Daily Settlement",
+    "RETRY": "Retry",
+    "LOAD_ERROR": "Failed to load daily settlements.",
+    "DATE_ALL": "All Dates",
+    "DATE_TODAY": "Today",
+    "DATE_YESTERDAY": "Yesterday",
+    "DATE_PICK": "Pick Date",
+    "RECORDS_COUNT": "{count} records",
+    "DIRECT_COUNTER": "Direct Counter",
+    "REAUDIT_CLEAR": "Re-audit & Clear",
+    "PRINT_SUMMARY": "Print Summary",
     "LIVE_UNAVAILABLE": "Running in demonstration mode. Live backend sync is simulated.",
     "TABS": {
       "ALL": "All Settlements",

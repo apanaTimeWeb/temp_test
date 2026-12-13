@@ -9,7 +9,8 @@ import { AdminShiftsManagementKpiGrid } from '@/app/frontend_admin/admin_shifts/
 import { useAdminShiftsManagementData } from '@/app/frontend_admin/admin_shifts/shifts_management/hooks/useAdminShiftsManagementData';
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
 import { serializeAdminShiftsCsv } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/AdminShiftsManagementCsvUtils';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Clock, Download, Plus, Printer, Search, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -21,16 +22,20 @@ export function AdminShiftsManagementPage() {
   const fallbackBranchId = selectedBranch?.id ?? (branches && branches.length > 0 ? branches[0]?.id : undefined);
   const {
     shifts,
-    setShifts,
+    isLoading,
+    isError,
+    error,
+    refetch,
     handleToggleShiftActive,
     handleDeleteShift,
     handleSaveShift,
     handleAddShift: submitAddShift,
+    handleImportShifts: submitImportShifts,
   } = useAdminShiftsManagementData(selectedBranchId, selectedBranch?.name, branches ?? []);
   const handleAddShift = (newShift: AdminShiftsShift) => submitAddShift(newShift, fallbackBranchId);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'active' | 'inactive'>('status', 'all', { validValues: ['all', 'active', 'inactive'] });
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<AdminShiftsShift | null>(null);
@@ -138,7 +143,7 @@ export function AdminShiftsManagementPage() {
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-border bg-card p-4 shadow-card">
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 min-w-0 max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100}
@@ -146,18 +151,18 @@ export function AdminShiftsManagementPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search shifts by name, timing, or branch..."
-            className="w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             {(['all', 'active', 'inactive'] as const).map((filter) => (
               <button
                 key={filter}
                 type="button"
                 onClick={() => setStatusFilter(filter)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium uppercase tracking-wider motion-safe:transition-colors cursor-pointer ${
+                className={`inline-flex min-h-11 items-center rounded-md px-3 py-2 text-xs font-medium uppercase tracking-wider motion-safe:transition-colors cursor-pointer ${
                   statusFilter === filter ? 'bg-primary text-on-primary font-semibold' : 'bg-surface-highlight text-text-secondary hover:text-text-primary'
                 }`}
               >
@@ -168,7 +173,18 @@ export function AdminShiftsManagementPage() {
         </div>
       </div>
 
-      {visibleShifts.length === 0 ? (
+      {isError ? (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
+          <span>{error instanceof Error ? error.message : 'Failed to load shifts'}</span>
+          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            Retry
+          </button>
+        </div>
+      ) : isLoading && visibleShifts.length === 0 ? (
+        <div role="status" className="flex min-h-48 items-center justify-center rounded-xl border border-border bg-card p-6 text-sm text-text-secondary">
+          Loading shifts...
+        </div>
+      ) : visibleShifts.length === 0 ? (
         <div data-testid="admin_shifts-page-state-004" className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-6 text-center">
           <p data-testid="admin_shifts-page-state-005" className="mb-1 text-3xl">🕐</p>
           <p data-testid="admin_shifts-page-state-006" className="text-sm font-semibold text-text-primary">{t('noShiftsDefined')}</p>
@@ -198,7 +214,7 @@ export function AdminShiftsManagementPage() {
       <AdminShiftsManagementImportModal
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
-        onImportShifts={(newShifts) => setShifts((prev) => [...prev, ...newShifts])}
+        onImportShifts={(newShifts) => { void submitImportShifts(newShifts, fallbackBranchId); }}
         defaultBranchName={selectedBranch?.name || 'All Branches'}
       />
     </div>

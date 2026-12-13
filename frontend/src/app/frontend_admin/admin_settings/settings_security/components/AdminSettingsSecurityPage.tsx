@@ -6,7 +6,7 @@ import { ADMIN_SECURITY_EVENT_FILTERS,ADMIN_SECURITY_NAV_ITEMS } from '@/app/fro
 import useAdminSecurityTabState, { useAdminSecurityPolicySessions } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityTabState';
 import type { AdminSecurityEventFilter } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
 import { filterAdminSecurityEvents } from '@/app/frontend_admin/admin_settings/settings_security/utils/AdminSettingsSecurityEventUtils';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Lock,LogOut,MonitorSmartphone,Unlock,UserRoundCheck,UserRoundX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -29,7 +29,7 @@ export default function AdminSecurityPage() {
     toast.success(`Session for ${t(nameKey)} (${ip}) revoked and logged out successfully`, { id: `admin-security-revoke-${sessionId}` });
   };
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-4 p-6">
+    <div className="mx-auto w-full max-w-7xl space-y-4 p-4 sm:p-6">
       <header><h1 className="text-page-title font-bold text-text-primary">{t('PAGE_TITLE')}</h1><p className="mt-1 text-sm text-text-secondary">{t('PAGE_SUBTITLE')}</p></header>
       <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
         <nav aria-label={t('NAV_LABEL')} className="admin-card flex gap-2 overflow-x-auto lg:flex-col">
@@ -63,7 +63,7 @@ export default function AdminSecurityPage() {
                     toast.success('All other active sessions have been terminated successfully', { id: 'admin-security-revoke-all-other' });
                   }}
                   data-testid="admin-security-revoke-all-other-sessions-btn"
-                  className="inline-flex items-center gap-2 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
                 >
                   <LogOut size={14} aria-hidden="true" />
                   <span>Terminate All Other Sessions</span>

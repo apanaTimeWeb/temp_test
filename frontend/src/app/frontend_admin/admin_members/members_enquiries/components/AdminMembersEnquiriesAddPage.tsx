@@ -8,7 +8,7 @@ import {
   createAdminEnquiriesAddEnquirySchema,
   type AddEnquiryFormData,
 } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
@@ -56,7 +56,7 @@ export function AdminEnquiriesAddPage() {
       name: '',
       phone: '',
       preferredShift: '',
-      preferredBranch: selectedBranch?.name || 'Downtown Central',
+      preferredBranch: selectedBranch?.name || '',
       source: undefined,
       handledBy: '',
       notes: '',

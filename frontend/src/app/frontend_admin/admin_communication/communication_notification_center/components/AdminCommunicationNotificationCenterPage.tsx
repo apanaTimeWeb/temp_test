@@ -18,12 +18,14 @@ import {
   CheckCheck,
   Clock,
   IndianRupee,
+  Loader2,
   PhoneCall,
   RefreshCw,
   Search,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 const CATEGORY_ICON_CONFIG = {
   Finance: { box: 'border-success bg-success-bg text-success-text', Icon: IndianRupee },
@@ -45,12 +47,54 @@ function CategoryBadgeIcon({ category }: { category: string }) {
   );
 }
 
+const VALID_CATEGORIES = new Set<AdminCommunicationNotificationCategory>(
+  ADMIN_COMMUNICATION_NOTIFICATION_CATEGORIES.map((c) => c.id)
+);
+
 export function AdminCommunicationNotificationCenterPage() {
   const t = useTranslations('ADMIN_COMMUNICATION');
-  const [cat, setCat] = useState<AdminCommunicationNotificationCategory>('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const { notifs, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead } =
-    useAdminCommunicationNotificationCenterData();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const rawCat = searchParams.get('category') as AdminCommunicationNotificationCategory | null;
+  const [cat, setCat] = useState<AdminCommunicationNotificationCategory>(
+    rawCat && VALID_CATEGORIES.has(rawCat) ? rawCat : 'All'
+  );
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') ?? '');
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams.toString());
+    if (cat !== 'All') next.set('category', cat); else next.delete('category');
+    if (debouncedSearch.trim()) next.set('q', debouncedSearch.trim()); else next.delete('q');
+    const nextStr = next.toString();
+    const curStr = searchParams.toString();
+    if (nextStr !== curStr) {
+      router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
+    }
+  }, [cat, debouncedSearch, pathname, router, searchParams]);
+
+  const {
+    notifs,
+    isLoading,
+    isError,
+    errorMessage,
+    isMarkingAll,
+    refetch,
+    selectedBranch,
+    isAllBranches,
+    markAllRead,
+    toggleNotificationRead,
+  } = useAdminCommunicationNotificationCenterData({
+    category: cat,
+    search: debouncedSearch,
+  });
 
   const branchFiltered = notifs.filter((n) =>
     isAllBranches || !selectedBranch || !n.branch || n.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(n.branch.toLowerCase())
@@ -58,11 +102,11 @@ export function AdminCommunicationNotificationCenterPage() {
 
   const categoryFiltered = filterAdminCommunicationNotifications(branchFiltered, cat);
   const filtered = categoryFiltered.filter((n) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase().trim();
+    if (!debouncedSearch.trim()) return true;
+    const q = debouncedSearch.toLowerCase().trim();
     return (
-      (n.titleText ?? t(n.titleKey)).toLowerCase().includes(q) ||
-      (n.descriptionText ?? t(n.descriptionKey)).toLowerCase().includes(q) ||
+      (n.titleText ?? (n.titleKey ? t(n.titleKey) : '')).toLowerCase().includes(q) ||
+      (n.descriptionText ?? (n.descriptionKey ? t(n.descriptionKey) : '')).toLowerCase().includes(q) ||
       (n.branch || '').toLowerCase().includes(q) ||
       n.category.toLowerCase().includes(q)
     );
@@ -86,26 +130,26 @@ export function AdminCommunicationNotificationCenterPage() {
         >
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{errorMessage || 'Failed to load notifications.'}</span>
+            <span>{errorMessage || t('NOTIFICATION_LOAD_FAILED')}</span>
           </div>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Retry</span>
+            <span>{t('NOTIFICATION_RETRY')}</span>
           </button>
         </div>
       )}
 
       {isLoading && notifs.length === 0 && (
-        <div role="status" aria-label="Loading notifications" className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
+        <div role="status" aria-label={t('NOTIFICATION_LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 id="notification-center-title" className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary flex items-center gap-3">
+          <h1 id="notification-center-title" className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary flex flex-wrap items-center gap-3">
             <div className="h-9 w-9 rounded-xl bg-info-bg border border-info flex items-center justify-center text-primary-text shadow-xs">
               <Bell size={20} />
             </div>
@@ -113,23 +157,23 @@ export function AdminCommunicationNotificationCenterPage() {
             {unread > 0 && (
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-warning-text bg-warning-bg border border-warning px-2.5 py-0.5 rounded-full">
                 <span className="h-2 w-2 rounded-full bg-warning motion-safe:animate-pulse" />
-                {unread} Unread
+                {t('NOTIFICATION_UNREAD_BADGE', { count: unread })}
               </span>
             )}
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-text-secondary">
-            {t('NOTIFICATION_CENTER_UNREAD_COUNT', { count: unread })} across active library branches
+            {t('NOTIFICATION_CENTER_UNREAD_COUNT', { count: unread })}
           </p>
         </div>
 
         <button
           type="button"
           data-testid="admin_communication-page-control-001"
-          onClick={markAllRead}
-          className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-text-primary hover:bg-card-hover hover:border-primary motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-40 self-start sm:self-auto shadow-xs cursor-pointer"
-          disabled={unread === 0}
+          onClick={() => void markAllRead()}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-text-primary hover:bg-card-hover hover:border-primary motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-40 self-start sm:self-auto shadow-xs cursor-pointer"
+          disabled={unread === 0 || isMarkingAll}
         >
-          <CheckCheck size={15} strokeWidth={2} />
+          {isMarkingAll ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <CheckCheck size={15} strokeWidth={2} aria-hidden="true" />}
           <span>{t('NOTIFICATION_CENTER_MARK_ALL_READ')}</span>
         </button>
       </div>
@@ -152,7 +196,7 @@ export function AdminCommunicationNotificationCenterPage() {
                 key={c.id}
                 onClick={() => setCat(c.id)}
                 aria-pressed={isSelected}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
                   isSelected
                     ? 'border border-primary bg-primary text-on-primary shadow-xs'
                     : 'border border-border bg-card text-text-secondary hover:border-primary hover:text-text-primary hover:bg-card-hover'
@@ -177,9 +221,9 @@ export function AdminCommunicationNotificationCenterPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search alerts by title or branch..."
-            aria-label="Search notifications"
-            className="w-full h-8 pl-8 pr-3 text-xs rounded-xl border border-border bg-card text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs"
+            placeholder={t('NOTIFICATION_SEARCH_PLACEHOLDER')}
+            aria-label={t('NOTIFICATION_SEARCH_ARIA')}
+            className="min-h-11 w-full pl-8 pr-3 text-xs rounded-xl border border-border bg-card text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs"
           />
         </div>
       </div>
@@ -196,17 +240,17 @@ export function AdminCommunicationNotificationCenterPage() {
               </p>
               <p className="text-xs text-text-secondary mt-0.5">
                 {searchQuery.trim()
-                  ? `No notifications found matching "${searchQuery}".`
-                  : 'No pending alerts or notifications for the selected category.'}
+                  ? t('NOTIFICATION_EMPTY_SEARCH', { query: searchQuery })
+                  : t('NOTIFICATION_EMPTY_CATEGORY')}
               </p>
             </div>
             {searchQuery.trim() && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="text-xs font-semibold text-primary-text hover:underline cursor-pointer"
+                className="min-h-11 px-3 text-xs font-semibold text-primary-text hover:underline cursor-pointer"
               >
-                Clear Search
+                {t('NOTIFICATION_CLEAR_SEARCH')}
               </button>
             )}
           </div>
@@ -227,7 +271,7 @@ export function AdminCommunicationNotificationCenterPage() {
 
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-bold text-text-primary">{n.titleText ?? t(n.titleKey)}</span>
+                    <span className="text-sm font-bold text-text-primary">{n.titleText ?? (n.titleKey ? t(n.titleKey) : '—')}</span>
 
                     <span
                       data-testid={`admin_communication-notification-priority-${n.id}`}
@@ -263,28 +307,29 @@ export function AdminCommunicationNotificationCenterPage() {
                     )}
                   </div>
 
-                  <p className="text-xs text-text-secondary leading-relaxed pr-2">{n.descriptionText ?? t(n.descriptionKey)}</p>
+                  <p className="text-xs text-text-secondary leading-relaxed pr-2">{n.descriptionText ?? (n.descriptionKey ? t(n.descriptionKey) : '—')}</p>
                 </div>
               </div>
 
               <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
                 <div className="flex items-center gap-1.5 text-xs text-text-secondary">
                   <Clock size={12} className="text-text-secondary" />
-                  <span className="font-mono text-xs">{n.timeText ?? t(n.timeKey)}</span>
+                  <span className="font-mono text-xs">{n.timeText ?? (n.timeKey ? t(n.timeKey) : '—')}</span>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => toggleNotificationRead(n.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer ${
+                  onClick={() => void toggleNotificationRead(n.id)}
+                  disabled={n.read}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:cursor-default ${
                     !n.read
                       ? 'border-info bg-info-bg text-info-text hover:border-primary'
-                      : 'border-border bg-surface text-text-secondary hover:bg-card-hover hover:text-text-primary'
+                      : 'border-border bg-surface text-text-secondary'
                   }`}
-                  title={!n.read ? 'Mark as read' : 'Mark as unread'}
+                  title={!n.read ? t('NOTIFICATION_MARK_READ_TITLE') : t('NOTIFICATION_READ_TITLE')}
                 >
-                  <Check size={12} strokeWidth={2.5} />
-                  <span>{!n.read ? 'Mark Read' : 'Read'}</span>
+                  <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+                  <span>{!n.read ? t('NOTIFICATION_MARK_READ') : t('NOTIFICATION_READ')}</span>
                 </button>
               </div>
             </div>

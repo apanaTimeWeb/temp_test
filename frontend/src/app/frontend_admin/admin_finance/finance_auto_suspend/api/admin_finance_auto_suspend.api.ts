@@ -1,28 +1,46 @@
+import { z } from 'zod';
 import { ADMIN_FINANCE_AUTO_SUSPEND_API } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/config/admin_finance_auto_suspend.url_config';
-import { apiFetch as appApiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
+import {
+  AdminAutoSuspendExecuteResponseSchema,
+  AdminAutoSuspendRuleSchema,
+  AdminSuspendedMemberSchema,
+} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/schemas/admin_finance_auto_suspend.schemas';
 import { apiFetch } from '@/lib/api';
+
+function assertApiSuccess<T>(res: { success: boolean; data?: T; message?: string }, fallbackMsg: string): T {
+  if (!res.success || res.data === undefined) {
+    throw new Error(res.message && res.message.trim().length > 0 ? res.message : fallbackMsg);
+  }
+  return res.data;
+}
 
 export async function fetchAdminAutoSuspendRules(branchId?: string) {
   const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return appApiFetch<unknown>(`${ADMIN_FINANCE_AUTO_SUSPEND_API.RULES}${qs}`);
-}
-
-export async function fetchAdminAutoSuspendRulesEnvelope(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return apiFetch<unknown>(`${ADMIN_FINANCE_AUTO_SUSPEND_API.RULES}${qs}`, { method: 'GET' });
+  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_AUTO_SUSPEND_API.RULES}${qs}`, { method: 'GET' });
+  const data = assertApiSuccess(res, 'Failed to load auto-suspend rules.');
+  const list = Array.isArray(data) ? data : [data];
+  return z.array(AdminAutoSuspendRuleSchema).parse(list);
 }
 
 export async function fetchAdminSuspendedMembers(branchId?: string) {
   const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return apiFetch<unknown>(`${ADMIN_FINANCE_AUTO_SUSPEND_API.MEMBERS}${qs}`, { method: 'GET' });
+  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_AUTO_SUSPEND_API.MEMBERS}${qs}`, { method: 'GET' });
+  const data = assertApiSuccess(res, 'Failed to load suspended members.');
+  const rows = Array.isArray(data)
+    ? data
+    : typeof data === 'object' && data !== null && Array.isArray((data as { items?: unknown }).items)
+      ? (data as { items: unknown[] }).items
+      : [];
+  return z.array(AdminSuspendedMemberSchema).parse(rows);
 }
 
-export async function restoreAdminSuspendedMember(memberId: string, idempotencyKey?: string) {
-  return apiFetch<unknown>(ADMIN_FINANCE_AUTO_SUSPEND_API.MEMBER_BY_ID(memberId), {
+export async function restoreAdminSuspendedMember(memberId: string, idempotencyKey: string) {
+  const res = await apiFetch<unknown>(ADMIN_FINANCE_AUTO_SUSPEND_API.MEMBER_BY_ID(memberId), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({ status: 'ACTIVE' }),
   });
+  return assertApiSuccess(res, 'Failed to restore student access.');
 }
 
 export async function upsertAdminAutoSuspendRules(
@@ -32,19 +50,23 @@ export async function upsertAdminAutoSuspendRules(
     enabled?: boolean;
     sendWhatsappWarning?: boolean;
   },
-  idempotencyKey?: string
+  idempotencyKey: string,
 ) {
-  return appApiFetch<unknown>(ADMIN_FINANCE_AUTO_SUSPEND_API.RULES, {
+  const res = await apiFetch<unknown>(ADMIN_FINANCE_AUTO_SUSPEND_API.RULES, {
     method: 'PUT',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
+  const data = assertApiSuccess(res, 'Failed to update auto-suspend rule.');
+  return AdminAutoSuspendRuleSchema.parse(data);
 }
 
-export async function executeAdminAutoSuspend(branchId: string, idempotencyKey?: string) {
-  return appApiFetch<unknown>(ADMIN_FINANCE_AUTO_SUSPEND_API.EXECUTE(branchId), {
+export async function executeAdminAutoSuspend(branchId: string, idempotencyKey: string) {
+  const res = await apiFetch<unknown>(ADMIN_FINANCE_AUTO_SUSPEND_API.EXECUTE(branchId), {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({}),
   });
+  const data = assertApiSuccess(res, 'Failed to execute auto-suspend.');
+  return AdminAutoSuspendExecuteResponseSchema.parse(data);
 }

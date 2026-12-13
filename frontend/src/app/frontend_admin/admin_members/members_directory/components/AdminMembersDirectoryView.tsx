@@ -16,7 +16,7 @@ import type {
   AdminMembersDirectoryViewMAINDASHBOARDVIEWSSectionProps,
   AdminMembersDirectoryViewProps,
 } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { ArrowLeft, MessageSquare, RotateCcw, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';

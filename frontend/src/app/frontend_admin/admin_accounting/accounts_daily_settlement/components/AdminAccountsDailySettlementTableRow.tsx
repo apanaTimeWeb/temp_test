@@ -36,16 +36,16 @@ export function AdminAccountsDailySettlementTableRow({
       </td>
 
       <td className="px-4 py-3.5 whitespace-nowrap">
-        <p className="font-medium text-text-primary">{record.branchName}</p>
+        <p className="font-medium text-text-primary">{displayValue(record.branchName)}</p>
         {record.bankReferenceNumber ? (
-          <p className="text-xs font-mono text-text-secondary">Ref: {record.bankReferenceNumber}</p>
+          <p className="text-xs font-mono text-text-secondary">{record.bankReferenceNumber}</p>
         ) : (
-          <p className="text-xs italic text-text-secondary">Direct Counter</p>
+          <p className="text-xs italic text-text-secondary">{t('DIRECT_COUNTER')}</p>
         )}
       </td>
 
       <td className="px-4 py-3.5 whitespace-nowrap">
-        <p className="font-medium text-text-primary">{record.managerName}</p>
+        <p className="font-medium text-text-primary">{displayValue(record.managerName)}</p>
         {record.managerNotes && (
           <p className="text-xs text-text-secondary truncate max-w-[180px]" title={record.managerNotes}>
             {record.managerNotes}
@@ -148,18 +148,18 @@ export function AdminAccountsDailySettlementTableRow({
             <button
               type="button"
               onClick={() => onApprove(record)}
-              title="Re-audit and Clear"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-warning bg-warning-bg hover:opacity-90 px-3 py-1.5 text-xs font-semibold text-warning-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning min-h-[32px] motion-safe:transition-opacity"
+              title={t('REAUDIT_CLEAR')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-warning bg-warning-bg hover:opacity-90 px-3 py-1.5 text-xs font-semibold text-warning-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning min-h-11 motion-safe:transition-opacity"
             >
               <Check className="h-3.5 w-3.5 text-warning-text" aria-hidden="true" />
-              <span>Re-audit &amp; Clear</span>
+              <span>{t('REAUDIT_CLEAR')}</span>
             </button>
           )}
 
           {record.status === 'APPROVED' && (
             <span className="text-xs text-text-secondary flex items-center gap-1 font-medium">
               <Check className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
-              <span>{displayValue(record.approvedBy ?? 'Approved')}</span>
+              <span>{displayValue(record.approvedBy ?? t('STATUS.APPROVED'))}</span>
             </span>
           )}
 

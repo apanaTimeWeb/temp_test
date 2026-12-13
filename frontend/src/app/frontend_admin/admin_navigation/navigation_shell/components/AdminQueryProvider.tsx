@@ -1,5 +1,5 @@
 'use client';
-import type { AdminQueryProviderProps } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/types/AdminApplicationInfrastructureApplicationInfrastructureComponentsComponentTypes';
+import type { AdminQueryProviderProps } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/types/AdminApplicationInfrastructureApplicationInfrastructureComponentsComponentTypes';
 import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 

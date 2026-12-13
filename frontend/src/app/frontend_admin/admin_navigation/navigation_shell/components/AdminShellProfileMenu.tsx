@@ -2,7 +2,7 @@
 
 // RESPONSIBILITY: AdminShellProfileMenu component owned by application_infrastructure_components.
 
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import { ChevronDown, LogOut, User } from 'lucide-react';
 import Link from 'next/link';
 import type { RefObject } from 'react';

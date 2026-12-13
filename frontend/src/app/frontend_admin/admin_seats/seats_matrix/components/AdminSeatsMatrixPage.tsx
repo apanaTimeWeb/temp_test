@@ -21,7 +21,8 @@ import {
   exportSeatMatrixCsvFile,
   exportSeatMatrixExcelFile,
 } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/adminSeatsMatrixSpreadsheet';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { format } from 'date-fns';
 import { Clock, Filter, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -40,10 +41,10 @@ export function AdminSeatMatrixSeatMatrixPage() {
 
   const { selectedBranch, isAllBranches, branches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
-  const [activeTab, setActiveTab] = useState<(typeof ADMIN_SEAT_MATRIX_SHIFTS)[number]>('All');
-  const [statusFilter, setStatusFilter] = useState<SeatStatusFilter>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [activeTab, setActiveTab] = useAdminApplicationInfrastructureUrlQueryState<(typeof ADMIN_SEAT_MATRIX_SHIFTS)[number]>('shift', 'All', { validValues: ADMIN_SEAT_MATRIX_SHIFTS });
+  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<SeatStatusFilter>('status', 'all', { validValues: STATUS_FILTER_OPTIONS });
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [viewMode, setViewMode] = useAdminApplicationInfrastructureUrlQueryState<'grid' | 'table'>('view', 'grid', { validValues: ['grid', 'table'] });
   const [selectedSeat, setSelectedSeat] = useState<AdminSeatMatrixSeatMatrixViewModel | null>(null);
   const [date] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const [isBulkGenerateOpen, setIsBulkGenerateOpen] = useState(false);
@@ -153,7 +154,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(tab)}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold motion-safe:transition-colors ${
+                  className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-colors ${
                     isSelected ? 'bg-primary text-on-primary shadow-card' : 'border border-border bg-surface-highlight text-text-secondary hover:text-text-primary'
                   }`}
                 >
@@ -168,15 +169,15 @@ export function AdminSeatMatrixSeatMatrixPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2.5 flex-1 min-w-0 w-full sm:flex-row sm:flex-wrap sm:items-center">
             <div className="relative">
               <Filter size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(parseStatusFilter(e.target.value))}
                 aria-label="Filter seats by status"
-                className="pl-8 pr-7 py-2 text-xs rounded-xl border border-border bg-input text-text-primary font-semibold focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                className="min-h-11 w-full sm:w-auto pl-8 pr-7 py-2 text-xs rounded-xl border border-border bg-input text-text-primary font-semibold focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
               >
                 <option value="all">All Statuses ({branchFilteredSeats.length})</option>
                 <option value="free">Available Free ({branchFilteredSeats.filter((s) => s.status === 'free').length})</option>
@@ -186,7 +187,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
               </select>
             </div>
 
-            <div className="relative flex-1 min-w-[200px] max-w-sm">
+            <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px] sm:max-w-sm">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" aria-hidden="true" />
               <input
                 maxLength={100}
@@ -194,11 +195,11 @@ export function AdminSeatMatrixSeatMatrixPage() {
                 placeholder="Search seat (S-01), student, phone, plan..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-7 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary"
+                className="min-h-11 w-full pl-8 pr-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary"
               />
               {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
-                  <X size={13} aria-hidden="true" />
+                <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="inline-flex h-11 w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
+                  <X size={14} aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -209,6 +210,15 @@ export function AdminSeatMatrixSeatMatrixPage() {
           </span>
         </div>
       </div>
+
+      {seatMatrixQuery.isError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
+          <span>{seatMatrixQuery.error instanceof Error ? seatMatrixQuery.error.message : 'Failed to load seat matrix'}</span>
+          <button type="button" onClick={() => void seatMatrixQuery.refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            Retry
+          </button>
+        </div>
+      )}
 
       <AdminSeatsMatrixFloorPlanView
         viewMode={viewMode}
@@ -224,7 +234,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
         isOpen={isBulkGenerateOpen}
         onClose={() => setIsBulkGenerateOpen(false)}
         onGenerate={handleBulkGenerateSeats}
-        defaultBranchName={selectedBranch?.name || (activeBranchFilter !== 'All Branches' ? activeBranchFilter : 'Downtown Central')}
+        defaultBranchName={selectedBranch?.name || (activeBranchFilter !== 'All Branches' ? activeBranchFilter : '')}
         existingSeatIds={rawSeats.map((s) => s.id)}
       />
     </div>

@@ -11,13 +11,13 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback,useMemo,useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 
@@ -59,7 +59,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
     onCancel();
   };
 
-  const handleSave = form.handleSubmit((values) => {
+  const handleSave = form.handleSubmit(async (values) => {
     const enteredAmount = Number(values.amount);
     const requiresAdminApproval = enteredAmount > 2000;
     const newExpense: AdminAccountingExpense = {
@@ -72,19 +72,14 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
       mode: values.mode,
       notes: values.notes,
       status: requiresAdminApproval ? 'PENDING_APPROVAL' : 'APPROVED',
-      branchName: values.branchName || defaultBranchName || 'Main Branch',
+      branchName: values.branchName || defaultBranchName || undefined,
       requestedBy: values.paidBy,
       vendorName: values.vendorName || undefined,
-      voucherNo: `EXP-${(values.branchName || 'DEL').slice(0, 3).toUpperCase()}-26-${Math.floor(100 + Math.random() * 900)}`,
       isPettyCashRequest: values.mode === 'cash',
     };
-    onSaveExpense(newExpense);
+    const saved = await onSaveExpense(newExpense);
+    if (saved === false) return;
     form.reset(values);
-    if (requiresAdminApproval) {
-      toast.info(`High-value expense (> ${formatAdminAccountingCurrency(200000)}) queued in Pending Approval for Admin Review.`, { id: 'admin-accounts-expenses-demo-saved' });
-    } else {
-      toast.info(t('DEMO_SAVED'), { id: 'admin-accounts-expenses-demo-saved' });
-    }
     router.push(ADMIN_ACCOUNTS_EXPENSES_ROUTES.route);
   });
 
@@ -184,7 +179,10 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={requestCancel}>{t('CANCEL')}</button>
-          <button type="submit" className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? t('SAVING') : t('SAVE_EXPENSE')}</button>
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {form.formState.isSubmitting ? t('SAVING') : t('SAVE_EXPENSE')}
+          </button>
         </div>
       </form>
       <Dialog open={showDiscardDialog} onOpenChange={(open) => { setShowDiscardDialog(open); if (!open) setPendingHref(null); }}>

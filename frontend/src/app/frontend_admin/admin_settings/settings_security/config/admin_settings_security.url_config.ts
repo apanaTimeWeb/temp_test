@@ -12,6 +12,7 @@ export const ADMIN_SETTINGS_SECURITY_ROUTES = {
 export const ADMIN_SETTINGS_SECURITY_API = {
   GET: '/api/v1/admin/settings/security/policy',
   UPDATE: '/api/v1/admin/settings/security/policy',
+  FRAUD_ALERTS: '/api/v1/admin/settings/security/fraud-alerts',
 } as const;
 
 /** Backward-compatible route constant for existing consumers. */

@@ -24,7 +24,7 @@ import * as Suite0_Suite0_HarnessVitest from "vitest";
 import * as Suite0_Suite1_HarnessVitest from "vitest";
 import { vi, afterEach as suite0_suite0_afterEach,describe as suite0_suite0_describe,expect as suite0_suite0_expect,it as suite0_suite0_it,vi as suite0_suite0_vi,afterEach as suite0_suite1_afterEach,describe as suite0_suite1_describe,expect as suite0_suite1_expect,it as suite0_suite1_it,vi as suite0_suite1_vi,afterEach as suite0_suite2_afterEach,describe as suite0_suite2_describe,expect as suite0_suite2_expect,it as suite0_suite2_it,vi as suite0_suite2_vi,describe as suite1_describe,expect as suite1_expect,it as suite1_it } from "vitest";
 
-vi.mock("@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider", () => ({
+vi.mock("@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider", () => ({
     useAdminBranch: () => ({
         branches: [
             { id: "branch-1", name: "Downtown Central" },

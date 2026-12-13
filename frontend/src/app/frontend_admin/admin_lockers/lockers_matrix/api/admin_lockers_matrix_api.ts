@@ -1,11 +1,15 @@
-import { ADMIN_LOCKERS_URLS } from "@/app/frontend_admin/admin_lockers/lockers_matrix/config/admin_lockers_matrix.url_config";
-import { AdminLockersLockerListSchema } from "@/app/frontend_admin/admin_lockers/lockers_matrix/schemas/AdminLockersMatrixApiSchema";
-import { apiFetch, createIdempotencyKey } from "@/app/frontend_admin/lib/api";
-import { parseApiResponseData } from "@/lib/apiSchema";
+import { ADMIN_LOCKERS_URLS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/config/admin_lockers_matrix.url_config';
+import { AdminLockersLockerListSchema } from '@/app/frontend_admin/admin_lockers/lockers_matrix/schemas/AdminLockersMatrixApiSchema';
+import { apiFetch } from '@/lib/api';
+import { parseApiResponseData } from '@/lib/apiSchema';
 
 function normalizeLockersEnvelope(rawPayload: unknown): unknown {
   if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
   const env = rawPayload as Record<string, unknown>;
+  if (env.success === false) {
+    const msg = typeof env.message === 'string' && env.message.trim().length > 0 ? env.message : 'Failed to load lockers.';
+    throw new Error(msg);
+  }
   if (!Array.isArray(env.data)) return rawPayload;
   return {
     ...env,
@@ -21,8 +25,9 @@ function normalizeLockersEnvelope(rawPayload: unknown): unknown {
   };
 }
 
-export async function fetchAdminLockersLockers() {
-  const payload = await apiFetch<unknown>(ADMIN_LOCKERS_URLS.LOCKERS);
+export async function fetchAdminLockersLockers(branchId?: string) {
+  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const payload = await apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.LOCKERS}${qs}`);
   return parseApiResponseData(normalizeLockersEnvelope(payload), AdminLockersLockerListSchema);
 }
 
@@ -35,15 +40,15 @@ export async function updateAdminLockerMatrix(
     allottedDate?: string;
     expiryDate?: string;
   },
-  idempotencyKey?: string
+  idempotencyKey: string,
 ) {
   const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_LOCKERS_URLS.LOCKER_BY_ID(lockerId), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(patch),
   });
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to update locker status');
+  if (!res.success) {
+    throw new Error(res.message && res.message.trim().length > 0 ? res.message : 'Failed to update locker status');
   }
   return res;
 }

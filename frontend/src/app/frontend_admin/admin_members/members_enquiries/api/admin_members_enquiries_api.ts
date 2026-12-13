@@ -1,6 +1,7 @@
 import { ADMIN_MEMBERS_ENQUIRIES_API } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import type { AdminEnquiriesEnquiryDetail, Enquiry, EnquirySource, EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
+import { displayValue } from '@/lib/display_value';
 
 function mapBackendStatusToUi(status: unknown): EnquiryStatus {
   const s = String(status ?? '').trim().toUpperCase();
@@ -30,28 +31,33 @@ function extractArray(raw: unknown): Array<Record<string, unknown>> {
 }
 
 function mapRowToEnquiry(row: Record<string, unknown>): Enquiry {
-  const name = String(row.name ?? 'Lead');
-  const addedDate = String(row.enquiryDate ?? row.createdAt ?? '').slice(0, 10) || new Date().toISOString().slice(0, 10);
+  const name = displayValue(row.name);
+  const addedDate = String(row.enquiryDate ?? row.createdAt ?? '').slice(0, 10);
   const followUpsRaw = Array.isArray(row.followUps) ? (row.followUps as Array<Record<string, unknown>>) : [];
+  const rawInitials = name
+    .replace(/[^A-Za-z0-9\s]/g, '')
+    .trim()
+    .slice(0, 2)
+    .toUpperCase();
   return {
     id: String(row.id ?? ''),
     name,
     phone: String(row.phone ?? ''),
-    shift: String(row.preferredShift ?? 'Morning'),
+    shift: displayValue(row.preferredShift),
     status: mapBackendStatusToUi(row.status),
-    handledBy: String(row.handledBy ?? 'Admin'),
+    handledBy: displayValue(row.handledBy),
     addedDate,
     enquiryDate: addedDate,
-    avatar: name.trim().slice(0, 2).toUpperCase() || 'EN',
+    avatar: rawInitials || '—',
     preferredBranch: row.branchName ? String(row.branchName) : row.branchId ? String(row.branchId) : undefined,
     source: (row.source ? String(row.source) : undefined) as EnquirySource | undefined,
     notes: row.notes ? String(row.notes) : undefined,
     followUps: followUpsRaw.map((f, idx) => ({
       id: String(f.id ?? idx + 1),
       date: String(f.followUpDate ?? f.createdAt ?? '').slice(0, 10),
-      time: String(f.createdAt ?? '').slice(11, 16) || '09:00',
-      remark: String(f.remark ?? ''),
-      by: String(f.byStaff ?? 'Admin'),
+      time: String(f.createdAt ?? '').slice(11, 16),
+      remark: displayValue(f.remark),
+      by: displayValue(f.byStaff),
     })),
   };
 }
@@ -67,7 +73,10 @@ export async function fetchAdminEnquiries(branchId?: string): Promise<Enquiry[]>
 
 export async function fetchAdminEnquiryById(id: string): Promise<AdminEnquiriesEnquiryDetail | null> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.DETAIL(id), { method: 'GET' });
-  if (!res.success || !res.data) return null;
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to load enquiry details');
+  }
+  if (!res.data) return null;
   const base = mapRowToEnquiry(res.data);
   return {
     ...base,
@@ -78,7 +87,7 @@ export async function fetchAdminEnquiryById(id: string): Promise<AdminEnquiriesE
     isOverdue: Boolean(base.isOverdue),
     isToday: Boolean(base.isToday),
     isUpcoming: Boolean(base.isUpcoming),
-    handledBy: base.handledBy || 'Unassigned',
+    handledBy: displayValue(base.handledBy),
   };
 }
 
@@ -93,11 +102,11 @@ export async function createAdminEnquiry(
     notes?: string;
     enquiryDate?: string;
   },
-  idempotencyKey?: string
+  idempotencyKey: string
 ): Promise<Enquiry> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.LIST, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
@@ -106,10 +115,10 @@ export async function createAdminEnquiry(
   return mapRowToEnquiry(res.data);
 }
 
-export async function updateAdminEnquiryStatus(id: string, status: EnquiryStatus, idempotencyKey?: string): Promise<Enquiry> {
-  const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_ENQUIRIES_API.DETAIL(id)}/status`, {
+export async function updateAdminEnquiryStatus(id: string, status: EnquiryStatus, idempotencyKey: string): Promise<Enquiry> {
+  const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.STATUS(id), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({ status: mapUiStatusToBackend(status) }),
   });
   if (!res.success || !res.data) {
@@ -121,11 +130,11 @@ export async function updateAdminEnquiryStatus(id: string, status: EnquiryStatus
 export async function addAdminEnquiryFollowUp(
   id: string,
   payload: { followUpDate: string; remark: string; byStaff: string },
-  idempotencyKey?: string
+  idempotencyKey: string
 ): Promise<void> {
-  const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_ENQUIRIES_API.DETAIL(id)}/follow-ups`, {
+  const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.FOLLOW_UPS(id), {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
   if (!res.success) {

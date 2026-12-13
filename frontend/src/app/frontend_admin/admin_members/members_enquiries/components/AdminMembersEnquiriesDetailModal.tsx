@@ -79,17 +79,17 @@ export default function AdminMembersEnquiriesDetailModal({
           </div>
 
           <div className="flex items-center gap-2">
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Chat on WhatsApp">
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Chat on WhatsApp">
               <MessageSquare size={14} aria-hidden="true" />
               <span className="hidden sm:inline">WhatsApp</span>
             </a>
             {onNavigateFullPage && (
-              <button type="button" onClick={() => onNavigateFullPage(enquiry.id)} className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Open full page view">
+              <button type="button" onClick={() => onNavigateFullPage(enquiry.id)} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Open full page view">
                 <ExternalLink size={14} aria-hidden="true" />
                 <span className="hidden sm:inline">Full Page</span>
               </button>
             )}
-            <button type="button" onClick={onClose} className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Close dialog">
+            <button type="button" onClick={onClose} className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Close dialog">
               <X size={18} aria-hidden="true" />
             </button>
           </div>
@@ -99,19 +99,19 @@ export default function AdminMembersEnquiriesDetailModal({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-xl border border-border bg-surface-highlight p-3">
               <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={13} className="text-success-text" aria-hidden="true" /> Branch</span>
-              <p className="mt-1 text-sm font-semibold text-success-text truncate">{enquiry.preferredBranch || 'Downtown Hub'}</p>
+              <p className="mt-1 text-sm font-semibold text-success-text truncate">{enquiry.preferredBranch || '—'}</p>
             </div>
             <div className="rounded-xl border border-border bg-surface-highlight p-3">
               <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Clock size={13} className="text-info-text" aria-hidden="true" /> Shift</span>
-              <p className="mt-1 text-sm font-semibold text-text-primary truncate">{enquiry.shift || 'Flexible / Any'}</p>
+              <p className="mt-1 text-sm font-semibold text-text-primary truncate">{enquiry.shift || '—'}</p>
             </div>
             <div className="rounded-xl border border-border bg-surface-highlight p-3">
               <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Tag size={13} className="text-primary" aria-hidden="true" /> Lead Source</span>
-              <p className="mt-1 text-sm font-semibold text-text-primary truncate">{enquiry.source || 'Direct Walk-in'}</p>
+              <p className="mt-1 text-sm font-semibold text-text-primary truncate">{enquiry.source || '—'}</p>
             </div>
             <div className="rounded-xl border border-border bg-surface-highlight p-3">
               <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><UserCheck size={13} className="text-warning-text" aria-hidden="true" /> Handled By</span>
-              <p className="mt-1 text-sm font-semibold text-warning-text truncate">{enquiry.handledBy || 'Unassigned'}</p>
+              <p className="mt-1 text-sm font-semibold text-warning-text truncate">{enquiry.handledBy || '—'}</p>
             </div>
           </div>
 

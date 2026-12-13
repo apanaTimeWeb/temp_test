@@ -1,18 +1,28 @@
 import AdminDashboardOverviewMain from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardOverviewMain';
 import en from '@/app/frontend_admin/admin_dashboard/dashboard_overview/locales/admin_dashboard_overview_en.json';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render,screen,within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe,expect,it } from 'vitest';
+import { describe,expect,it,vi } from 'vitest';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => '/admin/admin_dashboard/dashboard_overview',
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 function renderOverview() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <NextIntlClientProvider locale="en" messages={en}>
-      <AdminDashboardOverviewMain />
-    </NextIntlClientProvider>,
+    <QueryClientProvider client={queryClient}>
+      <NextIntlClientProvider locale="en" messages={en}>
+        <AdminDashboardOverviewMain />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
 }
 

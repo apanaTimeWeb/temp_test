@@ -9,8 +9,9 @@ export const ADMIN_COMMUNICATION_COMPLAINTS_ROUTES = {
 } as const;
 
 export const ADMIN_COMMUNICATION_COMPLAINTS_API = {
-  /** Verified backend endpoint for admin complaints. */
+  /** Verified backend endpoints for admin complaints. */
   COMPLAINTS: '/api/v1/admin/communication/complaints',
+  STATUS: (id: string) => `/api/v1/admin/communication/complaints/${encodeURIComponent(id)}/status`,
 } as const;
 
 /** Preserves the existing canonical route export without creating a re-export facade. */

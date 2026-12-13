@@ -5,8 +5,17 @@ import {
   ADMIN_STAFF_ROSTER_FIXTURES,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/mocks/fixtures/admin_staff_attendance.fixtures';
 import { AdminStaffAttendanceHarness } from '@/app/frontend_admin/admin_staff/staff_attendance/tests/harness/AdminStaffAttendanceHarness';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent,render,screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach,describe,expect,it,vi } from 'vitest';
+
+function renderWithQueryClient(ui: ReactNode) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
 
 vi.mock('@/app/frontend_admin/admin_staff/staff_attendance/api/admin_staff_attendance.api', () => ({
   fetchAdminStaffAttendance: vi.fn(async () => ({ success: true, data: ADMIN_STAFF_ATTENDANCE_FIXTURES, message: 'OK' })),
@@ -21,7 +30,7 @@ describe('AdminStaffAttendanceRegressionSuite', () => {
     vi.clearAllMocks();
   });
   it('renders page header, KPI cards, and default attendance table', async () => {
-    render(
+    renderWithQueryClient(
       <AdminStaffAttendanceHarness>
         <AdminStaffAttendancePage />
       </AdminStaffAttendanceHarness>
@@ -38,7 +47,7 @@ describe('AdminStaffAttendanceRegressionSuite', () => {
   });
 
   it('switches between Daily Attendance Logs and Shift Duty Roster tabs', async () => {
-    render(
+    renderWithQueryClient(
       <AdminStaffAttendanceHarness>
         <AdminStaffAttendancePage />
       </AdminStaffAttendanceHarness>
@@ -54,7 +63,7 @@ describe('AdminStaffAttendanceRegressionSuite', () => {
   });
 
   it('filters attendance records when searching by name', async () => {
-    render(
+    renderWithQueryClient(
       <AdminStaffAttendanceHarness>
         <AdminStaffAttendancePage />
       </AdminStaffAttendanceHarness>
@@ -69,7 +78,7 @@ describe('AdminStaffAttendanceRegressionSuite', () => {
   });
 
   it('opens and closes the regularize punch dialog', async () => {
-    render(
+    renderWithQueryClient(
       <AdminStaffAttendanceHarness>
         <AdminStaffAttendancePage />
       </AdminStaffAttendanceHarness>
@@ -88,7 +97,7 @@ describe('AdminStaffAttendanceRegressionSuite', () => {
   });
 
   it('switches to leave requests tab and renders leave applications', async () => {
-    render(
+    renderWithQueryClient(
       <AdminStaffAttendanceHarness>
         <AdminStaffAttendancePage />
       </AdminStaffAttendanceHarness>

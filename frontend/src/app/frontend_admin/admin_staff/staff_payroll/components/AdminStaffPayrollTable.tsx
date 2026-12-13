@@ -77,7 +77,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-micro font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer motion-safe:transition-colors ${align === 'right' ? 'ml-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-micro font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer motion-safe:transition-colors ${align === 'right' ? 'ml-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -173,10 +173,10 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                   </td>
                   <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1.5">
-                      <button type="button" onClick={() => sharePayrollSlipWhatsApp(r)} title="Share Salary Slip on WhatsApp" aria-label="Share Salary Slip on WhatsApp" className="inline-flex h-8 items-center gap-1 rounded-xl border border-success bg-success-bg px-2 py-1 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs">
+                      <button type="button" onClick={() => sharePayrollSlipWhatsApp(r)} title="Share Salary Slip on WhatsApp" aria-label="Share Salary Slip on WhatsApp" className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-2.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs">
                         <MessageSquare size={13} /><span className="hidden xl:inline">WA</span>
                       </button>
-                      <button type="button" onClick={() => onOpenSlip(r)} title={t('ACTION_SLIP')} aria-label={t('ACTION_SLIP')} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-xs">
+                      <button type="button" onClick={() => onOpenSlip(r)} title={t('ACTION_SLIP')} aria-label={t('ACTION_SLIP')} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-xs">
                         <FileText size={13} /><span className="hidden sm:inline">Slip</span>
                       </button>
                       <button
@@ -185,7 +185,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                         onClick={() => onOpenDisburse(r)}
                         title={t('ACTION_DISBURSE')}
                         aria-label={t('ACTION_DISBURSE')}
-                        className={`inline-flex h-8 items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold motion-safe:transition-all shadow-xs ${
+                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-all shadow-xs ${
                           isDisbursed ? 'bg-surface border border-border text-text-disabled cursor-not-allowed' : 'bg-success hover:opacity-90 text-on-primary cursor-pointer'
                         }`}
                       >

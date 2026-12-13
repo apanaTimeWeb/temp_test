@@ -57,7 +57,7 @@ describe('AdminFinanceRefundDetailModal & Table Controls', () => {
       />,
     );
 
-    expect(screen.getByLabelText(/Download refund voucher for Aditi Rao/i)).toBeTruthy();
+    expect(screen.getAllByLabelText(/Download refund voucher for Aditi Rao/i).length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/Send notification to Aditi Rao/i)).toBeTruthy();
   });
 

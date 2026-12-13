@@ -10,6 +10,7 @@ import {
   exportFinancialReportExcel,
   printFinancialReport,
 } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsExporter';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +21,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock('@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
   useAdminBranch: () => ({
     selectedBranchId: 'ALL',
     selectedBranch: null,
@@ -46,10 +47,13 @@ describe('Admin Accounts Financial Reports Controls', () => {
   });
 
   it('renders Custom Date Picker button and inputs on Financial Reports page', () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <NextIntlClientProvider locale="en" messages={financialReportsMessages}>
-        <AdminAccountsFinancialReportsPage />
-      </NextIntlClientProvider>,
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider locale="en" messages={financialReportsMessages}>
+          <AdminAccountsFinancialReportsPage />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
     );
 
     const customBtn = screen.getByRole('button', { name: /Custom Range/i });

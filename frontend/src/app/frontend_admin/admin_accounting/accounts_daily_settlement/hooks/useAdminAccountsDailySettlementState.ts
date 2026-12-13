@@ -1,60 +1,84 @@
+// DATA FLOW: TanStack Query (fetchDailySettlements) + UI filter/modal state -> AdminAccountsDailySettlementPage
 'use client';
 
 import { fetchDailySettlements } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
+import { adminAccountsDailySettlementKeys } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.query_keys';
 import type {
+  DailySettlementFilterParams,
   DailySettlementRecord,
   SettlementStatus,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 
 export type TabFilter = 'ALL' | SettlementStatus;
 
-export function useAdminAccountsDailySettlementState(
-  initialRecords?: DailySettlementRecord[]
-) {
-  const [records, setRecords] = useState<DailySettlementRecord[]>(() => initialRecords ?? []);
-  const [isLoading, setIsLoading] = useState(initialRecords === undefined);
-  const [isError, setIsError] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+/** Manages live daily settlement queries, debounced search, URL sync, and modal selection state. */
+export function useAdminAccountsDailySettlementState(initialRecords?: DailySettlementRecord[]) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-  const loadSettlements = useCallback(async (isMounted?: () => boolean) => {
-    setIsLoading(true);
-    setIsError(false);
-    setErrorMessage(null);
-    try {
-      const rows = await fetchDailySettlements();
-      if (isMounted && !isMounted()) return;
-      setRecords(rows);
-    } catch (err) {
-      if (isMounted && !isMounted()) return;
-      const msg = err instanceof Error ? err.message : 'Failed to load daily settlements';
-      setRecords([]);
-      setIsError(true);
-      setErrorMessage(msg);
-      toast.error(msg, { id: 'admin-daily-settlement-load-error' });
-    } finally {
-      if (!isMounted || isMounted()) setIsLoading(false);
-    }
-  }, []);
+  const initialStatus = searchParams.get('status');
+  const validInitialTab: TabFilter =
+    initialStatus === 'PENDING_APPROVAL' || initialStatus === 'APPROVED' || initialStatus === 'DISCREPANCY_FLAGGED'
+      ? initialStatus
+      : 'ALL';
 
-  useEffect(() => {
-    if (initialRecords !== undefined) return;
-    let active = true;
-    void loadSettlements(() => active);
-    return () => {
-      active = false;
-    };
-  }, [initialRecords, loadSettlements]);
-  const [tabFilter, setTabFilter] = useState<TabFilter>('ALL');
-  const [branchFilter, setBranchFilter] = useState<string>('ALL');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [tabFilter, setTabFilterState] = useState<TabFilter>(validInitialTab);
+  const [branchFilter, setBranchFilter] = useState<string>(searchParams.get('branchId') ?? 'ALL');
+  const [searchQuery, setSearchQuery] = useState<string>(searchParams.get('q') ?? '');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>(searchParams.get('q') ?? '');
   const [approvingRecord, setApprovingRecord] = useState<DailySettlementRecord | null>(null);
   const [flaggingRecord, setFlaggingRecord] = useState<DailySettlementRecord | null>(null);
 
+  // Debounce search input >= 300ms per Gate 6 performance budget
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const setTabFilter = useCallback(
+    (next: TabFilter) => {
+      setTabFilterState(next);
+      const params = new URLSearchParams(searchParams.toString());
+      if (next === 'ALL') params.delete('status');
+      else params.set('status', next);
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+
+  const queryFilters: DailySettlementFilterParams = useMemo(
+    () => ({
+      ...(branchFilter !== 'ALL' ? { branchId: branchFilter } : {}),
+      ...(tabFilter !== 'ALL' ? { status: tabFilter } : {}),
+    }),
+    [branchFilter, tabFilter],
+  );
+
+  const queryScope = useMemo(
+    () => ({ branchId: branchFilter !== 'ALL' ? branchFilter : undefined }),
+    [branchFilter],
+  );
+
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: adminAccountsDailySettlementKeys.list(queryScope, queryFilters),
+    queryFn: () => fetchDailySettlements(queryFilters),
+    enabled: initialRecords === undefined,
+    initialData: initialRecords,
+    placeholderData: keepPreviousData,
+  });
+
+  const records = useMemo(() => data ?? initialRecords ?? [], [data, initialRecords]);
+
   const availableBranches = useMemo(() => {
     const branchMap = new Map<string, string>();
-    records.forEach((r) => branchMap.set(r.branchId, r.branchName));
+    records.forEach((r) => {
+      if (r.branchId && r.branchName) branchMap.set(r.branchId, r.branchName);
+    });
     return Array.from(branchMap.entries()).map(([id, name]) => ({ id, name }));
   }, [records]);
 
@@ -68,8 +92,8 @@ export function useAdminAccountsDailySettlementState(
       ) {
         return false;
       }
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
+      if (debouncedSearch) {
+        const query = debouncedSearch.toLowerCase();
         const matchesManager = r.managerName.toLowerCase().includes(query);
         const matchesBranch = r.branchName.toLowerCase().includes(query);
         const matchesRef = r.bankReferenceNumber?.toLowerCase().includes(query) ?? false;
@@ -77,19 +101,16 @@ export function useAdminAccountsDailySettlementState(
       }
       return true;
     });
-  }, [records, tabFilter, branchFilter, searchQuery]);
+  }, [records, tabFilter, branchFilter, debouncedSearch]);
 
-  const updateRecordStatus = useCallback((id: string, updates: Partial<DailySettlementRecord>) => {
-    setRecords((prev) => prev.map((r) => (r.id === id ? { ...r, ...updates } : r)));
-  }, []);
+  const errorMessage = error instanceof Error ? error.message : null;
 
   return {
     records,
-    setRecords,
-    isLoading,
+    isLoading: initialRecords === undefined ? isLoading : false,
     isError,
     errorMessage,
-    refetch: () => loadSettlements(),
+    refetch,
     filteredRecords,
     tabFilter,
     setTabFilter,
@@ -102,6 +123,5 @@ export function useAdminAccountsDailySettlementState(
     setApprovingRecord,
     flaggingRecord,
     setFlaggingRecord,
-    updateRecordStatus,
   };
 }

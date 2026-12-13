@@ -8,7 +8,7 @@ import { AdminDashboardOperationsPulse } from '@/app/frontend_admin/admin_dashbo
 import { AdminDashboardOverviewKpis } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardOverviewKpis';
 import { ADMIN_DASHBOARD_DESTINATIONS } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
 import { useAdminDashboardOverviewData } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/hooks/useAdminDashboardOverviewData';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import {
   Armchair,
   Building2,
@@ -23,7 +23,10 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+const VALID_RANGES = new Set<AdminDashboardTimeRange>(['today', 'this_week', 'this_month', 'custom']);
 
 /**
  * Renders the canonical dashboard landing page for the multi-library Admin.
@@ -31,10 +34,28 @@ import { useState } from 'react';
  */
 export default function AdminDashboardOverviewMain() {
   const t = useTranslations('ADMIN_DASHBOARD');
-  const [timeRange, setTimeRange] = useState<AdminDashboardTimeRange>('this_month');
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
-  const { selectedBranchId, isSyncing, remoteOverview, rawMetrics, dynamicRevenue, handleSyncOverview } =
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const rawRange = searchParams.get('range') as AdminDashboardTimeRange | null;
+  const [timeRange, setTimeRange] = useState<AdminDashboardTimeRange>(rawRange && VALID_RANGES.has(rawRange) ? rawRange : 'this_month');
+  const [customStartDate, setCustomStartDate] = useState(searchParams.get('from') ?? '');
+  const [customEndDate, setCustomEndDate] = useState(searchParams.get('to') ?? '');
+
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams.toString());
+    if (timeRange !== 'this_month') next.set('range', timeRange); else next.delete('range');
+    if (timeRange === 'custom' && customStartDate) next.set('from', customStartDate); else next.delete('from');
+    if (timeRange === 'custom' && customEndDate) next.set('to', customEndDate); else next.delete('to');
+    const nextStr = next.toString();
+    const curStr = searchParams.toString();
+    if (nextStr !== curStr) {
+      router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
+    }
+  }, [timeRange, customStartDate, customEndDate, pathname, router, searchParams]);
+
+  const { selectedBranchId, isSyncing, isError, errorMessage, remoteOverview, rawMetrics, dynamicRevenue, handleSyncOverview } =
     useAdminDashboardOverviewData(timeRange, customStartDate, customEndDate);
 
   const periodLabel = timeRange === 'today' ? t('HORIZON_TODAY') : timeRange === 'this_week' ? t('HORIZON_THIS_WEEK') : timeRange === 'custom' ? t('HORIZON_CUSTOM_RANGE') : t('HORIZON_THIS_MONTH');
@@ -91,6 +112,19 @@ export default function AdminDashboardOverviewMain() {
 
   return (
     <div className="w-full space-y-6 text-text-primary">
+      {isError && (
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={handleSyncOverview}
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+          >
+            <RefreshCw size={14} aria-hidden="true" />
+            <span>{t('SYNC_CENTRAL_BTN')}</span>
+          </button>
+        </div>
+      )}
       {/* ── Executive Header Banner ── */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-colors space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -106,7 +140,7 @@ export default function AdminDashboardOverviewMain() {
               type="button"
               onClick={handleSyncOverview}
               disabled={isSyncing}
-              className="inline-flex items-center gap-2 min-h-10 px-4 rounded-xl border border-border bg-primary-subtle text-xs font-bold text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-sm disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl border border-border bg-primary-subtle text-xs font-bold text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-sm disabled:opacity-60 cursor-pointer"
               title={t('SYNC_CENTRAL_TITLE')}
             >
               <RefreshCw size={14} className={isSyncing ? 'motion-safe:animate-spin text-primary' : 'text-primary'} aria-hidden="true" />
@@ -123,28 +157,28 @@ export default function AdminDashboardOverviewMain() {
             </span>
             <Link
               href={ADMIN_ROUTES.MEMBERS_DIRECTORY}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-colors cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-colors cursor-pointer"
             >
               <Users size={13} aria-hidden="true" />
               <span>{t('QUICK_MEMBERS')}</span>
             </Link>
             <Link
               href={ADMIN_ROUTES.SEATS_MATRIX}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-info-bg text-info-text border border-info hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-info-bg text-info-text border border-info hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity cursor-pointer"
             >
               <LayoutGrid size={13} aria-hidden="true" />
               <span>{t('QUICK_SEAT_MATRIX')}</span>
             </Link>
             <Link
               href={ADMIN_ROUTES.FINANCE_PAYMENTS}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success-bg text-success-text border border-success hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-success-bg text-success-text border border-success hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity cursor-pointer"
             >
               <CreditCard size={13} aria-hidden="true" />
               <span>{t('QUICK_FINANCE')}</span>
             </Link>
             <Link
               href={ADMIN_ROUTES.ACCOUNTS_DAILY_SETTLEMENT}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-bg text-purple border border-border hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-bg text-purple border border-border hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity cursor-pointer"
             >
               <Receipt size={13} aria-hidden="true" />
               <span>{t('QUICK_SETTLEMENT')}</span>
@@ -170,7 +204,7 @@ export default function AdminDashboardOverviewMain() {
                 key={opt.id}
                 type="button"
                 onClick={() => setTimeRange(opt.id)}
-                className={`min-h-8 px-3.5 py-1 text-xs font-bold rounded-lg motion-safe:transition-colors cursor-pointer ${
+                className={`min-h-11 px-3.5 py-1 text-xs font-bold rounded-lg motion-safe:transition-colors cursor-pointer ${
                   timeRange === opt.id
                     ? 'bg-primary text-on-primary shadow-card'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -190,7 +224,7 @@ export default function AdminDashboardOverviewMain() {
                   type="date"
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="px-2.5 py-1 bg-input border border-border rounded-lg text-xs text-text-primary outline-none focus:border-border-focus"
+                  className="min-h-11 px-2.5 py-1 bg-input border border-border rounded-lg text-xs text-text-primary outline-none focus:border-border-focus"
                 />
               </label>
               <label className="flex items-center gap-1.5 text-text-secondary">
@@ -199,7 +233,7 @@ export default function AdminDashboardOverviewMain() {
                   type="date"
                   value={customEndDate}
                   onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="px-2.5 py-1 bg-input border border-border rounded-lg text-xs text-text-primary outline-none focus:border-border-focus"
+                  className="min-h-11 px-2.5 py-1 bg-input border border-border rounded-lg text-xs text-text-primary outline-none focus:border-border-focus"
                 />
               </label>
               {(customStartDate || customEndDate) && (
@@ -209,10 +243,10 @@ export default function AdminDashboardOverviewMain() {
                     setCustomStartDate('');
                     setCustomEndDate('');
                   }}
-                  className="p-1 text-text-secondary hover:text-danger-text rounded motion-safe:transition-colors"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center p-1 text-text-secondary hover:text-danger-text rounded motion-safe:transition-colors"
                   title={t('CLEAR_CUSTOM_DATES')}
                 >
-                  <X size={13} aria-hidden="true" />
+                  <X size={14} aria-hidden="true" />
                 </button>
               )}
             </div>

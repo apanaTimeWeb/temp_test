@@ -1,7 +1,70 @@
 import { ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/config/admin_accounts_seat_gap_report.url_config';
+import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
 import { apiFetch } from '@/lib/api';
+import { displayValue } from '@/lib/display_value';
+import { z } from 'zod';
 
-export async function fetchAdminSeatGapReport(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return apiFetch<Record<string, unknown>>(`${ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API.SEAT_GAP}${qs}`, { method: 'GET' });
+const RawSeatGapRowSchema = z.object({
+  seatId: z.union([z.string(), z.number()]).optional(),
+  seatCode: z.string().optional(),
+  floorLabel: z.string().optional(),
+  shiftName: z.string().optional(),
+  lastOccupiedDate: z.string().nullable().optional(),
+  gapDays: z.coerce.number().finite().optional(),
+  estimatedDailyRateMinor: z.coerce.number().finite().optional(),
+  revenueLossMinor: z.coerce.number().finite().optional(),
+  status: z.string().optional(),
+  branchName: z.string().optional(),
+}).passthrough();
+
+const RawSeatGapPayloadSchema = z.object({
+  rows: z.array(RawSeatGapRowSchema).optional(),
+}).passthrough();
+
+export async function fetchAdminSeatGapReport(params?: {
+  branchId?: string;
+  shift?: string;
+  status?: string;
+}): Promise<AdminAccountingSeatGapRow[]> {
+  const qs = new URLSearchParams();
+  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
+    qs.set('branchId', params.branchId);
+  }
+  if (params?.shift && params.shift !== 'all') {
+    qs.set('shift', params.shift);
+  }
+  if (params?.status && params.status !== 'all') {
+    qs.set('status', params.status);
+  }
+  const url = qs.toString()
+    ? `${ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API.SEAT_GAP}?${qs.toString()}`
+    : ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API.SEAT_GAP;
+
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to load seat gap report');
+  }
+
+  const parsed = RawSeatGapPayloadSchema.safeParse(res.data);
+  if (!parsed.success) {
+    throw new Error('Invalid seat gap report payload returned from server.');
+  }
+
+  return (parsed.data.rows ?? []).map((r) => {
+    const lastOcc = String(r.lastOccupiedDate ?? '').slice(0, 10) || '—';
+    const revLossMinor = Number(r.revenueLossMinor ?? 0);
+    return {
+      seatNo: displayValue(r.seatCode ?? r.seatId),
+      floor: displayValue(r.floorLabel),
+      shift: displayValue(r.shiftName, 'Morning') as AdminAccountingSeatGapRow['shift'],
+      lastOccupied: lastOcc,
+      lastOccupiedDate: lastOcc,
+      gapDays: Number(r.gapDays ?? 0),
+      dailyRateMinor: Number(r.estimatedDailyRateMinor ?? 0),
+      revenueLoss: Math.round(revLossMinor / 100),
+      revenueLossMinor: revLossMinor,
+      status: r.status === 'maintenance' ? 'maintenance' : 'vacant',
+      branchName: r.branchName ? String(r.branchName) : undefined,
+    };
+  });
 }

@@ -4,7 +4,7 @@
 import {
 ADMIN_NAVIGATION_GROUPS,
 } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar_navigation_constants';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import type { AdminNavigationSidebarProps } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/types/AdminNavigationSidebarComponentTypes';
 import {
 isGroupActive,
@@ -66,13 +66,15 @@ export function AdminNavigationSidebar({
   const sidebarRef = useRef<HTMLElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
 
-  // Focus trap and accessibility for mobile drawer
+  // Focus trap, body scroll lock, and accessibility for mobile drawer
   useEffect(() => {
     if (!mobileOpen) {
       previouslyFocusedRef.current?.focus();
       previouslyFocusedRef.current = null;
       return;
     }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     previouslyFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const focusable = () =>
       sidebarRef.current?.querySelectorAll<HTMLElement>(
@@ -95,6 +97,7 @@ export function AdminNavigationSidebar({
       }
       const firstItem = items[0],
         lastItem = items[items.length - 1];
+      if (!firstItem || !lastItem) return;
       if (event.shiftKey && document.activeElement === firstItem) {
         event.preventDefault();
         lastItem.focus();
@@ -104,7 +107,10 @@ export function AdminNavigationSidebar({
       }
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [mobileOpen, closeMobile]);
 
   // Determine active group based on current pathname
@@ -182,7 +188,7 @@ export function AdminNavigationSidebar({
           <button
             data-testid="admin_sidebar-AdminNavigationSidebar-control-001"
             type="button"
-            className="admin-sidebar-toggle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="admin-sidebar-toggle min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             onClick={mobileOpen ? closeMobile : toggle}
             aria-label={mobileOpen ? t('CLOSE_SIDEBAR') : t('TOGGLE_SIDEBAR')}
           >
@@ -244,7 +250,7 @@ export function AdminNavigationSidebar({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="admin-sidebar-search-empty-btn"
+                className="admin-sidebar-search-empty-btn min-h-11"
                 data-testid="admin-sidebar-search-empty-clear"
               >
                 {t('CLEAR_SEARCH') ?? 'Clear search'}

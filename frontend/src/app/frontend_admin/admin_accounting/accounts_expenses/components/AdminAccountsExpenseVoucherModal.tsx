@@ -6,6 +6,7 @@ import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accoun
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { displayValue } from '@/lib/display_value';
 import {
   Building2, CheckCircle2, Clock, CreditCard, ExternalLink, FileText,
   Printer, Receipt, Share2, Tag, User, X, XCircle,
@@ -28,12 +29,12 @@ export function AdminAccountsExpenseVoucherModal({
 }: AdminAccountsExpenseVoucherModalProps) {
   if (!isOpen || !expense) return null;
 
-  const voucherNo = expense.voucherNo ?? `EXP-${expense.branchName?.slice(0, 3).toUpperCase() ?? 'DEL'}-26-${String(expense.id).padStart(3, '0')}`;
+  const voucherNo = expense.voucherNo ?? `EXP-${String(expense.id).padStart(4, '0')}`;
   const isPending = expense.status === 'PENDING_APPROVAL';
   const isApproved = expense.status === 'APPROVED' || !expense.status;
   const isRejected = expense.status === 'REJECTED';
-  const vendor = expense.vendorName ?? (expense.category === 'Electricity' ? 'BSES Rajdhani Power Ltd.' : 'Authorized Local Vendor');
-  const claimant = expense.requestedBy ?? expense.paidBy ?? 'Branch Manager';
+  const vendor = displayValue(expense.vendorName);
+  const claimant = displayValue(expense.requestedBy ?? expense.paidBy);
 
   const handlePrint = () => {
     if (typeof window === 'undefined') return;
@@ -54,7 +55,7 @@ export function AdminAccountsExpenseVoucherModal({
 
   const handleShareWhatsApp = () => {
     const text = encodeURIComponent(
-      `*Library Operational Expense Voucher*\nRef: ${voucherNo}\nBranch: ${expense.branchName ?? 'Downtown Central'}\nCategory: ${expense.category}\nVendor: ${vendor}\nItem: ${expense.description}\nAmount: ${formatAdminAccountingCurrency(expense.amount, 'en')}\nClaimed By: ${claimant}\nStatus: ${expense.status ?? 'APPROVED'}\nAuthorized By: ${expense.approvedBy ?? 'Satyam Gupta (Admin)'}`
+      `*Library Operational Expense Voucher*\nRef: ${voucherNo}\nBranch: ${displayValue(expense.branchName)}\nCategory: ${expense.category}\nVendor: ${vendor}\nItem: ${expense.description}\nAmount: ${formatAdminAccountingCurrency(expense.amount, 'en')}\nClaimed By: ${claimant}\nStatus: ${expense.status ?? 'APPROVED'}\nAuthorized By: ${displayValue(expense.approvedBy)}`
     );
     const popup = window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
@@ -149,7 +150,7 @@ export function AdminAccountsExpenseVoucherModal({
                   Category: <span className="font-medium text-text-primary">{expense.category}</span>
                 </p>
                 <p className="text-xs text-text-secondary mt-0.5">
-                  Branch: <span className="font-semibold text-text-primary">{expense.branchName ?? 'Downtown Central'}</span>
+                  Branch: <span className="font-semibold text-text-primary">{displayValue(expense.branchName)}</span>
                 </p>
               </div>
             </div>
@@ -166,7 +167,7 @@ export function AdminAccountsExpenseVoucherModal({
                 </div>
                 <div>
                   <span className="text-text-secondary">Authorized By:</span>
-                  <p className="font-bold text-text-primary">{expense.approvedBy ?? (isApproved ? 'Satyam Gupta (Admin)' : 'Pending Review')}</p>
+                  <p className="font-bold text-text-primary">{displayValue(expense.approvedBy, isApproved ? '—' : 'Pending Review')}</p>
                 </div>
               </div>
             </div>

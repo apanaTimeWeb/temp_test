@@ -16,12 +16,14 @@ import {
   exportComplaintsExcel,
   printComplaintsReport,
 } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsExports';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { displayValue } from '@/lib/display_value';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format, isValid, parseISO } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
 import { AlertTriangle, MessageSquare, Plus, RefreshCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -36,6 +38,9 @@ export function AdminCommunicationComplaintsPage() {
   const t = useTranslations('ADMIN_COMMUNICATION');
   const locale = useLocale();
   const dateFnsLocale = locale === 'hi' ? hi : enUS;
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { branches, selectedBranch, isAllBranches } = useAdminBranch();
 
   const formatComplaintDate = (value: string) => {
@@ -44,8 +49,13 @@ export function AdminCommunicationComplaintsPage() {
     return isValid(parsed) ? format(parsed, 'PP', { locale: dateFnsLocale }) : '—';
   };
 
-  const [tab, setTab] = useState<CStatus | 'All'>('All');
-  const complaintsQuery = useAdminCommunicationComplaintsQuery(true);
+  const rawTab = searchParams.get('tab') as CStatus | 'All' | null;
+  const [tab, setTab] = useState<CStatus | 'All'>(rawTab && TABS.includes(rawTab) ? rawTab : 'All');
+  const branchScope = useMemo(() => ({
+    libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null,
+    branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null,
+  }), [selectedBranch, isAllBranches]);
+  const complaintsQuery = useAdminCommunicationComplaintsQuery(true, branchScope);
   const { createComplaint, updateComplaintStatus } = useAdminCommunicationComplaintsMutations();
 
   const complaints = useMemo<Complaint[]>(() => (complaintsQuery.data ?? []).map((c) => ({
@@ -67,7 +77,24 @@ export function AdminCommunicationComplaintsPage() {
   const [viewItem, setViewItem] = useState<Complaint | null>(null);
   const [resolveItem, setResolveItem] = useState<Complaint | null>(null);
   const [resolveNote, setResolveNote] = useState('');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(searchParams.get('q') ?? '');
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams.toString());
+    if (tab !== 'All') next.set('tab', tab); else next.delete('tab');
+    if (debouncedSearch.trim()) next.set('q', debouncedSearch.trim()); else next.delete('q');
+    const nextStr = next.toString();
+    const curStr = searchParams.toString();
+    if (nextStr !== curStr) {
+      router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
+    }
+  }, [tab, debouncedSearch, pathname, router, searchParams]);
 
   const isLoading = complaintsQuery.isPending;
   const errorMessage = complaintsQuery.isError ? t('COMPLAINT_UNKNOWN_ERROR') : null;
@@ -104,7 +131,7 @@ export function AdminCommunicationComplaintsPage() {
 
   const filtered = useMemo(() => {
     let list = tab === 'All' ? branchFiltered : branchFiltered.filter((c) => c.status === tab);
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     if (q) {
       list = list.filter((c) =>
         c.student.toLowerCase().includes(q) ||
@@ -116,7 +143,7 @@ export function AdminCommunicationComplaintsPage() {
       );
     }
     return list;
-  }, [tab, branchFiltered, search]);
+  }, [tab, branchFiltered, debouncedSearch]);
 
   const handleAdd = async (values: AdminCommunicationComplaintFormValues) => {
     const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
@@ -134,7 +161,7 @@ export function AdminCommunicationComplaintsPage() {
       await complaintsQuery.refetch();
       setShowAdd(false);
       complaintForm.reset({ student: '', anonymous: false, title: '', description: '' });
-      showToast(t('COMPLAINT_DEMO_CREATED', { title: values.title.trim() }));
+      showToast(t('COMPLAINT_CREATED', { title: values.title.trim() }));
     } catch (err) {
       showToast(err instanceof Error ? err.message : t('COMPLAINT_SUBMISSION_BLOCKED'));
     }
@@ -144,7 +171,7 @@ export function AdminCommunicationComplaintsPage() {
     try {
       await updateComplaintStatus({ id, body: { status: 'IN_PROGRESS' } });
       await complaintsQuery.refetch();
-      showToast(t('COMPLAINT_DEMO_STATUS_UPDATED'));
+      showToast(t('COMPLAINT_STATUS_UPDATED'));
     } catch (err) {
       showToast(err instanceof Error ? err.message : t('COMPLAINT_STATUS_UPDATE_BLOCKED'));
     }
@@ -161,7 +188,7 @@ export function AdminCommunicationComplaintsPage() {
         },
       });
       await complaintsQuery.refetch();
-      showToast(t('COMPLAINT_DEMO_RESOLVED', { title: resolveItem.title }));
+      showToast(t('COMPLAINT_RESOLVED', { title: resolveItem.title }));
       setResolveItem(null);
       setResolveNote('');
     } catch (err) {
@@ -190,10 +217,10 @@ export function AdminCommunicationComplaintsPage() {
           <button
             type="button"
             onClick={() => { void complaintsQuery.refetch(); }}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Retry</span>
+            <span>{t('COMPLAINT_RETRY_SHORT')}</span>
           </button>
         </div>
       )}
@@ -218,7 +245,7 @@ export function AdminCommunicationComplaintsPage() {
         <div className="flex flex-col gap-2">
           <div className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
             <MessageSquare className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            <span>Student Support Desk</span>
+            <span>{t('COMPLAINT_SUPPORT_BADGE')}</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('COMPLAINTS_TITLE')}</h1>
           <p className="text-sm text-text-secondary">{t('COMPLAINTS_SUBTITLE')}</p>
@@ -244,9 +271,9 @@ export function AdminCommunicationComplaintsPage() {
         tabs={TABS}
         search={search}
         onSearchChange={setSearch}
-        onExportCsv={() => { exportComplaintsCsv(filtered); showToast(`Exported ${filtered.length} complaints to CSV`); }}
-        onExportExcel={() => { exportComplaintsExcel(filtered); showToast(`Exported ${filtered.length} complaints to Excel (.xls)`); }}
-        onPrint={() => printComplaintsReport(filtered, isAllBranches ? 'All Branches' : (selectedBranch?.name ?? 'Downtown Central'))}
+        onExportCsv={() => { exportComplaintsCsv(filtered); showToast(t('COMPLAINT_EXPORT_CSV_TOAST', { count: filtered.length })); }}
+        onExportExcel={() => { exportComplaintsExcel(filtered); showToast(t('COMPLAINT_EXPORT_EXCEL_TOAST', { count: filtered.length })); }}
+        onPrint={() => printComplaintsReport(filtered, isAllBranches ? t('ALL_BRANCHES_LABEL') : displayValue(selectedBranch?.name))}
       />
 
       <div className="rounded-xl border border-border bg-card overflow-hidden p-0">

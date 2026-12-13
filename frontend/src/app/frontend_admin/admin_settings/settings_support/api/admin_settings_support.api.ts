@@ -1,5 +1,5 @@
 import { ADMIN_SETTINGS_SUPPORT_API } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminSupportTickets(branchId?: string) {
   const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
@@ -14,11 +14,11 @@ export async function createAdminSupportTicket(
     subject: string;
     description: string;
   },
-  idempotencyKey?: string,
+  idempotencyKey: string,
 ) {
   return apiFetch<Record<string, unknown>>(ADMIN_SETTINGS_SUPPORT_API.CREATE, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
 }

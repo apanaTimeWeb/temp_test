@@ -33,8 +33,8 @@ function normalizeSettlementItem(item: unknown): unknown {
   return {
     ...r,
     date: r.date ?? r.settlementDate ?? '',
-    branchName: typeof r.branchName === 'string' && r.branchName.trim() ? r.branchName : 'Main Branch',
-    managerName: typeof r.managerName === 'string' && r.managerName.trim() ? r.managerName : 'Branch Manager',
+    branchName: typeof r.branchName === 'string' ? r.branchName.trim() : '',
+    managerName: typeof r.managerName === 'string' ? r.managerName.trim() : '',
     openingCash: r.openingCash ?? toNonNegInt(r.openingCashMinor),
     cashCollected: r.cashCollected ?? toNonNegInt(r.cashCollectedMinor),
     upiCollected: r.upiCollected ?? toNonNegInt(r.upiCollectedMinor),
@@ -97,10 +97,12 @@ export async function fetchDailySettlements(params?: DailySettlementFilterParams
 }
 
 /** Fetches a single daily settlement record by ID */
-export async function fetchDailySettlementDetail(id: string): Promise<DailySettlementRecord> {
+export async function fetchDailySettlementById(id: string): Promise<DailySettlementRecord> {
   const payload = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.detail(id));
   return parseApiResponseData(normalizeSettlementEnvelope(payload, false), DailySettlementRecordSchema);
 }
+
+export const fetchDailySettlementDetail = fetchDailySettlementById;
 
 /** Fetches aggregated KPI summary for daily settlements across all branches */
 export async function fetchDailySettlementKpis(): Promise<DailySettlementKpiSummary> {
@@ -144,6 +146,7 @@ export async function flagSettlementDiscrepancy(
     },
     body: JSON.stringify({
       discrepancyReason: payload.discrepancyReason,
+      resolutionAction: payload.resolutionAction,
       adminNotes: payload.adminNotes,
     }),
   });

@@ -28,7 +28,7 @@ describe('Admin primary navigation', () => {
   });
 
   it('keeps all destinations in the canonical central route registry without view query parameters', async () => {
-    const { ADMIN_ROUTES } = await import('@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes');
+    const { ADMIN_ROUTES } = await import('@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes');
     const values = Object.values(ADMIN_ROUTES).filter((value): value is Extract<(typeof ADMIN_ROUTES)[keyof typeof ADMIN_ROUTES], string> => typeof value === 'string' && /^\/admin\/admin_[a-z0-9_]+\/[a-z0-9_]+$/.test(value));
     expect(new Set(values).size).toBe(values.length);
     expect(values.length).toBe(34);

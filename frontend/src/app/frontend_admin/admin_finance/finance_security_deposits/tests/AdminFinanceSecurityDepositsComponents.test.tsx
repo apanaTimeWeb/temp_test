@@ -109,10 +109,11 @@ describe('AdminFinanceSecurityDeposits Components', () => {
       />
     );
 
-    expect(screen.getByText('Rahul Kumar')).toBeInTheDocument();
-    expect(screen.getByText('Priya Singh')).toBeInTheDocument();
-    expect(screen.getByText('Aman Verma')).toBeInTheDocument();
+    expect(screen.getAllByText('Rahul Kumar').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Priya Singh').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Aman Verma').length).toBeGreaterThan(0);
     expect(screen.getAllByText('₹1,500').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('••••••3210').length).toBeGreaterThan(0);
 
     // Click Refund button on first row
     const refundButtons = screen.getAllByRole('button', { name: /^Refund$/i });

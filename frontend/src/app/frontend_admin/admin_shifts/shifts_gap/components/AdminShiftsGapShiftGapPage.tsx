@@ -4,8 +4,8 @@ import { AdminShiftsGapKpiGrid } from '@/app/frontend_admin/admin_shifts/shifts_
 import AdminShiftsGapOverstayAuditTable from '@/app/frontend_admin/admin_shifts/shifts_gap/components/AdminShiftsGapOverstayAuditTable';
 import { useAdminShiftsGapData } from '@/app/frontend_admin/admin_shifts/shifts_gap/hooks/useAdminShiftsGapData';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/formatAdminShiftsGapCurrency';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AlertCircle, CheckCircle2, Clock, Filter, TrendingUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -20,7 +20,7 @@ export function AdminShiftsShiftGapPage() {
   const t = useTranslations('ADMIN_SHIFTS');
   const locale = useLocale();
   const { selectedBranchId } = useAdminBranch();
-  const sourceGaps = useAdminShiftsGapData(selectedBranchId);
+  const { gaps: sourceGaps, isLoading, isError, error, refetch } = useAdminShiftsGapData(selectedBranchId);
   const [shiftFilter, setShiftFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('shiftFilter', 'All', {
     validValues: ['All', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'],
   });
@@ -67,12 +67,12 @@ export function AdminShiftsShiftGapPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-card">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 rounded-xl border border-border bg-input px-3 py-1.5">
+          <div className="flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-input px-3 py-2">
             <Filter size={13} className="text-info-text shrink-0" aria-hidden="true" />
             <select
               aria-label={t('shift')}
               data-testid="admin_shifts-page-control-001"
-              className="bg-transparent text-xs text-text-primary focus:outline-none cursor-pointer font-medium"
+              className="min-h-8 bg-transparent text-xs text-text-primary focus:outline-none cursor-pointer font-medium"
               value={shiftFilter}
               onChange={(e) => setShiftFilter(e.target.value)}
             >
@@ -90,9 +90,24 @@ export function AdminShiftsShiftGapPage() {
         </p>
       </div>
 
+      {isError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
+          <span>{error instanceof Error ? error.message : 'Failed to load shift gap analytics'}</span>
+          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {isLoading && visible.length === 0 && (
+        <div role="status" className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-text-secondary">
+          Loading shift gap analytics...
+        </div>
+      )}
+
       <div className="space-y-4">
         {visible.map((shift) => {
-          const utilPct = Math.round((shift.occupied / shift.capacity) * 100);
+          const utilPct = shift.capacity > 0 ? Math.round((shift.occupied / shift.capacity) * 100) : 0;
           const gapPct = 100 - utilPct;
           const idleSeats = shift.capacity - shift.occupied;
 

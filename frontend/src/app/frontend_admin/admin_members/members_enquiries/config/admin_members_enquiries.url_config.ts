@@ -28,6 +28,8 @@ export const ADMIN_MEMBERS_ENQUIRIES_ROUTES = { ROOT: ADMIN_ENQUIRIES_ROOT, ADD:
 export const ADMIN_MEMBERS_ENQUIRIES_API = {
   LIST: ADMIN_ENQUIRIES_API_LIST,
   DETAIL: ADMIN_ENQUIRIES_API_DETAIL,
+  STATUS: (id: string) => `${ADMIN_ENQUIRIES_API_DETAIL(id)}/status` as const,
+  FOLLOW_UPS: (id: string) => `${ADMIN_ENQUIRIES_API_DETAIL(id)}/follow-ups` as const,
   STAFF_USERS: '/api/v1/admin/staff_users',
 } as const;
 

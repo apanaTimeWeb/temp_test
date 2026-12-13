@@ -36,11 +36,11 @@ export function AdminAccountsFinancialReportsDashboard({
     if (period === 'custom') {
       const label = customStartDate && customEndDate
         ? `${customStartDate.slice(5)} ~ ${customEndDate.slice(5)}`
-        : 'Custom Window';
+        : t('CUSTOM_WINDOW');
       return [{
         month: label,
-        incomeMinor: Math.round(sourceMonthly.reduce((sum, item) => sum + item.incomeMinor, 0) * (monthlyRows ? 1 : 0.45)),
-        expenseMinor: Math.round(sourceMonthly.reduce((sum, item) => sum + item.expenseMinor, 0) * (monthlyRows ? 1 : 0.45)),
+        incomeMinor: Math.round(sourceMonthly.reduce((sum, item) => sum + item.incomeMinor, 0)),
+        expenseMinor: Math.round(sourceMonthly.reduce((sum, item) => sum + item.expenseMinor, 0)),
       }];
     }
     return [{

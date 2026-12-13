@@ -22,6 +22,7 @@ vi.mock('@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.
 describe('AdminStaffPayrollRegressionSuite', () => {
   afterEach(() => {
     vi.clearAllMocks();
+    window.history.replaceState(null, '', window.location.pathname);
   });
   it('renders page header, KPI summary cards, and default salary table', async () => {
     render(

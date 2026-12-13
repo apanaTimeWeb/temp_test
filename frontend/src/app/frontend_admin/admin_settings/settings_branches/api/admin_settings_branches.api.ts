@@ -1,5 +1,5 @@
 import { ADMIN_SETTINGS_BRANCHES_API } from '@/app/frontend_admin/admin_settings/settings_branches/config/admin_settings_branches.url_config';
-import { apiFetch as appApiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
+import { apiFetch as appApiFetch } from '@/app/frontend_admin/lib/api';
 import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminSettingsBranches(branchId?: string) {
@@ -15,11 +15,11 @@ export async function fetchAdminSettingsBranchesEnvelope(branchId?: string) {
 export async function upsertAdminSettingsBranch(
   branchId: string,
   body: Record<string, unknown>,
-  idempotencyKey?: string
+  idempotencyKey: string
 ) {
   return appApiFetch<unknown>(ADMIN_SETTINGS_BRANCHES_API.BY_ID(branchId), {
     method: 'PUT',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
 }
@@ -27,11 +27,11 @@ export async function upsertAdminSettingsBranch(
 export async function upsertAdminSettingsBranchEnvelope(
   branchId: string,
   body: Record<string, unknown>,
-  idempotencyKey?: string
+  idempotencyKey: string
 ) {
   return apiFetch<unknown>(ADMIN_SETTINGS_BRANCHES_API.BY_ID(branchId), {
     method: 'PUT',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
 }

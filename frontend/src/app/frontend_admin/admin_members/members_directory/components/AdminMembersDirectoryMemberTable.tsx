@@ -12,7 +12,7 @@ import {
   formatAdminMembersDate,
 } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
 import { printAdminMembersRoster } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryRosterPrint';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { displayValue } from '@/lib/display_value';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Eye, Mail, MessageSquare, Pencil, RotateCcw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -44,10 +44,12 @@ export default function AdminMembersMemberTable({
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useAdminApplicationInfrastructureUrlQueryState<number>('page', 0);
   const [pageSize, setPageSize] = useState(10);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [planFilter, setPlanFilter] = useState<string>('all');
-  const [feeFilter, setFeeFilter] = useState<'all' | 'Paid' | 'Due'>('all');
-  const [shiftFilter, setShiftFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [planFilter, setPlanFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('plan', 'all');
+  const [feeFilter, setFeeFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'Paid' | 'Due'>('fee', 'all', {
+    validValues: ['all', 'Paid', 'Due'],
+  });
+  const [shiftFilter, setShiftFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('shift', 'all');
 
   const availablePlans = useMemo(() => Array.from(new Set(members.map((m) => m.plan).filter(Boolean))), [members]);
   const availableShifts = useMemo(() => Array.from(new Set(members.map((m) => m.shift).filter((s): s is string => Boolean(s)))), [members]);
@@ -239,16 +241,16 @@ export default function AdminMembersMemberTable({
                     <td className="px-4 py-3">
                       <div className="relative flex justify-end gap-1.5">
                         {member.email && (
-                          <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-9 min-w-9 rounded-lg border border-border bg-purple-bg text-purple hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title={`Email ${member.name}`} aria-label={`Email ${member.name}`}>
+                          <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-11 min-w-11 rounded-lg border border-border bg-purple-bg text-purple hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title={`Email ${member.name}`} aria-label={`Email ${member.name}`}>
                             <Mail size={15} strokeWidth={2} aria-hidden="true" />
                           </a>
                         )}
-                        <button type="button" className="min-h-9 min-w-9 rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t('ACTION_VIEW_MEMBER', { name: member.name })} title="View member details" onClick={() => onSelectMember(member)}>
+                        <button type="button" className="min-h-11 min-w-11 rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer" aria-label={t('ACTION_VIEW_MEMBER', { name: member.name })} title="View member details" onClick={() => onSelectMember(member)}>
                           <Eye size={17} strokeWidth={2} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
-                          className="min-h-9 min-w-9 rounded-lg border border-border bg-surface-highlight text-text-primary hover:bg-surface-hover inline-flex items-center justify-center motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          className="min-h-11 min-w-11 rounded-lg border border-border bg-surface-highlight text-text-primary hover:bg-surface-hover inline-flex items-center justify-center motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                           aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`}
                           title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')}
                           onClick={() => onAction('edit', member)}
@@ -257,7 +259,7 @@ export default function AdminMembersMemberTable({
                         </button>
                         <button
                           type="button"
-                          className="min-h-9 min-w-9 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center justify-center motion-safe:transition-opacity"
+                          className="min-h-11 min-w-11 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer"
                           title="Chat on WhatsApp"
                           aria-label={`Chat with ${member.name} on WhatsApp`}
                           onClick={() => {

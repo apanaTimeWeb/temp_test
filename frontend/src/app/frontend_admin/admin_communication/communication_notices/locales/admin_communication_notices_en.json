@@ -245,6 +245,15 @@
     "UNSAVED_CHANGES_TITLE": "Discard unsaved changes?",
     "UNSAVED_CHANGES_DESCRIPTION": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost.",
     "UNSAVED_CHANGES_STAY": "Stay and continue editing",
-    "UNSAVED_CHANGES_LEAVE": "Discard changes"
+    "UNSAVED_CHANGES_LEAVE": "Discard changes",
+    "NOTICE_CREATED": "Notice \"{title}\" posted successfully.",
+    "NOTICE_DELETED": "Notice \"{title}\" deleted successfully.",
+    "NOTICE_OFFICIAL_BADGE": "Official Broadcasts",
+    "NOTICE_EMERGENCY_BROADCAST_BTN": "Emergency Broadcast",
+    "NOTICE_ALL_BRANCHES": "All Branches",
+    "NOTICE_SINGLE_BRANCH": "1 Branch",
+    "NOTICE_MOBILE_CARD_LIST_ARIA": "Notice board cards",
+    "NOTICE_COLUMN_TARGET_BRANCH": "Target Branch",
+    "NOTICE_COLUMN_CHANNELS": "Channels"
   }
 }

@@ -32,7 +32,12 @@ describe('useAdminCouponsListQuery', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual([]);
     expect(fetchAdminCouponsMock).toHaveBeenCalledTimes(1);
-    expect(client.getQueryCache().getAll()[0]?.queryKey).toEqual(['admin_coupons', 'list', { mode: 'live' }]);
+    expect(client.getQueryCache().getAll()[0]?.queryKey).toEqual([
+      'admin_coupons',
+      'list',
+      { libraryId: null, branchId: 'all' },
+      { mode: 'live' },
+    ]);
     unmount();
     client.clear();
   });

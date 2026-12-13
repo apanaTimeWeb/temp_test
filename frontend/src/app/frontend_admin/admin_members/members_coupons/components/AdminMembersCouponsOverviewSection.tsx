@@ -10,11 +10,12 @@ import {
   formatAdminCouponsDiscount,
 } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsCsvExcel';
 import { printCouponsRosterHtml } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsPrintHtml';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import AdminEmptyState from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveEmptyState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
+import { displayValue } from '@/lib/display_value';
 import { Download, FileSpreadsheet, Plus, Printer, Search, Tag } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 export { formatAdminCouponsDate, formatAdminCouponsDiscount };
@@ -38,9 +39,12 @@ export default function AdminCouponsOverviewSection({
   onRetry,
 }: AdminCouponsOverviewSectionProps) {
   const t = useTranslations('ADMIN_COUPONS');
+  const locale = useLocale();
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-coupons-admin-coupons-results-section-1-page', 0);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<CouponStatusFilter>('All');
+  const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<CouponStatusFilter>('status', 'All', {
+    validValues: STATUS_FILTER_OPTIONS,
+  });
   const [isFlyerModalOpen, setIsFlyerModalOpen] = useState(false);
 
   const filteredCoupons = useMemo(() => {
@@ -102,7 +106,7 @@ export default function AdminCouponsOverviewSection({
         <p>{t('LOAD_ERROR')}</p>
         <button
           type="button"
-          className="mt-3 rounded-xl border border-danger px-3 py-1.5 text-xs font-semibold text-danger-text hover:opacity-90"
+          className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-danger px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 cursor-pointer"
           onClick={onRetry}
         >
           {t('RETRY')}
@@ -144,7 +148,7 @@ export default function AdminCouponsOverviewSection({
                 }}
                 placeholder="Search coupons by code, branch, status..."
                 aria-label="Search coupons"
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="min-h-11 w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
             <select
@@ -154,7 +158,7 @@ export default function AdminCouponsOverviewSection({
                 setUrlTablePage0(0);
               }}
               aria-label="Filter coupons by status"
-              className="h-9 px-3 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              className="min-h-11 px-3 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
             >
               <option value="All">All Statuses</option>
               <option value="Active">Active Only</option>
@@ -167,7 +171,7 @@ export default function AdminCouponsOverviewSection({
               type="button"
               onClick={() => setIsFlyerModalOpen(true)}
               disabled={filteredCoupons.length === 0}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               title="Generate & Print Coupon Flyers"
             >
               <Tag size={14} aria-hidden="true" />
@@ -177,7 +181,7 @@ export default function AdminCouponsOverviewSection({
               type="button"
               onClick={() => exportCouponsCsv(filteredCoupons)}
               disabled={filteredCoupons.length === 0}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               title="Export Coupons to CSV"
             >
               <Download size={14} strokeWidth={2} aria-hidden="true" />
@@ -187,7 +191,7 @@ export default function AdminCouponsOverviewSection({
               type="button"
               onClick={() => exportCouponsExcel(filteredCoupons)}
               disabled={filteredCoupons.length === 0}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               title="Export Coupons to Excel (.xls)"
             >
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" />
@@ -197,7 +201,7 @@ export default function AdminCouponsOverviewSection({
               type="button"
               onClick={() => printCouponsRosterHtml(filteredCoupons)}
               disabled={filteredCoupons.length === 0}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               title="Print Coupons Roster"
             >
               <Printer size={14} strokeWidth={2} aria-hidden="true" />
@@ -205,7 +209,32 @@ export default function AdminCouponsOverviewSection({
             </button>
           </div>
         </div>
-        <div className="overflow-hidden rounded-xl border border-border bg-surface-highlight">
+        <div className="grid gap-3 md:hidden" aria-label={t('PAGE_TITLE')}>
+          {filteredCoupons.slice(0, 25).map((coupon) => (
+            <article key={`mobile-${coupon.id}`} className="rounded-xl border border-border bg-surface-highlight p-4 shadow-card space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="font-mono font-bold text-text-primary">{coupon.code}</div>
+                  <div className="text-xs text-text-secondary">{displayValue(coupon.branchApplicability)}</div>
+                </div>
+                <span className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-micro font-semibold text-text-primary">
+                  {displayValue(coupon.status)}
+                </span>
+              </div>
+              <dl className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <dt className="text-text-secondary">{t('COLUMN_DISCOUNT')}</dt>
+                  <dd className="font-bold text-text-primary">{formatAdminCouponsDiscount(coupon, locale, t('DISCOUNT_SUFFIX'))}</dd>
+                </div>
+                <div>
+                  <dt className="text-text-secondary">{t('COLUMN_USAGE')}</dt>
+                  <dd className="text-text-primary">{displayValue(coupon.usedCount)}/{displayValue(coupon.maxUses)}</dd>
+                </div>
+              </dl>
+            </article>
+          ))}
+        </div>
+        <div className="hidden md:block overflow-hidden rounded-xl border border-border bg-surface-highlight">
           <DataGrid
             rowData={filteredCoupons}
             columnDefs={columns}
@@ -233,7 +262,7 @@ export default function AdminCouponsOverviewSection({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               aria-describedby="admin-coupons-mutation-note"
               title={t('CREATE_COUPON')}
               onClick={onCreateCoupon}
@@ -243,7 +272,7 @@ export default function AdminCouponsOverviewSection({
             </button>
             <button
               type="button"
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
               onClick={onValidateDraft}
             >
               {t('VALIDATE_DRAFT')}

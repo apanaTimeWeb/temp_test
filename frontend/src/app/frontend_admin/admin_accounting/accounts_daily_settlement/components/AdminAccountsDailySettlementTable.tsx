@@ -3,8 +3,11 @@
 import AdminAccountsDailySettlementEmptyState from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementEmptyState';
 import { AdminAccountsDailySettlementTableRow } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementTableRow';
 import type { DailySettlementRecord } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
+import { formatPaiseToRupees, formatSettlementDate } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
+import { printDailySettlementVoucher } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementExports';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { ArrowDown,ArrowUp,ArrowUpDown } from 'lucide-react';
+import { displayValue } from '@/lib/display_value';
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, Printer, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo,useState } from 'react';
 
@@ -138,7 +141,68 @@ export function AdminAccountsDailySettlementTable({
 
   return (
     <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-      <div className="w-full overflow-x-auto">
+      {/* Mobile Card-Stack View (<768px) */}
+      <div className="divide-y divide-border md:hidden">
+        {paginatedRecords.map((record) => (
+          <div key={record.id} className="p-4 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-semibold text-sm text-text-primary">{displayValue(record.branchName)}</p>
+                <p className="text-xs text-text-secondary">
+                  {formatSettlementDate(record.date)} · {displayValue(record.shiftName)}
+                </p>
+                <p className="text-xs text-text-secondary">{displayValue(record.managerName)}</p>
+              </div>
+              <span className="rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-semibold text-text-primary">
+                {t(`STATUS.${record.status}`)}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-text-secondary">{t('TABLE.EXPECTED_CASH')}</span>
+                <p className="font-mono font-medium text-text-primary">{formatPaiseToRupees(record.expectedClosingCash)}</p>
+              </div>
+              <div>
+                <span className="text-text-secondary">{t('TABLE.HANDOVER_CASH')}</span>
+                <p className="font-mono font-semibold text-text-primary">{formatPaiseToRupees(record.actualHandoverCash)}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {record.status === 'PENDING_APPROVAL' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onApprove(record)}
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-success px-3 py-2 text-xs font-semibold text-on-primary"
+                  >
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('ACTIONS.APPROVE_CLEAR')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onFlag(record)}
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text"
+                  >
+                    <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('ACTIONS.FLAG_DISCREPANCY')}</span>
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => printDailySettlementVoucher(record)}
+                aria-label={`${t('PRINT_SUMMARY')} - ${displayValue(record.branchName)}`}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-3 text-text-secondary hover:text-text-primary"
+              >
+                <Printer className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table View (>=768px) */}
+      <div className="hidden md:block w-full overflow-x-auto">
         <table className="w-full text-left text-sm border-collapse" aria-label={t('TITLE')}>
           <thead>
             <tr className="border-b border-border bg-muted text-xs font-semibold text-muted-foreground uppercase tracking-wider">

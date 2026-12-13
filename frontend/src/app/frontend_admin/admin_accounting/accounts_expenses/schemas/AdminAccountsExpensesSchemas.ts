@@ -66,9 +66,10 @@ export type AdminAccountingExpenseFormValues = z.infer<typeof AdminAccountingExp
 export const ExpenseApprovalStatusSchema = z.enum(['PENDING_APPROVAL', 'APPROVED', 'REJECTED']);
 export type ExpenseApprovalStatus = z.infer<typeof ExpenseApprovalStatusSchema>;
 
-/** Runtime validation for transient demo-state records; domain records are never persisted in browser storage. */
+/** Runtime validation for normalized expense ledger records. */
 export const AdminAccountingExpenseRecordSchema = z.object({
   id: z.number().int().positive(),
+  backendId: z.string().optional(),
   date: z.string().refine(isValidIsoDate, 'Date must be a valid calendar date.'),
   category: z.enum(ADMIN_ACCOUNTING_EXPENSE_CATEGORIES),
   description: z.string().trim().min(1),
@@ -77,7 +78,7 @@ export const AdminAccountingExpenseRecordSchema = z.object({
   mode: z.enum(['cash', 'upi', 'card', 'bank']),
   notes: z.string(),
   status: ExpenseApprovalStatusSchema.optional().default('APPROVED'),
-  branchName: z.string().optional().default('Karol Bagh Central'),
+  branchName: z.string().optional(),
   requestedBy: z.string().optional(),
   vendorName: z.string().optional(),
   voucherNo: z.string().optional(),

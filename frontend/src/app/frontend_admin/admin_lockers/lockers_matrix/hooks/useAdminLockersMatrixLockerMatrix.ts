@@ -1,16 +1,19 @@
 'use client';
 // DATA FLOW: AdminLockersLockerMatrixPage -> useAdminLockersLockerMatrix -> admin_lockers_matrix_api -> backend.
 
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
 import { fetchAdminLockersLockers } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix_api';
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
-import { useQuery } from '@tanstack/react-query';
 
-export function useAdminLockersLockerMatrix() {
+export function useAdminLockersLockerMatrix(branchId?: string) {
   return useQuery({
-    queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list({ resource: 'locker-matrix' }),
+    queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list(
+      { branchId: branchId ?? 'all' },
+      { resource: 'locker-matrix' },
+    ),
     queryFn: async (): Promise<AdminLockersLockerMatrixViewModel[]> => {
-      const records = await fetchAdminLockersLockers();
+      const records = await fetchAdminLockersLockers(branchId);
       if (!records || records.length === 0) {
         return [];
       }
@@ -38,5 +41,6 @@ export function useAdminLockersLockerMatrix() {
         };
       });
     },
+    placeholderData: keepPreviousData,
   });
 }

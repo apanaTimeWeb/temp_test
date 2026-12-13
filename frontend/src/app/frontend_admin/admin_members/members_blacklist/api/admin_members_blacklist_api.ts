@@ -2,7 +2,7 @@ import { ADMIN_MEMBERS_BLACKLIST_API } from '@/app/frontend_admin/admin_members/
 import { ADMIN_BLACKLIST_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_blacklist/constants/admin_members_blacklist.constants';
 import { AdminBlacklistApiResponseSchema } from '@/app/frontend_admin/admin_members/members_blacklist/schemas/AdminMembersBlacklistSchema';
 import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
-import { apiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
+import { apiFetch } from '@/lib/api';
 import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 
 export class AdminBlacklistApiContractMissingError extends Error {
@@ -51,12 +51,17 @@ function mapBlacklistRecord(record: Record<string, unknown>): AdminBlacklistReco
   };
 }
 
-export async function fetchAdminBlacklist(): Promise<AdminBlacklistRecord[]> {
+export async function fetchAdminBlacklist(branchId?: string): Promise<AdminBlacklistRecord[]> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
   if (!endpoint) throw new AdminBlacklistApiContractMissingError();
-
+  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const raw = await apiFetch<unknown>(`${endpoint}${qs}`);
+  if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
+    const msg = (raw as { message?: unknown }).message;
+    throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : 'Failed to load blacklist records.');
+  }
   const payload = parseApiResponseData(
-    normalizeArrayEnvelope(await apiFetch<unknown>(endpoint)),
+    normalizeArrayEnvelope(raw),
     AdminBlacklistApiResponseSchema,
   );
   return payload.map((record) => mapBlacklistRecord(record as Record<string, unknown>));
@@ -80,12 +85,12 @@ export async function createAdminBlacklistEntry(payload: {
   blockedBiometric?: boolean;
   confiscatedDeposit?: boolean;
   incidentNotes?: string;
-}, idempotencyKey?: string): Promise<AdminBlacklistRecord> {
+}, idempotencyKey: string): Promise<AdminBlacklistRecord> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
   if (!endpoint) throw new AdminBlacklistApiContractMissingError();
   const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(endpoint, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
@@ -95,12 +100,12 @@ export async function createAdminBlacklistEntry(payload: {
   return mapBlacklistRecord(data);
 }
 
-export async function revokeAdminBlacklistEntry(id: string, pardonReason?: string, idempotencyKey?: string): Promise<void> {
+export async function revokeAdminBlacklistEntry(id: string, pardonReason: string | undefined, idempotencyKey: string): Promise<void> {
   const detailFn = ADMIN_MEMBERS_BLACKLIST_API.DETAIL;
   if (!detailFn) throw new AdminBlacklistApiContractMissingError();
   const res = await apiFetch<{ success?: boolean; message?: string }>(`${detailFn(id)}/revoke`, {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({ pardonReason: pardonReason?.trim() || 'Administrative pardon' }),
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {

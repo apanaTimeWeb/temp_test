@@ -1,82 +1,161 @@
 'use client';
-// DATA FLOW: staff_payroll hook -> this data hook -> staff_payroll.api -> backend; normalizes live records and reconciles financial disbursals authoritatively.
+// DATA FLOW: staff_payroll hook -> this data hook -> staff_payroll.api -> backend; normalizes live records and reconciles financial disbursals authoritatively via TanStack Query.
 
 import { disburseAdminStaffPayroll, fetchAdminStaffPayroll } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api';
+import { ADMIN_STAFF_PAYROLL_QUERY_KEYS } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.query_keys';
 import type { DisburseSalaryInput, StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
+import { createIdempotencyKey } from '@/lib/api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 
 export function useAdminStaffPayrollData(effectiveBranchId: string) {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
-  const [records, setRecords] = useState<StaffSalaryRecord[]>([]);
+  const queryClient = useQueryClient();
+  const singleKeyRef = useRef<string | null>(null);
+  const bulkKeyMapRef = useRef<Map<string, string>>(new Map());
+
+  const payrollQuery = useQuery<StaffSalaryRecord[], Error>({
+    queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.list({ branchId: effectiveBranchId }),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const res = await fetchAdminStaffPayroll(effectiveBranchId);
+      if (!res.success || !Array.isArray(res.data)) {
+        throw new Error(res.message || 'Failed to load staff payroll.');
+      }
+      return normalizePayrollRecords(res.data);
+    },
+  });
 
   useEffect(() => {
-    let active = true;
-    void fetchAdminStaffPayroll()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success || !Array.isArray(res.data)) {
-          toast.error(res.message || 'Failed to load staff payroll.', { id: 'admin-staff-payroll-fetch-error' });
-          return;
-        }
-        setRecords(normalizePayrollRecords(res.data));
-      })
-      .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to load staff payroll.', { id: 'admin-staff-payroll-fetch-error' });
+    if (payrollQuery.isError && payrollQuery.error) {
+      toast.error(payrollQuery.error.message || 'Failed to load staff payroll.', {
+        id: 'admin-staff-payroll-fetch-error',
       });
-    return () => { active = false; };
-  }, [effectiveBranchId]);
+    }
+  }, [payrollQuery.isError, payrollQuery.error]);
 
-  const disburseSingle = useCallback(async (input: DisburseSalaryInput) => {
-    const target = records.find((r) => r.id === input.payrollId);
-    const applyLocal = () => setRecords((prev) => prev.map((r) => (
-      r.id === input.payrollId ? { ...r, status: 'DISBURSED', disbursedAt: new Date().toISOString(), paymentMethod: input.paymentMethod, transactionRef: input.transactionRef } : r
-    )));
-    const notifySuccess = () => toast.success(t('TOAST_DISBURSE_SUCCESS', { name: target?.staffName ?? 'Staff Member', amount: target?.netPayable.toLocaleString('en-IN') ?? '0' }), { id: 'admin-staff-payroll-disburse' });
-    try {
-      const res = await disburseAdminStaffPayroll(input);
+  const records = payrollQuery.data ?? [];
+
+  const disburseSingleMutation = useMutation({
+    mutationFn: async (input: DisburseSalaryInput) => {
+      const key = singleKeyRef.current ?? createIdempotencyKey();
+      singleKeyRef.current = key;
+      const res = await disburseAdminStaffPayroll(input, key);
       if (!res.success) {
-        toast.error(res.message || 'Failed to disburse salary', { id: 'admin-staff-payroll-disburse-error' });
+        throw new Error(res.message || 'Failed to disburse salary');
+      }
+      return res;
+    },
+    onSuccess: async (_data, input) => {
+      singleKeyRef.current = null;
+      const target = records.find((r) => r.id === input.payrollId);
+      await queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.all });
+      toast.success(
+        t('TOAST_DISBURSE_SUCCESS', {
+          name: target?.staffName ?? 'Staff Member',
+          amount: target?.netPayable.toLocaleString('en-IN') ?? '0',
+        }),
+        { id: 'admin-staff-payroll-disburse' },
+      );
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to disburse salary', {
+        id: 'admin-staff-payroll-disburse-error',
+      });
+    },
+  });
+
+  const disburseBulkMutation = useMutation({
+    mutationFn: async (selectedMonth: string) => {
+      const pendingList = records.filter(
+        (r) => r.status !== 'DISBURSED' && (!selectedMonth || r.month === selectedMonth),
+      );
+      if (pendingList.length === 0) {
+        return { empty: true, succeededIds: [] as string[], totalDisbursedSum: 0 };
+      }
+      const totalDisbursedSum = pendingList.reduce((acc, r) => acc + r.netPayable, 0);
+      const bulkRef = `BULK-NEFT-${Date.now().toString().slice(-8)}`;
+      const results = await Promise.allSettled(
+        pendingList.map(async (r) => {
+          const existingKey = bulkKeyMapRef.current.get(r.id) ?? createIdempotencyKey();
+          bulkKeyMapRef.current.set(r.id, existingKey);
+          const res = await disburseAdminStaffPayroll(
+            { payrollId: r.id, paymentMethod: 'BANK_TRANSFER', transactionRef: bulkRef },
+            existingKey,
+          );
+          if (res.success) {
+            bulkKeyMapRef.current.delete(r.id);
+          }
+          return { id: r.id, ok: res.success };
+        }),
+      );
+      const succeededIds = results.flatMap((r) =>
+        r.status === 'fulfilled' && r.value.ok ? [r.value.id] : [],
+      );
+      if (succeededIds.length === 0) {
+        throw new Error('Failed to bulk disburse payroll.');
+      }
+      return { empty: false, succeededIds, totalDisbursedSum };
+    },
+    onSuccess: async (result) => {
+      if (result.empty) {
+        toast.info('All payroll records for this month are already disbursed', {
+          id: 'admin-staff-payroll-bulk-none',
+        });
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.all });
+      toast.success(
+        `Bulk disbursed ₹${result.totalDisbursedSum.toLocaleString('en-IN')} to ${result.succeededIds.length} staff members`,
+        { id: 'admin-staff-payroll-bulk-success' },
+      );
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to bulk disburse payroll.', {
+        id: 'admin-staff-payroll-bulk-error',
+      });
+    },
+  });
+
+  const disburseSingle = useCallback(
+    async (input: DisburseSalaryInput) => {
+      try {
+        await disburseSingleMutation.mutateAsync(input);
+        return true;
+      } catch {
         return false;
       }
-      applyLocal();
-      notifySuccess();
-      return true;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to disburse salary', { id: 'admin-staff-payroll-disburse-error' });
-      return false;
-    }
-  }, [records, t]);
+    },
+    [disburseSingleMutation],
+  );
 
-  const disburseBulk = useCallback(async (selectedMonth: string) => {
-    const pendingList = records.filter((r) => r.status !== 'DISBURSED' && (!selectedMonth || r.month === selectedMonth));
-    if (pendingList.length === 0) {
-      toast.info('All payroll records for this month are already disbursed', { id: 'admin-staff-payroll-bulk-none' });
-      return;
-    }
-    const totalDisbursedSum = pendingList.reduce((acc, r) => acc + r.netPayable, 0);
-    const timestamp = new Date().toISOString();
-    const bulkRef = `BULK-NEFT-${Date.now().toString().slice(-8)}`;
-    const markBulkLocal = (ids?: Set<string>) => setRecords((prev) => prev.map((r) => (
-      (!ids || ids.has(r.id)) && r.status !== 'DISBURSED' && (!selectedMonth || r.month === selectedMonth)
-        ? { ...r, status: 'DISBURSED' as const, disbursedAt: timestamp, paymentMethod: 'BANK_TRANSFER' as const, transactionRef: bulkRef }
-        : r
-    )));
-    const results = await Promise.allSettled(
-      pendingList.map(async (r) => ({ id: r.id, res: await disburseAdminStaffPayroll({ payrollId: r.id, paymentMethod: 'BANK_TRANSFER', transactionRef: bulkRef }) })),
-    );
-    const succeededIds = new Set(
-      results.flatMap((r) => (r.status === 'fulfilled' && r.value.res.success ? [r.value.id] : [])),
-    );
-    if (succeededIds.size > 0) {
-      markBulkLocal(succeededIds);
-      toast.success(`Bulk disbursed ₹${totalDisbursedSum.toLocaleString('en-IN')} to ${succeededIds.size} staff members`, { id: 'admin-staff-payroll-bulk-success' });
-    } else {
-      toast.error('Failed to bulk disburse payroll.', { id: 'admin-staff-payroll-bulk-error' });
-    }
-  }, [records]);
+  const disburseBulk = useCallback(
+    async (selectedMonth: string) => {
+      try {
+        await disburseBulkMutation.mutateAsync(selectedMonth);
+      } catch {
+        // Error toast handled in onError
+      }
+    },
+    [disburseBulkMutation],
+  );
 
-  return { records, disburseSingle, disburseBulk };
+  const refetch = useCallback(() => {
+    void payrollQuery.refetch();
+  }, [payrollQuery]);
+
+  return {
+    records,
+    isLoading: payrollQuery.isLoading,
+    isFetching: payrollQuery.isFetching,
+    isError: payrollQuery.isError,
+    errorMessage: payrollQuery.error?.message ?? null,
+    refetch,
+    isDisbursing: disburseSingleMutation.isPending || disburseBulkMutation.isPending,
+    disburseSingle,
+    disburseBulk,
+  };
 }

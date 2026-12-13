@@ -4,6 +4,7 @@ import type {
   AdminDashboardReportsAnalyticsOccupancyItemToken,
   AdminDashboardReportsAnalyticsRange,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes';
+import { displayValue } from '@/lib/display_value';
 
 const OCCUPANCY_TOKENS: readonly AdminDashboardReportsAnalyticsOccupancyItemToken[] = [
   'chart-primary',
@@ -32,7 +33,7 @@ export function mapAdminDashboardReportRecordToDataset(
     const totalSeats = Number(b.totalSeats ?? 0);
     const occupiedSeats = Number(b.occupiedSeats ?? 0);
     return {
-      branch: String(b.branchName ?? 'Branch'),
+      branch: displayValue(typeof b.branchName === 'string' ? b.branchName : null),
       revenueMinor: Number(b.revenueMinor ?? 0),
       expenseMinor: 0,
       students: Number(b.activeMembers ?? 0),

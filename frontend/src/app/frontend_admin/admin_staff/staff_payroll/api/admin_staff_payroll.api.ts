@@ -1,8 +1,16 @@
 import { ADMIN_STAFF_PAYROLL_API } from '@/app/frontend_admin/admin_staff/staff_payroll/config/admin_staff_payroll.url_config';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 
-export async function fetchAdminStaffPayroll() {
-  return apiFetch<Array<Record<string, unknown>>>(ADMIN_STAFF_PAYROLL_API.LIST, { method: 'GET' });
+export async function fetchAdminStaffPayroll(branchId?: string) {
+  const params = new URLSearchParams();
+  if (branchId && branchId !== 'all') {
+    params.set('branchId', branchId);
+  }
+  const query = params.toString();
+  const url = query
+    ? `${ADMIN_STAFF_PAYROLL_API.LIST}?${query}`
+    : ADMIN_STAFF_PAYROLL_API.LIST;
+  return apiFetch<Array<Record<string, unknown>>>(url, { method: 'GET' });
 }
 
 export async function disburseAdminStaffPayroll(
@@ -11,11 +19,11 @@ export async function disburseAdminStaffPayroll(
     paymentMethod: string;
     transactionRef?: string;
   },
-  idempotencyKey?: string,
+  idempotencyKey: string,
 ) {
   return apiFetch(ADMIN_STAFF_PAYROLL_API.DISBURSE, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
 }

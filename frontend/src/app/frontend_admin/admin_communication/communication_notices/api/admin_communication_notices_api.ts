@@ -1,10 +1,17 @@
-import { ADMIN_COMMUNICATION_URLS } from "@/app/frontend_admin/admin_communication/communication_notices/config/admin_communication_notices.url_config";
-import { AdminCommunicationNoticeListSchema } from "@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema";
-import { apiFetch, createIdempotencyKey } from "@/app/frontend_admin/lib/api";
-import { parseApiResponseData, normalizeArrayEnvelope } from "@/lib/apiSchema";
+import { ADMIN_COMMUNICATION_NOTICES_API } from '@/app/frontend_admin/admin_communication/communication_notices/config/admin_communication_notices.url_config';
+import { AdminCommunicationNoticeListSchema } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
+import { apiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
+import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 
-export async function fetchAdminCommunicationNotices() {
-  const payload = await apiFetch<unknown>(ADMIN_COMMUNICATION_URLS.NOTICES);
+export async function fetchAdminCommunicationNotices(params?: { branchId?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
+    qs.set('branchId', params.branchId);
+  }
+  const url = qs.toString()
+    ? `${ADMIN_COMMUNICATION_NOTICES_API.LIST}?${qs.toString()}`
+    : ADMIN_COMMUNICATION_NOTICES_API.LIST;
+  const payload = await apiFetch<unknown>(url);
   return parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationNoticeListSchema);
 }
 
@@ -19,25 +26,24 @@ export async function createAdminCommunicationNotice(
   },
   idempotencyKey?: string,
 ) {
-  return apiFetch<unknown>(ADMIN_COMMUNICATION_URLS.NOTICES, {
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTICES_API.CREATE, {
     method: 'POST',
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
+    throw new Error((res as { message?: string }).message || 'Failed to create notice');
+  }
+  return res;
 }
 
 export async function deleteAdminCommunicationNotice(id: string, idempotencyKey?: string) {
-  return apiFetch<unknown>(`${ADMIN_COMMUNICATION_URLS.NOTICES}/${encodeURIComponent(id)}`, {
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTICES_API.DELETE(id), {
     method: 'DELETE',
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
+    throw new Error((res as { message?: string }).message || 'Failed to delete notice');
+  }
+  return res;
 }
-
-/** Stable query-key namespace for admin_communication_notices; declaration does not imply a live query is wired. */
-export const adminCommunicationNoticesQueryKeys = {
-  all: ['admin_communication_notices'] as const,
-  lists: () => [...adminCommunicationNoticesQueryKeys.all, 'lists'] as const,
-  list: (filters: Readonly<Record<string, unknown>> = {}) => [...adminCommunicationNoticesQueryKeys.lists(), filters] as const,
-  details: () => [...adminCommunicationNoticesQueryKeys.all, 'details'] as const,
-  detail: (id: string) => [...adminCommunicationNoticesQueryKeys.details(), id] as const,
-} as const;

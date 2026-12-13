@@ -84,10 +84,10 @@ export default function AdminMembersDirectoryMemberMobileCards({
           </dl>
 
           <div className="relative flex flex-wrap items-center gap-2 border-t border-border pt-3">
-            <button type="button" className="min-h-9 flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => onSelectMember(member)}>
+            <button type="button" className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => onSelectMember(member)}>
               <Eye size={14} aria-hidden="true" /> {t('ACTION_VIEW_DETAILS')}
             </button>
-            <button type="button" className="min-h-9 rounded-xl border border-border bg-surface-highlight px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover inline-flex items-center justify-center gap-1.5 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`} title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')} onClick={() => onAction('edit', member)}>
+            <button type="button" className="min-h-11 rounded-xl border border-border bg-surface-highlight px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover inline-flex items-center justify-center gap-1.5 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`} title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')} onClick={() => onAction('edit', member)}>
               <Pencil size={14} aria-hidden="true" /> {t('ACTION_EDIT_MEMBER')}
             </button>
             {member.email && (

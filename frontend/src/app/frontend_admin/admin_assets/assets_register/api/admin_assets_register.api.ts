@@ -27,12 +27,12 @@ function normalizeAssetItem(item: unknown): unknown {
   const a = item as Record<string, unknown>;
   return {
     ...a,
-    branchName: typeof a.branchName === 'string' && a.branchName.trim() ? a.branchName : 'Main Branch',
-    locationWithinBranch: typeof a.locationWithinBranch === 'string' && a.locationWithinBranch.trim() ? a.locationWithinBranch : 'Main Hall',
+    branchName: typeof a.branchName === 'string' && a.branchName.trim() ? a.branchName : '—',
+    locationWithinBranch: typeof a.locationWithinBranch === 'string' && a.locationWithinBranch.trim() ? a.locationWithinBranch : '—',
     purchaseDate: typeof a.purchaseDate === 'string' ? a.purchaseDate : '',
     purchaseCost: a.purchaseCost ?? toNonNegInt(a.purchaseCostMinor),
     currentBookValue: a.currentBookValue ?? toNonNegInt(a.currentBookValueMinor),
-    vendorName: typeof a.vendorName === 'string' && a.vendorName.trim() ? a.vendorName : 'Standard Vendor',
+    vendorName: typeof a.vendorName === 'string' && a.vendorName.trim() ? a.vendorName : '—',
     vendorContact: typeof a.vendorContact === 'string' ? a.vendorContact : '',
     warrantyExpiryDate: typeof a.warrantyExpiryDate === 'string' ? a.warrantyExpiryDate : '',
   };
@@ -114,10 +114,6 @@ export async function createAdminAsset(payload: CreateAssetPayload, idempotencyK
   const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.create, {
     method: 'POST',
     idempotencyKey: resolvedKey,
-    headers: {
-      'Content-Type': 'application/json',
-      'Idempotency-Key': resolvedKey,
-    },
     body: JSON.stringify(dtoBody),
   });
   return parseApiResponseData(normalizeAssetEnvelope(response, false), AdminAssetRecordSchema);
@@ -130,10 +126,6 @@ export async function updateAdminAssetAmc(payload: UpdateAmcPayload, idempotency
   const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.updateAmc(assetId), {
     method: 'PATCH',
     idempotencyKey: resolvedKey,
-    headers: {
-      'Content-Type': 'application/json',
-      'Idempotency-Key': resolvedKey,
-    },
     body: JSON.stringify(dtoBody),
   });
   return parseApiResponseData(normalizeAssetEnvelope(response, false), AdminAssetRecordSchema);

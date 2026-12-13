@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 export type AdminAccountsExpensesScenario = 'ACTIVE' | 'EMPTY' | 'SERVER_500' | 'TIMEOUT' | 'UNAUTHORIZED';
 
 export interface AdminAccountsExpensesAddPageProps {
-  onSaveExpense: (expense: AdminAccountingExpense) => void;
+  onSaveExpense: (expense: AdminAccountingExpense) => Promise<boolean> | void;
   onCancel: () => void;
 }
 
@@ -67,6 +67,7 @@ export interface AdminAccountsExpensesTableSectionProps {
 export interface AdminAccountsExpensesApprovalModalProps {
   expense: AdminAccountingExpense | null;
   open: boolean;
+  isSubmitting?: boolean;
   onConfirm: (expenseId: number) => void;
   onCancel: () => void;
 }
@@ -74,6 +75,7 @@ export interface AdminAccountsExpensesApprovalModalProps {
 export interface AdminAccountsExpensesRejectionModalProps {
   expense: AdminAccountingExpense | null;
   open: boolean;
+  isSubmitting?: boolean;
   onConfirm: (expenseId: number, reason: string) => void;
   onCancel: () => void;
 }

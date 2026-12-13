@@ -1,4 +1,4 @@
-import { ADMIN_SEAT_MATRIX_ROOT as HOST_ADMIN_SEAT_MATRIX_ROOT } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/applicationInfrastructureAdminRouteConstants';
+import { ADMIN_SEAT_MATRIX_ROOT as HOST_ADMIN_SEAT_MATRIX_ROOT } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/applicationInfrastructureAdminRouteConstants';
 
 /** Canonical route and API contract for admin_seats_matrix; API entries are source-observed only. */
 export const ADMIN_SEATS_MATRIX_ROUTES = {

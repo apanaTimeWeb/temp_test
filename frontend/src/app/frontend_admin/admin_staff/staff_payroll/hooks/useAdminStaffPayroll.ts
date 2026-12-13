@@ -11,16 +11,23 @@ import type {
   StaffPayrollFilterState,
   StaffPayrollKpiSummary,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/types/AdminStaffPayrollTypes';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+
+function readInitialParam(key: string, fallback: string): string {
+  if (typeof window === 'undefined') return fallback;
+  return new URLSearchParams(window.location.search).get(key) ?? fallback;
+}
 
 export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   const { selectedBranchId: globalBranchId } = useAdminBranch();
 
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
-  const [selectedMonth, setSelectedMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [selectedMonth, setSelectedMonth] = useState<string>(() =>
+    readInitialParam('month', new Date().toISOString().slice(0, 7)),
+  );
+  const [statusFilter, setStatusFilter] = useState<string>(() => readInitialParam('status', 'all'));
+  const [searchQuery, setSearchQuery] = useState<string>(() => readInitialParam('q', ''));
   const [selectedRecordForSlip, setSelectedRecordForSlip] = useState<StaffSalaryRecord | null>(null);
   const [selectedRecordForDisbursal, setSelectedRecordForDisbursal] = useState<StaffSalaryRecord | null>(null);
 
@@ -28,8 +35,32 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
     if (globalBranchId) setSelectedBranchId(globalBranchId);
   }, [globalBranchId]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (selectedMonth) params.set('month', selectedMonth);
+    else params.delete('month');
+    if (statusFilter && statusFilter !== 'all') params.set('status', statusFilter);
+    else params.delete('status');
+    if (searchQuery.trim()) params.set('q', searchQuery.trim());
+    else params.delete('q');
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+    window.history.replaceState(null, '', nextUrl);
+  }, [selectedMonth, statusFilter, searchQuery]);
+
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
-  const { records, disburseSingle, disburseBulk } = useAdminStaffPayrollData(effectiveBranchId);
+  const {
+    records,
+    isLoading,
+    isFetching,
+    isError,
+    errorMessage,
+    refetch,
+    isDisbursing,
+    disburseSingle,
+    disburseBulk,
+  } = useAdminStaffPayrollData(effectiveBranchId);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -85,6 +116,12 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   return {
     filters, setSelectedBranchId, setSelectedMonth, setStatusFilter, setSearchQuery, kpis,
     records: filteredRecords,
+    isLoading,
+    isFetching,
+    isError,
+    errorMessage,
+    refetch,
+    isDisbursing,
     selectedRecordForSlip, setSelectedRecordForSlip,
     selectedRecordForDisbursal, setSelectedRecordForDisbursal,
     handleDisburseConfirm, handleBulkDisburse,

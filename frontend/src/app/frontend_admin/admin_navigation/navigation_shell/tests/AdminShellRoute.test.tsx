@@ -5,8 +5,8 @@ let mockPathname = '/admin/admin_dashboard';
 
 vi.mock('next/navigation', () => ({ usePathname: () => mockPathname }));
 vi.mock('next-themes', () => ({ ThemeProvider: ({ children }: { children: React.ReactNode }) => children }));
-vi.mock('@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminQueryProvider', () => ({ AdminQueryProvider: ({ children }: { children: React.ReactNode }) => children }));
-vi.mock('@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminShellHeader', () => ({
+vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminQueryProvider', () => ({ AdminQueryProvider: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellHeader', () => ({
   AdminShellHeader: ({ onMobileOpen }: { onMobileOpen?: () => void }) => <button type="button" onClick={onMobileOpen}>Open mobile navigation</button>,
 }));
 vi.mock('@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/components/AdminNavigationSidebar', () => ({
@@ -17,7 +17,7 @@ vi.mock('@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/componen
   ),
 }));
 
-import { AdminShellRoute } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminShellRoute';
+import { AdminShellRoute } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellRoute';
 
 describe('AdminShellRoute mobile navigation contract', () => {
   beforeEach(() => { mockPathname = '/admin/admin_dashboard'; });

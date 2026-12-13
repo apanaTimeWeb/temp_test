@@ -1,4 +1,4 @@
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 
 /** Canonical route contract for the admin navigation sidebar across all eleven canonical domains. */
 export const ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES = {

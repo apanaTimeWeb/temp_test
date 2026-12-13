@@ -1,6 +1,7 @@
 'use client';
 // DATA FLOW: staff_attendance hook -> this data hook -> staff_attendance.api -> backend; normalizes live records and surfaces errors.
 
+import { ADMIN_STAFF_ATTENDANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_staff/staff_attendance/api/admin_staff_attendance.query_keys';
 import {
   decideAdminStaffLeave,
   fetchAdminStaffAttendance,
@@ -19,95 +20,134 @@ import {
   normalizeLeaves,
   normalizeRoster,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/utils/adminStaffAttendanceNormalizers';
+import { createIdempotencyKey } from '@/lib/api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 
 export function useAdminStaffAttendanceData(effectiveBranchId: string) {
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');
-  const [records, setRecords] = useState<StaffAttendanceRecord[]>([]);
-  const [leaveRequests, setLeaveRequests] = useState<StaffLeaveRequest[]>([]);
-  const [rosterSlots, setRosterSlots] = useState<StaffRosterSlot[]>([]);
+  const queryClient = useQueryClient();
+  const regularizeKeyRef = useRef<string | null>(null);
+  const leaveKeyRef = useRef<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    void fetchAdminStaffAttendance()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success || !Array.isArray(res.data)) {
-          toast.error(res.message || 'Failed to load staff attendance.', { id: 'admin-staff-attendance-fetch-error' });
-          return;
-        }
-        setRecords(normalizeAttendance(res.data));
-      })
-      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load staff attendance.', { id: 'admin-staff-attendance-fetch-error' }));
+  const logsQuery = useQuery({
+    queryKey: ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.logs({ branchId: effectiveBranchId }),
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<StaffAttendanceRecord[]> => {
+      const res = await fetchAdminStaffAttendance(effectiveBranchId);
+      if (!res.success || !Array.isArray(res.data)) {
+        throw new Error(res.message || 'Failed to load staff attendance.');
+      }
+      return normalizeAttendance(res.data);
+    },
+  });
 
-    void fetchAdminStaffRoster(effectiveBranchId)
-      .then((res) => {
-        if (!active) return;
-        if (!res.success || !Array.isArray(res.data)) {
-          toast.error(res.message || 'Failed to load staff roster.', { id: 'admin-staff-attendance-roster-fetch-error' });
-          return;
-        }
-        setRosterSlots(normalizeRoster(res.data));
-      })
-      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load staff roster.', { id: 'admin-staff-attendance-roster-fetch-error' }));
+  const rosterQuery = useQuery({
+    queryKey: ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.roster({ branchId: effectiveBranchId }),
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<StaffRosterSlot[]> => {
+      const res = await fetchAdminStaffRoster(effectiveBranchId);
+      if (!res.success || !Array.isArray(res.data)) {
+        throw new Error(res.message || 'Failed to load staff roster.');
+      }
+      return normalizeRoster(res.data);
+    },
+  });
 
-    void fetchAdminStaffLeaves(effectiveBranchId)
-      .then((res) => {
-        if (!active) return;
-        if (!res.success || !Array.isArray(res.data)) {
-          toast.error(res.message || 'Failed to load leave requests.', { id: 'admin-staff-attendance-leaves-fetch-error' });
-          return;
-        }
-        setLeaveRequests(normalizeLeaves(res.data));
-      })
-      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load leave requests.', { id: 'admin-staff-attendance-leaves-fetch-error' }));
+  const leavesQuery = useQuery({
+    queryKey: ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.leaves({ branchId: effectiveBranchId }),
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<StaffLeaveRequest[]> => {
+      const res = await fetchAdminStaffLeaves(effectiveBranchId);
+      if (!res.success || !Array.isArray(res.data)) {
+        throw new Error(res.message || 'Failed to load leave requests.');
+      }
+      return normalizeLeaves(res.data);
+    },
+  });
 
-    return () => { active = false; };
-  }, [effectiveBranchId]);
+  const records = useMemo(() => logsQuery.data ?? [], [logsQuery.data]);
+  const rosterSlots = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
+  const leaveRequests = useMemo(() => leavesQuery.data ?? [], [leavesQuery.data]);
+
+  const regularizeMutation = useMutation({
+    mutationFn: async (vars: {
+      body: {
+        branchId: string;
+        staffId: string;
+        attendanceDate: string;
+        status: string;
+        regularizationNote: string;
+        totalHours?: string;
+      };
+      idempotencyKey: string;
+    }) => {
+      const res = await regularizeAdminStaffAttendance(vars.body, vars.idempotencyKey);
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to regularize attendance');
+      }
+      return res;
+    },
+    onSuccess: async () => {
+      regularizeKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.all });
+    },
+  });
+
+  const leaveDecisionMutation = useMutation({
+    mutationFn: async (vars: {
+      leaveId: string;
+      status: 'APPROVED' | 'REJECTED';
+      idempotencyKey: string;
+    }) => {
+      const res = await decideAdminStaffLeave(vars.leaveId, vars.status, vars.idempotencyKey);
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to update leave decision');
+      }
+      return res;
+    },
+    onSuccess: async () => {
+      leaveKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.all });
+    },
+  });
 
   const regularizeRecord = useCallback(async (input: RegularizeAttendanceInput) => {
     const target = records.find((r) => r.id === input.recordId);
-    const applyLocal = () => setRecords((prev) => prev.map((r) => (r.id === input.recordId ? { ...r, status: input.newStatus, clockIn: input.clockIn, clockOut: input.clockOut ?? r.clockOut, notes: input.reason } : r)));
+    const idempotencyKey = regularizeKeyRef.current ?? (regularizeKeyRef.current = createIdempotencyKey());
     try {
-      const res = await regularizeAdminStaffAttendance({
-        branchId: target?.branchId ?? '',
-        staffId: target?.staffId ?? '',
-        attendanceDate: target?.date ?? new Date().toISOString().slice(0, 10),
-        status: input.newStatus,
-        regularizationNote: (input.reason || 'Attendance regularized by Admin').slice(0, 255),
-        ...(target?.totalHours !== null && target?.totalHours !== undefined ? { totalHours: String(target.totalHours) } : {}),
+      await regularizeMutation.mutateAsync({
+        body: {
+          branchId: target?.branchId ?? '',
+          staffId: target?.staffId ?? '',
+          attendanceDate: target?.date ?? new Date().toISOString().slice(0, 10),
+          status: input.newStatus,
+          regularizationNote: (input.reason || 'Attendance regularized by Admin').slice(0, 255),
+          ...(target?.totalHours !== null && target?.totalHours !== undefined ? { totalHours: String(target.totalHours) } : {}),
+        },
+        idempotencyKey,
       });
-      if (!res.success) {
-        toast.error(res.message || 'Failed to regularize attendance', { id: 'admin-staff-attendance-regularize-error' });
-        return false;
-      }
-      applyLocal();
       toast.success(t('TOAST_REGULARIZE_SUCCESS', { name: target?.staffName ?? 'Staff Member' }), { id: 'admin-staff-attendance-regularize' });
       return true;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to regularize attendance', { id: 'admin-staff-attendance-regularize-error' });
       return false;
     }
-  }, [records, t]);
+  }, [records, regularizeMutation, t]);
 
   const decideLeave = useCallback(async (leaveId: string, action: 'APPROVE' | 'REJECT') => {
     const target = leaveRequests.find((l) => l.id === leaveId);
     const nextStatus = action === 'APPROVE' ? 'APPROVED' : 'REJECTED';
-    const applyLocal = () => setLeaveRequests((prev) => prev.map((l) => (l.id === leaveId ? { ...l, status: nextStatus } : l)));
+    const idempotencyKey = leaveKeyRef.current ?? (leaveKeyRef.current = createIdempotencyKey());
     try {
-      const res = await decideAdminStaffLeave(leaveId, nextStatus);
-      if (!res.success) {
-        toast.error(res.message || 'Failed to update leave decision', { id: 'admin-staff-attendance-leave-error' });
-        return;
-      }
-      applyLocal();
+      await leaveDecisionMutation.mutateAsync({ leaveId, status: nextStatus, idempotencyKey });
       toast.success(action === 'APPROVE' ? `Leave approved for ${target?.staffName}` : `Leave rejected for ${target?.staffName}`, { id: 'admin-staff-attendance-leave' });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update leave decision', { id: 'admin-staff-attendance-leave-error' });
     }
-  }, [leaveRequests]);
+  }, [leaveDecisionMutation, leaveRequests]);
 
   return { records, rosterSlots, leaveRequests, regularizeRecord, decideLeave };
 }
