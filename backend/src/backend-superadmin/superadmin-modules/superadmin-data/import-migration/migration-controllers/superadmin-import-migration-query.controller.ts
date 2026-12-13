@@ -1,0 +1,108 @@
+// RESPONSIBILITY: HTTP boundary of import-migration: serves GET /superadmin/import/migration, GET /superadmin/import/migration/overview, GET /superadmin/import/migration/batches, GET /superadmin/import/migration/batches/errors.csv, GET /superadmin/import/migration/batches/:batchId/errors.csv; verifies the actor via guards and delegates to SuperadminImportMigrationService (no business logic or SQL).
+// FLOW: HTTP request -> SuperadminImportMigrationQueryController -> SuperadminImportMigrationService -> response envelope
+
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpStatus, Param, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
+
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
+
+import { SuperadminImportMigrationRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-data/import-migration/migration-mappers/superadmin-import-migration-rag.mapper.js';
+import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmin-modules/superadmin-data/import-migration/migration-services/superadmin-import-migration.service.js';
+
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@UsePipes(new SuperadminValidationPipe())
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiTags('Superadmin - import-migration')
+@Controller(['superadmin/import/migration', 'api/v1/superadmin/import/migration', 'superadmin/data/imports', 'api/v1/superadmin/data/imports'])
+export class SuperadminImportMigrationQueryController {
+  constructor(private readonly service: SuperadminImportMigrationService) {}
+
+  @ApiOperation({ summary: 'GET import-migration (root)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Import batches retrieved successfully.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query parameters.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @Get()
+  async list(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('format') format?: string,
+    @Query('libraryId') libraryId?: string,
+    @Query('entityType') entityType?: string,
+    @Query('status') status?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const filter = {
+      ...(libraryId ? { libraryId } : {}),
+      ...(entityType ? { entityType } : {}),
+      ...(status ? { status } : {}),
+      ...(page ? { page } : {}),
+      ...(limit ? { limit } : {}),
+    };
+    const res = await this.service.list(this.extractActor(req), filter);
+    if (format === 'rag') {
+      return SuperadminImportMigrationRagMapper.toRagDocument(res.items);
+    }
+    return res;
+  }
+
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
+  }
+
+  @ApiOperation({ summary: 'GET import-migration (overview)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Import overview metrics retrieved successfully.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @Get('overview')
+  getOverview(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.service.getOverview(this.extractActor(req));
+  }
+
+  @ApiOperation({ summary: 'GET import-migration (batches)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Import batches retrieved successfully.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query parameters.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @Get('batches')
+  getBatches(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('libraryId') libraryId?: string,
+    @Query('entityType') entityType?: string,
+    @Query('status') status?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const filter = {
+      ...(libraryId ? { libraryId } : {}),
+      ...(entityType ? { entityType } : {}),
+      ...(status ? { status } : {}),
+      ...(page ? { page } : {}),
+      ...(limit ? { limit } : {}),
+    };
+    return this.service.listBatches(this.extractActor(req), filter);
+  }
+
+  @ApiOperation({ summary: 'GET import-migration (batches/errors.csv)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Import validation errors exported as CSV.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @Get('batches/errors.csv')
+  getAllErrorsCsv(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.service.getAllErrorsCsv(this.extractActor(req));
+  }
+
+  @ApiOperation({ summary: 'GET import-migration (batches/:batchId/errors.csv)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Batch validation errors exported as CSV.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid batchId parameter.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Import batch not found.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @Get('batches/:batchId/errors.csv')
+  getBatchErrorsCsv(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('batchId') batchId: string,
+  ) {
+    return this.service.getBatchErrorsCsv(this.extractActor(req), batchId);
+  }
+}
