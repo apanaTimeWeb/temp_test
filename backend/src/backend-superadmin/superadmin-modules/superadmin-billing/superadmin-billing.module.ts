@@ -4,8 +4,8 @@
 import { Module } from '@nestjs/common';
 
 import { BillingInvoicesModule } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/billing-invoices.module.js';
-import { BillingOutstandingRevenueReportsModule } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/billing-outstanding-revenue-reports.module.js';
-import { BillingTransactionsLedgerModule } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/billing-transactions-ledger.module.js';
+import { BillingOutstandingRevenueReportsModule } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/billing-outstanding-revenue-reports.module.js';
+import { BillingTransactionsLedgerModule } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions/billing-transactions-ledger.module.js';
 
 @Module({
   imports: [

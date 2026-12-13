@@ -300,7 +300,7 @@
       ]
     },
     {
-      "name": "billing-outstanding-revenue-reports",
+      "name": "billing-revenue-reports",
       "item": [
         {
           "name": "GET /api/v1/superadmin/billing/outstanding-revenue-reports",
@@ -379,7 +379,7 @@
       ]
     },
     {
-      "name": "billing-transactions-ledger",
+      "name": "billing-transactions",
       "item": [
         {
           "name": "GET /api/v1/superadmin/billing/transactions-ledger",
