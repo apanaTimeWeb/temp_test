@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Formats accounting-financial-ledger domain records into compact RAG markdown documents (Rule 117).
 // FLOW: SuperadminAccountingFinancialLedgerQueryController -> SuperadminAccountingFinancialLedgerRagMapper -> markdown output
 
-import type { AccountingLedgerJournalSummary } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-read.repository.js';
+import type { AccountingLedgerJournalSummary } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-repositories/superadmin-accounting-financial-ledger-read.repository.js';
 
 export interface AccountingFinancialLedgerRagDocument {
   readonly format: 'rag';

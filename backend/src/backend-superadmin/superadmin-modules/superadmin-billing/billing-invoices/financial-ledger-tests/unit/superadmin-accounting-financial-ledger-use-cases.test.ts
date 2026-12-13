@@ -4,10 +4,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { SuperadminAccountingFinancialLedgerRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/accounting-financial-ledger-mappers/superadmin-accounting-financial-ledger-rag.mapper.js';
-import { SuperadminAccountingFinancialLedgerInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-exceptions/superadmin-accounting-financial-ledger-exceptions.js';
-import { SuperadminAccountingFinancialLedgerReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-read.repository.js';
-import { SuperadminAccountingFinancialLedgerQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-services/superadmin-accounting-financial-ledger-query.service.js';
+import { SuperadminAccountingFinancialLedgerRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/accounting-financial-ledger-mappers/superadmin-accounting-financial-ledger-rag.mapper.js';
+import { SuperadminAccountingFinancialLedgerInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-exceptions/superadmin-accounting-financial-ledger-exceptions.js';
+import { SuperadminAccountingFinancialLedgerReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-repositories/superadmin-accounting-financial-ledger-read.repository.js';
+import { SuperadminAccountingFinancialLedgerQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-services/superadmin-accounting-financial-ledger-query.service.js';
 
 const LIB_ID = '11111111-1111-4111-8111-111111111111';
 const JOURNAL_ID = '22222222-2222-4222-8222-222222222222';

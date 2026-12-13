@@ -13,14 +13,14 @@ import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/sup
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
-import { SuperadminAccountingFinancialLedgerRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/accounting-financial-ledger-mappers/superadmin-accounting-financial-ledger-rag.mapper.js';
-import { SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-constants/superadmin-accounting-financial-ledger-constants.js';
-import { SuperadminAccountingFinancialLedgerJournalsResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-dto/superadmin-accounting-financial-ledger-journals-response.dto.js';
-import { SuperadminAccountingFinancialLedgerQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-dto/superadmin-accounting-financial-ledger-query.dto.js';
+import { SuperadminAccountingFinancialLedgerRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/accounting-financial-ledger-mappers/superadmin-accounting-financial-ledger-rag.mapper.js';
+import { SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-constants/superadmin-accounting-financial-ledger-constants.js';
+import { SuperadminAccountingFinancialLedgerJournalsResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-dto/superadmin-accounting-financial-ledger-journals-response.dto.js';
+import { SuperadminAccountingFinancialLedgerQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-dto/superadmin-accounting-financial-ledger-query.dto.js';
 import {
   SuperadminAccountingFinancialLedgerQueryService,
   type ListJournalsResult,
-} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-services/superadmin-accounting-financial-ledger-query.service.js';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-services/superadmin-accounting-financial-ledger-query.service.js';
 
 interface HttpHeaderSetter {
   setHeader(name: string, value: string): void;

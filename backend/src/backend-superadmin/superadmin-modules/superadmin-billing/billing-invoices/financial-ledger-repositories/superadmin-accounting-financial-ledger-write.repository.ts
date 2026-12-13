@@ -3,12 +3,12 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ERRORS } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-constants/superadmin-accounting-financial-ledger-constants.js';
-import { snapshotJournal, type LedgerJournal } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
+import { SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ERRORS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-constants/superadmin-accounting-financial-ledger-constants.js';
+import { snapshotJournal, type LedgerJournal } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
 import {
   SuperadminAccountingFinancialLedgerInternalException,
   SuperadminAccountingFinancialLedgerLibraryUnavailableException,
-} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-exceptions/superadmin-accounting-financial-ledger-exceptions.js';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-exceptions/superadmin-accounting-financial-ledger-exceptions.js';
 
 import type { EntityManager } from 'typeorm';
 

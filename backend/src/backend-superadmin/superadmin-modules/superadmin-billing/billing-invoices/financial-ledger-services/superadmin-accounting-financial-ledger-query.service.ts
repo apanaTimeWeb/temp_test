@@ -10,13 +10,13 @@ import {
   SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ERRORS,
   SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_LIMITS,
   SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_PERMISSIONS,
-} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-constants/superadmin-accounting-financial-ledger-constants.js';
-import { isLedgerUuid } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
-import { SuperadminAccountingFinancialLedgerValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-exceptions/superadmin-accounting-financial-ledger-exceptions.js';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-constants/superadmin-accounting-financial-ledger-constants.js';
+import { isLedgerUuid } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
+import { SuperadminAccountingFinancialLedgerValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-exceptions/superadmin-accounting-financial-ledger-exceptions.js';
 import {
   SuperadminAccountingFinancialLedgerReadRepository,
   type AccountingLedgerJournalSummary,
-} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-read.repository.js';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-repositories/superadmin-accounting-financial-ledger-read.repository.js';
 
 import type { PaginationMeta } from '@/core/types/pagination.types.js';
 

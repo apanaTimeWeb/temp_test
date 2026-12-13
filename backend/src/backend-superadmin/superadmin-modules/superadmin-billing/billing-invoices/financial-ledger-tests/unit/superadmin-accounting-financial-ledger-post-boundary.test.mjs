@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {snapshotJournal,validateJournal} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
-import {SuperadminAccountingFinancialLedgerWriteRepository} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-write.repository.js';
-import {SuperadminAccountingFinancialLedgerPostService} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-services/superadmin-accounting-financial-ledger-post.service.js';
+import {snapshotJournal,validateJournal} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
+import {SuperadminAccountingFinancialLedgerWriteRepository} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-repositories/superadmin-accounting-financial-ledger-write.repository.js';
+import {SuperadminAccountingFinancialLedgerPostService} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-services/superadmin-accounting-financial-ledger-post.service.js';
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',c='33333333-3333-4333-8333-333333333333',key='44444444-4444-4444-8444-444444444444';
 const journal=()=>({libraryId:a,currency:'INR',reference:'TEST',sourceType:'FIXTURE',sourceId:c,occurredAt:'2026-01-01T00:00:00.000Z',reversalOfId:null,lines:[{accountId:a,direction:'DEBIT',amountMinorUnits:'10'},{accountId:b,direction:'CREDIT',amountMinorUnits:'10'}]});
 function fixture(){const input=journal(),resolved={actorId:a,journal:input},queries=[],retries=[];

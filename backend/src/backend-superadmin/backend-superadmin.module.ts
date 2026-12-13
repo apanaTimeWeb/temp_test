@@ -3,7 +3,6 @@
 
 import { Module } from '@nestjs/common';
 
-import { SuperadminAccountingModule } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/superadmin-accounting.module.js';
 import { SuperadminAnalyticsModule } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/superadmin-analytics.module.js';
 import { SuperadminBillingModule } from '@/backend-superadmin/superadmin-modules/superadmin-billing/superadmin-billing.module.js';
 import { SuperadminBranchesModule } from '@/backend-superadmin/superadmin-modules/superadmin-branches/superadmin-branches.module.js';
@@ -24,7 +23,6 @@ import { LibrariesOnboardingSetupModule } from '@/backend-superadmin/superadmin-
 import { LibrariesProfileConfigurationModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/libraries-profile-configuration.module.js';
 
 const SUPERADMIN_DOMAIN_MODULES = [
-  SuperadminAccountingModule,
   SuperadminAnalyticsModule,
   SuperadminBillingModule,
   SuperadminBranchesModule,

@@ -6,7 +6,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 
-import { SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-constants/superadmin-accounting-financial-ledger-constants.js';
+import { SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-constants/superadmin-accounting-financial-ledger-constants.js';
 
 /**
  * Query parameters DTO for listing platform financial ledger journals.

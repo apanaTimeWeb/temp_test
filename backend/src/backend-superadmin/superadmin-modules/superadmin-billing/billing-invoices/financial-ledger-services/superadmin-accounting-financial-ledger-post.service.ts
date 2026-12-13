@@ -3,17 +3,17 @@
 
 import { createHash } from 'node:crypto';
 
-import { SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ERRORS } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-constants/superadmin-accounting-financial-ledger-constants.js';
+import { SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ERRORS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-constants/superadmin-accounting-financial-ledger-constants.js';
 import {
   isLedgerUuid,
   snapshotJournal,
   type LedgerJournal,
-} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
 import {
   SuperadminAccountingFinancialLedgerUnprocessableException,
   SuperadminAccountingFinancialLedgerValidationException,
-} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-exceptions/superadmin-accounting-financial-ledger-exceptions.js';
-import { SuperadminAccountingFinancialLedgerWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-write.repository.js';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-exceptions/superadmin-accounting-financial-ledger-exceptions.js';
+import { SuperadminAccountingFinancialLedgerWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-repositories/superadmin-accounting-financial-ledger-write.repository.js';
 
 import type { EntityManager } from 'typeorm';
 
