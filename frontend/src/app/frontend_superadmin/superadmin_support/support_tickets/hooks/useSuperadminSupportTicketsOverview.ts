@@ -34,14 +34,20 @@ export function useSuperadminSupportTicketsOverview() {
     try {
       const res = await fetchSupportTickets();
       if (signal && !signal.active) return;
-      if (!res.success) {
+      if (res && typeof res === 'object' && 'success' in res && res.success === false) {
         const message = res.message || 'Failed to load support tickets';
         setError(message);
         toast.error(message, { id: 'superadmin:support_tickets:load-error' });
         return;
       }
       const items = extractSuperadminArray(res);
-      setTickets(items ? items.map((item) => mapBackendTicketToUi((item ?? {}) as Record<string, unknown>)) : []);
+      if (!items) {
+        const message = (res as { message?: string } | null)?.message || 'Failed to load support tickets';
+        setError(message);
+        toast.error(message, { id: 'superadmin:support_tickets:load-error' });
+        return;
+      }
+      setTickets(items.map((item) => mapBackendTicketToUi((item ?? {}) as Record<string, unknown>)));
     } catch (err) {
       if (signal && !signal.active) return;
       const message = err instanceof Error ? err.message : 'Failed to load support tickets';

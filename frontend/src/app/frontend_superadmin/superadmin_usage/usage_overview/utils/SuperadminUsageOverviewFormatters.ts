@@ -32,5 +32,5 @@ export function formatBytesOrGb(val: number, unit = 'GB'): string {
   if (unit === 'MB' && val >= 1024) {
     return `${(val / 1024).toFixed(1)} GB`;
   }
-  return `${val.toLocaleString()} ${unit}`;
+  return `${(val ?? 0).toLocaleString()} ${unit}`;
 }

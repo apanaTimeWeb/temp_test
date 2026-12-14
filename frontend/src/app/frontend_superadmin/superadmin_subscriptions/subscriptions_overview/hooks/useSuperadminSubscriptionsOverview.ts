@@ -39,11 +39,14 @@ export function useSuperadminSubscriptionsOverview() {
     setErrorMessage(null);
     void fetchSubscriptionsOverview()
       .then((res) => {
-        if (!res.success) {
+        if (res && typeof res === 'object' && 'success' in res && res.success === false) {
           throw new Error(res.message || 'Failed to load subscriptions');
         }
         const items = extractSuperadminArray(res);
-        if (active && items) {
+        if (!items) {
+          throw new Error('Failed to load subscriptions');
+        }
+        if (active) {
           setSubscribers(items as SuperadminSubscriptionRecord[]);
         }
       })

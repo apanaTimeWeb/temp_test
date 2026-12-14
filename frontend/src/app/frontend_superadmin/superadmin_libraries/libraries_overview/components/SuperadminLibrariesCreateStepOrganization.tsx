@@ -135,10 +135,12 @@ export default function SuperadminLibrariesCreateStepOrganization({
           </label>
           <input maxLength={15}
             type="tel"
+            inputMode="tel"
+            pattern="^[0-9+\-\s()]{7,15}$"
             required
             placeholder="+91 98765 43210"
             value={data.contactNumber}
-            onChange={(e) => onChange({ ...data, contactNumber: e.target.value })}
+            onChange={(e) => onChange({ ...data, contactNumber: e.target.value.replace(/[^0-9+\-\s()]/g, '') })}
             className={INPUT_CLS}
           />
         </div>
@@ -203,11 +205,13 @@ export default function SuperadminLibrariesCreateStepOrganization({
         </div>
         <div>
           <label className={LABEL_CLS}>PIN Code</label>
-          <input maxLength={30}
+          <input maxLength={6}
             type="text"
+            inputMode="numeric"
+            pattern="^[0-9]{6}$"
             placeholder="110001"
             value={data.pincode}
-            onChange={(e) => onChange({ ...data, pincode: e.target.value })}
+            onChange={(e) => onChange({ ...data, pincode: e.target.value.replace(/\D/g, '') })}
             className={INPUT_CLS}
           />
         </div>

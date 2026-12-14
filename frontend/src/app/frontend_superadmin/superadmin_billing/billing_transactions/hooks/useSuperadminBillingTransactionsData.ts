@@ -12,7 +12,7 @@ export function useSuperadminBillingTransactionsData() {
 
   const loadTransactions = useCallback(async () => {
     const res = await fetchBillingTransactionsLedger();
-    if (!res.success) {
+    if (res && typeof res === 'object' && 'success' in res && res.success === false) {
       throw new Error(res.error || res.message || 'Failed to load transactions ledger');
     }
     const envelopeData = (res as {

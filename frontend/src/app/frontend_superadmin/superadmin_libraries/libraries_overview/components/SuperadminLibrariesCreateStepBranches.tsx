@@ -179,9 +179,11 @@ export default function SuperadminLibrariesCreateStepBranches({
               <label className={LABEL_CLS}>Contact Number</label>
               <input maxLength={15}
                 type="tel"
+                inputMode="tel"
+                pattern="^[0-9+\-\s()]{7,15}$"
                 placeholder="+91 98765 11111"
                 value={currentBranch.contactNumber}
-                onChange={(e) => updateCurrent({ contactNumber: e.target.value })}
+                onChange={(e) => updateCurrent({ contactNumber: e.target.value.replace(/[^0-9+\-\s()]/g, '') })}
                 className={INPUT_CLS}
               />
             </div>

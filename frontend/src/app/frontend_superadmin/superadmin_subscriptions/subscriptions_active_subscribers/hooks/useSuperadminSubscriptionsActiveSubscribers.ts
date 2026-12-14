@@ -27,11 +27,14 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
     setErrorMessage(null);
     void fetchActiveSubscribers()
       .then((res) => {
-        if (!res.success) {
+        if (res && typeof res === 'object' && 'success' in res && res.success === false) {
           throw new Error(res.message || 'Failed to load active subscribers');
         }
         const items = extractSuperadminArray(res);
-        if (active && items) {
+        if (!items) {
+          throw new Error('Failed to load active subscribers');
+        }
+        if (active) {
           setSubs(items as SuperadminSubscriptionRecord[]);
         }
       })

@@ -60,7 +60,7 @@ export function SuperadminUsageOverviewDetailDrawer({
     { num: '07', title: 'SMS Credits', cur: library.smsUsage.current, max: library.smsUsage.limit, unit: 'credits', icon: MessageSquare, status: library.smsUsage.status },
     { num: '08', title: 'WhatsApp Messages', cur: library.whatsappUsage.current, max: library.whatsappUsage.limit, unit: 'messages', icon: MessageSquare, status: library.whatsappUsage.status },
     { num: '09', title: 'Email Sending', cur: library.emailUsage.sentCount, max: library.emailUsage.monthlyLimit, unit: 'emails/mo', icon: Mail, status: library.emailUsage.status, extra: `Delivery: ${library.emailUsage.deliveryRatePercent}% • Bounce: ${library.emailUsage.bounceRatePercent}%` },
-    { num: '10', title: 'API Requests', cur: library.apiUsage.monthlyCalls, max: library.apiUsage.monthlyLimit, unit: 'calls/mo', icon: Zap, status: library.apiUsage.status, extra: `Daily: ${library.apiUsage.dailyCalls.toLocaleString()} • Rate Limit: ${library.apiUsage.rateLimitPerMinute}/min` },
+    { num: '10', title: 'API Requests', cur: library.apiUsage?.monthlyCalls ?? 0, max: library.apiUsage?.monthlyLimit ?? 0, unit: 'calls/mo', icon: Zap, status: library.apiUsage?.status ?? 'Healthy', extra: `Daily: ${(library.apiUsage?.dailyCalls ?? 0).toLocaleString()} • Rate Limit: ${library.apiUsage?.rateLimitPerMinute ?? 0}/min` },
     { num: '11', title: 'Data Exports', cur: library.exportUsage.monthlyExportsCount, max: library.exportUsage.monthlyExportsLimit, unit: 'exports/mo', icon: Download, status: library.exportUsage.status, extra: `Volume: ${library.exportUsage.dataExportedMb} MB` },
     { num: '12', title: 'Automated Backups', cur: library.backupUsage.backupSizeGb, max: library.backupUsage.backupSizeLimitGb, unit: 'GB', icon: Database, status: library.backupUsage.status, extra: `Snapshots: ${library.backupUsage.snapshotCount} • Status: ${library.backupUsage.backupStatus}` },
   ];
@@ -191,7 +191,7 @@ export function SuperadminUsageOverviewDetailDrawer({
                       </div>
                       <div className="flex items-center gap-2 font-mono">
                         <span className={`font-bold ${colors.text}`}>
-                          {res.cur.toLocaleString()} / {res.max.toLocaleString()} {res.unit}
+                          {(res.cur ?? 0).toLocaleString()} / {(res.max ?? 0).toLocaleString()} {res.unit}
                         </span>
                         <span className="text-xs text-text-secondary font-semibold">({pct}%)</span>
                       </div>

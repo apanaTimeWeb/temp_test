@@ -57,8 +57,8 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
     {
       id: 'members',
       title: '4. Members',
-      used: summary.totalMembersUsed.toLocaleString(),
-      limit: summary.totalMembersLimit.toLocaleString(),
+      used: (summary?.totalMembersUsed ?? 0).toLocaleString(),
+      limit: (summary?.totalMembersLimit ?? 0).toLocaleString(),
       pct: memberPct,
       icon: Users,
       border: 'border-success-border',
@@ -83,8 +83,8 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
     {
       id: 'comms',
       title: '7-9. Communication',
-      used: `${summary.totalSmsSent.toLocaleString()} SMS`,
-      limit: `${summary.totalWhatsappSent.toLocaleString()} WA`,
+      used: `${(summary?.totalSmsSent ?? 0).toLocaleString()} SMS`,
+      limit: `${(summary?.totalWhatsappSent ?? 0).toLocaleString()} WA`,
       pct: smsPct,
       icon: MessageSquare,
       border: 'border-warning-border',

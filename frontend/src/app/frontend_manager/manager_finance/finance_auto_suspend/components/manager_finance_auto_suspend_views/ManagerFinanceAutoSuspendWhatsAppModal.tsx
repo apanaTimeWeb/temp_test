@@ -137,8 +137,10 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
             <input maxLength={15}
               id="wa-student-phone"
               type="tel"
+              inputMode="tel"
+              pattern="^[0-9+\-\s()]{7,15}$"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
               placeholder="9876543210"
               className="mgr-input !pl-11 text-xs w-full font-mono"
             />

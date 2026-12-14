@@ -100,11 +100,13 @@ export default function SuperadminBranchesOverviewCreateModalFields({
           <div>
             <label className="block text-xs font-semibold text-text-secondary mb-1">PIN Code</label>
             <input
-              maxLength={30}
+              maxLength={6}
               type="text"
+              inputMode="numeric"
+              pattern="^[0-9]{6}$"
               placeholder="e.g. 110001"
               value={pinCode}
-              onChange={(e) => setPinCode(e.target.value)}
+              onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))}
               className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground font-mono focus:border-primary outline-none"
             />
           </div>
@@ -126,9 +128,11 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             <input
               maxLength={15}
               type="tel"
-              placeholder="+91 "
+              inputMode="tel"
+              pattern="^[0-9+\-\s()]{7,15}$"
+              placeholder="+91 98765 43210"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
               className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
             />
           </div>
@@ -181,9 +185,11 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             <input
               maxLength={15}
               type="tel"
-              placeholder="+91 "
+              inputMode="tel"
+              pattern="^[0-9+\-\s()]{7,15}$"
+              placeholder="+91 98765 43210"
               value={managerPhone}
-              onChange={(e) => setManagerPhone(e.target.value)}
+              onChange={(e) => setManagerPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
               className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
             />
           </div>

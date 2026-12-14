@@ -180,10 +180,12 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-bold uppercase tracking-wider text-text-primary">PIN Code</label>
-            <input maxLength={30}
+            <input maxLength={6}
               type="text"
+              inputMode="numeric"
+              pattern="^[0-9]{6}$"
               value={config.pinCode}
-              onChange={(e) => setConfig({ ...config, pinCode: e.target.value })}
+              onChange={(e) => setConfig({ ...config, pinCode: e.target.value.replace(/\D/g, '') })}
               className="w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-indigo-400"
             />
           </div>
