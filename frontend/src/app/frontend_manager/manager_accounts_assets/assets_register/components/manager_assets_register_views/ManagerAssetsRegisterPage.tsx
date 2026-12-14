@@ -139,8 +139,8 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">{tManagerUi('asset_manager') || 'Asset Register'}</h1>
-          <p className="text-xs sm:text-sm text-secondary mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{tManagerUi('asset_manager') || 'Asset Register'}</h1>
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
             Track, audit, and manage society physical assets, book values, locations, and operational conditions.
           </p>
         </div>
@@ -149,7 +149,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
             title="Print Assets Register"
           >
             <Printer size={14} />
@@ -159,7 +159,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
             title="Export Assets Register as CSV"
           >
             <Download size={14} />
@@ -169,7 +169,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-900 dark:text-white border hover:opacity-95 motion-safe:transition-all cursor-pointer"
+            className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-on-primary border hover:opacity-95 motion-safe:transition-all cursor-pointer"
           >
             <Plus size={14} />
             <span>Add Library Asset</span>

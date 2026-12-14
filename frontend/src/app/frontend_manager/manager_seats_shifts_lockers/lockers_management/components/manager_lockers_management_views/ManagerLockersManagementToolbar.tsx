@@ -30,9 +30,9 @@ export function ManagerLockersManagementToolbar({
             label: tManagerUi('all_statuses'),
             count: lockers.length,
             activeClass: 'bg-primary text-on-primary ring-1 ring-primary shadow-xs',
-            activeBadge: 'bg-white/25 text-on-primary',
-            inactiveClass: 'bg-surface border border-border text-secondary hover:text-primary hover:bg-surface-hover',
-            inactiveBadge: 'bg-surface-highlight text-secondary',
+            activeBadge: 'bg-card text-text-primary',
+            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover',
+            inactiveBadge: 'bg-surface-highlight text-text-secondary',
             dotColor: null,
           },
           {
@@ -40,8 +40,8 @@ export function ManagerLockersManagementToolbar({
             label: tManagerUi('free'),
             count: lockers.filter((l) => l.status === 'Free').length,
             activeClass: 'bg-success text-white ring-1 ring-success shadow-xs hover:opacity-90',
-            activeBadge: 'bg-white/25 text-white',
-            inactiveClass: 'bg-surface border border-border text-secondary hover:text-success hover:border-success-border hover:bg-success-bg',
+            activeBadge: 'bg-card text-text-primary',
+            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-success hover:border-success-border hover:bg-success-bg',
             inactiveBadge: 'bg-success-bg text-success',
             dotColor: 'bg-success',
           },
@@ -50,8 +50,8 @@ export function ManagerLockersManagementToolbar({
             label: tManagerUi('occupied'),
             count: lockers.filter((l) => l.status === 'Occupied').length,
             activeClass: 'bg-danger text-white ring-1 ring-danger shadow-xs hover:opacity-90',
-            activeBadge: 'bg-white/25 text-white',
-            inactiveClass: 'bg-surface border border-border text-secondary hover:text-danger hover:border-danger-border hover:bg-danger-bg',
+            activeBadge: 'bg-card text-text-primary',
+            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-danger hover:border-danger-border hover:bg-danger-bg',
             inactiveBadge: 'bg-danger-bg text-danger',
             dotColor: 'bg-danger',
           },
@@ -65,8 +65,8 @@ export function ManagerLockersManagementToolbar({
                   Boolean(l.expiryDate && new Date(l.expiryDate) < new Date()))
             ).length,
             activeClass: 'bg-warning text-white ring-1 ring-warning shadow-xs hover:opacity-90',
-            activeBadge: 'bg-white/25 text-white',
-            inactiveClass: 'bg-surface border border-border text-secondary hover:text-warning hover:border-warning-border hover:bg-warning-bg',
+            activeBadge: 'bg-card text-text-primary',
+            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-warning hover:border-warning-border hover:bg-warning-bg',
             inactiveBadge: 'bg-warning-bg text-warning',
             dotColor: 'bg-warning',
           },
@@ -75,8 +75,8 @@ export function ManagerLockersManagementToolbar({
             label: tManagerUi('maintenance'),
             count: lockers.filter((l) => l.status === 'Maintenance').length,
             activeClass: 'bg-warning text-white ring-1 ring-warning shadow-xs hover:opacity-90',
-            activeBadge: 'bg-white/25 text-white',
-            inactiveClass: 'bg-surface border border-border text-secondary hover:text-warning hover:border-warning-border hover:bg-warning-bg',
+            activeBadge: 'bg-card text-text-primary',
+            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-warning hover:border-warning-border hover:bg-warning-bg',
             inactiveBadge: 'bg-warning-bg text-warning',
             dotColor: 'bg-warning',
           },
@@ -108,11 +108,11 @@ export function ManagerLockersManagementToolbar({
 
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative flex-1 sm:w-72 min-w-[220px]">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input maxLength={30}
             type="search"
             placeholder="Search locker ID, student name, or Smart ID..."
-            className="mgr-input !pl-10 !pr-9 text-xs w-full h-9 rounded-xl border border-border bg-surface text-primary placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="mgr-input !pl-10 !pr-9 text-xs w-full h-9 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
             value={mainTableSearch}
             onChange={(e) => setMainTableSearch(e.target.value)}
           />
@@ -120,7 +120,7 @@ export function ManagerLockersManagementToolbar({
             <button
               type="button"
               onClick={() => setMainTableSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded cursor-pointer"
               title="Clear search"
             >
               <X size={13} />
@@ -140,7 +140,7 @@ export function ManagerLockersManagementToolbar({
             <option value="Occupied">{tManagerUi('occupied')}</option>
             <option value="Maintenance">{tManagerUi('maintenance')}</option>
           </select>
-          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
         </div>
 
         {(statusFilter !== 'all' || mainTableSearch.trim() !== '') && (
@@ -150,7 +150,7 @@ export function ManagerLockersManagementToolbar({
               setStatusFilter('all');
               setMainTableSearch('');
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer h-9"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer h-9"
             title="Reset filters"
           >
             <RotateCcw size={13} />

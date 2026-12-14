@@ -1,10 +1,13 @@
 'use client';
-// RESPONSIBILITY: Modal dialog allowing manager to edit any member attributes (seat, shift, locker, phone, name, guardian, plan, status).
+// RESPONSIBILITY: Modal dialog using RHF v7 + Zod allowing manager to edit member attributes with unsaved-changes guard.
 
-import { ManagerMembersDirectoryEditFormTabs,type EditTab } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryEditFormTabs';
+import { ManagerMembersDirectoryEditFormTabs, type EditTab } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryEditFormTabs';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
-import { AlertTriangle,Armchair,Check,CreditCard,GraduationCap,User,X } from 'lucide-react';
-import React,{ useEffect,useMemo,useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { AlertTriangle, Armchair, Check, CreditCard, GraduationCap, Loader2, User, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 export const memberEditSchema = z.object({
@@ -14,34 +17,70 @@ export const memberEditSchema = z.object({
   expiryDate: z.string().trim().min(1, 'Plan Expiry Date is required.'),
 });
 
+type MemberEditCoreValues = z.infer<typeof memberEditSchema>;
+
 export interface ManagerMembersDirectoryEditModalProps {
   member: ManagerMembersDirectoryRecord;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (updated: ManagerMembersDirectoryRecord) => void;
+  onSave: (updated: ManagerMembersDirectoryRecord) => void | Promise<void>;
 }
 
 export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSave }: ManagerMembersDirectoryEditModalProps) {
+  const tManagerUi = useTranslations('manager.manager_member_directory.ui');
   const [formData, setFormData] = useState<ManagerMembersDirectoryRecord>({ ...member });
   const [activeTab, setActiveTab] = useState<EditTab>('personal');
-  const [error, setError] = useState<string | null>(null);
   const [showConfirmDiscard, setShowConfirmDiscard] = useState(false);
+
+  const {
+    handleSubmit,
+    reset,
+    setValue,
+    setError,
+    clearErrors,
+    formState: { isDirty, isSubmitting, errors },
+  } = useForm<MemberEditCoreValues>({
+    resolver: zodResolver(memberEditSchema),
+    defaultValues: {
+      name: member.name,
+      phone: member.phone,
+      email: member.email ?? '',
+      expiryDate: member.expiryDate,
+    },
+  });
 
   useEffect(() => {
     setFormData({ ...member });
-    setError(null);
+    reset({
+      name: member.name,
+      phone: member.phone,
+      email: member.email ?? '',
+      expiryDate: member.expiryDate,
+    });
+    clearErrors();
     setShowConfirmDiscard(false);
-  }, [member, isOpen]);
+  }, [member, isOpen, reset, clearErrors]);
 
-  const isDirty = useMemo(() => {
-    return JSON.stringify(formData) !== JSON.stringify(member);
-  }, [formData, member]);
+  // Warn browser unload if modal is open with unsaved edits.
+  useEffect(() => {
+    if (!isOpen || !isDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isOpen, isDirty]);
 
   if (!isOpen) return null;
 
   const handleChange = (field: keyof ManagerMembersDirectoryRecord, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    setError(null);
+    if (field === 'name' || field === 'phone' || field === 'email' || field === 'expiryDate') {
+      setValue(field, value, { shouldDirty: true, shouldValidate: false });
+      clearErrors(field);
+    }
+    clearErrors('root');
   };
 
   const handleAttemptClose = () => {
@@ -57,27 +96,25 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
     onClose();
   };
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    const result = memberEditSchema.safeParse({
-      name: formData.name,
-      phone: formData.phone,
-      email: formData.email,
-      expiryDate: formData.expiryDate,
-    });
+  const firstError =
+    errors.root?.message ??
+    errors.name?.message ??
+    errors.phone?.message ??
+    errors.email?.message ??
+    errors.expiryDate?.message ??
+    null;
 
-    if (!result.success) {
-      const firstIssue = result.error.issues[0]?.message ?? 'Invalid member data.';
-      setError(firstIssue);
-      if (firstIssue.includes('Name') || firstIssue.includes('Phone') || firstIssue.includes('Email')) {
-        setActiveTab('personal');
-      } else if (firstIssue.includes('Expiry')) {
-        setActiveTab('plan_status');
-      }
-      return;
+  const onValidSubmit = async () => {
+    try {
+      await onSave(formData);
+    } catch (err) {
+      setError('root', { message: err instanceof Error ? err.message : 'Unable to save member profile.' });
     }
+  };
 
-    onSave(formData);
+  const onInvalidSubmit = () => {
+    if (errors.name || errors.phone || errors.email) setActiveTab('personal');
+    else if (errors.expiryDate) setActiveTab('plan_status');
   };
 
   return (
@@ -88,78 +125,75 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
       className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 overflow-y-auto"
       onKeyDown={(e) => { if (e.key === 'Escape') handleAttemptClose(); }}
     >
-      <div className="bg-card border border-border rounded-2xl shadow-floating max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-        {/* Header */}
+      <div className="bg-card border border-border rounded-2xl shadow-floating max-w-2xl w-full max-h-screen flex flex-col overflow-hidden">
         <div className="p-5 border-b border-border flex items-center justify-between bg-surface-highlight">
           <div>
-            <h3 id="manager-edit-member-modal-title" className="text-lg font-bold text-primary">
-              Edit Member Profile
+            <h3 id="manager-edit-member-modal-title" className="text-lg font-bold text-text-primary">
+              {tManagerUi('edit_member_profile')}
             </h3>
-            <p className="text-xs text-secondary mt-0.5">
-              Update details for <span className="font-semibold text-primary">{member.name}</span> ({member.id})
+            <p className="text-xs text-text-text-secondary mt-0.5">
+              <span className="font-semibold text-text-primary">{member.name}</span> ({member.id})
             </p>
           </div>
           <button
             type="button"
             onClick={handleAttemptClose}
-            className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-card motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 outline-none cursor-pointer"
-            aria-label="Close dialog"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-text-secondary hover:text-text-primary hover:bg-card motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer"
+            aria-label={tManagerUi('cancel')}
           >
-            <X size={20} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Tab Strip */}
         <div className="flex border-b border-border bg-surface px-4 gap-2 overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('personal')}
-            className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary outline-none cursor-pointer ${
-              activeTab === 'personal' ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-primary'
+            className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
+              activeTab === 'personal' ? 'border-primary text-primary' : 'border-transparent text-text-text-secondary hover:text-text-primary'
             }`}
           >
-            <User size={14} /> Personal & Contact
+            <User size={18} strokeWidth={2} aria-hidden="true" /> Personal & Contact
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('seat_locker')}
-            className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary outline-none cursor-pointer ${
-              activeTab === 'seat_locker' ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-primary'
+            className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
+              activeTab === 'seat_locker' ? 'border-primary text-primary' : 'border-transparent text-text-text-secondary hover:text-text-primary'
             }`}
           >
-            <Armchair size={14} /> Seat & Locker
+            <Armchair size={18} strokeWidth={2} aria-hidden="true" /> Seat & Locker
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('guardian_goal')}
-            className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary outline-none cursor-pointer ${
-              activeTab === 'guardian_goal' ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-primary'
+            className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
+              activeTab === 'guardian_goal' ? 'border-primary text-primary' : 'border-transparent text-text-text-secondary hover:text-text-primary'
             }`}
           >
-            <GraduationCap size={14} /> Guardian & Goals
+            <GraduationCap size={18} strokeWidth={2} aria-hidden="true" /> Guardian & Goals
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('plan_status')}
-            className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary outline-none cursor-pointer ${
-              activeTab === 'plan_status' ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-primary'
+            className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
+              activeTab === 'plan_status' ? 'border-primary text-primary' : 'border-transparent text-text-text-secondary hover:text-text-primary'
             }`}
           >
-            <CreditCard size={14} /> Plan & Validity
+            <CreditCard size={18} strokeWidth={2} aria-hidden="true" /> Plan & Validity
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 space-y-4">
-          {error && (
+        <form onSubmit={handleSubmit(onValidSubmit, onInvalidSubmit)} className="flex-1 overflow-y-auto p-6 space-y-4">
+          {firstError && (
             <div
               id="manager-edit-member-error"
               role="alert"
               aria-live="assertive"
-              className="p-3 rounded-lg bg-danger-bg border border-border text-xs font-medium text-danger flex items-center gap-2"
+              className="p-3 rounded-lg bg-danger-bg border border-danger text-xs font-medium text-danger flex items-center gap-2"
             >
-              <AlertTriangle size={15} />
-              <span>{error}</span>
+              <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{firstError}</span>
             </div>
           )}
 
@@ -167,57 +201,55 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
             activeTab={activeTab}
             formData={formData}
             onChange={handleChange}
-            errorId={error ? 'manager-edit-member-error' : undefined}
+            errorId={firstError ? 'manager-edit-member-error' : undefined}
           />
 
-          {/* Dialog Actions Footer */}
           <div className="pt-4 border-t border-border flex items-center justify-end gap-3 mt-6">
             <button
               type="button"
               onClick={handleAttemptClose}
-              className="mgr-btn-ghost cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+              className="mgr-btn-ghost min-h-11 cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
             >
-              Cancel
+              {tManagerUi('cancel')}
             </button>
             <button
               type="submit"
-              className="mgr-btn-primary inline-flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+              disabled={isSubmitting}
+              className="mgr-btn-primary min-h-11 min-w-32 inline-flex items-center justify-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none disabled:opacity-60"
             >
-              <Check size={16} /> Save Changes
+              {isSubmitting ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Check size={18} strokeWidth={2} aria-hidden="true" />}
+              <span>{isSubmitting ? tManagerUi('saving') : tManagerUi('save_changes')}</span>
             </button>
           </div>
         </form>
 
-        {/* Confirmation Dialog on Discard */}
         {showConfirmDiscard && (
           <div
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="confirm-discard-title"
-            className="absolute inset-0 z-60 bg-overlay-backdrop backdrop-blur-xs flex items-center justify-center p-4"
+            className="absolute inset-0 z-50 bg-overlay-backdrop backdrop-blur-xs flex items-center justify-center p-4"
           >
             <div className="bg-card border border-border rounded-xl p-5 max-w-sm w-full shadow-lg text-center space-y-3">
               <div className="mx-auto w-10 h-10 rounded-full bg-warning-bg flex items-center justify-center text-warning">
-                <AlertTriangle size={20} />
+                <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
               </div>
-              <h4 id="confirm-discard-title" className="text-sm font-bold text-primary">Discard Unsaved Changes?</h4>
-              <p className="text-xs text-secondary">
-                You have modified member information. Closing now will discard all unsaved edits.
-              </p>
+              <h4 id="confirm-discard-title" className="text-sm font-bold text-text-primary">{tManagerUi('discard_changes_title')}</h4>
+              <p className="text-xs text-text-text-secondary">{tManagerUi('discard_changes_body')}</p>
               <div className="flex items-center justify-center gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowConfirmDiscard(false)}
-                  className="mgr-btn-ghost text-xs cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+                  className="mgr-btn-ghost min-h-11 text-xs cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
                 >
-                  Keep Editing
+                  {tManagerUi('keep_editing')}
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmDiscard}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-danger text-on-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+                  className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold bg-danger text-on-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
                 >
-                  Discard Changes
+                  {tManagerUi('discard_changes')}
                 </button>
               </div>
             </div>

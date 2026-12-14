@@ -118,8 +118,8 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
 
       <div className="p-5 sm:p-6 rounded-2xl border border-border bg-card shadow-xs">
         <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-primary">
-            <ShieldAlert size={18} className="text-primary" />
+          <div className="flex items-center gap-2 text-sm font-bold text-text-primary">
+            <ShieldAlert size={18} className="text-text-primary" />
             <span>{tManagerUi('policy_configuration')}</span>
           </div>
           <button
@@ -131,9 +131,9 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
             {tManagerUi('edit')}
           </button>
         </div>
-        <p className="text-sm text-secondary leading-relaxed">
+        <p className="text-sm text-text-secondary leading-relaxed">
           {tManagerUi('students_are_automatically_suspended_after')}{' '}
-          <strong className="text-primary font-bold">{config?.daysBeforeSuspend}</strong>{' '}
+          <strong className="text-text-primary font-bold">{config?.daysBeforeSuspend}</strong>{' '}
           {tManagerUi('days_of_non_payment_past_due_date')}
         </p>
       </div>
@@ -143,13 +143,13 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <Ban size={18} className="text-danger" />
-              <h2 className="text-xl font-bold text-primary tracking-tight">{tManagerUi('suspended_students')}</h2>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger/10 text-danger border border-danger/20">
+              <h2 className="text-xl font-bold text-text-primary tracking-tight">{tManagerUi('suspended_students')}</h2>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger border border-danger">
                 <span className="w-1.5 h-1.5 rounded-full bg-danger" />
                 {filtered.length} Active Suspensions
               </span>
             </div>
-            <p className="text-xs text-secondary mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               Active student accounts currently blocked due to overdue fee payment.
             </p>
           </div>

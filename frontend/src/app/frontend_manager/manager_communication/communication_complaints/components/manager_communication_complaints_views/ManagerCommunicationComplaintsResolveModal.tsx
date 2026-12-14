@@ -96,49 +96,49 @@ export function ManagerCommunicationComplaintsResolveModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="resolve-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm motion-safe:animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-fade-in"
     >
       <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4">
         {/* Header */}
         <div className="flex items-start justify-between pb-3 border-b border-border">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-lg bg-success/15 text-success flex items-center justify-center border border-success/30">
+              <span className="w-8 h-8 rounded-lg bg-success-bg text-success flex items-center justify-center border border-success">
                 <CheckCircle2 size={18} />
               </span>
               <div>
-                <h3 id="resolve-modal-title" className="text-base font-bold text-primary">
+                <h3 id="resolve-modal-title" className="text-base font-bold text-text-primary">
                   Resolve Complaint & Notify Student
                 </h3>
-                <span className="text-micro text-secondary">Ticket #{complaint.id}</span>
+                <span className="text-micro text-text-secondary">Ticket #{complaint.id}</span>
               </div>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg border border-border text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="p-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
           >
             <X size={16} />
           </button>
         </div>
 
         {/* Complaint Details Card */}
-        <div className="p-3.5 rounded-xl bg-surface/40 border border-border space-y-2 text-xs">
+        <div className="p-3.5 rounded-xl bg-surface border border-border space-y-2 text-xs">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-primary text-sm">{complaint.title}</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-warning/10 text-warning font-mono text-micro font-bold border border-warning/25">
+            <span className="font-bold text-text-primary text-sm">{complaint.title}</span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-warning-bg text-warning font-mono text-micro font-bold border border-warning">
               <Armchair size={11} /> {locationTag}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 pt-1 text-micro text-secondary">
+          <div className="grid grid-cols-2 gap-2 pt-1 text-micro text-text-secondary">
             <div className="flex items-center gap-1.5">
-              <User size={12} className="text-secondary shrink-0" />
+              <User size={12} className="text-text-secondary shrink-0" />
               <span className="truncate">{studentName}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Phone size={12} className="text-secondary shrink-0" />
+              <Phone size={12} className="text-text-secondary shrink-0" />
               <span className="font-mono">+91 {cleanPhone}</span>
             </div>
           </div>
@@ -146,15 +146,15 @@ export function ManagerCommunicationComplaintsResolveModal({
 
         {/* Resolution Note Field */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-primary flex items-center justify-between">
+          <label className="text-xs font-semibold text-text-primary flex items-center justify-between">
             <span>Action Taken / Resolution Note *</span>
-            <span className="text-micro text-secondary">Included in student WhatsApp</span>
+            <span className="text-micro text-text-secondary">Included in student WhatsApp</span>
           </label>
           <textarea maxLength={1000}
             rows={2}
             value={resolutionNote}
             onChange={(e) => setResolutionNote(e.target.value)}
-            className="mgr-input text-xs w-full resize-none p-2.5 rounded-lg bg-surface/50 border border-border focus:border-primary"
+            className="mgr-input text-xs w-full resize-none p-2.5 rounded-lg bg-surface border border-border focus:border-primary"
             placeholder="Describe what was repaired, fixed, or addressed..."
             required
           />
@@ -163,11 +163,11 @@ export function ManagerCommunicationComplaintsResolveModal({
         {/* Live WhatsApp Message Preview Bubble */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-micro font-bold uppercase tracking-wider text-secondary flex items-center gap-1">
+            <span className="text-micro font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
               <MessageSquare size={12} className="text-success" />
               <span>Student WhatsApp Preview</span>
             </span>
-            <label className="flex items-center gap-1.5 text-xs text-secondary cursor-pointer select-none">
+            <label className="flex items-center gap-1.5 text-xs text-text-secondary cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={notifyStudent}
@@ -178,7 +178,7 @@ export function ManagerCommunicationComplaintsResolveModal({
             </label>
           </div>
 
-          <div className="mc-whatsapp-preview-box rounded-xl border border-success/30 p-3 text-micro text-text-primary space-y-1 shadow-inner font-sans">
+          <div className="mc-whatsapp-preview-box rounded-xl border border-success p-3 text-micro text-text-primary space-y-1 shadow-inner font-sans">
             <div className="flex items-center gap-1 text-micro text-success font-semibold mb-1">
               <CheckCircle2 size={12} />
               <span>Resolution WhatsApp Message</span>
@@ -194,7 +194,7 @@ export function ManagerCommunicationComplaintsResolveModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -203,7 +203,7 @@ export function ManagerCommunicationComplaintsResolveModal({
             <button
               type="button"
               onClick={handleResolveWithAutoNotify}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-hover hover:bg-surface border border-border text-primary motion-safe:transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-hover hover:bg-surface border border-border text-text-primary motion-safe:transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <FileCheck size={13} />
               <span>Resolve Status</span>
@@ -211,7 +211,7 @@ export function ManagerCommunicationComplaintsResolveModal({
             <button
               type="button"
               onClick={handleResolveAndOpenWhatsApp}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:bg-success/90 text-primary-foreground shadow-md motion-safe:transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:bg-success-bg text-text-primary-foreground shadow-md motion-safe:transition-all cursor-pointer flex items-center gap-1.5"
             >
               <Send size={13} />
               <span>Resolve & WhatsApp</span>

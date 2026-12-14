@@ -14,7 +14,7 @@ export function ManagerMembersEnquiriesShiftBadge({
   switch (shift) {
     case 'Morning':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning/30">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning">
           <Sun size={12} className="text-warning" />
           {label}
         </span>
@@ -22,28 +22,28 @@ export function ManagerMembersEnquiriesShiftBadge({
     case 'Afternoon':
     case 'Evening':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-primary/30">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-primary">
           <Sunset size={12} className="text-primary" />
           {label}
         </span>
       );
     case 'Night':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-accent-subtle text-accent border border-accent/30">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-accent-subtle text-accent border border-accent">
           <Moon size={12} className="text-accent" />
           {label}
         </span>
       );
     case 'Full Day':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-info-bg text-info border border-info/30">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-info-bg text-info border border-info">
           <Clock size={12} className="text-info" />
           {label}
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface text-secondary border border-border">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface text-text-secondary border border-border">
           {label}
         </span>
       );
@@ -70,11 +70,11 @@ export function ManagerMembersEnquiriesTablePagination({
   onPageChange: (nextPage: number) => void;
 }) {
   return (
-    <div className="menq-table-footer flex flex-col sm:flex-row items-center justify-between gap-3 border-t px-4 py-3 text-sm text-secondary">
+    <div className="menq-table-footer flex flex-col sm:flex-row items-center justify-between gap-3 border-t px-4 py-3 text-sm text-text-secondary">
       <span>Showing {startItem}–{endItem} of {totalRows} results</span>
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-1.5">
-          <label htmlFor="rows-per-page-members-enquiries" className="text-xs text-secondary whitespace-nowrap">Rows per page:</label>
+          <label htmlFor="rows-per-page-members-enquiries" className="text-xs text-text-secondary whitespace-nowrap">Rows per page:</label>
           <select
             id="rows-per-page-members-enquiries"
             value={pageSize}
@@ -89,16 +89,16 @@ export function ManagerMembersEnquiriesTablePagination({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="px-3 py-1.5 rounded-lg border border-primary/30 bg-primary-subtle text-xs font-semibold text-primary hover:text-primary-foreground hover:bg-primary hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all"
+            className="px-3 py-1.5 rounded-lg border border-primary bg-primary-subtle text-xs font-semibold text-primary hover:text-on-primary hover:bg-primary hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all"
             disabled={effectivePage <= 0}
             onClick={() => onPageChange(Math.max(0, effectivePage - 1))}
           >
             Previous
           </button>
-          <span className="text-xs text-secondary px-1 font-medium">Page {effectivePage + 1} of {pageCount}</span>
+          <span className="text-xs text-text-secondary px-1 font-medium">Page {effectivePage + 1} of {pageCount}</span>
           <button
             type="button"
-            className="px-3 py-1.5 rounded-lg border border-primary/30 bg-primary-subtle text-xs font-semibold text-primary hover:text-primary-foreground hover:bg-primary hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all"
+            className="px-3 py-1.5 rounded-lg border border-primary bg-primary-subtle text-xs font-semibold text-primary hover:text-on-primary hover:bg-primary hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all"
             disabled={effectivePage >= pageCount - 1}
             onClick={() => onPageChange(Math.min(pageCount - 1, effectivePage + 1))}
           >
@@ -123,28 +123,28 @@ export function ManagerMembersEnquiriesStatusBadge({
   switch (status) {
     case 'New':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-info-bg text-info border border-info/30">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-info-bg text-info border border-info">
           <UserPlus size={11} className="text-info" />
           {label}
         </span>
       );
     case 'Visited':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-warning-bg text-warning border border-warning/30">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-warning-bg text-warning border border-warning">
           <MapPin size={11} className="text-warning" />
           {label}
         </span>
       );
     case 'Interested':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-accent-subtle text-accent border border-accent/30">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-accent-subtle text-accent border border-accent">
           <Flame size={11} className="text-accent" />
           {label}
         </span>
       );
     case 'Converted':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-success-bg text-success border border-success/30">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-success-bg text-success border border-success">
           <CheckCircle2 size={11} className="text-success" />
           {label}
         </span>
@@ -152,7 +152,7 @@ export function ManagerMembersEnquiriesStatusBadge({
     case 'Lost':
       return (
         <span
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-danger-bg text-danger border border-danger/30"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-danger-bg text-danger border border-danger"
           title={lostReason ? `Lost Reason: ${lostReason}` : undefined}
         >
           <XCircle size={11} className="text-danger" />

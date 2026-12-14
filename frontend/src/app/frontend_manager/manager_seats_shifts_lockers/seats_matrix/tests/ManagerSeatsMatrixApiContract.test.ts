@@ -1,0 +1,102 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as apiModule from '@/lib/api';
+import {
+  allocateManagerMatrixSeat,
+  fetchManagerSeatsMatrix,
+  releaseManagerMatrixSeat,
+} from '../api/manager_seats_matrix.api';
+import { MANAGER_SEATS_MATRIX_API } from '../config/manager_seats_matrix.url_config';
+
+vi.mock('@/lib/api', () => ({
+  apiFetch: vi.fn(),
+}));
+
+const mockApiFetch = vi.mocked(apiModule.apiFetch) as unknown as ReturnType<typeof vi.fn>;
+
+describe('manager_seats_matrix.api contract', () => {
+  beforeEach(() => {
+    mockApiFetch.mockReset();
+  });
+
+  it('fetchManagerSeatsMatrix validates and normalizes seat rows', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_seat_1',
+      statusCode: 200,
+      message: 'ok',
+      data: [
+        {
+          id: 'seat-uuid-1',
+          seatNumber: 'S-1',
+          status: 'OCCUPIED',
+          studentName: 'Aarav Sharma',
+          smartId: 'STU-101',
+          shift: 'Morning (6AM–2PM)',
+          wing: 'AC Hall A',
+        },
+      ],
+    });
+
+    const rows = await fetchManagerSeatsMatrix();
+
+    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_MATRIX_API.SEAT_MATRIX);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].id).toBe('1');
+    expect(rows[0].status).toBe('occupied');
+  });
+
+  it('fetchManagerSeatsMatrix throws on failure envelope', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: false,
+      requestId: 'req_seat_err',
+      statusCode: 500,
+      message: 'Seat matrix service unavailable',
+    });
+
+    await expect(fetchManagerSeatsMatrix()).rejects.toThrow('Seat matrix service unavailable');
+  });
+
+  it('allocateManagerMatrixSeat forwards idempotencyKey', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_seat_alloc',
+      statusCode: 201,
+      message: 'allocated',
+      data: { id: 'seat-uuid-2' },
+    });
+
+    const payload = {
+      branchId: 'lib_505',
+      seatId: '2',
+      memberId: 'STU-102',
+      shiftId: 'shift-morning',
+    };
+
+    const res = await allocateManagerMatrixSeat(payload, 'idem-seat-alloc-1');
+
+    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_MATRIX_API.SEAT_ALLOCATE, {
+      method: 'POST',
+      idempotencyKey: 'idem-seat-alloc-1',
+      body: JSON.stringify(payload),
+    });
+    expect(res.success).toBe(true);
+  });
+
+  it('releaseManagerMatrixSeat forwards idempotencyKey', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_seat_rel',
+      statusCode: 200,
+      message: 'released',
+      data: { id: 'seat-uuid-1' },
+    });
+
+    const res = await releaseManagerMatrixSeat('1', 'idem-seat-rel-1');
+
+    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_MATRIX_API.SEAT_RELEASE('1'), {
+      method: 'PATCH',
+      idempotencyKey: 'idem-seat-rel-1',
+    });
+    expect(res.success).toBe(true);
+  });
+});

@@ -41,12 +41,12 @@ export function ManagerLockersManagementStudentModal({
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center">
               <DoorClosed size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="locker-student-modal-title" className="text-base font-bold text-primary">
+                <h2 id="locker-student-modal-title" className="text-base font-bold text-text-primary">
                   Locker #{locker.lockerId}
                 </h2>
                 <span
@@ -63,7 +63,7 @@ export function ManagerLockersManagementStudentModal({
                   {isPlanExpired ? 'Plan Expired' : locker.status}
                 </span>
               </div>
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-text-secondary">
                 {isOccupied ? 'Currently Allocated Student Details' : 'Locker Allocation Status'}
               </p>
             </div>
@@ -71,7 +71,7 @@ export function ManagerLockersManagementStudentModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors"
+            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -95,12 +95,12 @@ export function ManagerLockersManagementStudentModal({
         {isOccupied ? (
           <div className="space-y-4">
             <div className="flex items-center gap-3.5 p-3.5 rounded-xl bg-surface border border-border">
-              <div className="w-11 h-11 rounded-full bg-primary-subtle text-primary flex items-center justify-center font-bold text-base shrink-0">
+              <div className="w-11 h-11 rounded-full bg-primary-subtle text-text-primary flex items-center justify-center font-bold text-base shrink-0">
                 {locker.assignedTo ? locker.assignedTo.charAt(0).toUpperCase() : 'S'}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-bold text-primary truncate">{locker.assignedTo}</div>
-                <div className="text-xs text-secondary font-mono">
+                <div className="text-sm font-bold text-text-primary truncate">{locker.assignedTo}</div>
+                <div className="text-xs text-text-secondary font-mono">
                   Smart ID: {locker.studentId && locker.studentId !== '—' ? locker.studentId : 'LIB-REG'}
                 </div>
               </div>
@@ -109,23 +109,23 @@ export function ManagerLockersManagementStudentModal({
             {/* Quick Metrics Grid */}
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-surface border border-border space-y-1">
-                <div className="flex items-center gap-1.5 text-secondary">
+                <div className="flex items-center gap-1.5 text-text-secondary">
                   <Calendar size={13} />
                   <span>Assigned Date</span>
                 </div>
-                <div className="font-semibold text-primary">{locker.assignedSince || 'Active'}</div>
+                <div className="font-semibold text-text-primary">{locker.assignedSince || 'Active'}</div>
               </div>
 
               <div className="p-3 rounded-xl bg-surface border border-border space-y-1">
-                <div className="flex items-center gap-1.5 text-secondary">
+                <div className="flex items-center gap-1.5 text-text-secondary">
                   <Key size={13} />
                   <span>Physical Key Tag</span>
                 </div>
-                <div className="font-semibold font-mono text-primary">{keyTag}</div>
+                <div className="font-semibold font-mono text-text-primary">{keyTag}</div>
               </div>
 
               <div className="p-3 rounded-xl bg-surface border border-border space-y-1">
-                <div className="flex items-center gap-1.5 text-secondary">
+                <div className="flex items-center gap-1.5 text-text-secondary">
                   <ShieldCheck size={13} />
                   <span>Security Deposit</span>
                 </div>
@@ -133,11 +133,11 @@ export function ManagerLockersManagementStudentModal({
               </div>
 
               <div className="p-3 rounded-xl bg-surface border border-border space-y-1">
-                <div className="flex items-center gap-1.5 text-secondary">
+                <div className="flex items-center gap-1.5 text-text-secondary">
                   <User size={13} />
                   <span>Seat Plan Tenure</span>
                 </div>
-                <div className={`font-semibold ${isPlanExpired ? 'text-warning' : 'text-primary'}`}>
+                <div className={`font-semibold ${isPlanExpired ? 'text-warning' : 'text-text-primary'}`}>
                   {locker.expiryDate ? `${locker.expiryDate}` : 'Active Plan'}
                 </div>
               </div>
@@ -196,7 +196,7 @@ export function ManagerLockersManagementStudentModal({
           </div>
         ) : (
           <div className="py-6 text-center space-y-3">
-            <p className="text-xs text-secondary">
+            <p className="text-xs text-text-secondary">
               This locker is currently {locker.status.toLowerCase()} and has no active student assignment.
             </p>
             <button

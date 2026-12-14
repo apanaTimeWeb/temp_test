@@ -203,7 +203,7 @@ export function ManagerSeatsHistoryClient() {
       ) : filtered.length === 0 ? (
         <ManagerSeatsHistoryEmptyState className="ss-empty-state p-12 rounded-2xl bg-card border border-border text-center space-y-2">
           <p className="text-2xl">📜</p>
-          <p className="text-sm font-semibold text-primary">
+          <p className="text-sm font-semibold text-text-primary">
             {hasActiveFilters
               ? tManagerUi('no_seat_history_matches_current_filters')
               : tManagerUi('no_seat_history_records_found')}
@@ -212,7 +212,7 @@ export function ManagerSeatsHistoryClient() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-xs text-primary underline hover:opacity-80 pt-1 cursor-pointer"
+              className="text-xs text-text-primary underline hover:opacity-80 pt-1 cursor-pointer"
             >
               Clear all filters to view all records
             </button>
@@ -222,14 +222,14 @@ export function ManagerSeatsHistoryClient() {
         <div className="bg-card border border-border rounded-2xl p-3.5 sm:p-5 shadow-sm space-y-3.5">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-border pb-3.5">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-primary flex items-center gap-2">
-                <Armchair size={18} className="text-primary" /> Seat Occupancy & Allocation Log
+              <h2 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
+                <Armchair size={18} className="text-text-primary" /> Seat Occupancy & Allocation Log
               </h2>
-              <p className="text-xs text-secondary mt-0.5">
+              <p className="text-xs text-text-secondary mt-0.5">
                 Detailed historical audit log of seat occupancy, past student assignments, and vacancy periods
               </p>
             </div>
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface border border-border text-secondary shrink-0">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface border border-border text-text-secondary shrink-0">
               {filtered.length} entries matching
             </span>
           </div>

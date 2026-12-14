@@ -14,6 +14,7 @@ import {
   ManagerMembersDirectoryProfileKycAndRewards,
 } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryProfileKycAndRewards';
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
+import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import type { ManagerMembersDirectoryProfileSectionProps } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryComponentTypes';
 import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { graduateMemberToAlumni } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryGraduateAlumni';
@@ -24,13 +25,12 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-export type { ManagerMembersDirectoryProfileSectionProps };
-
 export function ManagerMembersDirectoryProfileSection({
   searchValue,
   onSearchChange,
   member,
   onUpdateMember,
+  onUpdateStatus,
   initialEdit,
   onBack,
 }: ManagerMembersDirectoryProfileSectionProps) {
@@ -72,10 +72,10 @@ export function ManagerMembersDirectoryProfileSection({
       shift: member.shift || '',
       plan: member.type || '',
     });
-    router.push(`/frontend_manager/manager_finance/finance_collect_fee?${params.toString()}`);
+    router.push(`${MANAGER_MEMBERS_DIRECTORY_ROUTES.collectFee}?${params.toString()}`);
   };
 
-  const handleConfirmFreeze = (details: ManagerMembersDirectoryLeaveDetails) => {
+  const handleConfirmFreeze = async (details: ManagerMembersDirectoryLeaveDetails) => {
     if (!member) return;
     let newExpiry = member.expiryDate;
     if (details.extendExpiry && member.expiryDate) {
@@ -85,24 +85,32 @@ export function ManagerMembersDirectoryProfileSection({
         newExpiry = cur.toISOString().slice(0, 10);
       }
     }
-    onUpdateMember?.({ ...member, status: 'On Leave', isFrozen: true, leaveDetails: details, expiryDate: newExpiry });
-    toast.success(`Membership paused for ${member.name} (${details.days} days leave registered). Plan expiry extended to ${newExpiry}!`, {
+    if (onUpdateStatus) {
+      await onUpdateStatus(member.id, 'ON_LEAVE');
+    } else {
+      await onUpdateMember?.({ ...member, status: 'On Leave', isFrozen: true, leaveDetails: details, expiryDate: newExpiry });
+    }
+    toast.success(tManagerUi('member_frozen'), {
       id: `manager-members-freeze-${member.id}`,
     });
   };
 
-  const handleResumeMember = () => {
+  const handleResumeMember = async () => {
     if (!member) return;
-    onUpdateMember?.({ ...member, status: 'Active', isFrozen: false });
-    toast.success(`Membership resumed for ${member.name}. Student status is now Active!`, {
+    if (onUpdateStatus) {
+      await onUpdateStatus(member.id, 'ACTIVE');
+    } else {
+      await onUpdateMember?.({ ...member, status: 'Active', isFrozen: false });
+    }
+    toast.success(tManagerUi('member_resumed'), {
       id: `manager-members-resume-${member.id}`,
     });
   };
 
-  const handleSaveMember = (updated: ManagerMembersDirectoryRecord) => {
-    onUpdateMember?.(updated);
+  const handleSaveMember = async (updated: ManagerMembersDirectoryRecord) => {
+    await onUpdateMember?.(updated);
     setIsEditModalOpen(false);
-    toast.success(`Profile for ${updated.name} (${updated.id}) updated successfully!`, {
+    toast.success(tManagerUi('profile_updated'), {
       id: `manager-members-save-${updated.id}`,
     });
   };
@@ -118,9 +126,9 @@ export function ManagerMembersDirectoryProfileSection({
     if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
     const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
     const text = encodeURIComponent(
-      `Hello ${member.name},\nThis is Central Library Management regarding your membership (${member.id} • ${member.type} Plan).\n` +
-        `Assigned Seat: ${member.seat || 'General Study'} • Shift: ${member.shift || 'Morning'}.\n\n` +
-        `How may we assist you today?\n— Central Library Administration`
+      `Hello ${member.name},\nThis is Central Library Management regarding your membership (${member.id} â€¢ ${member.type} Plan).\n` +
+        `Assigned Seat: ${member.seat || 'General Study'} â€¢ Shift: ${member.shift || 'Morning'}.\n\n` +
+        `How may we assist you today?\nâ€” Central Library Administration`
     );
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
@@ -139,11 +147,11 @@ export function ManagerMembersDirectoryProfileSection({
   const memberStatusLabel = member ? (memberStatusLabels[member.status] ?? member.status) : '';
   const statusConfig = member
     ? {
-        Active: { container: 'bg-success-bg border-success/30 text-success', icon: <CheckCircle size={13} aria-hidden="true" /> },
-        Expired: { container: 'bg-danger-bg border-danger/30 text-danger', icon: <Clock size={13} aria-hidden="true" /> },
-        Suspended: { container: 'bg-warning-bg border-warning/30 text-warning', icon: <AlertTriangle size={13} aria-hidden="true" /> },
-        Blocked: { container: 'bg-danger-bg border-danger/30 text-danger', icon: <AlertTriangle size={13} aria-hidden="true" /> },
-        'On Leave': { container: 'bg-info-bg border-info/30 text-info', icon: <PauseCircle size={13} aria-hidden="true" /> },
+        Active: { container: 'bg-success-bg border-success text-success', icon: <CheckCircle size={13} aria-hidden="true" /> },
+        Expired: { container: 'bg-danger-bg border-danger text-danger', icon: <Clock size={13} aria-hidden="true" /> },
+        Suspended: { container: 'bg-warning-bg border-warning text-warning', icon: <AlertTriangle size={13} aria-hidden="true" /> },
+        Blocked: { container: 'bg-danger-bg border-danger text-danger', icon: <AlertTriangle size={13} aria-hidden="true" /> },
+        'On Leave': { container: 'bg-info-bg border-info text-info', icon: <PauseCircle size={13} aria-hidden="true" /> },
       }[member.status] ?? { container: 'bg-card border-border text-primary', icon: <CheckCircle size={13} aria-hidden="true" /> }
     : { container: 'bg-card border-border text-primary', icon: <CheckCircle size={13} aria-hidden="true" /> };
 
@@ -152,8 +160,8 @@ export function ManagerMembersDirectoryProfileSection({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-border pb-4">
         <h2 id="manager-members-profile-title" className="text-xl font-bold text-primary">{tManagerUi('search_view_profile')}</h2>
         {onBack && (
-          <button type="button" onClick={onBack} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-primary/30 bg-primary-subtle text-primary hover:text-primary-foreground hover:bg-primary motion-safe:transition-all cursor-pointer font-semibold text-xs shadow-sm self-start sm:self-auto">
-            <ArrowLeft size={14} /><span>Back to All Members</span>
+          <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary hover:text-on-primary hover:bg-primary motion-safe:transition-all cursor-pointer font-semibold text-xs shadow-sm self-start sm:self-auto">
+            <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" /><span>{tManagerUi('back_to_all_members')}</span>
           </button>
         )}
       </div>
@@ -164,12 +172,12 @@ export function ManagerMembersDirectoryProfileSection({
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary pointer-events-none z-10" />
           <input maxLength={30} id="manager-members-profile-search" type="search" className="mgr-input !pl-10 text-xs sm:text-sm w-full" placeholder={tManagerUi('enter_member_id_or_name_e_g_lib_001')} value={searchValue} onChange={(e) => onSearchChange(e.target.value)} />
           {searchValue && (
-            <button type="button" onClick={() => onSearchChange('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer p-0.5" title="Clear search">
+            <button type="button" onClick={() => onSearchChange('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer p-0.5" title="Clear search">
               <X size={13} />
             </button>
           )}
         </div>
-        <button type="button" className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-md motion-safe:transition-all cursor-pointer shrink-0" onClick={() => onSearchChange(searchValue.trim())} aria-label={tManagerUi('search_member_profile')}>
+        <button type="button" className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-md motion-safe:transition-all cursor-pointer shrink-0" onClick={() => onSearchChange(searchValue.trim())} aria-label={tManagerUi('search_member_profile')}>
           <Search size={15} /><span>{tManagerUi('search')}</span>
         </button>
       </div>
@@ -186,41 +194,41 @@ export function ManagerMembersDirectoryProfileSection({
                   onClick={() => setIsZoomed(true)}
                   title="Click to view enlarged photo"
                   aria-label="View enlarged member photo"
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary-subtle border-2 border-primary/30 flex items-center justify-center shrink-0 cursor-pointer hover:border-primary hover:scale-105 motion-safe:transition-all shadow-md group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary-subtle border-2 border-primary flex items-center justify-center shrink-0 cursor-pointer hover:border-primary hover:scale-105 motion-safe:transition-all shadow-md group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   <Users size={38} className="text-primary group-hover:scale-110 motion-safe:transition-transform" />
                 </button>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-xl sm:text-2xl font-black text-primary tracking-tight truncate" title={member.name}>{member.name}</h3>
                   <div className="flex items-center gap-2 flex-wrap mt-1.5">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-primary-subtle text-primary border border-primary/30">{member.id}</span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-accent-subtle text-accent border border-accent/30">{membershipTypeLabel} {tManagerUi('plan')}</span>
+                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-primary-subtle text-primary border border-primary">{member.id}</span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-accent-subtle text-accent border border-accent">{membershipTypeLabel} {tManagerUi('plan')}</span>
                     <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md border ${statusConfig.container}`}>{statusConfig.icon}<span>{memberStatusLabel}</span></span>
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap shrink-0">
-                <button type="button" onClick={handleCollectFee} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-primary-foreground shadow-md motion-safe:transition-all cursor-pointer hover:scale-[1.02]" title={`Direct Collect Fee or Renew Plan for ${member.name}`}>
-                  <IndianRupee size={13} /><span>Collect Fee</span>
+                <button type="button" onClick={handleCollectFee} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-md motion-safe:transition-all cursor-pointer motion-safe:hover:scale-105">
+                  <IndianRupee size={18} strokeWidth={2} aria-hidden="true" /><span>{tManagerUi('action_collect_fee')}</span>
                 </button>
                 {isFrozen ? (
-                  <button type="button" onClick={handleResumeMember} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-info-bg text-info border border-info/40 hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer" title="Resume active membership">
-                    <PlayCircle size={13} /><span>Resume Membership</span>
+                  <button type="button" onClick={handleResumeMember} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-info-bg text-info border border-info hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer">
+                    <PlayCircle size={18} strokeWidth={2} aria-hidden="true" /><span>{tManagerUi('action_resume_membership')}</span>
                   </button>
                 ) : (
-                  <button type="button" onClick={() => setIsFreezeModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-warning-bg text-warning border border-warning/40 hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer" title="Pause / Freeze Membership for student on leave">
-                    <PauseCircle size={13} /><span>Freeze / Apply Leave</span>
+                  <button type="button" onClick={() => setIsFreezeModalOpen(true)} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-warning-bg text-warning border border-warning hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer">
+                    <PauseCircle size={18} strokeWidth={2} aria-hidden="true" /><span>{tManagerUi('action_freeze_leave')}</span>
                   </button>
                 )}
-                <button type="button" onClick={handleWhatsAppMember} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-success-bg text-success border border-success/40 hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer" title="Send WhatsApp message">
-                  <MessageCircle size={13} /><span>WhatsApp</span>
+                <button type="button" onClick={handleWhatsAppMember} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-success-bg text-success border border-success hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer">
+                  <MessageCircle size={18} strokeWidth={2} aria-hidden="true" /><span>{tManagerUi('action_whatsapp')}</span>
                 </button>
-                <button type="button" onClick={() => setIsEditModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-info-bg text-info border border-info/40 hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer" title="Edit Member Profile">
-                  <Pencil size={13} /><span>Edit Profile</span>
+                <button type="button" onClick={() => setIsEditModalOpen(true)} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-info-bg text-info border border-info hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer">
+                  <Pencil size={18} strokeWidth={2} aria-hidden="true" /><span>{tManagerUi('action_edit_profile')}</span>
                 </button>
-                <button type="button" onClick={() => setIsGraduateModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-accent-subtle text-accent border border-accent/40 hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer" title="Graduate Member to Alumni Network">
-                  <GraduationCap size={14} /><span>Convert to Alumni</span>
+                <button type="button" onClick={() => setIsGraduateModalOpen(true)} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-accent-subtle text-accent border border-accent hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer">
+                  <GraduationCap size={18} strokeWidth={2} aria-hidden="true" /><span>{tManagerUi('action_convert_alumni')}</span>
                 </button>
               </div>
             </div>

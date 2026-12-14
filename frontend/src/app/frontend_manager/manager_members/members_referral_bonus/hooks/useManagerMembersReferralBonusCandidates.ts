@@ -1,48 +1,54 @@
 'use client';
 
 import { fetchManagerReferralBonusMembers } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
-import { useEffect, useState } from 'react';
+import { MANAGER_MEMBERS_REFERRAL_BONUS_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.query_keys';
+import type { ManagerMembersReferralBonusTenantScope } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 import { toast } from 'sonner';
 
-/** Manages candidate student options for the Add Referral modal without cross-submodule imports. */
-export function useManagerMembersReferralBonusCandidates(isOpen: boolean) {
-  const [liveCandidates, setLiveCandidates] = useState<Array<{ id: string; name: string; phone: string; seat?: string; status: string }>>([]);
+/** DATA FLOW: Tenant scope + modal open state -> TanStack Query v5 member candidates -> Add Referral modal. */
 
-  useEffect(() => {
-    if (!isOpen) return;
-    let active = true;
-    void fetchManagerReferralBonusMembers()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success || !res.data) {
-          toast.error(res.message || 'Failed to load member candidates', { id: 'referral-candidates-error' });
-          return;
-        }
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? (res.data as { items: unknown[] }).items
-            : [];
-        setLiveCandidates(
-          rows.map((raw) => {
-            const r = raw as Record<string, unknown>;
-            return {
-              id: String(r.memberCode ?? r.id ?? ''),
-              name: String(r.name ?? 'Member'),
-              phone: String(r.phone ?? ''),
-              seat: typeof r.seatCode === 'string' ? r.seatCode : typeof r.seat === 'string' ? r.seat : undefined,
-              status: String(r.status ?? 'Active'),
-            };
-          }),
-        );
-      })
-      .catch((err) => {
-        if (!active) return;
-        setLiveCandidates([]);
-        toast.error(err instanceof Error ? err.message : 'Failed to load member candidates', { id: 'referral-candidates-error' });
+/** Manages candidate student options for the Add Referral modal via TanStack Query v5. */
+export function useManagerMembersReferralBonusCandidates(
+  isOpen: boolean,
+  scope: ManagerMembersReferralBonusTenantScope = {},
+) {
+  const tErrors = useTranslations('manager.manager_referral_bonus.errors');
+  const tenantScope = useMemo(
+    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
+    [scope.tenantId, scope.branchId, scope.userId],
+  );
+
+  const query = useQuery({
+    queryKey: MANAGER_MEMBERS_REFERRAL_BONUS_QUERY_KEYS.candidates(tenantScope),
+    enabled: isOpen,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const res = await fetchManagerReferralBonusMembers();
+      if (!res.success || !res.data) {
+        const msg = res.message || tErrors('LOAD_FAILED');
+        toast.error(msg, { id: 'referral-candidates-error' });
+        throw new Error(msg);
+      }
+      const rows = Array.isArray(res.data)
+        ? res.data
+        : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+          ? (res.data as { items: unknown[] }).items
+          : [];
+      return rows.map((raw) => {
+        const r = raw as Record<string, unknown>;
+        return {
+          id: String(r.memberCode ?? r.id ?? ''),
+          name: String(r.name ?? 'Member'),
+          phone: String(r.phone ?? ''),
+          seat: typeof r.seatCode === 'string' ? r.seatCode : typeof r.seat === 'string' ? r.seat : undefined,
+          status: String(r.status ?? 'Active'),
+        };
       });
-    return () => { active = false; };
-  }, [isOpen]);
+    },
+  });
 
-  return liveCandidates;
+  return query.data ?? [];
 }

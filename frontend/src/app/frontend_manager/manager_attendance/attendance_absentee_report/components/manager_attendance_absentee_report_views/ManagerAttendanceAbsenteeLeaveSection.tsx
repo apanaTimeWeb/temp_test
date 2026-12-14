@@ -32,7 +32,7 @@ export function ManagerAttendanceAbsenteeLeaveSection({
   const [isAddingLeave, setIsAddingLeave] = useState(false);
 
   return (
-    <div className="p-3.5 rounded-xl bg-surface-highlight/40 border border-border space-y-2.5">
+    <div className="p-3.5 rounded-xl bg-surface-highlight border border-border space-y-2.5">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-primary flex items-center gap-1.5">
           <FileText size={13} className="text-primary" />
@@ -42,7 +42,7 @@ export function ManagerAttendanceAbsenteeLeaveSection({
           <button
             type="button"
             onClick={() => onRevokeExcused?.(smartId)}
-            className="text-micro text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+            className="text-micro text-danger-text hover:underline cursor-pointer"
           >
             Revoke Excused Status
           </button>
@@ -58,12 +58,12 @@ export function ManagerAttendanceAbsenteeLeaveSection({
       </div>
 
       {excused ? (
-        <p className="text-micro text-secondary">
+        <p className="text-micro text-text-secondary">
           This absence is recorded as approved ({leaveReason || 'Leave Approved'}). Seat reservation will be protected against unexcused forfeiture.
         </p>
       ) : isAddingLeave ? (
         <div className="space-y-2 pt-1">
-          <label htmlFor="leave-reason-select" className="text-micro text-secondary block">
+          <label htmlFor="leave-reason-select" className="text-micro text-text-secondary block">
             Select Leave Justification / Note:
           </label>
           <select
@@ -80,7 +80,7 @@ export function ManagerAttendanceAbsenteeLeaveSection({
           </select>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="leave-days-input" className="text-micro text-secondary whitespace-nowrap">
+            <label htmlFor="leave-days-input" className="text-micro text-text-secondary whitespace-nowrap">
               Leave Duration:
             </label>
             <input
@@ -101,13 +101,13 @@ export function ManagerAttendanceAbsenteeLeaveSection({
               onMarkExcused?.(smartId, finalReason, leaveDays);
               setIsAddingLeave(false);
             }}
-            className="w-full text-xs py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold motion-safe:transition-colors cursor-pointer"
+            className="w-full text-xs py-1.5 rounded-lg bg-info-bg hover:bg-info-bg text-white font-semibold motion-safe:transition-colors cursor-pointer"
           >
             Approve & Mark Excused
           </button>
         </div>
       ) : (
-        <p className="text-micro text-secondary">
+        <p className="text-micro text-text-secondary">
           Unexcused absences exceeding 7 days trigger seat vacancy warnings according to library regulations.
         </p>
       )}

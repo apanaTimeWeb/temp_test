@@ -36,10 +36,10 @@ export function ManagerMembersEnquiriesKanban({ isEmpty, getCardsByStatus }: Man
       <ManagerMembersEnquiriesEmptyState className="crm-empty-state menq-surface-card rounded-2xl border p-12 text-center shadow-xl" testId="manager-enquiries-kanban-empty">
         <PhoneCall size={44} className="text-primary mx-auto mb-4 opacity-80" />
         <p className="text-primary font-bold text-lg mb-2">{tManagerUi('no_enquiries_yet')}</p>
-        <p className="text-secondary text-sm mb-6">{tManagerUi('add_your_first_lead_to_start_the_pipeline')}</p>
+        <p className="text-text-secondary text-sm mb-6">{tManagerUi('add_your_first_lead_to_start_the_pipeline')}</p>
         <button
           type="button"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm shadow-lg motion-safe:transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-sm shadow-lg motion-safe:transition-all cursor-pointer"
           onClick={() => router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADD)}
         >
           <Plus size={16} /> {tManagerUi('add_enquiry')}
@@ -60,7 +60,7 @@ export function ManagerMembersEnquiriesKanban({ isEmpty, getCardsByStatus }: Man
                 {getColumnIcon(col.id, 15)}
                 <span className="crm-kanban-col-label font-bold text-xs uppercase tracking-wider text-primary">{columnLabel}</span>
               </div>
-              <span className="crm-col-count inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-bold bg-primary-subtle text-primary border border-primary/30">
+              <span className="crm-col-count inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-bold bg-primary-subtle text-primary border border-primary">
                 {cards.length}
               </span>
             </div>
@@ -70,8 +70,8 @@ export function ManagerMembersEnquiriesKanban({ isEmpty, getCardsByStatus }: Man
                   <div className="opacity-40 mb-2">
                     {getColumnIcon(col.id, 26)}
                   </div>
-                  <p className="text-xs font-semibold text-secondary">{tManagerUi('no_leads_in_this_column')}</p>
-                  <p className="text-micro text-secondary mt-0.5">{tManagerUi('leads_will_appear_when_status_changes')}</p>
+                  <p className="text-xs font-semibold text-text-secondary">{tManagerUi('no_leads_in_this_column')}</p>
+                  <p className="text-micro text-text-secondary mt-0.5">{tManagerUi('leads_will_appear_when_status_changes')}</p>
                 </div>
               ) : (
                 cards.map((enq) => (

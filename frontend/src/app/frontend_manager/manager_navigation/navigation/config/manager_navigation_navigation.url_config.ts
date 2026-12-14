@@ -4,6 +4,7 @@ const ROOT = '/frontend_manager' as const;
 export const MANAGER_NAVIGATION_NAVIGATION_ROUTES = {
   ROOT,
   root: ROOT,
+  LOGIN: '/auth/login',
   DASHBOARD: '/frontend_manager/manager_dashboard/dashboard_overview',
   HELP_SUPPORT: '/frontend_manager/manager_settings/settings_help_support',
   NOTIFICATIONS: '/frontend_manager/manager_communication/communication_notification_center',

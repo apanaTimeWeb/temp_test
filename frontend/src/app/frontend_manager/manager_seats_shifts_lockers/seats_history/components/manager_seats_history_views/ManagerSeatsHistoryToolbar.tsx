@@ -60,13 +60,13 @@ export function ManagerSeatsHistoryToolbar({
     <div className="flex flex-col gap-4 p-4 rounded-2xl bg-card border border-border shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center shrink-0">
             <History size={20} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold text-primary">{tManagerUi('seat_history')}</h1>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-surface text-primary border border-border">
+              <h1 className="text-base sm:text-lg font-bold text-text-primary">{tManagerUi('seat_history')}</h1>
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-surface text-text-primary border border-border">
                 {filteredCount} {filteredCount === 1 ? 'record' : 'records'}
               </span>
               {timeHorizon === '30days' && (
@@ -75,7 +75,7 @@ export function ManagerSeatsHistoryToolbar({
                 </span>
               )}
             </div>
-            <p className="text-xs text-secondary mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               {tManagerUi('complete_occupancy_history_for_every_seat')}
             </p>
           </div>
@@ -93,7 +93,7 @@ export function ManagerSeatsHistoryToolbar({
           </button>
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold py-1.5 px-3 rounded-xl border border-border bg-surface hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold py-1.5 px-3 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             onClick={onExportCsv}
           >
             <Download size={13} /> Export CSV
@@ -106,7 +106,7 @@ export function ManagerSeatsHistoryToolbar({
           <select
             aria-label="Search Scope"
             data-testid="manager-seats-search-scope"
-            className="bg-surface text-primary text-xs font-semibold px-2 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
+            className="bg-surface text-text-primary text-xs font-semibold px-2 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
             value={searchScope}
             onChange={(e) => setSearchScope(e.target.value as 'all' | 'studentName' | 'seatNo' | 'smartId')}
           >
@@ -117,7 +117,7 @@ export function ManagerSeatsHistoryToolbar({
           </select>
 
           <div className="relative flex-1 min-w-0">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary pointer-events-none" />
             <input
               maxLength={30}
               aria-label={tManagerUi('search_by_student_name_or_id')}
@@ -132,7 +132,7 @@ export function ManagerSeatsHistoryToolbar({
                       ? 'Search by Smart ID (e.g. TEST-001)...'
                       : 'Search by Student Name, Seat No, Smart ID...'
               }
-              className="mgr-input !pl-9 pr-8 text-xs w-full h-9 rounded-xl border border-border bg-surface text-primary placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="mgr-input !pl-9 pr-8 text-xs w-full h-9 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -156,19 +156,19 @@ export function ManagerSeatsHistoryToolbar({
             onClick={() => setTimeHorizon(timeHorizon === '30days' ? 'all' : '30days')}
             className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 h-9 rounded-xl border motion-safe:transition-all cursor-pointer shrink-0 ${
               timeHorizon === '30days'
-                ? 'bg-warning-bg text-warning border-warning-border shadow-xs ring-1 ring-warning/30'
-                : 'border-border bg-surface text-secondary hover:text-primary hover:border-warning-border'
+                ? 'bg-warning-bg text-warning border-warning-border shadow-xs ring-1 ring-warning'
+                : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:border-warning-border'
             }`}
             title="Filter to Past 1 Month Occupants (Audit mode for damage or theft)"
           >
-            <Calendar size={13} className={timeHorizon === '30days' ? 'text-warning' : 'text-secondary'} />
+            <Calendar size={13} className={timeHorizon === '30days' ? 'text-warning' : 'text-text-secondary'} />
             <span>Past 1 Month</span>
           </button>
 
           <select
             aria-label="Filter by Time Horizon"
             data-testid="manager-seats-time-horizon"
-            className="bg-surface text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
+            className="bg-surface text-text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
             value={timeHorizon}
             onChange={(e) => setTimeHorizon(e.target.value as 'all' | '7days' | '30days' | '90days')}
           >
@@ -198,22 +198,22 @@ export function ManagerSeatsHistoryToolbar({
             />
           </div>
 
-          <select aria-label="Filter by Shift" className="bg-surface text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0" value={shiftFilter} onChange={(e) => setShiftFilter(e.target.value)}>
+          <select aria-label="Filter by Shift" className="bg-surface text-text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0" value={shiftFilter} onChange={(e) => setShiftFilter(e.target.value)}>
             <option value="all">⏱️ All Shifts</option><option value="Morning">Morning</option><option value="Afternoon">Afternoon</option><option value="Evening">Evening</option><option value="Night">Night</option><option value="Full Day">Full Day</option>
           </select>
 
-          <select aria-label="Filter by Reason" className="bg-surface text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0" value={reasonFilter} onChange={(e) => setReasonFilter(e.target.value)}>
+          <select aria-label="Filter by Reason" className="bg-surface text-text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0" value={reasonFilter} onChange={(e) => setReasonFilter(e.target.value)}>
             <option value="all">📋 All Reasons</option><option value="Admission">Admission</option><option value="Shift Change">Shift Change</option><option value="Seat Change">Seat Change</option>
           </select>
 
           <div className="flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-border bg-surface text-xs shrink-0">
-            <span className="text-micro font-bold uppercase tracking-wider text-secondary">From:</span>
-            <input maxLength={100} aria-label={tManagerUi('date_from')} type="date" className="bg-transparent text-primary text-xs focus:outline-none cursor-pointer" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+            <span className="text-micro font-bold uppercase tracking-wider text-text-secondary">From:</span>
+            <input maxLength={100} aria-label={tManagerUi('date_from')} type="date" className="bg-transparent text-text-primary text-xs focus:outline-none cursor-pointer" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
           </div>
 
           <div className="flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-border bg-surface text-xs shrink-0">
-            <span className="text-micro font-bold uppercase tracking-wider text-secondary">To:</span>
-            <input maxLength={100} aria-label={tManagerUi('date_to')} type="date" className="bg-transparent text-primary text-xs focus:outline-none cursor-pointer" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+            <span className="text-micro font-bold uppercase tracking-wider text-text-secondary">To:</span>
+            <input maxLength={100} aria-label={tManagerUi('date_to')} type="date" className="bg-transparent text-text-primary text-xs focus:outline-none cursor-pointer" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
           </div>
 
           {hasActiveFilters && (

@@ -1,17 +1,13 @@
 'use client';
-// RESPONSIBILITY: Render the navigation navigation route navigation UI for navigation. It does not own backend persistence or cross-feature business logic.
+// RESPONSIBILITY: Render the manager role shell layout wrapping sidebar, header, and main content area.
 
-// RESPONSIBILITY: Render the navigation navigation route navigation UI for navigation. It does not own backend persistence or cross-feature business logic.
 import ManagerNavigationHeader from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNavigationHeader';
 import '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNavigationManager_navigation.css';
 import ManagerNavigationSidebar from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNavigationSidebar';
 import { MANAGER_NAVIGATION_NAVIGATION_ROUTES } from '@/app/frontend_manager/manager_navigation/navigation/config/manager_navigation_navigation.url_config';
 import type { ManagerNavigationRouteProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 import { usePathname } from 'next/navigation';
-import { useCallback,useState } from 'react';
-export type { ManagerNavigationRouteProps };
-
-
+import { useCallback, useState } from 'react';
 
 export function ManagerNavigationRoute({ children }: ManagerNavigationRouteProps) {
   const pathname = usePathname();
@@ -21,9 +17,7 @@ export function ManagerNavigationRoute({ children }: ManagerNavigationRouteProps
 
   const isManagerNavigationRoute =
     pathname === MANAGER_NAVIGATION_NAVIGATION_ROUTES.ROOT ||
-    pathname.startsWith(`${MANAGER_NAVIGATION_NAVIGATION_ROUTES.ROOT}/`) ||
-    pathname === '/manager' ||
-    pathname.startsWith('/manager/');
+    pathname.startsWith(`${MANAGER_NAVIGATION_NAVIGATION_ROUTES.ROOT}/`);
   if (!isManagerNavigationRoute) return <>{children}</>;
 
   return (
@@ -37,7 +31,9 @@ export function ManagerNavigationRoute({ children }: ManagerNavigationRouteProps
         />
         <div className={`mgr-main-offset${collapsed ? ' mgr-main-offset-collapsed' : ''}`}>
           <ManagerNavigationHeader collapsed={collapsed} onMobileOpen={() => setMobileOpen(true)} />
-          <main className="mgr-shell-content" data-testid="manager-main-content">{children}</main>
+          <main className="mgr-shell-content" data-testid="manager-main-content">
+            {children}
+          </main>
         </div>
       </div>
     </div>

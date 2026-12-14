@@ -29,7 +29,7 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
   return (
     <>
       <div>
-        <label className="text-xs font-bold text-secondary uppercase tracking-wider block mb-2">
+        <label className="text-xs font-bold text-text-secondary uppercase tracking-wider block mb-2">
           1. Select Interested Student Lead
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -41,28 +41,28 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
                 type="button"
                 onClick={() => onSelectLead(lead.id)}
                 className={`p-2.5 rounded-xl border text-left motion-safe:transition-all cursor-pointer flex items-center justify-between ${
-                  isSelected ? 'border-purple-500/60 bg-purple-500/15 shadow-sm text-primary' : 'border-border bg-card hover:bg-surface-hover text-secondary'
+                  isSelected ? 'border-primary bg-primary-soft shadow-sm text-text-primary' : 'border-border bg-card hover:bg-surface-hover text-text-secondary'
                 }`}
               >
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs text-primary">{lead.name}</span>
+                    <span className="font-bold text-xs text-text-primary">{lead.name}</span>
                     <span
                       className={`text-micro px-1.5 py-0.2 rounded font-bold uppercase ${
                         lead.intent === 'Hot'
-                          ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400'
+                          ? 'bg-danger-bg text-danger dark:text-danger'
                           : lead.intent === 'Trial'
-                          ? 'bg-sky-500/20 text-sky-600 dark:text-sky-400'
-                          : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                          ? 'bg-info-bg text-info-text'
+                          : 'bg-warning-bg text-warning dark:text-warning'
                       }`}
                     >
                       {lead.intent}
                     </span>
                   </div>
-                  <p className="text-micro text-secondary">{lead.phone} • Inquired: {lead.inquiryDate}</p>
-                  <p className="text-micro text-purple-700 dark:text-purple-300 opacity-80">Prefers: {lead.preferredShift} ({lead.budget})</p>
+                  <p className="text-micro text-text-secondary">{lead.phone} • Inquired: {lead.inquiryDate}</p>
+                  <p className="text-micro text-primary-text opacity-80">Prefers: {lead.preferredShift} ({lead.budget})</p>
                 </div>
-                {isSelected && <CheckCircle2 size={16} className="text-purple-600 dark:text-purple-400 shrink-0" />}
+                {isSelected && <CheckCircle2 size={16} className="text-primary-text shrink-0" />}
               </button>
             );
           })}
@@ -70,7 +70,7 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
       </div>
 
       <div>
-        <label className="text-xs font-bold text-secondary uppercase tracking-wider block mb-2">
+        <label className="text-xs font-bold text-text-secondary uppercase tracking-wider block mb-2">
           2. Select Offer Incentive
         </label>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -83,7 +83,7 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
                 type="button"
                 onClick={() => onSelectOfferType(offer.id)}
                 className={`p-2.5 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
-                  isSelected ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold shadow-xs' : 'border-border bg-card hover:bg-surface-hover text-secondary'
+                  isSelected ? 'border-success-bg bg-success-bg text-success dark:text-success font-bold shadow-xs' : 'border-border bg-card hover:bg-surface-hover text-text-secondary'
                 }`}
               >
                 <Icon size={16} className="mx-auto mb-1" />

@@ -118,14 +118,14 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
               {tManagerUi('whatsapp_logs')}
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/25">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
               <ShieldCheck size={13} /> Provider Cost Protection Active
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-secondary mt-1">
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
             Audit logs distinguishing 1x Server API triggers from Free client-side WhatsApp Web dispatches.
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
           <button
             type="button"
             onClick={handleRefresh}
-            className="p-2 rounded-xl border border-border bg-card text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="p-2 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             title="Refresh Logs Feed"
           >
             <RotateCw size={15} />
@@ -142,19 +142,19 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
             title="Export CSV"
           >
-            <Download size={13} className="text-secondary" />
+            <Download size={13} className="text-text-secondary" />
             <span>Export CSV</span>
           </button>
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
             title="Print Delivery Audit"
           >
-            <Printer size={13} className="text-secondary" />
+            <Printer size={13} className="text-text-secondary" />
             <span>Print</span>
           </button>
         </div>
@@ -200,8 +200,8 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
         log={viewLog}
         typeLabel={viewLog?.type ? viewLog.type.replace('_', ' ').toUpperCase() : 'WHATSAPP'}
         statusLabel={viewLog?.status || 'Sent'}
-        typeClassName="bg-primary-subtle text-primary border-border"
-        statusClassName="bg-success/10 text-success border-success/25"
+        typeClassName="bg-primary-subtle text-text-primary border-border"
+        statusClassName="bg-success-bg text-success border-success"
         onClose={() => setViewLog(null)}
         labels={{
           close: 'Close',

@@ -41,7 +41,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
           <div>
             <div className="flex items-center gap-2">
               <span className="fin-cell-name font-semibold">{selectedStudent.name}</span>
-              <span className="fin-cell-subtext font-mono text-xs text-secondary">({selectedStudent.smartId})</span>
+              <span className="fin-cell-subtext font-mono text-xs text-text-secondary">({selectedStudent.smartId})</span>
               <span
                 className={`fin-badge text-xs px-2 py-0.5 rounded-full ${
                   isActive ? 'fin-badge--success' : isSuspended ? 'fin-badge--danger' : 'fin-badge--warning'
@@ -50,11 +50,11 @@ export default function ManagerFinanceCollectFeeStudentInfo({
                 {selectedStudent.status.toUpperCase()}
               </span>
             </div>
-            <div className="fin-cell-subtext text-xs text-secondary mt-0.5">
+            <div className="fin-cell-subtext text-xs text-text-secondary mt-0.5">
               +91-{maskManagerCollectFeePhone(selectedStudent.phone)} · {selectedStudent.plan} · {selectedStudent.shift} Shift (Seat:{' '}
               {selectedStudent.seat})
             </div>
-            <div className="text-xs text-secondary mt-0.5">
+            <div className="text-xs text-text-secondary mt-0.5">
               Current Validity: <span className="font-medium text-text-primary">{selectedStudent.validUpto}</span>
             </div>
           </div>
@@ -62,7 +62,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
       </div>
 
       {isSuspended && (
-        <div className="p-3 bg-danger/10 border border-danger/30 rounded-lg flex items-start gap-2.5 text-xs text-danger" role="alert">
+        <div className="p-3 bg-danger border border-danger rounded-lg flex items-start gap-2.5 text-xs text-danger" role="alert">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold block">Caution: Student Account is Suspended</span>
@@ -72,7 +72,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
       )}
 
       {isExpired && (
-        <div className="p-3 bg-warning/10 border border-warning/30 rounded-lg flex items-start gap-2.5 text-xs text-warning" role="status">
+        <div className="p-3 bg-warning border border-warning rounded-lg flex items-start gap-2.5 text-xs text-warning" role="status">
           <AlertCircle size={16} className="shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold block">Membership Expired ({selectedStudent.validUpto})</span>
@@ -82,7 +82,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
       )}
 
       {selectedStudent.dueAmount > 0 ? (
-        <div className="p-3 rounded-lg border border-danger/30 bg-danger/5 space-y-2">
+        <div className="p-3 rounded-lg border border-danger bg-danger space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-danger flex items-center gap-1.5">
               <AlertTriangle size={14} />
@@ -90,7 +90,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
                 {dueAmountText} {formatCurrency(selectedStudent.dueAmount)}
               </span>
             </span>
-            <span className="text-micro text-secondary">Unpaid backlog</span>
+            <span className="text-micro text-text-secondary">Unpaid backlog</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {onSelectCollectionType && (
@@ -113,7 +113,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
                   onClick={() => onSelectCollectionType('partial')}
                   className={`text-xs px-2.5 py-1 rounded-md font-medium cursor-pointer motion-safe:transition-colors flex items-center gap-1 ${
                     activeCollectionType === 'partial'
-                      ? 'bg-warning text-primary-foreground font-semibold shadow-xs'
+                      ? 'bg-warning text-on-primary font-semibold shadow-xs'
                       : 'bg-card border border-border hover:bg-muted text-text-primary'
                   }`}
                   title="Make a partial payment toward this due"
@@ -150,7 +150,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
           </div>
         </div>
       ) : (
-        <div className="p-2.5 rounded-lg border border-success/30 bg-success/5 flex items-center justify-between text-xs text-success">
+        <div className="p-2.5 rounded-lg border border-success bg-success flex items-center justify-between text-xs text-success">
           <span className="font-medium flex items-center gap-1.5">
             <CheckCircle size={14} />
             <span>All past dues cleared (Dues: {formatCollectFeeInr(0, true)})</span>

@@ -52,3 +52,9 @@ export interface StudentMonthlyAttendanceSummary {
 export type ManagerAttendanceMonthlyHistoryPageProps = {
   searchParams?: Promise<ManagerAttendanceMonthlyHistorySearchParams>;
 };
+
+export interface ManagerAttendanceMonthlyHistoryTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}

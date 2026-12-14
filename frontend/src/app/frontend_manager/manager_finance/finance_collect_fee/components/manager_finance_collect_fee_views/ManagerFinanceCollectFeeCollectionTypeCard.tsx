@@ -86,8 +86,8 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
               role="radio"
               aria-checked={isSelected}
               onClick={() => onApplyCollectionType(opt.id)}
-              className={`p-3 rounded-xl border text-left motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                isSelected ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-primary' : 'border-border bg-card hover:bg-muted/50'
+              className={`p-3 rounded-xl border text-left motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                isSelected ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-focus-ring' : 'border-border bg-card hover:bg-muted'
               }`}
             >
               <div className="flex items-center justify-between gap-1">
@@ -100,13 +100,13 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
                   </span>
                 )}
               </div>
-              <div className="text-micro text-secondary mt-1 leading-snug">{opt.description}</div>
+              <div className="text-micro text-text-secondary mt-1 leading-snug">{opt.description}</div>
             </button>
           );
         })}
       </div>
 
-      <div className="text-xs p-3 rounded-lg border bg-muted/30 border-border space-y-1">
+      <div className="text-xs p-3 rounded-lg border bg-muted border-border space-y-1">
         {collectionType === 'dues' &&
           (studentDueMajor > 0 ? (
             <div className="text-success font-medium flex items-center gap-1.5">
@@ -116,7 +116,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
               </span>
             </div>
           ) : (
-            <div className="text-secondary flex items-center gap-1.5">
+            <div className="text-text-secondary flex items-center gap-1.5">
               <AlertCircle size={14} className="shrink-0 text-warning" />
               <span>
                 Student has <strong>{formatCollectFeeInr(0, true)} outstanding dues</strong>. Selecting <strong>Monthly Fee (Renewal)</strong> or <strong>Late Fine</strong> is recommended.
@@ -133,7 +133,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
               </span>
             </div>
             {studentDueMajor > 0 && (
-              <div className="flex items-center justify-between text-danger font-medium pt-1 border-t border-border/60">
+              <div className="flex items-center justify-between text-danger font-medium pt-1 border-t border-border">
                 <span>Student also has {formatCurrency(studentDuePaise)} previous dues.</span>
                 <button
                   type="button"
@@ -163,7 +163,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
               <span>Partial Payment Mode Active: Settle part of the target amount (Target: {formatCollectFeeInr(targetReconciliationAmount)}).</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="text-micro text-secondary">Quick amounts:</span>
+              <span className="text-micro text-text-secondary">Quick amounts:</span>
               {quickChips.map((chipVal) => (
                 <button
                   type="button"
@@ -193,7 +193,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
       </div>
 
       {(collectionType === 'monthly' || collectionType === 'locker') && (
-        <div className="pt-2 border-t border-border/70">
+        <div className="pt-2 border-t border-border">
           <ManagerFinanceCollectFeeDurationSelector
             isCustomDuration={isCustomDuration}
             onToggleCustomDuration={onToggleCustomDuration}

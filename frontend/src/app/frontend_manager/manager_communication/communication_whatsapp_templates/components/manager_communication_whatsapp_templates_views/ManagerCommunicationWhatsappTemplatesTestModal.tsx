@@ -49,14 +49,14 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
       >
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-success/10 text-success flex items-center justify-center border border-success/20">
+            <div className="w-8 h-8 rounded-lg bg-success-bg text-success flex items-center justify-center border border-success">
               <Smartphone size={16} />
             </div>
             <div>
-              <h2 id="manager-wa-test-title" className="text-base font-bold text-primary">
+              <h2 id="manager-wa-test-title" className="text-base font-bold text-text-primary">
                 {tManagerUi('send_test_message')}
               </h2>
-              <p className="text-micro text-secondary">
+              <p className="text-micro text-text-secondary">
                 {templateLabel}
               </p>
             </div>
@@ -64,19 +64,19 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+            className="p-1 rounded-lg hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             aria-label={tManagerUi('close')}
           >
             <X size={16} />
           </button>
         </div>
 
-        <p className="text-xs text-secondary leading-relaxed">
+        <p className="text-xs text-text-secondary leading-relaxed">
           {tManagerUi('enter_a_phone_number_to_send_a_test_version_of_this_temp_49ebdb')}
         </p>
 
         <div>
-          <label htmlFor="test-phone-number-input" className="text-xs font-semibold text-primary block mb-1.5">
+          <label htmlFor="test-phone-number-input" className="text-xs font-semibold text-text-primary block mb-1.5">
             {tManagerUi('phone_number')} (+91) *
           </label>
           <input
@@ -92,11 +92,11 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
           />
         </div>
 
-        <div className="p-3.5 rounded-xl bg-surface-highlight border border-border text-xs text-secondary space-y-1">
-          <span className="font-semibold text-primary block text-micro uppercase tracking-wider">
+        <div className="p-3.5 rounded-xl bg-surface-highlight border border-border text-xs text-text-secondary space-y-1">
+          <span className="font-semibold text-text-primary block text-micro uppercase tracking-wider">
             Message Preview:
           </span>
-          <p className="line-clamp-3 text-xs leading-relaxed italic text-secondary">
+          <p className="line-clamp-3 text-xs leading-relaxed italic text-text-secondary">
             {previewText}
           </p>
         </div>
@@ -112,7 +112,7 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
           <button
             type="button"
             onClick={onSendTest}
-            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-5 rounded-xl bg-success hover:bg-success/90 text-primary-foreground shadow-md cursor-pointer motion-safe:transition-colors w-full sm:w-auto"
+            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-5 rounded-xl bg-success hover:bg-success-bg text-text-primary-foreground shadow-md cursor-pointer motion-safe:transition-colors w-full sm:w-auto"
           >
             <Send size={14} />
             <span>{tManagerUi('send_test')}</span>

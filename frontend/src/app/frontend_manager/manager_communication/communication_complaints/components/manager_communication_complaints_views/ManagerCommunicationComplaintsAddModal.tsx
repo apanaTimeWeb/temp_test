@@ -105,14 +105,14 @@ export default function ManagerCommunicationComplaintsAddModal({
               <MessageSquarePlus size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-primary">Lodge Student Complaint</h2>
-              <p className="text-xs text-secondary">Record a maintenance, facility, or student concern ticket</p>
+              <h2 className="text-base font-bold text-text-primary">Lodge Student Complaint</h2>
+              <p className="text-xs text-text-secondary">Record a maintenance, facility, or student concern ticket</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary motion-safe:transition-colors p-1"
+            className="text-text-secondary hover:text-text-primary motion-safe:transition-colors p-1"
             aria-label="Close"
           >
             <X size={18} />
@@ -121,7 +121,7 @@ export default function ManagerCommunicationComplaintsAddModal({
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto space-y-3.5 pr-1 text-xs">
           <div className="space-y-1">
-            <label className="font-semibold text-primary block">Select Student from Directory *</label>
+            <label className="font-semibold text-text-primary block">Select Student from Directory *</label>
             <SearchableCombobox
               options={studentOptions}
               value={selectedStudentId}
@@ -133,7 +133,7 @@ export default function ManagerCommunicationComplaintsAddModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="font-semibold text-primary block mb-1">Student Identifier *</label>
+              <label className="font-semibold text-text-primary block mb-1">Student Identifier *</label>
               <input
                 maxLength={100}
                 type="text"
@@ -145,7 +145,7 @@ export default function ManagerCommunicationComplaintsAddModal({
               />
             </div>
             <div>
-              <label className="font-semibold text-primary block mb-1">Student WhatsApp Phone</label>
+              <label className="font-semibold text-text-primary block mb-1">Student WhatsApp Phone</label>
               <input
                 maxLength={100}
                 type="text"
@@ -165,7 +165,7 @@ export default function ManagerCommunicationComplaintsAddModal({
           />
 
           <div className="space-y-1">
-            <label className="font-semibold text-primary block">Issue Category *</label>
+            <label className="font-semibold text-text-primary block">Issue Category *</label>
             <select className="mgr-select text-xs w-full" value={category} onChange={(e) => setCategory(e.target.value)}>
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -176,7 +176,7 @@ export default function ManagerCommunicationComplaintsAddModal({
           </div>
 
           <div>
-            <label className="font-semibold text-primary block mb-1">Issue Title / Summary *</label>
+            <label className="font-semibold text-text-primary block mb-1">Issue Title / Summary *</label>
             <input
               maxLength={100}
               type="text"
@@ -189,7 +189,7 @@ export default function ManagerCommunicationComplaintsAddModal({
           </div>
 
           <div>
-            <label className="font-semibold text-primary block mb-1">Detailed Description *</label>
+            <label className="font-semibold text-text-primary block mb-1">Detailed Description *</label>
             <textarea
               maxLength={1000}
               required
@@ -205,7 +205,7 @@ export default function ManagerCommunicationComplaintsAddModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded-lg border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>

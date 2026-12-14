@@ -36,8 +36,8 @@ export function ManagerSeatsMatrixShiftRoster({ selectedSeat }: { selectedSeat: 
   return (
     <div className="p-3.5 rounded-xl bg-card border border-border space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
-          <Layers size={13} className="text-primary" />
+        <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
+          <Layers size={13} className="text-text-primary" />
           <span>Shift Sharing Roster (Seat {selectedSeat.id})</span>
         </span>
         <span className="text-micro font-semibold text-success">Multi-Shift Enabled</span>
@@ -49,7 +49,7 @@ export function ManagerSeatsMatrixShiftRoster({ selectedSeat }: { selectedSeat: 
             <div key={key} className="flex items-center justify-between p-2 rounded-lg bg-surface border border-border">
               <div className="flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full ${dotClass} shrink-0`} />
-                <span className="font-semibold text-primary">{label}</span>
+                <span className="font-semibold text-text-primary">{label}</span>
               </div>
               <span
                 className={`font-mono text-micro px-2 py-0.5 rounded font-semibold ${

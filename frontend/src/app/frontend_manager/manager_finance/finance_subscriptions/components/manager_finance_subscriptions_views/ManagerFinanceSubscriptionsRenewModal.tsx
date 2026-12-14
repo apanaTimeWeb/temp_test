@@ -137,14 +137,14 @@ export default function ManagerFinanceSubscriptionsRenewModal({
                 Renew Subscription Plan
               </h3>
             </div>
-            <p className="text-xs text-secondary mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               Extend membership duration, apply discounts, and record renewal payment.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-hover"
+            className="text-text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-hover"
             aria-label="Close modal"
           >
             <X size={20} />
@@ -159,13 +159,13 @@ export default function ManagerFinanceSubscriptionsRenewModal({
             </div>
             <div className="min-w-0">
               <h4 className="text-sm font-bold text-primary truncate">{subscription.studentName}</h4>
-              <p className="text-xs text-secondary font-mono truncate">
+              <p className="text-xs text-text-secondary font-mono truncate">
                 {subscription.smartId} • {subscription.plan} • {subscription.shift}
               </p>
             </div>
           </div>
           <div className="text-left sm:text-right shrink-0">
-            <span className="text-micro text-secondary block">Current Expiry</span>
+            <span className="text-micro text-text-secondary block">Current Expiry</span>
             <span className="text-xs font-semibold text-primary block">
               {formatDate(subscription.endDate)}
             </span>
@@ -185,13 +185,13 @@ export default function ManagerFinanceSubscriptionsRenewModal({
           {/* New Cycle Dates Preview */}
           <div className="p-3 rounded-xl bg-floating border border-border grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-secondary flex items-center gap-1">
+              <span className="text-text-secondary flex items-center gap-1">
                 <Calendar size={12} /> Renewal Start
               </span>
               <span className="font-semibold text-primary mt-0.5 block">{formatDate(newStartDate)}</span>
             </div>
             <div>
-              <span className="text-secondary flex items-center gap-1">
+              <span className="text-text-secondary flex items-center gap-1">
                 <Calendar size={12} className="text-success" /> New Expiry Date
               </span>
               <span className="font-bold text-success mt-0.5 block">
@@ -216,7 +216,7 @@ export default function ManagerFinanceSubscriptionsRenewModal({
 
           {/* Ledger Fee Breakdown */}
           <div className="p-3.5 rounded-xl bg-card border border-border space-y-1.5 text-xs">
-            <div className="flex justify-between text-secondary">
+            <div className="flex justify-between text-text-secondary">
               <span>Gross Renewal Fee ({selectedDuration.label}):</span>
               <span>{formatCurrency(grossTotalMinor)}</span>
             </div>
@@ -245,7 +245,7 @@ export default function ManagerFinanceSubscriptionsRenewModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-primary-foreground shadow-xs cursor-pointer motion-safe:transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-primary shadow-xs cursor-pointer motion-safe:transition-colors"
             >
               {isSubmitting ? <ButtonLoader icon="repeat" /> : null}
               {isSubmitting ? 'Processing...' : 'Confirm & Renew Subscription'}

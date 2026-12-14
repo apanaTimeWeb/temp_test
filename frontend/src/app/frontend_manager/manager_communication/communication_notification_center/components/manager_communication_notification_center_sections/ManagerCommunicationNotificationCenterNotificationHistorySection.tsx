@@ -80,8 +80,8 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
     <div className="motion-safe:transition-all motion-safe:duration-base h-full flex flex-col space-y-4">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-primary">{tManagerUi('notification_history')}</h2>
-          <p className="text-xs text-secondary mt-0.5">{tManagerUi('log_of_all_manual_and_automated_alerts_sent')}</p>
+          <h2 className="text-lg sm:text-xl font-bold text-text-primary">{tManagerUi('notification_history')}</h2>
+          <p className="text-xs text-text-secondary mt-0.5">{tManagerUi('log_of_all_manual_and_automated_alerts_sent')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start lg:self-center">
@@ -91,7 +91,7 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
             className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             title="Print notification history"
           >
-            <Printer size={13} className="text-secondary" />
+            <Printer size={13} className="text-text-secondary" />
             <span>Print Report</span>
           </button>
 
@@ -101,7 +101,7 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
             className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             title="Export Notification History CSV"
           >
-            <Download size={13} className="text-secondary" />
+            <Download size={13} className="text-text-secondary" />
             <span>Export CSV</span>
           </button>
         </div>

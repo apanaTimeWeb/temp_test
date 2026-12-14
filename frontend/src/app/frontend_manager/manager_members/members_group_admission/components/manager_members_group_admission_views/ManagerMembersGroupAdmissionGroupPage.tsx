@@ -24,7 +24,7 @@ import { toast } from 'sonner';
 
 export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: ManagerMembersGroupAdmissionGroupPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_group_admission.ui');
-  const { recentGroups, setRecentGroups, submitManualBatch } = useManagerMembersGroupAdmissionData();
+  const { recentGroups, submitManualBatch, refreshBatches } = useManagerMembersGroupAdmissionData();
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -87,11 +87,8 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
   };
 
   const handleBulkConfirmBatch = (newBatch: RecentGroupAdmission) => {
-    setRecentGroups((prev) => {
-      const updated = [newBatch, ...prev];
-      persistGroupAdmissions(updated, newBatch);
-      return updated;
-    });
+    persistGroupAdmissions([newBatch, ...recentGroups], newBatch);
+    void refreshBatches();
     toast.success(`Bulk admission successful! Enrolled ${newBatch.count} members in batch ${newBatch.batchId}.`, { id: 'group-bulk-confirm' });
   };
 
@@ -138,7 +135,7 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
           </div>
           <div>
             <h3 className="text-primary font-bold text-base sm:text-lg mb-1">{tManagerUi('bulk_upload_excel_csv')}</h3>
-            <p className="text-secondary text-xs sm:text-sm max-w-sm">Upload bulk student records in CSV or Excel format to register multiple candidates at once.</p>
+            <p className="text-text-secondary text-xs sm:text-sm max-w-sm">Upload bulk student records in CSV or Excel format to register multiple candidates at once.</p>
           </div>
           <button type="button" onClick={() => setShowBulkModal(true)} className="mgr-btn-primary mt-2 flex items-center justify-center gap-2 w-full sm:w-auto">
             <FileSpreadsheet size={16} className="text-on-primary shrink-0" />
@@ -153,7 +150,7 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
           </div>
           <div>
             <h3 className="text-primary font-bold text-base sm:text-lg mb-1">{tManagerUi('manual_group_entry')}</h3>
-            <p className="text-secondary text-xs sm:text-sm max-w-sm">Enter student details manually in an interactive batch spreadsheet and register together.</p>
+            <p className="text-text-secondary text-xs sm:text-sm max-w-sm">Enter student details manually in an interactive batch spreadsheet and register together.</p>
           </div>
           <button type="button" onClick={() => setShowManualModal(true)} className="mgr-btn-primary mt-2 flex items-center justify-center gap-2 w-full sm:w-auto">
             <Plus size={16} className="text-on-primary shrink-0" />

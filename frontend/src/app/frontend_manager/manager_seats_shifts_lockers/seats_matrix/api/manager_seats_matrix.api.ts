@@ -2,27 +2,27 @@ import { MANAGER_SEATS_MATRIX_API } from '@/app/frontend_manager/manager_seats_s
 import type { LockerData,ManagerSeatsMatrixAllocationRow,ManagerSeatsMatrixSeatHistoryRow,SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { normalizeManagerLockerMatrixStatus,normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixMatrixStatus';
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixStatusNormalization';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 
-export async function releaseManagerMatrixSeat(seatId: string, idempotencyKey?: string) {
+export async function releaseManagerMatrixSeat(seatId: string, idempotencyKey: string) {
   return apiFetch<unknown>(MANAGER_SEATS_MATRIX_API.SEAT_RELEASE(seatId), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
   });
 }
 
 export async function allocateManagerMatrixSeat(
   body: {
-    branchId: string;
+    branchId?: string;
     seatId: string;
     memberId: string;
     shiftId: string;
   },
-  idempotencyKey?: string,
+  idempotencyKey: string,
 ) {
   return apiFetch<unknown>(MANAGER_SEATS_MATRIX_API.SEAT_ALLOCATE, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
 }

@@ -84,48 +84,48 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
       aria-labelledby="post-payment-title"
       data-testid="manager-finance-post-payment-modal"
     >
-      <div className="w-full max-w-md rounded-2xl border border-success/30 bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-base">
+      <div className="w-full max-w-md rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-base">
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-14 h-14 rounded-full bg-success/15 border-2 border-success/30 flex items-center justify-center text-success">
+          <div className="w-14 h-14 rounded-full bg-success border-2 border-success flex items-center justify-center text-success">
             <CheckCircle2 size={32} className="stroke-[2.5]" />
           </div>
           <h2 id="post-payment-title" className="text-xl font-black tracking-tight text-primary">
             Fee Collected Successfully!
           </h2>
-          <p className="text-xs text-secondary font-medium">
+          <p className="text-xs text-text-secondary font-medium">
             Receipt voucher issued and recorded in financial ledgers.
           </p>
-          <div className="inline-flex items-center gap-1.5 text-micro font-semibold text-success bg-success/10 px-3 py-1 rounded-full border border-success/20">
+          <div className="inline-flex items-center gap-1.5 text-micro font-semibold text-success bg-success px-3 py-1 rounded-full border border-success">
             <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
             <span>System API: Auto-dispatched 1x Receipt SMS &amp; WhatsApp to student</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3 text-xs">
+        <div className="rounded-xl border border-border bg-muted p-4 space-y-3 text-xs">
           <div className="flex justify-between items-center pb-2 border-b border-border">
-            <span className="text-secondary font-medium">Receipt Number:</span>
+            <span className="text-text-secondary font-medium">Receipt Number:</span>
             <span className="font-mono font-bold text-primary bg-surface px-2 py-0.5 rounded border border-border">
               {receiptNumber}
             </span>
           </div>
 
           <div className="flex justify-between items-center">
-            <span className="text-secondary">Student Name:</span>
+            <span className="text-text-secondary">Student Name:</span>
             <span className="font-bold text-primary">
               {studentName} ({smartId})
             </span>
           </div>
 
           <div className="flex justify-between items-center">
-            <span className="text-secondary">Payment Mode:</span>
+            <span className="text-text-secondary">Payment Mode:</span>
             <span className="font-semibold text-primary capitalize">
               {paymentMode} {txnId ? `• Ref: ${txnId}` : ''}
             </span>
           </div>
 
           {lineItems.length > 0 && (
-            <div className="pt-2 border-t border-border/70 space-y-1">
-              <span className="text-micro font-bold text-secondary uppercase tracking-wider">
+            <div className="pt-2 border-t border-border space-y-1">
+              <span className="text-micro font-bold text-text-secondary uppercase tracking-wider">
                 Line Items (Composite Bill):
               </span>
               {lineItems.map((item) => (
@@ -148,7 +148,7 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
             type="button"
             onClick={handlePrintThermal}
             data-testid="manager-finance-post-payment-print"
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
           >
             <Printer size={16} />
             <span>Print Thermal Receipt</span>
@@ -159,7 +159,7 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
             onClick={handleSendWhatsApp}
             data-testid="manager-finance-post-payment-whatsapp"
             title="Share or resend receipt via WhatsApp Web (100% Free • Zero API Cost)"
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-success hover:bg-success/90 text-primary-foreground shadow-sm motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-success hover:bg-success text-on-primary shadow-sm motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
           >
             <MessageSquare size={16} />
             <span>Send WhatsApp Receipt (Free Web)</span>
@@ -169,7 +169,7 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
             type="button"
             onClick={onClose}
             data-testid="manager-finance-post-payment-done"
-            className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl text-xs font-medium text-secondary hover:text-primary hover:bg-muted motion-safe:transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl text-xs font-medium text-text-secondary hover:text-primary hover:bg-muted motion-safe:transition-colors cursor-pointer"
           >
             <span>Done / Next Student</span>
             <ArrowRight size={14} />

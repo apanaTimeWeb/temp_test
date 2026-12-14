@@ -38,10 +38,10 @@ export function useNotificationHistoryColumns({
           const name = String(p.value ?? '—');
           return (
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-full bg-primary-subtle text-primary font-bold text-xs flex items-center justify-center border border-border shrink-0">
+              <div className="w-7 h-7 rounded-full bg-primary-subtle text-text-primary font-bold text-xs flex items-center justify-center border border-border shrink-0">
                 {name.charAt(0).toUpperCase()}
               </div>
-              <span className="text-xs sm:text-sm font-bold text-primary truncate">{name}</span>
+              <span className="text-xs sm:text-sm font-bold text-text-primary truncate">{name}</span>
             </div>
           );
         },
@@ -52,7 +52,7 @@ export function useNotificationHistoryColumns({
         flex: 1.8,
         minWidth: 150,
         cellRenderer: (p: NativeCellParams) => (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-highlight border border-border text-secondary">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-highlight border border-border text-text-secondary">
             {typeLabels[String(p.value)] ?? p.value}
           </span>
         ),
@@ -64,7 +64,7 @@ export function useNotificationHistoryColumns({
         cellRenderer: (p: NativeCellParams) => {
           if (p.value === 'Email') {
             return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info/10 text-info border border-info/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info border border-info">
                 <Mail size={12} aria-hidden="true" />
                 <span>{tManagerUi('email')}</span>
               </span>
@@ -72,14 +72,14 @@ export function useNotificationHistoryColumns({
           }
           if (p.value === 'SMS') {
             return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning/10 text-warning border border-warning/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning">
                 <MessageSquare size={12} aria-hidden="true" />
                 <span>{tManagerUi('sms')}</span>
               </span>
             );
           }
           return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
               <Smartphone size={12} aria-hidden="true" />
               <span>{tManagerUi('whatsapp')}</span>
             </span>
@@ -91,7 +91,7 @@ export function useNotificationHistoryColumns({
         headerName: tManagerUi('date'),
         width: 150,
         cellRenderer: (p: NativeCellParams) => (
-          <div className="flex items-center gap-1.5 text-xs text-secondary font-mono">
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary font-mono">
             <Clock size={12} className="opacity-70 shrink-0" />
             <span>{String(p.value ?? '—')}</span>
           </div>
@@ -103,12 +103,12 @@ export function useNotificationHistoryColumns({
         width: 120,
         cellRenderer: (p: NativeCellParams) =>
           p.value === 'Delivered' ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
               <CheckCheck size={12} />
               <span>Delivered</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger/10 text-danger border border-danger/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger border border-danger">
               <AlertCircle size={12} />
               <span>Failed</span>
             </span>
@@ -128,7 +128,7 @@ export function useNotificationHistoryColumns({
                   e.stopPropagation();
                   onInspectRow(row);
                 }}
-                className="p-1.5 rounded-lg border border-border bg-card text-secondary hover:text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                 title="View notification details"
                 aria-label="View details"
               >
@@ -137,7 +137,7 @@ export function useNotificationHistoryColumns({
               <button
                 type="button"
                 onClick={(e) => onResend(row, e)}
-                className="p-1.5 rounded-lg border border-border bg-card text-secondary hover:text-primary hover:border-primary/30 hover:bg-primary/10 motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:border-primary hover:bg-primary-soft motion-safe:transition-colors cursor-pointer"
                 title="Resend this message"
                 aria-label="Resend notification"
               >

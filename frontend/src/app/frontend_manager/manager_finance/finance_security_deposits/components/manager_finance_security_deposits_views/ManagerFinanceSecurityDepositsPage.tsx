@@ -123,14 +123,14 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : ''}`}
+          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
-            sortDirection === 'asc' ? <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+            sortDirection === 'asc' ? <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
           ) : (
-            <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -191,22 +191,22 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
 
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-          <input maxLength={30} id="security-deposits-search-input" name="searchQuery" type="search" placeholder="Search student or Smart ID..." aria-label="Search student or Smart ID" className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-primary outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
+          <input maxLength={30} id="security-deposits-search-input" name="searchQuery" type="search" placeholder="Search student or Smart ID..." aria-label="Search student or Smart ID" className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded-full hover:bg-surface-hover motion-safe:transition-colors" title="Clear search" aria-label="Clear search">
+            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded-full hover:bg-surface-hover motion-safe:transition-colors" title="Clear search" aria-label="Clear search">
               <X size={13} />
             </button>
           )}
         </div>
-        <select id="security-deposits-status-filter" name="statusFilter" className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-primary shadow-xs cursor-pointer w-full sm:w-auto min-w-[130px] outline-none" value={statusFilter} onChange={(e) => { setUrlFilter('status', e.target.value); setPage(0); }} aria-label={tManagerUi('all_status')}>
+        <select id="security-deposits-status-filter" name="statusFilter" className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto min-w-[130px] outline-none" value={statusFilter} onChange={(e) => { setUrlFilter('status', e.target.value); setPage(0); }} aria-label={tManagerUi('all_status')}>
           <option value="all">{tManagerUi('all_status')}</option>
           <option value="held">{tManagerUi('held')}</option>
           <option value="refunded">{tManagerUi('refunded')}</option>
           <option value="forfeited">{tManagerUi('forfeited')}</option>
         </select>
         {(statusFilter !== 'all' || searchQuery.trim() !== '') && (
-          <button type="button" onClick={() => { setSearchQuery(''); setUrlFilter('status', 'all'); setPage(0); }} className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer focus-visible:ring-2 focus-visible:ring-primary shadow-xs outline-none motion-safe:transition-colors">
+          <button type="button" onClick={() => { setSearchQuery(''); setUrlFilter('status', 'all'); setPage(0); }} className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs outline-none motion-safe:transition-colors">
             <X size={13} /> Reset Filters
           </button>
         )}

@@ -52,10 +52,10 @@ export function ManagerLockersManagementLostKeyModal({
               <KeyRound size={20} />
             </div>
             <div>
-              <h2 id="manager-lost-key-modal-title" className="text-base font-bold text-primary">
+              <h2 id="manager-lost-key-modal-title" className="text-base font-bold text-text-primary">
                 Report Lost Key & Impose Fine
               </h2>
-              <p className="text-xs text-secondary mt-0.5">
+              <p className="text-xs text-text-secondary mt-0.5">
                 Record lost key penalty and initiate lock re-keying for Locker #{locker.lockerId}
               </p>
             </div>
@@ -63,7 +63,7 @@ export function ManagerLockersManagementLostKeyModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X size={18} />
@@ -84,19 +84,19 @@ export function ManagerLockersManagementLostKeyModal({
         {/* Locker & Student Summary Bento */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-xl bg-surface border border-border text-xs">
           <div>
-            <span className="text-micro text-secondary uppercase font-semibold block">Locker ID</span>
-            <span className="font-mono font-bold text-primary">{locker.lockerId}</span>
+            <span className="text-micro text-text-secondary uppercase font-semibold block">Locker ID</span>
+            <span className="font-mono font-bold text-text-primary">{locker.lockerId}</span>
           </div>
           <div>
-            <span className="text-micro text-secondary uppercase font-semibold block">Key Number</span>
-            <span className="font-mono font-bold text-primary">{keyTag}</span>
+            <span className="text-micro text-text-secondary uppercase font-semibold block">Key Number</span>
+            <span className="font-mono font-bold text-text-primary">{keyTag}</span>
           </div>
           <div>
-            <span className="text-micro text-secondary uppercase font-semibold block">Assigned Student</span>
-            <span className="font-bold text-primary truncate block">{locker.assignedTo}</span>
+            <span className="text-micro text-text-secondary uppercase font-semibold block">Assigned Student</span>
+            <span className="font-bold text-text-primary truncate block">{locker.assignedTo}</span>
           </div>
           <div>
-            <span className="text-micro text-secondary uppercase font-semibold block">Escrow Deposit</span>
+            <span className="text-micro text-text-secondary uppercase font-semibold block">Escrow Deposit</span>
             <span className="font-bold text-success">{formatManagerLockerInr(depositHeld, true)}</span>
           </div>
         </div>
@@ -104,11 +104,11 @@ export function ManagerLockersManagementLostKeyModal({
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {/* Fine Penalty Input */}
           <div className="space-y-1.5">
-            <label htmlFor="lost-key-fine-input" className="text-xs font-bold text-secondary uppercase tracking-wider block">
+            <label htmlFor="lost-key-fine-input" className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
               Lost Key Fine Amount ({getManagerLockerCurrencySymbol()})
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">
                 {getManagerLockerCurrencySymbol()}
               </span>
               <input maxLength={30}
@@ -119,18 +119,18 @@ export function ManagerLockersManagementLostKeyModal({
                 step="10"
                 value={fineAmount}
                 onChange={(e) => setFineAmount(Number(e.target.value) || 0)}
-                className="w-full h-10 pl-7 pr-3 rounded-xl border border-border bg-surface text-primary font-bold text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full h-10 pl-7 pr-3 rounded-xl border border-border bg-surface text-text-primary font-bold text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                 required
               />
             </div>
-            <p className="text-micro text-secondary">
+            <p className="text-micro text-text-secondary">
               Standard replacement cylinder and duplicate master key cost is {formatManagerLockerInr(150)}.
             </p>
           </div>
 
           {/* Settlement Mode Selection */}
           <div className="p-3 rounded-xl border border-border bg-surface space-y-2 text-xs">
-            <span className="text-micro font-bold uppercase tracking-wider text-secondary block">
+            <span className="text-micro font-bold uppercase tracking-wider text-text-secondary block">
               Penalty Settlement Mode
             </span>
             <label className="flex items-start gap-2.5 cursor-pointer">
@@ -139,13 +139,13 @@ export function ManagerLockersManagementLostKeyModal({
                 name="settlementMode"
                 checked={deductFromDeposit}
                 onChange={() => setDeductFromDeposit(true)}
-                className="mt-0.5 text-primary"
+                className="mt-0.5 text-text-primary"
               />
               <div>
-                <span className="font-bold text-primary block">
+                <span className="font-bold text-text-primary block">
                   Deduct from Held Security Deposit ({formatManagerLockerInr(depositHeld)} held)
                 </span>
-                <span className="text-micro text-secondary">
+                <span className="text-micro text-text-secondary">
                   {formatManagerLockerInr(fineAmount)} penalty deducted directly. Net refund payable to student: <strong>{formatManagerLockerInr(netRefund, true)}</strong>.
                 </span>
               </div>
@@ -157,13 +157,13 @@ export function ManagerLockersManagementLostKeyModal({
                 name="settlementMode"
                 checked={!deductFromDeposit}
                 onChange={() => setDeductFromDeposit(false)}
-                className="mt-0.5 text-primary"
+                className="mt-0.5 text-text-primary"
               />
               <div>
-                <span className="font-bold text-primary block">
+                <span className="font-bold text-text-primary block">
                   Add Lost Key Fine to Student&apos;s Pending Dues
                 </span>
-                <span className="text-micro text-secondary">
+                <span className="text-micro text-text-secondary">
                   Charge {formatManagerLockerInr(fineAmount)} penalty directly to student profile. Full deposit remains unaffected.
                 </span>
               </div>
@@ -178,9 +178,9 @@ export function ManagerLockersManagementLostKeyModal({
                 data-testid="manager-lost-key-vacate-checkbox"
                 checked={vacateNow}
                 onChange={(e) => setVacateNow(e.target.checked)}
-                className="rounded border-border text-primary focus:ring-primary w-4 h-4 cursor-pointer"
+                className="rounded border-border text-text-primary focus:ring-primary w-4 h-4 cursor-pointer"
               />
-              <span className="text-primary font-medium">
+              <span className="text-text-primary font-medium">
                 Vacate locker immediately and mark as available for new allotment
               </span>
             </label>
@@ -191,7 +191,7 @@ export function ManagerLockersManagementLostKeyModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>

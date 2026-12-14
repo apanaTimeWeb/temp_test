@@ -30,9 +30,15 @@ export function ManagerMembersDirectoryTableRow({
 
   return (
     <tr
+      tabIndex={0}
       onClick={() => onSelectMemberProfile(member.id)}
-      className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface h-12 cursor-pointer motion-safe:transition-colors group"
-      title={`Click to view profile of ${member.name} (${member.id})`}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelectMemberProfile(member.id);
+        }
+      }}
+      className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface h-12 cursor-pointer motion-safe:transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
     >
       <td className="px-3 py-3 align-middle">
         <span className="font-mono text-primary font-semibold group-hover:underline">{member.id}</span>
@@ -45,15 +51,15 @@ export function ManagerMembersDirectoryTableRow({
               e.stopPropagation();
               onPreviewMember(member);
             }}
-            className="w-8 h-8 rounded-full border border-primary bg-surface-zebra flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:ring-2 hover:ring-primary motion-safe:transition-all text-xs font-bold text-primary"
+            className="w-8 h-8 rounded-full border border-primary bg-surface-zebra flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:ring-2 hover:ring-focus-ring motion-safe:transition-all text-xs font-bold text-primary"
             title={`Preview Photo & KYC of ${member.name}`}
           >
             {member.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
           </button>
           <div>
             <span className="block leading-tight">{member.name}</span>
-            <span className="text-micro text-secondary font-normal block">
-              {member.seat ? `Seat ${member.seat}` : 'General'} · {member.shift || 'Morning'}
+            <span className="text-micro text-text-text-secondary font-normal block">
+              {member.seat ? `${tManagerUi('seat_prefix')} ${member.seat}` : tManagerUi('general_study')} Â· {member.shift || tManagerUi('shift_morning')}
             </span>
           </div>
         </div>
@@ -73,12 +79,11 @@ export function ManagerMembersDirectoryTableRow({
           <button
             type="button"
             onClick={(e) => onQuickCollectFee(e, member)}
-            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-success-bg text-success border border-success/40 hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
-            title={`Collect Fee / Renew Plan for ${member.name}`}
-            aria-label={`Collect Fee for ${member.name}`}
+            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-success-bg text-success border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+            aria-label={`${tManagerUi('action_collect_fee')} ${member.name}`}
           >
-            <IndianRupee size={13} />
-            <span className="hidden lg:inline text-xs font-semibold ml-1">Fee</span>
+            <IndianRupee size={18} strokeWidth={2} aria-hidden="true" />
+            <span className="hidden lg:inline text-xs font-semibold ml-1">{tManagerUi('action_fee')}</span>
           </button>
 
           {onQuickWhatsApp && (
@@ -88,12 +93,11 @@ export function ManagerMembersDirectoryTableRow({
                 e.stopPropagation();
                 onQuickWhatsApp(member);
               }}
-              aria-label={`Send WhatsApp message to ${member.name}`}
-              className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-success-bg text-success border border-success/40 hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
-              title={`Send WhatsApp to ${member.name}`}
+              aria-label={`${tManagerUi('action_whatsapp')} ${member.name}`}
+              className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-success-bg text-success border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
             >
-              <MessageCircle size={13} />
-              <span className="hidden sm:inline text-xs font-semibold ml-1">WhatsApp</span>
+              <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
+              <span className="hidden sm:inline text-xs font-semibold ml-1">{tManagerUi('action_whatsapp')}</span>
             </button>
           )}
 
@@ -103,7 +107,7 @@ export function ManagerMembersDirectoryTableRow({
               e.stopPropagation();
               onPreviewMember(member);
             }}
-            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-accent-subtle text-accent border border-accent/40 hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-accent-subtle text-accent border border-accent hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
             title={`Preview Photo & KYC for ${member.name}`}
           >
             <ShieldCheck size={13} />
@@ -116,7 +120,7 @@ export function ManagerMembersDirectoryTableRow({
               e.stopPropagation();
               onSelectMemberProfile(member.id);
             }}
-            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-info-bg text-info border border-info/40 hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-info-bg text-info border border-info hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
             title={`View profile of ${member.name}`}
           >
             <Eye size={13} />

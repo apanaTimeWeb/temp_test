@@ -43,13 +43,13 @@ export function ManagerCommunicationComplaintsTableRow({
           <div className="flex items-center gap-1.5 flex-wrap">
             <span>{complaint.title}</span>
             {complaint.priority === 'Urgent' && (
-              <span className="text-micro font-bold px-1.5 py-0.5 rounded-sm bg-danger/15 text-danger border border-danger/30">
+              <span className="text-micro font-bold px-1.5 py-0.5 rounded-sm bg-danger-bg text-danger border border-danger">
                 URGENT
               </span>
             )}
           </div>
           <div>
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-warning/10 text-warning border border-warning/25 font-mono text-micro font-bold">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-warning-bg text-warning border border-warning font-mono text-micro font-bold">
               <Armchair size={10} className="text-warning shrink-0" />
               <span>{locationTag}</span>
             </span>
@@ -58,9 +58,9 @@ export function ManagerCommunicationComplaintsTableRow({
       </td>
       <td className="px-3 py-3 align-middle">
         <div className="space-y-0.5">
-          <span className="font-semibold block text-primary">{complaint.student ?? 'Anonymous'}</span>
+          <span className="font-semibold block text-text-primary">{complaint.student ?? 'Anonymous'}</span>
           {complaint.phone && (
-            <span className="text-micro text-secondary font-mono block">+91 {complaint.phone}</span>
+            <span className="text-micro text-text-secondary font-mono block">+91 {complaint.phone}</span>
           )}
         </div>
       </td>
@@ -89,7 +89,7 @@ export function ManagerCommunicationComplaintsTableRow({
           <button
             type="button"
             onClick={() => onViewItem(complaint)}
-            className="p-1.5 rounded-lg border border-border bg-card/60 text-secondary hover:text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             title={tManagerUi('view')}
             aria-label={tManagerUi('view_complaint')}
           >
@@ -101,7 +101,7 @@ export function ManagerCommunicationComplaintsTableRow({
               type="button"
               onClick={onStatusChange ? () => onStatusChange(complaint.id, 'In-Progress') : undefined}
               disabled={!onStatusChange}
-              className="p-1.5 rounded-lg border border-warning/30 bg-warning/10 text-warning hover:bg-warning/20 motion-safe:transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-warning bg-warning-bg text-warning hover:bg-warning-bg motion-safe:transition-colors cursor-pointer"
               title="Mark as In-Progress"
               aria-label={`Mark #${complaint.id} in progress`}
             >
@@ -119,7 +119,7 @@ export function ManagerCommunicationComplaintsTableRow({
                     ? () => onStatusChange(complaint.id, 'Resolved')
                     : undefined
               }
-              className="p-1.5 rounded-lg border border-success/30 bg-success/10 text-success hover:bg-success/20 motion-safe:transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-success bg-success-bg text-success hover:bg-success-bg motion-safe:transition-colors cursor-pointer"
               title="Resolve & Send WhatsApp"
               aria-label={`Mark #${complaint.id} resolved`}
             >
@@ -141,7 +141,7 @@ export function ManagerCommunicationComplaintsTableRow({
               );
               window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
             }}
-            className="p-1.5 rounded-lg border border-success/30 bg-success/10 text-success hover:bg-success/20 motion-safe:transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg border border-success bg-success-bg text-success hover:bg-success-bg motion-safe:transition-colors cursor-pointer"
             title="Open WhatsApp chat with student"
             aria-label="WhatsApp student"
           >

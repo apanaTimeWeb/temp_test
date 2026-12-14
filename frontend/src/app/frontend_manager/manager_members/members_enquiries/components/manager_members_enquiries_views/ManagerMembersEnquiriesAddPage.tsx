@@ -91,10 +91,10 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             </div>
             <div>
               <h2 id="crm-new-enquiry-title" className="text-base font-bold text-primary">{tManagerUi('new_enquiry')}</h2>
-              <p className="text-xs text-secondary">{tManagerUi('capture_a_new_prospective_student')}</p>
+              <p className="text-xs text-text-secondary">{tManagerUi('capture_a_new_prospective_student')}</p>
             </div>
           </div>
-          <button type="button" className="text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-zebra cursor-pointer" onClick={handleClose} title={tManagerUi('close')} aria-label={tManagerUi('close')}>
+          <button type="button" className="text-text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-zebra cursor-pointer" onClick={handleClose} title={tManagerUi('close')} aria-label={tManagerUi('close')}>
             <X size={18} />
           </button>
         </div>
@@ -109,7 +109,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             <div className="crm-field">
               <label htmlFor="enq-phone" className="crm-label crm-label--required font-semibold block mb-1">{tManagerUi('mobile_number')}</label>
               <div className="flex items-center gap-2">
-                <span className="px-3 py-2 rounded-xl bg-surface-zebra border border-border text-xs font-mono text-secondary">+91</span>
+                <span className="px-3 py-2 rounded-xl bg-surface-zebra border border-border text-xs font-mono text-text-secondary">+91</span>
                 <input
                   id="enq-phone"
                   type="tel"
@@ -128,21 +128,21 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
               {errors.phone && <p id="enq-phone-error" className="crm-error text-danger mt-1" role="alert">{errors.phone.message}</p>}
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
               <select id="enq-shift" className="mgr-select w-full" {...register('preferredShift')}>
                 <option value="">{tManagerUi('select_a_shift')}</option>
                 {MANAGER_CRM_SHIFT_OPTIONS.map((shift) => <option key={shift.id} value={shift.name}>{shiftLabel(shift.name)} ({shiftTimeLabel(shift.time)})</option>)}
               </select>
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
               <select id="enq-source" className="mgr-select w-full" {...register('source')}>
                 <option value="">{tManagerUi('how_did_they_find_us')}</option>
                 {MANAGER_CRM_SOURCE_OPTIONS.map((source) => <option key={source} value={source}>{sourceLabel(source)}</option>)}
               </select>
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
               <input
                 id="enq-handled-by"
                 type="text"
@@ -153,13 +153,13 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
               />
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-notes" className="crm-label font-semibold block mb-1">{tManagerUi('notes')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-notes" className="crm-label font-semibold block mb-1">{tManagerUi('notes')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
               <textarea maxLength={1000} id="enq-notes" rows={2} className="mgr-input w-full resize-none" {...register('notes')} />
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
-            <button type="button" className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer">
+            <button type="button" className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-on-primary hover:bg-primary-hover cursor-pointer">
               <Save size={14} />Save Enquiry
             </button>
           </div>

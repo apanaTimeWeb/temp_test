@@ -88,18 +88,18 @@ export default function ManagerFinancePaymentPromisesEditModal({
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             {isDetails ? (
-              <Eye size={18} className="text-primary" />
+              <Eye size={18} className="text-text-primary" />
             ) : (
-              <Edit3 size={18} className="text-primary" />
+              <Edit3 size={18} className="text-text-primary" />
             )}
-            <h2 id="promise-modal-title" className="text-base font-bold text-primary">
+            <h2 id="promise-modal-title" className="text-base font-bold text-text-primary">
               {isDetails ? 'Payment Commitment Details' : 'Edit Payment Commitment'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary rounded-lg p-1 focus-visible:ring-2 focus-visible:ring-primary outline-none cursor-pointer"
+            className="text-text-secondary hover:text-text-primary rounded-lg p-1 focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -118,17 +118,17 @@ export default function ManagerFinancePaymentPromisesEditModal({
           /* Edit Mode */
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div className="p-3 bg-surface rounded-xl border border-border">
-              <p className="text-xs text-secondary font-medium">Student</p>
-              <p className="text-sm font-bold text-primary mt-0.5">{promise.studentName}</p>
-              <p className="text-xs font-mono text-secondary mt-0.5">{promise.smartId}</p>
+              <p className="text-xs text-text-secondary font-medium">Student</p>
+              <p className="text-sm font-bold text-text-primary mt-0.5">{promise.studentName}</p>
+              <p className="text-xs font-mono text-text-secondary mt-0.5">{promise.smartId}</p>
             </div>
 
             <div>
-              <label htmlFor="edit-promised-amount" className="text-xs font-semibold text-primary block mb-1">
+              <label htmlFor="edit-promised-amount" className="text-xs font-semibold text-text-primary block mb-1">
                 Promised Amount (INR) *
               </label>
               <div className="relative">
-                <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
+                <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
                 <input maxLength={30}
                   id="edit-promised-amount"
                   name="promisedAmount"
@@ -137,7 +137,7 @@ export default function ManagerFinancePaymentPromisesEditModal({
                   required
                   aria-invalid={Boolean(fieldErrors.amount)}
                   aria-describedby={fieldErrors.amount ? 'edit-amount-error' : undefined}
-                  className="mgr-input pl-8 text-xs font-mono font-bold w-full focus-visible:ring-2 focus-visible:ring-primary"
+                  className="mgr-input pl-8 text-xs font-mono font-bold w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
                   value={editAmount}
                   onChange={(e) => onEditAmountChange(e.target.value)}
                 />
@@ -150,7 +150,7 @@ export default function ManagerFinancePaymentPromisesEditModal({
             </div>
 
             <div>
-              <label htmlFor="edit-expected-date" className="text-xs font-semibold text-primary block mb-1">
+              <label htmlFor="edit-expected-date" className="text-xs font-semibold text-text-primary block mb-1">
                 Revised Expected Payment Date *
               </label>
               <input maxLength={30}
@@ -160,7 +160,7 @@ export default function ManagerFinancePaymentPromisesEditModal({
                 required
                 aria-invalid={Boolean(fieldErrors.date)}
                 aria-describedby={fieldErrors.date ? 'edit-date-error' : undefined}
-                className="mgr-input text-xs w-full focus-visible:ring-2 focus-visible:ring-primary"
+                className="mgr-input text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
                 value={editDate}
                 onChange={(e) => onEditDateChange(e.target.value)}
               />
@@ -172,14 +172,14 @@ export default function ManagerFinancePaymentPromisesEditModal({
             </div>
 
             <div>
-              <label htmlFor="edit-remarks" className="text-xs font-semibold text-primary block mb-1">
-                Remarks & Student Reason <span className="font-normal text-xs text-secondary">(Optional)</span>
+              <label htmlFor="edit-remarks" className="text-xs font-semibold text-text-primary block mb-1">
+                Remarks & Student Reason <span className="font-normal text-xs text-text-secondary">(Optional)</span>
               </label>
               <textarea maxLength={1000}
                 id="edit-remarks"
                 name="remarks"
                 rows={2}
-                className="mgr-input text-xs resize-none w-full focus-visible:ring-2 focus-visible:ring-primary"
+                className="mgr-input text-xs resize-none w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
                 placeholder="e.g. Student requested 5-day grace period due to semester exam fee..."
                 value={editRemarks}
                 onChange={(e) => onEditRemarksChange(e.target.value)}
@@ -190,13 +190,13 @@ export default function ManagerFinancePaymentPromisesEditModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-primary-foreground shadow-xs motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-text-primary-foreground shadow-xs motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 <CheckCircle size={14} /> Save Commitment
               </button>

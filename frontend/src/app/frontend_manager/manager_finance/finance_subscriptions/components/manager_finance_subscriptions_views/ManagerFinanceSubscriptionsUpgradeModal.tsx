@@ -99,30 +99,30 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
               <h2 id="upgrade-plan-title" className="text-base font-bold text-primary">
                 Pro-Rata Plan Upgrade Calculator
               </h2>
-              <p className="text-xs text-secondary">Mid-month shift &amp; plan upgrade with auto-adjusted remaining days.</p>
+              <p className="text-xs text-text-secondary">Mid-month shift &amp; plan upgrade with auto-adjusted remaining days.</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="text-secondary hover:text-primary p-1 rounded-lg hover:bg-muted">
+          <button type="button" onClick={onClose} className="text-text-secondary hover:text-primary p-1 rounded-lg hover:bg-muted">
             <X size={18} />
           </button>
         </div>
 
         <form onSubmit={handleUpgrade} className="space-y-4">
-          <div className="p-3.5 rounded-xl border border-border bg-muted/40 space-y-2 text-xs">
+          <div className="p-3.5 rounded-xl border border-border bg-muted space-y-2 text-xs">
             <div className="flex justify-between items-center">
-              <span className="text-secondary">Student:</span>
+              <span className="text-text-secondary">Student:</span>
               <span className="font-bold text-primary">
                 {subscription.studentName} ({subscription.smartId})
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-secondary">Current Shift / Plan:</span>
+              <span className="text-text-secondary">Current Shift / Plan:</span>
               <span className="font-semibold text-primary">
                 {subscription.shift} ({subscription.plan}) • {formatSubscriptionInr(currentMonthlyRate)}/mo
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-secondary">Remaining Active Days:</span>
+              <span className="text-text-secondary">Remaining Active Days:</span>
               <span className="font-bold text-primary bg-primary-subtle px-2 py-0.5 rounded">{remainingDays} Days remaining</span>
             </div>
           </div>
@@ -141,18 +141,18 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
                     onClick={() => setSelectedTargetId(tier.id)}
                     className={`p-3 rounded-xl border text-left motion-safe:transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-primary bg-primary-subtle ring-2 ring-primary'
+                        ? 'border-primary bg-primary-subtle ring-2 ring-focus-ring'
                         : isSameShift
-                          ? 'border-border bg-muted/20 opacity-50 cursor-not-allowed'
-                          : 'border-border bg-card hover:bg-muted/40'
+                          ? 'border-border bg-muted opacity-50 cursor-not-allowed'
+                          : 'border-border bg-card hover:bg-muted'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-primary">{tier.shift}</span>
                       <span className="text-xs font-bold text-primary">{formatSubscriptionInr(tier.monthlyRate)}/mo</span>
                     </div>
-                    <p className="text-micro text-secondary mt-0.5">{tier.hours} Hours Daily</p>
-                    {isSameShift && <span className="text-micro text-secondary font-medium">(Current Plan)</span>}
+                    <p className="text-micro text-text-secondary mt-0.5">{tier.hours} Hours Daily</p>
+                    {isSameShift && <span className="text-micro text-text-secondary font-medium">(Current Plan)</span>}
                   </button>
                 );
               })}
@@ -164,14 +164,14 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
               <Calculator size={15} />
               <span>Pro-Rata Adjustment Formula Breakdown</span>
             </div>
-            <div className="space-y-1.5 pt-1 border-t border-border/60">
-              <div className="flex justify-between text-secondary">
+            <div className="space-y-1.5 pt-1 border-t border-border">
+              <div className="flex justify-between text-text-secondary">
                 <span>
                   Unused credit of current plan ({remainingDays} days @ {formatSubscriptionInr(currentDailyRate, 1)}/day):
                 </span>
                 <span className="font-medium text-success">- {formatSubscriptionInr(unusedCredit)}</span>
               </div>
-              <div className="flex justify-between text-secondary">
+              <div className="flex justify-between text-text-secondary">
                 <span>
                   Cost of new plan ({remainingDays} days @ {formatSubscriptionInr(targetDailyRate, 1)}/day):
                 </span>
@@ -193,7 +193,7 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
                   key={m}
                   onClick={() => setPaymentMode(m)}
                   className={`py-2 text-xs font-semibold rounded-lg border text-center uppercase motion-safe:transition-colors ${
-                    paymentMode === m ? 'bg-primary text-on-primary border-primary' : 'bg-card text-secondary border-border'
+                    paymentMode === m ? 'bg-primary text-on-primary border-primary' : 'bg-card text-text-secondary border-border'
                   }`}
                 >
                   {m}

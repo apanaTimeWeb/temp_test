@@ -114,7 +114,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
             <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0"><GraduationCap size={22} className="text-primary" /></div>
             <div>
               <h2 id="add-alumni-title" className="text-base sm:text-lg font-bold text-primary">Add Alumni Record</h2>
-              <p className="text-xs text-secondary">Select an enrolled student or enter details to celebrate their achievement</p>
+              <p className="text-xs text-text-secondary">Select an enrolled student or enter details to celebrate their achievement</p>
             </div>
           </div>
         </div>
@@ -128,7 +128,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
                 <span className="flex items-center gap-1.5 text-xs truncate">
                   <Check size={14} className="text-success shrink-0" />
                   <span>Selected: <strong>{selectedStudent.name}</strong> ({selectedStudent.id})</span>
-                  <span className="text-secondary text-micro hidden sm:inline">· Seat: {selectedStudent.seat || 'General'} · Phone: +91 {selectedStudent.phone}</span>
+                  <span className="text-text-secondary text-micro hidden sm:inline">· Seat: {selectedStudent.seat || 'General'} · Phone: +91 {selectedStudent.phone}</span>
                 </span>
                 <button type="button" onClick={handleClearSelectedStudent} className="text-xs text-danger font-bold hover:underline shrink-0 self-end sm:self-auto cursor-pointer">Clear / Change</button>
               </div>

@@ -1,132 +1,92 @@
 'use client';
 
-import {
-  fetchManagerSecuritySettings,
-  updateManagerSecuritySettings,
-} from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
-import {
-  EMPTY_MANAGER_PROFILE,
-  EMPTY_TWO_FACTOR_CONFIG,
-} from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
-import type {
-  ManagerActiveSession,
-  ManagerLoginHistoryEntry,
-  ManagerProfileInfo,
-  ManagerTwoFactorConfig,
-} from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
+import { fetchManagerSecuritySettings, updateManagerSecuritySettings } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
+import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.query_keys';
+import { EMPTY_MANAGER_PROFILE, EMPTY_TWO_FACTOR_CONFIG } from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
+import type { ManagerActiveSession, ManagerLoginHistoryEntry, ManagerProfileInfo, ManagerTwoFactorConfig } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
+import { createIdempotencyKey } from '@/lib/api';
 import { readBrowserStorageItem } from '@/lib/browserStorage';
-import { useCallback, useEffect, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-/** DATA FLOW: ManagerSettingsSecurityMain -> useManagerSettingsSecurityData -> settings_security API. */
-export function useManagerSettingsSecurityData() {
+/** DATA FLOW: ManagerSettingsSecurityMain -> useManagerSettingsSecurityData (TanStack Query v5) -> settings_security API. */
+export function useManagerSettingsSecurityData(libraryId?: string) {
+  const queryClient = useQueryClient();
   const [profile, setProfile] = useState<ManagerProfileInfo>(EMPTY_MANAGER_PROFILE);
   const [twoFactor, setTwoFactor] = useState<ManagerTwoFactorConfig>(EMPTY_TWO_FACTOR_CONFIG);
   const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>([]);
   const [loginHistory, setLoginHistory] = useState<ManagerLoginHistoryEntry[]>([]);
+  const mfaKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
       const stored = readBrowserStorageItem('user');
       if (stored.available && stored.value) {
         const parsed = JSON.parse(stored.value) as Record<string, unknown>;
-        const name =
-          typeof parsed?.displayName === 'string' && parsed.displayName.trim()
-            ? parsed.displayName.trim()
-            : typeof parsed?.name === 'string' && parsed.name.trim()
-              ? parsed.name.trim()
-              : '';
+        const name = typeof parsed?.displayName === 'string' && parsed.displayName.trim() ? parsed.displayName.trim() : typeof parsed?.name === 'string' && parsed.name.trim() ? parsed.name.trim() : '';
         const email = typeof parsed?.email === 'string' && parsed.email.trim() ? parsed.email.trim() : '';
-        const branchName =
-          typeof parsed?.branchName === 'string' && parsed.branchName.trim()
-            ? parsed.branchName.trim()
-            : typeof parsed?.libraryName === 'string' && parsed.libraryName.trim()
-              ? parsed.libraryName.trim()
-              : '';
-        setProfile((prev) => ({
-          ...prev,
-          ...(name ? { name } : {}),
-          ...(email ? { email } : {}),
-          ...(branchName ? { branchName } : {}),
-        }));
+        const branchName = typeof parsed?.branchName === 'string' && parsed.branchName.trim() ? parsed.branchName.trim() : typeof parsed?.libraryName === 'string' && parsed.libraryName.trim() ? parsed.libraryName.trim() : '';
+        setProfile((prev) => ({ ...prev, ...(name ? { name } : {}), ...(email ? { email } : {}), ...(branchName ? { branchName } : {}) }));
       }
-    } catch {
-      // safe fallback
-    }
+    } catch { /* safe fallback */ }
   }, []);
 
   const applySecurityData = useCallback((d: Record<string, unknown>) => {
-    if (d.profile && typeof d.profile === 'object') {
-      setProfile((prev) => ({ ...prev, ...(d.profile as Partial<ManagerProfileInfo>) }));
-    }
-    if (typeof d.mfaRequired === 'boolean') {
-      setTwoFactor((prev) => ({ ...prev, enabled: Boolean(d.mfaRequired) }));
-    }
-    if (d.twoFactor && typeof d.twoFactor === 'object') {
-      setTwoFactor((prev) => ({ ...prev, ...(d.twoFactor as Partial<ManagerTwoFactorConfig>) }));
-    }
-    if (Array.isArray(d.activeSessions)) {
-      setActiveSessions(d.activeSessions as ManagerActiveSession[]);
-    }
-    if (Array.isArray(d.loginHistory)) {
-      setLoginHistory(d.loginHistory as ManagerLoginHistoryEntry[]);
-    }
+    if (d.profile && typeof d.profile === 'object') setProfile((prev) => ({ ...prev, ...(d.profile as Partial<ManagerProfileInfo>) }));
+    if (typeof d.mfaRequired === 'boolean') setTwoFactor((prev) => ({ ...prev, enabled: Boolean(d.mfaRequired) }));
+    if (d.twoFactor && typeof d.twoFactor === 'object') setTwoFactor((prev) => ({ ...prev, ...(d.twoFactor as Partial<ManagerTwoFactorConfig>) }));
+    if (Array.isArray(d.activeSessions)) setActiveSessions(d.activeSessions as ManagerActiveSession[]);
+    if (Array.isArray(d.loginHistory)) setLoginHistory(d.loginHistory as ManagerLoginHistoryEntry[]);
   }, []);
+
+  const query = useQuery({
+    queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.detail(libraryId),
+    queryFn: async () => {
+      const res = await fetchManagerSecuritySettings();
+      if (!res.success) throw new Error(res.message || 'Failed to load security settings');
+      return res.data;
+    },
+    placeholderData: keepPreviousData,
+  });
 
   useEffect(() => {
-    let active = true;
-    void fetchManagerSecuritySettings()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.error || 'Failed to load security settings', { id: 'manager-security-fetch-error' });
-          return;
-        }
-        if (res.data && typeof res.data === 'object') {
-          applySecurityData(res.data);
-        }
-      })
-      .catch((err: unknown) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load security settings', { id: 'manager-security-fetch-error' });
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [applySecurityData]);
+    if (query.data && typeof query.data === 'object') applySecurityData(query.data);
+  }, [query.data, applySecurityData]);
 
-  const updateTwoFactor = useCallback(
-    async (next: ManagerTwoFactorConfig) => {
-      if (next.enabled !== twoFactor.enabled) {
-        try {
-          const res = await updateManagerSecuritySettings({ mfaRequired: next.enabled });
-          if (!res.success) {
-            toast.error(res.error || 'Failed to update security policy', { id: 'manager-security-policy-error' });
-            return;
-          }
-          const fresh = await fetchManagerSecuritySettings();
-          if (fresh.success && fresh.data && typeof fresh.data === 'object') {
-            applySecurityData(fresh.data);
-          }
-          toast.success('Security policy updated.', { id: 'manager-security-policy-updated' });
-        } catch (err) {
-          toast.error(err instanceof Error ? err.message : 'Failed to update security policy', { id: 'manager-security-policy-error' });
-          return;
-        }
-      }
-      setTwoFactor(next);
+  useEffect(() => {
+    if (query.isError && query.error) {
+      toast.error(query.error instanceof Error ? query.error.message : 'Failed to load security settings', { id: 'manager-security-fetch-error' });
+    }
+  }, [query.isError, query.error]);
+
+  const mfaMutation = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      const key = mfaKeyRef.current ?? createIdempotencyKey();
+      mfaKeyRef.current = key;
+      const res = await updateManagerSecuritySettings({ mfaRequired: enabled }, key);
+      if (!res.success) throw new Error(res.message || 'Failed to update security policy');
+      return res.data;
     },
-    [twoFactor.enabled, applySecurityData],
-  );
+    onSuccess: () => {
+      mfaKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
+      toast.success('Security policy updated.', { id: 'manager-security-policy-updated' });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update security policy', { id: 'manager-security-policy-error' });
+    },
+  });
 
-  const revokeSession = useCallback((sessionId: string) => {
-    setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId));
-  }, []);
+  const updateTwoFactor = useCallback(async (next: ManagerTwoFactorConfig) => {
+    if (next.enabled !== twoFactor.enabled) {
+      try { mfaKeyRef.current = createIdempotencyKey(); await mfaMutation.mutateAsync(next.enabled); } catch { return; }
+    }
+    setTwoFactor(next);
+  }, [twoFactor.enabled, mfaMutation]);
 
-  const logoutAllOtherSessions = useCallback(() => {
-    setActiveSessions((prev) => prev.filter((s) => s.isCurrent));
-  }, []);
+  const revokeSession = useCallback((sessionId: string) => { setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId)); }, []);
+  const logoutAllOtherSessions = useCallback(() => { setActiveSessions((prev) => prev.filter((s) => s.isCurrent)); }, []);
 
-  return { profile, twoFactor, activeSessions, loginHistory, updateTwoFactor, revokeSession, logoutAllOtherSessions };
+  return { profile, twoFactor, activeSessions, loginHistory, isLoading: query.isPending, updateTwoFactor, revokeSession, logoutAllOtherSessions };
 }

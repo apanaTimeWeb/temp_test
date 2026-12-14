@@ -137,14 +137,14 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
           type="button"
           onClick={() => setActiveTab('roster')}
           className={`pb-3 px-1 text-sm font-semibold border-b-2 motion-safe:transition-all cursor-pointer ${
-            activeTab === 'roster' ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-primary'
+            activeTab === 'roster' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-primary'
           }`}
         >
           {tManagerUi('roster_tab')}
         </button>
         <Link
           href={MANAGER_ATTENDANCE_DAILY_ROUTES.monthlyHistory}
-          className="flex items-center gap-1.5 pb-3 px-1 text-sm font-semibold border-b-2 border-transparent text-secondary hover:text-primary motion-safe:transition-all cursor-pointer"
+          className="flex items-center gap-1.5 pb-3 px-1 text-sm font-semibold border-b-2 border-transparent text-text-secondary hover:text-primary motion-safe:transition-all cursor-pointer"
         >
           <span>Monthly Attendance History</span>
         </Link>
@@ -152,7 +152,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
           type="button"
           onClick={() => setActiveTab('turnover')}
           className={`flex items-center gap-1.5 pb-3 px-1 text-sm font-semibold border-b-2 motion-safe:transition-all cursor-pointer ${
-            activeTab === 'turnover' ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-primary'
+            activeTab === 'turnover' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-primary'
           }`}
         >
           <span>{tManagerUi('turnover_queue_tab')}</span>
@@ -218,7 +218,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
 
           {/* ── Sticky Save Bar ── */}
           <div className="rounded-2xl border border-border bg-card p-4 shadow-md flex items-center justify-between gap-4">
-            <p className="text-xs text-secondary">
+            <p className="text-xs text-text-secondary">
               <strong className="text-primary font-bold">{marked}</strong> {tManagerUi('of')}{' '}
               <strong className="text-primary font-bold">{filtered.length}</strong>{' '}
               {tManagerUi('in_the_local_preview_for')}{' '}

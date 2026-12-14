@@ -20,7 +20,7 @@ export function ManagerAttendanceQrKioskUnlockModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="unlock-kiosk-title"
-      className="fixed inset-0 z-50 bg-overlay/80 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-overlay backdrop-blur-xs flex items-center justify-center p-4"
     >
       <div className="w-full max-w-xs rounded-2xl bg-card border border-border p-5 shadow-2xl space-y-4">
         <div className="flex items-center justify-between">
@@ -31,12 +31,12 @@ export function ManagerAttendanceQrKioskUnlockModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary cursor-pointer"
+            className="text-text-secondary hover:text-primary cursor-pointer"
           >
             <X size={16} />
           </button>
         </div>
-        <p className="text-xs text-secondary">
+        <p className="text-xs text-text-secondary">
           Enter Manager PIN to unlock tablet and exit kiosk mode (Default: 1234).
         </p>
         <input
@@ -59,14 +59,14 @@ export function ManagerAttendanceQrKioskUnlockModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2 text-xs font-semibold rounded-xl bg-surface-highlight text-secondary hover:bg-surface-hover hover:text-primary cursor-pointer"
+            className="flex-1 py-2 text-xs font-semibold rounded-xl bg-surface-highlight text-text-secondary hover:bg-surface-hover hover:text-primary cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onUnlockKiosk}
-            className="flex-1 py-2 text-xs font-bold rounded-xl bg-success hover:bg-success/90 text-primary-foreground cursor-pointer"
+            className="flex-1 py-2 text-xs font-bold rounded-xl bg-success hover:bg-success text-on-primary cursor-pointer"
           >
             Unlock
           </button>

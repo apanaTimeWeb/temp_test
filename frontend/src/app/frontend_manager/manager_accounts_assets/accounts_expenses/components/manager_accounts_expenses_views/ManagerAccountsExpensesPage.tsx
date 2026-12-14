@@ -153,12 +153,12 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">{tManagerUi('expense_ledger')}</h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary font-bold border border-border">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{tManagerUi('expense_ledger')}</h1>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-primary-subtle text-text-primary font-bold border border-border">
               {searchedExpenses.length} Records
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-secondary mt-1">
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
             Track, audit, and disburse library operational expenses, petty cash, and fiscal ledger vouchers.
           </p>
         </div>
@@ -167,7 +167,7 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
             title="Print Expense Ledger"
           >
             <Printer size={14} />
@@ -178,7 +178,7 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
             type="button"
             onClick={handleSyncExpenses}
             disabled={isSyncing}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-60"
             title="Sync Expense Ledger"
           >
             {isSyncing ? <ButtonLoader icon="receipt" /> : <RefreshCw size={14} />}
@@ -188,7 +188,7 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
           <button
             type="button"
             onClick={() => setIsAddExpenseOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-text-primary-foreground text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
           >
             <Plus size={15} />
             <span>Add Expense</span>

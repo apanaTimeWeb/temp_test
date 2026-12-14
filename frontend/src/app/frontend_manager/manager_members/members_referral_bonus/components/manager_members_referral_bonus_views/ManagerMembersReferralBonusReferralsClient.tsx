@@ -162,7 +162,7 @@ export function ManagerMembersReferralBonusReferralsClient() {
       <div className="mgr-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="mgr-page-title text-xl sm:text-2xl font-bold text-primary">{tManagerUi('referral_program')}</h1>
-          <p className="mgr-page-subtitle text-xs sm:text-sm text-secondary mt-1">Track student referrals, approve rewards, and disburse peer invite bonuses.</p>
+          <p className="mgr-page-subtitle text-xs sm:text-sm text-text-secondary mt-1">Track student referrals, approve rewards, and disburse peer invite bonuses.</p>
         </div>
         <div className="mgr-page-actions flex flex-wrap items-center gap-2.5">
           <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs h-9 px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">

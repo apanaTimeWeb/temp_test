@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { FileText, X } from 'lucide-react';
 import Image from 'next/image';
@@ -45,7 +45,7 @@ export function ManagerMembersDirectoryDocLightbox({
               <button
                 type="button"
                 onClick={() => setIsZoomed(false)}
-                className="text-xs px-2.5 py-1 rounded-lg border border-border text-secondary hover:text-primary"
+                className="text-xs px-2.5 py-1 rounded-lg border border-border text-text-secondary hover:text-primary"
               >
                 Close
               </button>
@@ -68,7 +68,7 @@ export function ManagerMembersDirectoryDocLightbox({
               <button
                 type="button"
                 onClick={() => setSelectedDocPreview(null)}
-                className="text-secondary hover:text-primary"
+                className="text-text-secondary hover:text-primary"
               >
                 <X size={18} />
               </button>
@@ -76,7 +76,7 @@ export function ManagerMembersDirectoryDocLightbox({
             <div className="h-48 rounded-xl bg-surface-zebra border border-dashed border-border flex flex-col items-center justify-center text-center p-4">
               <FileText size={36} className="text-primary mb-2" />
               <p className="text-xs font-semibold text-primary">Verified Official Identity Proof Attached</p>
-              <p className="text-micro text-secondary mt-1">Uploaded during admission on {memberJoinDate}</p>
+              <p className="text-micro text-text-secondary mt-1">Uploaded during admission on {memberJoinDate}</p>
             </div>
             <div className="text-right">
               <button

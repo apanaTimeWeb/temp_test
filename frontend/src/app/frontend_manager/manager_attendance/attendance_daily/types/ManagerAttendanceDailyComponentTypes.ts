@@ -43,3 +43,9 @@ export type ManagerAttendanceDailyPageProps = {
 };
 
 export type ManagerAttendanceDailyTimeField = 'inTime' | 'outTime';
+
+export interface ManagerAttendanceDailyTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}

@@ -1,54 +1,89 @@
 'use client';
 
+// DATA FLOW: Tenant scope -> TanStack Query v5 security deposits -> finance_security_deposits.api -> backend.
+
 import {
   deductManagerSecurityDeposit,
   fetchManagerSecurityDeposits,
   refundManagerSecurityDeposit,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/api/manager_finance_security_deposits.api';
+import { MANAGER_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_security_deposits/api/manager_finance_security_deposits.query_keys';
 import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { useCallback, useEffect, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useRef, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 
-function parseDepositsPayload(data: unknown): ManagerFinanceSecurityDepositsSampleDeposit[] {
-  if (Array.isArray(data)) {
-    return data as ManagerFinanceSecurityDepositsSampleDeposit[];
-  }
-  if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)) {
-    return (data as { items: unknown[] }).items as ManagerFinanceSecurityDepositsSampleDeposit[];
-  }
-  return [];
-}
+/** Manages live security deposit records and refund/deduction mutations via TanStack Query v5. */
+export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
+  const queryClient = useQueryClient();
+  const refundKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const deductKeyRef = useRef<{ id: string; key: string } | null>(null);
 
-/** Manages live security deposit records and refund/deduction mutations. */
-export function useManagerFinanceSecurityDepositsData() {
-  const [depositsList, setDepositsList] = useState<ManagerFinanceSecurityDepositsSampleDeposit[]>([]);
+  const listKey = MANAGER_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.list(libraryId);
 
-  const loadDeposits = useCallback(async (isActive?: () => boolean) => {
-    try {
+  const query = useQuery({
+    queryKey: listKey,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    queryFn: async (): Promise<ManagerFinanceSecurityDepositsSampleDeposit[]> => {
       const res = await fetchManagerSecurityDeposits();
-      if (isActive && !isActive()) return;
       if (!res.success) {
-        toast.error(res.message || 'Failed to load security deposits', { id: 'security-deposits-load-error' });
-        return;
+        const msg = res.message || 'Failed to load security deposits';
+        toast.error(msg, { id: 'security-deposits-load-error' });
+        throw new Error(msg);
       }
-      setDepositsList(parseDepositsPayload(res.data));
-    } catch (err) {
-      if (isActive && !isActive()) return;
-      setDepositsList([]);
-      toast.error(err instanceof Error ? err.message : 'Failed to load security deposits', {
-        id: 'security-deposits-load-error',
-      });
-    }
-  }, []);
+      return res.data;
+    },
+  });
 
-  useEffect(() => {
-    let active = true;
-    void loadDeposits(() => active);
-    return () => {
-      active = false;
-    };
-  }, [loadDeposits]);
+  const refundMutation = useMutation({
+    mutationFn: async (vars: { target: ManagerFinanceSecurityDepositsSampleDeposit; paymentMode: string }) => {
+      const idStr = String(vars.target.id);
+      if (!refundKeyRef.current || refundKeyRef.current.id !== idStr) {
+        refundKeyRef.current = { id: idStr, key: createIdempotencyKey() };
+      }
+      const res = await refundManagerSecurityDeposit(idStr, vars.paymentMode, refundKeyRef.current.key);
+      if (!res.success) throw new Error(res.message || 'Failed to refund deposit.');
+      return res.data;
+    },
+    onSuccess: async () => {
+      refundKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.all });
+    },
+  });
+
+  const deductMutation = useMutation({
+    mutationFn: async (vars: { target: ManagerFinanceSecurityDepositsSampleDeposit; amountMajor: number; reasonText: string }) => {
+      const idStr = String(vars.target.id);
+      if (!deductKeyRef.current || deductKeyRef.current.id !== idStr) {
+        deductKeyRef.current = { id: idStr, key: createIdempotencyKey() };
+      }
+      const res = await deductManagerSecurityDeposit(
+        idStr,
+        Math.max(1, Math.round(vars.amountMajor * 100)),
+        vars.reasonText,
+        deductKeyRef.current.key,
+      );
+      if (!res.success) throw new Error(res.message || 'Failed to record deduction.');
+      return res.data;
+    },
+    onSuccess: async () => {
+      deductKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.all });
+    },
+  });
+
+  const depositsList = query.data ?? [];
+
+  const setDepositsList = useCallback(
+    (updater: SetStateAction<ManagerFinanceSecurityDepositsSampleDeposit[]>) => {
+      queryClient.setQueryData<ManagerFinanceSecurityDepositsSampleDeposit[]>(listKey, (prev = []) =>
+        typeof updater === 'function' ? updater(prev) : updater,
+      );
+    },
+    [listKey, queryClient],
+  );
 
   const refundDeposit = useCallback(
     async (
@@ -56,26 +91,15 @@ export function useManagerFinanceSecurityDepositsData() {
       paymentMode: string,
     ): Promise<{ ok: boolean; error?: string }> => {
       try {
-        const res = await refundManagerSecurityDeposit(String(target.id), paymentMode, createIdempotencyKey());
-        if (!res.success) {
-          const msg = res.message || 'Failed to refund deposit.';
-          toast.error(msg, { id: 'security-deposits-refund-error' });
-          return { ok: false, error: msg };
-        }
+        await refundMutation.mutateAsync({ target, paymentMode });
+        return { ok: true };
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to refund deposit.';
         toast.error(msg, { id: 'security-deposits-refund-error' });
         return { ok: false, error: msg };
       }
-      setDepositsList((prev) =>
-        prev.map((item) =>
-          item.id === target.id ? { ...item, status: 'refunded', refundedDate: new Date().toISOString().slice(0, 10) } : item,
-        ),
-      );
-      void loadDeposits();
-      return { ok: true };
     },
-    [loadDeposits],
+    [refundMutation],
   );
 
   const deductDeposit = useCallback(
@@ -85,38 +109,26 @@ export function useManagerFinanceSecurityDepositsData() {
       reasonText: string,
     ): Promise<{ ok: boolean; error?: string }> => {
       try {
-        const res = await deductManagerSecurityDeposit(
-          String(target.id),
-          Math.max(1, Math.round(amountMajor * 100)),
-          reasonText,
-          createIdempotencyKey(),
-        );
-        if (!res.success) {
-          const msg = res.message || 'Failed to record deduction.';
-          toast.error(msg, { id: 'security-deposits-deduct-error' });
-          return { ok: false, error: msg };
-        }
+        await deductMutation.mutateAsync({ target, amountMajor, reasonText });
+        return { ok: true };
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to record deduction.';
         toast.error(msg, { id: 'security-deposits-deduct-error' });
         return { ok: false, error: msg };
       }
-      setDepositsList((prev) =>
-        prev.map((item) =>
-          item.id === target.id
-            ? { ...item, deductionAmount: (item.deductionAmount || 0) + amountMajor, deductionReason: reasonText }
-            : item,
-        ),
-      );
-      void loadDeposits();
-      return { ok: true };
     },
-    [loadDeposits],
+    [deductMutation],
   );
 
   return {
     depositsList,
+    setDepositsList,
     refundDeposit,
     deductDeposit,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isRefunding: refundMutation.isPending,
+    isDeducting: deductMutation.isPending,
+    error: query.error instanceof Error ? query.error.message : null,
   };
 }

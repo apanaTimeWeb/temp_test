@@ -4,3 +4,9 @@ import type { ManagerAttendanceQrScannerSearchParams } from '@/app/frontend_mana
 export type ManagerAttendanceQrScannerPageProps = {
   searchParams?: Promise<ManagerAttendanceQrScannerSearchParams>;
 };
+
+export interface ManagerAttendanceQrScannerTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}

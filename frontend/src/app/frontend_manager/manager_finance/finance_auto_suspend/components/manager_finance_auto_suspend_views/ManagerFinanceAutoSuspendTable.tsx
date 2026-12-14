@@ -75,18 +75,18 @@ export default function ManagerFinanceAutoSuspendTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -98,7 +98,7 @@ export default function ManagerFinanceAutoSuspendTable({
       <div className="w-full overflow-x-auto">
       <table className="w-full min-w-[850px]">
         <thead className="whitespace-nowrap">
-          <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold">
+          <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
             {renderSortableHeader('studentName', labels.student)}
             {renderSortableHeader('seat', labels.seat)}
             {renderSortableHeader('shift', labels.shift)}
@@ -122,24 +122,24 @@ export default function ManagerFinanceAutoSuspendTable({
             </tr>
           ) : (
             paginated.map((s) => (
-              <tr key={s.id} className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra/30 h-14 motion-safe:transition-colors">
+              <tr key={s.id} className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-14 motion-safe:transition-colors">
                 <td className="py-3 px-4">
-                  <div className="font-semibold text-primary text-sm">{s.studentName}</div>
-                  <div className="text-xs text-secondary font-mono">{s.smartId}</div>
+                  <div className="font-semibold text-text-primary text-sm">{s.studentName}</div>
+                  <div className="text-xs text-text-secondary font-mono">{s.smartId}</div>
                 </td>
-                <td className="py-3 px-4 font-medium text-primary text-sm">{s.seat}</td>
+                <td className="py-3 px-4 font-medium text-text-primary text-sm">{s.seat}</td>
                 <td className="py-3 px-4">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-surface border border-border text-secondary">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-surface border border-border text-text-secondary">
                     {shiftLabels[s.shift] ?? s.shift}
                   </span>
                 </td>
-                <td className="py-3 px-4 text-xs text-secondary">—</td>
+                <td className="py-3 px-4 text-xs text-text-secondary">—</td>
                 <td className="py-3 px-4">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-danger/10 text-danger border border-danger/20">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-danger-bg text-danger border border-danger">
                     {s.daysOverdue}{labels.daysSuffix}
                   </span>
                 </td>
-                <td className="py-3 px-4 text-xs text-secondary">{s.suspendedSince}</td>
+                <td className="py-3 px-4 text-xs text-text-secondary">{s.suspendedSince}</td>
                 <td className="py-3 px-4">
                   <div className="flex items-center justify-end gap-2">
                     {onTestKioskScan && (
@@ -147,7 +147,7 @@ export default function ManagerFinanceAutoSuspendTable({
                         type="button"
                         data-testid={`test-gate-btn-${s.id}`}
                         onClick={() => onTestKioskScan(s)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger/20 bg-danger/10 hover:bg-danger/20 text-danger text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg hover:bg-danger-bg text-danger text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
                         title={`Test Gate Kiosk scan for ${s.studentName}`}
                       >
                         <QrCode size={13} />
@@ -159,8 +159,8 @@ export default function ManagerFinanceAutoSuspendTable({
                       onClick={() => onSendReminder(s)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95 ${
                         remindedStudents[s.id]
-                          ? 'border-success/40 bg-success/15 text-success'
-                          : 'border-success/20 bg-success/10 hover:bg-success/20 text-success'
+                          ? 'border-success bg-success-bg text-success'
+                          : 'border-success bg-success-bg hover:bg-success-bg text-success'
                       }`}
                       title={remindedStudents[s.id] ? `WhatsApp notice sent at ${remindedStudents[s.id]}` : `Send WhatsApp notice to ${s.studentName}`}
                     >
@@ -170,7 +170,7 @@ export default function ManagerFinanceAutoSuspendTable({
                     <button
                       type="button"
                       onClick={() => onRestoreStudent(s)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-success/20 bg-success/10 hover:bg-success hover:text-primary-foreground text-success text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-text-primary-foreground text-success text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
                       title={`Manually restore ${s.studentName}`}
                     >
                       <RotateCcw size={13} />
@@ -186,20 +186,20 @@ export default function ManagerFinanceAutoSuspendTable({
       </div>
 
       {totalRows > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-secondary">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-text-secondary">
           <span className="text-xs sm:text-sm text-center sm:text-left">
             Showing {startItem}–{endItem} of {totalRows} results
           </span>
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-4 w-full sm:w-auto">
             <div className="flex items-center gap-1.5">
-              <label htmlFor="rows-per-page-finance-auto-suspend" className="text-xs text-secondary whitespace-nowrap">
+              <label htmlFor="rows-per-page-finance-auto-suspend" className="text-xs text-text-secondary whitespace-nowrap">
                 Rows per page:
               </label>
               <select
                 id="rows-per-page-finance-auto-suspend"
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="rounded border border-border bg-surface px-2 py-1 text-xs text-primary"
+                className="rounded border border-border bg-surface px-2 py-1 text-xs text-text-primary"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -215,7 +215,7 @@ export default function ManagerFinanceAutoSuspendTable({
               >
                 Previous
               </button>
-              <span className="text-xs text-secondary px-1 whitespace-nowrap">
+              <span className="text-xs text-text-secondary px-1 whitespace-nowrap">
                 Page {effectivePage + 1} of {pageCount}
               </span>
               <button

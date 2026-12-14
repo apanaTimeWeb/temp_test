@@ -5,7 +5,7 @@ import type {
   QrRecentScanLog,
 } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
 import { Lock, QrCode, ShieldAlert, Volume2, VolumeX } from 'lucide-react';
-import { ManagerAttendanceQrKioskUnlockModal } from './ManagerAttendanceQrKioskUnlockModal';
+import { ManagerAttendanceQrKioskUnlockModal } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrKioskUnlockModal';
 
 interface ManagerAttendanceQrKioskOverlayProps {
   manualInput: string;
@@ -49,12 +49,12 @@ export function ManagerAttendanceQrKioskOverlay({
     >
       <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-success/15 border border-success/40 text-success flex items-center justify-center font-bold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-success border border-success text-success flex items-center justify-center font-bold shrink-0">
             <QrCode size={22} />
           </div>
           <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-black tracking-tight text-primary truncate">Central Library Entrance Gate</h2>
-            <div className="flex items-center gap-2 text-xs text-secondary">
+            <div className="flex items-center gap-2 text-xs text-text-secondary">
               <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse shrink-0" />
               <span className="truncate">Kiosk Tablet Mode Active (Locked)</span>
             </div>
@@ -65,7 +65,7 @@ export function ManagerAttendanceQrKioskOverlay({
           <button
             type="button"
             onClick={onToggleSound}
-            className="p-2.5 rounded-xl border border-border bg-card text-secondary hover:text-primary cursor-pointer"
+            className="p-2.5 rounded-xl border border-border bg-card text-text-secondary hover:text-primary cursor-pointer"
             title={isSoundEnabled ? 'Mute Scan Sound' : 'Enable Scan Sound'}
           >
             {isSoundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
@@ -74,7 +74,7 @@ export function ManagerAttendanceQrKioskOverlay({
           <button
             type="button"
             onClick={onOpenUnlockModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card hover:bg-surface-hover border border-border text-xs font-semibold text-secondary hover:text-primary cursor-pointer motion-safe:transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card hover:bg-surface-hover border border-border text-xs font-semibold text-text-secondary hover:text-primary cursor-pointer motion-safe:transition-colors"
             title="Unlock Kiosk Mode (Manager PIN Required)"
           >
             <Lock size={14} />
@@ -84,11 +84,11 @@ export function ManagerAttendanceQrKioskOverlay({
       </div>
 
       <div className="my-auto flex flex-col items-center justify-center text-center py-6 space-y-6">
-        <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl border-2 border-success/60 bg-card/90 shadow-2xl flex flex-col items-center justify-center overflow-hidden">
+        <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl border-2 border-success bg-card shadow-2xl flex flex-col items-center justify-center overflow-hidden">
           <div className="absolute inset-x-0 h-1 bg-success shadow-lg motion-safe:animate-pulse top-1/2 -translate-y-1/2" />
-          <QrCode size={64} className="text-success/40 mb-3" />
+          <QrCode size={64} className="text-success mb-3" />
           <p className="text-sm font-bold text-primary">Point QR Code or Tap Card</p>
-          <p className="text-xs text-secondary mt-1 max-w-[200px]">Keep Smart ID steady within the scanner frame</p>
+          <p className="text-xs text-text-secondary mt-1 max-w-[200px]">Keep Smart ID steady within the scanner frame</p>
           <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-success" />
           <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-success" />
           <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-success" />
@@ -109,7 +109,7 @@ export function ManagerAttendanceQrKioskOverlay({
                 onAction('CHECK_IN');
               }
             }}
-            className="w-full text-center text-sm font-mono px-4 py-3 rounded-2xl bg-card border border-border text-primary placeholder:text-secondary outline-none focus:border-success"
+            className="w-full text-center text-sm font-mono px-4 py-3 rounded-2xl bg-card border border-border text-primary placeholder:text-text-secondary outline-none focus:border-success"
             autoFocus
           />
 
@@ -117,7 +117,7 @@ export function ManagerAttendanceQrKioskOverlay({
             <button
               type="button"
               onClick={() => onAction('CHECK_IN')}
-              className="px-4 py-2 rounded-xl bg-success hover:bg-success/90 text-primary-foreground text-xs font-bold motion-safe:transition-all cursor-pointer shadow-md"
+              className="px-4 py-2 rounded-xl bg-success hover:bg-success text-on-primary text-xs font-bold motion-safe:transition-all cursor-pointer shadow-md"
             >
               Simulate QR Scan (Check-In)
             </button>
@@ -134,14 +134,14 @@ export function ManagerAttendanceQrKioskOverlay({
             <button
               type="button"
               onClick={() => onManualInputChange('LIB-001')}
-              className="px-2.5 py-1 rounded-lg bg-card border border-border text-secondary hover:text-primary cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-card border border-border text-text-secondary hover:text-primary cursor-pointer"
             >
               Morning: Rahul (LIB-001)
             </button>
             <button
               type="button"
               onClick={() => onManualInputChange('LIB-005')}
-              className="px-2.5 py-1 rounded-lg bg-card border border-border text-secondary hover:text-primary cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-card border border-border text-text-secondary hover:text-primary cursor-pointer"
             >
               Evening: Vikas (LIB-005)
             </button>
@@ -149,9 +149,9 @@ export function ManagerAttendanceQrKioskOverlay({
         </div>
 
         {earlyEntryWarning && (
-          <div className="w-full max-w-lg p-5 rounded-2xl bg-danger/10 border-2 border-danger text-left space-y-3 shadow-2xl motion-safe:animate-in motion-safe:zoom-in-95">
+          <div className="w-full max-w-lg p-5 rounded-2xl bg-danger border-2 border-danger text-left space-y-3 shadow-2xl motion-safe:animate-in motion-safe:zoom-in-95">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-danger text-primary-foreground shrink-0">
+              <div className="p-2.5 rounded-xl bg-danger text-on-primary shrink-0">
                 <ShieldAlert size={26} />
               </div>
               <div>
@@ -178,7 +178,7 @@ export function ManagerAttendanceQrKioskOverlay({
               <button
                 type="button"
                 onClick={() => onAction('CHECK_IN', true)}
-                className="px-3.5 py-1.5 rounded-xl bg-danger hover:bg-danger/90 text-xs font-bold text-primary-foreground cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-danger hover:bg-danger text-xs font-bold text-on-primary cursor-pointer"
               >
                 Manager Override
               </button>
@@ -187,15 +187,15 @@ export function ManagerAttendanceQrKioskOverlay({
         )}
 
         {recentLog && !earlyEntryWarning && (
-          <div className="w-full max-w-md p-4 rounded-2xl bg-success/10 border border-success text-left space-y-1.5 shadow-xl motion-safe:animate-in motion-safe:zoom-in-95">
+          <div className="w-full max-w-md p-4 rounded-2xl bg-success border border-success text-left space-y-1.5 shadow-xl motion-safe:animate-in motion-safe:zoom-in-95">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-success/20 text-success border border-success/40">
+              <span className="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-success text-success border border-success">
                 {recentLog.action === 'CHECK_IN' ? '✓ GATE OPENED: CHECK-IN' : '✓ GATE OPENED: CHECK-OUT'}
               </span>
-              <span className="text-xs text-secondary font-mono">{recentLog.time}</span>
+              <span className="text-xs text-text-secondary font-mono">{recentLog.time}</span>
             </div>
             <h4 className="text-base font-bold text-primary">{recentLog.studentName}</h4>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-secondary font-mono">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-text-secondary font-mono">
               <span>ID: <strong className="text-success">{recentLog.smartId}</strong></span>
               <span>Seat: <strong className="text-success">{recentLog.seat}</strong></span>
               <span>Shift: <strong className="text-success">{recentLog.shift.split(' ')[0]}</strong></span>
@@ -204,7 +204,7 @@ export function ManagerAttendanceQrKioskOverlay({
         )}
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-secondary border-t border-border pt-4">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-secondary border-t border-border pt-4">
         <span>Central Library Attendance Turnstile System</span>
         <span>Gate Hardware Decoder Connected · Sound Beep Enabled</span>
       </div>

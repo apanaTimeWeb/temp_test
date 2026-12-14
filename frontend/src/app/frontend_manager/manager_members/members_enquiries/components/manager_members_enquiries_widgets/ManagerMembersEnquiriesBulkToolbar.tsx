@@ -33,23 +33,23 @@ export function ManagerMembersEnquiriesBulkToolbar({
   return (
     <div
       aria-label="Bulk Lead Actions Toolbar"
-      className="menq-bulk-bar p-3.5 sm:p-4 rounded-2xl border border-success/40 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3 motion-safe:animate-in fade-in slide-in-from-top-2 motion-safe:duration-base"
+      className="menq-bulk-bar p-3.5 sm:p-4 rounded-2xl border border-success shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3 motion-safe:animate-in fade-in slide-in-from-top-2 motion-safe:duration-base"
     >
       {/* Left: Selection Counter & Quick Filter Chips */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success-bg text-success border border-success/30 text-xs font-bold">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success-bg text-success border border-success text-xs font-bold">
           <CheckSquare size={14} className="text-success" />
           <span>{selectedCount} Leads Selected</span>
         </div>
 
-        <span className="text-secondary text-xs hidden sm:inline">•</span>
+        <span className="text-text-secondary text-xs hidden sm:inline">•</span>
 
         {/* Quick selection chips */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <button
             type="button"
             onClick={onSelectAllFiltered}
-            className="menq-chip-btn px-2.5 py-1 rounded-lg border border-primary/25 hover:bg-primary-subtle text-primary font-medium motion-safe:transition-colors cursor-pointer"
+            className="menq-chip-btn px-2.5 py-1 rounded-lg border border-primary hover:bg-primary-subtle text-primary font-medium motion-safe:transition-colors cursor-pointer"
             title="Select all current filtered leads"
           >
             <span className="flex items-center gap-1.5">
@@ -62,7 +62,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
             <button
               type="button"
               onClick={() => onSelectByStatus('Visited')}
-              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-info/25 hover:bg-info-bg text-primary font-medium motion-safe:transition-colors cursor-pointer"
+              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-info hover:bg-info-bg text-primary font-medium motion-safe:transition-colors cursor-pointer"
               title="Select all leads who visited"
             >
               <span className="flex items-center gap-1.5">
@@ -76,7 +76,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
             <button
               type="button"
               onClick={() => onSelectByStatus('New')}
-              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-info/25 hover:bg-info-bg text-primary font-medium motion-safe:transition-colors cursor-pointer"
+              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-info hover:bg-info-bg text-primary font-medium motion-safe:transition-colors cursor-pointer"
               title="Select all new leads"
             >
               <span className="flex items-center gap-1.5">
@@ -90,7 +90,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
             <button
               type="button"
               onClick={() => onSelectByStatus('Interested')}
-              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-accent/25 hover:bg-accent-subtle text-primary font-medium motion-safe:transition-colors cursor-pointer"
+              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-accent hover:bg-accent-subtle text-primary font-medium motion-safe:transition-colors cursor-pointer"
               title="Select all interested leads"
             >
               <span className="flex items-center gap-1.5">
@@ -117,7 +117,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
           <button
             type="button"
             onClick={onBulkDelete}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-danger hover:opacity-90 text-primary-foreground text-xs font-bold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-danger hover:opacity-90 text-on-primary text-xs font-bold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
             title="Delete selected leads"
           >
             <Trash2 size={15} />
@@ -127,7 +127,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
         <button
           type="button"
           onClick={onOpenBulkWhatsApp}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-success hover:opacity-90 text-primary-foreground text-xs font-extrabold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-success hover:opacity-90 text-on-primary text-xs font-extrabold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
         >
           <MessageCircle size={16} />
           <span>Launch WhatsApp Queue ({selectedCount})</span>

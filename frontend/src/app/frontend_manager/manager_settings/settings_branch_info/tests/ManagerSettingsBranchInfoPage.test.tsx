@@ -1,9 +1,18 @@
 import ManagerSettingsBranchInfoPage from '@/app/frontend_manager/manager_settings/settings_branch_info/components/manager_settings_branch_info_views/ManagerSettingsBranchInfoPage';
 import messagesEn from '@/app/frontend_manager/manager_settings/settings_branch_info/locales/manager_settings_branch_info_domain_en.json';
 import messagesHi from '@/app/frontend_manager/manager_settings/settings_branch_info/locales/manager_settings_branch_info_domain_hi.json';
-import { fireEvent,render,screen } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { MANAGER_SETTINGS_BRANCH_INFO_SCENARIOS } from '@/app/frontend_manager/manager_settings/settings_branch_info/mocks/scenarios/manager_settings_branch_info.scenarios';
+import { ManagerSettingsBranchInfoHarness } from './harness/ManagerSettingsBranchInfoHarness';
+import * as apiModule from '@/lib/api';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/api', () => ({
+  apiFetch: vi.fn(),
+  createIdempotencyKey: () => 'test-idem-key',
+}));
+
+const mockApiFetch = vi.mocked(apiModule.apiFetch) as unknown as ReturnType<typeof vi.fn>;
 
 vi.mock('sonner', () => ({
   toast: {
@@ -15,6 +24,13 @@ vi.mock('sonner', () => ({
 
 describe('ManagerSettingsBranchInfoPage Integration', () => {
   beforeEach(() => {
+    mockApiFetch.mockResolvedValue({
+      success: true,
+      requestId: 'req_page_test',
+      statusCode: 200,
+      message: 'ok',
+      data: MANAGER_SETTINGS_BRANCH_INFO_SCENARIOS.branchInfo,
+    });
     Object.assign(navigator, {
       clipboard: {
         writeText: vi.fn().mockImplementation(() => Promise.resolve()),
@@ -24,23 +40,29 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
 
   const renderComponent = () => {
     return render(
-      <NextIntlClientProvider locale="en" messages={messagesEn}>
+      <ManagerSettingsBranchInfoHarness>
         <ManagerSettingsBranchInfoPage />
-      </NextIntlClientProvider>
+      </ManagerSettingsBranchInfoHarness>
     );
   };
 
-  it('renders branch information header and student wifi connect card', () => {
+  it('renders branch information header and student wifi connect card', async () => {
     renderComponent();
 
     expect(screen.getByText('Branch Information')).toBeInTheDocument();
     expect(screen.getByText('Student Wi-Fi Connect')).toBeInTheDocument();
-    expect(screen.getByText('SmartLibrary_Student_5G')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('SmartLibrary_Student_5G')).toBeInTheDocument();
+    });
     expect(screen.getByText('Print Desk Standee')).toBeInTheDocument();
   });
 
-  it('toggles password visibility between masked and plain text', () => {
+  it('toggles password visibility between masked and plain text', async () => {
     renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByText('SmartLibrary_Student_5G')).toBeInTheDocument();
+    });
 
     // Initially masked
     expect(screen.getByText('••••••••••••')).toBeInTheDocument();
@@ -56,8 +78,12 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
     expect(screen.getByText('••••••••••••')).toBeInTheDocument();
   });
 
-  it('copies Wi-Fi credentials to clipboard when clicked', () => {
+  it('copies Wi-Fi credentials to clipboard when clicked', async () => {
     renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByText('SmartLibrary_Student_5G')).toBeInTheDocument();
+    });
 
     const copySsidBtn = screen.getByTitle('Copy SSID');
     fireEvent.click(copySsidBtn);
@@ -90,8 +116,12 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
     expect(screen.queryByText('Front Desk Acrylic Standee Preview')).not.toBeInTheDocument();
   });
 
-  it('includes student wifi credentials in the complete branch summary copy', () => {
+  it('includes student wifi credentials in the complete branch summary copy', async () => {
     renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByText('SmartLibrary_Student_5G')).toBeInTheDocument();
+    });
 
     const shareBtn = screen.getByTitle('Copy complete branch profile to clipboard');
     fireEvent.click(shareBtn);
@@ -106,9 +136,9 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
 
   it('renders correctly in Hindi locale with localized labels', () => {
     render(
-      <NextIntlClientProvider locale="hi" messages={messagesHi}>
+      <ManagerSettingsBranchInfoHarness locale="hi" messages={messagesHi}>
         <ManagerSettingsBranchInfoPage />
-      </NextIntlClientProvider>
+      </ManagerSettingsBranchInfoHarness>
     );
 
     expect(screen.getByText('शाखा की जानकारी')).toBeInTheDocument();

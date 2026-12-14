@@ -219,7 +219,7 @@ export default function ManagerAttendanceAbsenteeReportPage({
           <div className="py-12 flex flex-col items-center justify-center text-center">
             <div className="text-4xl mb-3">🎉</div>
             <p className="text-base font-semibold text-primary mb-1">{tManagerUi('no_absentees_above_threshold')}</p>
-            <p className="text-xs text-secondary max-w-md">{tManagerUi('all_students_have_great_attendance_above_the_selected_th_12de3c')}</p>
+            <p className="text-xs text-text-secondary max-w-md">{tManagerUi('all_students_have_great_attendance_above_the_selected_th_12de3c')}</p>
             {hasActiveFilters && (
               <button
                 type="button"

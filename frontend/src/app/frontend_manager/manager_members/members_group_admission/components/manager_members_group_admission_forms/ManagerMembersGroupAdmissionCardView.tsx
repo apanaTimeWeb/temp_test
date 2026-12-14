@@ -47,7 +47,7 @@ export function ManagerMembersGroupAdmissionCardView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
             <div>
-              <label className="text-xs font-medium text-secondary block mb-1">Full Name *</label>
+              <label className="text-xs font-medium text-text-secondary block mb-1">Full Name *</label>
               <div className="mgr-input-icon-wrap">
                 <User size={15} className="mgr-input-icon text-primary" />
                 <input
@@ -71,7 +71,7 @@ export function ManagerMembersGroupAdmissionCardView({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-secondary block mb-1">Mobile (WhatsApp) *</label>
+              <label className="text-xs font-medium text-text-secondary block mb-1">Mobile (WhatsApp) *</label>
               <div className="mgr-input-icon-wrap">
                 <Phone size={15} className="mgr-input-icon text-primary" />
                 <input
@@ -98,7 +98,7 @@ export function ManagerMembersGroupAdmissionCardView({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-secondary block mb-1">Gender</label>
+              <label className="text-xs font-medium text-text-secondary block mb-1">Gender</label>
               <select
                 className="mgr-select text-xs"
                 value={row.gender}
@@ -111,9 +111,9 @@ export function ManagerMembersGroupAdmissionCardView({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-secondary block mb-1">Target Exam (Optional)</label>
+              <label className="text-xs font-medium text-text-secondary block mb-1">Target Exam (Optional)</label>
               <div className="mgr-input-icon-wrap">
-                <GraduationCap size={15} className="mgr-input-icon text-secondary" />
+                <GraduationCap size={15} className="mgr-input-icon text-text-secondary" />
                 <input
                   type="text"
                   maxLength={60}
@@ -126,9 +126,9 @@ export function ManagerMembersGroupAdmissionCardView({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="text-xs font-medium text-secondary block mb-1">Shift Selection (Multi-Shift Available)</label>
+              <label className="text-xs font-medium text-text-secondary block mb-1">Shift Selection (Multi-Shift Available)</label>
               <div className="mgr-input-icon-wrap">
-                <Clock size={15} className="mgr-input-icon text-secondary" />
+                <Clock size={15} className="mgr-input-icon text-text-secondary" />
                 <select
                   className="mgr-select mgr-input-with-icon text-xs font-medium"
                   value={row.shift}
@@ -144,9 +144,9 @@ export function ManagerMembersGroupAdmissionCardView({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-secondary block mb-1">Membership Plan</label>
+              <label className="text-xs font-medium text-text-secondary block mb-1">Membership Plan</label>
               <div className="mgr-input-icon-wrap">
-                <CreditCard size={15} className="mgr-input-icon text-secondary" />
+                <CreditCard size={15} className="mgr-input-icon text-text-secondary" />
                 <select
                   className="mgr-select mgr-input-with-icon text-xs"
                   value={row.plan}
@@ -163,7 +163,7 @@ export function ManagerMembersGroupAdmissionCardView({
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-secondary">Assigned Seat *</label>
+                <label className="text-xs font-medium text-text-secondary">Assigned Seat *</label>
                 {index > 0 && isAdjacentSeat(row.seatPreference, manualRows[index - 1]?.seatPreference || '') && (
                   <span className="text-micro font-bold text-success bg-success-bg border border-success-border px-1.5 py-0.2 rounded">
                     Adjacent Pair

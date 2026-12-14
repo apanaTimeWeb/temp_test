@@ -39,8 +39,8 @@ export function buildPendingCols(
         return (
           <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
             isPending
-              ? 'bg-danger-bg text-danger border-danger/20'
-              : 'bg-warning-bg text-warning border-warning/20'
+              ? 'bg-danger-bg text-danger border-danger'
+              : 'bg-warning-bg text-warning border-warning'
           }`}>
             <span className={`w-1.5 h-1.5 rounded-full ${isPending ? 'bg-danger' : 'bg-warning'}`} />
             {label}
@@ -58,7 +58,7 @@ export function buildPendingCols(
         return (
           <div className="flex items-center gap-1.5 h-full">
             {isAdded ? (
-              <span className="inline-flex items-center gap-1 text-micro font-bold text-success bg-success-bg border border-success/20 px-2.5 py-0.5 rounded-md">
+              <span className="inline-flex items-center gap-1 text-micro font-bold text-success bg-success-bg border border-success px-2.5 py-0.5 rounded-md">
                 ✓ Added to Next Renewal
               </span>
             ) : (
@@ -66,7 +66,7 @@ export function buildPendingCols(
                 type="button"
                 data-testid={`add-to-renewal-btn-${row.id}`}
                 onClick={() => onAddToRenewal && onAddToRenewal(row)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary-subtle text-primary hover:opacity-90 border border-border motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary-subtle text-text-primary hover:opacity-90 border border-border motion-safe:transition-colors cursor-pointer"
                 title={`Auto-add fine to next renewal bill for ${row.member}`}
               >
                 + Add to Next Renewal
@@ -95,7 +95,7 @@ export function buildHistoryCols(
       headerName: tManagerUi('mode'),
       width: 120,
       cellRenderer: (p: NativeCellParams) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-info-bg text-info border border-info/20">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-info-bg text-info border border-info">
           {translatePaymentMode(p.value)}
         </span>
       ),
@@ -116,30 +116,30 @@ export function buildReceiptsCols({
   onShareSms,
 }: UseTableColumnsParams): NativeColumn[] {
   return [
-    { field: 'txnId', headerName: 'Transaction ID', width: 140, cellRenderer: (p: NativeCellParams) => <span className="font-mono text-xs font-semibold text-primary">{String(p.value ?? '—')}</span> },
+    { field: 'txnId', headerName: 'Transaction ID', width: 140, cellRenderer: (p: NativeCellParams) => <span className="font-mono text-xs font-semibold text-text-primary">{String(p.value ?? '—')}</span> },
     { field: 'receiptNumber', headerName: tManagerUi('receipt_097d66'), width: 130, cellRenderer: (p: NativeCellParams) => <span className="text-xs font-semibold">{String(p.value ?? '—')}</span> },
     { field: 'member', headerName: tManagerUi('member_6853c9'), flex: 1, minWidth: 160 },
     { field: 'plan', headerName: 'Plan', flex: 1, minWidth: 150, cellRenderer: (p: NativeCellParams) => <span className="fin-badge fin-badge--neutral text-xs">{String(p.value ?? '—')}</span> },
-    { field: 'lateFee', headerName: 'Late Fee', width: 110, cellRenderer: (p: NativeCellParams) => <span className={Number(p.value ?? 0) > 0 ? 'text-warning font-bold text-xs' : 'text-secondary text-xs'}>{formatCurrency(Number(p.value ?? 0))}</span> },
+    { field: 'lateFee', headerName: 'Late Fee', width: 110, cellRenderer: (p: NativeCellParams) => <span className={Number(p.value ?? 0) > 0 ? 'text-warning font-bold text-xs' : 'text-text-secondary text-xs'}>{formatCurrency(Number(p.value ?? 0))}</span> },
     { field: 'amount', headerName: tManagerUi('amount_43dc85'), width: 120, cellClass: 'text-success font-bold', cellRenderer: (p: NativeCellParams) => <span className="text-success font-bold text-xs">{formatCurrency(Number(p.value ?? 0))}</span> },
     {
       field: 'mode',
       headerName: tManagerUi('mode'),
       width: 100,
       cellRenderer: (p: NativeCellParams) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-info-bg text-info border border-info/20">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-info-bg text-info border border-info">
           {translatePaymentMode(p.value)}
         </span>
       ),
     },
-    { field: 'date', headerName: tManagerUi('date_time_853aab'), width: 140, cellRenderer: (p: NativeCellParams) => <span className="text-xs text-secondary">{String(p.value ?? '—')}</span> },
-    { field: 'collectedBy', headerName: 'Collected By', width: 150, cellRenderer: (p: NativeCellParams) => <span className="text-xs font-medium text-primary flex items-center gap-1.5"><UserCheck size={13} className="text-secondary" />{String(p.value ?? 'Branch Manager Satyam')}</span> },
+    { field: 'date', headerName: tManagerUi('date_time_853aab'), width: 140, cellRenderer: (p: NativeCellParams) => <span className="text-xs text-text-secondary">{String(p.value ?? '—')}</span> },
+    { field: 'collectedBy', headerName: 'Collected By', width: 150, cellRenderer: (p: NativeCellParams) => <span className="text-xs font-medium text-text-primary flex items-center gap-1.5"><UserCheck size={13} className="text-text-secondary" />{String(p.value ?? 'Branch Manager Satyam')}</span> },
     {
       field: 'status',
       headerName: tManagerUi('status'),
       width: 110,
       cellRenderer: (p: NativeCellParams) => (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success/20">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success">
           <span className="w-1.5 h-1.5 rounded-full bg-success" />
           {String(p.value ?? 'Completed')}
         </span>
@@ -156,7 +156,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onSelectReceipt(row)}
-              className="p-1.5 rounded-lg border border-border bg-card hover:bg-primary hover:text-primary-foreground hover:border-primary text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-border bg-card hover:bg-primary hover:text-text-primary-foreground hover:border-primary text-text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="View Receipt Details"
             >
               <Eye size={14} />
@@ -164,7 +164,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onPrintReceipt(row)}
-              className="p-1.5 rounded-lg border border-border bg-card hover:bg-surface-hover hover:text-primary hover:border-primary/40 text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-border bg-card hover:bg-surface-hover hover:text-text-primary hover:border-primary text-text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Print Receipt"
             >
               <Printer size={14} />
@@ -172,7 +172,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onShareWhatsApp(row)}
-              className="p-1.5 rounded-lg border border-success/20 bg-success-bg hover:bg-success hover:text-primary-foreground hover:border-success text-success motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-text-primary-foreground hover:border-success text-success motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Share via WhatsApp"
             >
               <MessageSquare size={14} />
@@ -180,7 +180,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onShareEmail(row)}
-              className="p-1.5 rounded-lg border border-accent/20 bg-accent-subtle hover:bg-accent hover:text-primary-foreground hover:border-accent text-accent motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-accent bg-accent-subtle hover:bg-accent hover:text-text-primary-foreground hover:border-accent text-accent motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Share via Email"
             >
               <Mail size={14} />
@@ -188,7 +188,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onShareSms(row)}
-              className="p-1.5 rounded-lg border border-info/20 bg-info-bg hover:bg-info hover:text-primary-foreground hover:border-info text-info motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-info bg-info-bg hover:bg-info hover:text-text-primary-foreground hover:border-info text-info motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Share via SMS"
             >
               <Smartphone size={14} />

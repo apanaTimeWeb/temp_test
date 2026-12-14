@@ -63,7 +63,7 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 ${align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'center' ? 'mx-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -74,7 +74,7 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
               <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -86,10 +86,10 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
         <div>
           <h3 className="font-bold text-base sm:text-lg text-primary">{tManagerUi('recent_group_admissions')}</h3>
-          <span className="text-xs text-secondary">{recentGroups.length} batches enrolled</span>
+          <span className="text-xs text-text-secondary">{recentGroups.length} batches enrolled</span>
         </div>
         <div className="mgr-input-icon-wrap w-full sm:w-72">
-          <Search size={15} className="mgr-input-icon text-secondary pointer-events-none" />
+          <Search size={15} className="mgr-input-icon text-text-secondary pointer-events-none" />
           <input
             type="search"
             maxLength={80}
@@ -103,7 +103,7 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
       <div className="overflow-x-auto w-full">
         <table className="w-full text-xs sm:text-sm min-w-[640px]">
           <thead className="whitespace-nowrap">
-            <tr className="border-b border-border bg-surface-highlight text-xs text-secondary uppercase font-semibold text-left">
+            <tr className="border-b border-border bg-surface-highlight text-xs text-text-secondary uppercase font-semibold text-left">
               {renderSortableHeader('batchId', 'Batch ID')}
               {renderSortableHeader('batchName', 'Batch / Group Name')}
               {renderSortableHeader('date', 'Date')}
@@ -115,7 +115,7 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
           <tbody>
             {filteredGroups.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-secondary text-xs">
+                <td colSpan={6} className="py-10 text-center text-text-secondary text-xs">
                   No group admission batches match your search criteria.
                 </td>
               </tr>
@@ -124,13 +124,13 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
                 <tr key={group.batchId} className="border-b border-border hover:bg-surface-hover">
                   <td className="py-3 px-4 font-mono font-bold text-primary">{group.batchId}</td>
                   <td className="py-3 px-4 font-semibold text-primary">{group.batchName}</td>
-                  <td className="py-3 px-4 text-secondary">{group.date}</td>
+                  <td className="py-3 px-4 text-text-secondary">{group.date}</td>
                   <td className="py-3 px-4 text-center">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-subtle text-primary">
                       {group.count} Students
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-secondary">{group.shift}</td>
+                  <td className="py-3 px-4 text-text-secondary">{group.shift}</td>
                   <td className="py-3 px-4">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success">
                       {group.status}
@@ -143,13 +143,13 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
         </table>
       </div>
       {totalRows > 0 && (
-        <div className="border-t border-border mt-4 pt-3 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-secondary">
+        <div className="border-t border-border mt-4 pt-3 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-text-secondary">
           <span>
             Showing {startItem}–{endItem} of {totalRows} batch records
           </span>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <div className="flex items-center gap-1.5">
-              <label htmlFor="group-admissions-rows-per-page" className="text-xs text-secondary whitespace-nowrap">
+              <label htmlFor="group-admissions-rows-per-page" className="text-xs text-text-secondary whitespace-nowrap">
                 Rows per page:
               </label>
               <select
@@ -170,7 +170,7 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
                 onClick={() => onPageChange(effectivePage - 1)}
                 className="mgr-btn mgr-btn-secondary py-1 px-2.5 text-xs flex items-center gap-1 disabled:opacity-40"
               >
-                <ChevronLeft size={14} className="text-secondary" />
+                <ChevronLeft size={14} className="text-text-secondary" />
                 <span>Previous</span>
               </button>
               <span className="text-xs font-medium text-primary">
@@ -183,7 +183,7 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
                 className="mgr-btn mgr-btn-secondary py-1 px-2.5 text-xs flex items-center gap-1 disabled:opacity-40"
               >
                 <span>Next</span>
-                <ChevronRight size={14} className="text-secondary" />
+                <ChevronRight size={14} className="text-text-secondary" />
               </button>
             </div>
           </div>

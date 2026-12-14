@@ -18,7 +18,7 @@ const STATUS_CLASS: Record<LockerStatus, string> = {
 
 export function LockerIdCell(props: { value?: unknown }) {
   return (
-    <span className="font-mono font-bold text-xs text-primary bg-surface px-2 py-0.5 rounded-md border border-border">
+    <span className="font-mono font-bold text-xs text-text-primary bg-surface px-2 py-0.5 rounded-md border border-border">
       {String(props.value ?? '')}
     </span>
   );
@@ -63,8 +63,8 @@ export function KeyNumberCell(props: { data?: Locker }) {
   const keyTag = data.keyNumber || `KEY-${data.lockerId}`;
   return (
     <div className="flex items-center gap-1.5 text-xs font-mono">
-      <span className="font-bold text-primary flex items-center gap-1">
-        <Key size={12} className="text-secondary" />
+      <span className="font-bold text-text-primary flex items-center gap-1">
+        <Key size={12} className="text-text-secondary" />
         {keyTag}
       </span>
       {data.lostKeyReported && (
@@ -79,12 +79,12 @@ export function KeyNumberCell(props: { data?: Locker }) {
 export function ExpiryCell(props: { data?: Locker }) {
   const data = props.data as Locker;
   if (!data || !data.expiryDate || data.expiryDate === '—') {
-    return <span className="text-secondary text-xs">—</span>;
+    return <span className="text-text-secondary text-xs">—</span>;
   }
   const isPast = new Date(data.expiryDate) < new Date();
   return (
     <div className="text-xs space-y-0.5">
-      <span className={isPast && data.status !== 'Free' ? 'font-bold text-warning' : 'text-primary'}>
+      <span className={isPast && data.status !== 'Free' ? 'font-bold text-warning' : 'text-text-primary'}>
         {data.expiryDate}
       </span>
       {isPast && data.status !== 'Free' && (
@@ -177,7 +177,7 @@ export function getLockerColumns({
                 {onSelectLocker && (
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-border text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-border text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                     title="View Student Details"
                     onClick={() => onSelectLocker(data)}
                   >

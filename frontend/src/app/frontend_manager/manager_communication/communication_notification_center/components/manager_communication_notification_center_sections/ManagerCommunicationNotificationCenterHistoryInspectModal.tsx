@@ -26,25 +26,25 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
         <div className="flex items-start justify-between pb-3 border-b border-border">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-border">
+              <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-text-primary border border-border">
                 Dispatch Log #{row.id}
               </span>
               <span
                 className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                   row.status === 'Delivered'
-                    ? 'bg-success/15 text-success border-success/30'
-                    : 'bg-danger/15 text-danger border-danger/30'
+                    ? 'bg-success-bg text-success border-success'
+                    : 'bg-danger-bg text-danger border-danger'
                 }`}
               >
                 {row.status}
               </span>
             </div>
-            <h3 className="text-lg font-bold text-primary">Notification Details</h3>
+            <h3 className="text-lg font-bold text-text-primary">Notification Details</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg border border-border text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="p-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
             aria-label="Close dialog"
           >
             <X size={16} />
@@ -54,12 +54,12 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
         <div className="space-y-3.5 text-xs sm:text-sm">
           <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-surface border border-border">
             <div>
-              <span className="text-micro text-secondary font-semibold">Recipient</span>
-              <p className="font-bold text-primary mt-0.5">{row.recipient}</p>
+              <span className="text-micro text-text-secondary font-semibold">Recipient</span>
+              <p className="font-bold text-text-primary mt-0.5">{row.recipient}</p>
             </div>
             <div>
-              <span className="text-micro text-secondary font-semibold">Channel</span>
-              <p className="font-bold text-primary mt-0.5 flex items-center gap-1.5">
+              <span className="text-micro text-text-secondary font-semibold">Channel</span>
+              <p className="font-bold text-text-primary mt-0.5 flex items-center gap-1.5">
                 {row.channel === 'WhatsApp' && <Smartphone size={13} className="text-success" />}
                 {row.channel === 'SMS' && <MessageSquare size={13} className="text-warning" />}
                 {row.channel === 'Email' && <Mail size={13} className="text-info" />}
@@ -67,18 +67,18 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
               </p>
             </div>
             <div>
-              <span className="text-micro text-secondary font-semibold">Message Type</span>
-              <p className="font-medium text-secondary mt-0.5">{row.type}</p>
+              <span className="text-micro text-text-secondary font-semibold">Message Type</span>
+              <p className="font-medium text-text-secondary mt-0.5">{row.type}</p>
             </div>
             <div>
-              <span className="text-micro text-secondary font-semibold">Timestamp</span>
-              <p className="font-mono text-secondary mt-0.5">{row.date}</p>
+              <span className="text-micro text-text-secondary font-semibold">Timestamp</span>
+              <p className="font-mono text-text-secondary mt-0.5">{row.date}</p>
             </div>
           </div>
 
           <div className="p-3.5 rounded-xl bg-surface border border-border space-y-1.5">
-            <span className="text-micro font-semibold text-secondary">Dispatched Message Body</span>
-            <p className="text-xs sm:text-sm text-primary leading-relaxed bg-card p-3 rounded-lg border border-border font-mono">
+            <span className="text-micro font-semibold text-text-secondary">Dispatched Message Body</span>
+            <p className="text-xs sm:text-sm text-text-primary leading-relaxed bg-card p-3 rounded-lg border border-border font-mono">
               {`Hello ${row.recipient.split(' ')[0]}, your library ${row.type.toLowerCase()} notice has been recorded in the system. Ref #${row.id} on ${row.date}.`}
             </p>
           </div>
@@ -94,7 +94,7 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
                 );
                 toast.success('Notification summary copied to clipboard', { id: 'manager-notif-history-copy' });
               }}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
               <Copy size={12} />
               <span>Copy</span>
@@ -103,7 +103,7 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
             <button
               type="button"
               onClick={() => window.print()}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
               <Printer size={12} />
               <span>Print Slip</span>
@@ -113,7 +113,7 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
           <button
             type="button"
             onClick={() => onResend(row)}
-            className="mgr-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-4 rounded-xl bg-primary text-primary-foreground hover:opacity-95 motion-safe:transition-all cursor-pointer shadow-xs"
+            className="mgr-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-4 rounded-xl bg-primary text-text-primary-foreground hover:opacity-95 motion-safe:transition-all cursor-pointer shadow-xs"
           >
             <Send size={12} />
             <span>Resend Now</span>

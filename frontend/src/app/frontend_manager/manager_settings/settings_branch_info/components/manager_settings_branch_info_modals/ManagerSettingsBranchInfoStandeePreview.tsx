@@ -55,7 +55,7 @@ export function ManagerSettingsBranchInfoStandeePreview({
           </div>
         </div>
 
-        <div className="my-4 p-3 bg-white rounded-xl border-2 border-border-default shadow-md relative">
+        <div className="my-4 p-3 bg-card rounded-xl border-2 border-border-default shadow-md relative">
           <svg
             ref={svgRef}
             viewBox={viewBox}
@@ -66,7 +66,7 @@ export function ManagerSettingsBranchInfoStandeePreview({
             <path d={path} className="fill-black" />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-10 h-10 rounded-lg bg-white border-2 border-border-default shadow-md flex items-center justify-center text-text-primary">
+            <div className="w-10 h-10 rounded-lg bg-card border-2 border-border-default shadow-md flex items-center justify-center text-text-primary">
               <Wifi size={18} />
             </div>
           </div>

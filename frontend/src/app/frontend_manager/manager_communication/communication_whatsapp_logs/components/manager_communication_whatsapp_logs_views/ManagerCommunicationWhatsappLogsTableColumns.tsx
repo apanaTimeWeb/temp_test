@@ -17,8 +17,8 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
       headerName: tManagerUi('date_time'),
       width: 160,
       cellRenderer: (p: NativeCellParams) => (
-        <div className="flex items-center gap-1.5 text-xs text-secondary font-mono">
-          <Clock size={12} className="text-secondary opacity-70" />
+        <div className="flex items-center gap-1.5 text-xs text-text-secondary font-mono">
+          <Clock size={12} className="text-text-secondary opacity-70" />
           <span>{String(p.value ?? '—')}</span>
         </div>
       ),
@@ -30,7 +30,7 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
       minWidth: 150,
       cellRenderer: (p: NativeCellParams) => {
         const name = String(p.value ?? '—');
-        return <span className="text-xs font-bold text-primary truncate">{name}</span>;
+        return <span className="text-xs font-bold text-text-primary truncate">{name}</span>;
       },
     },
     {
@@ -38,7 +38,7 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
       headerName: tManagerUi('phone'),
       width: 130,
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-xs font-mono text-secondary">
+        <span className="text-xs font-mono text-text-secondary">
           {maskManagerWhatsappLogsPhone(String(p.value ?? ''))}
         </span>
       ),
@@ -54,8 +54,8 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold border ${
               isApi
-                ? 'bg-primary/10 text-primary border-primary/25'
-                : 'bg-success/10 text-success border-success/25'
+                ? 'bg-primary-soft text-text-primary border-primary'
+                : 'bg-success-bg text-success border-success'
             }`}
           >
             {isApi ? <Server size={10} /> : <MessageCircle size={10} />}
@@ -70,7 +70,7 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
       width: 120,
       cellRenderer: (p: NativeCellParams) => {
         const val = String(p.value ?? '');
-        return <span className="text-xs font-semibold capitalize text-primary">{val.replace('_', ' ')}</span>;
+        return <span className="text-xs font-semibold capitalize text-text-primary">{val.replace('_', ' ')}</span>;
       },
     },
     {
@@ -86,12 +86,12 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold border ${
               isDelivered
-                ? 'bg-success/10 text-success border-success/25'
+                ? 'bg-success-bg text-success border-success'
                 : isSent
-                ? 'bg-info/10 text-info border-info/25'
+                ? 'bg-info-bg text-info border-info'
                 : isFailed
-                ? 'bg-danger/10 text-danger border-danger/25'
-                : 'bg-warning/10 text-warning border-warning/25'
+                ? 'bg-danger-bg text-danger border-danger'
+                : 'bg-warning-bg text-warning border-warning'
             }`}
           >
             {isDelivered ? <CheckCheck size={11} /> : isSent ? <Send size={10} /> : <AlertCircle size={11} />}
@@ -108,10 +108,10 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
         <button
           type="button"
           onClick={() => onViewLog(p.data as WaLog)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary motion-safe:transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-primary bg-primary-soft hover:bg-primary-soft text-text-primary motion-safe:transition-colors cursor-pointer"
           title="View Delivery Details"
         >
-          <Eye size={12} className="text-primary" />
+          <Eye size={12} className="text-text-primary" />
           <span>View</span>
         </button>
       ),

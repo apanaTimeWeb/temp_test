@@ -50,14 +50,14 @@ export function ManagerMembersEnquiriesMobileCards({
       case 'Afternoon':
       case 'Evening':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-primary-subtle text-primary border border-primary/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-primary-subtle text-primary border border-primary">
             <Sunset size={10} className="text-primary" />
             {label}
           </span>
         );
       case 'Night':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-accent-subtle text-accent border border-accent/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-accent-subtle text-accent border border-accent">
             <Moon size={10} className="text-accent" />
             {label}
           </span>
@@ -97,7 +97,7 @@ export function ManagerMembersEnquiriesMobileCards({
         );
       case 'Interested':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-accent-subtle text-accent border border-accent/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-accent-subtle text-accent border border-accent">
             <Flame size={10} className="text-accent" />
             {label}
           </span>
@@ -137,7 +137,7 @@ export function ManagerMembersEnquiriesMobileCards({
               <button type="button" className="crm-mobile-enquiry-main flex-1 text-left cursor-pointer" onClick={() => onOpenDetails(enq.id)}>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-primary bg-primary-subtle border border-primary/20 px-2 py-0.5 rounded-md">
+                    <span className="text-xs font-bold text-primary bg-primary-subtle border border-primary px-2 py-0.5 rounded-md">
                       Sr. {effectivePage * pageSize + idx + 1}
                     </span>
                     <span className="font-bold text-text-primary text-sm">{enq.name}</span>
@@ -202,7 +202,7 @@ export function ManagerMembersEnquiriesMobileCards({
               {/* Convert Button */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary border border-primary/40 hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary border border-primary hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
                 aria-label={tManagerUi('convert_to_admission')}
                 title={tManagerUi('convert_to_admission')}
                 onClick={(e) => onQuickConvert(e, enq)}

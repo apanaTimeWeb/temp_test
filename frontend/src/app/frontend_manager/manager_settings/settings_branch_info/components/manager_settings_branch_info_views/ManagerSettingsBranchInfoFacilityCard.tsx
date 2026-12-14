@@ -45,7 +45,7 @@ export function ManagerSettingsBranchInfoFacilityCard({
             </div>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-accent-subtle border border-accent/20 flex flex-col justify-between">
+          <div className="p-2.5 rounded-lg bg-accent-subtle border border-accent flex flex-col justify-between">
             <span className="text-micro text-accent font-medium">Facility Classification</span>
             <span className="font-bold text-accent mt-1">{branchData.libraryType || 'Private Study Hub'}</span>
           </div>
@@ -76,7 +76,7 @@ export function ManagerSettingsBranchInfoFacilityCard({
               <span className="text-micro text-text-muted block mt-0.5">8h Duration</span>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-accent-subtle border border-accent/20">
+            <div className="p-2.5 rounded-lg bg-accent-subtle border border-accent">
               <div className="flex items-center gap-1.5 text-micro font-bold text-accent uppercase tracking-wide">
                 <Moon size={11} /> Evening Shift
               </div>

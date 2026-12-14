@@ -8,7 +8,7 @@ import {
 } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
 import type { ManagerMembersEnquiriesEnquiry, ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { normalizeManagerEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
-import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
+import { apiFetch, type ApiResponse } from '@/lib/api';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -72,11 +72,11 @@ export async function createManagerEnquiriesEnquiry(
     handledBy?: string;
     notes?: string;
   },
-  idempotencyKey?: string,
+  idempotencyKey: string,
 ): Promise<ManagerMembersEnquiriesEnquiry> {
   const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.LIST, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(input),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to create CRM enquiry.');
@@ -86,8 +86,8 @@ export async function createManagerEnquiriesEnquiry(
 export async function updateManagerEnquiriesEnquiryStatus(
   id: string,
   status: ManagerMembersEnquiriesEnquiryStatus,
-  reason?: string,
-  idempotencyKey?: string,
+  reason: string | undefined,
+  idempotencyKey: string,
 ): Promise<ManagerMembersEnquiriesEnquiry> {
   const statusMap: Record<ManagerMembersEnquiriesEnquiryStatus, string> = {
     New: 'NEW',
@@ -98,7 +98,7 @@ export async function updateManagerEnquiriesEnquiryStatus(
   };
   const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.STATUS(id), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({ status: statusMap[status] ?? 'NEW', ...(reason ? { reason } : {}) }),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to update CRM enquiry status.');
@@ -108,11 +108,11 @@ export async function updateManagerEnquiriesEnquiryStatus(
 export async function createManagerEnquiriesEnquiryFollowUp(
   id: string,
   input: { date: string; remark: string; byStaffName?: string },
-  idempotencyKey?: string,
+  idempotencyKey: string,
 ): Promise<ManagerMembersEnquiriesEnquiry> {
   const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.FOLLOW_UPS(id), {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(input),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to add enquiry follow-up.');

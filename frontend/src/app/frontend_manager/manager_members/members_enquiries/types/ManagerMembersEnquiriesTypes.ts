@@ -56,3 +56,9 @@ export interface ManagerMembersEnquiriesKanbanColumn {
   cardClass: string;
 }
 
+export interface ManagerMembersEnquiriesTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}
+

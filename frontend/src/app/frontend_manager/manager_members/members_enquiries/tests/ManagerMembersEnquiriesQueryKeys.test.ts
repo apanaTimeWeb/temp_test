@@ -1,10 +1,12 @@
 import { MANAGER_CRM_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.query_keys';
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-describe('ManagerMembersEnquiriesQueryKeys', () => {
-  it('uses the canonical module namespace and distinct resource keys', () => {
-    expect(MANAGER_CRM_QUERY_KEYS.enquiries()[0]).toBe('manager_enquiries');
-    expect(MANAGER_CRM_QUERY_KEYS.enquiry('id-1')[0]).toBe('manager_enquiries');
-    expect(MANAGER_CRM_QUERY_KEYS.enquiries()).not.toEqual(MANAGER_CRM_QUERY_KEYS.enquiry('id-1'));
+describe('MANAGER_CRM_QUERY_KEYS', () => {
+  it('isolates enquiries and detail keys by tenantId, branchId, and userId', () => {
+    const scopeA = { tenantId: 'lib-1', branchId: 'br-1', userId: 'mgr-1' };
+    const scopeB = { tenantId: 'lib-2', branchId: 'br-1', userId: 'mgr-1' };
+
+    expect(MANAGER_CRM_QUERY_KEYS.enquiries(scopeA)).not.toEqual(MANAGER_CRM_QUERY_KEYS.enquiries(scopeB));
+    expect(MANAGER_CRM_QUERY_KEYS.enquiry('enq-1', scopeA)).not.toEqual(MANAGER_CRM_QUERY_KEYS.enquiry('enq-2', scopeA));
   });
 });

@@ -68,7 +68,7 @@ export function ManagerCommunicationComplaintsTable({
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${
             isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'
           }`}
@@ -76,14 +76,14 @@ export function ManagerCommunicationComplaintsTable({
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown
               size={14}
-              className="text-secondary group-hover:text-secondary motion-safe:transition-colors shrink-0"
+              className="text-text-secondary group-hover:text-text-secondary motion-safe:transition-colors shrink-0"
               aria-hidden="true"
             />
           )}
@@ -97,7 +97,7 @@ export function ManagerCommunicationComplaintsTable({
       <table className="mc-table w-full">
         <caption className="sr-only">{tManagerUi('complaints')}</caption>
         <thead className="whitespace-nowrap">
-          <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold">
+          <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
             <th scope="col" className="px-3 py-3">
               #
             </th>

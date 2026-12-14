@@ -32,16 +32,16 @@ export default function ManagerFinanceFinesPaymentsHeaderBanner({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary flex items-center gap-2.5">
               <span>{finesPaymentsTitle}</span>
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
               <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
               Active Treasury Desk
             </span>
           </div>
 
-          <p className="text-sm text-secondary">
+          <p className="text-sm text-text-secondary">
             {scopeDescription}
           </p>
         </div>
@@ -52,10 +52,10 @@ export default function ManagerFinanceFinesPaymentsHeaderBanner({
             <button
               type="button"
               onClick={onExportCsv}
-              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:border-border-strong hover:bg-surface-hover motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-border-strong hover:bg-surface-hover motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
               title="Export Receipts CSV"
             >
-              <Download size={14} className="text-secondary" />
+              <Download size={14} className="text-text-secondary" />
               <span>Export CSV</span>
             </button>
           )}
@@ -64,10 +64,10 @@ export default function ManagerFinanceFinesPaymentsHeaderBanner({
             <button
               type="button"
               onClick={onPrint}
-              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:border-border-strong hover:bg-surface-hover motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-border-strong hover:bg-surface-hover motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
               title="Print Summary"
             >
-              <Printer size={14} className="text-secondary" />
+              <Printer size={14} className="text-text-secondary" />
               <span>Print / PDF</span>
             </button>
           )}
@@ -76,7 +76,7 @@ export default function ManagerFinanceFinesPaymentsHeaderBanner({
             type="button"
             onClick={onSyncLedger}
             disabled={isSyncing}
-            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:border-border-strong hover:bg-surface-hover motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-border-strong hover:bg-surface-hover motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
             title="Sync Financial Ledger"
           >
             {isSyncing ? <ButtonLoader icon="banknote" /> : <RefreshCw size={14} />}

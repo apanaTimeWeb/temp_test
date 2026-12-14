@@ -91,8 +91,8 @@
 /* Executive Owner Print / PDF Stylesheet */
 @media print {
   body {
-    background: #ffffff !important;
-    color: #111827 !important;
+    background: var(--color-text-primary) !important;
+    color: var(--color-text-on-primary) !important;
   }
   .mgr-reports-theme button,
   .mgr-reports-no-print,
@@ -101,7 +101,7 @@
     display: none !important;
   }
   .mgr-reports-theme .mgr-card {
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid var(--color-border) !important;
     box-shadow: none !important;
     page-break-inside: avoid;
     break-inside: avoid;
@@ -114,17 +114,17 @@
 }
 
 .mgr-reports-kpi-surface--indigo {
-  background-image: linear-gradient(to bottom right, rgba(30, 27, 75, 0.8), #181c4b, rgba(49, 46, 129, 0.6));
+  background-image: linear-gradient(to bottom right, rgba(30, 27, 75, 0.8), var(--color-info-bg), rgba(49, 46, 129, 0.6));
 }
 
 .mgr-reports-kpi-surface--emerald {
-  background-image: linear-gradient(to bottom right, rgba(6, 78, 59, 0.8), #0e2c21, rgba(6, 95, 70, 0.6));
+  background-image: linear-gradient(to bottom right, rgba(6, 78, 59, 0.8), var(--color-success-bg), rgba(6, 95, 70, 0.6));
 }
 
 .mgr-reports-kpi-surface--cyan {
-  background-image: linear-gradient(to bottom right, rgba(8, 51, 68, 0.8), #0e2540, rgba(22, 78, 99, 0.6));
+  background-image: linear-gradient(to bottom right, rgba(8, 51, 68, 0.8), var(--color-info-bg), rgba(22, 78, 99, 0.6));
 }
 
 .mgr-reports-kpi-surface--amber {
-  background-image: linear-gradient(to bottom right, rgba(69, 26, 3, 0.8), #261708, rgba(120, 53, 15, 0.6));
+  background-image: linear-gradient(to bottom right, rgba(69, 26, 3, 0.8), var(--color-warning-bg), rgba(120, 53, 15, 0.6));
 }

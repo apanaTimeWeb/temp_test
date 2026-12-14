@@ -21,7 +21,7 @@ export function ManagerMembersGroupAdmissionTableView({
   return (
     <div className="border border-border rounded-xl overflow-x-auto w-full">
       <table className="w-full text-xs min-w-[720px]">
-        <thead className="bg-surface-highlight border-b border-border text-left font-bold text-secondary uppercase sticky top-0 whitespace-nowrap">
+        <thead className="bg-surface-highlight border-b border-border text-left font-bold text-text-secondary uppercase sticky top-0 whitespace-nowrap">
           <tr>
             <th className="p-2.5 w-10">#</th>
             <th className="p-2.5 min-w-[160px]">Student Name *</th>
@@ -41,7 +41,7 @@ export function ManagerMembersGroupAdmissionTableView({
 
             return (
               <tr key={row.id} className="border-b border-border last:border-0 hover:bg-surface-hover">
-                <td className="p-2.5 font-bold text-secondary">{index + 1}</td>
+                <td className="p-2.5 font-bold text-text-secondary">{index + 1}</td>
                 <td className="p-2">
                   <input
                     type="text"

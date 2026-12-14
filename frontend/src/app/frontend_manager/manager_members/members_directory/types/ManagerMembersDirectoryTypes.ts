@@ -67,3 +67,49 @@ export interface ManagerMembersDirectoryKpiSectionProps {
 }
 
 export type ManagerMembersDirectoryTab = 'All Members' | 'Active Members' | 'Expired Members' | 'Suspended Members' | 'Add Member' | 'Member Profile' | 'Membership Renewal';
+
+export interface ManagerMembersDirectoryTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}
+
+export interface ManagerMembersDirectoryQueryParams {
+  search?: string;
+  status?: string;
+  plan?: string;
+  shift?: string;
+  gender?: string;
+  expiringWithinDays?: number;
+  page?: number;
+  limit?: number;
+}
+
+export type ManagerMembersDirectoryBackendStatus =
+  | 'ACTIVE'
+  | 'EXPIRED'
+  | 'SUSPENDED'
+  | 'BLOCKED'
+  | 'PENDING'
+  | 'ON_LEAVE';
+
+export interface ManagerMembersDirectoryProfileUpdatePayload {
+  name: string;
+  phone: string;
+  email: string;
+  address?: string;
+  dob?: string;
+  gender?: string;
+  department?: string;
+  college?: string;
+  preparationFor?: string;
+  guardian?: string;
+  emergencyContact?: string;
+  remarks?: string;
+}
+
+export interface ManagerMembersDirectoryExportCsvResult {
+  filename: string;
+  csv: string;
+  count: number;
+}

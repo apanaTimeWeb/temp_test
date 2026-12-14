@@ -157,17 +157,17 @@ export function ManagerLockersManagementClient() {
         <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3.5">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center shrink-0">
                 <DoorClosed size={20} />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-base sm:text-lg font-bold text-primary">Lockers Management</h1>
-                  <span className="text-micro font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary">
+                  <h1 className="text-base sm:text-lg font-bold text-text-primary">Lockers Management</h1>
+                  <span className="text-micro font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-text-primary">
                     {filtered.length} {filtered.length === 1 ? 'Locker' : 'Lockers'}
                   </span>
                 </div>
-                <p className="text-xs text-secondary mt-0.5">Manage locker allocations, key handovers, security deposits, and real-time availability</p>
+                <p className="text-xs text-text-secondary mt-0.5">Manage locker allocations, key handovers, security deposits, and real-time availability</p>
                 <p className="sr-only" role="status" data-testid="manager-seats-contract-warning">
                   {tManagerUi('sample_data_only_writes_are_disabled_until_the_verified_8ca5b6')}
                 </p>
@@ -176,10 +176,10 @@ export function ManagerLockersManagementClient() {
 
             <div className="flex items-center gap-2 flex-wrap">
               <div className="flex items-center p-1 rounded-xl bg-surface border border-border">
-                <button type="button" onClick={() => setViewMode('grid')} aria-pressed={viewMode === 'grid'} className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'}`}>
+                <button type="button" onClick={() => setViewMode('grid')} aria-pressed={viewMode === 'grid'} className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}>
                   <LayoutGrid size={13} /> Grid View
                 </button>
-                <button type="button" onClick={() => setViewMode('table')} aria-pressed={viewMode === 'table'} className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${viewMode === 'table' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'}`}>
+                <button type="button" onClick={() => setViewMode('table')} aria-pressed={viewMode === 'table'} className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${viewMode === 'table' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}>
                   <List size={13} /> Table View
                 </button>
               </div>

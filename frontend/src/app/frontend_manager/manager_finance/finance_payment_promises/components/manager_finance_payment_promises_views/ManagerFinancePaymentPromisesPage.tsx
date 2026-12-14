@@ -150,7 +150,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
         <div>
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
             <h1 className="fin-page-title">{tManagerUi('payment_promises')}</h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
               <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
               Active Promises Desk
             </span>
@@ -158,15 +158,15 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
           <p className="fin-page-subtitle">{tManagerUi('track_and_manage_student_payment_commitments')}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <button type="button" onClick={() => { exportPaymentPromisesCsv(filtered); showNotice(`Exported ${filtered.length} payment promises to CSV.`); }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-primary outline-none" title="Export filtered payment promises to CSV spreadsheet">
-            <Download size={13} className="text-secondary" />
+          <button type="button" onClick={() => { exportPaymentPromisesCsv(filtered); showNotice(`Exported ${filtered.length} payment promises to CSV.`); }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" title="Export filtered payment promises to CSV spreadsheet">
+            <Download size={13} className="text-text-secondary" />
             <span>Export CSV</span>
           </button>
-          <button type="button" onClick={() => { if (typeof window !== 'undefined') window.print(); showNotice('Payment promises summary report sent to printer / PDF.'); }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-primary outline-none" title="Print or Save as PDF">
-            <Printer size={13} className="text-secondary" />
+          <button type="button" onClick={() => { if (typeof window !== 'undefined') window.print(); showNotice('Payment promises summary report sent to printer / PDF.'); }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" title="Print or Save as PDF">
+            <Printer size={13} className="text-text-secondary" />
             <span>Print / PDF</span>
           </button>
-          <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary text-xs flex items-center gap-1.5 py-2 px-3.5 shadow-sm focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary text-xs flex items-center gap-1.5 py-2 px-3.5 shadow-sm focus-visible:ring-2 focus-visible:ring-focus-ring outline-none">
             <Plus size={14} /> Record Payment Promise
           </button>
         </div>
@@ -195,22 +195,22 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
 
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-          <input maxLength={30} id="promises-search-input" name="searchQuery" type="text" placeholder="Search student name or Smart ID..." className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-primary outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
+          <input maxLength={30} id="promises-search-input" name="searchQuery" type="text" placeholder="Search student name or Smart ID..." className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded cursor-pointer" title="Clear search">
+            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded cursor-pointer" title="Clear search">
               <X size={13} />
             </button>
           )}
         </div>
-        <select id="promises-status-filter" name="statusFilter" className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-primary shadow-xs cursor-pointer w-full sm:w-auto min-w-[140px] outline-none" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} aria-label={tManagerUi('all_status')}>
+        <select id="promises-status-filter" name="statusFilter" className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto min-w-[140px] outline-none" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} aria-label={tManagerUi('all_status')}>
           <option value="all">{tManagerUi('all_status')}</option>
           <option value="pending">{tManagerUi('pending_96f608')}</option>
           <option value="fulfilled">{tManagerUi('fulfilled')}</option>
           <option value="overdue">{tManagerUi('overdue')}</option>
         </select>
         {(statusFilter !== 'all' || searchQuery.trim() !== '') && (
-          <button type="button" onClick={() => { setSearchQuery(''); setStatusFilter('all'); setPage(0); }} className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-safe:transition-colors">
+          <button type="button" onClick={() => { setSearchQuery(''); setStatusFilter('all'); setPage(0); }} className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 motion-safe:transition-colors">
             <X size={13} /> Reset
           </button>
         )}

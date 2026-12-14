@@ -37,11 +37,11 @@ export function ManagerMembersReferralBonusKpis({
   const kpis = [
     {
       id: 'total', status: 'All' as const, label: tManagerUi('total_referrals'), value: records.length, icon: Users,
-      iconColor: 'text-primary', iconBg: 'bg-primary-subtle border border-primary/40', valueColor: 'text-text-primary',
-      badge: timeHorizonLabel || 'All Time', badgeStyle: 'bg-primary-subtle text-primary border border-primary/30',
+      iconColor: 'text-primary', iconBg: 'bg-primary-subtle border border-primary', valueColor: 'text-text-primary',
+      badge: timeHorizonLabel || 'All Time', badgeStyle: 'bg-primary-subtle text-primary border border-primary',
       subtext: 'All referral records', strokeClass: 'text-primary',
       unselectedBg: 'mref-kpi-indigo', activeBorder: 'mref-kpi-indigo-active',
-      activeTopBar: 'mref-bar-indigo', activeTag: 'bg-primary-subtle text-primary border border-primary/50',
+      activeTopBar: 'mref-bar-indigo', activeTag: 'bg-primary-subtle text-primary border border-primary',
     },
     {
       id: 'pending', status: 'Pending' as const, label: tManagerUi('pending_approvals'), value: pendingCount, icon: Clock,

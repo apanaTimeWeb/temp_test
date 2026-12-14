@@ -92,7 +92,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
           const standard = KNOWN_VARIABLE_ALIASES[part] || part;
           const mapped = TOKEN_BADGE_MAP[standard];
           const val = mapped ? activeProfile[mapped.field] : part;
-          const badgeColor = mapped ? mapped.badgeColor : 'bg-danger/15 text-danger border-danger';
+          const badgeColor = mapped ? mapped.badgeColor : 'bg-danger-bg text-danger border-danger';
           return (
             <span
               key={stableKey}
@@ -112,27 +112,27 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
         <div>
           <div className="flex items-center gap-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-secondary" id="manager-whatsapp-template-preview-label">
+            <p className="text-xs font-bold uppercase tracking-wider text-text-secondary" id="manager-whatsapp-template-preview-label">
               Live Student Variable Preview
             </p>
             {diagnostics.isAllValid ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-success/10 text-success border border-success/20">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success border border-success">
                 <CheckCircle2 size={11} />
                 Variables OK
               </span>
             ) : diagnostics.aliasTokens.length > 0 ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-warning/10 text-warning border border-warning/20">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-warning-bg text-warning border border-warning">
                 <AlertTriangle size={11} />
                 Non-Standard Variable
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-danger/10 text-danger border border-danger/20">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-danger-bg text-danger border border-danger">
                 <AlertCircle size={11} />
                 Unknown Variable
               </span>
             )}
           </div>
-          <p className="text-micro text-secondary mt-0.5">Real look as received on student&apos;s WhatsApp with live data</p>
+          <p className="text-micro text-text-secondary mt-0.5">Real look as received on student&apos;s WhatsApp with live data</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -140,7 +140,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
             type="button"
             onClick={() => setHighlightVariables(!highlightVariables)}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border motion-safe:transition-colors cursor-pointer ${
-              highlightVariables ? 'bg-primary text-primary-foreground border-primary' : 'bg-card hover:bg-surface-hover text-secondary border-border'
+              highlightVariables ? 'bg-primary text-text-primary-foreground border-primary' : 'bg-card hover:bg-surface-hover text-text-secondary border-border'
             }`}
             title="Toggle variable replacement highlighting"
           >
@@ -150,7 +150,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
           <button
             type="button"
             onClick={handleCopyPreview}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-surface-hover text-secondary border border-border motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-surface-hover text-text-secondary border border-border motion-safe:transition-colors cursor-pointer"
             title="Copy rendered message"
           >
             {copied ? <Check size={12} className="text-success" /> : <Copy size={12} />}
@@ -160,7 +160,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
       </div>
 
       <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5 scrollbar-thin">
-        <span className="text-micro font-medium text-secondary shrink-0 flex items-center gap-1">
+        <span className="text-micro font-medium text-text-secondary shrink-0 flex items-center gap-1">
           <User size={12} />
           <span>Student Persona:</span>
         </span>
@@ -175,7 +175,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
                 setShowCustomInputs(false);
               }}
               className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border motion-safe:transition-all cursor-pointer ${
-                isSelected ? 'bg-success/15 text-success border-success/40 shadow-xs' : 'bg-card text-secondary hover:text-primary hover:bg-surface-hover border-border'
+                isSelected ? 'bg-success-bg text-success border-success shadow-xs' : 'bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover border-border'
               }`}
             >
               <span>{profile.name}</span>
@@ -190,7 +190,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
             setShowCustomInputs(true);
           }}
           className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border motion-safe:transition-all cursor-pointer ${
-            selectedProfileId === 'custom' ? 'bg-info/15 text-info border-info/40 shadow-xs' : 'bg-card text-secondary hover:text-primary hover:bg-surface-hover border-border'
+            selectedProfileId === 'custom' ? 'bg-info-bg text-info border-info shadow-xs' : 'bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover border-border'
           }`}
         >
           <SlidersHorizontal size={12} />
@@ -211,23 +211,23 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
       <div className="rounded-2xl border border-border mwt-wa-canvas overflow-hidden shadow-md">
         <div className="mwt-wa-header px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-success flex items-center justify-center text-primary-foreground font-bold text-xs shadow-xs">
+            <div className="w-9 h-9 rounded-full bg-success flex items-center justify-center text-text-primary-foreground font-bold text-xs shadow-xs">
               LO
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-xs sm:text-sm font-semibold text-text-primary">Library OS Official</span>
-                <span className="w-3.5 h-3.5 rounded-full bg-success text-primary-foreground flex items-center justify-center text-micro font-bold" title="Verified Business">
+                <span className="w-3.5 h-3.5 rounded-full bg-success text-text-primary-foreground flex items-center justify-center text-micro font-bold" title="Verified Business">
                   ✓
                 </span>
               </div>
-              <p className="text-micro text-secondary">
+              <p className="text-micro text-text-secondary">
                 Official Business Account • Preview for: {activeProfile.name} ({activeProfile.seat})
               </p>
             </div>
           </div>
           <div className="text-right hidden sm:block">
-            <span className="text-micro text-success font-mono bg-success/10 px-2 py-0.5 rounded border border-success/30">
+            <span className="text-micro text-success font-mono bg-success-bg px-2 py-0.5 rounded border border-success">
               {renderedText.length} chars • {renderedText.split(/\s+/).filter(Boolean).length} words
             </span>
           </div>

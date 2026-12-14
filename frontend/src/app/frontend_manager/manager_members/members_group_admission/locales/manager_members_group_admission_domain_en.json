@@ -275,7 +275,10 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Student Module Error"
+        "MODULE_ERROR_TITLE": "Student Module Error",
+        "LOAD_FAILED": "Unable to load group admission data. Please try again.",
+        "OPTIONS_INSUFFICIENT": "Insufficient branch options: need branch, plan, shift, and enough free seats.",
+        "CREATE_FAILED": "Unable to create group admission batch. Please try again."
       }
     }
   }

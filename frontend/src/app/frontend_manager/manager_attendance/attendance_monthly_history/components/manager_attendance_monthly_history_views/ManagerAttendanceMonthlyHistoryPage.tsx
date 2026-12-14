@@ -53,13 +53,13 @@ export default function ManagerAttendanceMonthlyHistoryPage({
             <h1 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight">
               {tManagerUi('title')}
             </h1>
-            <p className="text-xs sm:text-sm text-secondary mt-0.5">{tManagerUi('subtitle')}</p>
+            <p className="text-xs sm:text-sm text-text-secondary mt-0.5">{tManagerUi('subtitle')}</p>
           </div>
         </div>
 
         <Link
           href={MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES.dailyAttendance}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-colors self-start sm:self-auto shadow-2xs"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-primary motion-safe:transition-colors self-start sm:self-auto shadow-2xs"
         >
           <ArrowLeft size={14} />
           <span>{tManagerUi('back_to_daily')}</span>

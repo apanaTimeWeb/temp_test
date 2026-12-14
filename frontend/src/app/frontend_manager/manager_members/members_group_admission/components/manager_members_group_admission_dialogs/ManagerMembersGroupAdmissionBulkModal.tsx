@@ -133,7 +133,7 @@ export function ManagerMembersGroupAdmissionBulkModal({
           <h2 id="bulk-upload-title" className="text-lg sm:text-xl font-bold text-primary flex items-center gap-2">
             <FileSpreadsheet size={20} className="text-primary shrink-0" /> Bulk Group CSV Import
           </h2>
-          <button type="button" onClick={onClose} className="text-secondary hover:text-primary p-1 rounded">
+          <button type="button" onClick={onClose} className="text-text-secondary hover:text-primary p-1 rounded">
             <X size={20} />
           </button>
         </div>
@@ -163,13 +163,13 @@ export function ManagerMembersGroupAdmissionBulkModal({
             <span className="text-sm font-semibold text-primary">
               {uploadedFile ? uploadedFile.name : 'Click to select CSV file from your computer'}
             </span>
-            <span className="text-xs text-secondary">Columns: Name, Phone (10 digits), Email, Plan, Shift</span>
+            <span className="text-xs text-text-secondary">Columns: Name, Phone (10 digits), Email, Plan, Shift</span>
           </label>
         </div>
 
         {parsedRows.length > 0 && (
           <div className="space-y-2 flex-1 min-h-0 flex flex-col">
-            <p className="text-xs font-bold uppercase text-secondary shrink-0">
+            <p className="text-xs font-bold uppercase text-text-secondary shrink-0">
               Preview: {parsedRows.length} Students Parsed
             </p>
             <div className="w-full max-h-48 overflow-y-auto overflow-x-auto border border-border rounded-lg text-xs">

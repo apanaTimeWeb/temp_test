@@ -28,14 +28,14 @@ export function ManagerAttendanceAbsenteeHeader({
             {filteredCount} Students
           </span>
         </div>
-        <p className="text-xs sm:text-sm text-secondary mt-1">{subtitle}</p>
+        <p className="text-xs sm:text-sm text-text-secondary mt-1">{subtitle}</p>
       </div>
 
       <div className="flex items-center flex-wrap gap-2.5">
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
           title="Print Absentee Report"
         >
           <Printer size={14} />
@@ -45,7 +45,7 @@ export function ManagerAttendanceAbsenteeHeader({
         <button
           type="button"
           onClick={onExportCsv}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
           title="Export Absentee Report as CSV"
         >
           <Download size={14} />
@@ -55,7 +55,7 @@ export function ManagerAttendanceAbsenteeHeader({
         <button
           type="button"
           onClick={onOpenBulkWhatsApp}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs motion-safe:transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-success-bg hover:bg-success-bg text-white shadow-xs motion-safe:transition-colors cursor-pointer"
           title="Launch bulk WhatsApp alerts queue for absentees"
         >
           <MessageSquare size={14} />

@@ -1,15 +1,20 @@
 'use client';
 
+// DATA FLOW: Tenant scope -> TanStack Query v5 auto-suspend -> finance_auto_suspend.api -> backend.
+
 import {
   fetchManagerAutoSuspendList,
   reinstateManagerAutoSuspendStudent,
+  suspendManagerAutoSuspendStudent,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/api/manager_finance_auto_suspend.api';
+import { MANAGER_FINANCE_AUTO_SUSPEND_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/api/manager_finance_auto_suspend.query_keys';
 import type {
   ManagerFinanceAutoSuspendConfig as Config,
   ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { useCallback, useEffect, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
 const EMPTY_CONFIG: Config = {
@@ -19,87 +24,86 @@ const EMPTY_CONFIG: Config = {
   manualRestores: 0,
 };
 
-function parseAutoSuspendPayload(data: unknown): { rows: SuspendedStudent[]; configPatch?: Partial<Config> } {
-  if (Array.isArray(data)) {
-    return { rows: data as SuspendedStudent[] };
-  }
-  if (data && typeof data === 'object') {
-    const obj = data as { items?: unknown; config?: Partial<Config> };
-    const rows = Array.isArray(obj.items) ? (obj.items as SuspendedStudent[]) : [];
-    return { rows, configPatch: obj.config };
-  }
-  return { rows: [] };
-}
-
 /** Manages live auto-suspend policy metrics, suspended students list, and reinstatement mutations. */
-export function useManagerFinanceAutoSuspendData() {
-  const [config, setConfig] = useState<Config>(EMPTY_CONFIG);
-  const [suspended, setSuspended] = useState<SuspendedStudent[]>([]);
+export function useManagerFinanceAutoSuspendData(libraryId?: string) {
+  const queryClient = useQueryClient();
+  const restoreKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const suspendKeyRef = useRef<{ id: string; key: string } | null>(null);
 
-  const loadList = useCallback(async (isActive?: () => boolean) => {
-    try {
+  const listKey = MANAGER_FINANCE_AUTO_SUSPEND_QUERY_KEYS.list(libraryId);
+
+  const query = useQuery({
+    queryKey: listKey,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    queryFn: async () => {
       const res = await fetchManagerAutoSuspendList();
-      if (isActive && !isActive()) return;
       if (!res.success) {
-        toast.error(res.message || 'Failed to load auto-suspend records', { id: 'autosuspend-load-error' });
-        return;
+        const msg = res.message || 'Failed to load auto-suspend records';
+        toast.error(msg, { id: 'autosuspend-load-error' });
+        throw new Error(msg);
       }
-      const { rows, configPatch } = parseAutoSuspendPayload(res.data);
-      setSuspended(rows);
-      setConfig((prev) => ({
-        ...prev,
-        ...configPatch,
-        currentlySuspended: configPatch?.currentlySuspended ?? rows.length,
-      }));
-    } catch (err) {
-      if (isActive && !isActive()) return;
-      setSuspended([]);
-      toast.error(err instanceof Error ? err.message : 'Failed to load auto-suspend records', {
-        id: 'autosuspend-load-error',
-      });
-    }
-  }, []);
+      return res.data;
+    },
+  });
 
-  useEffect(() => {
-    let active = true;
-    void loadList(() => active);
-    return () => {
-      active = false;
-    };
-  }, [loadList]);
+  const restoreMutation = useMutation({
+    mutationFn: async (student: SuspendedStudent) => {
+      const idStr = String(student.id);
+      if (!restoreKeyRef.current || restoreKeyRef.current.id !== idStr) {
+        restoreKeyRef.current = { id: idStr, key: createIdempotencyKey() };
+      }
+      const res = await reinstateManagerAutoSuspendStudent(idStr, restoreKeyRef.current.key);
+      if (!res.success) throw new Error(res.message || 'Failed to reinstate student');
+      return { res: res.data, student };
+    },
+    onSuccess: async ({ student }) => {
+      restoreKeyRef.current = null;
+      toast.success(`Student ${student.studentName} (${student.smartId}) restored and dues cleared!`, {
+        id: 'autosuspend-restore-success',
+      });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_AUTO_SUSPEND_QUERY_KEYS.all });
+    },
+  });
+
+  const suspendMutation = useMutation({
+    mutationFn: async (vars: { studentId: string; reason?: string }) => {
+      if (!suspendKeyRef.current || suspendKeyRef.current.id !== vars.studentId) {
+        suspendKeyRef.current = { id: vars.studentId, key: createIdempotencyKey() };
+      }
+      const res = await suspendManagerAutoSuspendStudent(vars.studentId, suspendKeyRef.current.key, vars.reason);
+      if (!res.success) throw new Error(res.message || 'Failed to suspend student');
+      return res.data;
+    },
+    onSuccess: async () => {
+      suspendKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_AUTO_SUSPEND_QUERY_KEYS.all });
+    },
+  });
 
   const restoreStudent = useCallback(
     async (student: SuspendedStudent) => {
       try {
-        const res = await reinstateManagerAutoSuspendStudent(String(student.id), createIdempotencyKey());
-        if (!res.success) {
-          toast.error(res.message || 'Failed to reinstate student', { id: 'autosuspend-restore-error' });
-          return false;
-        }
+        await restoreMutation.mutateAsync(student);
+        return true;
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to reinstate student', {
           id: 'autosuspend-restore-error',
         });
         return false;
       }
-      setSuspended((prev) => prev.filter((item) => item.id !== student.id));
-      setConfig((prev) => ({
-        ...prev,
-        currentlySuspended: Math.max(0, prev.currentlySuspended - 1),
-        manualRestores: prev.manualRestores + 1,
-      }));
-      toast.success(`Student ${student.studentName} (${student.smartId}) restored and dues cleared!`, {
-        id: 'autosuspend-restore-success',
-      });
-      void loadList();
-      return true;
     },
-    [loadList]
+    [restoreMutation],
   );
 
   return {
-    config,
-    suspended,
+    config: query.data?.config ?? EMPTY_CONFIG,
+    suspended: query.data?.rows ?? [],
     restoreStudent,
+    suspendStudent: suspendMutation.mutateAsync,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isRestoring: restoreMutation.isPending,
+    error: query.error instanceof Error ? query.error.message : null,
   };
 }

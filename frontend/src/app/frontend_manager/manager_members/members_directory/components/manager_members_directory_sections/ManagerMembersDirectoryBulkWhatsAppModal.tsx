@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { CheckCircle2,MessageSquare,Send,ShieldCheck,X } from 'lucide-react';
 import { useEffect,useState } from 'react';
@@ -15,15 +15,15 @@ interface ManagerMembersDirectoryBulkWhatsAppModalProps {
 const DIRECTORY_TEMPLATES = [
   {
     label: 'General Notice',
-    text: 'Hello {name}, this is an official announcement from Central Library. Please be informed that library hours will remain standard this week. Happy studying! — Central Library Administration',
+    text: 'Hello {name}, this is an official announcement from Central Library. Please be informed that library hours will remain standard this week. Happy studying! â€” Central Library Administration',
   },
   {
     label: 'Membership Status',
-    text: 'Hello {name}, your library membership ({type} plan) expires on {expiry}. Please ensure timely renewal to continue uninterrupted seat access. — Central Library Administration',
+    text: 'Hello {name}, your library membership ({type} plan) expires on {expiry}. Please ensure timely renewal to continue uninterrupted seat access. â€” Central Library Administration',
   },
   {
     label: 'Seat Allotment Update',
-    text: 'Hello {name}, your assigned study seat {seat} in {shift} is verified. Please carry your Smart ID card during visits. — Central Library Administration',
+    text: 'Hello {name}, your assigned study seat {seat} in {shift} is verified. Please carry your Smart ID card during visits. â€” Central Library Administration',
   },
 ];
 
@@ -102,23 +102,23 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-success text-primary-foreground flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-success text-on-primary flex items-center justify-center shadow-sm">
               <MessageSquare size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="bulk-members-whatsapp-title" className="text-base font-bold text-foreground">Bulk WhatsApp Dispatch Queue</h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-primary-foreground">
+                <h2 id="bulk-members-whatsapp-title" className="text-base font-bold text-text-primary">Bulk WhatsApp Dispatch Queue</h2>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-on-primary">
                   {members.length} Members in Queue
                 </span>
               </div>
-              <p className="text-xs text-secondary mt-0.5">Safe semi-automated click-to-chat queue (avoids popup blockers &amp; spam flags)</p>
+              <p className="text-xs text-text-secondary mt-0.5">Safe semi-automated click-to-chat queue (avoids popup blockers &amp; spam flags)</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-secondary hover:text-foreground hover:bg-surface-hover motion-safe:transition-colors"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
             aria-label="Close"
           >
             <X size={18} />
@@ -130,10 +130,10 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
           {/* Progress */}
           <div className="p-3.5 rounded-xl bg-surface border border-border flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-secondary uppercase tracking-wider block">
+              <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
                 Queue Progress
               </span>
-              <span className="text-sm font-bold text-foreground">
+              <span className="text-sm font-bold text-text-primary">
                 {openedCount} of {totalCount} Messages Opened ({progressPct}%)
               </span>
             </div>
@@ -145,7 +145,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
           {/* Preset Template Buttons */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-semibold text-secondary">Preset Templates:</span>
+              <span className="text-xs font-semibold text-text-secondary">Preset Templates:</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {DIRECTORY_TEMPLATES.map((tmpl) => (
@@ -156,7 +156,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                   className={`px-2.5 py-1 text-xs rounded-lg border motion-safe:transition-colors ${
                     messageTemplate === tmpl.text
                       ? 'bg-primary text-on-primary border-primary font-semibold'
-                      : 'bg-surface border-border text-secondary hover:text-foreground'
+                      : 'bg-surface border-border text-text-secondary hover:text-text-primary'
                   }`}
                 >
                   {tmpl.label}
@@ -167,7 +167,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
 
           {/* Template Textarea */}
           <div>
-            <label htmlFor="members-msg-template" className="text-xs font-semibold text-secondary block mb-1">
+            <label htmlFor="members-msg-template" className="text-xs font-semibold text-text-secondary block mb-1">
               Message Template (supports <code className="text-primary">{'{name}'}</code>, <code className="text-primary">{'{id}'}</code>, <code className="text-primary">{'{expiry}'}</code>, <code className="text-primary">{'{seat}'}</code>):
             </label>
             <textarea maxLength={1000}
@@ -175,7 +175,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
               rows={3}
               value={messageTemplate}
               onChange={(e) => setMessageTemplate(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface text-text-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
             />
           </div>
 
@@ -189,17 +189,17 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                   className="p-3 flex items-center justify-between gap-3 hover:bg-surface-hover motion-safe:transition-colors"
                 >
                   <div>
-                    <p className="text-sm font-bold text-foreground leading-tight">
+                    <p className="text-sm font-bold text-text-primary leading-tight">
                       {m.name}
                     </p>
-                    <p className="text-xs text-secondary mt-0.5">
-                      <span className="font-mono">{m.id}</span> • {m.type} • +91 {m.phone} • Status: {m.status}
+                    <p className="text-xs text-text-secondary mt-0.5">
+                      <span className="font-mono">{m.id}</span> â€¢ {m.type} â€¢ +91 {m.phone} â€¢ Status: {m.status}
                     </p>
                   </div>
 
                   <div>
                     {isOpened ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-primary-foreground shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-on-primary shadow-sm">
                         <CheckCircle2 size={13} />
                         <span>Opened</span>
                       </span>
@@ -207,7 +207,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                       <button
                         type="button"
                         onClick={() => handleSendSingle(m)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-primary-foreground shadow-sm motion-safe:transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-on-primary shadow-sm motion-safe:transition-colors cursor-pointer"
                       >
                         <Send size={12} />
                         <span>Send WhatsApp</span>
@@ -222,13 +222,13 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
 
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-surface">
-          <div className="flex items-center gap-1.5 text-xs text-secondary">
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary">
             <ShieldCheck size={14} className="text-success" />
             <span>Anti-spam click-to-chat protected</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-semibold text-secondary hover:text-foreground hover:bg-surface-hover motion-safe:transition-colors">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors">
               Close
             </button>
             {isComplete && (
@@ -239,7 +239,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                   onComplete();
                   toast.success(`Cleared selection of ${count} members.`, { id: 'manager-members-bulk-wa-clear' });
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-primary-foreground shadow-sm motion-safe:transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-primary shadow-sm motion-safe:transition-colors cursor-pointer"
               >
                 All Done & Clear Selection
               </button>

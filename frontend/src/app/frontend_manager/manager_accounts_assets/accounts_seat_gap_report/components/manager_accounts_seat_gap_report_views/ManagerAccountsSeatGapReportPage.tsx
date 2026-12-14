@@ -128,8 +128,8 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">{tManagerUi('seat_gap_report')}</h1>
-          <p className="text-xs sm:text-sm text-secondary mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{tManagerUi('seat_gap_report')}</h1>
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
             Analyze vacant seat duration, vacancy revenue losses, and shift-wise gap distribution.
           </p>
         </div>
@@ -138,7 +138,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
             title="Print Seat Gap Report"
           >
             <Printer size={14} />
@@ -148,7 +148,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
             title="Export Seat Gap Report as CSV"
           >
             <Download size={14} />

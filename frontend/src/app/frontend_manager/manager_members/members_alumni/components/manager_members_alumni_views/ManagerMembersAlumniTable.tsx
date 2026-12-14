@@ -72,7 +72,7 @@ export function ManagerMembersAlumniTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -83,7 +83,7 @@ export function ManagerMembersAlumniTable({
               <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-secondary group-hover:text-primary motion-safe:transition-colors shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary group-hover:text-primary motion-safe:transition-colors shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -193,7 +193,7 @@ export function ManagerMembersAlumniTable({
         <div className="overflow-x-auto w-full">
           <table className="w-full text-xs sm:text-sm" data-testid="manager-alumni-table">
             <thead>
-              <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold text-left">
+              <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold text-left">
                 {renderSortableHeader('id', 'Alumni ID')}
                 {renderSortableHeader('name', 'Student Name')}
                 {renderSortableHeader('phone', 'Contact Phone')}
@@ -209,7 +209,7 @@ export function ManagerMembersAlumniTable({
             <tbody>
               {filteredAlumni.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-secondary text-xs sm:text-sm align-middle">
+                  <td colSpan={10} className="py-12 text-center text-text-secondary text-xs sm:text-sm align-middle">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <GraduationCap size={36} className="text-primary shrink-0" />
                       <p className="font-medium">No alumni records matching the selected search query and filters.</p>

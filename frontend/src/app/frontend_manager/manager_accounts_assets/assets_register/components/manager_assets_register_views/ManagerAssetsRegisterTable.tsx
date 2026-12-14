@@ -78,7 +78,7 @@ export function ManagerAssetsRegisterTable({
           type="button"
           onClick={() => onToggleSort(field)}
           aria-pressed={isActive}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer ${
+          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer ${
             align === 'right' ? 'ml-auto' : ''
           }`}
           aria-label={`${label}, sort ${
@@ -88,14 +88,14 @@ export function ManagerAssetsRegisterTable({
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown
               size={14}
-              className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0"
+              className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0"
               aria-hidden="true"
             />
           )}
@@ -109,7 +109,7 @@ export function ManagerAssetsRegisterTable({
       <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead className="whitespace-nowrap">
-            <tr className="border-b border-border bg-surface-highlight/70 text-xs uppercase text-secondary font-semibold">
+            <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
               {renderSortableHeader('name', tManagerUi('asset_name'), 'left')}
               {renderSortableHeader('category', tManagerUi('category'), 'left')}
               {renderSortableHeader('purchaseDate', tManagerUi('purchase_date'), 'left')}
@@ -127,7 +127,7 @@ export function ManagerAssetsRegisterTable({
                 <td colSpan={7} className="p-8 text-center">
                   <ManagerAssetsRegisterEmptyState className="fin-empty-state">
                     <div className="fin-empty-state__icon flex justify-center py-2">
-                      <Package size={36} className="text-secondary/60" aria-hidden="true" />
+                      <Package size={36} className="text-text-secondary" aria-hidden="true" />
                     </div>
                     <p className="fin-empty-state__title">
                       {searchQuery ? 'No assets matching your search query.' : tManagerUi('no_assets_found')}

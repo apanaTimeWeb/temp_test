@@ -136,7 +136,7 @@ describe('Manager Members New Admission Audit Regression Tests', () => {
     );
     const content = readFileSync(enrollmentPath, 'utf8');
     expect(content).toContain('focus-visible:ring-2');
-    expect(content).toContain('focus-visible:ring-primary');
+    expect(content).toContain('focus-visible:ring-focus-ring');
   });
 
   it('BUG-05: ensures confirmation modal handles focus restoration on dismissal', () => {

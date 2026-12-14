@@ -96,23 +96,23 @@ export default function ManagerAttendanceQrScannerPage({
               </span>
             </div>
 
-            <p className="text-xs text-secondary">
+            <p className="text-xs text-text-secondary">
               Use this counter console when the camera hardware is offline, or when scanning students via USB handheld barcode reader or manual Smart ID lookup.
             </p>
 
             <div className="flex items-center gap-2 flex-wrap text-xs">
-              <span className="text-secondary font-medium">Quick Test:</span>
+              <span className="text-text-secondary font-medium">Quick Test:</span>
               <button
                 type="button"
                 onClick={() => setManualInput('LIB-001')}
-                className="px-2 py-1 rounded-lg bg-surface-highlight border border-border hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-surface-highlight border border-border hover:bg-surface-hover text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
               >
                 Morning: Rahul (LIB-001)
               </button>
               <button
                 type="button"
                 onClick={() => setManualInput('LIB-005')}
-                className="px-2 py-1 rounded-lg bg-surface-highlight border border-border hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-surface-highlight border border-border hover:bg-surface-hover text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
               >
                 Evening: Vikas (LIB-005)
               </button>
@@ -123,7 +123,7 @@ export default function ManagerAttendanceQrScannerPage({
                 Enter Smart ID / Scan Barcode / Student Name *
               </label>
               <div className="relative">
-                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
                 <input
                   maxLength={30}
                   id="manual-scan-input"
@@ -173,13 +173,13 @@ export default function ManagerAttendanceQrScannerPage({
                 >
                   {recentLog.action === 'CHECK_IN' ? '✓ GATE CHECK-IN VERIFIED' : '✓ GATE CHECK-OUT LOGGED'}
                 </span>
-                <span className="text-xs text-secondary font-mono">{recentLog.time}</span>
+                <span className="text-xs text-text-secondary font-mono">{recentLog.time}</span>
               </div>
               <p className="text-sm font-bold text-primary">{recentLog.studentName}</p>
               {recentLog.warningNote && (
                 <p className="text-micro font-semibold text-warning">{recentLog.warningNote}</p>
               )}
-              <div className="grid grid-cols-2 gap-2 text-xs text-secondary font-mono pt-1">
+              <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary font-mono pt-1">
                 <span>Smart ID: <strong className="text-primary">{recentLog.smartId}</strong></span>
                 <span>Seat: <strong className="text-primary">{recentLog.seat}</strong></span>
               </div>

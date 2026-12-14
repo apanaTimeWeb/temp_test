@@ -27,19 +27,19 @@ export default function ManagerFinanceTrustScoresKpiGrid({
         </svg>
         <div className="relative z-10">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-secondary uppercase tracking-wider">{scoredLabel}</span>
+            <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{scoredLabel}</span>
             <div className="fin-trust-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <Users size={20} />
             </div>
           </div>
           <div className="mt-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary font-sans">{scoredCount}</div>
-              <span className="text-micro font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-accent-subtle text-accent border border-accent/30">
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary font-sans">{scoredCount}</div>
+              <span className="text-micro font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-accent-subtle text-accent border border-accent">
                 Total Ranked
               </span>
             </div>
-            <p className="mt-1 text-xs text-secondary">Student profiles with reliability tracking</p>
+            <p className="mt-1 text-xs text-text-secondary">Student profiles with reliability tracking</p>
           </div>
         </div>
       </div>
@@ -50,7 +50,7 @@ export default function ManagerFinanceTrustScoresKpiGrid({
         </svg>
         <div className="relative z-10">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-secondary uppercase tracking-wider">{lowTrustLabel}</span>
+            <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{lowTrustLabel}</span>
             <div className="fin-trust-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <ShieldX size={20} />
             </div>
@@ -58,11 +58,11 @@ export default function ManagerFinanceTrustScoresKpiGrid({
           <div className="mt-3">
             <div className="flex items-center justify-between gap-2">
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-danger font-sans">{lowTrustCount}</div>
-              <span className="text-micro font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-danger-bg text-danger border border-danger/30">
+              <span className="text-micro font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-danger-bg text-danger border border-danger">
                 High Risk
               </span>
             </div>
-            <p className="mt-1 text-xs text-secondary">Low reliability profiles · Requires advance deposit</p>
+            <p className="mt-1 text-xs text-text-secondary">Low reliability profiles · Requires advance deposit</p>
           </div>
         </div>
       </div>
@@ -73,7 +73,7 @@ export default function ManagerFinanceTrustScoresKpiGrid({
         </svg>
         <div className="relative z-10">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-secondary uppercase tracking-wider">{avgLabel}</span>
+            <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{avgLabel}</span>
             <div className="fin-trust-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <ShieldCheck size={20} />
             </div>
@@ -83,11 +83,11 @@ export default function ManagerFinanceTrustScoresKpiGrid({
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-success font-sans">
                 {avgTrustScore}<span className="text-sm font-normal text-success opacity-70">/100</span>
               </div>
-              <span className="text-micro font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-success-bg text-success border border-success/30">
+              <span className="text-micro font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-success-bg text-success border border-success">
                 Campus Standing
               </span>
             </div>
-            <p className="mt-1 text-xs text-secondary">Campus-wide reliability benchmark</p>
+            <p className="mt-1 text-xs text-text-secondary">Campus-wide reliability benchmark</p>
           </div>
         </div>
       </div>

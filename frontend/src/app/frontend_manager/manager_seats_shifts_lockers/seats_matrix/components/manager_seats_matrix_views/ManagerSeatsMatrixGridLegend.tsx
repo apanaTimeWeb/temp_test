@@ -19,8 +19,8 @@ export function ManagerSeatsMatrixGridLegend() {
     <div className="p-3.5 sm:p-4 bg-card border border-border rounded-2xl shadow-sm space-y-3.5">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3.5 border-b border-border">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-          <span className="text-micro font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5 shrink-0">
-            <Armchair size={14} className="text-primary" /> Desk Status:
+          <span className="text-micro font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5 shrink-0">
+            <Armchair size={14} className="text-text-primary" /> Desk Status:
           </span>
           <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
             {LEGEND_ITEMS.map(({ cls, labelKey }) => (
@@ -36,15 +36,15 @@ export function ManagerSeatsMatrixGridLegend() {
                           : 'bg-text-muted border border-border'
                   }`}
                 />
-                <span className="text-primary font-semibold">{tManagerUi(labelKey)}</span>
+                <span className="text-text-primary font-semibold">{tManagerUi(labelKey)}</span>
               </div>
             ))}
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-          <span className="text-micro font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5 shrink-0">
-            <Clock size={13} className="text-primary" /> Shift LED Colors:
+          <span className="text-micro font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5 shrink-0">
+            <Clock size={13} className="text-text-primary" /> Shift LED Colors:
           </span>
           <div className="flex items-center gap-2 text-xs font-semibold">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-success-bg border border-success-border text-success">
@@ -61,24 +61,24 @@ export function ManagerSeatsMatrixGridLegend() {
 
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 text-xs">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-          <span className="text-micro font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5 shrink-0">
-            <Clock size={13} className="text-primary" /> 4 Daily Shifts (M/A/E/N):
+          <span className="text-micro font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5 shrink-0">
+            <Clock size={13} className="text-text-primary" /> 4 Daily Shifts (M/A/E/N):
           </span>
           <div className="flex flex-wrap items-center gap-2 font-medium">
             {SHIFT_CODE_BADGES.map((badge) => (
               <div key={badge.code} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border">
-                <span className="w-5 h-5 rounded font-mono font-bold text-micro flex items-center justify-center bg-primary-subtle text-primary border border-border">
+                <span className="w-5 h-5 rounded font-mono font-bold text-micro flex items-center justify-center bg-primary-subtle text-text-primary border border-border">
                   {badge.code}
                 </span>
-                <span className="text-primary font-semibold">{badge.name}</span>
-                <span className="text-micro text-secondary font-mono">{badge.hours}</span>
+                <span className="text-text-primary font-semibold">{badge.name}</span>
+                <span className="text-micro text-text-secondary font-mono">{badge.hours}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="text-micro text-secondary flex items-center gap-1.5 shrink-0 bg-surface px-3 py-1 rounded-lg border border-border">
-          <Info size={13} className="text-primary shrink-0" />
+        <div className="text-micro text-text-secondary flex items-center gap-1.5 shrink-0 bg-surface px-3 py-1 rounded-lg border border-border">
+          <Info size={13} className="text-text-primary shrink-0" />
           <span>Each desk supports 4 daily shifts. Green LED = shift is vacant; Red LED = shift is booked.</span>
         </div>
       </div>

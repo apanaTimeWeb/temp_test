@@ -107,22 +107,22 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
         role="dialog"
         aria-modal="true"
         aria-label="A4 Noticeboard Flyer Generator"
-        className="relative w-full max-w-5xl rounded-2xl border border-border bg-card text-primary shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]"
+        className="relative w-full max-w-5xl rounded-2xl border border-border bg-card text-text-primary shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-surface shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-warning/15 text-warning flex items-center justify-center border border-warning/30">
+            <div className="w-9 h-9 rounded-xl bg-warning-bg text-warning flex items-center justify-center border border-warning">
               <FileText size={18} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-primary">A4 Noticeboard Flyer Generator</h2>
-                <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-success/15 text-success border border-success/30">
+                <h2 className="text-base font-bold text-text-primary">A4 Noticeboard Flyer Generator</h2>
+                <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-success-bg text-success border border-success">
                   Printable Notice
                 </span>
               </div>
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-text-secondary">
                 फिजिकल नोटिस बोर्ड या शीशे पर लगाने के लिए सुंदर A4 साइज का नोटिस प्रिंट करें
               </p>
             </div>
@@ -131,7 +131,7 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg border border-border text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -185,7 +185,7 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
               Close
             </button>

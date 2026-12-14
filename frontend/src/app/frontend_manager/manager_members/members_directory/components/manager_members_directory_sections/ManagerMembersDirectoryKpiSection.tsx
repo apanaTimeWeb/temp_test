@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Render the members directory kpi section section of the components feature. It does not own backend persistence or cross-feature business logic.
+﻿// RESPONSIBILITY: Render the members directory kpi section section of the components feature. It does not own backend persistence or cross-feature business logic.
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
 import type { ManagerMembersDirectoryKpiSectionProps, ManagerMembersDirectoryTab } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { UserCheck,UserMinus,Users,UserX } from 'lucide-react';
@@ -24,16 +24,16 @@ export function ManagerMembersDirectoryKpiSection({
       value: totalMembers,
       icon: Users,
       iconColor: 'text-primary',
-      iconBg: 'bg-primary-subtle border border-primary/30',
+      iconBg: 'bg-primary-subtle border border-primary',
       valueColor: 'text-primary',
       badge: timeHorizonLabel,
-      badgeStyle: 'bg-primary-subtle text-primary border border-primary/30',
+      badgeStyle: 'bg-primary-subtle text-primary border border-primary',
       subtext: 'All registered members',
       strokeClass: 'text-primary',
-      unselectedBg: 'border-primary/30 md-kpi-total-idle hover:border-primary/60 shadow-lg',
+      unselectedBg: 'border-primary md-kpi-total-idle hover:border-primary shadow-lg',
       activeBorder: 'border-2 border-primary shadow-xl md-kpi-total-active',
       activeTopBar: 'bg-primary md-kpi-total-bar',
-      activeTag: 'bg-primary-subtle text-primary border border-primary/50',
+      activeTag: 'bg-primary-subtle text-primary border border-primary',
     },
     {
       id: 'active',
@@ -42,16 +42,16 @@ export function ManagerMembersDirectoryKpiSection({
       value: activeMembers,
       icon: UserCheck,
       iconColor: 'text-success',
-      iconBg: 'bg-success-bg border border-success/30',
+      iconBg: 'bg-success-bg border border-success',
       valueColor: 'text-success',
       badge: `${activeRate} Active`,
-      badgeStyle: 'bg-success-bg text-success border border-success/30',
+      badgeStyle: 'bg-success-bg text-success border border-success',
       subtext: 'Valid subscriptions',
       strokeClass: 'text-success',
-      unselectedBg: 'border-success/30 md-kpi-active-idle hover:border-success/60 shadow-lg',
+      unselectedBg: 'border-success md-kpi-active-idle hover:border-success shadow-lg',
       activeBorder: 'border-2 border-success shadow-xl md-kpi-active-sel',
       activeTopBar: 'bg-success md-kpi-active-bar',
-      activeTag: 'bg-success-bg text-success border border-success/50',
+      activeTag: 'bg-success-bg text-success border border-success',
     },
     {
       id: 'expired',
@@ -60,16 +60,16 @@ export function ManagerMembersDirectoryKpiSection({
       value: expiredMembers,
       icon: UserX,
       iconColor: 'text-danger',
-      iconBg: 'bg-danger-bg border border-danger/30',
+      iconBg: 'bg-danger-bg border border-danger',
       valueColor: expiredMembers > 0 ? 'text-danger' : 'text-primary',
       badge: expiredMembers > 0 ? `${expiredMembers} Expired` : '0 Expired',
-      badgeStyle: 'bg-danger-bg text-danger border border-danger/30',
+      badgeStyle: 'bg-danger-bg text-danger border border-danger',
       subtext: 'Needs renewal',
       strokeClass: 'text-danger',
-      unselectedBg: 'border-danger/30 md-kpi-expired-idle hover:border-danger/60 shadow-lg',
+      unselectedBg: 'border-danger md-kpi-expired-idle hover:border-danger shadow-lg',
       activeBorder: 'border-2 border-danger shadow-xl md-kpi-expired-sel',
       activeTopBar: 'bg-danger md-kpi-expired-bar',
-      activeTag: 'bg-danger-bg text-danger border border-danger/50',
+      activeTag: 'bg-danger-bg text-danger border border-danger',
     },
     {
       id: 'suspended',
@@ -78,16 +78,16 @@ export function ManagerMembersDirectoryKpiSection({
       value: suspendedMembers,
       icon: UserMinus,
       iconColor: 'text-warning',
-      iconBg: 'bg-warning-bg border border-warning/30',
+      iconBg: 'bg-warning-bg border border-warning',
       valueColor: suspendedMembers > 0 ? 'text-warning' : 'text-primary',
       badge: suspendedMembers > 0 ? `${suspendedMembers} On Hold` : '0 On Hold',
-      badgeStyle: 'bg-warning-bg text-warning border border-warning/30',
+      badgeStyle: 'bg-warning-bg text-warning border border-warning',
       subtext: 'Account on hold',
       strokeClass: 'text-warning',
-      unselectedBg: 'border-warning/30 md-kpi-suspended-idle hover:border-warning/60 shadow-lg',
+      unselectedBg: 'border-warning md-kpi-suspended-idle hover:border-warning shadow-lg',
       activeBorder: 'border-2 border-warning shadow-xl md-kpi-suspended-sel',
       activeTopBar: 'bg-warning md-kpi-suspended-bar',
-      activeTag: 'bg-warning-bg text-warning border border-warning/50',
+      activeTag: 'bg-warning-bg text-warning border border-warning',
     },
   ];
 
@@ -120,7 +120,7 @@ export function ManagerMembersDirectoryKpiSection({
 
             <div className="flex items-center justify-between gap-2 min-w-0 relative z-10">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-primary' : 'text-secondary'}`}>
+                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-primary' : 'text-text-secondary'}`}>
                   {kpi.label}
                 </span>
                 {isSelected && (
@@ -146,7 +146,7 @@ export function ManagerMembersDirectoryKpiSection({
                   {kpi.badge}
                 </span>
               </div>
-              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-primary font-medium' : 'text-secondary'}`}>
+              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-primary font-medium' : 'text-text-secondary'}`}>
                 {kpi.subtext}
               </p>
             </div>

@@ -41,7 +41,7 @@ export default function ManagerCommunicationWhatsappLogsNativeTable<T extends ob
   return <div className="w-full min-w-0">
     <div className="w-full overflow-x-auto">
       <table className="w-full border-collapse text-left" aria-rowcount={rows.length + 1}>
-        <thead><tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold">
+        <thead><tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
           {columns.map((column, index) => <th key={column.field ?? column.headerName ?? JSON.stringify(column)} scope="col" aria-sort={sortField === column.field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="px-3 py-3 font-semibold whitespace-nowrap">
             {column.field && column.sortable !== false ? (
               <button
@@ -53,12 +53,12 @@ export default function ManagerCommunicationWhatsappLogsNativeTable<T extends ob
                 <span>{column.headerName ?? column.field}</span>
                 {sortField === column.field ? (
                   sortDirection === 'asc' ? (
-                    <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+                    <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
                   ) : (
-                    <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+                    <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
                   )
                 ) : (
-                  <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+                  <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
                 )}
               </button>
             ) : (column.headerName ?? column.field ?? '—')}
@@ -75,14 +75,14 @@ export default function ManagerCommunicationWhatsappLogsNativeTable<T extends ob
         </tr>)}</tbody>
       </table>
     </div>
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-3 py-3 text-sm text-secondary">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-3 py-3 text-sm text-text-secondary">
       <span>
         {(labels as { previous?: string; next?: string; range?: (s: number, e: number, t: number) => string } | undefined)?.range?.(rows.length === 0 ? 0 : effectivePage * pageSize + 1, Math.min((effectivePage + 1) * pageSize, rows.length), rows.length)
           ?? `Showing ${rows.length === 0 ? 0 : effectivePage * pageSize + 1}–${Math.min((effectivePage + 1) * pageSize, rows.length)} of ${rows.length} results`}
       </span>
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-1.5">
-          <label htmlFor="rows-per-page-managercommunicationwhatsapplogsnativetable" className="text-xs text-secondary whitespace-nowrap">
+          <label htmlFor="rows-per-page-managercommunicationwhatsapplogsnativetable" className="text-xs text-text-secondary whitespace-nowrap">
             Rows per page:
           </label>
           <select
@@ -92,7 +92,7 @@ export default function ManagerCommunicationWhatsappLogsNativeTable<T extends ob
               setPageSize(Number(e.target.value));
               setPage(0);
             }}
-            className="rounded border border-border bg-surface px-2 py-1 text-xs text-primary"
+            className="rounded border border-border bg-surface px-2 py-1 text-xs text-text-primary"
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
@@ -108,7 +108,7 @@ export default function ManagerCommunicationWhatsappLogsNativeTable<T extends ob
           >
             {labels?.previous ?? 'Previous page'}
           </button>
-          <span className="text-xs text-secondary px-1">
+          <span className="text-xs text-text-secondary px-1">
             Page {effectivePage + 1} of {pageCount}
           </span>
           <button

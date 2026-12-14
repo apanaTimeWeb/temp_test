@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {
 MANAGER_MEMBERSHIP_TYPE_OPTIONS,
@@ -64,7 +64,7 @@ export function ManagerMembersDirectoryFilterBar({
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer p-0.5"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer p-0.5"
             title="Clear search"
           >
             <X size={13} />
@@ -77,7 +77,7 @@ export function ManagerMembersDirectoryFilterBar({
         aria-label="Filter by membership plan"
         value={planFilter}
         onChange={(e) => setPlanFilter(e.target.value)}
-        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-primary shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Plans</option>
         {MANAGER_MEMBERSHIP_TYPE_OPTIONS.map((opt) => (
@@ -92,7 +92,7 @@ export function ManagerMembersDirectoryFilterBar({
         aria-label="Filter by shift"
         value={shiftFilter}
         onChange={(e) => setShiftFilter(e.target.value)}
-        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-primary shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Shifts</option>
         <option value="Morning">Morning Shift</option>
@@ -107,7 +107,7 @@ export function ManagerMembersDirectoryFilterBar({
         aria-label="Filter by gender"
         value={genderFilter}
         onChange={(e) => setGenderFilter(e.target.value)}
-        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-primary shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Genders</option>
         {MANAGER_MEMBERS_GENDER_OPTIONS.map((opt) => (
@@ -122,7 +122,7 @@ export function ManagerMembersDirectoryFilterBar({
         aria-label="Filter by validity expiration"
         value={expiryFilter}
         onChange={(e) => setExpiryFilter(e.target.value)}
-        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-primary shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Expiry Dates</option>
         <option value="7days">Expiring within 7 Days</option>
@@ -135,7 +135,7 @@ export function ManagerMembersDirectoryFilterBar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-danger-bg text-danger border border-danger/40 hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-danger-bg text-danger border border-danger hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
             title="Clear all active filters"
           >
             <RotateCcw size={13} />
@@ -148,7 +148,7 @@ export function ManagerMembersDirectoryFilterBar({
             type="button"
             onClick={onOpenBulkWhatsApp}
             disabled={(filteredCount ?? 0) === 0}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-success/30 bg-success-bg text-success hover:text-primary-foreground hover:bg-success hover:border-success motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-success bg-success-bg text-success hover:text-on-primary hover:bg-success hover:border-success motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title="Send Bulk WhatsApp to Filtered Members"
           >
             <MessageSquare size={14} />
@@ -160,7 +160,7 @@ export function ManagerMembersDirectoryFilterBar({
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-primary/30 bg-primary-subtle text-primary hover:text-primary-foreground hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-primary bg-primary-subtle text-primary hover:text-on-primary hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
             title="Export Filtered Students List as CSV"
           >
             <Download size={14} />

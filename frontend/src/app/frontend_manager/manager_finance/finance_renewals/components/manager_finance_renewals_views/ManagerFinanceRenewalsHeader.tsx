@@ -45,7 +45,7 @@ export default function ManagerFinanceRenewalsHeader({
       <div>
         <div className="flex items-center gap-3">
           <h1 className="fin-page-title">{renewalsTitle}</h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
             <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
             Active Renewal Desk
           </span>
@@ -71,31 +71,31 @@ export default function ManagerFinanceRenewalsHeader({
         <button
           type="button"
           onClick={onImportClick}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
           title={importLabel}
         >
-          <Upload size={13} className="text-secondary" />
+          <Upload size={13} className="text-text-secondary" />
           <span>{importLabel}</span>
         </button>
         <button
           type="button"
           onClick={onExportCsv}
           disabled={!hasVisibleRows}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           title="Export CSV"
         >
-          <Download size={13} className="text-secondary" />
+          <Download size={13} className="text-text-secondary" />
           <span>Export CSV</span>
         </button>
         <button
           type="button"
           onClick={onPrint}
           disabled={!hasVisibleRows}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           title="Print Renewals"
           data-testid="manager-finance-renewals-print"
         >
-          <Printer size={13} className="text-secondary" />
+          <Printer size={13} className="text-text-secondary" />
           <span>Print</span>
         </button>
         <div className="flex items-center gap-1.5 pl-3 border-l border-border">

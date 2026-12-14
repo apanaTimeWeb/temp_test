@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 // RESPONSIBILITY: Render the members new admission admission enrollment section with multi-shift support.
 import {
   MANAGER_ADMISSION_FLOOR_OPTIONS,
@@ -100,7 +100,7 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
               <Clock size={16} className="text-primary" />
               <span>Shift Selection (Multiple Allowed)</span>
             </span>
-            <span className="text-xs text-secondary font-normal">
+            <span className="text-xs text-text-secondary font-normal">
               {selectedShifts.length > 1 ? `Multi-Shift (${selectedShifts.length} selected)` : 'Select one or more shifts'}
             </span>
           </label>
@@ -114,8 +114,8 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
                   key={shift.id}
                   onClick={() => handleToggleShift(shift.id)}
                   aria-pressed={isSelected}
-                  className={`p-3 rounded-xl border text-left flex flex-col justify-between motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 outline-none cursor-pointer ${isSelected
-                    ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-primary'
+                  className={`p-3 rounded-xl border text-left flex flex-col justify-between motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none cursor-pointer ${isSelected
+                    ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-focus-ring'
                     : 'border-border bg-card hover:bg-floating'
                     }`}
                 >
@@ -123,13 +123,13 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
                     <span className={`text-sm font-bold ${isSelected ? 'text-primary' : 'text-primary'}`}>
                       {shift.name}
                     </span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${isSelected ? 'bg-primary text-on-primary' : 'bg-floating text-secondary'
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${isSelected ? 'bg-primary text-on-primary' : 'bg-floating text-text-secondary'
                       }`}>
                       {isSelected ? <Check size={12} className="inline mr-0.5" /> : null}
                       {`${formatAdmissionInr(shift.monthlyPrice)}/mo`}
                     </span>
                   </div>
-                  <span className="text-xs text-secondary">{shift.hours}</span>
+                  <span className="text-xs text-text-secondary">{shift.hours}</span>
                 </button>
               );
             })}
@@ -137,7 +137,7 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
 
           {selectedShifts.length > 0 && (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs min-w-0 w-full">
-              <span className="text-secondary font-medium min-w-0 break-words">
+              <span className="text-text-secondary font-medium min-w-0 break-words">
                 Selected: <strong className="text-primary">{selectedShifts.join(' + ')}</strong>
                 {selectedShifts.length > 1 && !selectedShifts.includes('Full Day') ? (
                   <span className="ml-1 text-success-text font-bold">({pricingConfig.multiShiftDiscountPercent}% Combo Discount Applies)</span>

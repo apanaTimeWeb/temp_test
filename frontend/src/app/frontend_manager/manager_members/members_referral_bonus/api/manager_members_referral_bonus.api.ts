@@ -1,20 +1,51 @@
 import { MANAGER_MEMBERS_REFERRAL_BONUS_API } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.url_config';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  ManagerMembersReferralApproveResponseSchema,
+  ManagerMembersReferralCreateResponseSchema,
+  ManagerMembersReferralListSchema,
+  ManagerMembersReferralMembersListSchema,
+} from '@/app/frontend_manager/manager_members/members_referral_bonus/schemas/ManagerMembersReferralBonusApiSchema';
+import { apiFetch, type ApiResponse } from '@/lib/api';
+
+const HTTP_BAD_GATEWAY = 502;
+
+function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
+  return {
+    success: false,
+    data: null,
+    message: 'Unexpected response format from referral bonus service.',
+    errorCode: 'INVALID_RESPONSE_SCHEMA',
+    statusCode: HTTP_BAD_GATEWAY,
+    requestId,
+  };
+}
 
 export async function fetchManagerReferralBonuses() {
-  return apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.LIST, { method: 'GET' });
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.LIST, { method: 'GET' });
+  if (!res.success) return res;
+  const parsed = ManagerMembersReferralListSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse(res.requestId);
+  return { ...res, data: parsed.data };
 }
 
 export async function fetchManagerReferralBonusMembers() {
-  return apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.MEMBERS_DIRECTORY, { method: 'GET' });
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.MEMBERS_DIRECTORY, { method: 'GET' });
+  if (!res.success) return res;
+  const parsed = ManagerMembersReferralMembersListSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse(res.requestId);
+  return { ...res, data: parsed.data };
 }
 
-export async function approveManagerReferralBonus(id: string, idempotencyKey?: string) {
-  return apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.APPROVE(id), {
+export async function approveManagerReferralBonus(id: string, idempotencyKey: string) {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.APPROVE(id), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({}),
   });
+  if (!res.success) return res;
+  const parsed = ManagerMembersReferralApproveResponseSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse(res.requestId);
+  return { ...res, data: parsed.data };
 }
 
 export async function createManagerReferralBonus(
@@ -23,11 +54,15 @@ export async function createManagerReferralBonus(
     referredMemberName: string;
     bonusMinor: number;
   },
-  idempotencyKey?: string,
+  idempotencyKey: string,
 ) {
-  return apiFetch<Record<string, unknown>>(MANAGER_MEMBERS_REFERRAL_BONUS_API.CREATE, {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.CREATE, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
+  if (!res.success) return res;
+  const parsed = ManagerMembersReferralCreateResponseSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<{ id: string }>(res.requestId);
+  return { ...res, data: parsed.data };
 }

@@ -31,9 +31,9 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-2.5 rounded-lg bg-primary-subtle border border-primary/20 gap-2">
+          <div className="flex items-center justify-between p-2.5 rounded-lg bg-primary-subtle border border-primary gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-md bg-primary-subtle text-primary flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-md bg-primary-subtle text-text-primary flex items-center justify-center shrink-0">
                 <Mail size={13} />
               </div>
               <div className="min-w-0">
@@ -43,7 +43,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
             </div>
             <a
               href={`mailto:${branchData.email}`}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-primary-subtle hover:opacity-80 text-primary text-micro font-semibold motion-safe:transition-all shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-primary-subtle hover:opacity-80 text-text-primary text-micro font-semibold motion-safe:transition-all shrink-0 cursor-pointer"
             >
               <span>Email</span>
               <ArrowUpRight size={11} />

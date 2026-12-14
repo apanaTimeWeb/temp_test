@@ -27,14 +27,14 @@ export function ManagerSeatsMatrixModalConfigTab({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1">
-        <label htmlFor="seat-config-wing" className="text-xs font-semibold text-secondary uppercase block">
+        <label htmlFor="seat-config-wing" className="text-xs font-semibold text-text-secondary uppercase block">
           Floor / Reading Hall
         </label>
         <select
           id="seat-config-wing"
           value={configuredWing}
           onChange={(e) => setConfiguredWing(e.target.value)}
-          className="mgr-select text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-primary cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
+          className="mgr-select text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-text-primary cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
         >
           <option value="Ground Floor — AC Silent Reading Hall">Ground Floor — AC Silent Reading Hall</option>
           <option value="Ground Floor — Discussion & Group Area">Ground Floor — Discussion & Group Area</option>
@@ -51,29 +51,29 @@ export function ManagerSeatsMatrixModalConfigTab({
           type="checkbox"
           checked={hasSocket}
           onChange={(e) => setHasSocket(e.target.checked)}
-          className="rounded border-border text-primary focus:ring-primary h-4 w-4 cursor-pointer"
+          className="rounded border-border text-text-primary focus:ring-primary h-4 w-4 cursor-pointer"
         />
-        <label htmlFor="seat-config-socket" className="text-xs font-medium text-primary flex items-center gap-2 cursor-pointer select-none">
+        <label htmlFor="seat-config-socket" className="text-xs font-medium text-text-primary flex items-center gap-2 cursor-pointer select-none">
           <Zap size={15} className="text-warning shrink-0" />
           <span>Dedicated Electrical Power Socket Available</span>
         </label>
       </div>
 
       <div className="p-3.5 rounded-xl bg-surface border border-border text-xs space-y-1.5">
-        <p className="font-bold text-primary">Physical Desk Specifications</p>
-        <p className="text-secondary">
-          • Seat Numbering: <span className="font-mono font-bold text-primary">{selectedSeat.id}</span>
+        <p className="font-bold text-text-primary">Physical Desk Specifications</p>
+        <p className="text-text-secondary">
+          • Seat Numbering: <span className="font-mono font-bold text-text-primary">{selectedSeat.id}</span>
         </p>
-        <p className="text-secondary">• Desk Type: Standard Study Carrel with Privacy Partition</p>
-        <p className="text-secondary">
-          • Current Status: <span className="capitalize font-semibold text-primary">{selectedSeat.status}</span>
+        <p className="text-text-secondary">• Desk Type: Standard Study Carrel with Privacy Partition</p>
+        <p className="text-text-secondary">
+          • Current Status: <span className="capitalize font-semibold text-text-primary">{selectedSeat.status}</span>
         </p>
       </div>
 
       <div className="flex gap-2.5 pt-2">
         <button
           type="button"
-          className="mgr-btn-ghost flex-1 h-9 text-xs font-semibold rounded-xl border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+          className="mgr-btn-ghost flex-1 h-9 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
           onClick={onBack}
         >
           Back to Actions

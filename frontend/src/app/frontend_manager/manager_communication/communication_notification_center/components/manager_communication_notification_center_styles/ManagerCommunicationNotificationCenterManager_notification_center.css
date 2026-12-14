@@ -535,8 +535,8 @@
     height: 100% !important;
     margin: 0 !important;
     padding: 28px !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
+    background: var(--color-text-primary) !important;
+    color: var(--color-card) !important;
     box-shadow: none !important;
     page-break-after: avoid !important;
     page-break-inside: avoid !important;
@@ -548,108 +548,108 @@
 
 .mnc-tab--indigo {
   background-color: rgba(99, 102, 241, 0.25);
-  border-color: #6366f1;
-  color: #e0e7ff;
+  border-color: var(--color-primary);
+  color: var(--color-primary-subtle);
   box-shadow: 0 0 16px rgba(99, 102, 241, 0.5);
 }
 .mnc-tab-badge--indigo {
   background-color: rgba(99, 102, 241, 0.5);
-  color: #ffffff;
-  border-color: #6366f1;
+  color: var(--color-text-primary);
+  border-color: var(--color-primary);
 }
 
 .mnc-tab--emerald {
   background-color: rgba(16, 185, 129, 0.25);
-  border-color: #10b981;
-  color: #d1fae5;
+  border-color: var(--color-success);
+  color: var(--color-success-bg);
   box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
 }
 .mnc-tab-badge--emerald {
   background-color: rgba(16, 185, 129, 0.5);
-  color: #ffffff;
-  border-color: #10b981;
+  color: var(--color-text-primary);
+  border-color: var(--color-success);
 }
 
 .mnc-tab--cyan {
   background-color: rgba(6, 182, 212, 0.25);
-  border-color: #06b6d4;
-  color: #cffafe;
+  border-color: var(--color-info);
+  color: var(--color-info-text);
   box-shadow: 0 0 16px rgba(6, 182, 212, 0.5);
 }
 .mnc-tab-badge--cyan {
   background-color: rgba(6, 182, 212, 0.5);
-  color: #ffffff;
-  border-color: #06b6d4;
+  color: var(--color-text-primary);
+  border-color: var(--color-info);
 }
 
 .mnc-channel--emerald {
   background-color: rgba(16, 185, 129, 0.22);
-  border-color: #10b981;
+  border-color: var(--color-success);
   box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
-  color: #d1fae5;
+  color: var(--color-success-bg);
 }
 .mnc-channel--amber {
   background-color: rgba(245, 158, 11, 0.22);
-  border-color: #f59e0b;
+  border-color: var(--color-warning);
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
-  color: #fef3c7;
+  color: var(--color-warning-bg);
 }
 .mnc-channel--sky {
   background-color: rgba(14, 165, 233, 0.22);
-  border-color: #0ea5e9;
+  border-color: var(--color-info);
   box-shadow: 0 0 14px rgba(14, 165, 233, 0.45);
-  color: #e0f2fe;
+  color: var(--color-info-bg);
 }
 
 .mnc-chip--indigo-sm {
   background-color: rgba(99, 102, 241, 0.22);
-  border-color: #6366f1;
-  color: #e0e7ff;
+  border-color: var(--color-primary);
+  color: var(--color-primary-subtle);
   box-shadow: 0 0 14px rgba(99, 102, 241, 0.45);
 }
 .mnc-chip--indigo {
   background-color: rgba(99, 102, 241, 0.25);
-  border-color: #6366f1;
-  color: #e0e7ff;
+  border-color: var(--color-primary);
+  color: var(--color-primary-subtle);
   box-shadow: 0 0 16px rgba(99, 102, 241, 0.5);
 }
 .mnc-chip--emerald {
   background-color: rgba(16, 185, 129, 0.25);
-  border-color: #10b981;
-  color: #d1fae5;
+  border-color: var(--color-success);
+  color: var(--color-success-bg);
   box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
 }
 .mnc-chip--amber {
   background-color: rgba(245, 158, 11, 0.25);
-  border-color: #f59e0b;
-  color: #fef3c7;
+  border-color: var(--color-warning);
+  color: var(--color-warning-bg);
   box-shadow: 0 0 16px rgba(245, 158, 11, 0.5);
 }
 .mnc-chip--sky {
   background-color: rgba(14, 165, 233, 0.25);
-  border-color: #0ea5e9;
-  color: #e0f2fe;
+  border-color: var(--color-info);
+  color: var(--color-info-bg);
   box-shadow: 0 0 16px rgba(14, 165, 233, 0.5);
 }
 .mnc-chip--rose {
   background-color: rgba(244, 63, 94, 0.25);
-  border-color: #f43f5e;
-  color: #ffe4e6;
+  border-color: var(--color-danger);
+  color: var(--color-danger-bg);
   box-shadow: 0 0 16px rgba(244, 63, 94, 0.5);
 }
 
 .mnc-alert--emerald {
   background-color: rgba(16, 185, 129, 0.18);
-  border-color: #10b981;
+  border-color: var(--color-success);
   box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
 }
 .mnc-alert--amber {
   background-color: rgba(245, 158, 11, 0.18);
-  border-color: #f59e0b;
+  border-color: var(--color-warning);
   box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
 }
 .mnc-alert--rose {
   background-color: rgba(244, 63, 94, 0.18);
-  border-color: #f43f5e;
+  border-color: var(--color-danger);
   box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);
 }

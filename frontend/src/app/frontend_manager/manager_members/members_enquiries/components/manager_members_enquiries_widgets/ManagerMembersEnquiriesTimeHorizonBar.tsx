@@ -25,7 +25,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
     <div className="menq-surface-card w-full max-w-full min-w-0 rounded-2xl border p-3.5 sm:p-4 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div className="flex items-center gap-2">
         <Calendar size={16} className="text-primary shrink-0" />
-        <span className="text-xs font-bold uppercase tracking-wider text-secondary">
+        <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
           Pipeline Time Horizon:
         </span>
       </div>
@@ -40,8 +40,8 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
               onClick={() => setTimeHorizon(opt.id)}
               className={`min-h-8 flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-lg motion-safe:transition-all cursor-pointer whitespace-nowrap ${
                 timeHorizon === opt.id
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-secondary hover:text-primary hover:bg-primary-subtle'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'text-text-secondary hover:text-primary hover:bg-primary-subtle'
               }`}
             >
               {opt.label}
@@ -52,8 +52,8 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
         {/* Inline Custom Date Inputs if Custom Range is active */}
         {timeHorizon === 'custom' && (
           <div className="menq-inset-bar flex items-center gap-2 flex-wrap text-xs p-1.5 rounded-xl border">
-            <label className="flex items-center gap-1.5 text-secondary">
-              <span className="text-micro font-medium text-secondary">From:</span>
+            <label className="flex items-center gap-1.5 text-text-secondary">
+              <span className="text-micro font-medium text-text-secondary">From:</span>
               <input maxLength={100}
                 type="date"
                 value={customStartDate}
@@ -61,8 +61,8 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
                 className="menq-date-input px-2 py-1 border rounded-lg text-xs text-primary outline-none focus:border-primary"
               />
             </label>
-            <label className="flex items-center gap-1.5 text-secondary">
-              <span className="text-micro font-medium text-secondary">To:</span>
+            <label className="flex items-center gap-1.5 text-text-secondary">
+              <span className="text-micro font-medium text-text-secondary">To:</span>
               <input maxLength={100}
                 type="date"
                 value={customEndDate}
@@ -77,7 +77,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
                   setCustomStartDate('');
                   setCustomEndDate('');
                 }}
-                className="p-1 text-secondary hover:text-danger motion-safe:transition-colors"
+                className="p-1 text-text-secondary hover:text-danger motion-safe:transition-colors"
                 title="Clear custom dates"
               >
                 <X size={13} />

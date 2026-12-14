@@ -49,11 +49,11 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-primary flex items-center gap-2">
+          <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
             <History size={18} className="text-warning" />
             <span>Recent Login Activity</span>
           </h2>
-          <p className="text-xs text-secondary mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             Security audit logs of authentication attempts to your manager profile.
           </p>
         </div>
@@ -62,7 +62,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           <button
             type="button" onClick={() => { setFilter('all'); setPage(0); }}
             className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-              filter === 'all' ? 'bg-warning-bg text-warning border border-warning/30' : 'text-secondary hover:text-primary'
+              filter === 'all' ? 'bg-warning-bg text-warning border border-warning' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             All ({counts.all})
@@ -70,7 +70,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           <button
             type="button" onClick={() => { setFilter('success'); setPage(0); }}
             className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-              filter === 'success' ? 'bg-success-bg text-success border border-success/30' : 'text-secondary hover:text-primary'
+              filter === 'success' ? 'bg-success-bg text-success border border-success' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             Success ({counts.success})
@@ -78,7 +78,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           <button
             type="button" onClick={() => { setFilter('failed'); setPage(0); }}
             className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-              filter === 'failed' ? 'bg-danger-bg text-danger border border-danger/30' : 'text-secondary hover:text-primary'
+              filter === 'failed' ? 'bg-danger-bg text-danger border border-danger' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             Blocked / Failed ({counts.failed})
@@ -88,14 +88,14 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
 
       {filteredHistory.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-6 text-center">
-          <p className="text-xs text-secondary">No login records found for this filter.</p>
+          <p className="text-xs text-text-secondary">No login records found for this filter.</p>
         </div>
       ) : (
         <>
           <div className="mgr-sec-panel-surface hidden md:block overflow-hidden rounded-xl border">
             <div className="w-full overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-border bg-surface-highlight text-micro font-semibold text-secondary whitespace-nowrap">
+                <thead className="border-b border-border bg-surface-highlight text-micro font-semibold text-text-secondary whitespace-nowrap">
                   <tr>
                     <th className="px-4 py-2.5">Timestamp</th>
                     <th className="px-4 py-2.5">Status</th>
@@ -108,34 +108,34 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                 <tbody className="divide-y divide-border">
                   {paginatedHistory.map((item) => (
                     <tr key={item.id} className="hover:bg-surface-hover motion-safe:transition-colors">
-                      <td className="whitespace-nowrap px-4 py-3 font-medium text-primary">{item.timestamp}</td>
+                      <td className="whitespace-nowrap px-4 py-3 font-medium text-text-primary">{item.timestamp}</td>
                       <td className="whitespace-nowrap px-4 py-3">
                         {item.status === 'success' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success-bg px-2 py-0.2 text-micro font-bold text-success">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.2 text-micro font-bold text-success">
                             <CheckCircle2 size={10} /> Success
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-danger/30 bg-danger-bg px-2 py-0.2 text-micro font-bold text-danger">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.2 text-micro font-bold text-danger">
                             <XCircle size={10} /> Failed
                           </span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-primary">
+                      <td className="whitespace-nowrap px-4 py-3 text-text-primary">
                         <div className="flex items-center gap-1.5">
-                          <Laptop size={13} className="text-secondary" />
+                          <Laptop size={13} className="text-text-secondary" />
                           <span>{item.device}</span>
-                          <span className="text-secondary">({item.browser})</span>
+                          <span className="text-text-secondary">({item.browser})</span>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-micro text-secondary">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-micro text-text-secondary">
                         <div className="flex items-center gap-1">
-                          <Globe size={11} className="text-secondary" />
+                          <Globe size={11} className="text-text-secondary" />
                           <span>{item.ip}</span>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-secondary">
+                      <td className="whitespace-nowrap px-4 py-3 text-text-secondary">
                         <div className="flex items-center gap-1">
-                          <MapPin size={11} className="text-secondary" />
+                          <MapPin size={11} className="text-text-secondary" />
                           <span>{item.location}</span>
                         </div>
                       </td>
@@ -146,7 +146,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                             {item.failureReason}
                           </span>
                         ) : (
-                          <span className="text-secondary">Authorized login session</span>
+                          <span className="text-text-secondary">Authorized login session</span>
                         )}
                       </td>
                     </tr>
@@ -160,23 +160,23 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             {paginatedHistory.map((item) => (
               <div key={item.id} className="mgr-sec-panel-surface rounded-xl border p-3 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-primary">{item.timestamp}</span>
+                  <span className="font-semibold text-text-primary">{item.timestamp}</span>
                   {item.status === 'success' ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success/30 px-2 py-0.2 text-micro font-bold text-success">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.2 text-micro font-bold text-success">
                       <CheckCircle2 size={10} /> Success
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-danger-bg border border-danger/30 px-2 py-0.2 text-micro font-bold text-danger">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-danger-bg border border-danger px-2 py-0.2 text-micro font-bold text-danger">
                       <XCircle size={10} /> Failed
                     </span>
                   )}
                 </div>
-                <div className="text-primary flex items-center gap-1.5">
-                  <Laptop size={12} className="text-secondary" />
+                <div className="text-text-primary flex items-center gap-1.5">
+                  <Laptop size={12} className="text-text-secondary" />
                   <span>{item.device}</span>
-                  <span className="text-secondary">({item.browser})</span>
+                  <span className="text-text-secondary">({item.browser})</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-micro text-secondary pt-1 border-t border-border">
+                <div className="flex flex-wrap items-center gap-3 text-micro text-text-secondary pt-1 border-t border-border">
                   <span className="font-mono">{item.ip}</span>
                   <span>•</span>
                   <span>{item.location}</span>
@@ -191,17 +191,17 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             ))}
           </div>
 
-          <div className="mgr-sec-panel-surface flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs text-secondary">
+          <div className="mgr-sec-panel-surface flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs text-text-secondary">
             <div className="flex items-center gap-3">
               <span>
                 {filteredHistory.length === 0 ? 'Showing 0 records' : `Showing ${startItem}–${endItem} of ${filteredHistory.length} records`}
               </span>
               <div className="flex items-center gap-1.5 ml-2">
-                <span className="text-micro text-secondary">Rows:</span>
+                <span className="text-micro text-text-secondary">Rows:</span>
                 <select
                   value={pageSize}
                   onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}
-                  className="rounded-lg border border-border bg-surface px-2 py-1 text-xs text-primary focus:outline-none cursor-pointer"
+                  className="rounded-lg border border-border bg-surface px-2 py-1 text-xs text-text-primary focus:outline-none cursor-pointer"
                 >
                   {[5, 10, 20, 50].map((size) => (
                     <option key={size} value={size}>{size}</option>
@@ -213,19 +213,19 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning/30 bg-warning-bg text-warning hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
                 disabled={effectivePage <= 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
               >
                 <ChevronLeft size={14} />
                 <span>Previous</span>
               </button>
-              <span className="text-xs text-secondary px-1 font-mono">
+              <span className="text-xs text-text-secondary px-1 font-mono">
                 Page {effectivePage + 1} of {totalPages}
               </span>
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning/30 bg-warning-bg text-warning hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
                 disabled={effectivePage >= totalPages - 1}
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               >

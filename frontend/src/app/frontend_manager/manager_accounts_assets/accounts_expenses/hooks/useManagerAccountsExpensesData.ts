@@ -1,5 +1,5 @@
 'use client';
-// DATA FLOW: accounts_expenses page -> this hook -> accounts_expenses.api -> backend; normalizes expenses and reconciles mutations authoritatively.
+// DATA FLOW: Tenant scope -> TanStack Query v5 expenses & branchInfo -> accounts_expenses.api -> backend.
 
 import {
   createManagerExpense,
@@ -7,107 +7,128 @@ import {
   fetchManagerExpenses,
   fetchManagerExpensesBranchInfo,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.api';
+import { MANAGER_ACCOUNTS_EXPENSES_QUERY_KEYS } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.query_keys';
 import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import { formatExpensesInrRupees } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
-import { useCallback, useEffect, useState } from 'react';
+import { createIdempotencyKey } from '@/lib/api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
-function normalizeExpenses(data: unknown): Expense[] {
-  const rows = Array.isArray(data)
-    ? data
-    : data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)
-      ? (data as { items: unknown[] }).items
-      : [];
-  return (rows as Array<Record<string, unknown>>).map((r, idx) => ({
-    id: typeof r.id === 'number' ? r.id : idx + 1,
-    date: String(r.expenseDate ?? r.date ?? '').slice(0, 10),
-    category: String(r.categoryName ?? r.category ?? 'Other'),
-    description: String(r.description ?? ''),
-    amount: Number(r.amountMinor ?? r.amount ?? 0),
-    paidBy: String(r.paidBy ?? 'Manager'),
-    mode: String(r.mode ?? 'CASH').toLowerCase() as Expense['mode'],
-    notes: String(r.notes ?? ''),
-    source: r.source === 'bank_direct' ? 'bank_direct' : 'petty_cash',
-  }));
-}
+export function useManagerAccountsExpensesData(libraryId?: string) {
+  const queryClient = useQueryClient();
+  const createKeyRef = useRef<string | null>(null);
+  const deleteKeyRef = useRef<{ id: string; key: string } | null>(null);
 
-export function useManagerAccountsExpensesData() {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [liveBranchId, setLiveBranchId] = useState<string>('');
+  const branchQuery = useQuery({
+    queryKey: MANAGER_ACCOUNTS_EXPENSES_QUERY_KEYS.branchInfo(libraryId),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await fetchManagerExpensesBranchInfo();
+      if (!res.success) return { branchId: libraryId };
+      return res.data;
+    },
+  });
 
-  useEffect(() => {
-    let active = true;
-    void fetchManagerExpensesBranchInfo()
-      .then((res) => {
-        const bObj = (res?.data && typeof res.data === 'object' ? res.data : res) as { branchId?: string };
-        if (active && bObj?.branchId) setLiveBranchId(bObj.branchId);
-      })
-      .catch(() => undefined);
-
-    void fetchManagerExpenses()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load expenses.', { id: 'manager-expenses-fetch-error' });
-          return;
-        }
-        setExpenses(normalizeExpenses(res.data));
-      })
-      .catch((err) => {
-        if (active) {
-          setExpenses([]);
-          toast.error(err instanceof Error ? err.message : 'Failed to load expenses.', { id: 'manager-expenses-fetch-error' });
-        }
-      });
-
-    return () => { active = false; };
-  }, []);
-
-  const addExpense = useCallback(async (newExpense: Expense, amt: number) => {
-    try {
-      const branchId = liveBranchId || (typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '');
-      const res = await createManagerExpense({
-        ...(branchId ? { branchId } : {}),
-        expenseDate: newExpense.date,
-        categoryName: newExpense.category,
-        description: newExpense.description,
-        amountMinor: Math.max(1, Math.round(newExpense.amount)),
-        mode: String(newExpense.mode ?? 'CASH').toUpperCase(),
-        paidBy: newExpense.paidBy,
-      });
+  const listQuery = useQuery({
+    queryKey: MANAGER_ACCOUNTS_EXPENSES_QUERY_KEYS.list(libraryId),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    queryFn: async (): Promise<Expense[]> => {
+      const res = await fetchManagerExpenses();
       if (!res.success) {
-        toast.error(res.message || 'Failed to create expense', { id: 'manager-expenses-create-error' });
-        return;
+        const msg = res.message || 'Failed to load expenses.';
+        toast.error(msg, { id: 'manager-expenses-fetch-error' });
+        throw new Error(msg);
       }
-      const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? Number((res.data as Record<string, unknown>).id) || newExpense.id : newExpense.id;
-      setExpenses((prev) => [{ ...newExpense, id: createdId }, ...prev]);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create expense', { id: 'manager-expenses-create-error' });
-      return;
-    }
-    toast.success(`Expense of ${formatExpensesInrRupees(amt)} for "${newExpense.description}" logged successfully!`, {
-      id: 'manager-expenses-add-ok',
-    });
-  }, [liveBranchId]);
+      return res.data;
+    },
+  });
 
-  const removeExpense = useCallback(async (idToDelete: number): Promise<boolean> => {
-    const target = expenses.find((e) => e.id === idToDelete);
-    try {
-      const res = await deleteManagerExpense(String(idToDelete));
-      if (!res.success) {
-        toast.error(res.message || 'Failed to delete expense', { id: 'manager-expenses-delete-error' });
+  const liveBranchId = branchQuery.data?.branchId ?? libraryId ?? '';
+  const expenses = listQuery.data ?? [];
+
+  const addMutation = useMutation({
+    mutationFn: async (vars: { newExpense: Expense; amt: number }) => {
+      if (!createKeyRef.current) createKeyRef.current = createIdempotencyKey();
+      const res = await createManagerExpense(
+        {
+          ...(liveBranchId ? { branchId: liveBranchId } : {}),
+          expenseDate: vars.newExpense.date,
+          categoryName: vars.newExpense.category,
+          description: vars.newExpense.description,
+          amountMinor: Math.max(1, Math.round(vars.newExpense.amount)),
+          mode: String(vars.newExpense.mode ?? 'CASH').toUpperCase(),
+          paidBy: vars.newExpense.paidBy,
+        },
+        createKeyRef.current,
+      );
+      if (!res.success) throw new Error(res.message || 'Failed to create expense');
+      return vars;
+    },
+    onSuccess: async ({ newExpense, amt }) => {
+      createKeyRef.current = null;
+      toast.success(`Expense of ${formatExpensesInrRupees(amt)} for "${newExpense.description}" logged successfully!`, {
+        id: 'manager-expenses-add-ok',
+      });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_ACCOUNTS_EXPENSES_QUERY_KEYS.all });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (idToDelete: number) => {
+      const idStr = String(idToDelete);
+      if (!deleteKeyRef.current || deleteKeyRef.current.id !== idStr) {
+        deleteKeyRef.current = { id: idStr, key: createIdempotencyKey() };
+      }
+      const res = await deleteManagerExpense(idStr, deleteKeyRef.current.key);
+      if (!res.success) throw new Error(res.message || 'Failed to delete expense');
+      return idToDelete;
+    },
+    onSuccess: async (idToDelete) => {
+      deleteKeyRef.current = null;
+      const target = expenses.find((e) => e.id === idToDelete);
+      toast.info(`Deleted expense "${target?.description ?? idToDelete}"`, { id: `manager-expenses-del-${idToDelete}` });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_ACCOUNTS_EXPENSES_QUERY_KEYS.all });
+    },
+  });
+
+  const addExpense = useCallback(
+    async (newExpense: Expense, amt: number) => {
+      try {
+        await addMutation.mutateAsync({ newExpense, amt });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to create expense', {
+          id: 'manager-expenses-create-error',
+        });
+      }
+    },
+    [addMutation],
+  );
+
+  const removeExpense = useCallback(
+    async (idToDelete: number): Promise<boolean> => {
+      try {
+        await deleteMutation.mutateAsync(idToDelete);
+        return true;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to delete expense', {
+          id: 'manager-expenses-delete-error',
+        });
         return false;
       }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete expense', { id: 'manager-expenses-delete-error' });
-      return false;
-    }
-    setExpenses((prev) => prev.filter((e) => e.id !== idToDelete));
-    toast.success(`Expense voucher for "${target?.description || idToDelete}" deleted successfully.`, {
-      id: `manager-expenses-del-${idToDelete}`,
-    });
-    return true;
-  }, [expenses]);
+    },
+    [deleteMutation],
+  );
 
-  return { expenses, addExpense, removeExpense };
+  return {
+    expenses,
+    addExpense,
+    removeExpense,
+    isLoading: listQuery.isLoading,
+    isFetching: listQuery.isFetching,
+    isCreating: addMutation.isPending,
+    isDeleting: deleteMutation.isPending,
+    error: listQuery.error instanceof Error ? listQuery.error.message : null,
+  };
 }

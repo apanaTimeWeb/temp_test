@@ -1,70 +1,49 @@
 'use client';
-// RESPONSIBILITY: Render the navigation header and its navigation context. It does not own backend persistence or cross-feature business logic.
-import { useTranslations } from 'next-intl';
+// RESPONSIBILITY: Render the manager navigation header with branch pill, theme toggle, notifications popover, and profile menu.
 
-import {
-  ManagerNavigationNotificationsPopover,
-  type ManagerHeaderNotificationItem,
-} from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNotificationsPopover';
+import { ManagerNavigationNotificationsPopover } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNotificationsPopover';
 import { ManagerNavigationSidebarLogoutModal } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationSidebarLogoutModal';
 import { useManagerNavigationNotifications } from '@/app/frontend_manager/manager_navigation/navigation/hooks/useManagerNavigationNotifications';
+import { useManagerNavigationSessionProfile } from '@/app/frontend_manager/manager_navigation/navigation/hooks/useManagerNavigationSessionProfile';
 import type { ManagerNavigationHeaderProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { readBrowserStorageItem } from '@/lib/browserStorage';
+import { displayValue } from '@/lib/display_value';
 import { Building2, ChevronDown, LogOut, Menu, User } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-export type { ManagerHeaderNotificationItem, ManagerNavigationHeaderProps };
 
 export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: ManagerNavigationHeaderProps) {
   const tManagerUi = useTranslations('manager.manager_navigation.ui');
   const [hour, setHour] = useState<number>(-1);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const { notifications, unreadCount, markAllAsRead: handleMarkAllAsRead, markAsRead: handleMarkAsRead } = useManagerNavigationNotifications();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const [userName, setUserName] = useState<string>('Branch Manager');
-  const [userEmail, setUserEmail] = useState<string>('');
-  const [branchLabel, setBranchLabel] = useState<string>('Main Branch');
+
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const notificationsMenuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    try {
-      const storedResult = readBrowserStorageItem('user');
-      if (storedResult.available && storedResult.value) {
-        const parsed = JSON.parse(storedResult.value) as {
-          displayName?: unknown;
-          name?: unknown;
-          email?: unknown;
-          branchName?: unknown;
-          libraryName?: unknown;
-        };
-        const resolvedName =
-          typeof parsed?.displayName === 'string' && parsed.displayName.trim()
-            ? parsed.displayName.trim()
-            : typeof parsed?.name === 'string' && parsed.name.trim()
-              ? parsed.name.trim()
-              : '';
-        if (resolvedName) setUserName(resolvedName);
-        if (typeof parsed?.email === 'string' && parsed.email.trim()) setUserEmail(parsed.email.trim());
-        const resolvedBranch =
-          typeof parsed?.branchName === 'string' && parsed.branchName.trim()
-            ? parsed.branchName.trim()
-            : typeof parsed?.libraryName === 'string' && parsed.libraryName.trim()
-              ? parsed.libraryName.trim()
-              : '';
-        if (resolvedBranch) setBranchLabel(resolvedBranch);
-      }
-    } catch {
-      // safe fallback
-    }
-  }, []);
+  const sessionProfile = useManagerNavigationSessionProfile();
+  const {
+    notifications,
+    unreadCount,
+    isMarkingAllRead,
+    markAllAsRead: handleMarkAllAsRead,
+    markAsRead: handleMarkAsRead,
+  } = useManagerNavigationNotifications({
+    tenantId: sessionProfile.tenantId,
+    branchId: sessionProfile.branchId,
+    userId: sessionProfile.userId,
+  });
 
+  const displayName = sessionProfile.userName || tManagerUi('manager');
+  const displayBranch = sessionProfile.branchLabel || tManagerUi('main_branch');
+
+  // Dependency rationale: compute client local hour once after mount to avoid SSR hydration mismatch.
   useEffect(() => {
     setHour(new Date().getHours());
   }, []);
 
-  // Close menus when clicking outside
+  // Dependency rationale: register document click-outside listener once for header popovers.
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
@@ -79,7 +58,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Close menus and modal when pressing Escape
+  // Dependency rationale: register Escape key handler once to close open header menus and logout modal.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -92,136 +71,150 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const greeting = hour < 0 ? tManagerUi('greeting_welcome') : hour < 12 ? tManagerUi('greeting_good_morning') : hour < 17 ? tManagerUi('greeting_good_afternoon') : hour < 21 ? tManagerUi('greeting_good_evening') : tManagerUi('greeting_good_night');
+  const getGreeting = (): string => {
+    if (hour < 0) return tManagerUi('greeting_welcome');
+    if (hour < 12) return tManagerUi('greeting_good_morning');
+    if (hour < 17) return tManagerUi('greeting_good_afternoon');
+    if (hour < 21) return tManagerUi('greeting_good_evening');
+    return tManagerUi('greeting_good_night');
+  };
 
   return (
     <>
       <header className={`mgr-header${collapsed ? ' mgr-header-collapsed' : ''}`} data-testid="manager-header">
-      <div className="mgr-header-left">
-        <button type="button" className="mgr-mobile-menu-btn" data-testid="manager-mobile-menu-open" onClick={onMobileOpen} aria-label={tManagerUi('open_menu')}>
-          <Menu size={18} strokeWidth={2} />
-        </button>
-        <div className="mgr-header-titles">
-          <div className="mgr-header-branch-pill">
-            <Building2 size={16} className="mgr-header-branch-icon" aria-hidden="true" />
-            <span className="mgr-header-branch-name">{tManagerUi('central_library') || 'Central Library'}</span>
-            <span className="mgr-header-branch-badge">{branchLabel}</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="mgr-header-right">
-        <ThemeToggle />
-
-        <ManagerNavigationNotificationsPopover
-          menuRef={notificationsMenuRef}
-          isOpen={isNotificationsOpen}
-          notifications={notifications}
-          unreadCount={unreadCount}
-          onToggleOpen={() => {
-            setIsNotificationsOpen((prev) => !prev);
-            setIsProfileOpen(false);
-          }}
-          onClose={() => setIsNotificationsOpen(false)}
-          onMarkAllAsRead={handleMarkAllAsRead}
-          onMarkAsRead={handleMarkAsRead}
-        />
-
-        <div
-          ref={profileMenuRef}
-          className="mgr-avatar-container"
-          onMouseEnter={() => {
-            setIsProfileOpen(true);
-            setIsNotificationsOpen(false);
-          }}
-          onMouseLeave={() => setIsProfileOpen(false)}
-        >
+        <div className="mgr-header-left">
           <button
             type="button"
-            className="mgr-avatar-wrapper"
-            onClick={() => {
-              setIsProfileOpen((prev) => !prev);
+            className="mgr-mobile-menu-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            data-testid="manager-mobile-menu-open"
+            onClick={onMobileOpen}
+            aria-label={tManagerUi('open_menu')}
+          >
+            <Menu size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
+          <div className="mgr-header-titles">
+            <div className="mgr-header-branch-pill">
+              <Building2 size={18} strokeWidth={2} className="mgr-header-branch-icon" aria-hidden="true" />
+              <span className="mgr-header-branch-name">{tManagerUi('central_library')}</span>
+              <span className="mgr-header-branch-badge">{displayBranch}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mgr-header-right">
+          <ThemeToggle />
+
+          <ManagerNavigationNotificationsPopover
+            menuRef={notificationsMenuRef}
+            isOpen={isNotificationsOpen}
+            notifications={notifications}
+            unreadCount={unreadCount}
+            isMarkingAllRead={isMarkingAllRead}
+            onToggleOpen={() => {
+              setIsNotificationsOpen((prev) => !prev);
+              setIsProfileOpen(false);
+            }}
+            onClose={() => setIsNotificationsOpen(false)}
+            onMarkAllAsRead={handleMarkAllAsRead}
+            onMarkAsRead={handleMarkAsRead}
+          />
+
+          <div
+            ref={profileMenuRef}
+            className="mgr-avatar-container"
+            onMouseEnter={() => {
+              setIsProfileOpen(true);
               setIsNotificationsOpen(false);
             }}
-            aria-expanded={isProfileOpen}
-            aria-haspopup="true"
-            aria-label={tManagerUi('manager_account_menu') || 'Manager account menu'}
-            data-testid="manager-account-menu-trigger"
+            onMouseLeave={() => setIsProfileOpen(false)}
           >
-            <div className="mgr-avatar mgr-avatar-header" aria-hidden="true">
-              <User size={18} strokeWidth={2} />
-            </div>
-            <div className="mgr-avatar-details">
-              <span>{greeting}</span>
-              <strong>{userName}</strong>
-            </div>
-            <ChevronDown
-              size={13}
-              className={`mgr-avatar-chevron ${isProfileOpen ? 'mgr-avatar-chevron--open' : ''}`}
-              aria-hidden="true"
-            />
-          </button>
-
-          {isProfileOpen && (
-            <div
-              className="mgr-profile-dropdown"
-              role="menu"
-              aria-label={tManagerUi('manager_account_menu') || 'Manager account menu'}
+            <button
+              type="button"
+              className="mgr-avatar-wrapper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              onClick={() => {
+                setIsProfileOpen((prev) => !prev);
+                setIsNotificationsOpen(false);
+              }}
+              aria-expanded={isProfileOpen}
+              aria-haspopup="true"
+              aria-label={tManagerUi('manager_account_menu')}
+              data-testid="manager-account-menu-trigger"
             >
-              <div className="mgr-profile-dropdown-header">
-                <div className="mgr-profile-dropdown-avatar" aria-hidden="true">
-                  <User size={20} strokeWidth={2.2} />
+              <div className="mgr-avatar mgr-avatar-header" aria-hidden="true">
+                <User size={18} strokeWidth={2} />
+              </div>
+              <div className="mgr-avatar-details">
+                <span>{getGreeting()}</span>
+                <strong>{displayName}</strong>
+              </div>
+              <ChevronDown
+                size={18}
+                strokeWidth={2}
+                className={`mgr-avatar-chevron ${isProfileOpen ? 'mgr-avatar-chevron--open' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {isProfileOpen && (
+              <div
+                className="mgr-profile-dropdown"
+                role="menu"
+                aria-label={tManagerUi('manager_account_menu')}
+              >
+                <div className="mgr-profile-dropdown-header">
+                  <div className="mgr-profile-dropdown-avatar" aria-hidden="true">
+                    <User size={18} strokeWidth={2} />
+                  </div>
+                  <div className="mgr-profile-dropdown-meta">
+                    <p className="mgr-profile-dropdown-name">{displayName}</p>
+                    <p className="mgr-profile-dropdown-email">{displayValue(sessionProfile.userEmail)}</p>
+                  </div>
                 </div>
-                <div className="mgr-profile-dropdown-meta">
-                  <p className="mgr-profile-dropdown-name">{userName}</p>
-                  <p className="mgr-profile-dropdown-email">{userEmail || '—'}</p>
+
+                <div className="mgr-profile-dropdown-divider" />
+
+                <div className="mgr-profile-dropdown-info">
+                  <div className="mgr-profile-info-row">
+                    <span className="mgr-profile-info-label">{tManagerUi('role_label')}</span>
+                    <span className="mgr-profile-info-value">{tManagerUi('manager')}</span>
+                  </div>
+                  <div className="mgr-profile-info-row">
+                    <span className="mgr-profile-info-label">{tManagerUi('status_label')}</span>
+                    <span className="mgr-profile-status-pill">
+                      <span className="mgr-status-pulse-dot" aria-hidden="true" />
+                      {tManagerUi('status_online')}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mgr-profile-dropdown-divider" />
+
+                <div className="mgr-profile-dropdown-footer">
+                  <button
+                    type="button"
+                    className="mgr-profile-logout-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    onClick={() => {
+                      setIsProfileOpen(false);
+                      setShowLogoutModal(true);
+                    }}
+                    data-testid="manager-logout-open"
+                  >
+                    <LogOut size={18} strokeWidth={2} aria-hidden="true" />
+                    <span>{tManagerUi('log_out')}</span>
+                  </button>
                 </div>
               </div>
-
-              <div className="mgr-profile-dropdown-divider" />
-
-              <div className="mgr-profile-dropdown-info">
-                <div className="mgr-profile-info-row">
-                  <span className="mgr-profile-info-label">Role:</span>
-                  <span className="mgr-profile-info-value">Manager</span>
-                </div>
-                <div className="mgr-profile-info-row">
-                  <span className="mgr-profile-info-label">Status:</span>
-                  <span className="mgr-profile-status-pill">
-                    <span className="mgr-status-pulse-dot" aria-hidden="true" />
-                    Online
-                  </span>
-                </div>
-              </div>
-
-              <div className="mgr-profile-dropdown-divider" />
-
-              <div className="mgr-profile-dropdown-footer">
-                <button
-                  type="button"
-                  className="mgr-profile-logout-btn"
-                  onClick={() => {
-                    setIsProfileOpen(false);
-                    setShowLogoutModal(true);
-                  }}
-                  data-testid="manager-logout-open"
-                >
-                  <LogOut size={14} strokeWidth={2} />
-                  <span>{tManagerUi('log_out') || 'Log out'}</span>
-                </button>
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    <ManagerNavigationSidebarLogoutModal
-      isOpen={showLogoutModal}
-      onClose={() => setShowLogoutModal(false)}
-      userName={userName}
-      userEmail={userEmail}
-    />
-  </>
-);
+      <ManagerNavigationSidebarLogoutModal
+        isOpen={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+        userName={displayName}
+        userEmail={sessionProfile.userEmail}
+      />
+    </>
+  );
 }

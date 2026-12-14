@@ -27,7 +27,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
         </div>
       </div>
 
-      <div className="mgr-branch-kpi--purple group relative overflow-hidden rounded-2xl border border-accent/40 p-4 sm:p-5 shadow-lg motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:shadow-xl flex flex-col justify-between">
+      <div className="mgr-branch-kpi--purple group relative overflow-hidden rounded-2xl border border-accent p-4 sm:p-5 shadow-lg motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:shadow-xl flex flex-col justify-between">
         <svg aria-hidden="true" className="absolute bottom-0 right-0 w-28 h-14 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none text-accent" viewBox="0 0 150 45">
           <path d="M0,32 Q30,14 60,25 T110,10 T150,18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
@@ -35,7 +35,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <span className="text-xs font-semibold uppercase tracking-wider text-accent">
             Floor Count
           </span>
-          <div className="w-10 h-10 rounded-xl bg-accent-subtle border border-accent/40 text-accent flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-accent-subtle border border-accent text-accent flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
             <Layers size={18} />
           </div>
         </div>

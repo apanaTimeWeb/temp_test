@@ -1,29 +1,62 @@
 'use client';
+// RESPONSIBILITY: Orchestrate manager dashboard reports view, URL-synced date range filters, CSV export, and print controls.
 
-import { ButtonLoader,LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { ManagerDashboardReportsChartsGrid } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/components/manager_dashboard_reports_charts/ManagerDashboardReportsChartsGrid';
 import { ManagerDashboardReportsKpiGrid } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/components/manager_dashboard_reports_sections/ManagerDashboardReportsKpiGrid';
+import { ManagerDashboardReportsLoadingState } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/components/manager_dashboard_reports_states/ManagerDashboardReportsLoadingState';
 import { ManagerDashboardReportsTablesGrid } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/components/manager_dashboard_reports_table_parts/ManagerDashboardReportsTablesGrid';
+import { MANAGER_DASHBOARD_REPORTS_ROUTES } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/config/manager_dashboard_reports.url_config';
 import { MANAGER_REPORTS_DATE_RANGES } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/constants/ManagerDashboardReportsConstants';
-import {
-  ManagerDashboardReportsContractBlockedError,
-  useManagerReports,
-} from '@/app/frontend_manager/manager_dashboard/dashboard_reports/hooks/useManagerDashboardReports';
+import { ManagerDashboardReportsContractBlockedError, useManagerReports } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/hooks/useManagerDashboardReports';
 import type { ManagerDashboardReportsDateRange } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
 import { exportManagerDashboardReportsCsv } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/utils/ManagerDashboardReportsCsvExport';
-import { CalendarRange, Clock, Download, Printer, RotateCw } from 'lucide-react';
+import { format } from 'date-fns';
+import { CalendarRange, Clock, Download, Loader2, Printer, RotateCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useMemo } from 'react';
+
+function parseDateRange(raw: string | null): ManagerDashboardReportsDateRange {
+  if (raw && (MANAGER_REPORTS_DATE_RANGES as readonly string[]).includes(raw)) {
+    return raw as ManagerDashboardReportsDateRange;
+  }
+  return 'This Month';
+}
 
 export default function ManagerDashboardReportsPage() {
   const tManagerUi = useTranslations('manager.manager_reports.ui');
-  const [dateRange, setDateRange] = useState<ManagerDashboardReportsDateRange>('This Month');
-  const [customStartDate, setCustomStartDate] = useState<string>('2026-10-01');
-  const [customEndDate, setCustomEndDate] = useState<string>('2026-10-31');
-  const [isCustomMode, setIsCustomMode] = useState<boolean>(false);
-  const query = useManagerReports(dateRange);
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-  const activeDateScope = isCustomMode ? 'Custom Range' : dateRange;
+  const dateRange = parseDateRange(searchParams?.get('range') ?? null);
+  const isCustomMode = searchParams?.get('mode') === 'custom';
+  const customStartDate = searchParams?.get('startDate') || '';
+  const customEndDate = searchParams?.get('endDate') || '';
+
+  const updateUrlParams = useCallback(
+    (updates: Record<string, string | undefined>) => {
+      const next = new URLSearchParams(searchParams?.toString() ?? '');
+      for (const [key, val] of Object.entries(updates)) {
+        if (val) next.set(key, val);
+        else next.delete(key);
+      }
+      const queryStr = next.toString();
+      router.replace(queryStr ? `${MANAGER_DASHBOARD_REPORTS_ROUTES.root}?${queryStr}` : MANAGER_DASHBOARD_REPORTS_ROUTES.root);
+    },
+    [router, searchParams],
+  );
+
+  const queryParams = useMemo(
+    () => ({
+      dateRange,
+      startDate: isCustomMode && customStartDate ? customStartDate : undefined,
+      endDate: isCustomMode && customEndDate ? customEndDate : undefined,
+    }),
+    [customEndDate, customStartDate, dateRange, isCustomMode],
+  );
+
+  const query = useManagerReports(queryParams);
+  const activeDateScope = isCustomMode ? tManagerUi('custom_range') : dateRange;
 
   const handlePrint = () => {
     if (typeof window !== 'undefined') {
@@ -37,11 +70,7 @@ export default function ManagerDashboardReportsPage() {
   };
 
   if (query.isPending) {
-    return (
-      <div className="mgr-page mgr-reports-theme flex items-center justify-center min-h-[50vh]" role="status" aria-live="polite" aria-busy="true">
-        <LibraryLoader size="md" icon="chart-bar" variant="default" />
-      </div>
-    );
+    return <ManagerDashboardReportsLoadingState />;
   }
 
   if (query.isError) {
@@ -52,17 +81,17 @@ export default function ManagerDashboardReportsPage() {
         role={contractBlocked ? 'status' : 'alert'}
         data-testid="manager-reports-contract-state"
       >
-        <p className="mgr-page-subtitle text-danger font-semibold text-base">
+        <p className="mgr-page-subtitle text-danger-text font-semibold text-section-title">
           {contractBlocked ? tManagerUi('reports_api_contract_not_supplied') : tManagerUi('unable_to_load_reports')}
         </p>
         {!contractBlocked && (
           <button
             type="button"
-            className="mt-4 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:bg-primary-hover shadow-xs motion-safe:transition-all inline-flex items-center gap-1.5"
+            className="mt-4 min-w-28 min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary font-bold text-caption hover:bg-primary-hover shadow-card motion-safe:transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             onClick={() => void query.refetch()}
             disabled={query.isFetching}
           >
-            {query.isFetching ? <ButtonLoader icon="chart-bar" /> : null}
+            {query.isFetching && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
             <span>{tManagerUi('retry')}</span>
           </button>
         )}
@@ -73,7 +102,7 @@ export default function ManagerDashboardReportsPage() {
   const data = query.data;
   if (!data) {
     return (
-      <div className="mgr-page-state mgr-reports-theme p-8 text-center" role="status">
+      <div className="mgr-page-state mgr-reports-theme p-8 text-center text-text-secondary" role="status">
         {tManagerUi('no_report_data_available')}
       </div>
     );
@@ -95,64 +124,63 @@ export default function ManagerDashboardReportsPage() {
 
   return (
     <div className="mgr-page mgr-reports-theme space-y-6">
-      {/* Top Header Card */}
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all">
+      <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-micro font-semibold bg-success/10 text-success border border-success/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-                Live Analytics Active
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-badge font-semibold bg-success-bg text-success-text border border-border">
+                <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" />
+                {tManagerUi('live_analytics_active')}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              Branch Performance & Reports
+            <h1 className="text-page-title font-extrabold tracking-tight text-text-primary">
+              {tManagerUi('reports_page_title')}
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Shift-wise attendance trends, student retention, and branch operational performance.
+            <p className="text-caption sm:text-body text-text-secondary">
+              {tManagerUi('reports_page_subtitle')}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0 mgr-reports-no-print">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 shrink-0 mgr-reports-no-print">
             <button
               type="button"
               onClick={() => void query.refetch()}
               disabled={query.isFetching}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-surface-hover hover:border-primary motion-safe:transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
-              title="Refresh reports data"
+              className="inline-flex items-center justify-center gap-1.5 min-w-28 min-h-11 px-3 py-2 rounded-md border border-border bg-card text-caption font-semibold text-text-primary hover:bg-surface-hover hover:border-primary motion-safe:transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              {query.isFetching ? <ButtonLoader icon="chart-bar" /> : <RotateCw size={13} className="text-muted-foreground" />}
-              <span>{query.isFetching ? 'Refreshing...' : 'Refresh'}</span>
+              {query.isFetching ? (
+                <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+              ) : (
+                <RotateCw size={18} strokeWidth={2} className="text-text-secondary" aria-hidden="true" />
+              )}
+              <span>{query.isFetching ? tManagerUi('refreshing') : tManagerUi('refresh')}</span>
             </button>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card border border-border hover:border-primary text-foreground text-xs font-bold hover:bg-surface-hover shadow-xs motion-safe:transition-all cursor-pointer"
-              title="Download comprehensive multi-table spreadsheet (.csv)"
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 py-2 rounded-md bg-card border border-border hover:border-primary text-text-primary text-caption font-bold hover:bg-surface-hover shadow-card motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              <Download size={14} className="text-primary" />
-              <span>Export CSV</span>
+              <Download size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
+              <span>{tManagerUi('export_csv')}</span>
             </button>
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer"
-              title="Print formatted executive summary or Save as PDF"
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 py-2 rounded-md bg-primary hover:bg-primary-hover text-on-primary text-caption font-bold shadow-card motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              <Printer size={14} />
-              <span>Print / Export PDF</span>
+              <Printer size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{tManagerUi('print_export_pdf')}</span>
             </button>
           </div>
         </div>
 
-        {/* Global Time Horizon Segmented Filter Bar */}
-        <div className="mt-5 pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-5 pt-4 border-t border-border flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Clock size={13} className="text-primary" />
+            <span className="text-caption font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
+              <Clock size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
               {tManagerUi('date_range')}:
             </span>
-            <div className="inline-flex items-center rounded-xl bg-surface-highlight border border-border p-1 gap-1">
+            <div className="inline-flex flex-wrap items-center rounded-md bg-surface-highlight border border-border p-1 gap-1">
               {MANAGER_REPORTS_DATE_RANGES.map((range) => {
                 const isSelected = !isCustomMode && dateRange === range;
                 const label =
@@ -166,14 +194,19 @@ export default function ManagerDashboardReportsPage() {
                   <button
                     key={range}
                     type="button"
-                    onClick={() => {
-                      setIsCustomMode(false);
-                      setDateRange(range);
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${isSelected
-                      ? 'bg-primary text-primary-foreground shadow-xs font-bold'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover'
-                      }`}
+                    onClick={() =>
+                      updateUrlParams({
+                        range,
+                        mode: undefined,
+                        startDate: undefined,
+                        endDate: undefined,
+                      })
+                    }
+                    className={`min-h-10 px-3 py-1.5 rounded-sm text-caption font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                      isSelected
+                        ? 'bg-primary text-on-primary shadow-card font-bold'
+                        : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+                    }`}
                   >
                     {label}
                   </button>
@@ -181,23 +214,38 @@ export default function ManagerDashboardReportsPage() {
               })}
               <button
                 type="button"
-                onClick={() => setIsCustomMode(true)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer flex items-center gap-1.5 ${isCustomMode
-                  ? 'bg-primary text-primary-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover'
-                  }`}
+                onClick={() => {
+                  const todayIso = format(new Date(), 'yyyy-MM-dd');
+                  updateUrlParams({
+                    mode: 'custom',
+                    startDate: customStartDate || todayIso,
+                    endDate: customEndDate || todayIso,
+                  });
+                }}
+                className={`min-h-10 px-3 py-1.5 rounded-sm text-caption font-semibold motion-safe:transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                  isCustomMode
+                    ? 'bg-primary text-on-primary shadow-card font-bold'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+                }`}
               >
-                <CalendarRange size={13} />
-                <span>Custom Range</span>
+                <CalendarRange size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{tManagerUi('custom_range')}</span>
               </button>
             </div>
 
-            {/* Hidden native select to preserve any legacy/form test runners */}
             <select
               id="manager-reports-date-range"
+              aria-label={tManagerUi('date_range')}
               className="sr-only"
               value={dateRange}
-              onChange={(event) => setDateRange(event.target.value as ManagerDashboardReportsDateRange)}
+              onChange={(event) =>
+                updateUrlParams({
+                  range: event.target.value,
+                  mode: undefined,
+                  startDate: undefined,
+                  endDate: undefined,
+                })
+              }
             >
               {MANAGER_REPORTS_DATE_RANGES.map((range) => (
                 <option key={range} value={range}>
@@ -208,34 +256,36 @@ export default function ManagerDashboardReportsPage() {
           </div>
 
           {isCustomMode ? (
-            <div className="flex items-center gap-2 bg-card border border-primary p-1.5 rounded-xl text-xs shadow-xs motion-safe:animate-in fade-in motion-safe:duration-base">
-              <span className="text-muted-foreground font-medium pl-1">From:</span>
-              <input maxLength={100}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-card border border-border p-1.5 rounded-md text-caption shadow-card">
+              <span className="text-text-secondary font-medium ps-1">{tManagerUi('date_from')}</span>
+              <input
                 type="date"
+                aria-label={tManagerUi('date_from')}
                 value={customStartDate}
-                onChange={(e) => setCustomStartDate(e.target.value)}
-                className="rounded-lg bg-surface-highlight border border-border px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                onChange={(e) => updateUrlParams({ startDate: e.target.value || undefined })}
+                className="rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
-              <span className="text-muted-foreground font-medium">To:</span>
-              <input maxLength={100}
+              <span className="text-text-secondary font-medium">{tManagerUi('date_to')}</span>
+              <input
                 type="date"
+                aria-label={tManagerUi('date_to')}
                 value={customEndDate}
-                onChange={(e) => setCustomEndDate(e.target.value)}
-                className="rounded-lg bg-surface-highlight border border-border px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                onChange={(e) => updateUrlParams({ endDate: e.target.value || undefined })}
+                className="rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           ) : (
-            <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-primary" />
-              <span>Analyzing all shifts and modules for {dateRange.toLowerCase()}</span>
+            <div className="text-caption text-text-secondary flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
+              <span>{tManagerUi('analyzing_scope', { scope: dateRange })}</span>
             </div>
           )}
         </div>
       </div>
 
       {!hasReportData ? (
-        <div className="rounded-2xl border border-border bg-card p-8 text-center" role="status">
-          <p className="text-sm text-muted-foreground">{tManagerUi('no_report_data_available')}</p>
+        <div className="rounded-xl border border-border bg-card p-8 text-center" role="status">
+          <p className="text-body text-text-secondary">{tManagerUi('no_report_data_available')}</p>
         </div>
       ) : (
         <div className="space-y-6">

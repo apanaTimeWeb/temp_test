@@ -92,11 +92,11 @@ export function ManagerSeatsMatrixStudentProfileModal({
         >
           <div className="relative p-5 sm:p-6 bg-primary-subtle border-b border-border">
             <div className="flex items-center justify-between gap-2 mb-4">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card border border-border text-micro font-semibold text-secondary shadow-xs">
-                <ShieldCheck size={13} className="text-primary" />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card border border-border text-micro font-semibold text-text-secondary shadow-xs">
+                <ShieldCheck size={13} className="text-text-primary" />
                 <span>Verified Library Pass</span>
                 <span className="text-border">•</span>
-                <span className="font-mono text-primary font-bold">{smartId}</span>
+                <span className="font-mono text-text-primary font-bold">{smartId}</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -112,7 +112,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1.5 rounded-full text-secondary hover:text-primary hover:bg-card motion-safe:transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-card motion-safe:transition-colors cursor-pointer"
                   aria-label="Close dialog"
                 >
                   <X size={18} />
@@ -141,7 +141,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <h2 id="student-profile-card-title" className="text-lg sm:text-xl font-black text-primary tracking-tight truncate">
+                  <h2 id="student-profile-card-title" className="text-lg sm:text-xl font-black text-text-primary tracking-tight truncate">
                     {studentName}
                   </h2>
                   <span className="inline-flex items-center gap-1 text-micro font-semibold text-success bg-success-bg px-2 py-0.5 rounded-full shrink-0 border border-success-border">
@@ -149,15 +149,15 @@ export function ManagerSeatsMatrixStudentProfileModal({
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-secondary mt-1">
-                  <GraduationCap size={14} className="text-primary shrink-0" />
-                  <span className="font-semibold text-primary truncate">{targetExam}</span>
+                <div className="flex items-center gap-1.5 text-xs text-text-secondary mt-1">
+                  <GraduationCap size={14} className="text-text-primary shrink-0" />
+                  <span className="font-semibold text-text-primary truncate">{targetExam}</span>
                 </div>
 
-                <div className="flex items-center gap-3 text-micro text-secondary mt-1.5 font-mono">
-                  <span>Gender: <strong className="text-primary font-sans">{gender}</strong></span>
+                <div className="flex items-center gap-3 text-micro text-text-secondary mt-1.5 font-mono">
+                  <span>Gender: <strong className="text-text-primary font-sans">{gender}</strong></span>
                   <span>•</span>
-                  <span>Contact: <strong className="text-primary">{maskedPhone}</strong></span>
+                  <span>Contact: <strong className="text-text-primary">{maskedPhone}</strong></span>
                 </div>
               </div>
             </div>
@@ -187,7 +187,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-xs font-semibold rounded-xl border border-border bg-surface hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
                 >
                   Close
                 </button>

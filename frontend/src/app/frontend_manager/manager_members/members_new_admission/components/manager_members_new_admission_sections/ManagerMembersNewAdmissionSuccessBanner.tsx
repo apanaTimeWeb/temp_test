@@ -88,11 +88,11 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               <CheckCircle2 size={24} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-foreground">
+              <h3 className="text-base font-bold text-text-primary">
                 Admission Registered Successfully for {student.fullName}!
               </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Smart ID: <strong className="text-foreground font-mono">{student.smartId}</strong> • Seat: <strong className="text-foreground">{student.seat || 'General'}</strong> • Shift: <strong className="text-foreground">{student.shift}</strong> • Plan: <strong className="text-foreground">{student.plan}</strong>
+              <p className="text-xs text-text-secondary mt-0.5">
+                Smart ID: <strong className="text-text-primary font-mono">{student.smartId}</strong> • Seat: <strong className="text-text-primary">{student.seat || 'General'}</strong> • Shift: <strong className="text-text-primary">{student.shift}</strong> • Plan: <strong className="text-text-primary">{student.plan}</strong>
               </p>
               <div className="flex items-center gap-1.5 mt-1.5 text-micro font-semibold text-success">
                 <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
@@ -118,7 +118,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
             <Link
               href={`/frontend_manager/manager_members/members_id_card_generator?id=${encodeURIComponent(student.smartId)}`}
               aria-label="View digital ID card for student"
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-border text-foreground hover:bg-surface-hover motion-safe:transition-colors"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-border text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
             >
               <IdCard size={15} />
               <span>View ID Card</span>
@@ -129,7 +129,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               type="button"
               onClick={() => setShowResetConfirm(true)}
               aria-label="Start new admission for another student"
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
               <UserPlus size={14} />
               <span>Admit Another</span>
@@ -175,20 +175,20 @@ export function ManagerMembersNewAdmissionSuccessBanner({
                 <MessageSquare size={20} />
               </div>
               <div>
-                <h4 id="wa-confirm-title" className="text-base font-bold text-foreground">Confirm WhatsApp Dispatch</h4>
-                <p className="text-xs text-muted-foreground">Verify recipient before sending admission credentials.</p>
+                <h4 id="wa-confirm-title" className="text-base font-bold text-text-primary">Confirm WhatsApp Dispatch</h4>
+                <p className="text-xs text-text-secondary">Verify recipient before sending admission credentials.</p>
               </div>
             </div>
-            <p className="text-xs text-secondary leading-relaxed">
+            <p className="text-xs text-text-secondary leading-relaxed">
               Are you sure you want to resend the digital admission slip and ID card (Free WhatsApp Web) to{' '}
-              <strong className="text-foreground">{student.fullName}</strong> at{' '}
-              <strong className="text-foreground font-mono">+91 {cleanPhone}</strong>?
+              <strong className="text-text-primary">{student.fullName}</strong> at{' '}
+              <strong className="text-text-primary font-mono">+91 {cleanPhone}</strong>?
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowWhatsAppConfirm(false)}
-                className="px-4 py-2 text-xs font-semibold rounded-lg border border-border bg-card text-foreground hover:bg-surface"
+                className="px-4 py-2 text-xs font-semibold rounded-lg border border-border bg-card text-text-primary hover:bg-surface"
               >
                 Cancel
               </button>
@@ -213,25 +213,25 @@ export function ManagerMembersNewAdmissionSuccessBanner({
                 <AlertCircle size={20} />
               </div>
               <div>
-                <h4 id="reset-confirm-title" className="text-base font-bold text-foreground">Admit Another Student?</h4>
-                <p className="text-xs text-muted-foreground">Clear current admission confirmation.</p>
+                <h4 id="reset-confirm-title" className="text-base font-bold text-text-primary">Admit Another Student?</h4>
+                <p className="text-xs text-text-secondary">Clear current admission confirmation.</p>
               </div>
             </div>
-            <p className="text-xs text-secondary leading-relaxed">
-              Have you noted or shared the assigned Smart ID (<strong className="text-foreground font-mono">{student.smartId}</strong>)? Resetting will clear this confirmation banner and prepare the form for a new student.
+            <p className="text-xs text-text-secondary leading-relaxed">
+              Have you noted or shared the assigned Smart ID (<strong className="text-text-primary font-mono">{student.smartId}</strong>)? Resetting will clear this confirmation banner and prepare the form for a new student.
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(false)}
-                className="px-4 py-2 text-xs font-semibold rounded-lg border border-border bg-card text-foreground hover:bg-surface"
+                className="px-4 py-2 text-xs font-semibold rounded-lg border border-border bg-card text-text-primary hover:bg-surface"
               >
                 Stay Here
               </button>
               <button
                 type="button"
                 onClick={handleConfirmReset}
-                className="px-4 py-2 text-xs font-bold rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground shadow-sm"
+                className="px-4 py-2 text-xs font-bold rounded-lg bg-primary hover:bg-primary-hover text-on-primary shadow-sm"
               >
                 Yes, Admit Another
               </button>

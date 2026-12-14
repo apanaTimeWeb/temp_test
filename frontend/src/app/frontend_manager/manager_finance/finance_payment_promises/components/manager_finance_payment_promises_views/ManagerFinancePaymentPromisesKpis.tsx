@@ -26,7 +26,7 @@ export function ManagerFinancePaymentPromisesKpis({
       variant: 'indigo',
       label: 'Total Commitments',
       value: formatCurrency(totalAmount),
-      valClass: 'text-primary',
+      valClass: 'text-text-primary',
       chip: isScopedHorizon ? timeHorizonLabel : 'Total Pipeline',
       subtitle: `${promises.length} promises recorded`,
       Icon: IndianRupee,
@@ -79,7 +79,7 @@ export function ManagerFinancePaymentPromisesKpis({
           </svg>
           <div className="relative z-10">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-secondary uppercase tracking-wider">{label}</span>
+              <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{label}</span>
               <div className="fin-promise-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
                 <Icon size={20} />
               </div>
@@ -91,7 +91,7 @@ export function ManagerFinancePaymentPromisesKpis({
                   {chip}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-secondary">{subtitle}</p>
+              <p className="mt-1 text-xs text-text-secondary">{subtitle}</p>
             </div>
           </div>
         </div>

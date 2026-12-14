@@ -1,22 +1,58 @@
 import { MANAGER_NAVIGATION_NAVIGATION_API } from '@/app/frontend_manager/manager_navigation/navigation/config/manager_navigation_navigation.url_config';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  ManagerNavigationNotificationsPayloadSchema,
+  type ManagerNavigationNotificationRawItem,
+} from '@/app/frontend_manager/manager_navigation/navigation/schemas/manager_navigation_navigation.schemas';
+import type { ApiResponse } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 
-export async function fetchManagerHeaderNotifications() {
-  return apiFetch<unknown>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATIONS_LIST, { method: 'GET' });
+const HTTP_STATUS_UNPROCESSABLE = 422;
+
+/** Fetches header notifications from the live backend and validates payload shape with Zod. */
+export async function fetchManagerHeaderNotifications(): Promise<
+  ApiResponse<ManagerNavigationNotificationRawItem[]>
+> {
+  const res = await apiFetch<ApiResponse<unknown>>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATIONS_LIST, {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+
+  const parsed = ManagerNavigationNotificationsPayloadSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: res.message,
+      data: null,
+      error: 'INVALID_RESPONSE_SHAPE',
+      errorCode: 'MANAGER_NAVIGATION.NOTIFICATIONS.INVALID_SCHEMA',
+      statusCode: HTTP_STATUS_UNPROCESSABLE,
+      requestId: res.requestId,
+    };
+  }
+
+  const items = Array.isArray(parsed.data) ? parsed.data : parsed.data.items;
+  return { ...res, data: items };
 }
 
-export async function markManagerHeaderNotificationRead(id: string, idempotencyKey?: string) {
-  return apiFetch<unknown>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATION_READ(id), {
+/** Marks a single header notification as read with mandatory idempotency key. */
+export async function markManagerHeaderNotificationRead(
+  id: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATION_READ(id), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({}),
   });
 }
 
-export async function clearAllManagerHeaderNotifications(idempotencyKey?: string) {
-  return apiFetch<unknown>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATIONS_CLEAR_ALL, {
+/** Marks all header notifications as read with mandatory idempotency key. */
+export async function markAllManagerHeaderNotificationsRead(
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATIONS_CLEAR_ALL, {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({}),
   });
 }

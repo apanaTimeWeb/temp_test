@@ -148,12 +148,12 @@ export function ManagerSeatsMatrixModal({
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border pb-3.5 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
-              <Armchair size={22} className="text-primary" />
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center shrink-0">
+              <Armchair size={22} className="text-text-primary" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="ss-seat-modal-title" className="text-base sm:text-lg font-bold text-primary">
+                <h2 id="ss-seat-modal-title" className="text-base sm:text-lg font-bold text-text-primary">
                   {tManagerUi('seat_b90b32')} {selectedSeat.id}
                 </h2>
                 <span
@@ -164,17 +164,17 @@ export function ManagerSeatsMatrixModal({
                       ? 'bg-danger-bg text-danger border border-danger-border'
                       : selectedSeat.status === 'expiring'
                       ? 'bg-warning-bg text-warning border border-warning-border'
-                      : 'bg-surface text-secondary border border-border'
+                      : 'bg-surface text-text-secondary border border-border'
                   }`}
                 >
                   {selectedSeat.status}
                 </span>
               </div>
-              <p className="text-xs text-secondary mt-0.5 truncate max-w-xs sm:max-w-sm">{selectedSeat.wing || 'Ground Floor — AC Silent Reading Hall'}</p>
+              <p className="text-xs text-text-secondary mt-0.5 truncate max-w-xs sm:max-w-sm">{selectedSeat.wing || 'Ground Floor — AC Silent Reading Hall'}</p>
             </div>
           </div>
 
-          <button type="button" onClick={onClose} className="p-1.5 text-secondary hover:text-primary hover:bg-floating rounded-xl motion-safe:transition-colors cursor-pointer" aria-label="Close dialog"><X size={18} /></button>
+          <button type="button" onClick={onClose} className="p-1.5 text-text-secondary hover:text-text-primary hover:bg-floating rounded-xl motion-safe:transition-colors cursor-pointer" aria-label="Close dialog"><X size={18} /></button>
         </div>
 
         <div className="flex items-center p-1 rounded-xl bg-surface border border-border shrink-0">
@@ -188,7 +188,7 @@ export function ManagerSeatsMatrixModal({
               type="button"
               onClick={() => setActiveModalTab(tab.id)}
               className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer ${
-                activeModalTab === tab.id ? 'bg-card text-primary font-bold shadow-sm' : 'text-secondary hover:text-primary'
+                activeModalTab === tab.id ? 'bg-card text-text-primary font-bold shadow-sm' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <tab.icon size={14} /> {tab.label}

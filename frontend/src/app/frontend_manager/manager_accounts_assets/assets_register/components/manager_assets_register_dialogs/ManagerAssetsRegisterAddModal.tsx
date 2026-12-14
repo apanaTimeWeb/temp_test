@@ -89,7 +89,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-asset-title"
@@ -100,18 +100,18 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
       <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary-text border border-primary flex items-center justify-center shrink-0">
               <ShieldCheck size={20} />
             </div>
             <div>
-              <h2 id="add-asset-title" className="text-base font-bold text-primary">Add Library Physical Asset</h2>
-              <p className="text-xs text-secondary mt-0.5">Register asset into branch inventory with tracking parameters</p>
+              <h2 id="add-asset-title" className="text-base font-bold text-text-primary">Add Library Physical Asset</h2>
+              <p className="text-xs text-text-secondary mt-0.5">Register asset into branch inventory with tracking parameters</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors"
+            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -127,7 +127,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
           />
 
           <div>
-            <label htmlFor="asset-name" className="text-xs font-semibold text-secondary block mb-1">Asset Name / Model Description *</label>
+            <label htmlFor="asset-name" className="text-xs font-semibold text-text-secondary block mb-1">Asset Name / Model Description *</label>
             <input
               maxLength={30}
               id="asset-name"
@@ -145,12 +145,12 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="asset-value" className="text-xs font-semibold text-secondary flex items-center gap-1.5 mb-1">
-                <IndianRupee size={13} className="text-emerald-500" />
+              <label htmlFor="asset-value" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-1">
+                <IndianRupee size={13} className="text-success-text" />
                 Purchase Cost (INR) *
               </label>
               <div className="relative">
-                <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+                <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
                 <input
                   maxLength={30}
                   id="asset-value"
@@ -170,7 +170,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
             </div>
 
             <div>
-              <label htmlFor="asset-date" className="text-xs font-semibold text-secondary block mb-1">Purchase Date *</label>
+              <label htmlFor="asset-date" className="text-xs font-semibold text-text-secondary block mb-1">Purchase Date *</label>
               <input
                 maxLength={30}
                 id="asset-date"
@@ -187,7 +187,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
           </div>
 
           <div>
-            <label htmlFor="asset-location" className="text-xs font-semibold text-secondary block mb-1">Installation Location *</label>
+            <label htmlFor="asset-location" className="text-xs font-semibold text-text-secondary block mb-1">Installation Location *</label>
             <input
               maxLength={30}
               id="asset-location"
@@ -209,14 +209,14 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-slate-900 dark:text-white text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
+              className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-on-primary text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? <ButtonLoader icon="clipboard-list" /> : <Plus size={14} />}
               <span>{isSubmitting ? 'Registering...' : 'Register Asset'}</span>

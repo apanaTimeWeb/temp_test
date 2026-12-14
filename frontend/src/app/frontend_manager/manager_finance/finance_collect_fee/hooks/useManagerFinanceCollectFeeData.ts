@@ -1,12 +1,19 @@
 'use client';
+// DATA FLOW: debouncedSearch + tenant scope -> TanStack Query v5 lookup & idempotent POST mutation -> collect_fee.api -> backend.
 
 import {
   lookupManagerCollectFeeStudents,
   submitManagerCollectFee,
 } from '@/app/frontend_manager/manager_finance/finance_collect_fee/api/manager_finance_collect_fee.api';
-import type { ManagerFinanceCollectFeeStudent } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
+import { MANAGER_FINANCE_COLLECT_FEE_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/api/manager_finance_collect_fee.query_keys';
+import type {
+  ManagerFinanceCollectFeeStudent,
+  ManagerFinanceCollectFeeTenantScope,
+} from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { useCallback, useEffect, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 
 export type CollectFeeStudentRecord = ManagerFinanceCollectFeeStudent;
@@ -36,68 +43,73 @@ function mapStudentRows(raw: Array<Record<string, unknown>>, fallbackDate: strin
   }));
 }
 
-/** Manages live student lookup and idempotent fee collection submissions. */
-export function useManagerFinanceCollectFeeData(debouncedSearch: string, todayDateStr: string) {
-  const [liveStudents, setLiveStudents] = useState<CollectFeeStudentRecord[]>([]);
+/** Manages live student lookup and idempotent fee collection submissions via TanStack Query v5. */
+export function useManagerFinanceCollectFeeData(
+  debouncedSearch: string,
+  todayDateStr: string,
+  scope: ManagerFinanceCollectFeeTenantScope = {},
+) {
+  const tErrors = useTranslations('manager.manager_collect_fee.errors');
+  const queryClient = useQueryClient();
+  const submitKeyRef = useRef<string | null>(null);
 
-  const refreshLookup = useCallback(
-    async (query: string, isActive?: () => boolean) => {
-      try {
-        const res = await lookupManagerCollectFeeStudents(query);
-        if (isActive && !isActive()) return;
-        if (!res.success) {
-          setLiveStudents([]);
-          toast.error(res.message || 'Failed to load students', { id: 'collect-fee-lookup-error' });
-          return;
-        }
-        const payload = res.data;
-        const raw = Array.isArray(payload)
-          ? payload
-          : payload && typeof payload === 'object' && Array.isArray(payload.data)
-            ? payload.data
-            : [];
-        setLiveStudents(mapStudentRows(raw, todayDateStr));
-      } catch (err) {
-        if (isActive && !isActive()) return;
-        setLiveStudents([]);
-        toast.error(err instanceof Error ? err.message : 'Failed to load students', {
-          id: 'collect-fee-lookup-error',
-        });
-      }
-    },
-    [todayDateStr],
+  const tenantScope = useMemo(
+    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
+    [scope.tenantId, scope.branchId, scope.userId],
   );
 
-  useEffect(() => {
-    let active = true;
-    void refreshLookup(debouncedSearch, () => active);
-    return () => {
-      active = false;
-    };
-  }, [debouncedSearch, refreshLookup]);
+  const lookupQuery = useQuery({
+    queryKey: MANAGER_FINANCE_COLLECT_FEE_QUERY_KEYS.lookup(debouncedSearch, tenantScope),
+    placeholderData: keepPreviousData,
+    staleTime: 20_000,
+    queryFn: async (): Promise<CollectFeeStudentRecord[]> => {
+      const res = await lookupManagerCollectFeeStudents(debouncedSearch);
+      if (!res.success) {
+        const msg = res.message || tErrors('LOAD_FAILED');
+        toast.error(msg, { id: 'collect-fee-lookup-error' });
+        throw new Error(msg);
+      }
+      const payload = res.data;
+      const raw = Array.isArray(payload)
+        ? payload
+        : payload && typeof payload === 'object' && Array.isArray(payload.data)
+          ? payload.data
+          : [];
+      return mapStudentRows(raw as Array<Record<string, unknown>>, todayDateStr);
+    },
+  });
+
+  const collectMutation = useMutation({
+    mutationFn: async (payload: CollectFeeSubmitPayload) => {
+      const key = submitKeyRef.current ?? createIdempotencyKey();
+      submitKeyRef.current = key;
+      const res = await submitManagerCollectFee(payload, key);
+      if (!res.success) throw new Error(res.message || tErrors('SUBMIT_FAILED'));
+      return res.data;
+    },
+    onSuccess: async () => {
+      submitKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_COLLECT_FEE_QUERY_KEYS.all(tenantScope) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error && err.message ? err.message : tErrors('SUBMIT_FAILED'), {
+        id: 'collect-fee-submit-error',
+      });
+    },
+  });
 
   const submitCollection = useCallback(
     async (payload: CollectFeeSubmitPayload): Promise<boolean> => {
-      try {
-        const res = await submitManagerCollectFee(payload, createIdempotencyKey());
-        if (!res.success) {
-          toast.error(res.message || 'Failed to collect fee', { id: 'collect-fee-submit-error' });
-          return false;
-        }
-        void refreshLookup(debouncedSearch);
-        return true;
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to collect fee', {
-          id: 'collect-fee-submit-error',
-        });
-        return false;
-      }
+      submitKeyRef.current = createIdempotencyKey();
+      return collectMutation.mutateAsync(payload).then(() => true).catch(() => false);
     },
-    [debouncedSearch, refreshLookup],
+    [collectMutation],
   );
 
   return {
-    students: liveStudents,
+    students: lookupQuery.data ?? [],
     submitCollection,
+    isLoading: lookupQuery.isPending,
+    isSubmitting: collectMutation.isPending,
   };
 }

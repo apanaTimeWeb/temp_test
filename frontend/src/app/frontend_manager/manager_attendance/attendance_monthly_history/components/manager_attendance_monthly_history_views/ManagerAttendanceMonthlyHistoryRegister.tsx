@@ -100,7 +100,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead className="whitespace-nowrap">
-              <tr className="bg-muted text-secondary uppercase tracking-wider text-micro border-b border-border">
+              <tr className="bg-muted text-text-secondary uppercase tracking-wider text-micro border-b border-border">
                 <th className="py-3 px-4 font-semibold">Student Name &amp; ID</th>
                 <th className="py-3 px-4 font-semibold">Shift &amp; Seat</th>
                 <th className="py-3 px-4 font-semibold min-w-[160px]">Monthly Attendance %</th>
@@ -114,7 +114,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
             <tbody className="divide-y divide-border">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-secondary">
+                  <td colSpan={8} className="py-12 text-center text-text-secondary">
                     <p className="text-sm font-semibold text-primary">No member records match the filter.</p>
                     <p className="text-xs mt-1">Try selecting a different shift or clearing your search.</p>
                   </td>
@@ -130,14 +130,14 @@ export function ManagerAttendanceMonthlyHistoryRegister({
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-500 flex items-center justify-center font-bold text-xs shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-primary-soft border border-primary text-primary-text flex items-center justify-center font-bold text-xs shrink-0">
                             {item.studentName.slice(0, 2).toUpperCase()}
                           </div>
                           <div>
                             <span className="font-bold text-primary block leading-tight group-hover:text-primary motion-safe:transition-colors">
                               {item.studentName}
                             </span>
-                            <span className="font-mono text-micro text-secondary mt-0.5 block">
+                            <span className="font-mono text-micro text-text-secondary mt-0.5 block">
                               {item.smartId}
                             </span>
                           </div>
@@ -149,7 +149,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
                           <span className="inline-block px-2 py-0.5 rounded text-micro font-semibold bg-primary-subtle text-primary border border-border">
                             {item.shift} Shift
                           </span>
-                          <span className="block text-micro text-secondary font-mono">{item.seat}</span>
+                          <span className="block text-micro text-text-secondary font-mono">{item.seat}</span>
                         </div>
                       </td>
 
@@ -159,15 +159,15 @@ export function ManagerAttendanceMonthlyHistoryRegister({
                             <span
                               className={`font-bold ${
                                 item.attendanceRate >= 85
-                                  ? 'text-emerald-500'
+                                  ? 'text-success-text'
                                   : item.attendanceRate >= 70
-                                  ? 'text-amber-500'
-                                  : 'text-rose-500'
+                                  ? 'text-warning-text'
+                                  : 'text-danger-text'
                               }`}
                             >
                               {item.attendanceRate}%
                             </span>
-                            <span className="text-micro text-secondary">
+                            <span className="text-micro text-text-secondary">
                               {item.presentDays}/{item.totalWorkingDays} days
                             </span>
                           </div>
@@ -175,23 +175,23 @@ export function ManagerAttendanceMonthlyHistoryRegister({
                             <div
                               className={`h-full rounded-full mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(item.attendanceRate)))} ${
                                 item.attendanceRate >= 85
-                                  ? 'bg-emerald-500'
+                                  ? 'bg-success-bg'
                                   : item.attendanceRate >= 70
-                                  ? 'bg-amber-500'
-                                  : 'bg-rose-500'
+                                  ? 'bg-warning-bg'
+                                  : 'bg-danger-bg'
                               }`}
                             />
                           </div>
                         </div>
                       </td>
 
-                      <td className="py-3 px-4 text-center font-mono font-bold text-emerald-500">
+                      <td className="py-3 px-4 text-center font-mono font-bold text-success-text">
                         {item.presentDays}
                       </td>
-                      <td className="py-3 px-4 text-center font-mono font-bold text-rose-500">
+                      <td className="py-3 px-4 text-center font-mono font-bold text-danger-text">
                         {item.absentDays}
                       </td>
-                      <td className="py-3 px-4 text-center font-mono font-bold text-amber-500">
+                      <td className="py-3 px-4 text-center font-mono font-bold text-warning-text">
                         {item.lateDays}
                       </td>
                       <td className="py-3 px-4 text-center font-mono text-primary">
@@ -205,7 +205,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
                             e.stopPropagation();
                             if (studentObj) onOpenStudentHistory(studentObj);
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-all shadow-2xs cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-primary motion-safe:transition-all shadow-2xs cursor-pointer"
                           title={`Open ${item.studentName}'s month calendar view`}
                         >
                           <Calendar size={12} className="text-primary" />
@@ -221,7 +221,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
           </table>
         </div>
 
-        <div className="p-3 bg-muted border-t border-border flex items-center justify-between text-xs text-secondary">
+        <div className="p-3 bg-muted border-t border-border flex items-center justify-between text-xs text-text-secondary">
           <span>
             Showing {filtered.length} member records for {MONTH_OPTIONS.find((m) => m.id === selectedMonth)?.label}
           </span>

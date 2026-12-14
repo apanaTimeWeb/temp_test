@@ -75,7 +75,7 @@ export function ManagerMembersReferralBonusTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -86,7 +86,7 @@ export function ManagerMembersReferralBonusTable({
               <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-secondary group-hover:text-primary motion-safe:transition-colors shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary group-hover:text-primary motion-safe:transition-colors shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -180,7 +180,7 @@ export function ManagerMembersReferralBonusTable({
         <div className="overflow-x-auto w-full">
           <table className="w-full text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold text-left">
+              <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold text-left">
                 {renderSortableHeader('id', tManagerUi('ref_id'))}
                 {renderSortableHeader('referrer', tManagerUi('referrer_existing'))}
                 {renderSortableHeader('referred', tManagerUi('referred_student'))}
@@ -194,7 +194,7 @@ export function ManagerMembersReferralBonusTable({
             <tbody>
               {filteredRows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-secondary text-xs sm:text-sm align-middle">
+                  <td colSpan={8} className="py-12 text-center text-text-secondary text-xs sm:text-sm align-middle">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <Gift size={36} className="text-primary shrink-0" />
                       <p className="font-medium">No referral records matching the search criteria.</p>
@@ -225,14 +225,14 @@ export function ManagerMembersReferralBonusTable({
           </table>
         </div>
         {totalRows > 0 && (
-          <div className="border-t border-border px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-secondary">
+          <div className="border-t border-border px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-secondary">
             <span className="text-center sm:text-left">
               Showing <strong className="text-primary font-semibold">{startItem}–{endItem}</strong> of <strong className="text-primary font-semibold">{totalRows}</strong> referral records
             </span>
             <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-4 w-full sm:w-auto">
               <div className="flex items-center gap-1.5">
-                <label htmlFor="referrals-rows-per-page" className="text-xs text-secondary whitespace-nowrap">Rows per page:</label>
-                <select id="referrals-rows-per-page" value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))} className="rounded-lg border border-border bg-input px-2 h-8 text-xs text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary">
+                <label htmlFor="referrals-rows-per-page" className="text-xs text-text-secondary whitespace-nowrap">Rows per page:</label>
+                <select id="referrals-rows-per-page" value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))} className="rounded-lg border border-border bg-input px-2 h-8 text-xs text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring">
                   <option value={10}>10</option><option value={25}>25</option><option value={50}>50</option>
                 </select>
               </div>

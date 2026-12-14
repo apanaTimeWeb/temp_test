@@ -22,7 +22,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
   return (
     <>
       <section className="crm-card menq-surface-card rounded-2xl border p-5 shadow-lg mb-4" aria-labelledby="crm-detail-current-status-title">
-        <h2 id="crm-detail-current-status-title" className="crm-section-label text-xs font-bold text-secondary uppercase tracking-wider mb-3">{currentStatusLabel}</h2>
+        <h2 id="crm-detail-current-status-title" className="crm-section-label text-xs font-bold text-text-secondary uppercase tracking-wider mb-3">{currentStatusLabel}</h2>
         <div className="crm-status-row flex items-center gap-3">
           <div className="crm-select-wrap flex-1">
             <select className="crm-select menq-dark-select w-full border rounded-xl px-3 py-2 text-xs font-semibold text-primary outline-none cursor-pointer" value={status} disabled aria-label={currentStatusLabel}>
@@ -33,7 +33,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
               ))}
             </select>
           </div>
-          <button type="button" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-subtle text-primary border border-primary/30 text-xs font-semibold cursor-not-allowed opacity-80" disabled title={unavailableMessage}>
+          <button type="button" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-subtle text-primary border border-primary text-xs font-semibold cursor-not-allowed opacity-80" disabled title={unavailableMessage}>
             <CheckCircle size={14} className="text-primary" aria-hidden="true" />
             {updateUnavailableLabel}
           </button>
@@ -41,16 +41,16 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
       </section>
 
       <section className="crm-card menq-surface-card crm-form-stack rounded-2xl border p-5 shadow-lg flex flex-col gap-3" aria-labelledby="crm-detail-actions-title">
-        <h2 id="crm-detail-actions-title" className="crm-section-label text-xs font-bold text-secondary uppercase tracking-wider mb-2">{actionsLabel}</h2>
+        <h2 id="crm-detail-actions-title" className="crm-section-label text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">{actionsLabel}</h2>
         
         {/* 1. Convert to Admission */}
         <button
           type="button"
-          className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-success hover:opacity-90 text-primary-foreground font-bold text-xs shadow-md motion-safe:transition-all hover:scale-[1.01] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-success hover:opacity-90 text-on-primary font-bold text-xs shadow-md motion-safe:transition-all hover:scale-[1.01] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           onClick={onConvert}
           disabled={status === 'Converted'}
         >
-          <CheckCircle size={16} className="text-primary-foreground" aria-hidden="true" />
+          <CheckCircle size={16} className="text-on-primary" aria-hidden="true" />
           {status === 'Converted' ? alreadyConvertedLabel : convertLabel}
         </button>
 
@@ -58,10 +58,10 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
         {onSendDemoPass && (
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-info hover:opacity-90 text-primary-foreground font-bold text-xs shadow-md motion-safe:transition-all hover:scale-[1.01] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-info hover:opacity-90 text-on-primary font-bold text-xs shadow-md motion-safe:transition-all hover:scale-[1.01] cursor-pointer"
             onClick={onSendDemoPass}
           >
-            <Ticket size={15} className="text-primary-foreground" aria-hidden="true" />
+            <Ticket size={15} className="text-on-primary" aria-hidden="true" />
             1-Click WhatsApp Demo Pass (Free Trial)
           </button>
         )}
@@ -70,7 +70,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
         {onSendLocation && (
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-primary-subtle border border-primary/35 hover:bg-primary hover:text-primary-foreground text-primary font-bold text-xs motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-primary-subtle border border-primary hover:bg-primary hover:text-on-primary text-primary font-bold text-xs motion-safe:transition-all cursor-pointer"
             onClick={onSendLocation}
           >
             <MapPin size={15} aria-hidden="true" />
@@ -84,8 +84,8 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
             type="button"
             className={`inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border text-xs font-bold motion-safe:transition-all ${
               status === 'Lost'
-                ? 'bg-danger-bg border-danger/20 text-danger opacity-50 cursor-not-allowed'
-                : 'bg-danger-bg border-danger/35 text-danger hover:opacity-90 cursor-pointer'
+                ? 'bg-danger-bg border-danger text-danger opacity-50 cursor-not-allowed'
+                : 'bg-danger-bg border-danger text-danger hover:opacity-90 cursor-pointer'
             }`}
             disabled={status === 'Lost'}
             onClick={onMarkLost}
@@ -97,7 +97,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
         ) : (
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-danger-bg border border-danger/30 text-danger font-bold text-xs opacity-75 cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-danger-bg border border-danger text-danger font-bold text-xs opacity-75 cursor-not-allowed"
             disabled
             title={unavailableMessage}
           >

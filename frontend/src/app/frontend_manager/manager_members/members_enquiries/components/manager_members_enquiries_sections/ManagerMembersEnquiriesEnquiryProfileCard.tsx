@@ -25,7 +25,7 @@ export function ManagerMembersEnquiriesEnquiryProfileCard({
   return (
     <section className="crm-card menq-surface-card rounded-2xl border p-5 shadow-lg" aria-labelledby="crm-enquiry-profile-title">
       <div className="crm-lead-header flex items-center gap-4 mb-5 pb-4 border-b border-border">
-        <div className="crm-avatar crm-avatar--lg w-14 h-14 rounded-2xl bg-primary text-primary-foreground font-black text-xl flex items-center justify-center shadow-md" aria-hidden="true">
+        <div className="crm-avatar crm-avatar--lg w-14 h-14 rounded-2xl bg-primary text-on-primary font-black text-xl flex items-center justify-center shadow-md" aria-hidden="true">
           {getManagerEnquiriesInitials(enquiry.name)}
         </div>
         <div className="crm-lead-header-body flex-1">
@@ -41,10 +41,10 @@ export function ManagerMembersEnquiriesEnquiryProfileCard({
       </div>
 
       {enquiry.status === 'Lost' && enquiry.lostReason && (
-        <div className="mb-4 p-3 rounded-xl bg-danger-bg border border-danger/30 flex items-start gap-2.5 text-xs text-danger">
+        <div className="mb-4 p-3 rounded-xl bg-danger-bg border border-danger flex items-start gap-2.5 text-xs text-danger">
           <span className="font-bold text-danger shrink-0">Lost Reason:</span>
           <span>{enquiry.lostReason}</span>
-          {enquiry.lostDate && <span className="text-secondary font-mono ml-auto">({enquiry.lostDate})</span>}
+          {enquiry.lostDate && <span className="text-text-secondary font-mono ml-auto">({enquiry.lostDate})</span>}
         </div>
       )}
 

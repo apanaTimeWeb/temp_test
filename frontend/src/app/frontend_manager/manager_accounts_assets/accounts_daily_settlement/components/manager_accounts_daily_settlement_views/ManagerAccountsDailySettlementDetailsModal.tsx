@@ -54,7 +54,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="settlement-details-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -66,28 +66,28 @@ export function ManagerAccountsDailySettlementDetailsModal({
             <div
               className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
                 isSettled
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+                  ? 'bg-success text-success dark:text-success border-success'
+                  : 'bg-warning text-warning dark:text-warning border-warning'
               }`}
             >
               <Scale size={22} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
+                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-text-secondary">
                   SCOPE: {dateScopeLabel}
                 </span>
                 <span
                   className={`text-micro px-2 py-0.5 rounded-full font-bold uppercase border ${
                     isSettled
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+                      ? 'bg-success text-success dark:text-success border-success'
+                      : 'bg-warning text-warning dark:text-warning border-warning'
                   }`}
                 >
                   {isSettled ? 'Verified & Closed' : 'Pending Verification'}
                 </span>
               </div>
-              <h2 id="settlement-details-title" className="text-base font-bold text-primary mt-1">
+              <h2 id="settlement-details-title" className="text-base font-bold text-text-primary mt-1">
                 {entry.shift} Shift Reconciliation
               </h2>
             </div>
@@ -95,7 +95,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors"
+            className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -103,13 +103,13 @@ export function ManagerAccountsDailySettlementDetailsModal({
         </div>
 
         {/* Verification Status Banner */}
-        <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-highlight/70 border border-border">
-          <span className="text-xs text-secondary font-medium">Reconciliation Status:</span>
+        <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-highlight border border-border">
+          <span className="text-xs text-text-secondary font-medium">Reconciliation Status:</span>
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
               isSettled
-                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                ? 'bg-success text-success dark:text-success border border-success'
+                : 'bg-warning text-warning dark:text-warning border border-warning'
             }`}
           >
             {isSettled ? (
@@ -126,40 +126,40 @@ export function ManagerAccountsDailySettlementDetailsModal({
 
         {/* Financial Flow Breakdown */}
         <div className="space-y-2 text-xs">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">Cash Flow Summary</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">Cash Flow Summary</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-              <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
-                <Building2 size={12} className="text-secondary" /> Opening Drawer Float
+            <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+              <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
+                <Building2 size={12} className="text-text-secondary" /> Opening Drawer Float
               </span>
-              <p className="font-semibold text-primary font-mono text-sm">
+              <p className="font-semibold text-text-primary font-mono text-sm">
                 {formatCurrency(entry.openingBalance)}
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-              <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
-                <Coins size={12} className="text-emerald-600 dark:text-emerald-400" /> Physical Cash Collected (+)
+            <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+              <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
+                <Coins size={12} className="text-success dark:text-success" /> Physical Cash Collected (+)
               </span>
-              <p className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono text-sm">
+              <p className="font-semibold text-success dark:text-success font-mono text-sm">
                 {formatCurrency(entry.cashCollected)}
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-              <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
-                <QrCode size={12} className="text-indigo-600 dark:text-indigo-400" /> UPI / QR Payments (+)
+            <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+              <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
+                <QrCode size={12} className="text-text-primary" /> UPI / QR Payments (+)
               </span>
-              <p className="font-semibold text-indigo-600 dark:text-indigo-400 font-mono text-sm">
+              <p className="font-semibold text-text-primary font-mono text-sm">
                 {formatCurrency(entry.upiCollected)}
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-              <span className="text-micro text-secondary flex items-center gap-1.5 font-medium">
-                <TrendingDown size={12} className="text-rose-600 dark:text-rose-400" /> Counter Petty Expenses (-)
+            <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+              <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
+                <TrendingDown size={12} className="text-danger dark:text-danger" /> Counter Petty Expenses (-)
               </span>
-              <p className="font-semibold text-rose-600 dark:text-rose-400 font-mono text-sm">
+              <p className="font-semibold text-danger dark:text-danger font-mono text-sm">
                 {formatCurrency(entry.expenses)}
               </p>
             </div>
@@ -169,17 +169,17 @@ export function ManagerAccountsDailySettlementDetailsModal({
         {/* Vault Closing Net */}
         <div className="p-3.5 rounded-xl bg-primary-subtle border border-border flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold text-primary block">Final Shift Closing Balance</span>
-            <span className="text-micro text-secondary">Opening + Cash + UPI - Expenses</span>
+            <span className="text-xs font-bold text-text-primary block">Final Shift Closing Balance</span>
+            <span className="text-micro text-text-secondary">Opening + Cash + UPI - Expenses</span>
           </div>
-          <span className="text-lg font-black font-mono text-primary">
+          <span className="text-lg font-black font-mono text-text-primary">
             {formatCurrency(entry.closingBalance)}
           </span>
         </div>
 
         {/* Audit Note */}
-        <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border text-micro text-secondary leading-relaxed flex items-start gap-2">
-          <ShieldCheck size={16} className="text-primary shrink-0 mt-0.5" />
+        <div className="p-3 rounded-xl bg-surface-highlight border border-border text-micro text-text-secondary leading-relaxed flex items-start gap-2">
+          <ShieldCheck size={16} className="text-text-primary shrink-0 mt-0.5" />
           <span>
             This record represents the verified branch register log. Cash and digital receipts are cross-referenced with bank settlement timestamps.
           </span>
@@ -190,7 +190,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
           >
             <Printer size={14} /> Print Shift Voucher
           </button>
@@ -199,7 +199,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+              className="px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
             >
               Close
             </button>
@@ -210,7 +210,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
                   onClose();
                   onSettleShift(entry.shift);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:bg-success text-on-primary text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all"
               >
                 <CheckCircle2 size={14} /> Settle This Shift
               </button>

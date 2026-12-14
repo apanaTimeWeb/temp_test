@@ -4,17 +4,40 @@ import {
 } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.url_config';
 import { managerComplaintsComplaintResponseListSchema } from '@/app/frontend_manager/manager_communication/communication_complaints/schemas/ManagerCommunicationComplaintsSchema';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 import { normalizeArrayEnvelope } from '@/lib/apiSchema';
+
+export interface CreateManagerComplaintPayload {
+  memberId?: string;
+  subject: string;
+  description: string;
+  priority?: string;
+  seatTag?: string;
+}
+
+export async function createManagerComplaint(
+  body: CreateManagerComplaintPayload,
+  idempotencyKey: string,
+) {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_API.CREATE, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to create complaint');
+  }
+  return res;
+}
 
 export async function updateManagerComplaintStatus(
   complaintId: string,
   body: { status: string; resolvedNote?: string },
-  idempotencyKey?: string,
+  idempotencyKey: string,
 ) {
   const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_API.UPDATE_STATUS(complaintId), {
     method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
   if (!res.success) {
@@ -72,18 +95,21 @@ export async function fetchManagerCommunicationComplaints(): Promise<ManagerComm
     };
   });
   const raw = managerComplaintsComplaintResponseListSchema.parse(preNormalized);
-  return raw.map((item) => ({
-    id: item.id,
-    title: item.subject,
-    student: item.student ?? null,
-    phone: item.phone ?? null,
-    seatTag: item.seatTag ?? null,
-    priority: item.priority ?? 'Normal',
-    description: item.description,
-    status: item.status === 'open' ? 'Open' : item.status === 'resolved' ? 'Resolved' : 'In-Progress',
-    date: toValidatedCalendarDate(item.createdAt),
-    resolvedBy: item.status === 'resolved' ? 'Facility Manager' : null,
-    resolvedDate: item.status === 'resolved' ? toValidatedCalendarDate(item.createdAt) : null,
-    resolvedNote: item.status === 'resolved' ? 'Issue inspected and resolved by library team.' : null,
-  }));
+  return raw.map((item, idx) => {
+    const rawRecord = (rawItems[idx] ?? {}) as Record<string, unknown>;
+    return {
+      id: item.id,
+      title: item.subject,
+      student: item.student ?? null,
+      phone: item.phone ?? null,
+      seatTag: item.seatTag ?? null,
+      priority: item.priority ?? 'Normal',
+      description: item.description,
+      status: item.status === 'open' ? 'Open' : item.status === 'resolved' ? 'Resolved' : 'In-Progress',
+      date: toValidatedCalendarDate(item.createdAt),
+      resolvedBy: typeof rawRecord.resolvedBy === 'string' ? rawRecord.resolvedBy : null,
+      resolvedDate: typeof rawRecord.resolvedDate === 'string' ? toValidatedCalendarDate(rawRecord.resolvedDate) : null,
+      resolvedNote: typeof rawRecord.resolvedNote === 'string' ? rawRecord.resolvedNote : null,
+    };
+  });
 }

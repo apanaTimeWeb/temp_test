@@ -1,19 +1,104 @@
 import { MANAGER_FINANCE_RENEWALS_API } from '@/app/frontend_manager/manager_finance/finance_renewals/config/manager_finance_renewals.url_config';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import {
+  ManagerFinanceRenewalReminderResultSchema,
+  ManagerFinanceRenewalResultSchema,
+  ManagerFinanceRenewalsExportCsvSchema,
+  ManagerFinanceRenewalsListPayloadSchema,
+  type ManagerFinanceRenewalReminderResult,
+  type ManagerFinanceRenewalResult,
+  type ManagerFinanceRenewalsExportCsvResult,
+} from '@/app/frontend_manager/manager_finance/finance_renewals/schemas/ManagerFinanceRenewalsApiSchema';
+import type { RenewalListRecord } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsTypes';
+import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
 
-export async function fetchManagerRenewals() {
-  return apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.LIST, { method: 'GET' });
+const HTTP_BAD_GATEWAY = 502;
+
+function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
+  const failure: ApiFailure = {
+    success: false,
+    data: null,
+    message: 'Invalid API response contract for renewals.',
+    errorCode: 'INVALID_CONTRACT',
+    statusCode: HTTP_BAD_GATEWAY,
+    requestId,
+  };
+  return failure;
+}
+
+export interface FetchManagerRenewalsParams {
+  filter?: string;
+  search?: string;
+}
+
+function buildRenewalsQueryString(params?: FetchManagerRenewalsParams): string {
+  if (!params) return '';
+  const query = new URLSearchParams();
+  if (params.filter) query.set('filter', params.filter);
+  if (params.search?.trim()) query.set('search', params.search.trim());
+  const qs = query.toString();
+  return qs ? `?${qs}` : '';
+}
+
+export async function fetchManagerRenewals(
+  params?: FetchManagerRenewalsParams,
+): Promise<ApiResponse<RenewalListRecord[]>> {
+  const qs = buildRenewalsQueryString(params);
+  const res = await apiFetch<unknown>(`${MANAGER_FINANCE_RENEWALS_API.LIST}${qs}`, {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceRenewalsListPayloadSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<RenewalListRecord[]>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
 }
 
 export async function renewManagerStudentSubscription(
   id: string,
   body: { planId: string; amountPaidMinor: number; paymentMode: string },
-  idempotencyKey?: string,
-) {
-  return apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.RENEW(id), {
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerFinanceRenewalResult>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.RENEW(id), {
     method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceRenewalResultSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceRenewalResult>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
 }
 
+export async function sendManagerRenewalReminder(
+  id: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerFinanceRenewalReminderResult>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.SEND_REMINDER(id), {
+    method: 'POST',
+    idempotencyKey,
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceRenewalReminderResultSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceRenewalReminderResult>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function exportManagerRenewalsReport(
+  params?: FetchManagerRenewalsParams,
+): Promise<ApiResponse<ManagerFinanceRenewalsExportCsvResult>> {
+  const qs = buildRenewalsQueryString(params);
+  const res = await apiFetch<unknown>(`${MANAGER_FINANCE_RENEWALS_API.EXPORT_CSV}${qs}`, {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceRenewalsExportCsvSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceRenewalsExportCsvResult>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}

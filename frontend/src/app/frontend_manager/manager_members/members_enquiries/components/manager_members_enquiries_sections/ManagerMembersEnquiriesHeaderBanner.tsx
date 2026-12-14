@@ -36,7 +36,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
         {/* Left: Titles & Meta Chips */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success border border-success/30">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success border border-success">
               <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               Active Enquiries
             </span>
@@ -46,12 +46,12 @@ export function ManagerMembersEnquiriesHeaderBanner({
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary">
               Student Enquiries
             </h1>
-            <span className="text-xs px-2.5 py-1 rounded-lg bg-primary-subtle text-primary border border-primary/30 font-bold">
+            <span className="text-xs px-2.5 py-1 rounded-lg bg-primary-subtle text-primary border border-primary font-bold">
               {filteredCount} Enquiries • {horizonLabel}
             </span>
           </div>
 
-          <p className="text-xs sm:text-sm text-secondary">
+          <p className="text-xs sm:text-sm text-text-secondary">
             Manage incoming student enquiries, seat requirement follow-ups, and admissions.
           </p>
         </div>
@@ -63,7 +63,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
             <button
               type="button"
               onClick={onOpenBulkWhatsApp}
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-success hover:opacity-90 text-primary-foreground text-xs font-bold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-success hover:opacity-90 text-on-primary text-xs font-bold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
               title="Dispatch WhatsApp Queue to filtered leads"
             >
               <MessageCircle size={15} />
@@ -77,7 +77,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
             onClick={onRefresh}
             disabled={isFetching}
             title="Refresh CRM Pipeline"
-            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-primary/30 bg-primary-subtle text-xs font-semibold text-primary hover:text-primary-foreground hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-primary bg-primary-subtle text-xs font-semibold text-primary hover:text-on-primary hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
           >
             {isFetching ? <ButtonLoader icon="search" /> : <RefreshCw size={14} />}
             <span className="hidden sm:inline">{isFetching ? 'Syncing...' : 'Sync Pipeline'}</span>
@@ -89,8 +89,8 @@ export function ManagerMembersEnquiriesHeaderBanner({
               type="button"
               className={`min-h-9 min-w-9 px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 motion-safe:transition-all cursor-pointer ${
                 view === 'kanban'
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-secondary hover:text-primary'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'text-text-secondary hover:text-primary'
               }`}
               onClick={() => onViewChange('kanban')}
               title={tManagerUi('kanban_view')}
@@ -104,8 +104,8 @@ export function ManagerMembersEnquiriesHeaderBanner({
               type="button"
               className={`min-h-9 min-w-9 px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 motion-safe:transition-all cursor-pointer ${
                 view === 'table'
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-secondary hover:text-primary'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'text-text-secondary hover:text-primary'
               }`}
               onClick={() => onViewChange('table')}
               title={tManagerUi('table_view')}
@@ -120,7 +120,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
           {/* Add Enquiry Primary CTA */}
           <button
             type="button"
-            className="min-h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm shadow-lg inline-flex items-center gap-2 cursor-pointer motion-safe:transition-all hover:scale-[1.02] active:scale-95"
+            className="min-h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-sm shadow-lg inline-flex items-center gap-2 cursor-pointer motion-safe:transition-all hover:scale-[1.02] active:scale-95"
             onClick={onAddEnquiry}
           >
             <Plus size={16} />

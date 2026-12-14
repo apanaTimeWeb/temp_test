@@ -18,7 +18,7 @@ export const QUICK_TEMPLATES: NotificationQuickTemplate[] = [
     type: 'Due reminder',
     channel: 'SMS',
     text: 'Dear Student, your monthly library subscription fee is due. Please settle your dues at the reception or via the student app to avoid seat lock.',
-    badgeStyle: 'hover:border-warning/40 hover:bg-warning/10 text-warning',
+    badgeStyle: 'hover:border-warning hover:bg-warning-bg text-warning',
   },
   {
     name: 'Seat Renewal Notice',
@@ -26,7 +26,7 @@ export const QUICK_TEMPLATES: NotificationQuickTemplate[] = [
     type: 'Membership expiry reminder',
     channel: 'WhatsApp',
     text: 'Hello! Your assigned reading seat reservation expires in 3 days. Renew your membership now to retain your favorite dedicated desk.',
-    badgeStyle: 'hover:border-success/40 hover:bg-success/10 text-success',
+    badgeStyle: 'hover:border-success hover:bg-success-bg text-success',
   },
   {
     name: 'Library Announcement',
@@ -34,7 +34,7 @@ export const QUICK_TEMPLATES: NotificationQuickTemplate[] = [
     type: 'Manual member notification',
     channel: 'Email',
     text: 'Notice to all students: The study hall air conditioning maintenance is scheduled tonight from 11 PM to 2 AM. Study halls will remain open with secondary ventilation.',
-    badgeStyle: 'hover:border-info/40 hover:bg-info/10 text-info',
+    badgeStyle: 'hover:border-info hover:bg-info-bg text-info',
   },
 ];
 
@@ -45,7 +45,7 @@ export function ManagerCommunicationNotificationCenterQuickTemplates({
 }) {
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-micro font-semibold text-secondary flex items-center gap-1">
+      <span className="text-micro font-semibold text-text-secondary flex items-center gap-1">
         <Tag size={11} className="text-warning" />
         <span>Quick templates:</span>
       </span>

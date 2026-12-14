@@ -30,7 +30,7 @@ export default function ManagerFinanceSubscriptionsHeader({
       <div>
         <div className="flex items-center gap-3">
           <h1 className="fin-page-title">{title}</h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
             <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
             Active Registry
           </span>
@@ -42,7 +42,7 @@ export default function ManagerFinanceSubscriptionsHeader({
       <div className="flex gap-2.5 flex-wrap items-center">
         <button
           type="button"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-primary-foreground shadow-xs cursor-pointer motion-safe:transition-all active:scale-[0.98]"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-primary shadow-xs cursor-pointer motion-safe:transition-all active:scale-[0.98]"
           onClick={onQuickRenew}
           title="Renew Student Subscription Plan"
         >
@@ -55,7 +55,7 @@ export default function ManagerFinanceSubscriptionsHeader({
           onClick={onExportCsv}
           title="Export CSV"
         >
-          <Download size={13} className="text-secondary" />
+          <Download size={13} className="text-text-secondary" />
           <span>Export CSV</span>
         </button>
         <button
@@ -64,7 +64,7 @@ export default function ManagerFinanceSubscriptionsHeader({
           onClick={onPrint}
           title="Print Subscription Summary"
         >
-          <Printer size={13} className="text-secondary" />
+          <Printer size={13} className="text-text-secondary" />
           <span>Print</span>
         </button>
         <button
@@ -73,7 +73,7 @@ export default function ManagerFinanceSubscriptionsHeader({
           onClick={onImport}
           title={importLabel}
         >
-          <Upload size={13} className="text-secondary" />
+          <Upload size={13} className="text-text-secondary" />
           <span>{importLabel}</span>
         </button>
         <div className="flex items-center gap-1.5 pl-3 border-l border-border">
@@ -87,7 +87,7 @@ export default function ManagerFinanceSubscriptionsHeader({
           </button>
           <button
             type="button"
-            className="fin-sub-sms-icon p-2 rounded-xl border border-border bg-card hover:bg-sky-500/10 motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="fin-sub-sms-icon p-2 rounded-xl border border-border bg-card hover:bg-info-bg motion-safe:transition-colors cursor-pointer shadow-xs"
             onClick={onSms}
             title="Dispatch SMS Notice"
           >

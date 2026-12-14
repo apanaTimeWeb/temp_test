@@ -43,19 +43,19 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="flex flex-col">
             <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="manager-ticket-category" className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer">
-                <span className="w-5 h-5 rounded-md bg-primary-subtle border border-primary/25 text-primary flex items-center justify-center shrink-0">
+              <label htmlFor="manager-ticket-category" className="flex items-center gap-2 text-sm font-semibold text-text-primary cursor-pointer">
+                <span className="w-5 h-5 rounded-md bg-primary-subtle border border-primary text-text-primary flex items-center justify-center shrink-0">
                   <Layers size={12} />
                 </span>
                 <span>{tManagerUi('category')}</span>
                 <span className="text-danger font-bold">*</span>
               </label>
-              <span className="text-xs text-secondary font-normal">Department</span>
+              <span className="text-xs text-text-secondary font-normal">Department</span>
             </div>
             <div className="relative">
               <select
                 id="manager-ticket-category"
-                className="mgr-select h-11 text-sm font-medium w-full rounded-xl bg-surface border border-border focus:border-primary focus:ring-1 focus:ring-primary/25 motion-safe:transition-all cursor-pointer px-3.5"
+                className="mgr-select h-11 text-sm font-medium w-full rounded-xl bg-surface border border-border focus:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-all cursor-pointer px-3.5"
                 {...register('category')}
                 aria-invalid={Boolean(errors.category)}
                 aria-describedby={errors.category ? 'manager-ticket-category-error' : undefined}
@@ -77,19 +77,19 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
 
           <div className="flex flex-col">
             <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="manager-ticket-priority" className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer">
-                <span className="w-5 h-5 rounded-md bg-warning-bg border border-warning/30 text-warning flex items-center justify-center shrink-0">
+              <label htmlFor="manager-ticket-priority" className="flex items-center gap-2 text-sm font-semibold text-text-primary cursor-pointer">
+                <span className="w-5 h-5 rounded-md bg-warning-bg border border-warning text-warning flex items-center justify-center shrink-0">
                   <Flame size={12} />
                 </span>
                 <span>{tManagerUi('priority')}</span>
                 <span className="text-danger font-bold">*</span>
               </label>
-              <span className="text-xs text-secondary font-normal">Urgency Level</span>
+              <span className="text-xs text-text-secondary font-normal">Urgency Level</span>
             </div>
             <div className="relative">
               <select
                 id="manager-ticket-priority"
-                className="mgr-select h-11 text-sm font-medium w-full rounded-xl bg-surface/60 border border-border focus:border-warning focus:ring-1 focus:ring-warning/25 motion-safe:transition-all cursor-pointer px-3.5"
+                className="mgr-select h-11 text-sm font-medium w-full rounded-xl bg-surface border border-border focus:border-warning focus:ring-1 focus:ring-warning motion-safe:transition-all cursor-pointer px-3.5"
                 {...register('priority')}
                 aria-invalid={Boolean(errors.priority)}
                 aria-describedby={errors.priority ? 'manager-ticket-priority-error' : undefined}
@@ -110,14 +110,14 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
 
         <div className="flex flex-col">
           <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="manager-ticket-subject" className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer">
-              <span className="w-5 h-5 rounded-md bg-info-bg border border-info/30 text-info flex items-center justify-center shrink-0">
+            <label htmlFor="manager-ticket-subject" className="flex items-center gap-2 text-sm font-semibold text-text-primary cursor-pointer">
+              <span className="w-5 h-5 rounded-md bg-info-bg border border-info text-info flex items-center justify-center shrink-0">
                 <PenLine size={12} />
               </span>
               <span>{tManagerUi('subject')}</span>
               <span className="text-danger font-bold">*</span>
             </label>
-            <span className="text-xs text-secondary font-normal">Brief summary</span>
+            <span className="text-xs text-text-secondary font-normal">Brief summary</span>
           </div>
           <div className="relative">
             <input
@@ -126,7 +126,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
               type="text"
               required
               placeholder={tManagerUi('briefly_describe_the_issue')}
-              className="mgr-input h-11 text-sm w-full rounded-xl bg-surface/60 border border-border focus:border-info focus:ring-1 focus:ring-info/25 motion-safe:transition-all px-4"
+              className="mgr-input h-11 text-sm w-full rounded-xl bg-surface border border-border focus:border-info focus:ring-1 focus:ring-info motion-safe:transition-all px-4"
               {...register('subject')}
               aria-invalid={Boolean(errors.subject)}
               aria-describedby={errors.subject ? 'manager-ticket-subject-error' : undefined}
@@ -142,14 +142,14 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
 
         <div className="flex flex-col">
           <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="manager-ticket-description" className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer">
-              <span className="w-5 h-5 rounded-md bg-success-bg border border-success/30 text-success flex items-center justify-center shrink-0">
+            <label htmlFor="manager-ticket-description" className="flex items-center gap-2 text-sm font-semibold text-text-primary cursor-pointer">
+              <span className="w-5 h-5 rounded-md bg-success-bg border border-success text-success flex items-center justify-center shrink-0">
                 <AlignLeft size={12} />
               </span>
               <span>{tManagerUi('description')}</span>
               <span className="text-danger font-bold">*</span>
             </label>
-            <span className="text-xs text-secondary font-normal">Step-by-step details</span>
+            <span className="text-xs text-text-secondary font-normal">Step-by-step details</span>
           </div>
           <div className="relative">
             <textarea
@@ -158,7 +158,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
               rows={6}
               required
               placeholder={tManagerUi('provide_as_much_detail_as_possible')}
-              className="mgr-input resize-none py-3.5 px-4 text-sm leading-relaxed w-full rounded-xl bg-surface/60 border border-border focus:border-success focus:ring-1 focus:ring-success/25 motion-safe:transition-all"
+              className="mgr-input resize-none py-3.5 px-4 text-sm leading-relaxed w-full rounded-xl bg-surface border border-border focus:border-success focus:ring-1 focus:ring-success motion-safe:transition-all"
               {...register('description')}
               aria-invalid={Boolean(errors.description)}
               aria-describedby={errors.description ? 'manager-ticket-description-error' : undefined}
@@ -174,20 +174,20 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
 
         <div className="flex flex-col">
           <div className="flex items-center justify-between mb-1.5">
-            <label className="flex items-center gap-2 text-sm font-semibold text-primary">
-              <span className="w-5 h-5 rounded-md bg-primary-subtle border border-primary/25 text-primary flex items-center justify-center shrink-0">
+            <label className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+              <span className="w-5 h-5 rounded-md bg-primary-subtle border border-primary text-text-primary flex items-center justify-center shrink-0">
                 <Paperclip size={12} />
               </span>
               <span>{tManagerUi('attachment_optional')}</span>
             </label>
-            <span className="text-xs text-secondary font-normal">{tManagerUi('svg_png_jpg_or_pdf_max_5mb')}</span>
+            <span className="text-xs text-text-secondary font-normal">{tManagerUi('svg_png_jpg_or_pdf_max_5mb')}</span>
           </div>
-          <div className="border-2 border-dashed border-border hover:border-primary/40 rounded-xl p-6 flex flex-col items-center justify-center text-center bg-surface/30 hover:bg-surface/50 motion-safe:transition-all cursor-pointer">
-            <div className="w-12 h-12 rounded-xl bg-primary-subtle border border-primary/20 flex items-center justify-center text-primary mb-2.5">
+          <div className="border-2 border-dashed border-border hover:border-primary rounded-xl p-6 flex flex-col items-center justify-center text-center bg-surface hover:bg-surface motion-safe:transition-all cursor-pointer">
+            <div className="w-12 h-12 rounded-xl bg-primary-subtle border border-primary flex items-center justify-center text-text-primary mb-2.5">
               <UploadCloud size={22} />
             </div>
-            <p className="text-sm font-semibold text-primary mb-1">{tManagerUi('click_to_upload_or_drag_and_drop')}</p>
-            <p className="text-xs text-secondary max-w-md leading-relaxed" role="status">
+            <p className="text-sm font-semibold text-text-primary mb-1">{tManagerUi('click_to_upload_or_drag_and_drop')}</p>
+            <p className="text-xs text-text-secondary max-w-md leading-relaxed" role="status">
               {tManagerUi('attachment_unavailable_without_upload_contract')}
             </p>
           </div>
@@ -199,7 +199,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
             onClick={handleCancel}
             className="mgr-btn-secondary inline-flex items-center justify-center gap-2 text-sm font-semibold h-11 px-6 rounded-xl w-full sm:w-auto cursor-pointer"
           >
-            <X size={15} className="text-secondary" />
+            <X size={15} className="text-text-secondary" />
             <span>{tManagerUi('cancel')}</span>
           </button>
           <button

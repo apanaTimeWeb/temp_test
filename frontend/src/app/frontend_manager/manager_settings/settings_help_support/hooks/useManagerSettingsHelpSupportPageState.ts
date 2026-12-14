@@ -2,72 +2,75 @@ import {
   fetchManagerHelpSupportAnnouncements,
   fetchManagerHelpSupportTickets,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.api';
+import { MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.query_keys';
 import type {
-  ManagerSettingsHelpSupportAnnouncement,
   ManagerSettingsHelpSupportDocumentationCategory,
   ManagerSettingsHelpSupportTabName,
-  ManagerSettingsHelpSupportTicket,
   ManagerSettingsHelpSupportTicketTab,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-function extractRows<T>(data: unknown): T[] {
-  if (Array.isArray(data)) return data as T[];
-  if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)) {
-    return (data as { items: T[] }).items;
-  }
-  return [];
-}
-
-/** Keeps help-center tab, ticket tab, and documentation filter state inside the owning module. */
-export function useManagerHelpSupportPageState() {
+/** DATA FLOW: settings_help_support page -> this hook (TanStack Query v5) -> settings_help_support.api -> backend. */
+export function useManagerHelpSupportPageState(libraryId?: string) {
   const [activeTab, setActiveTab] = useState<ManagerSettingsHelpSupportTabName>('Support Tickets');
   const [ticketTab, setTicketTab] = useState<ManagerSettingsHelpSupportTicketTab>('My Tickets');
   const [documentationQuery, setDocumentationQuery] = useState('');
   const [debouncedDocumentationQuery, setDebouncedDocumentationQuery] = useState(documentationQuery);
-  const [liveTickets, setLiveTickets] = useState<ManagerSettingsHelpSupportTicket[]>([]);
-  const [liveAnnouncements, setLiveAnnouncements] = useState<ManagerSettingsHelpSupportAnnouncement[]>([]);
+  const [documentationCategory, setDocumentationCategory] =
+    useState<ManagerSettingsHelpSupportDocumentationCategory>('All');
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedDocumentationQuery(documentationQuery), 300);
     return () => clearTimeout(timeout);
   }, [documentationQuery]);
 
-  useEffect(() => {
-    let active = true;
-    void Promise.all([
-      fetchManagerHelpSupportTickets().catch((err: unknown) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load support tickets', { id: 'help-support-tickets-error' });
-        }
-        return null;
-      }),
-      fetchManagerHelpSupportAnnouncements().catch((err: unknown) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load announcements', { id: 'help-support-announcements-error' });
-        }
-        return null;
-      }),
-    ]).then(([tRes, aRes]) => {
-      if (!active) return;
-      if (tRes && !tRes.success) {
-        toast.error(tRes.error || 'Failed to load support tickets', { id: 'help-support-tickets-error' });
-      } else if (tRes && tRes.success) {
-        setLiveTickets(extractRows(tRes.data));
+  const ticketsQuery = useQuery({
+    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.tickets(libraryId),
+    queryFn: async () => {
+      const res = await fetchManagerHelpSupportTickets();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load support tickets');
       }
-      if (aRes && !aRes.success) {
-        toast.error(aRes.error || 'Failed to load announcements', { id: 'help-support-announcements-error' });
-      } else if (aRes && aRes.success) {
-        setLiveAnnouncements(extractRows(aRes.data));
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+      return res.data;
+    },
+    placeholderData: keepPreviousData,
+  });
 
-  const [documentationCategory, setDocumentationCategory] = useState<ManagerSettingsHelpSupportDocumentationCategory>('All');
+  const announcementsQuery = useQuery({
+    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.announcements(libraryId),
+    queryFn: async () => {
+      const res = await fetchManagerHelpSupportAnnouncements();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load announcements');
+      }
+      return res.data;
+    },
+    placeholderData: keepPreviousData,
+  });
+
+  useEffect(() => {
+    if (ticketsQuery.isError && ticketsQuery.error) {
+      toast.error(
+        ticketsQuery.error instanceof Error
+          ? ticketsQuery.error.message
+          : 'Failed to load support tickets',
+        { id: 'help-support-tickets-error' },
+      );
+    }
+  }, [ticketsQuery.isError, ticketsQuery.error]);
+
+  useEffect(() => {
+    if (announcementsQuery.isError && announcementsQuery.error) {
+      toast.error(
+        announcementsQuery.error instanceof Error
+          ? announcementsQuery.error.message
+          : 'Failed to load announcements',
+        { id: 'help-support-announcements-error' },
+      );
+    }
+  }, [announcementsQuery.isError, announcementsQuery.error]);
 
   return {
     activeTab,
@@ -79,7 +82,8 @@ export function useManagerHelpSupportPageState() {
     debouncedDocumentationQuery,
     documentationCategory,
     setDocumentationCategory,
-    myTickets: liveTickets,
-    announcements: liveAnnouncements,
+    myTickets: ticketsQuery.data ?? [],
+    announcements: announcementsQuery.data ?? [],
+    isLoading: ticketsQuery.isPending || announcementsQuery.isPending,
   };
 }

@@ -1,5 +1,5 @@
 'use client';
-// DATA FLOW: communication_notification_center sections -> these hooks -> notification_center.api -> backend; surfaces errors & reconciles read state.
+// DATA FLOW: Tenant scope -> TanStack Query v5 notifications & members -> notification_center.api -> backend.
 
 import {
   clearAllManagerNotifications,
@@ -7,174 +7,136 @@ import {
   fetchManagerNotifications,
   markManagerNotificationRead,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.api';
+import { MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS } from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.query_keys';
 import type { SystemNotificationItem } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterAlertCard';
-import type {
-  ManagerCommunicationNotificationCenterMemberOption,
-  ManagerCommunicationNotificationCenterNotificationHistoryRow,
-} from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
+import type { ManagerCommunicationNotificationCenterNotificationHistoryRow } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
+import { createIdempotencyKey } from '@/lib/api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-function extractRows(data: unknown): Array<Record<string, unknown>> {
-  if (Array.isArray(data)) return data as Array<Record<string, unknown>>;
-  return data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)
-    ? ((data as { items: unknown[] }).items as Array<Record<string, unknown>>)
-    : [];
-}
+export function useManagerMyNotificationsData(libraryId?: string) {
+  const queryClient = useQueryClient();
+  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
+  const readKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const clearAllKeyRef = useRef<string | null>(null);
+  const listKey = MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.list(libraryId);
 
-export function useManagerMyNotificationsData() {
-  const [notificationList, setNotificationList] = useState<SystemNotificationItem[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    void fetchManagerNotifications()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load notifications.', { id: 'manager-notif-fetch-error' });
-          return;
-        }
-        setNotificationList(
-          extractRows(res.data).map((row) => ({
-            id: String(row.id ?? ''),
-            title: String(row.title ?? ''),
-            desc: String(row.message ?? row.body ?? row.desc ?? ''),
-            time: String(row.createdAt ?? row.time ?? ''),
-            icon: Bell,
-            borderClass: 'border-l-4 border-l-success',
-            badgeClass: 'bg-success/15 text-success border-success/30',
-            iconBox: 'bg-success/10 text-success border-success/20',
-            activeFill: 'border-success',
-            activeGlowClass: 'mnc-alert--emerald',
-            tag: String(row.category ?? 'General'),
-            category: (['admissions', 'maintenance', 'security'].includes(String(row.category ?? '').toLowerCase())
-              ? String(row.category).toLowerCase()
-              : 'admissions') as SystemNotificationItem['category'],
-            isRead: Boolean(row.isRead),
-          })),
-        );
-      })
-      .catch((err) => {
-        if (active) {
-          setNotificationList([]);
-          toast.error(err instanceof Error ? err.message : 'Failed to load notifications.', {
-            id: 'manager-notif-fetch-error',
-          });
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const toggleRead = useCallback(async (id: string) => {
-    try {
-      const res = await markManagerNotificationRead(id);
+  const query = useQuery({
+    queryKey: listKey,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const res = await fetchManagerNotifications();
       if (!res.success) {
-        toast.error(res.message || 'Failed to update notification status', { id: 'manager-notif-read-error' });
-        return;
+        const msg = res.message || 'Failed to load notifications.';
+        toast.error(msg, { id: 'manager-notif-fetch-error' });
+        throw new Error(msg);
       }
-    } catch (err) {
+      return res.data;
+    },
+  });
+
+  const notificationList = useMemo<SystemNotificationItem[]>(() => {
+    const rows = query.data ?? [];
+    return rows
+      .filter((row) => !dismissedIds.includes(row.id))
+      .map((row) => ({
+        id: row.id,
+        title: row.title,
+        desc: row.message ?? row.body ?? row.desc ?? '',
+        time: row.createdAt ?? row.time ?? '',
+        icon: Bell,
+        borderClass: 'border-l-4 border-l-success',
+        badgeClass: 'bg-success-bg text-success border-success',
+        iconBox: 'bg-success-bg text-success border-success',
+        activeFill: 'border-success',
+        activeGlowClass: 'mnc-alert--emerald',
+        tag: row.category,
+        category: (['admissions', 'maintenance', 'security'].includes(row.category.toLowerCase())
+          ? row.category.toLowerCase()
+          : 'admissions') as SystemNotificationItem['category'],
+        isRead: row.isRead,
+      }));
+  }, [query.data, dismissedIds]);
+
+  const markReadMutation = useMutation({
+    mutationFn: async (id: string) => {
+      if (!readKeyRef.current || readKeyRef.current.id !== id) {
+        readKeyRef.current = { id, key: createIdempotencyKey() };
+      }
+      const res = await markManagerNotificationRead(id, readKeyRef.current.key);
+      if (!res.success) throw new Error(res.message || 'Failed to update notification status');
+      return res.data;
+    },
+    onSuccess: async (_data, id) => {
+      readKeyRef.current = null;
+      toast.info('Updated notification status', { id: `manager-notif-read-${id}` });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all });
+    },
+    onError: (err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to update notification status', {
         id: 'manager-notif-read-error',
       });
-      return;
-    }
-    setNotificationList((prev) =>
-      prev.map((item) => {
-        if (item.id !== id) return item;
-        const nextState = !item.isRead;
-        toast.info(nextState ? 'Marked as read' : 'Marked as unread', { id: `manager-notif-read-${id}` });
-        return { ...item, isRead: nextState };
-      }),
-    );
-  }, []);
+    },
+  });
 
-  const markAllRead = useCallback(async () => {
-    try {
-      const res = await clearAllManagerNotifications();
-      if (!res.success) {
-        toast.error(res.message || 'Failed to mark all notifications as read', { id: 'manager-notif-clear-error' });
-        return;
-      }
-    } catch (err) {
+  const clearAllMutation = useMutation({
+    mutationFn: async () => {
+      if (!clearAllKeyRef.current) clearAllKeyRef.current = createIdempotencyKey();
+      const res = await clearAllManagerNotifications(clearAllKeyRef.current);
+      if (!res.success) throw new Error(res.message || 'Failed to mark all notifications as read');
+      return res.data;
+    },
+    onSuccess: async () => {
+      clearAllKeyRef.current = null;
+      toast.success('All system notifications marked as read', { id: 'manager-notif-mark-all-read' });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all });
+    },
+    onError: (err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to mark all notifications as read', {
         id: 'manager-notif-clear-error',
       });
-      return;
-    }
-    setNotificationList((prev) => prev.map((item) => ({ ...item, isRead: true })));
-    toast.success('All system notifications marked as read', { id: 'manager-notif-mark-all-read' });
-  }, []);
+    },
+  });
 
+  const toggleRead = useCallback((id: string) => markReadMutation.mutateAsync(id), [markReadMutation]);
+  const markAllRead = useCallback(() => clearAllMutation.mutateAsync(), [clearAllMutation]);
   const dismissNotification = useCallback((id: string) => {
-    setNotificationList((prev) => prev.filter((item) => item.id !== id));
+    setDismissedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     toast.success('Notification dismissed', { id: `manager-notif-dismiss-${id}` });
   }, []);
 
-  return { notificationList, toggleRead, markAllRead, dismissNotification };
+  return { notificationList, toggleRead, markAllRead, dismissNotification, isLoading: query.isLoading };
 }
 
-export function useManagerNotificationHistoryData() {
-  const [liveHistory, setLiveHistory] = useState<ManagerCommunicationNotificationCenterNotificationHistoryRow[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    void fetchManagerNotifications()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load notification history.', {
-            id: 'manager-notif-history-fetch-error',
-          });
-          return;
-        }
-        setLiveHistory(
-          extractRows(res.data) as unknown as ManagerCommunicationNotificationCenterNotificationHistoryRow[],
-        );
-      })
-      .catch((err) => {
-        if (active) {
-          setLiveHistory([]);
-          toast.error(err instanceof Error ? err.message : 'Failed to load notification history.', {
-            id: 'manager-notif-history-fetch-error',
-          });
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  return liveHistory;
+export function useManagerNotificationHistoryData(libraryId?: string) {
+  const query = useQuery({
+    queryKey: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.list(libraryId),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const res = await fetchManagerNotifications();
+      if (!res.success) {
+        toast.error(res.message || 'Failed to load notification history.', { id: 'manager-notif-history-fetch-error' });
+        throw new Error(res.message || 'Failed to load notification history.');
+      }
+      return res.data as unknown as ManagerCommunicationNotificationCenterNotificationHistoryRow[];
+    },
+  });
+  return query.data ?? [];
 }
 
-export function useManagerNotificationMemberOptions() {
-  const [members, setMembers] = useState<ManagerCommunicationNotificationCenterMemberOption[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    void fetchManagerNotificationMembers()
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        setMembers(
-          extractRows(res.data).map((row) => ({
-            id: String(row.memberCode ?? row.id ?? ''),
-            name: String(row.name ?? 'Member'),
-            phone: String(row.phone ?? ''),
-            seat: typeof row.seatCode === 'string' ? row.seatCode : typeof row.seat === 'string' ? row.seat : undefined,
-            status: String(row.status ?? 'Active'),
-          })),
-        );
-      })
-      .catch(() => {
-        if (active) setMembers([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  return members;
+export function useManagerNotificationMemberOptions(libraryId?: string) {
+  const query = useQuery({
+    queryKey: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.members(libraryId),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await fetchManagerNotificationMembers();
+      if (!res.success) throw new Error(res.message || 'Failed to load members.');
+      return res.data;
+    },
+  });
+  return query.data ?? [];
 }

@@ -3,6 +3,7 @@ import { beforeEach,describe,expect,it,vi } from 'vitest';
 import { ManagerAssetsMaintenanceAddModal } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceAddModal';
 import { ManagerAssetsMaintenanceDetailsModal } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceDetailsModal';
 import { ManagerAssetsMaintenanceTable,type MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceTable';
+import { ManagerAssetsMaintenanceHarness } from './harness/ManagerAssetsMaintenanceHarness';
 
 vi.mock('sonner', () => ({
   toast: {
@@ -19,11 +20,13 @@ describe('ManagerAssetsMaintenanceAutoExpense', () => {
 
   it('displays auto-post to Operating Expenses option when cost is entered in Add Modal', async () => {
     render(
-      <ManagerAssetsMaintenanceAddModal
-        isOpen={true}
-        onClose={vi.fn()}
-        onAddOrder={vi.fn()}
-      />
+      <ManagerAssetsMaintenanceHarness>
+        <ManagerAssetsMaintenanceAddModal
+          isOpen={true}
+          onClose={vi.fn()}
+          onAddOrder={vi.fn()}
+        />
+      </ManagerAssetsMaintenanceHarness>
     );
 
     // Cost input

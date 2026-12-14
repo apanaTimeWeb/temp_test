@@ -30,13 +30,13 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
         </div>
         <div className="flex justify-between items-center px-1">
           <div>
-            <span className="font-bold text-xs text-primary block text-left">{studentName}</span>
-            <span className="font-mono text-micro text-secondary block text-left">{smartId}</span>
+            <span className="font-bold text-xs text-text-primary block text-left">{studentName}</span>
+            <span className="font-mono text-micro text-text-secondary block text-left">{smartId}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-xs px-3 py-1 rounded-lg border border-border text-secondary hover:text-primary cursor-pointer"
+            className="text-xs px-3 py-1 rounded-lg border border-border text-text-secondary hover:text-text-primary cursor-pointer"
           >
             Close
           </button>

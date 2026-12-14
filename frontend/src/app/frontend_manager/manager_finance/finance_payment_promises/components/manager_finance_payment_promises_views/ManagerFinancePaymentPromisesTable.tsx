@@ -72,12 +72,12 @@ export default function ManagerFinancePaymentPromisesTable({
 }: ManagerFinancePaymentPromisesTableProps) {
   const renderSortIndicator = (field: PromiseSortField) => {
     if (sortField !== field) {
-      return <ArrowUpDown size={12} className="opacity-40 text-secondary" />;
+      return <ArrowUpDown size={12} className="opacity-40 text-text-secondary" />;
     }
     return sortDirection === 'asc' ? (
-      <ArrowUp size={12} className="text-primary font-bold" />
+      <ArrowUp size={12} className="text-text-primary font-bold" />
     ) : (
-      <ArrowDown size={12} className="text-primary font-bold" />
+      <ArrowDown size={12} className="text-text-primary font-bold" />
     );
   };
 
@@ -86,9 +86,9 @@ export default function ManagerFinancePaymentPromisesTable({
       <div className="w-full overflow-x-auto">
         <table className="w-full min-w-[950px] text-left border-collapse" role="table">
           <thead className="whitespace-nowrap">
-            <tr className="border-b border-border bg-muted text-xs font-semibold text-secondary">
+            <tr className="border-b border-border bg-surface-muted text-xs font-semibold text-text-secondary">
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"
+                className="py-3 px-4 cursor-pointer hover:text-text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('studentName')}
                 role="columnheader"
               >
@@ -98,7 +98,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 </div>
               </th>
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none text-right"
+                className="py-3 px-4 cursor-pointer hover:text-text-primary motion-safe:transition-colors select-none text-right"
                 onClick={() => onToggleSort('promisedAmount')}
                 role="columnheader"
               >
@@ -108,7 +108,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 </div>
               </th>
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"
+                className="py-3 px-4 cursor-pointer hover:text-text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('expectedDate')}
                 role="columnheader"
               >
@@ -118,7 +118,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 </div>
               </th>
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"
+                className="py-3 px-4 cursor-pointer hover:text-text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('daysUntilDue')}
                 role="columnheader"
               >
@@ -128,7 +128,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 </div>
               </th>
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"
+                className="py-3 px-4 cursor-pointer hover:text-text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('timesChanged')}
                 role="columnheader"
               >
@@ -138,7 +138,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 </div>
               </th>
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"
+                className="py-3 px-4 cursor-pointer hover:text-text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('status')}
                 role="columnheader"
               >
@@ -161,15 +161,15 @@ export default function ManagerFinancePaymentPromisesTable({
               </tr>
             ) : (
               paginated.map((p) => (
-                <tr key={p.id} className="hover:bg-muted/40 motion-safe:transition-colors">
+                <tr key={p.id} className="hover:bg-surface-muted motion-safe:transition-colors">
                   <td className="py-3 px-4">
-                    <div className="font-semibold text-primary">{p.studentName}</div>
-                    <div className="text-micro font-mono text-secondary">{p.smartId}</div>
+                    <div className="font-semibold text-text-primary">{p.studentName}</div>
+                    <div className="text-micro font-mono text-text-secondary">{p.smartId}</div>
                   </td>
-                  <td className="py-3 px-4 text-right font-mono font-bold text-primary">
+                  <td className="py-3 px-4 text-right font-mono font-bold text-text-primary">
                     {formatCurrency(p.promisedAmount)}
                   </td>
-                  <td className="py-3 px-4 font-mono text-secondary">
+                  <td className="py-3 px-4 font-mono text-text-secondary">
                     {formatDate(p.expectedDate)}
                   </td>
                   <td className="py-3 px-4">
@@ -179,7 +179,7 @@ export default function ManagerFinancePaymentPromisesTable({
                           ? 'font-bold text-danger'
                           : p.daysUntilDue <= 2
                           ? 'font-semibold text-warning-text'
-                          : 'text-secondary'
+                          : 'text-text-secondary'
                       }
                     >
                       {p.daysUntilDue === 0

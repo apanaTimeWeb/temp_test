@@ -1,6 +1,10 @@
 import { MANAGER_DASHBOARD_REPORTS_API } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/config/manager_dashboard_reports.url_config';
 import { managerReportsSchema } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/schemas/ManagerDashboardReportsSchema';
-import type { ManagerDashboardReportsData, ManagerDashboardReportsDateRange } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
+import type {
+  ManagerDashboardReportsData,
+  ManagerDashboardReportsDateRange,
+  ManagerDashboardReportsQueryParams,
+} from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
@@ -22,11 +26,25 @@ export class ManagerDashboardReportsContractBlockedError extends Error {
   }
 }
 
-export async function fetchManagerReports(dateRange: ManagerDashboardReportsDateRange): Promise<ManagerDashboardReportsData> {
+export async function fetchManagerReports(
+  dateRangeOrParams: ManagerDashboardReportsDateRange | ManagerDashboardReportsQueryParams,
+): Promise<ManagerDashboardReportsData> {
   const endpoint = MANAGER_DASHBOARD_REPORTS_API.REPORTS;
   if (!endpoint) throw new ManagerDashboardReportsContractBlockedError();
-  const params = new URLSearchParams({ range: dateRange });
-  const response = await apiFetch<unknown>(`${endpoint}?${params.toString()}`);
+
+  const normalized: ManagerDashboardReportsQueryParams =
+    typeof dateRangeOrParams === 'string' ? { dateRange: dateRangeOrParams } : dateRangeOrParams;
+
+  const params = new URLSearchParams({ range: normalized.dateRange });
+  if (normalized.startDate) params.set('startDate', normalized.startDate);
+  if (normalized.endDate) params.set('endDate', normalized.endDate);
+  if (normalized.branchId) params.set('branchId', normalized.branchId);
+
+  const response = await apiFetch<ApiResponse<unknown>>(`${endpoint}?${params.toString()}`, { method: 'GET' });
   const data = unwrapManagerApiResponse(response, 'Unable to load manager reports.');
-  return managerReportsSchema.parse(data);
+  const parsed = managerReportsSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new ManagerDashboardReportsContractBlockedError();
+  }
+  return parsed.data;
 }

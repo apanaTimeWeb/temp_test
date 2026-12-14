@@ -18,9 +18,9 @@ export function ManagerLockersManagementGridView({
   if (lockers.length === 0) {
     return (
       <div className="p-12 text-center rounded-2xl border border-border bg-card">
-        <DoorClosed size={36} className="mx-auto mb-3 text-secondary opacity-60" />
-        <h3 className="text-sm font-semibold text-primary">No Lockers Found</h3>
-        <p className="text-xs text-secondary mt-1">Try adjusting your search query or status filter.</p>
+        <DoorClosed size={36} className="mx-auto mb-3 text-text-secondary opacity-60" />
+        <h3 className="text-sm font-semibold text-text-primary">No Lockers Found</h3>
+        <p className="text-xs text-text-secondary mt-1">Try adjusting your search query or status filter.</p>
       </div>
     );
   }
@@ -30,11 +30,11 @@ export function ManagerLockersManagementGridView({
       {/* Legend */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-border text-xs">
         <div className="flex items-center gap-4 flex-wrap">
-          <div className="flex items-center gap-1.5 font-medium text-secondary">
+          <div className="flex items-center gap-1.5 font-medium text-text-secondary">
             <span className="w-2.5 h-2.5 rounded-full bg-success" />
             <span>Available (Free)</span>
           </div>
-          <div className="flex items-center gap-1.5 font-medium text-secondary">
+          <div className="flex items-center gap-1.5 font-medium text-text-secondary">
             <span className="w-2.5 h-2.5 rounded-full bg-danger" />
             <span>Occupied (Click for Student Detail)</span>
           </div>
@@ -42,12 +42,12 @@ export function ManagerLockersManagementGridView({
             <span className="w-2.5 h-2.5 rounded-full bg-warning motion-safe:animate-pulse" />
             <span>Plan Expired / Overdue</span>
           </div>
-          <div className="flex items-center gap-1.5 font-medium text-secondary">
+          <div className="flex items-center gap-1.5 font-medium text-text-secondary">
             <span className="w-2.5 h-2.5 rounded-full bg-warning" />
             <span>Under Maintenance</span>
           </div>
         </div>
-        <span className="text-micro font-mono font-medium text-secondary">
+        <span className="text-micro font-mono font-medium text-text-secondary">
           Total: {lockers.length} Lockers
         </span>
       </div>
@@ -86,7 +86,7 @@ export function ManagerLockersManagementGridView({
               }}
               className={`group relative flex flex-col justify-between p-3.5 rounded-2xl border motion-safe:transition-all cursor-pointer select-none text-left focus:outline-none focus:ring-2 focus:ring-primary ${
                 isExpired
-                  ? 'bg-card border-warning-border hover:border-warning hover:bg-warning-bg shadow-xs ring-1 ring-warning/30'
+                  ? 'bg-card border-warning-border hover:border-warning hover:bg-warning-bg shadow-xs ring-1 ring-warning'
                   : isOccupied
                   ? 'bg-card border-danger-border hover:border-danger hover:bg-danger-bg shadow-xs hover:shadow-md'
                   : isFree
@@ -111,10 +111,10 @@ export function ManagerLockersManagementGridView({
                     <DoorClosed size={14} />
                   </div>
                   <div>
-                    <span className="font-mono font-bold text-sm text-primary block leading-none">
+                    <span className="font-mono font-bold text-sm text-text-primary block leading-none">
                       {locker.lockerId}
                     </span>
-                    <span className="font-mono text-micro text-secondary">
+                    <span className="font-mono text-micro text-text-secondary">
                       {locker.keyNumber || `KEY-${locker.lockerId}`}
                     </span>
                   </div>
@@ -155,7 +155,7 @@ export function ManagerLockersManagementGridView({
                       <User size={12} className="shrink-0 text-danger" />
                       <span className="truncate">{locker.assignedTo}</span>
                     </div>
-                    <div className="text-micro text-secondary font-mono truncate">
+                    <div className="text-micro text-text-secondary font-mono truncate">
                       {locker.studentId && locker.studentId !== '—' ? locker.studentId : 'Assigned'}
                     </div>
                     {locker.lostKeyReported && (
@@ -174,7 +174,7 @@ export function ManagerLockersManagementGridView({
                       <CheckCircle2 size={12} className="shrink-0" />
                       <span>Available</span>
                     </div>
-                    <div className="text-micro text-secondary font-mono">
+                    <div className="text-micro text-text-secondary font-mono">
                       Key: #{locker.lockerId}
                     </div>
                     <div className="pt-1.5 text-micro font-medium text-success group-hover:underline flex items-center gap-1">
@@ -188,7 +188,7 @@ export function ManagerLockersManagementGridView({
                       <AlertTriangle size={12} className="shrink-0" />
                       <span>Maintenance</span>
                     </div>
-                    <div className="text-micro text-secondary">Service required</div>
+                    <div className="text-micro text-text-secondary">Service required</div>
                   </>
                 )}
               </div>

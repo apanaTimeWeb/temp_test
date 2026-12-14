@@ -58,7 +58,7 @@ export function ManagerCommunicationNotificationCenterAlertCard({
 
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1">
-              <h4 className={`text-sm sm:text-base font-bold ${notification.isRead ? 'text-secondary font-medium' : 'text-primary'}`}>
+              <h4 className={`text-sm sm:text-base font-bold ${notification.isRead ? 'text-text-secondary font-medium' : 'text-text-primary'}`}>
                 {notification.title}
               </h4>
               <span className={`text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${notification.badgeClass}`}>
@@ -68,12 +68,12 @@ export function ManagerCommunicationNotificationCenterAlertCard({
                 <span className="w-2 h-2 rounded-full bg-primary motion-safe:animate-pulse" title="Unread" />
               )}
             </div>
-            <p className="text-xs sm:text-sm text-secondary leading-relaxed">{notification.desc}</p>
+            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">{notification.desc}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-          <div className="flex items-center gap-1.5 text-xs text-secondary font-medium">
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary font-medium">
             <Clock size={12} className="opacity-70" />
             <span>{notification.time}</span>
           </div>
@@ -82,7 +82,7 @@ export function ManagerCommunicationNotificationCenterAlertCard({
             <button
               type="button"
               onClick={(e) => onToggleRead(notification.id, e)}
-              className="p-1.5 rounded-lg border border-border bg-card text-secondary hover:text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title={notification.isRead ? 'Mark as unread' : 'Mark as read'}
               aria-label="Toggle read status"
             >
@@ -92,7 +92,7 @@ export function ManagerCommunicationNotificationCenterAlertCard({
             <button
               type="button"
               onClick={(e) => onDelete(notification.id, e)}
-              className="p-1.5 rounded-lg border border-border bg-card text-secondary hover:text-danger hover:border-danger/30 hover:bg-danger/10 motion-safe:transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-border bg-card text-text-secondary hover:text-danger hover:border-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
               title="Dismiss alert"
               aria-label="Dismiss notification"
             >
@@ -104,9 +104,9 @@ export function ManagerCommunicationNotificationCenterAlertCard({
 
       {isSelected && (
         <div className="mt-3.5 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2">
-          <span className="text-micro font-semibold text-secondary">
+          <span className="text-micro font-semibold text-text-secondary">
             Status:{' '}
-            <strong className={notification.isRead ? 'text-secondary' : 'text-primary'}>
+            <strong className={notification.isRead ? 'text-text-secondary' : 'text-text-primary'}>
               {notification.isRead ? 'Read' : 'Active Unread'}
             </strong>
           </span>
@@ -119,7 +119,7 @@ export function ManagerCommunicationNotificationCenterAlertCard({
                   id: `manager-notif-resolve-${notification.id}`,
                 });
               }}
-              className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-lg bg-primary text-primary-foreground hover:opacity-95 cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-lg bg-primary text-text-primary-foreground hover:opacity-95 cursor-pointer shadow-xs"
             >
               <Check size={12} />
               <span>Take Action</span>

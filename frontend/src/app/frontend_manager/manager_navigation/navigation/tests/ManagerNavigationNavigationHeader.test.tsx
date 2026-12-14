@@ -2,6 +2,8 @@
 import * as navApi from '@/app/frontend_manager/manager_navigation/navigation/api/manager_navigation_navigation.api';
 import ManagerNavigationHeader from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNavigationHeader';
 import messages from '@/app/frontend_manager/manager_navigation/navigation/locales/manager_navigation_navigation_domain_en.json';
+import { createManagerNavigationTestQueryClient } from '@/app/frontend_manager/manager_navigation/navigation/tests/harness/bootstrap';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,13 +24,16 @@ vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => <button type="bu
 
 function renderHeader(props: { collapsed?: boolean; onMobileOpen?: () => void } = {}) {
   const onMobileOpen = props.onMobileOpen ?? vi.fn();
+  const queryClient = createManagerNavigationTestQueryClient();
   return render(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      <ManagerNavigationHeader
-        collapsed={props.collapsed ?? false}
-        onMobileOpen={onMobileOpen}
-      />
-    </NextIntlClientProvider>,
+    <QueryClientProvider client={queryClient}>
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <ManagerNavigationHeader
+          collapsed={props.collapsed ?? false}
+          onMobileOpen={onMobileOpen}
+        />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -47,9 +52,9 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
       data: {},
       requestId: 'test-notif-read',
     });
-    vi.spyOn(navApi, 'clearAllManagerHeaderNotifications').mockResolvedValue({
+    vi.spyOn(navApi, 'markAllManagerHeaderNotificationsRead').mockResolvedValue({
       success: true,
-      message: 'OK',
+      message: 'All notifications marked as read',
       data: {},
       requestId: 'test-notif-clear',
     });
@@ -62,8 +67,6 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
     const bellBtn = screen.getByTestId('manager-bell-btn');
     expect(bellBtn).toBeTruthy();
     expect(bellBtn.getAttribute('aria-expanded')).toBe('false');
-
-    // Popover is closed initially
     expect(screen.queryByTestId('manager-notifications-dropdown')).toBeNull();
   });
 
@@ -71,44 +74,50 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
     renderHeader();
 
     const bellBtn = screen.getByTestId('manager-bell-btn');
-
-    // Open notifications
     fireEvent.click(bellBtn);
     expect(screen.getByTestId('manager-notifications-dropdown')).toBeTruthy();
     expect(screen.getByText('Notifications')).toBeTruthy();
     expect(await screen.findByText(/3 New/i)).toBeTruthy();
 
-    // Verify manager operational notifications exist
     expect(screen.getByText('Desk Admission Approval')).toBeTruthy();
     expect(screen.getByText('Daily Cash Handover')).toBeTruthy();
     expect(screen.getByText('Desk Maintenance Ticket')).toBeTruthy();
 
-    // Verify link to Notification Center
     const viewAllLink = screen.getByTestId('manager-notifications-view-all');
     expect(viewAllLink).toHaveAttribute(
       'href',
-      '/frontend_manager/manager_communication/communication_notification_center'
+      '/frontend_manager/manager_communication/communication_notification_center',
     );
 
-    // Escape closes popover
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByTestId('manager-notifications-dropdown')).toBeNull();
   });
 
-  it('marks all notifications as read when clicking "Mark all read"', async () => {
+  it('marks all notifications as read with idempotency key when clicking "Mark all read"', async () => {
+    vi.spyOn(navApi, 'fetchManagerHeaderNotifications')
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'OK',
+        data: SAMPLE_NOTIFICATIONS,
+        requestId: 'test-notif-list',
+      })
+      .mockResolvedValue({
+        success: true,
+        message: 'OK',
+        data: SAMPLE_NOTIFICATIONS.map((item) => ({ ...item, isRead: true })),
+        requestId: 'test-notif-list-after-clear',
+      });
+
     renderHeader();
 
-    const bellBtn = screen.getByTestId('manager-bell-btn');
-    fireEvent.click(bellBtn);
-
+    fireEvent.click(screen.getByTestId('manager-bell-btn'));
     const markAllBtn = await screen.findByRole('button', { name: /Mark all read/i });
-    expect(markAllBtn).toBeTruthy();
-
     fireEvent.click(markAllBtn);
 
     await waitFor(() => {
       expect(screen.getByText('All caught up')).toBeTruthy();
     });
+    expect(navApi.markAllManagerHeaderNotificationsRead).toHaveBeenCalledWith(expect.any(String));
     expect(toastMock.success).toHaveBeenCalledWith('All notifications marked as read', {
       id: 'manager-header-mark-all-read',
     });
@@ -117,29 +126,35 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
   it('marks single notification as read when clicked', async () => {
     renderHeader();
 
-    const bellBtn = screen.getByTestId('manager-bell-btn');
-    fireEvent.click(bellBtn);
+    fireEvent.click(screen.getByTestId('manager-bell-btn'));
+    const itemBtn = await screen.findByText('Desk Admission Approval');
+    fireEvent.click(itemBtn);
 
-    expect(await screen.findByText(/3 New/i)).toBeTruthy();
-
-    // Click on the first notification
-    const firstNotif = screen.getByText('Desk Admission Approval');
-    fireEvent.click(firstNotif);
-
-    // Unread count should now be 2 New
     await waitFor(() => {
-      expect(screen.getByText(/2 New/i)).toBeTruthy();
+      expect(navApi.markManagerHeaderNotificationRead).toHaveBeenCalledWith('mgr-notif-1', expect.any(String));
     });
+  });
+
+  it('renders empty state when backend returns zero notifications', async () => {
+    vi.spyOn(navApi, 'fetchManagerHeaderNotifications').mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      data: [],
+      requestId: 'test-notif-empty',
+    });
+
+    renderHeader();
+    fireEvent.click(screen.getByTestId('manager-bell-btn'));
+
+    expect(await screen.findByText('No notifications yet')).toBeTruthy();
   });
 
   it('closes notifications popover when clicking outside', () => {
     renderHeader();
 
-    const bellBtn = screen.getByTestId('manager-bell-btn');
-    fireEvent.click(bellBtn);
+    fireEvent.click(screen.getByTestId('manager-bell-btn'));
     expect(screen.getByTestId('manager-notifications-dropdown')).toBeTruthy();
 
-    // Click outside
     fireEvent.mouseDown(document.body);
     expect(screen.queryByTestId('manager-notifications-dropdown')).toBeNull();
   });

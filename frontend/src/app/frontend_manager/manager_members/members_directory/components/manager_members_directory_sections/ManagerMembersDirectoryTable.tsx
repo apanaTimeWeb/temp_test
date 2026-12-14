@@ -1,5 +1,6 @@
 'use client';
 
+import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import ManagerMembersDirectoryFilterBar from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryFilterBar';
 import { ManagerMembersDirectoryPhotoKycModal } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryPhotoKycModal';
 import { ManagerMembersDirectoryTablePagination } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryTablePagination';
@@ -9,6 +10,7 @@ import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manag
 import { writeBrowserSessionStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 export type MemberSortField = 'id' | 'name' | 'phone' | 'type' | 'status' | 'expiryDate';
@@ -81,6 +83,7 @@ export function ManagerMembersDirectoryTable({
 }: ManagerMembersDirectoryTableProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
   const locale = useLocale();
+  const router = useRouter();
   const effectivePage = Math.min(page, pageCount - 1);
   const [previewMember, setPreviewMember] = useState<ManagerMembersDirectoryRecord | null>(null);
 
@@ -103,8 +106,15 @@ export function ManagerMembersDirectoryTable({
     } catch {
       // storage unavailable
     }
-    const q = `studentId=${encodeURIComponent(m.id)}&name=${encodeURIComponent(m.name)}&phone=${encodeURIComponent(m.phone)}&seat=${encodeURIComponent(m.seat || '')}&shift=${encodeURIComponent(m.shift || '')}&plan=${encodeURIComponent(m.type || '')}`;
-    window.location.href = `/frontend_manager/manager_finance/finance_collect_fee?${q}`;
+    const params = new URLSearchParams({
+      studentId: m.id,
+      name: m.name,
+      phone: m.phone,
+      seat: m.seat || '',
+      shift: m.shift || '',
+      plan: m.type || '',
+    });
+    router.push(`${MANAGER_MEMBERS_DIRECTORY_ROUTES.collectFee}?${params.toString()}`);
   };
 
   const renderSortableHeader = (field: MemberSortField, label: string) => {
@@ -114,14 +124,14 @@ export function ManagerMembersDirectoryTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
           ) : (
-            <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -155,7 +165,7 @@ export function ManagerMembersDirectoryTable({
           <>
             <table className="mgr-table w-full min-w-[720px]">
               <thead>
-                <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold">
+                <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
                   {renderSortableHeader('id', tManagerUi('member_id_7a88b2'))}
                   {renderSortableHeader('name', tManagerUi('name'))}
                   {renderSortableHeader('phone', tManagerUi('phone'))}

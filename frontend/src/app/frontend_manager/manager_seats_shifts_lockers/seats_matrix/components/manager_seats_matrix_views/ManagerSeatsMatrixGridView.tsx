@@ -69,12 +69,12 @@ export function ManagerSeatsMatrixGridView({
       <ManagerSeatsMatrixGridLegend />
 
       {query && (
-        <div className="my-3 p-3 rounded-xl bg-primary-subtle border border-primary text-xs text-primary flex items-center justify-between">
+        <div className="my-3 p-3 rounded-xl bg-primary-subtle border border-primary text-xs text-text-primary flex items-center justify-between">
           <span className="font-medium">
             Search active: Matched <strong className="font-bold">{matchingSeats.length}</strong> seat(s) for "{searchQuery}"
           </span>
           {matchingSeats.length > 0 && (
-            <span className="text-micro text-secondary">
+            <span className="text-micro text-text-secondary">
               Highlighting: {matchingSeats.map((s) => `S-${s.id}`).join(', ')}
             </span>
           )}
@@ -84,15 +84,15 @@ export function ManagerSeatsMatrixGridView({
       <div className="bg-card border border-border rounded-2xl p-3.5 sm:p-5 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 border-b border-border pb-4">
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-primary flex items-center gap-2">
-              <Armchair size={22} className="text-primary shrink-0" /> {tManagerUi('a_wing_floor_plan')}
+            <h2 className="text-lg sm:text-xl font-bold text-text-primary flex items-center gap-2">
+              <Armchair size={22} className="text-text-primary shrink-0" /> {tManagerUi('a_wing_floor_plan')}
             </h2>
-            <p className="text-xs text-secondary mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Ground Floor — AC Silent Reading Hall (Interactive Multi-Shift Grid)
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface text-primary border border-border">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface text-text-primary border border-border">
               {visibleGridSeats.length} {visibleGridSeats.length === 1 ? 'seat' : 'seats'}
             </span>
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-success-bg text-success border border-success-border">
@@ -110,9 +110,9 @@ export function ManagerSeatsMatrixGridView({
           </div>
         ) : visibleGridSeats.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center space-y-2">
-            <Armchair size={36} className="text-secondary opacity-40" />
-            <p className="text-sm font-semibold text-primary">No seats found matching active filters</p>
-            <p className="text-xs text-secondary">
+            <Armchair size={36} className="text-text-secondary opacity-40" />
+            <p className="text-sm font-semibold text-text-primary">No seats found matching active filters</p>
+            <p className="text-xs text-text-secondary">
               Try adjusting your search query, shift, status, or gender filters.
             </p>
           </div>
@@ -145,7 +145,7 @@ export function ManagerSeatsMatrixGridView({
                         ? 'bg-surface border border-danger-border text-danger hover:bg-danger-bg hover:border-danger'
                         : seat.status === 'expiring'
                           ? 'bg-surface border border-warning-border text-warning hover:bg-warning-bg hover:border-warning'
-                          : 'bg-floating border border-dashed border-border text-secondary opacity-60 hover:opacity-90'
+                          : 'bg-floating border border-dashed border-border text-text-secondary opacity-60 hover:opacity-90'
                   }`}
                   title={
                     seat.student
@@ -155,22 +155,22 @@ export function ManagerSeatsMatrixGridView({
                         : 'Seat Available for Booking'
                   }
                 >
-                  <span className="font-mono text-xs font-bold tracking-wider text-primary">
+                  <span className="font-mono text-xs font-bold tracking-wider text-text-primary">
                     S-{seat.id}
                   </span>
 
                   {seat.student ? (
                     <span
                       className={`text-micro truncate max-w-full leading-none px-1 ${
-                        seat.status === 'expiring' ? 'text-warning font-bold' : 'text-secondary font-medium'
+                        seat.status === 'expiring' ? 'text-warning font-bold' : 'text-text-secondary font-medium'
                       }`}
                     >
                       {seat.student.split(' ')[0]}
                     </span>
                   ) : seat.status === 'maintenance' ? (
-                    <span className="text-micro text-secondary italic">Maint.</span>
+                    <span className="text-micro text-text-secondary italic">Maint.</span>
                   ) : seat.status === 'unknown' ? (
-                    <span className="text-micro text-secondary italic">Unknown</span>
+                    <span className="text-micro text-text-secondary italic">Unknown</span>
                   ) : (
                     <span className="text-micro text-success font-bold">Free</span>
                   )}
@@ -201,7 +201,7 @@ export function ManagerSeatsMatrixGridView({
                           }
                           className={`text-micro font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
                             isMaint
-                              ? 'bg-surface text-secondary border border-border opacity-50'
+                              ? 'bg-surface text-text-secondary border border-border opacity-50'
                               : isBooked
                                 ? 'bg-danger text-white'
                                 : 'bg-success text-white'

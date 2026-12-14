@@ -36,14 +36,14 @@ export function ManagerAccountsExpensesTimeHorizonBar({
   return (
     <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-lg bg-primary-soft text-text-primary border border-primary flex items-center justify-center shrink-0">
           <Calendar size={16} />
         </div>
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
+          <span className="text-xs font-bold uppercase tracking-wider text-text-secondary block">
             Expense Time Horizon
           </span>
-          <span className="text-micro font-semibold text-primary">
+          <span className="text-micro font-semibold text-text-primary">
             Filter vouchers by fiscal period
           </span>
         </div>
@@ -51,7 +51,7 @@ export function ManagerAccountsExpensesTimeHorizonBar({
 
       <div className="flex flex-wrap items-center gap-2.5">
         {/* Segmented Time Horizon Pills with Glowing Halos */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-highlight/70 border border-border/80 overflow-x-auto scrollbar-none w-full sm:w-auto">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-highlight border border-border overflow-x-auto scrollbar-none w-full sm:w-auto">
           {timeHorizonOptions.map((opt) => {
             const isActive = timeHorizon === opt.id;
             return (
@@ -62,7 +62,7 @@ export function ManagerAccountsExpensesTimeHorizonBar({
                 className={`min-h-8 px-3 py-1 text-xs rounded-lg font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                   isActive
                     ? `${HORIZON_ACTIVE_CLASSES[opt.id]} border shadow-sm font-bold`
-                    : 'text-secondary hover:text-primary hover:bg-surface-hover'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
                 {opt.label}
@@ -73,24 +73,24 @@ export function ManagerAccountsExpensesTimeHorizonBar({
 
         {/* Custom Date Range Picker */}
         {timeHorizon === 'custom' && (
-          <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight/80 p-2 rounded-xl border border-amber-500/40 shadow-xs w-full sm:w-auto">
-            <label className="flex items-center gap-1.5 text-secondary">
-              <Calendar size={13} className="text-amber-600 dark:text-amber-400" />
+          <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-2 rounded-xl border border-warning-bg shadow-xs w-full sm:w-auto">
+            <label className="flex items-center gap-1.5 text-text-secondary">
+              <Calendar size={13} className="text-warning dark:text-warning" />
               <span>From:</span>
               <input maxLength={100}
                 type="date"
                 value={customStartDate}
                 onChange={(e) => setCustomStartDate(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded-lg text-xs text-primary outline-none focus:border-primary"
+                className="px-2 py-1 bg-card border border-border rounded-lg text-xs text-text-primary outline-none focus:border-primary"
               />
             </label>
-            <label className="flex items-center gap-1.5 text-secondary">
+            <label className="flex items-center gap-1.5 text-text-secondary">
               <span>To:</span>
               <input maxLength={100}
                 type="date"
                 value={customEndDate}
                 onChange={(e) => setCustomEndDate(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded-lg text-xs text-primary outline-none focus:border-primary"
+                className="px-2 py-1 bg-card border border-border rounded-lg text-xs text-text-primary outline-none focus:border-primary"
               />
             </label>
             {(customStartDate || customEndDate) && (
@@ -100,7 +100,7 @@ export function ManagerAccountsExpensesTimeHorizonBar({
                   setCustomStartDate('');
                   setCustomEndDate('');
                 }}
-                className="p-1 rounded-md text-secondary hover:text-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
+                className="p-1 rounded-md text-text-secondary hover:text-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
                 title="Clear custom dates"
               >
                 <X size={14} />

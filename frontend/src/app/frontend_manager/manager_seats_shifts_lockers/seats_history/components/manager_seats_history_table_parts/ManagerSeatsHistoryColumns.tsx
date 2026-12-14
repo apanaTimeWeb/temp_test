@@ -44,7 +44,7 @@ export function buildManagerSeatsHistoryColumns(
       headerName: tManagerUi('seat'),
       flex: 0.9,
       cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => (
-        <span className="font-mono font-bold text-primary bg-primary-subtle px-2 py-0.5 rounded text-xs">
+        <span className="font-mono font-bold text-text-primary bg-primary-subtle px-2 py-0.5 rounded text-xs">
           {String(params.value ?? '')}
         </span>
       ),
@@ -54,7 +54,7 @@ export function buildManagerSeatsHistoryColumns(
       headerName: tManagerUi('student_71ad6e'),
       flex: 1.6,
       cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => (
-        <span className="font-semibold text-primary block leading-tight">{String(params.value ?? '')}</span>
+        <span className="font-semibold text-text-primary block leading-tight">{String(params.value ?? '')}</span>
       ),
     },
     {
@@ -62,7 +62,7 @@ export function buildManagerSeatsHistoryColumns(
       headerName: tManagerUi('smart_id'),
       flex: 1.1,
       cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => (
-        <span className="font-mono text-xs text-secondary">{String(params.value ?? '—')}</span>
+        <span className="font-mono text-xs text-text-secondary">{String(params.value ?? '—')}</span>
       ),
     },
     {
@@ -88,7 +88,7 @@ export function buildManagerSeatsHistoryColumns(
       headerName: tManagerUi('duration'),
       flex: 1,
       cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => (
-        <span className="text-secondary font-mono text-xs">{String(params.value ?? '—')}</span>
+        <span className="text-text-secondary font-mono text-xs">{String(params.value ?? '—')}</span>
       ),
     },
     {
@@ -116,7 +116,7 @@ export function buildManagerSeatsHistoryColumns(
             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
               isActive
                 ? 'bg-success-bg text-success border border-success-border'
-                : 'bg-surface text-secondary border border-border'
+                : 'bg-surface text-text-secondary border border-border'
             }`}
           >
             {status}

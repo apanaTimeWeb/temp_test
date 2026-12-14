@@ -94,11 +94,11 @@ export default function ManagerFinanceFinesPaymentsTablesSection({
   const isPending = activeTab === 'pending';
   const badgeTone = isPendingTab
     ? isPending
-      ? 'bg-danger-bg text-danger border-danger/20'
-      : 'bg-warning-bg text-warning border-warning/20'
+      ? 'bg-danger-bg text-danger border-danger'
+      : 'bg-warning-bg text-warning border-warning'
     : isPaidTab
-      ? 'bg-success-bg text-success border-success/20'
-      : 'bg-info-bg text-info border-info/20';
+      ? 'bg-success-bg text-success border-success'
+      : 'bg-info-bg text-info border-info';
   const dotTone = isPendingTab ? (isPending ? 'bg-danger' : 'bg-warning') : isPaidTab ? 'bg-success' : 'bg-info';
   const subtitle = isPendingTab
     ? `Filter, inspect, and export ${isPending ? 'pending' : 'partially paid'} student fine records.`
@@ -116,22 +116,22 @@ export default function ManagerFinanceFinesPaymentsTablesSection({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h2 className="text-xl font-bold text-primary tracking-tight">{tabLabel}</h2>
+            <h2 className="text-xl font-bold text-text-primary tracking-tight">{tabLabel}</h2>
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeTone}`}>
               <span className={`w-1.5 h-1.5 rounded-full ${dotTone}`} />
               {countText}
             </span>
           </div>
-          <p className="text-xs text-secondary mt-1">{subtitle}</p>
+          <p className="text-xs text-text-secondary mt-1">{subtitle}</p>
         </div>
 
         <button
           type="button"
           onClick={isPendingTab ? onExportPendingFinesCsv : isPaidTab ? onExportHistoryCsv : onExportReceiptsCsv}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover hover:border-primary text-secondary hover:text-primary motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 shrink-0 self-start sm:self-center"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover hover:border-primary text-text-secondary hover:text-text-primary motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 shrink-0 self-start sm:self-center"
           title={isPendingTab ? 'Export Fines CSV' : isPaidTab ? 'Export Payment History CSV' : 'Export Receipts CSV'}
         >
-          <Download size={14} className="text-secondary" />
+          <Download size={14} className="text-text-secondary" />
           <span>Export CSV</span>
         </button>
       </div>

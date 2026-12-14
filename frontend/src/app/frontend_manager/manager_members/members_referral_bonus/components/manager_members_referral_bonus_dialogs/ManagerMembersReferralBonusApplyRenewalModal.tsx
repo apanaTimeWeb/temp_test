@@ -104,37 +104,37 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
             </div>
             <div>
               <h3 id="apply-renewal-title" className="text-base sm:text-lg font-bold text-primary">Apply Referral Bonus to Renewal</h3>
-              <p className="text-xs text-secondary">Adjust referral credit into member&#39;s upcoming monthly fee renewal</p>
+              <p className="text-xs text-text-secondary">Adjust referral credit into member&#39;s upcoming monthly fee renewal</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" aria-label="Close dialog"><X size={18} /></button>
+          <button type="button" onClick={onClose} className="text-text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" aria-label="Close dialog"><X size={18} /></button>
         </div>
 
         <div className="p-3 rounded-xl bg-surface border border-border text-xs flex items-start gap-2.5 shrink-0">
           <ShieldCheck size={16} className="text-success shrink-0 mt-0.5" />
-          <p className="text-secondary leading-relaxed">Library Referral Policy: Referral bonuses are adjusted directly against student&#39;s next monthly fee renewal instead of cash payouts.</p>
+          <p className="text-text-secondary leading-relaxed">Library Referral Policy: Referral bonuses are adjusted directly against student&#39;s next monthly fee renewal instead of cash payouts.</p>
         </div>
 
         <form onSubmit={handleApply} className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
           <div className="p-3.5 rounded-xl bg-surface-highlight border border-border space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-micro font-semibold uppercase tracking-wider text-secondary">Referrer Student Profile</span>
-              <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-primary-subtle text-primary border border-primary/30">{referral.id}</span>
+              <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Referrer Student Profile</span>
+              <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-primary-subtle text-primary border border-primary">{referral.id}</span>
             </div>
             <div className="flex items-start justify-between gap-3 pt-1">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-primary-subtle text-primary flex items-center justify-center shrink-0"><User size={16} /></div>
                 <div>
                   <h4 className="text-sm font-bold text-primary">{referrerDetails.name}</h4>
-                  <p className="text-xs text-secondary">Smart ID: {referrerDetails.smartId} · Seat: {referrerDetails.seat}</p>
+                  <p className="text-xs text-text-secondary">Smart ID: {referrerDetails.smartId} · Seat: {referrerDetails.seat}</p>
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-micro text-secondary block">Current Plan</span>
+                <span className="text-micro text-text-secondary block">Current Plan</span>
                 <span className="font-semibold text-primary">{referrerDetails.currentPlan}</span>
               </div>
             </div>
-            <div className="pt-2 border-t border-border/60 flex items-center justify-between text-micro text-secondary">
+            <div className="pt-2 border-t border-border flex items-center justify-between text-micro text-text-secondary">
               <span>Referred Student: <strong className="text-primary">{referral.referred}</strong></span>
               <span className="inline-flex items-center gap-1"><Calendar size={12} className="text-primary" /><span>Next Renewal: {referrerDetails.nextRenewalDate}</span></span>
             </div>
@@ -143,7 +143,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label htmlFor="renewal-discount-input" className="font-semibold text-primary block">Renewal Discount Amount (INR) *</label>
-              <span className="text-micro text-secondary">{`Presets: ${formatReferralInr(200)} - ${formatReferralInr(500)}`}</span>
+              <span className="text-micro text-text-secondary">{`Presets: ${formatReferralInr(200)} - ${formatReferralInr(500)}`}</span>
             </div>
             <div className="flex items-center gap-2">
               {DISCOUNT_PRESETS.map((preset) => (
@@ -154,7 +154,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
                   className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold border motion-safe:transition-all cursor-pointer ${
                     discountAmount === preset
                       ? 'bg-success-bg text-success border-success-border shadow-sm'
-                      : 'bg-surface border-border text-secondary hover:text-primary hover:bg-surface-zebra'
+                      : 'bg-surface border-border text-text-secondary hover:text-primary hover:bg-surface-zebra'
                   }`}
                 >
                   {formatReferralInr(preset)}
@@ -168,7 +168,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
           </div>
 
           <div className="p-3.5 rounded-xl bg-success-bg border border-success-border space-y-2">
-            <div className="flex items-center justify-between text-xs text-secondary">
+            <div className="flex items-center justify-between text-xs text-text-secondary">
               <span>Standard Monthly Renewal Fee</span>
               <span className="font-mono text-primary font-semibold">{formatReferralInr(standardFee)}</span>
             </div>
@@ -179,21 +179,21 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
             <div className="pt-2 border-t border-success-border flex items-center justify-between">
               <div>
                 <span className="text-xs font-bold text-primary block">Net Payable Renewal Fee</span>
-                <span className="text-micro text-secondary">To be collected at next monthly cycle</span>
+                <span className="text-micro text-text-secondary">To be collected at next monthly cycle</span>
               </div>
               <span className="text-base font-extrabold font-mono text-success">{formatReferralInr(netPayable)}</span>
             </div>
           </div>
 
           <div className="flex items-center justify-between p-2.5 rounded-xl bg-surface border border-border">
-            <span className="text-micro text-secondary">Want to collect renewal payment at the desk now?</span>
+            <span className="text-micro text-text-secondary">Want to collect renewal payment at the desk now?</span>
             <a href={getReferralRenewalFinanceUrl(referrerDetails.name, discountAmount, referral.id)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline shrink-0" title="Open Finance Renewals desk in new tab">
               <span>Renewal Desk</span><ExternalLink size={12} />
             </a>
           </div>
 
           <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-2 sm:gap-3 pt-3 border-t border-border">
-            <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer w-full sm:w-auto">Cancel</button>
+            <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer w-full sm:w-auto">Cancel</button>
             <button type="submit" className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer w-full sm:w-auto">
               <Check size={14} /><span>Apply to Next Renewal</span>
             </button>

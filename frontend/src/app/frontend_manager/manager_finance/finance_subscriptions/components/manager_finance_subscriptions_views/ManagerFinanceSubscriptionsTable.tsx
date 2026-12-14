@@ -101,7 +101,7 @@ export default function ManagerFinanceSubscriptionsTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : ''}`}
+          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -112,7 +112,7 @@ export default function ManagerFinanceSubscriptionsTable({
               <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -122,7 +122,7 @@ export default function ManagerFinanceSubscriptionsTable({
     <div className="w-full fin-card overflow-x-auto">
       <table className="w-full min-w-[1050px]">
         <thead className="whitespace-nowrap">
-          <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-secondary font-semibold">
+          <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
             {renderSortableHeader('studentName', labels.student)}
             {renderSortableHeader('smartId', labels.smartId)}
             {renderSortableHeader('plan', labels.plan)}
@@ -177,7 +177,7 @@ export default function ManagerFinanceSubscriptionsTable({
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-success-bg text-success hover:opacity-90 border border-success/20 cursor-pointer motion-safe:transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-success-bg text-success hover:opacity-90 border border-success cursor-pointer motion-safe:transition-colors shadow-xs"
                       onClick={() => (onRenewSubscription ? onRenewSubscription(s) : onSelectSubscription(s))}
                       title={`Renew subscription plan for ${s.studentName}`}
                     >
@@ -196,7 +196,7 @@ export default function ManagerFinanceSubscriptionsTable({
                     )}
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-info-bg text-info hover:opacity-90 border border-info/20 cursor-pointer motion-safe:transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-info-bg text-info hover:opacity-90 border border-info cursor-pointer motion-safe:transition-colors shadow-xs"
                       onClick={() => onSelectSubscription(s)}
                       title="View Subscription Details"
                     >
@@ -211,13 +211,13 @@ export default function ManagerFinanceSubscriptionsTable({
       </table>
 
       {totalRows > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-secondary">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-text-secondary">
           <span>
             Showing {startItem}–{endItem} of {totalRows} results
           </span>
           <div className="flex items-center gap-3 sm:gap-4 flex-wrap justify-center sm:justify-end">
             <div className="flex items-center gap-1.5">
-              <label htmlFor="rows-per-page-finance-subscriptions" className="text-xs text-secondary whitespace-nowrap">
+              <label htmlFor="rows-per-page-finance-subscriptions" className="text-xs text-text-secondary whitespace-nowrap">
                 Rows per page:
               </label>
               <select
@@ -234,18 +234,18 @@ export default function ManagerFinanceSubscriptionsTable({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
+                className="px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
                 disabled={effectivePage <= 0}
                 onClick={onPrevPage}
               >
                 Previous
               </button>
-              <span className="text-xs text-secondary px-1">
+              <span className="text-xs text-text-secondary px-1">
                 Page {effectivePage + 1} of {pageCount}
               </span>
               <button
                 type="button"
-                className="px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
+                className="px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
                 disabled={effectivePage >= pageCount - 1}
                 onClick={onNextPage}
               >

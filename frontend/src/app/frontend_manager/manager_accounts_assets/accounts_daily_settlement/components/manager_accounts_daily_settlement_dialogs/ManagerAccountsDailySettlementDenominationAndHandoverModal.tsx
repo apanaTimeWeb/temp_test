@@ -158,7 +158,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="denomination-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -166,25 +166,25 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
       <div className="relative w-full max-w-3xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden my-4">
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border bg-surface-highlight">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-success text-success dark:text-success border border-success flex items-center justify-center shrink-0">
               <Coins size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 id="denomination-modal-title" className="text-base font-bold text-primary">
+                <h2 id="denomination-modal-title" className="text-base font-bold text-text-primary">
                   Currency Denomination Counter & Owner Handover
                 </h2>
-                <span className="text-micro px-2 py-0.5 rounded-full font-bold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="text-micro px-2 py-0.5 rounded-full font-bold uppercase bg-success text-success dark:text-success border border-success">
                   {entry?.shift || 'Daily Shift'}
                 </span>
               </div>
-              <p className="text-xs text-secondary mt-0.5">Physical note counting tool and transparent owner cash handover sign-off receipt</p>
+              <p className="text-xs text-text-secondary mt-0.5">Physical note counting tool and transparent owner cash handover sign-off receipt</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -197,7 +197,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
               type="button"
               onClick={() => setActiveTab('counter')}
               className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-b-2 motion-safe:transition-colors cursor-pointer ${
-                activeTab === 'counter' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold' : 'border-transparent text-secondary hover:text-primary'
+                activeTab === 'counter' ? 'border-success text-success dark:text-success font-bold' : 'border-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
               <Coins size={14} />
@@ -207,7 +207,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
               type="button"
               onClick={() => setActiveTab('receipt')}
               className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-b-2 motion-safe:transition-colors cursor-pointer ${
-                activeTab === 'receipt' ? 'border-sky-500 text-sky-600 dark:text-sky-400 font-bold' : 'border-transparent text-secondary hover:text-primary'
+                activeTab === 'receipt' ? 'border-info text-info-text font-bold' : 'border-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
               <Receipt size={14} />
@@ -218,7 +218,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
             <button
               type="button"
               onClick={handleCopyWhatsApp}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-micro font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-micro font-semibold bg-success hover:bg-success text-success dark:text-success border border-success motion-safe:transition-all cursor-pointer"
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
               <span>{copied ? 'Copied' : 'WhatsApp Summary'}</span>
@@ -263,7 +263,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -271,7 +271,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
             <button
               type="button"
               onClick={handlePrintReceipt}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             >
               <Printer size={13} />
               <span>Print Slip</span>
@@ -279,7 +279,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
             <button
               type="button"
               onClick={handleConfirm}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-success hover:bg-success text-on-primary text-xs font-bold shadow-md motion-safe:transition-all cursor-pointer"
             >
               <CheckCircle2 size={14} />
               <span>{`Confirm & Sign-Off Handover (${formatInrRupees(handoverAmount)})`}</span>

@@ -1,44 +1,59 @@
 'use client';
-// DATA FLOW: communication_whatsapp_templates page -> this hook -> whatsapp_templates.api -> backend; surfaces fetch errors cleanly.
+// DATA FLOW: Tenant scope -> TanStack Query v5 WhatsApp templates -> whatsapp_templates.api -> backend.
 
-import { fetchManagerWhatsappTemplates } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/api/manager_communication_whatsapp_templates.api';
+import {
+  fetchManagerWhatsappTemplates,
+  type FetchManagerWhatsappTemplatesParams,
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/api/manager_communication_whatsapp_templates.api';
+import { MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_QUERY_KEYS } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/api/manager_communication_whatsapp_templates.query_keys';
 import type { Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
-import { useEffect, useState } from 'react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 
-export function useManagerCommunicationWhatsappTemplatesData() {
-  const [templates, setTemplates] = useState<Template[]>([]);
+export interface UseManagerCommunicationWhatsappTemplatesDataOptions extends FetchManagerWhatsappTemplatesParams {
+  libraryId?: string;
+}
 
-  useEffect(() => {
-    let active = true;
-    void fetchManagerWhatsappTemplates()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load WhatsApp templates.', {
-            id: 'manager-whatsapp-templates-fetch-error',
-          });
-          return;
-        }
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? (res.data as { items: unknown[] }).items
-            : [];
-        setTemplates(rows as Template[]);
-      })
-      .catch((err) => {
-        if (active) {
-          setTemplates([]);
-          toast.error(err instanceof Error ? err.message : 'Failed to load WhatsApp templates.', {
-            id: 'manager-whatsapp-templates-fetch-error',
-          });
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+export function useManagerCommunicationWhatsappTemplatesData(
+  options: UseManagerCommunicationWhatsappTemplatesDataOptions = {},
+) {
+  const queryClient = useQueryClient();
+  const queryParams = useMemo<FetchManagerWhatsappTemplatesParams>(
+    () => ({ category: options.category, search: options.search }),
+    [options.category, options.search],
+  );
+  const listKey = MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_QUERY_KEYS.list(options.libraryId, queryParams);
 
-  return { templates, setTemplates };
+  const query = useQuery({
+    queryKey: listKey,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    queryFn: async (): Promise<Template[]> => {
+      const res = await fetchManagerWhatsappTemplates(queryParams);
+      if (!res.success) {
+        const msg = res.message || 'Failed to load WhatsApp templates.';
+        toast.error(msg, { id: 'manager-whatsapp-templates-fetch-error' });
+        throw new Error(msg);
+      }
+      return res.data;
+    },
+  });
+
+  const setTemplates = useCallback(
+    (updater: SetStateAction<Template[]>) => {
+      queryClient.setQueryData<Template[]>(listKey, (prev = []) =>
+        typeof updater === 'function' ? updater(prev) : updater,
+      );
+    },
+    [listKey, queryClient],
+  );
+
+  return {
+    templates: query.data ?? [],
+    setTemplates,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    error: query.error instanceof Error ? query.error.message : null,
+  };
 }

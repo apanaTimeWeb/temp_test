@@ -13,8 +13,6 @@ import { ManagerNavigationSidebarNavSection } from '@/app/frontend_manager/manag
 import { ManagerNavigationSidebarSearch } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationSidebarSearch';
 import type { ManagerNavigationSidebarProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 
-export type { ManagerNavigationSidebarProps };
-
 export default function ManagerNavigationSidebar({
   collapsed, onToggle, mobileOpen, onMobileClose,
 }: ManagerNavigationSidebarProps) {
@@ -202,15 +200,15 @@ export default function ManagerNavigationSidebar({
               onClick={mobileOpen ? onMobileClose : undefined}
             >
               <span className="mgr-sidebar-brand-mark" aria-hidden="true">
-                <BookOpen size={18} strokeWidth={2.2} className="mgr-nav-brand-icon-shadow text-text-primary motion-safe:transition-transform motion-safe:duration-slow group-hover:scale-110" />
+                <BookOpen size={18} strokeWidth={2} className="mgr-nav-brand-icon-shadow text-text-primary motion-safe:transition-transform motion-safe:duration-slow motion-safe:group-hover:scale-110" />
               </span>
               <div className="flex flex-col min-w-0 justify-center">
                 <span className="mgr-sidebar-brand-name flex items-center leading-none">
-                  <span className="text-text-primary font-extrabold tracking-tight">Library</span>
-                  <span className="text-primary font-black ml-0.5">OS</span>
+                  <span className="text-text-primary font-extrabold tracking-tight">{tManagerUi('brand_prefix')}</span>
+                  <span className="text-primary-text font-black ms-0.5">{tManagerUi('brand_suffix')}</span>
                 </span>
-                <span className="text-micro font-bold uppercase tracking-wider text-primary leading-none mt-1">
-                  Manager
+                <span className="text-badge font-bold uppercase tracking-wider text-primary-text leading-none mt-1">
+                  {tManagerUi('manager')}
                 </span>
               </div>
             </Link>

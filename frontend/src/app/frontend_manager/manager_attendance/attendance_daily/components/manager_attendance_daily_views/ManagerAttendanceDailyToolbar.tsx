@@ -50,7 +50,7 @@ export function ManagerAttendanceDailyToolbar({
       <div className="rounded-xl border border-border bg-card p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Calendar size={16} className="text-primary shrink-0" />
-          <span className="text-xs font-bold uppercase tracking-wider text-secondary">
+          <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
             Register Roll Date:
           </span>
         </div>
@@ -66,8 +66,8 @@ export function ManagerAttendanceDailyToolbar({
               }}
               className={`min-h-8 px-3 py-1 text-xs font-medium rounded-lg motion-safe:transition-all ${
                 date === todayStr
-                  ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
-                  : 'text-secondary hover:text-primary'
+                  ? 'bg-primary text-on-primary font-semibold shadow-sm'
+                  : 'text-text-secondary hover:text-primary'
               }`}
             >
               Today
@@ -80,8 +80,8 @@ export function ManagerAttendanceDailyToolbar({
               }}
               className={`min-h-8 px-3 py-1 text-xs font-medium rounded-lg motion-safe:transition-all ${
                 date === yesterdayStr
-                  ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
-                  : 'text-secondary hover:text-primary'
+                  ? 'bg-primary text-on-primary font-semibold shadow-sm'
+                  : 'text-text-secondary hover:text-primary'
               }`}
             >
               Yesterday
@@ -111,7 +111,7 @@ export function ManagerAttendanceDailyToolbar({
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
             {/* Search */}
             <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
               <input maxLength={30}
                 id="daily-att-search"
                 type="text"
@@ -130,7 +130,7 @@ export function ManagerAttendanceDailyToolbar({
                     setSearchQuery('');
                     onResetPage();
                   }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary cursor-pointer p-0.5"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary cursor-pointer p-0.5"
                   title="Clear search"
                 >
                   <X size={13} />
@@ -169,7 +169,7 @@ export function ManagerAttendanceDailyToolbar({
               <span className="px-2 py-0.5 rounded-full font-bold bg-warning-bg text-warning border border-border">
                 {late} {tManagerUi('late')}
               </span>
-              <span className="text-xs font-semibold text-secondary px-1 shrink-0">
+              <span className="text-xs font-semibold text-text-secondary px-1 shrink-0">
                 Showing {startItem}–{endItem} of {totalRows} students
               </span>
             </div>
@@ -179,7 +179,7 @@ export function ManagerAttendanceDailyToolbar({
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:border-primary hover:bg-surface-hover motion-safe:transition-all shadow-2xs shrink-0 cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary hover:border-primary hover:bg-surface-hover motion-safe:transition-all shadow-2xs shrink-0 cursor-pointer active:scale-95"
             title="Export Attendance Register as CSV"
           >
             <Download size={13} />

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Armchair,CalendarCheck,Clock,ExternalLink,GraduationCap,Layers,Lock,Pencil,User } from 'lucide-react';
 import Link from 'next/link';
@@ -35,19 +35,19 @@ export function ManagerMembersDirectoryExtendedCards({
           </div>
           <div className="space-y-2.5 text-xs">
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary flex items-center gap-1.5 shrink-0"><Armchair size={14} className="text-primary" /> Assigned Seat:</span>
-              <span className="font-bold text-primary bg-primary-subtle border border-primary/30 px-2 py-0.5 rounded text-right truncate">{member.seat || 'Unassigned'}</span>
+              <span className="text-text-secondary flex items-center gap-1.5 shrink-0"><Armchair size={14} className="text-primary" /> Assigned Seat:</span>
+              <span className="font-bold text-primary bg-primary-subtle border border-primary px-2 py-0.5 rounded text-right truncate">{member.seat || 'Unassigned'}</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary flex items-center gap-1.5 shrink-0"><Clock size={14} className="text-warning" /> Shift Timing:</span>
+              <span className="text-text-secondary flex items-center gap-1.5 shrink-0"><Clock size={14} className="text-warning" /> Shift Timing:</span>
               <span className="font-semibold text-primary text-right truncate">{member.shift || 'Not Selected'}</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary flex items-center gap-1.5 shrink-0"><Layers size={14} className="text-info" /> Floor:</span>
+              <span className="text-text-secondary flex items-center gap-1.5 shrink-0"><Layers size={14} className="text-info" /> Floor:</span>
               <span className="font-medium text-primary text-right truncate">{member.floor || 'Unallocated'}</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary flex items-center gap-1.5 shrink-0"><Lock size={14} className="text-accent" /> Locker:</span>
+              <span className="text-text-secondary flex items-center gap-1.5 shrink-0"><Lock size={14} className="text-accent" /> Locker:</span>
               <span className="font-medium text-primary text-right truncate">{member.locker || 'None'}</span>
             </div>
           </div>
@@ -62,23 +62,23 @@ export function ManagerMembersDirectoryExtendedCards({
               <CalendarCheck size={16} className="text-success shrink-0" />
               <span className="truncate">Monthly Attendance</span>
             </h4>
-            <span className="text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-success-bg text-success border border-success/30">
+            <span className="text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-success-bg text-success border border-success">
               Nov 2026
             </span>
           </div>
           <div className="space-y-2.5 text-xs">
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary shrink-0">Attendance Rate:</span>
-              <span className="font-bold text-success bg-success-bg border border-success/30 px-2 py-0.5 rounded text-right font-mono">
+              <span className="text-text-secondary shrink-0">Attendance Rate:</span>
+              <span className="font-bold text-success bg-success-bg border border-success px-2 py-0.5 rounded text-right font-mono">
                 92.3% Present
               </span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary shrink-0">Monthly Breakdown:</span>
-              <span className="font-medium text-primary text-right truncate">24 P · 2 A · 1 L</span>
+              <span className="text-text-secondary shrink-0">Monthly Breakdown:</span>
+              <span className="font-medium text-primary text-right truncate">24 P Â· 2 A Â· 1 L</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary shrink-0">Current Streak:</span>
+              <span className="text-text-secondary shrink-0">Current Streak:</span>
               <span className="font-semibold text-primary text-right truncate">14 Days Active</span>
             </div>
           </div>
@@ -115,19 +115,19 @@ export function ManagerMembersDirectoryExtendedCards({
           </div>
           <div className="space-y-2.5 text-xs">
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary shrink-0">Parent / Guardian:</span>
+              <span className="text-text-secondary shrink-0">Parent / Guardian:</span>
               <span className="font-bold text-primary text-right truncate" title={member.guardian}>{member.guardian || 'Not Provided'}</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary shrink-0">Guardian Contact:</span>
+              <span className="text-text-secondary shrink-0">Guardian Contact:</span>
               <span className="font-mono text-primary text-right truncate">{member.emergencyContact || 'Not Provided'}</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary shrink-0">Gender:</span>
+              <span className="text-text-secondary shrink-0">Gender:</span>
               <span className="font-medium text-primary text-right truncate">{member.gender || 'Not Specified'}</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary shrink-0">Date of Birth:</span>
+              <span className="text-text-secondary shrink-0">Date of Birth:</span>
               <span className="font-medium text-primary text-right truncate">{member.dob || 'Not Provided'}</span>
             </div>
           </div>
@@ -154,11 +154,11 @@ export function ManagerMembersDirectoryExtendedCards({
           </div>
           <div className="space-y-2.5 text-xs">
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary shrink-0">Target Preparation:</span>
-              <span className="font-bold text-success bg-success-bg border border-success/30 px-2 py-0.5 rounded text-right truncate" title={member.preparationFor}>{member.preparationFor || 'General Study'}</span>
+              <span className="text-text-secondary shrink-0">Target Preparation:</span>
+              <span className="font-bold text-success bg-success-bg border border-success px-2 py-0.5 rounded text-right truncate" title={member.preparationFor}>{member.preparationFor || 'General Study'}</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-secondary shrink-0">Course / Stream:</span>
+              <span className="text-text-secondary shrink-0">Course / Stream:</span>
               <span className="font-medium text-primary text-right truncate" title={member.department}>{member.department || 'General Studies & Research'}</span>
             </div>
           </div>

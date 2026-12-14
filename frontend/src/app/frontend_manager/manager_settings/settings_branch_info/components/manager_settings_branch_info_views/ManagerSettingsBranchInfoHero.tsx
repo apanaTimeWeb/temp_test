@@ -66,7 +66,7 @@ export function ManagerSettingsBranchInfoHero({
                 )}
               </button>
 
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent-subtle text-accent font-medium border border-accent/25">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent-subtle text-accent font-medium border border-accent">
                 <CheckCircle2 size={11} className="text-accent" />
                 {branchData.libraryType || 'Private Study Hub'}
               </span>

@@ -52,7 +52,7 @@ export function ManagerSettingsSecurityPasswordForm() {
   }, [newPassword, checks]);
 
   const strengthLabel = useMemo(() => {
-    if (strengthScore === 0) return { label: 'Empty', color: 'text-secondary' };
+    if (strengthScore === 0) return { label: 'Empty', color: 'text-text-secondary' };
     if (strengthScore < 40) return { label: 'Weak', color: 'text-danger' };
     if (strengthScore < 75) return { label: 'Medium', color: 'text-warning' };
     return { label: 'Strong', color: 'text-success' };
@@ -89,8 +89,8 @@ export function ManagerSettingsSecurityPasswordForm() {
     <div className="max-w-xl mx-auto space-y-5">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-primary" />
-          <h2 className="text-sm sm:text-base font-bold text-primary">Change Password</h2>
+          <KeyRound className="h-5 w-5 text-text-primary" />
+          <h2 className="text-sm sm:text-base font-bold text-text-primary">Change Password</h2>
         </div>
         {newPassword && (
           <span className={`text-xs font-semibold ${strengthLabel.color}`}>
@@ -103,8 +103,8 @@ export function ManagerSettingsSecurityPasswordForm() {
         <div
           className={`flex items-center gap-2.5 rounded-lg border p-3 text-xs font-medium ${
             statusMessage.type === 'success'
-              ? 'border-success/30 bg-success-bg text-success'
-              : 'border-danger/30 bg-danger-bg text-danger'
+              ? 'border-success bg-success-bg text-success'
+              : 'border-danger bg-danger-bg text-danger'
           }`}
           role="alert"
         >
@@ -119,7 +119,7 @@ export function ManagerSettingsSecurityPasswordForm() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="currentPassword" className="block text-xs font-semibold text-primary mb-1">
+          <label htmlFor="currentPassword" className="block text-xs font-semibold text-text-primary mb-1">
             Current Password
           </label>
           <div className="relative">
@@ -128,11 +128,11 @@ export function ManagerSettingsSecurityPasswordForm() {
               type={showCurrent ? 'text' : 'password'} value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Enter current password" autoComplete="current-password" required
-              className="w-full rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-primary placeholder:text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <button
               type="button" onClick={() => setShowCurrent(!showCurrent)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5"
               aria-label={showCurrent ? 'Hide password' : 'Show password'}
             >
               {showCurrent ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -141,7 +141,7 @@ export function ManagerSettingsSecurityPasswordForm() {
         </div>
 
         <div>
-          <label htmlFor="newPassword" className="block text-xs font-semibold text-primary mb-1">
+          <label htmlFor="newPassword" className="block text-xs font-semibold text-text-primary mb-1">
             New Password
           </label>
           <div className="relative">
@@ -150,11 +150,11 @@ export function ManagerSettingsSecurityPasswordForm() {
               type={showNew ? 'text' : 'password'} value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimum 8 characters with symbol & number" autoComplete="new-password" required
-              className="w-full rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-primary placeholder:text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <button
               type="button" onClick={() => setShowNew(!showNew)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5"
               aria-label={showNew ? 'Hide password' : 'Show password'}
             >
               {showNew ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -164,7 +164,7 @@ export function ManagerSettingsSecurityPasswordForm() {
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="block text-xs font-semibold text-primary mb-1">
+          <label htmlFor="confirmPassword" className="block text-xs font-semibold text-text-primary mb-1">
             Confirm New Password
           </label>
           <div className="relative">
@@ -173,11 +173,11 @@ export function ManagerSettingsSecurityPasswordForm() {
               type={showConfirm ? 'text' : 'password'} value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter new password" autoComplete="new-password" required
-              className="w-full rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-primary placeholder:text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <button
               type="button" onClick={() => setShowConfirm(!showConfirm)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5"
               aria-label={showConfirm ? 'Hide password' : 'Show password'}
             >
               {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -196,7 +196,7 @@ export function ManagerSettingsSecurityPasswordForm() {
           <button
             type="submit"
             disabled={isSubmitting || !checks.length || !checks.matches}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary hover:opacity-90 border border-primary disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 text-xs font-bold text-primary-foreground motion-safe:transition-all cursor-pointer shadow-md"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary hover:opacity-90 border border-primary disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 text-xs font-bold text-text-primary-foreground motion-safe:transition-all cursor-pointer shadow-md"
           >
             {isSubmitting ? <ButtonLoader icon="key-round" /> : <ShieldCheck size={14} />}
             {isSubmitting ? 'Updating...' : 'Update Password'}

@@ -32,3 +32,9 @@ export type SubscriptionListRecord = {
   due: number;
   status: string;
 };
+
+export interface ManagerFinanceSubscriptionsTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}

@@ -124,11 +124,11 @@
       radial-gradient(ellipse 550px 220px at 12% 0%, rgba(226, 232, 240, 0.2), transparent 55%),
       radial-gradient(ellipse 450px 220px at 92% 100%, rgba(148, 163, 184, 0.16), transparent 55%),
       radial-gradient(ellipse 350px 180px at 50% 45%, rgba(167, 139, 250, 0.06), transparent 60%),
-      linear-gradient(135deg, #020204 0%, #08080c 35%, #121218 65%, #08080c 100%) !important;
+      linear-gradient(135deg, var(--color-page) 0%, var(--color-page) 35%, var(--color-card) 65%, var(--color-page) 100%) !important;
     display: flex !important;
     flex-direction: column !important;
     padding: 0 !important;
-    color: #e2e8f0 !important;
+    color: var(--color-border) !important;
   }
 
   /* Brushed-metal foil band */
@@ -141,7 +141,7 @@
     overflow: hidden;
     background:
       repeating-linear-gradient(90deg, transparent 0, transparent 1px, rgba(255, 255, 255, 0.06) 1px, rgba(255, 255, 255, 0.06) 2px),
-      linear-gradient(90deg, #334155 0%, #64748b 10%, #e2e8f0 22%, #f8fafc 32%, #cbd5e1 42%, #f8fafc 52%, #e2e8f0 62%, #64748b 78%, #334155 100%);
+      linear-gradient(90deg, var(--color-border) 0%, var(--color-text-secondary) 10%, var(--color-border) 22%, var(--color-surface-zebra) 32%, var(--color-border) 42%, var(--color-surface-zebra) 52%, var(--color-border) 62%, var(--color-text-secondary) 78%, var(--color-border) 100%);
     padding: 0 14px;
     display: flex;
     justify-content: space-between;
@@ -176,7 +176,7 @@
     height: 26px;
     border-radius: 7px;
     flex-shrink: 0;
-    background: linear-gradient(135deg, #020204, #121218);
+    background: linear-gradient(135deg, var(--color-page), var(--color-card));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -196,14 +196,14 @@
     font-size: 11px;
     font-weight: 900;
     letter-spacing: 0.18em;
-    color: #08080c;
+    color: var(--color-page);
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 -1px 0 rgba(0, 0, 0, 0.15);
   }
   .mgr-students-theme .fy-foil-branch,
   .fy-foil-branch {
     font-size: 6.5px;
     font-weight: 800;
-    color: #475569;
+    color: var(--color-text-secondary);
     margin-top: 2px;
     letter-spacing: 0.06em;
   }
@@ -228,7 +228,7 @@
   }
   .mgr-students-theme .fy-nfc-icon,
   .fy-nfc-icon {
-    color: #08080c;
+    color: var(--color-page);
     opacity: 0.8;
     position: relative;
     z-index: 2;
@@ -260,7 +260,7 @@
     flex-shrink: 0;
     background:
       repeating-linear-gradient(90deg, transparent 0, transparent 0.5px, rgba(255, 255, 255, 0.12) 0.5px, rgba(255, 255, 255, 0.12) 1px),
-      linear-gradient(135deg, #f8fafc 0%, #94a3b8 20%, #f8fafc 40%, #334155 60%, #94a3b8 80%, #f8fafc 100%);
+      linear-gradient(135deg, var(--color-surface-zebra) 0%, var(--color-text-secondary) 20%, var(--color-surface-zebra) 40%, var(--color-border) 60%, var(--color-text-secondary) 80%, var(--color-surface-zebra) 100%);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
   }
   .mgr-students-theme .fy-chip-mini::before,
@@ -270,9 +270,9 @@
     inset: 2px;
     border-radius: 2px;
     background:
-      linear-gradient(90deg, transparent 33%, #334155 33%, #334155 35%, transparent 35%),
-      linear-gradient(90deg, transparent 65%, #334155 65%, #334155 67%, transparent 67%),
-      linear-gradient(0deg, transparent 45%, #334155 45%, #334155 55%, transparent 55%);
+      linear-gradient(90deg, transparent 33%, var(--color-border) 33%, var(--color-border) 35%, transparent 35%),
+      linear-gradient(90deg, transparent 65%, var(--color-border) 65%, var(--color-border) 67%, transparent 67%),
+      linear-gradient(0deg, transparent 45%, var(--color-border) 45%, var(--color-border) 55%, transparent 55%);
   }
 
   .mgr-students-theme .fy-foil-pill,
@@ -283,8 +283,8 @@
     padding: 3px 8px;
     border-radius: 3px;
     white-space: nowrap;
-    background: linear-gradient(135deg, #08080c, #121218);
-    color: #f8fafc;
+    background: linear-gradient(135deg, var(--color-page), var(--color-card));
+    color: var(--color-surface-zebra);
     text-transform: uppercase;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(245, 232, 200, 0.3);
@@ -327,7 +327,7 @@
     position: absolute;
     inset: -2px;
     border-radius: 13px;
-    background: conic-gradient(from 45deg, #94a3b8, #cbd5e1, #22d3ee, #14b8a6, #a78bfa, #f8fafc, #94a3b8);
+    background: conic-gradient(from 45deg, var(--color-text-secondary), var(--color-border), var(--color-info), var(--color-info), var(--color-purple-text), var(--color-surface-zebra), var(--color-text-secondary));
     z-index: 0;
     animation: fy-photo-ring 10s linear infinite;
   }
@@ -341,13 +341,13 @@
     width: 100%;
     height: 100%;
     border-radius: 11px;
-    background: linear-gradient(135deg, #1e40af, #7c3aed, #0891b2);
+    background: linear-gradient(135deg, var(--color-info), var(--color-purple-text), var(--color-info));
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 23px;
     font-weight: 900;
-    color: #fff;
+    color: var(--color-text-primary);
     box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.3), inset 0 -2px 10px rgba(0, 0, 0, 0.4);
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     letter-spacing: 0.02em;
@@ -360,9 +360,9 @@
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: #10b981;
+    background: var(--color-success);
     z-index: 2;
-    box-shadow: 0 0 0 2.5px #08080c, 0 0 10px #10b981, 0 0 3px #fff;
+    box-shadow: 0 0 0 2.5px var(--color-page), 0 0 10px var(--color-success), 0 0 3px var(--color-text-primary);
     animation: fy-live 2s ease-in-out infinite;
   }
   @keyframes fy-live {
@@ -384,7 +384,7 @@
     margin-bottom: 3px;
     letter-spacing: -0.02em;
     text-transform: capitalize;
-    color: #fff;
+    color: var(--color-text-primary);
     text-shadow:
       -0.4px 0 0 rgba(148, 163, 184, 0.55),
       0.4px 0 0 rgba(34, 211, 238, 0.55),
@@ -404,7 +404,7 @@
     border-radius: 3px;
     background: linear-gradient(135deg, rgba(226, 232, 240, 0.25), rgba(226, 232, 240, 0.06));
     border: 1px solid rgba(245, 232, 200, 0.45);
-    color: #f8fafc;
+    color: var(--color-surface-zebra);
     margin-bottom: 2px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
     white-space: nowrap;
@@ -412,7 +412,7 @@
   .mgr-students-theme .fy-identity-meta,
   .fy-identity-meta {
     font-size: 8.5px;
-    color: #94a3b8;
+    color: var(--color-text-secondary);
     font-weight: 600;
     line-height: 1.55;
     display: flex;
@@ -437,7 +437,7 @@
     border-radius: 50%;
     flex-shrink: 0;
     position: relative;
-    background: conic-gradient(from 0deg, #f0abfc 0deg, #cbd5e1 60deg, #fde68a 120deg, #86efac 180deg, #67e8f9 240deg, #fbcfe8 300deg, #f0abfc 360deg);
+    background: conic-gradient(from 0deg, var(--color-purple-text) 0deg, var(--color-border) 60deg, var(--color-warning-text) 120deg, var(--color-success-text) 180deg, var(--color-info) 240deg, var(--color-danger-text) 300deg, var(--color-purple-text) 360deg);
     box-shadow:
       0 2px 10px rgba(0, 0, 0, 0.55),
       inset 0 0 14px rgba(255, 255, 255, 0.5),
@@ -465,7 +465,7 @@
     z-index: 1;
     font-size: 16px;
     font-weight: 900;
-    color: #020204;
+    color: var(--color-page);
     text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
     transform: rotate(-20deg);
     opacity: 0.9;
@@ -488,10 +488,10 @@
     position: relative;
     overflow: hidden;
   }
-  .mgr-students-theme .fy-ac1, .fy-ac1 { background: linear-gradient(90deg, #94a3b8, #f8fafc); }
-  .mgr-students-theme .fy-ac2, .fy-ac2 { background: linear-gradient(90deg, #b76e79, #cbd5e1); }
-  .mgr-students-theme .fy-ac3, .fy-ac3 { background: linear-gradient(90deg, #22d3ee, #06b6d4); }
-  .mgr-students-theme .fy-ac4, .fy-ac4 { background: linear-gradient(90deg, #10b981, #059669); }
+  .mgr-students-theme .fy-ac1, .fy-ac1 { background: linear-gradient(90deg, var(--color-text-secondary), var(--color-surface-zebra)); }
+  .mgr-students-theme .fy-ac2, .fy-ac2 { background: linear-gradient(90deg, var(--color-danger-text), var(--color-border)); }
+  .mgr-students-theme .fy-ac3, .fy-ac3 { background: linear-gradient(90deg, var(--color-info), var(--color-info)); }
+  .mgr-students-theme .fy-ac4, .fy-ac4 { background: linear-gradient(90deg, var(--color-success), var(--color-success)); }
 
   /* Details Grid */
   .mgr-students-theme .fy-details,
@@ -520,14 +520,14 @@
     left: 0;
     width: 2px;
     height: 100%;
-    background: var(--fyc, #6366f1);
-    box-shadow: 0 0 10px var(--fyc, #6366f1);
+    background: var(--fyc, var(--color-primary));
+    box-shadow: 0 0 10px var(--fyc, var(--color-primary));
   }
   .mgr-students-theme .fy-detail-label,
   .fy-detail-label {
     font-size: 6px;
     font-weight: 900;
-    color: #64748b;
+    color: var(--color-text-secondary);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     margin-bottom: 1px;
@@ -537,16 +537,16 @@
   .fy-detail-value {
     font-size: 9px;
     font-weight: 800;
-    color: #e2e8f0;
+    color: var(--color-border);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: 1.1;
   }
-  .mgr-students-theme .fy-d-shift, .fy-d-shift { --fyc: #f8fafc; }
-  .mgr-students-theme .fy-d-seat, .fy-d-seat { --fyc: #cbd5e1; }
-  .mgr-students-theme .fy-d-plan, .fy-d-plan { --fyc: #22d3ee; }
-  .mgr-students-theme .fy-d-locker, .fy-d-locker { --fyc: #10b981; }
+  .mgr-students-theme .fy-d-shift, .fy-d-shift { --fyc: var(--color-surface-zebra); }
+  .mgr-students-theme .fy-d-seat, .fy-d-seat { --fyc: var(--color-border); }
+  .mgr-students-theme .fy-d-plan, .fy-d-plan { --fyc: var(--color-info); }
+  .mgr-students-theme .fy-d-locker, .fy-d-locker { --fyc: var(--color-success); }
 
   /* Validity */
   .mgr-students-theme .fy-validity,
@@ -578,7 +578,7 @@
   .fy-validity-label {
     font-size: 6px;
     font-weight: 900;
-    color: #94a3b8;
+    color: var(--color-text-secondary);
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
@@ -586,18 +586,18 @@
   .fy-validity-value {
     font-size: 9px;
     font-weight: 800;
-    color: #e2e8f0;
+    color: var(--color-border);
     font-family: 'SF Mono', 'Monaco', monospace;
     letter-spacing: 0.03em;
   }
   .mgr-students-theme .fy-validity-expiry,
   .fy-validity-expiry {
-    color: #f8fafc !important;
+    color: var(--color-surface-zebra) !important;
     text-shadow: 0 0 8px rgba(245, 232, 200, 0.5);
   }
   .mgr-students-theme .fy-validity-arrow,
   .fy-validity-arrow {
-    color: #94a3b8;
+    color: var(--color-text-secondary);
     font-size: 10px;
     opacity: 0.8;
   }
@@ -623,7 +623,7 @@
     width: 42px;
     height: 42px;
     padding: 3px;
-    background: #fff;
+    background: var(--color-text-primary);
     border-radius: 6px;
     flex-shrink: 0;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(226, 232, 240, 0.4);
@@ -655,7 +655,7 @@
     font-family: 'SF Mono', 'Monaco', monospace;
     font-size: 7px;
     font-weight: 800;
-    color: #cbd5e1;
+    color: var(--color-border);
     letter-spacing: 0.16em;
     text-align: center;
     line-height: 1;
@@ -687,28 +687,28 @@
   .fy-status-active .fy-status-badge {
     background: rgba(16, 185, 129, 0.18);
     border: 1px solid rgba(16, 185, 129, 0.55);
-    color: #34d399;
+    color: var(--color-success);
     box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
   }
   .mgr-students-theme .fy-status-suspended .fy-status-badge,
   .fy-status-suspended .fy-status-badge {
     background: rgba(245, 158, 11, 0.18);
     border: 1px solid rgba(245, 158, 11, 0.55);
-    color: #fbbf24;
+    color: var(--color-warning);
     box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
   }
   .mgr-students-theme .fy-status-expired .fy-status-badge,
   .fy-status-expired .fy-status-badge {
     background: rgba(244, 63, 94, 0.18);
     border: 1px solid rgba(244, 63, 94, 0.55);
-    color: #fb7185;
+    color: var(--color-danger);
     box-shadow: 0 0 10px rgba(244, 63, 94, 0.3);
   }
   .mgr-students-theme .fy-status-sub,
   .fy-status-sub {
     font-size: 6px;
     font-weight: 800;
-    color: #64748b;
+    color: var(--color-text-secondary);
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
@@ -734,10 +734,10 @@
     background:
       radial-gradient(ellipse 450px 220px at 100% 0%, rgba(226, 232, 240, 0.18), transparent 55%),
       radial-gradient(ellipse 450px 220px at 0% 100%, rgba(167, 139, 250, 0.16), transparent 55%),
-      linear-gradient(135deg, #020204 0%, #08080c 45%, #121218 100%) !important;
+      linear-gradient(135deg, var(--color-page) 0%, var(--color-page) 45%, var(--color-card) 100%) !important;
     display: flex !important;
     flex-direction: column !important;
-    color: #e2e8f0 !important;
+    color: var(--color-border) !important;
     border: 1px solid rgba(226, 232, 240, 0.22) !important;
     height: 278px !important;
     max-height: 278px !important;
@@ -775,7 +775,7 @@
     z-index: 3;
     margin-top: 12px;
     flex-shrink: 0;
-    background: linear-gradient(180deg, #000 0%, #1a1f2e 25%, #020204 50%, #1a1f2e 75%, #000 100%);
+    background: linear-gradient(180deg, var(--color-text-on-primary) 0%, var(--color-card) 25%, var(--color-page) 50%, var(--color-card) 75%, var(--color-text-on-primary) 100%);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     border-bottom: 1px solid rgba(0, 0, 0, 0.8);
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 -2px 6px rgba(0, 0, 0, 0.7);
@@ -819,7 +819,7 @@
     border-radius: 7px;
     background:
       linear-gradient(135deg, rgba(255, 255, 255, 0.4), transparent 50%),
-      conic-gradient(from 45deg, #f0abfc, #67e8f9, #fde68a, #86efac, #c7d2fe, #fbcfe8, #f0abfc);
+      conic-gradient(from 45deg, var(--color-purple-text), var(--color-info), var(--color-warning-text), var(--color-success-text), var(--color-primary-text), var(--color-danger-text), var(--color-purple-text));
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(255, 255, 255, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.5);
     display: flex;
     align-items: center;
@@ -846,7 +846,7 @@
     font-size: 6.5px;
     font-weight: 900;
     letter-spacing: 0.14em;
-    color: #020204;
+    color: var(--color-page);
     text-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
     transform: rotate(-45deg);
     z-index: 1;
@@ -873,7 +873,7 @@
     font-size: 10.5px;
     font-weight: 900;
     letter-spacing: 0.18em;
-    background: linear-gradient(90deg, #94a3b8 0%, #f8fafc 50%, #94a3b8 100%);
+    background: linear-gradient(90deg, var(--color-text-secondary) 0%, var(--color-surface-zebra) 50%, var(--color-text-secondary) 100%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
@@ -883,7 +883,7 @@
   .fy-back-serial {
     font-size: 7px;
     font-weight: 800;
-    color: #8a8a8a;
+    color: var(--color-text-secondary);
     font-family: 'SF Mono', monospace;
     letter-spacing: 0.14em;
     text-shadow:
@@ -902,7 +902,7 @@
     border-radius: 5px;
     background:
       repeating-linear-gradient(90deg, transparent 0, transparent 1px, rgba(255, 255, 255, 0.08) 1px, rgba(255, 255, 255, 0.08) 2px),
-      linear-gradient(135deg, #334155, #94a3b8 30%, #f8fafc 50%, #94a3b8 70%, #334155);
+      linear-gradient(135deg, var(--color-border), var(--color-text-secondary) 30%, var(--color-surface-zebra) 50%, var(--color-text-secondary) 70%, var(--color-border));
     box-shadow: 0 3px 10px rgba(226, 232, 240, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.55);
     position: relative;
     overflow: hidden;
@@ -920,7 +920,7 @@
     font-size: 7.5px;
     font-weight: 900;
     letter-spacing: 0.18em;
-    color: #08080c;
+    color: var(--color-page);
     position: relative;
     z-index: 1;
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
@@ -934,7 +934,7 @@
     flex-shrink: 0;
     background:
       repeating-linear-gradient(45deg, rgba(15, 23, 42, 0.06) 0, rgba(15, 23, 42, 0.06) 2px, transparent 2px, transparent 4px),
-      linear-gradient(135deg, #e8e8e6, #c8c8c4);
+      linear-gradient(135deg, var(--color-border), var(--color-border));
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 -1px 2px rgba(255, 255, 255, 0.6);
     display: flex;
     align-items: center;
@@ -955,7 +955,7 @@
   .fy-sig-text {
     font-family: 'Brush Script MT', 'Segoe Script', cursive, sans-serif;
     font-size: 15px;
-    color: #1e293b;
+    color: var(--color-card);
     opacity: 0.9;
     position: relative;
     z-index: 1;
@@ -967,7 +967,7 @@
     right: 9px;
     font-size: 5px;
     font-weight: 900;
-    color: #475569;
+    color: var(--color-text-secondary);
     letter-spacing: 0.18em;
     text-transform: uppercase;
   }
@@ -1013,12 +1013,12 @@
     font-weight: 900;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #f8fafc;
+    color: var(--color-surface-zebra);
     margin-bottom: 3px;
   }
   .mgr-students-theme .fy-back-card-title-cyan,
   .fy-back-card-title-cyan {
-    color: #22d3ee;
+    color: var(--color-info);
   }
   .mgr-students-theme .fy-rules-list,
   .fy-rules-list {
@@ -1035,14 +1035,14 @@
     align-items: flex-start;
     gap: 3px;
     font-size: 7px;
-    color: #cbd5e1;
+    color: var(--color-border);
     line-height: 1.4;
     font-weight: 500;
   }
   .mgr-students-theme .fy-rules-list li::before,
   .fy-rules-list li::before {
     content: '▸';
-    color: #94a3b8;
+    color: var(--color-text-secondary);
     font-weight: 900;
     flex-shrink: 0;
     font-size: 7px;
@@ -1068,7 +1068,7 @@
   }
   .mgr-students-theme .fy-contact-lbl,
   .fy-contact-lbl {
-    color: #64748b;
+    color: var(--color-text-secondary);
     font-weight: 900;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -1076,7 +1076,7 @@
   }
   .mgr-students-theme .fy-contact-val,
   .fy-contact-val {
-    color: #e2e8f0;
+    color: var(--color-border);
     font-weight: 800;
     font-family: 'SF Mono', monospace;
     font-size: 6.5px;
@@ -1104,7 +1104,7 @@
     width: 34px;
     height: 34px;
     padding: 2px;
-    background: #fff;
+    background: var(--color-text-primary);
     border-radius: 4px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(226, 232, 240, 0.3);
     display: flex;
@@ -1121,14 +1121,14 @@
   .fy-lost-title {
     font-size: 6.5px;
     font-weight: 900;
-    color: #f8fafc;
+    color: var(--color-surface-zebra);
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
   .mgr-students-theme .fy-lost-sub,
   .fy-lost-sub {
     font-size: 6px;
-    color: #64748b;
+    color: var(--color-text-secondary);
     font-weight: 700;
     letter-spacing: 0.03em;
   }
@@ -1136,7 +1136,7 @@
   .fy-copyright {
     text-align: right;
     font-size: 5.5px;
-    color: #475569;
+    color: var(--color-text-secondary);
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1144,7 +1144,7 @@
   }
   .mgr-students-theme .fy-copyright strong,
   .fy-copyright strong {
-    color: #94a3b8;
+    color: var(--color-text-secondary);
     font-weight: 900;
   }
   .mgr-students-theme .fy-watermark,

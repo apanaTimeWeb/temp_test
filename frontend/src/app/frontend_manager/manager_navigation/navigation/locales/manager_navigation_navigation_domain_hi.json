@@ -91,13 +91,31 @@
         "search_navigation": "मॉड्यूल खोजें...",
         "clear_search": "खोज साफ़ करें",
         "no_matching_modules": "कोई मिलान मॉड्यूल नहीं",
-        "no_results_for": "के लिए कोई परिणाम नहीं"
+        "no_results_for": "के लिए कोई परिणाम नहीं",
+        "brand_prefix": "Library",
+        "brand_suffix": "OS",
+        "main_branch": "मुख्य शाखा",
+        "role_label": "भूमिका:",
+        "status_label": "स्थिति:",
+        "status_online": "ऑनलाइन",
+        "role_badge_manager": "MANAGER",
+        "notifications_dropdown_label": "सूचना सूची",
+        "notifications_new_count": "{count} नई",
+        "notifications_all_caught_up": "सभी पढ़ ली गईं",
+        "notifications_mark_all_read": "सभी पढ़ा हुआ चिह्नित करें",
+        "notifications_empty": "अभी कोई सूचना नहीं है",
+        "notifications_view_all": "सूचना केंद्र में सभी देखें",
+        "notifications_unread_count": "{count} अपठित सूचनाएँ",
+        "notifications_marked_all_read": "सभी सूचनाएँ पढ़ी हुई चिह्नित की गईं"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
         "GENERIC_BODY": "अप्रत्याशित त्रुटि आई। कृपया फिर से प्रयास करें।",
         "RETRY": "पुनः प्रयास करें",
-        "MODULE_ERROR": "मॉड्यूल में अप्रत्याशित समस्या आई।"
+        "MODULE_ERROR": "मॉड्यूल में अप्रत्याशित समस्या आई।",
+        "network": "कनेक्शन विफल रहा। कृपया अपना इंटरनेट जांचें।",
+        "timeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+        "unexpected": "अप्रत्याशित त्रुटि हुई।"
       }
     }
   }

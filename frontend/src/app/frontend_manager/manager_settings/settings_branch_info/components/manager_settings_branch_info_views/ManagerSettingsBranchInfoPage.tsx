@@ -34,10 +34,20 @@ export default function ManagerSettingsBranchInfoPage() {
     password: string;
     security: 'WPA' | 'WEP' | 'nopass';
   }>({
-    ssid: branchData.wifiSsid || 'SmartLibrary_Student_5G',
-    password: branchData.wifiPassword || 'StudyHub@2026',
+    ssid: branchData.wifiSsid || '',
+    password: branchData.wifiPassword || '',
     security: (branchData.wifiSecurity || 'WPA') as 'WPA' | 'WEP' | 'nopass',
   });
+
+  useEffect(() => {
+    if (branchData.wifiSsid || branchData.wifiPassword || branchData.wifiSecurity) {
+      setWifiConfig({
+        ssid: branchData.wifiSsid || '',
+        password: branchData.wifiPassword || '',
+        security: (branchData.wifiSecurity || 'WPA') as 'WPA' | 'WEP' | 'nopass',
+      });
+    }
+  }, [branchData.wifiSsid, branchData.wifiPassword, branchData.wifiSecurity]);
 
   const pageQrSvg = useMemo(() => {
     const payload = formatWifiQrPayload({

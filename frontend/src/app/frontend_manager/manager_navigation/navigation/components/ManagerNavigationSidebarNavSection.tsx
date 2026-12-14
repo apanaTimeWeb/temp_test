@@ -1,4 +1,5 @@
 'use client';
+// RESPONSIBILITY: Render a collapsible manager sidebar navigation group and its links.
 
 import type { MANAGER_NAVIGATION_ITEMS } from '@/app/frontend_manager/manager_navigation/navigation/constants/ManagerNavigationNavigationConstants';
 import { ChevronDown } from 'lucide-react';

@@ -51,7 +51,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
       aria-modal="true"
       aria-labelledby="maintenance-confirm-title"
       aria-describedby="maintenance-confirm-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -60,7 +60,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
         <button
           type="button"
           onClick={onCancel}
-          className="absolute right-4 top-4 p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors"
+          className="absolute right-4 top-4 p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
           aria-label="Close dialog"
         >
           <X size={18} />
@@ -70,39 +70,39 @@ export function ManagerAssetsMaintenanceConfirmModal({
           <div
             className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
               isCompleting
-                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30'
+                ? 'bg-success-bg text-success-text border-success'
+                : 'bg-info-bg text-info-text border-info'
             }`}
           >
             {isCompleting ? <CheckCircle2 size={22} /> : <Wrench size={22} />}
           </div>
           <div>
-            <h2 id="maintenance-confirm-title" className="text-base font-bold text-primary">
+            <h2 id="maintenance-confirm-title" className="text-base font-bold text-text-primary">
               {actionTitle}
             </h2>
-            <p className="text-xs text-secondary mt-0.5">
-              Asset: <span className="font-semibold text-primary">{logItem.assetName}</span>
+            <p className="text-xs text-text-secondary mt-0.5">
+              Asset: <span className="font-semibold text-text-primary">{logItem.assetName}</span>
             </p>
           </div>
         </div>
 
-        <div id="maintenance-confirm-desc" className="mt-3 text-xs text-secondary space-y-2.5 leading-relaxed">
+        <div id="maintenance-confirm-desc" className="mt-3 text-xs text-text-secondary space-y-2.5 leading-relaxed">
           <p>
             Are you sure you want to transition this work order from{' '}
-            <strong className="text-primary uppercase">{logItem.status}</strong> to{' '}
-            <strong className="text-primary uppercase">{nextStatus}</strong>?
+            <strong className="text-text-primary uppercase">{logItem.status}</strong> to{' '}
+            <strong className="text-text-primary uppercase">{nextStatus}</strong>?
           </p>
-          <div className="p-3 rounded-xl bg-surface-highlight/70 border border-border text-micro space-y-1">
+          <div className="p-3 rounded-xl bg-surface-highlight border border-border text-micro space-y-1">
             <p>
-              <span className="text-secondary font-medium">Issue:</span>{' '}
-              <span className="text-primary font-semibold">{logItem.issue}</span>
+              <span className="text-text-secondary font-medium">Issue:</span>{' '}
+              <span className="text-text-primary font-semibold">{logItem.issue}</span>
             </p>
             <p>
-              <span className="text-secondary font-medium">Vendor:</span>{' '}
-              <span className="text-primary font-semibold">{logItem.vendor}</span>
+              <span className="text-text-secondary font-medium">Vendor:</span>{' '}
+              <span className="text-text-primary font-semibold">{logItem.vendor}</span>
             </p>
           </div>
-          <p className="text-amber-600 dark:text-amber-400 flex items-center gap-1.5 text-micro font-medium">
+          <p className="text-warning-text flex items-center gap-1.5 text-micro font-medium">
             <AlertCircle size={14} className="shrink-0" /> Status update will be recorded and updated across the maintenance ledger.
           </p>
         </div>
@@ -111,7 +111,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             Cancel
           </button>

@@ -34,11 +34,11 @@ export function ManagerFinanceSubscriptionsRenewDurationSelector({
               className={`p-2.5 rounded-xl border text-center motion-safe:transition-all cursor-pointer relative ${
                 isSelected
                   ? 'border-success bg-success-bg text-success font-bold ring-1 ring-success'
-                  : 'border-border bg-card hover:border-primary text-secondary'
+                  : 'border-border bg-card hover:border-primary text-text-secondary'
               }`}
             >
               {dur.badge && (
-                <span className="absolute -top-2 right-1 px-1.5 py-0.5 rounded-full text-micro font-bold bg-warning text-primary-foreground">
+                <span className="absolute -top-2 right-1 px-1.5 py-0.5 rounded-full text-micro font-bold bg-warning text-on-primary">
                   {dur.badge}
                 </span>
               )}

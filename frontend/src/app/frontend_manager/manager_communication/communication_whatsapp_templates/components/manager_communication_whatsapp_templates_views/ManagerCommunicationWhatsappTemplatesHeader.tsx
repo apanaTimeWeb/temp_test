@@ -21,14 +21,14 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
               {tManagerUi('whatsapp_templates')}
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/25">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
               <ShieldCheck size={13} /> Cost Protection Active
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-secondary mt-1">
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
             System API triggers auto-dispatch 1x on critical events. Reminders &amp; follow-ups use Free WhatsApp Web.
           </p>
         </div>
@@ -37,7 +37,7 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
           <button
             type="button"
             onClick={onOpenTestModal}
-            className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-4 rounded-xl cursor-pointer hover:bg-success/10 hover:text-success hover:border-success/30 motion-safe:transition-all flex-1 sm:flex-initial"
+            className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-4 rounded-xl cursor-pointer hover:bg-success-bg hover:text-success hover:border-success motion-safe:transition-all flex-1 sm:flex-initial"
           >
             <Send size={14} className="text-success" />
             <span>{tManagerUi('send_test')}</span>
@@ -55,7 +55,7 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
 
       {toastFeedback && (
         <div
-          className="flex items-center gap-2 p-3 rounded-xl bg-success/10 border border-success/20 text-success text-xs sm:text-sm font-semibold motion-safe:animate-fade-in"
+          className="flex items-center gap-2 p-3 rounded-xl bg-success-bg border border-success text-success text-xs sm:text-sm font-semibold motion-safe:animate-fade-in"
           role="status"
         >
           <CheckCircle2 size={16} className="shrink-0" />

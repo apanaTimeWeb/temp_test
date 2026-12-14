@@ -171,7 +171,7 @@ export function ManagerSeatsMatrixClient() {
     return (
       <section className="ss-page p-8" role="alert" aria-live="assertive">
         <p className="text-danger font-semibold">{tManagerUi('unable_to_load_the_seat_matrix')}</p>
-        <p className="text-secondary mt-2">{tManagerUi('check_your_connection_and_try_again')}</p>
+        <p className="text-text-secondary mt-2">{tManagerUi('check_your_connection_and_try_again')}</p>
         <button
           type="button"
           className="mgr-btn-primary mt-4 inline-flex items-center gap-1.5"

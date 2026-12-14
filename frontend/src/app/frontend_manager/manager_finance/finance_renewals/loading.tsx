@@ -1,12 +1,6 @@
-import { ManagerPageLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { ManagerFinanceRenewalsLoadingState } from '@/app/frontend_manager/manager_finance/finance_renewals/components/ManagerFinanceRenewalsLoadingState';
 
 /** Feature-owned loading boundary for asynchronous page transitions. */
 export default function ManagerFeatureLoading() {
-  return (
-    <ManagerPageLoader
-      size="md"
-      icon="refresh-cw"
-      variant="contra"
-    />
-  );
+  return <ManagerFinanceRenewalsLoadingState />;
 }

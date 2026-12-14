@@ -1,0 +1,57 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as apiModule from '@/lib/api';
+import { fetchManagerSeatsHistory } from '../api/manager_seats_history.api';
+import { MANAGER_SEATS_HISTORY_API } from '../config/manager_seats_history.url_config';
+import { MANAGER_SEATS_HISTORY_SCENARIOS } from '../mocks/scenarios/manager_seats_history.scenarios';
+
+vi.mock('@/lib/api', () => ({
+  apiFetch: vi.fn(),
+}));
+
+const mockApiFetch = vi.mocked(apiModule.apiFetch) as unknown as ReturnType<typeof vi.fn>;
+
+describe('manager_seats_history.api contract', () => {
+  beforeEach(() => {
+    mockApiFetch.mockReset();
+  });
+
+  it('fetchManagerSeatsHistory validates and normalizes history rows', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_hist_1',
+      statusCode: 200,
+      message: 'ok',
+      data: MANAGER_SEATS_HISTORY_SCENARIOS.history,
+    });
+
+    const rows = await fetchManagerSeatsHistory();
+
+    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_HISTORY_API.HISTORY);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].seatNo).toBe('A-12');
+    expect(rows[0].reason).toBe('Admission');
+  });
+
+  it('fetchManagerSeatsHistory throws on failure envelope', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: false,
+      requestId: 'req_hist_err',
+      statusCode: 500,
+      message: 'Database offline',
+    });
+
+    await expect(fetchManagerSeatsHistory()).rejects.toThrow('Database offline');
+  });
+
+  it('fetchManagerSeatsHistory throws on malformed payload', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_hist_bad',
+      statusCode: 200,
+      message: 'ok',
+      data: { invalid: true },
+    });
+
+    await expect(fetchManagerSeatsHistory()).rejects.toThrow();
+  });
+});

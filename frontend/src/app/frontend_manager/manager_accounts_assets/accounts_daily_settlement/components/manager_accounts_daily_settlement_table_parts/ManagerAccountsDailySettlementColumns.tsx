@@ -35,7 +35,7 @@ export function createManagerAccountsDailySettlementColumns({
       flex: 1,
       minWidth: 170,
       cellRenderer: (p: NativeCellParams) => (
-        <span className="font-bold text-primary text-xs">{p.value}</span>
+        <span className="font-bold text-text-primary text-xs">{p.value}</span>
       ),
     },
     {
@@ -44,7 +44,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 120,
       cellStyle: { textAlign: 'right' },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-secondary text-xs font-mono">
+        <span className="text-text-secondary text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),
@@ -55,7 +55,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 120,
       cellStyle: { textAlign: 'right' },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs font-mono">
+        <span className="text-success dark:text-success font-bold text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),
@@ -66,7 +66,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 120,
       cellStyle: { textAlign: 'right' },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-indigo-600 dark:text-indigo-400 font-bold text-xs font-mono">
+        <span className="text-text-primary font-bold text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),
@@ -77,7 +77,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 120,
       cellStyle: { textAlign: 'right' },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-rose-600 dark:text-rose-400 font-bold text-xs font-mono">
+        <span className="text-danger dark:text-danger font-bold text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),
@@ -88,7 +88,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 130,
       cellStyle: { textAlign: 'right', fontWeight: 600 },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-primary font-black text-xs font-mono">
+        <span className="text-text-primary font-black text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),
@@ -101,7 +101,7 @@ export function createManagerAccountsDailySettlementColumns({
         const val = typeof p.value === 'string' ? p.value.trim() : '';
         const isMissing = !val || val === '—' || val === '-';
         return (
-          <span className={isMissing ? 'text-secondary/50 italic text-xs' : 'text-secondary text-xs font-medium'}>
+          <span className={isMissing ? 'text-text-secondary italic text-xs' : 'text-text-secondary text-xs font-medium'}>
             {isMissing ? '—' : val}
           </span>
         );
@@ -115,8 +115,8 @@ export function createManagerAccountsDailySettlementColumns({
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-micro font-bold ${
             p.value === 'settled'
-              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-              : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+              ? 'bg-success text-success dark:text-success border border-success'
+              : 'bg-warning text-warning dark:text-warning border border-warning'
           }`}
         >
           {p.value === 'settled' ? (
@@ -149,7 +149,7 @@ export function createManagerAccountsDailySettlementColumns({
               <button
                 type="button"
                 onClick={() => onViewDetails(entry)}
-                className="p-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-info-text hover:text-info-text hover:bg-info-bg motion-safe:transition-colors cursor-pointer"
                 title={`View ${entry.shift} audit details`}
                 aria-label={`View audit details for ${entry.shift}`}
               >
@@ -161,13 +161,13 @@ export function createManagerAccountsDailySettlementColumns({
               <button
                 type="button"
                 onClick={() => onSettleShift(entry.shift)}
-                className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs motion-safe:transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-success hover:bg-success text-on-primary text-xs font-semibold shadow-xs motion-safe:transition-colors cursor-pointer"
                 title={`Settle shift ${entry.shift}`}
               >
                 Settle Shift
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1 text-xs text-success dark:text-success font-semibold px-2 py-0.5 rounded bg-success border border-success">
                 <CheckCircle2 size={12} /> Verified
               </span>
             )}

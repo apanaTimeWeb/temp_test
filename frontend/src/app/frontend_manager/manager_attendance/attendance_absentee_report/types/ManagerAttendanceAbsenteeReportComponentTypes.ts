@@ -53,3 +53,9 @@ export type ManagerAttendanceAbsenteeReportSampleAbsentee = {
   leaveDuration?: string;
   expectedReturnDate?: string;
 };
+
+export interface ManagerAttendanceAbsenteeReportTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}

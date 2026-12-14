@@ -1,4 +1,6 @@
 'use client';
+// RESPONSIBILITY: Top-level interactive view for Manager Members Directory, wiring query state, filters, table, and profile actions.
+import { exportManagerMembersDirectoryReport } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
 import { ManagerMembersDirectoryBulkToolbar } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryBulkToolbar';
 import { ManagerMembersDirectoryBulkWhatsAppModal } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryBulkWhatsAppModal';
 import { ManagerMembersDirectoryHeader } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryHeader';
@@ -6,30 +8,37 @@ import { ManagerMembersDirectoryKpiSection } from '@/app/frontend_manager/manage
 import { ManagerMembersDirectoryProfileSection } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryProfileSection';
 import { ManagerMembersDirectorySupportingSections } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectorySupportingSections';
 import {
-ManagerMembersDirectoryTable,
-type MemberSortField,
+  ManagerMembersDirectoryTable,
+  type MemberSortField,
 } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryTable';
 import ManagerMembersDirectoryTimeHorizonBar from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryTimeHorizonBar';
+import { ManagerMembersDirectoryLoadingState } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_states/ManagerMembersDirectoryLoadingState';
 import { useManagerMembersDirectoryBulkWhatsApp } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryBulkWhatsApp';
 import { useManagerMemberDirectoryPageState } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryPageState';
 import { useManagerMembersDirectoryTimeFilter } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryTimeFilter';
 import type { ManagerMembersDirectoryRouteQueryProps } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryComponentTypes';
 import { useTranslations } from 'next-intl';
-import { useMemo,useState } from 'react';
+import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersDirectoryRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
+  const tErrors = useTranslations('manager.manager_member_directory.errors');
   const {
     activeTab,
     setActiveTab,
     searchQuery,
     setSearchQuery,
+    debouncedSearchQuery,
     profileSearch,
     setProfileSearch,
     members,
-    filteredMembers,
     profileMember,
     updateMember,
+    updateMemberStatus,
+    isLoading,
+    isError,
+    refetch,
   } = useManagerMemberDirectoryPageState(_routeQuery);
   const editIntent = _routeQuery.view === 'edit';
 
@@ -70,9 +79,9 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
       if (activeTab === 'Expired Members' && m.status !== 'Expired') return false;
       if (activeTab === 'Suspended Members' && m.status !== 'Suspended') return false;
 
-      // 2. Search query filter
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
+      // 2. Search query filter (uses 300ms debounced query)
+      if (debouncedSearchQuery.trim()) {
+        const q = debouncedSearchQuery.toLowerCase().trim();
         const matches =
           m.name.toLowerCase().includes(q) ||
           m.id.toLowerCase().includes(q) ||
@@ -96,7 +105,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
       }
       return true;
     });
-  }, [timeFilteredMembers, activeTab, searchQuery, planFilter, shiftFilter, genderFilter, expiryFilter]);
+  }, [timeFilteredMembers, activeTab, debouncedSearchQuery, planFilter, shiftFilter, genderFilter, expiryFilter]);
 
   const hasActiveFilters =
     searchQuery.trim().length > 0 ||
@@ -151,29 +160,47 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     quickWhatsApp,
   } = useManagerMembersDirectoryBulkWhatsApp(members, paginatedMembers, sortedMembers);
 
-  const escapeCsvVal = (val: unknown): string => {
-    const s = String(val ?? '');
-    return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : `"${s}"`;
+  const handleExportCsv = async () => {
+    try {
+      const res = await exportManagerMembersDirectoryReport({
+        search: debouncedSearchQuery.trim() || undefined,
+        status: activeTab === 'Active Members' ? 'ACTIVE' : activeTab === 'Expired Members' ? 'EXPIRED' : activeTab === 'Suspended Members' ? 'SUSPENDED' : undefined,
+      });
+      if (!res.success) {
+        toast.error(res.message || tErrors('EXPORT_FAILED'), { id: 'members-directory-export-error' });
+        return;
+      }
+      const anchor = Object.assign(document.createElement('a'), {
+        href: URL.createObjectURL(new Blob([res.data.csv], { type: 'text/csv;charset=utf-8' })),
+        download: res.data.filename,
+      });
+      anchor.click();
+      URL.revokeObjectURL(anchor.href);
+      toast.success(tManagerUi('export_success'), { id: 'members-directory-export-success' });
+    } catch {
+      toast.error(tErrors('EXPORT_FAILED'), { id: 'members-directory-export-error' });
+    }
   };
 
-  const handleExportCsv = () => {
-    const headers = ['Member ID', 'Name', 'Phone', 'Plan', 'Status', 'Expiry Date'];
-    const rows = sortedMembers.map((m) => [
-      escapeCsvVal(m.id),
-      escapeCsvVal(m.name),
-      escapeCsvVal(m.phone),
-      escapeCsvVal(m.type),
-      escapeCsvVal(m.status),
-      escapeCsvVal(m.expiryDate),
-    ].join(','));
-    const csv = [headers.join(','), ...rows].join('\r\n');
-    const anchor = Object.assign(document.createElement('a'), {
-      href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })),
-      download: `students_directory_${new Date().toISOString().slice(0, 10)}.csv`,
-    });
-    anchor.click();
-    URL.revokeObjectURL(anchor.href);
-  };
+  if (isLoading && members.length === 0) {
+    return <ManagerMembersDirectoryLoadingState />;
+  }
+
+  if (isError && members.length === 0) {
+    return (
+      <section className="rounded-2xl border border-border bg-card p-6 text-center shadow-card space-y-3" role="alert">
+        <h2 className="text-lg font-semibold text-text-primary">{tErrors('GENERIC_TITLE')}</h2>
+        <p className="text-sm text-text-text-secondary">{tErrors('LOAD_FAILED')}</p>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        >
+          {tErrors('RETRY')}
+        </button>
+      </section>
+    );
+  }
 
   return (
     <div
@@ -206,7 +233,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
         }}
       />
 
-      {/* ── Main Full-Width Content Card ── */}
+      {/* â”€â”€ Main Full-Width Content Card â”€â”€ */}
       <div className="mgr-card p-3.5 sm:p-5 lg:p-6 min-h-96 w-full max-w-full min-w-0 shadow-card border border-border overflow-x-hidden">
         {/* GRIDS (All, Active, Expired, Suspended) */}
         {['All Members', 'Active Members', 'Expired Members', 'Suspended Members'].includes(activeTab) && (
@@ -236,6 +263,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
             onSearchChange={setProfileSearch}
             member={profileMember}
             onUpdateMember={updateMember}
+            onUpdateStatus={updateMemberStatus}
             initialEdit={editIntent}
             onBack={() => setActiveTab('All Members')}
           />

@@ -521,18 +521,18 @@
 }
 
 .mwt-wa-canvas {
-  background-color: #0b141a;
+  background-color: var(--color-card);
 }
 
 .mwt-wa-header {
-  background-color: #202c33;
-  border-bottom: 1px solid #2a3942;
+  background-color: var(--color-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .mwt-wa-bubble {
-  background-color: #005c4b;
-  border-color: color-mix(in srgb, #005c4b 50%, transparent);
-  color: #f1f5f9;
+  background-color: var(--color-success-bg);
+  border-color: color-mix(in srgb, var(--color-success-bg) 50%, transparent);
+  color: var(--color-surface-zebra);
 }
 
 .mwt-wa-meta {
@@ -540,5 +540,5 @@
 }
 
 .mwt-wa-read-icon {
-  color: #53bdeb;
+  color: var(--color-info-text);
 }

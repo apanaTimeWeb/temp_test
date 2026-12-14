@@ -67,13 +67,38 @@
         "reports_api_contract_not_supplied": "रिपोर्ट API अनुबंध उपलब्ध नहीं कराया गया है। रिपोर्ट डेटा अभी उपलब्ध नहीं है।",
         "previous_page": "पिछला पृष्ठ",
         "next_page": "अगला पृष्ठ",
-        "pagination_range": "{total} में से {start}–{end} दिखाए जा रहे हैं"
+        "pagination_range": "{total} में से {start}–{end} दिखाए जा रहे हैं",
+        "live_analytics_active": "लाइव एनालिटिक्स सक्रिय",
+        "reports_page_title": "शाखा प्रदर्शन और रिपोर्ट्स",
+        "reports_page_subtitle": "शिफ्ट-वार उपस्थिति रुझान, छात्र प्रतिधारण और शाखा संचालन प्रदर्शन।",
+        "refresh": "रीफ़्रेश करें",
+        "refreshing": "रीफ़्रेश हो रहा है...",
+        "export_csv": "सीएसवी निर्यात करें",
+        "print_export_pdf": "प्रिंट / पीडीएफ निर्यात",
+        "custom_range": "कस्टम अवधि",
+        "date_from": "से:",
+        "date_to": "तक:",
+        "analyzing_scope": "{scope} के लिए सभी शिफ्ट और मॉड्यूल का विश्लेषण",
+        "analytics_trajectories_title": "एनालिटिक्स और रुझान",
+        "active_scope": "सक्रिय अवधि: {scope}",
+        "rows_per_page": "प्रति पृष्ठ पंक्तियाँ:",
+        "page_of": "पृष्ठ {page} / {total}",
+        "col_shift_tier": "शिफ्ट श्रेणी",
+        "col_shift_hours": "शिफ्ट समय",
+        "col_students_enrolled": "नामांकित छात्र",
+        "col_monthly_fee": "मासिक शुल्क",
+        "col_gross_monthly_revenue": "कुल मासिक राजस्व",
+        "col_collection_rate": "संग्रह दर",
+        "loading_reports": "शाखा प्रदर्शन रिपोर्ट लोड हो रही है"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
         "GENERIC_BODY": "अप्रत्याशित त्रुटि आई। कृपया फिर से प्रयास करें।",
         "RETRY": "पुनः प्रयास करें",
-        "MODULE_ERROR": "मॉड्यूल में अप्रत्याशित समस्या आई।"
+        "MODULE_ERROR": "मॉड्यूल में अप्रत्याशित समस्या आई।",
+        "network": "कनेक्शन विफल रहा। कृपया अपना इंटरनेट जांचें।",
+        "timeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+        "unexpected": "अप्रत्याशित त्रुटि हुई।"
       }
     }
   }

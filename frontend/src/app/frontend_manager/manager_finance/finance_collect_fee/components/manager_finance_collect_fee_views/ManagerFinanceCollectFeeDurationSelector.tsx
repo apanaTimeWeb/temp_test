@@ -52,11 +52,11 @@ export default function ManagerFinanceCollectFeeDurationSelector({
               <span>Billing Month / Cycle Start</span>
               <span className="fin-text-danger">*</span>
             </span>
-            <span className="text-xs text-secondary">Target payment cycle</span>
+            <span className="text-xs text-text-secondary">Target payment cycle</span>
           </label>
           <select
             id="manager-collect-fee-billing-month"
-            className="fin-select w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="fin-select w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={billingMonth || ''}
             onChange={(e) => onBillingMonthChange(e.target.value)}
           >
@@ -85,7 +85,7 @@ export default function ManagerFinanceCollectFeeDurationSelector({
                 onToggleCustomDuration(true);
               }
             }}
-            className="text-xs text-primary font-medium hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+            className="text-xs text-primary font-medium hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 rounded"
           >
             {isCustomDuration ? 'Standard Cycle' : '+ Custom Duration'}
           </button>
@@ -93,7 +93,7 @@ export default function ManagerFinanceCollectFeeDurationSelector({
         {!isCustomDuration ? (
           <select
             id="rbg4-managerfinancecollectfeepage-128"
-            className="fin-select w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="fin-select w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={monthsToRenew}
             onChange={(e) => {
               const val = e.target.value;
@@ -123,7 +123,7 @@ export default function ManagerFinanceCollectFeeDurationSelector({
                 type="number"
                 min="1"
                 max="36"
-                className={`fin-input flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                className={`fin-input flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   customMonthsError ? 'border-danger' : ''
                 }`}
                 placeholder="Enter custom months (1 - 36)"
@@ -136,7 +136,7 @@ export default function ManagerFinanceCollectFeeDurationSelector({
                   }
                 }}
               />
-              <span className="text-xs text-secondary font-medium px-2 shrink-0">Months</span>
+              <span className="text-xs text-text-secondary font-medium px-2 shrink-0">Months</span>
             </div>
             {customMonthsError && (
               <p className="fin-input-hint fin-text-danger" role="alert">
@@ -148,16 +148,16 @@ export default function ManagerFinanceCollectFeeDurationSelector({
       </div>
 
       {(coverageLabel || nextDueDateFormatted) && (
-        <div className="bg-muted/40 border border-border/80 rounded-lg p-2.5 text-xs space-y-1.5">
+        <div className="bg-muted border border-border rounded-lg p-2.5 text-xs space-y-1.5">
           {coverageLabel && (
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
-              <span className="text-secondary font-medium shrink-0">Billing Period:</span>
+              <span className="text-text-secondary font-medium shrink-0">Billing Period:</span>
               <span className="font-semibold text-text-primary break-words text-left sm:text-right">{coverageLabel}</span>
             </div>
           )}
           {nextDueDateFormatted && (
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
-              <span className="text-secondary font-medium flex items-center gap-1 shrink-0">
+              <span className="text-text-secondary font-medium flex items-center gap-1 shrink-0">
                 <Clock size={11} className="text-primary" />
                 <span>Next Due Date:</span>
               </span>

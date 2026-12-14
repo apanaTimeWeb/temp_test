@@ -70,11 +70,11 @@ export function ManagerMembersEnquiriesLostReasonModal({
       />
 
       {/* Modal Dialog (Direct presentation without inner scroll box) */}
-      <div className="menq-modal-dialog relative z-10 w-full max-w-2xl border border-danger/40 rounded-2xl shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base my-auto">
+      <div className="menq-modal-dialog relative z-10 w-full max-w-2xl border border-danger rounded-2xl shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base my-auto">
         {/* Header */}
-        <div className="menq-modal-rose-header px-6 py-4 border-b border-danger/30 flex items-center justify-between">
+        <div className="menq-modal-rose-header px-6 py-4 border-b border-danger flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-danger-bg border border-danger/40 text-danger flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-danger-bg border border-danger text-danger flex items-center justify-center shrink-0">
               <AlertTriangle size={18} />
             </div>
             <div>
@@ -89,7 +89,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             title="Close dialog"
             aria-label="Close"
           >
@@ -100,12 +100,12 @@ export function ManagerMembersEnquiriesLostReasonModal({
         {/* Lead Context Banner */}
         <div className="menq-inset-strip px-6 py-2.5 border-b flex items-center justify-between text-xs">
           <div>
-            <span className="text-secondary">Candidate: </span>
+            <span className="text-text-secondary">Candidate: </span>
             <span className="font-semibold text-primary">{enquiry.name}</span>
-            <span className="text-secondary font-mono ml-2">({enquiry.phone})</span>
+            <span className="text-text-secondary font-mono ml-2">({enquiry.phone})</span>
           </div>
           {enquiry.shift && (
-            <span className="text-primary bg-primary-subtle border border-primary/30 px-2 py-0.5 rounded-md text-micro">
+            <span className="text-primary bg-primary-subtle border border-primary px-2 py-0.5 rounded-md text-micro">
               Shift: {enquiry.shift}
             </span>
           )}
@@ -114,7 +114,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
         {/* Reason Selection Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-secondary mb-2.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-2.5">
               Select Primary Reason for Dropping *
             </label>
             {/* Direct 2-Column Grid: All options directly visible without any inner scrollbar */}
@@ -129,8 +129,8 @@ export function ManagerMembersEnquiriesLostReasonModal({
                       isOther ? 'sm:col-span-2' : ''
                     } ${
                       isSelected
-                        ? 'bg-danger-bg border-danger/70 text-primary shadow-md'
-                        : 'menq-reason-idle text-secondary'
+                        ? 'bg-danger-bg border-danger text-primary shadow-md'
+                        : 'menq-reason-idle text-text-secondary'
                     }`}
                   >
                     <input
@@ -143,7 +143,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
                     />
                     <div className="flex-1 min-w-0">
                       <span className="font-bold text-text-primary block">{r.label}</span>
-                      <span className="text-micro text-secondary leading-tight block mt-0.5">
+                      <span className="text-micro text-text-secondary leading-tight block mt-0.5">
                         {r.desc}
                       </span>
                     </div>
@@ -157,7 +157,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
           <div>
             <label
               htmlFor="lost-reason-notes"
-              className="block text-xs font-bold uppercase tracking-wider text-secondary mb-1"
+              className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1"
             >
               Manager Remarks / Additional Details (Optional)
             </label>
@@ -167,7 +167,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Student found library too far from coaching; offered 10% discount but declined."
-              className="menq-dark-input w-full border rounded-xl px-3 py-2 text-xs text-primary placeholder:text-secondary outline-none focus:border-danger focus:ring-1 focus:ring-danger motion-safe:transition-all resize-none"
+              className="menq-dark-input w-full border rounded-xl px-3 py-2 text-xs text-primary placeholder:text-text-secondary outline-none focus:border-danger focus:ring-1 focus:ring-danger motion-safe:transition-all resize-none"
             />
           </div>
 
@@ -176,13 +176,13 @@ export function ManagerMembersEnquiriesLostReasonModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-danger hover:opacity-90 text-primary-foreground font-bold text-xs shadow-md motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-danger hover:opacity-90 text-on-primary font-bold text-xs shadow-md motion-safe:transition-all cursor-pointer"
             >
               <XCircle size={15} />
               Confirm & Mark as Lost

@@ -117,22 +117,22 @@ export function ManagerSeatsHistoryAuditModal({
               <ShieldAlert size={20} />
             </div>
             <div>
-              <h2 id="manager-seat-audit-title" className="text-base font-bold text-primary">Seat Incident & Audit Investigation</h2>
-              <p className="text-xs text-secondary mt-0.5">Audit past occupants of a seat for damage, theft complaints, or disciplinary review</p>
+              <h2 id="manager-seat-audit-title" className="text-base font-bold text-text-primary">Seat Incident & Audit Investigation</h2>
+              <p className="text-xs text-text-secondary mt-0.5">Audit past occupants of a seat for damage, theft complaints, or disciplinary review</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer" aria-label="Close"><X size={18} /></button>
+          <button type="button" onClick={onClose} className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer" aria-label="Close"><X size={18} /></button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl border border-border bg-surface">
           <div className="space-y-1">
-            <label htmlFor="audit-seat-select" className="text-micro font-bold text-secondary uppercase tracking-wider">Investigate Seat</label>
+            <label htmlFor="audit-seat-select" className="text-micro font-bold text-text-secondary uppercase tracking-wider">Investigate Seat</label>
             <SearchableCombobox id="audit-seat-select" data-testid="manager-audit-seat-select" options={seatOptions.map((s): ComboboxOption => ({ value: s, label: `Seat ${s}` }))} value={selectedSeat} onChange={setSelectedSeat} placeholder="Select seat..." searchPlaceholder="Search seat..." clearable={false} countLabel="seats" />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="audit-horizon-select" className="text-micro font-bold text-secondary uppercase tracking-wider">Audit Time Horizon</label>
-            <select id="audit-horizon-select" data-testid="manager-audit-horizon-select" value={timeHorizon} onChange={(e) => setTimeHorizon(e.target.value as '30days' | '7days' | '90days' | 'all')} className="w-full h-9 px-2.5 rounded-lg border border-border bg-card text-primary text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
+            <label htmlFor="audit-horizon-select" className="text-micro font-bold text-text-secondary uppercase tracking-wider">Audit Time Horizon</label>
+            <select id="audit-horizon-select" data-testid="manager-audit-horizon-select" value={timeHorizon} onChange={(e) => setTimeHorizon(e.target.value as '30days' | '7days' | '90days' | 'all')} className="w-full h-9 px-2.5 rounded-lg border border-border bg-card text-text-primary text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
               <option value="30days">🗓️ Past 1 Month (30 Days)</option>
               <option value="7days">⚡ Past 7 Days</option>
               <option value="90days">📅 Past 3 Months (90 Days)</option>
@@ -141,22 +141,22 @@ export function ManagerSeatsHistoryAuditModal({
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="audit-student-search" className="text-micro font-bold text-secondary uppercase tracking-wider">Filter By Student Name</label>
+            <label htmlFor="audit-student-search" className="text-micro font-bold text-text-secondary uppercase tracking-wider">Filter By Student Name</label>
             <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-              <input maxLength={30} id="audit-student-search" data-testid="manager-audit-student-search" type="text" placeholder="Search student..." value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} className="w-full h-9 pl-7 pr-2.5 rounded-lg border border-border bg-card text-primary text-xs placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary" />
+              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
+              <input maxLength={30} id="audit-student-search" data-testid="manager-audit-student-search" type="text" placeholder="Search student..." value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} className="w-full h-9 pl-7 pr-2.5 rounded-lg border border-border bg-card text-text-primary text-xs placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary" />
             </div>
           </div>
         </div>
 
         <div className="flex items-center justify-between text-xs px-1">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-primary">Occupancy Roster:</span>
+            <span className="font-bold text-text-primary">Occupancy Roster:</span>
             <span className="px-2 py-0.5 rounded-full bg-warning-bg text-warning font-semibold text-micro border border-warning-border">
               {seatOccupants.length} student{seatOccupants.length === 1 ? '' : 's'} on Seat {selectedSeat}
             </span>
           </div>
-          <button type="button" data-testid="manager-audit-copy-report-btn" onClick={handleCopyReport} className="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
+          <button type="button" data-testid="manager-audit-copy-report-btn" onClick={handleCopyReport} className="inline-flex items-center gap-1 text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer">
             {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
             <span>{copied ? 'Copied' : 'Copy Audit Report'}</span>
           </button>
@@ -165,26 +165,26 @@ export function ManagerSeatsHistoryAuditModal({
         <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
           {seatOccupants.length === 0 ? (
             <div className="p-8 rounded-xl border border-dashed border-border text-center space-y-1">
-              <p className="text-secondary text-xs">No students found on Seat {selectedSeat} within the selected audit period.</p>
-              <p className="text-micro text-secondary">Try switching the time horizon to "Past 3 Months" or "All Recorded Time".</p>
+              <p className="text-text-secondary text-xs">No students found on Seat {selectedSeat} within the selected audit period.</p>
+              <p className="text-micro text-text-secondary">Try switching the time horizon to "Past 3 Months" or "All Recorded Time".</p>
             </div>
           ) : (
             seatOccupants.map((occ, idx) => (
               <div key={`${occ.smartId}-${occ.occupiedFrom}-${idx}`} className="p-3 rounded-xl border border-border bg-surface hover:border-primary motion-safe:transition-colors space-y-1.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-primary-subtle text-primary flex items-center justify-center shrink-0"><User size={14} /></div>
+                    <div className="w-7 h-7 rounded-lg bg-primary-subtle text-text-primary flex items-center justify-center shrink-0"><User size={14} /></div>
                     <div>
-                      <span className="font-bold text-primary text-xs block leading-tight">{occ.studentName}</span>
-                      <span className="font-mono text-micro text-secondary">ID: {occ.smartId} · Shift: <strong className="text-primary">{occ.shift}</strong></span>
+                      <span className="font-bold text-text-primary text-xs block leading-tight">{occ.studentName}</span>
+                      <span className="font-mono text-micro text-text-secondary">ID: {occ.smartId} · Shift: <strong className="text-text-primary">{occ.shift}</strong></span>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-micro font-bold bg-card border border-border text-secondary">{occ.reason}</span>
+                  <span className="px-2 py-0.5 rounded text-micro font-bold bg-card border border-border text-text-secondary">{occ.reason}</span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between text-micro text-secondary pt-1 border-t border-border">
-                  <span className="flex items-center gap-1 font-mono"><Calendar size={11} className="text-secondary" />{occ.occupiedFrom} → {occ.occupiedTill}</span>
-                  <span className="flex items-center gap-1 font-mono"><Clock size={11} className="text-secondary" />Duration: {occ.duration}</span>
+                <div className="flex flex-wrap items-center justify-between text-micro text-text-secondary pt-1 border-t border-border">
+                  <span className="flex items-center gap-1 font-mono"><Calendar size={11} className="text-text-secondary" />{occ.occupiedFrom} → {occ.occupiedTill}</span>
+                  <span className="flex items-center gap-1 font-mono"><Clock size={11} className="text-text-secondary" />Duration: {occ.duration}</span>
                 </div>
               </div>
             ))
@@ -192,10 +192,10 @@ export function ManagerSeatsHistoryAuditModal({
         </div>
 
         <div className="flex items-center justify-between pt-3 border-t border-border">
-          <p className="text-micro text-secondary hidden sm:block">Quickly isolate this seat and timeframe in the main history table.</p>
+          <p className="text-micro text-text-secondary hidden sm:block">Quickly isolate this seat and timeframe in the main history table.</p>
           <div className="flex items-center gap-2 ml-auto">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer">Close</button>
-            <button type="button" data-testid="manager-audit-apply-filter-btn" onClick={handleApplyFilter} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:opacity-90 motion-safe:transition-all shadow-sm cursor-pointer">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer">Close</button>
+            <button type="button" data-testid="manager-audit-apply-filter-btn" onClick={handleApplyFilter} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-text-primary-foreground hover:opacity-90 motion-safe:transition-all shadow-sm cursor-pointer">
               <Filter size={13} /><span>Filter Main Table to Seat {selectedSeat}</span>
             </button>
           </div>

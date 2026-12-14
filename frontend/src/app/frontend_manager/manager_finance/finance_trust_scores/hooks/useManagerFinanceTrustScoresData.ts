@@ -1,50 +1,47 @@
 'use client';
 
-import { fetchManagerTrustScores } from '@/app/frontend_manager/manager_finance/finance_trust_scores/api/manager_finance_trust_scores.api';
+// DATA FLOW: Tenant scope -> TanStack Query v5 trust scores -> finance_trust_scores.api -> backend.
+
+import { fetchManagerTrustScores, type FetchManagerTrustScoresParams } from '@/app/frontend_manager/manager_finance/finance_trust_scores/api/manager_finance_trust_scores.api';
+import { MANAGER_FINANCE_TRUST_SCORES_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_trust_scores/api/manager_finance_trust_scores.query_keys';
 import type { TrustScoreStudentRecord } from '@/app/frontend_manager/manager_finance/finance_trust_scores/types/ManagerFinanceTrustScoresComponentTypes';
-import { useEffect, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { toast } from 'sonner';
 
 export type { TrustScoreStudentRecord };
 
-function parseTrustScoresPayload(data: unknown): TrustScoreStudentRecord[] {
-  if (Array.isArray(data)) {
-    return data as TrustScoreStudentRecord[];
-  }
-  if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)) {
-    return (data as { items: unknown[] }).items as TrustScoreStudentRecord[];
-  }
-  return [];
+export interface UseManagerFinanceTrustScoresDataOptions extends FetchManagerTrustScoresParams {
+  libraryId?: string;
 }
 
-/** Manages live trust score records fetching. */
-export function useManagerFinanceTrustScoresData() {
-  const [liveStudents, setLiveStudents] = useState<TrustScoreStudentRecord[]>([]);
+/** Manages live trust score records fetching via TanStack Query v5. */
+export function useManagerFinanceTrustScoresData(options: UseManagerFinanceTrustScoresDataOptions = {}) {
+  const queryParams = useMemo<FetchManagerTrustScoresParams>(
+    () => ({ badge: options.badge, search: options.search }),
+    [options.badge, options.search],
+  );
+  const listKey = MANAGER_FINANCE_TRUST_SCORES_QUERY_KEYS.list(options.libraryId, queryParams);
 
-  useEffect(() => {
-    let active = true;
-    void fetchManagerTrustScores()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load trust scores', { id: 'trust-scores-load-error' });
-          return;
-        }
-        setLiveStudents(parseTrustScoresPayload(res.data));
-      })
-      .catch((err) => {
-        if (!active) return;
-        setLiveStudents([]);
-        toast.error(err instanceof Error ? err.message : 'Failed to load trust scores', {
-          id: 'trust-scores-load-error',
-        });
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const query = useQuery({
+    queryKey: listKey,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    queryFn: async (): Promise<TrustScoreStudentRecord[]> => {
+      const res = await fetchManagerTrustScores(queryParams);
+      if (!res.success) {
+        const msg = res.message || 'Failed to load trust scores';
+        toast.error(msg, { id: 'trust-scores-load-error' });
+        throw new Error(msg);
+      }
+      return res.data;
+    },
+  });
 
   return {
-    students: liveStudents,
+    students: query.data ?? [],
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    error: query.error instanceof Error ? query.error.message : null,
   };
 }

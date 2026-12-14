@@ -1,106 +1,115 @@
 'use client';
-// DATA FLOW: assets_register page -> this hook -> assets_register.api -> backend; reconciles asset CRUD authoritatively.
+// DATA FLOW: assets_register page -> this hook (TanStack Query v5) -> assets_register.api -> backend; reconciles asset CRUD authoritatively.
 
-import {
-  createManagerAsset,
-  deleteManagerAsset,
-  fetchManagerAssetsRegister,
-  updateManagerAssetStatus,
-} from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.api';
+import { createManagerAsset, deleteManagerAsset, fetchManagerAssetsRegister, updateManagerAssetStatus } from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.api';
+import { MANAGER_ASSETS_REGISTER_QUERY_KEYS } from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.query_keys';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
-import { useCallback, useEffect, useState } from 'react';
+import { createIdempotencyKey } from '@/lib/api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 
-export function useManagerAssetsRegisterData() {
-  const [assets, setAssets] = useState<ManagerAssetsRegisterAsset[]>([]);
+export function useManagerAssetsRegisterData(libraryId?: string) {
+  const queryClient = useQueryClient();
+  const listKey = MANAGER_ASSETS_REGISTER_QUERY_KEYS.list(libraryId);
+  const createKeyRef = useRef<string | null>(null);
+  const statusKeyRef = useRef<string | null>(null);
+  const deleteKeyRef = useRef<string | null>(null);
+
+  const query = useQuery({
+    queryKey: listKey,
+    queryFn: async () => {
+      const res = await fetchManagerAssetsRegister();
+      if (!res.success) throw new Error(res.message || 'Failed to load assets register.');
+      return res.data;
+    },
+    placeholderData: keepPreviousData,
+  });
 
   useEffect(() => {
-    let active = true;
-    void fetchManagerAssetsRegister()
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load assets register.', { id: 'manager-assets-fetch-error' });
-          return;
-        }
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? (res.data as { items: unknown[] }).items
-            : [];
-        setAssets(rows as ManagerAssetsRegisterAsset[]);
-      })
-      .catch((err) => {
-        if (active) {
-          setAssets([]);
-          toast.error(err instanceof Error ? err.message : 'Failed to load assets register.', { id: 'manager-assets-fetch-error' });
-        }
-      });
-    return () => { active = false; };
-  }, []);
+    if (query.isError && query.error) {
+      toast.error(query.error instanceof Error ? query.error.message : 'Failed to load assets register.', { id: 'manager-assets-fetch-error' });
+    }
+  }, [query.isError, query.error]);
 
-  const confirmAddAsset = useCallback(async (pendingNewAsset: ManagerAssetsRegisterAsset): Promise<boolean> => {
-    let createdAsset = pendingNewAsset;
-    try {
+  const createMutation = useMutation({
+    mutationFn: async (pendingNewAsset: ManagerAssetsRegisterAsset) => {
+      const key = createKeyRef.current ?? createIdempotencyKey();
+      createKeyRef.current = key;
+      const branchId = (pendingNewAsset as { branchId?: string }).branchId ?? libraryId;
       const res = await createManagerAsset({
-        branchId: String((pendingNewAsset as { branchId?: string }).branchId || '00000000-0000-4000-8000-000000000020'),
+        ...(branchId ? { branchId } : {}),
         name: pendingNewAsset.name,
         category: pendingNewAsset.category,
         locationWithinBranch: pendingNewAsset.location || undefined,
         purchaseDate: pendingNewAsset.purchaseDate || undefined,
         purchaseCostMinor: Math.max(0, Math.round(Number(pendingNewAsset.purchaseValue || 0))),
-      });
-      if (!res.success) {
-        toast.error(res.message || 'Failed to register asset', { id: 'manager-assets-create-error' });
-        return false;
-      }
-      if (res.data && typeof res.data === 'object' && 'id' in res.data) {
-        createdAsset = { ...pendingNewAsset, id: ((res.data as Record<string, unknown>).id as number) || pendingNewAsset.id };
-      }
-    } catch (err) {
+      }, key);
+      if (!res.success) throw new Error(res.message || 'Failed to register asset');
+      return res.data;
+    },
+    onSuccess: (created) => {
+      createKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: MANAGER_ASSETS_REGISTER_QUERY_KEYS.all });
+      toast.success(`Asset "${created.name}" successfully added to Library Register!`, { id: `manager-assets-add-${created.id}` });
+    },
+    onError: (err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to register asset', { id: 'manager-assets-create-error' });
-      return false;
-    }
-    setAssets((prev) => [createdAsset, ...prev]);
-    toast.success(`Asset "${createdAsset.name}" successfully added to Library Register!`, { id: `manager-assets-add-${createdAsset.id}` });
-    return true;
-  }, []);
+    },
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: async (targetAsset: ManagerAssetsRegisterAsset) => {
+      const key = statusKeyRef.current ?? createIdempotencyKey();
+      statusKeyRef.current = key;
+      const nextStatus: ManagerAssetsRegisterAsset['status'] = targetAsset.status === 'active' ? 'maintenance' : 'active';
+      const res = await updateManagerAssetStatus(String(targetAsset.id), nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE', key);
+      if (!res.success) throw new Error(res.message || 'Failed to update asset status');
+      return { targetAsset, nextStatus };
+    },
+    onSuccess: ({ targetAsset, nextStatus }) => {
+      statusKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: MANAGER_ASSETS_REGISTER_QUERY_KEYS.all });
+      toast.success(`Asset "${targetAsset.name}" moved to ${nextStatus === 'active' ? 'ACTIVE & OPERATIONAL' : 'UNDER MAINTENANCE'}!`, { id: `manager-assets-status-${targetAsset.id}` });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update asset status', { id: 'manager-assets-status-error' });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (target: ManagerAssetsRegisterAsset) => {
+      const key = deleteKeyRef.current ?? createIdempotencyKey();
+      deleteKeyRef.current = key;
+      const res = await deleteManagerAsset(String(target.id), key);
+      if (!res.success) throw new Error(res.message || 'Failed to delete asset');
+      return target;
+    },
+    onSuccess: (target) => {
+      deleteKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: MANAGER_ASSETS_REGISTER_QUERY_KEYS.all });
+      toast.success(`Asset record for "${target.name}" has been removed from register.`, { id: `manager-assets-del-${target.id}` });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete asset', { id: 'manager-assets-delete-error' });
+    },
+  });
+
+  const assets = query.data ?? [];
+
+  const confirmAddAsset = useCallback(async (pendingNewAsset: ManagerAssetsRegisterAsset): Promise<boolean> => {
+    try { createKeyRef.current = createIdempotencyKey(); await createMutation.mutateAsync(pendingNewAsset); return true; } catch { return false; }
+  }, [createMutation]);
 
   const toggleAssetStatus = useCallback(async (targetAsset: ManagerAssetsRegisterAsset): Promise<ManagerAssetsRegisterAsset['status'] | null> => {
-    const nextStatus = targetAsset.status === 'active' ? 'maintenance' : 'active';
-    try {
-      const res = await updateManagerAssetStatus(String(targetAsset.id), nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE');
-      if (!res.success) {
-        toast.error(res.message || 'Failed to update asset status', { id: 'manager-assets-status-error' });
-        return null;
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update asset status', { id: 'manager-assets-status-error' });
-      return null;
-    }
-    setAssets((prev) => prev.map((a) => (a.id === targetAsset.id ? { ...a, status: nextStatus } : a)));
-    toast.success(`Asset "${targetAsset.name}" moved to ${nextStatus === 'active' ? 'ACTIVE & OPERATIONAL' : 'UNDER MAINTENANCE'}!`, {
-      id: `manager-assets-status-${targetAsset.id}`,
-    });
-    return nextStatus;
-  }, []);
+    try { statusKeyRef.current = createIdempotencyKey(); return (await statusMutation.mutateAsync(targetAsset)).nextStatus; } catch { return null; }
+  }, [statusMutation]);
 
   const removeAsset = useCallback(async (assetId: number) => {
     const target = assets.find((a) => a.id === assetId);
     if (!target) return;
-    try {
-      const res = await deleteManagerAsset(String(assetId));
-      if (!res.success) {
-        toast.error(res.message || 'Failed to delete asset', { id: 'manager-assets-delete-error' });
-        return;
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete asset', { id: 'manager-assets-delete-error' });
-      return;
-    }
-    setAssets((prev) => prev.filter((a) => a.id !== assetId));
-    toast.success(`Asset record for "${target.name}" has been removed from register.`, { id: `manager-assets-del-${assetId}` });
-  }, [assets]);
+    try { deleteKeyRef.current = createIdempotencyKey(); await deleteMutation.mutateAsync(target); } catch { /* Handled via onError */ }
+  }, [assets, deleteMutation]);
 
-  return { assets, confirmAddAsset, toggleAssetStatus, removeAsset };
+  return { assets, isLoading: query.isPending, isError: query.isError, refetch: query.refetch, confirmAddAsset, toggleAssetStatus, removeAsset };
 }

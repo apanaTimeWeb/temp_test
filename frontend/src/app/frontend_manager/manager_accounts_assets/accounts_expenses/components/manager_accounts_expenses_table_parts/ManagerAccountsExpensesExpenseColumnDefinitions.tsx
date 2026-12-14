@@ -6,10 +6,10 @@ import type { CurrencyFormatter,Labels,PaymentMode } from '@/app/frontend_manage
 import { Eye,Trash2 } from 'lucide-react';
 
 const MODE_BADGE: Record<PaymentMode, string> = {
-  cash: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30',
-  upi: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30',
-  card: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30',
-  bank: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30',
+  cash: 'bg-success-bg text-success dark:text-success border border-success-bg',
+  upi: 'bg-primary-soft text-text-primary border border-primary',
+  card: 'bg-primary-soft text-primary-text border border-primary',
+  bank: 'bg-warning-bg text-warning dark:text-warning border border-warning-bg',
 };
 
 /** Build localized, presentation-only column definitions for the sample expense ledger. */
@@ -25,7 +25,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
       headerName: labels.date,
       width: 120,
       cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => (
-        <span className="text-secondary text-xs font-mono">{params.value}</span>
+        <span className="text-text-secondary text-xs font-mono">{params.value}</span>
       ),
     },
     {
@@ -33,7 +33,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
       headerName: labels.category,
       width: 140,
       cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-border">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-text-primary border border-border">
           {params.value}
         </span>
       ),
@@ -44,7 +44,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
       flex: 1,
       minWidth: 190,
       cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => (
-        <span className="font-semibold text-primary text-xs">{params.value}</span>
+        <span className="font-semibold text-text-primary text-xs">{params.value}</span>
       ),
     },
     {
@@ -53,7 +53,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
       width: 130,
       cellStyle: { textAlign: 'right', fontWeight: 600 },
       cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => (
-        <span className="text-rose-600 dark:text-rose-400 font-bold font-mono text-xs">
+        <span className="text-danger dark:text-danger font-bold font-mono text-xs">
           {formatCurrency(Number(params.value ?? 0))}
         </span>
       ),
@@ -64,14 +64,14 @@ export function createManagerExpensesExpenseColumnDefinitions(
       width: 140,
       cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => {
         const mode = (params.value as PaymentMode) || 'cash';
-        const badgeClass = MODE_BADGE[mode] || 'bg-muted text-secondary border border-border';
+        const badgeClass = MODE_BADGE[mode] || 'bg-surface-muted text-text-secondary border border-border';
         const isPettyCash = params.data?.source === 'petty_cash' || (!params.data?.source && mode === 'cash');
         return (
           <div className="flex flex-col gap-0.5">
             <span className={`inline-flex items-center w-fit px-2 py-0.5 rounded-full text-micro font-bold uppercase ${badgeClass}`}>
               {mode}
             </span>
-            <span className={`text-micro font-medium ${isPettyCash ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'}`}>
+            <span className={`text-micro font-medium ${isPettyCash ? 'text-success dark:text-success' : 'text-info-text'}`}>
               {isPettyCash ? '• Petty Cash' : '• Bank / Owner'}
             </span>
           </div>
@@ -83,7 +83,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
       headerName: labels.paidBy,
       width: 140,
       cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => (
-        <span className="text-secondary text-xs">{params.value || '—'}</span>
+        <span className="text-text-secondary text-xs">{params.value || '—'}</span>
       ),
     },
     {
@@ -101,7 +101,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
               <button
                 type="button"
                 onClick={() => onViewDetails(expense)}
-                className="p-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-info-text hover:text-info-text hover:bg-info-bg motion-safe:transition-colors cursor-pointer"
                 title={`View voucher for ${expense.description}`}
                 aria-label={`View voucher for ${expense.description}`}
               >
@@ -113,7 +113,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
               <button
                 type="button"
                 onClick={() => onDeleteExpense(expense.id)}
-                className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-danger dark:text-danger hover:text-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
                 title="Delete expense voucher"
                 aria-label={`Delete expense voucher ${expense.id}`}
               >

@@ -67,13 +67,38 @@
         "reports_api_contract_not_supplied": "The reports API contract has not been supplied. Report data is unavailable.",
         "previous_page": "Previous page",
         "next_page": "Next page",
-        "pagination_range": "Showing {start}–{end} of {total}"
+        "pagination_range": "Showing {start}–{end} of {total}",
+        "live_analytics_active": "Live Analytics Active",
+        "reports_page_title": "Branch Performance & Reports",
+        "reports_page_subtitle": "Shift-wise attendance trends, student retention, and branch operational performance.",
+        "refresh": "Refresh",
+        "refreshing": "Refreshing...",
+        "export_csv": "Export CSV",
+        "print_export_pdf": "Print / Export PDF",
+        "custom_range": "Custom Range",
+        "date_from": "From:",
+        "date_to": "To:",
+        "analyzing_scope": "Analyzing all shifts and modules for {scope}",
+        "analytics_trajectories_title": "Analytics & Trend Trajectories",
+        "active_scope": "Active Scope: {scope}",
+        "rows_per_page": "Rows per page:",
+        "page_of": "Page {page} of {total}",
+        "col_shift_tier": "Shift Tier",
+        "col_shift_hours": "Shift Hours",
+        "col_students_enrolled": "Students Enrolled",
+        "col_monthly_fee": "Monthly Fee",
+        "col_gross_monthly_revenue": "Gross Monthly Revenue",
+        "col_collection_rate": "Collection Rate",
+        "loading_reports": "Loading branch performance reports"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "network": "Connection failed. Please check your internet.",
+        "timeout": "Request timed out. Please try again.",
+        "unexpected": "An unexpected error occurred."
       }
     }
   }

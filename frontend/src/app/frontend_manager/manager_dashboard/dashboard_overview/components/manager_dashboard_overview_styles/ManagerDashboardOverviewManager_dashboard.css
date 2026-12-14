@@ -56,56 +56,56 @@
 }
 
 .mgr-cash-drawer-surface {
-  background-image: linear-gradient(to bottom right, rgba(6, 78, 59, 0.5), #0d1e1c, #0c0f24);
+  background-image: linear-gradient(to bottom right, rgba(6, 78, 59, 0.5), var(--color-success-bg), var(--color-info-bg));
 }
 
 html.light .mgr-theme .mgr-cash-drawer-surface,
 html:not(.dark) .mgr-theme .mgr-cash-drawer-surface {
-  background-image: linear-gradient(to bottom right, #ecfdf5, #ffffff, #d1fae5);
+  background-image: linear-gradient(to bottom right, var(--color-success-bg), var(--color-text-primary), var(--color-success-bg));
 }
 
 .mgr-kpi-surface--indigo {
-  background-image: linear-gradient(to bottom right, rgba(30, 27, 75, 0.8), #181c4b, rgba(49, 46, 129, 0.6));
+  background-image: linear-gradient(to bottom right, rgba(30, 27, 75, 0.8), var(--color-info-bg), rgba(49, 46, 129, 0.6));
 }
 
 .mgr-kpi-surface--amber {
-  background-image: linear-gradient(to bottom right, rgba(69, 26, 3, 0.8), #261708, rgba(120, 53, 15, 0.6));
+  background-image: linear-gradient(to bottom right, rgba(69, 26, 3, 0.8), var(--color-warning-bg), rgba(120, 53, 15, 0.6));
 }
 
 .mgr-kpi-surface--emerald {
-  background-image: linear-gradient(to bottom right, rgba(6, 78, 59, 0.8), #0e2c21, rgba(6, 95, 70, 0.6));
+  background-image: linear-gradient(to bottom right, rgba(6, 78, 59, 0.8), var(--color-success-bg), rgba(6, 95, 70, 0.6));
 }
 
 .mgr-kpi-surface--sky {
-  background-image: linear-gradient(to bottom right, rgba(8, 47, 73, 0.8), #0e2540, rgba(12, 74, 110, 0.6));
+  background-image: linear-gradient(to bottom right, rgba(8, 47, 73, 0.8), var(--color-info-bg), rgba(12, 74, 110, 0.6));
 }
 
 .mgr-kpi-surface--purple {
-  background-image: linear-gradient(to bottom right, rgba(59, 7, 100, 0.8), #24133f, rgba(88, 28, 135, 0.6));
+  background-image: linear-gradient(to bottom right, rgba(59, 7, 100, 0.8), var(--color-purple-bg), rgba(88, 28, 135, 0.6));
 }
 
 html.light .mgr-theme .mgr-kpi-surface--indigo,
 html:not(.dark) .mgr-theme .mgr-kpi-surface--indigo {
-  background-image: linear-gradient(to bottom right, #eef2ff, #ffffff, #e0e7ff);
+  background-image: linear-gradient(to bottom right, var(--color-primary-subtle), var(--color-text-primary), var(--color-primary-subtle));
 }
 
 html.light .mgr-theme .mgr-kpi-surface--amber,
 html:not(.dark) .mgr-theme .mgr-kpi-surface--amber {
-  background-image: linear-gradient(to bottom right, #fffbeb, #ffffff, #fef3c7);
+  background-image: linear-gradient(to bottom right, var(--color-warning-bg), var(--color-text-primary), var(--color-warning-bg));
 }
 
 html.light .mgr-theme .mgr-kpi-surface--emerald,
 html:not(.dark) .mgr-theme .mgr-kpi-surface--emerald {
-  background-image: linear-gradient(to bottom right, #ecfdf5, #ffffff, #d1fae5);
+  background-image: linear-gradient(to bottom right, var(--color-success-bg), var(--color-text-primary), var(--color-success-bg));
 }
 
 html.light .mgr-theme .mgr-kpi-surface--sky,
 html:not(.dark) .mgr-theme .mgr-kpi-surface--sky {
-  background-image: linear-gradient(to bottom right, #f0f9ff, #ffffff, #e0f2fe);
+  background-image: linear-gradient(to bottom right, var(--color-info-bg), var(--color-text-primary), var(--color-info-bg));
 }
 
 html.light .mgr-theme .mgr-kpi-surface--purple,
 html:not(.dark) .mgr-theme .mgr-kpi-surface--purple {
-  background-image: linear-gradient(to bottom right, #faf5ff, #ffffff, #f3e8ff);
+  background-image: linear-gradient(to bottom right, var(--color-purple-bg), var(--color-text-primary), var(--color-purple-bg));
 }
 

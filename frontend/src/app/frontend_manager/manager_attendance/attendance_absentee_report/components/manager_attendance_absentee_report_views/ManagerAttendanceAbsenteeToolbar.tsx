@@ -59,9 +59,9 @@ export function ManagerAttendanceAbsenteeToolbar({
 }: ManagerAttendanceAbsenteeToolbarProps) {
   return (
     <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-xs">
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-border/70">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 scrollbar-none">
-          <span className="text-xs font-semibold text-secondary shrink-0 mr-1">Shift:</span>
+          <span className="text-xs font-semibold text-text-secondary shrink-0 mr-1">Shift:</span>
           {SHIFT_OPTIONS.map((opt) => {
             const isActive = shift === opt.id;
             return (
@@ -72,7 +72,7 @@ export function ManagerAttendanceAbsenteeToolbar({
                 className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                   isActive
                     ? 'mgr-absentee-pill--indigo border shadow-sm font-bold'
-                    : 'bg-surface-highlight/70 text-secondary hover:text-primary hover:bg-surface-hover border border-border/80'
+                    : 'bg-surface-highlight text-text-secondary hover:text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
                 {opt.label}
@@ -82,7 +82,7 @@ export function ManagerAttendanceAbsenteeToolbar({
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 scrollbar-none shrink-0">
-          <span className="text-xs font-semibold text-secondary shrink-0 mr-1">Alert:</span>
+          <span className="text-xs font-semibold text-text-secondary shrink-0 mr-1">Alert:</span>
           {ALERT_STATUS_OPTIONS.map((opt) => {
             const isActive = alertStatusFilter === opt.id;
             const activePill =
@@ -99,7 +99,7 @@ export function ManagerAttendanceAbsenteeToolbar({
                 className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                   isActive
                     ? `${activePill} border shadow-sm font-bold`
-                    : 'bg-surface-highlight/70 text-secondary hover:text-primary hover:bg-surface-hover border border-border/80'
+                    : 'bg-surface-highlight text-text-secondary hover:text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
                 {opt.label}
@@ -109,7 +109,7 @@ export function ManagerAttendanceAbsenteeToolbar({
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 scrollbar-none shrink-0">
-          <span className="text-xs font-semibold text-secondary shrink-0 mr-1">Status:</span>
+          <span className="text-xs font-semibold text-text-secondary shrink-0 mr-1">Status:</span>
           {(
             [
               { id: 'all', label: 'All Absentees', activeClass: 'mgr-absentee-pill--indigo' },
@@ -126,7 +126,7 @@ export function ManagerAttendanceAbsenteeToolbar({
                 className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                   isActive
                     ? `${opt.activeClass} border shadow-sm font-bold`
-                    : 'bg-surface-highlight/70 text-secondary hover:text-primary hover:bg-surface-hover border border-border/80'
+                    : 'bg-surface-highlight text-text-secondary hover:text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
                 {opt.label}
@@ -138,7 +138,7 @@ export function ManagerAttendanceAbsenteeToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1.5 text-xs text-secondary hover:text-danger hover:bg-danger-bg px-2.5 py-1.5 rounded-lg motion-safe:transition-colors cursor-pointer shrink-0 ml-1"
+              className="inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-danger hover:bg-danger-bg px-2.5 py-1.5 rounded-lg motion-safe:transition-colors cursor-pointer shrink-0 ml-1"
               title="Reset all active filters"
             >
               <RotateCcw size={12} />
@@ -156,17 +156,17 @@ export function ManagerAttendanceAbsenteeToolbar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search student name, smart ID, phone, or email..."
-            className="mgr-absentee-search-input w-full text-xs rounded-xl bg-card border border-border py-2 text-primary placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary motion-safe:transition-all"
+            className="mgr-absentee-search-input w-full text-xs rounded-xl bg-card border border-border py-2 text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-primary motion-safe:transition-all"
           />
           <Search
             size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none z-10"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-secondary hover:text-primary rounded-md hover:bg-surface-hover motion-safe:transition-colors cursor-pointer z-10"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-text-secondary hover:text-primary rounded-md hover:bg-surface-hover motion-safe:transition-colors cursor-pointer z-10"
               title="Clear search"
             >
               <X size={14} />
@@ -176,14 +176,14 @@ export function ManagerAttendanceAbsenteeToolbar({
 
         <div className="flex flex-wrap items-center gap-2 justify-between md:justify-end">
           <div className="flex items-center gap-1.5">
-            <label htmlFor="absentee-threshold-select" className="text-xs text-secondary whitespace-nowrap">
+            <label htmlFor="absentee-threshold-select" className="text-xs text-text-secondary whitespace-nowrap">
               Threshold:
             </label>
             <select
               id="absentee-threshold-select"
               value={threshold}
               onChange={(e) => onThresholdChange(e.target.value)}
-              className="rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer"
+              className="rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-primary cursor-pointer"
             >
               {THRESHOLD_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -194,10 +194,10 @@ export function ManagerAttendanceAbsenteeToolbar({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger">
               {criticalCount} Critical
             </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
               {moderateCount} Moderate
             </span>
           </div>

@@ -1,12 +1,21 @@
 'use client';
-// DATA FLOW: attendance_daily page -> this hook -> attendance_daily.api -> backend; normalizes daily roster and reconciles bulk saves.
+// DATA FLOW: attendance_daily page -> TanStack Query v5 roster & bulk-mark mutation -> attendance_daily.api -> backend.
 
 import {
   bulkMarkManagerDailyAttendance,
   fetchManagerDailyAttendance,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/api/manager_attendance_daily.api';
-import type { AttStatus, ManagerAttendanceDailyTimeField, Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
-import { useCallback, useEffect, useState } from 'react';
+import { MANAGER_ATTENDANCE_DAILY_QUERY_KEYS } from '@/app/frontend_manager/manager_attendance/attendance_daily/api/manager_attendance_daily.query_keys';
+import type {
+  AttStatus,
+  ManagerAttendanceDailyTenantScope,
+  ManagerAttendanceDailyTimeField,
+  Student,
+} from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
+import { createIdempotencyKey } from '@/lib/api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 
 function mapLiveStudents(data: unknown): Student[] {
@@ -36,44 +45,71 @@ function mapLiveStudents(data: unknown): Student[] {
   });
 }
 
-export function useManagerAttendanceDailyData(date: string) {
-  const [students, setStudents] = useState<Student[]>([]);
+export function useManagerAttendanceDailyData(date: string, scope: ManagerAttendanceDailyTenantScope = {}) {
+  const tErrors = useTranslations('manager.manager_attendance.errors');
+  const queryClient = useQueryClient();
+  const saveKeyRef = useRef<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    void fetchManagerDailyAttendance(date)
-      .then((res) => {
-        if (!active) return;
-        if (!res.success) {
-          toast.error(res.message || 'Failed to load daily attendance.', { id: 'attendance-daily-fetch-error' });
-          return;
-        }
-        setStudents(mapLiveStudents(res.data));
-      })
-      .catch((err) => {
-        if (active) {
-          setStudents([]);
-          toast.error(err instanceof Error ? err.message : 'Failed to load daily attendance.', { id: 'attendance-daily-fetch-error' });
-        }
-      });
-    return () => { active = false; };
-  }, [date]);
+  const tenantScope = useMemo(
+    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
+    [scope.tenantId, scope.branchId, scope.userId],
+  );
+
+  const rosterKey = MANAGER_ATTENDANCE_DAILY_QUERY_KEYS.byDate(date, tenantScope);
+
+  const rosterQuery = useQuery({
+    queryKey: rosterKey,
+    placeholderData: keepPreviousData,
+    staleTime: 20_000,
+    queryFn: async (): Promise<Student[]> => {
+      const res = await fetchManagerDailyAttendance(date);
+      if (!res.success) {
+        const msg = res.message || tErrors('LOAD_FAILED');
+        toast.error(msg, { id: 'attendance-daily-fetch-error' });
+        throw new Error(msg);
+      }
+      return mapLiveStudents(res.data);
+    },
+  });
+
+  const students = rosterQuery.data ?? [];
 
   const setStatus = useCallback((studentId: string, status: AttStatus) => {
-    setStudents((p) => p.map((s) => (s.id === studentId ? { ...s, status } : s)));
-  }, []);
+    queryClient.setQueryData<Student[]>(rosterKey, (p = []) => p.map((s) => (s.id === studentId ? { ...s, status } : s)));
+  }, [queryClient, rosterKey]);
 
   const setField = useCallback((studentId: string, field: ManagerAttendanceDailyTimeField, val: string) => {
-    setStudents((p) => p.map((s) => (s.id === studentId ? { ...s, [field]: val } : s)));
-  }, []);
+    queryClient.setQueryData<Student[]>(rosterKey, (p = []) => p.map((s) => (s.id === studentId ? { ...s, [field]: val } : s)));
+  }, [queryClient, rosterKey]);
 
   const evictOverstay = useCallback((student: Student) => {
-    setStudents((prev) => prev.map((s) => (s.id === student.id ? { ...s, isOverstay: false, outTime: '15:30' } : s)));
+    queryClient.setQueryData<Student[]>(rosterKey, (prev = []) =>
+      prev.map((s) => (s.id === student.id ? { ...s, isOverstay: false, outTime: '15:30' } : s)),
+    );
     toast.success(
       `Overstay alert dispatched to ${student.name} (${student.seat || 'Assigned Seat'}). Vacate request issued for incoming evening shift student.`,
       { id: `attendance-overstay-alert-${student.id}` },
     );
-  }, []);
+  }, [queryClient, rosterKey]);
+
+  const bulkSaveMutation = useMutation({
+    mutationFn: async (records: unknown[]) => {
+      const key = saveKeyRef.current ?? createIdempotencyKey();
+      saveKeyRef.current = key;
+      const res = await bulkMarkManagerDailyAttendance(records, key);
+      if (!res.success) throw new Error(res.message || tErrors('SAVE_FAILED'));
+      return res.data;
+    },
+    onSuccess: async () => {
+      saveKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_ATTENDANCE_DAILY_QUERY_KEYS.all(tenantScope) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error && err.message ? err.message : tErrors('SAVE_FAILED'), {
+        id: 'attendance-daily-save-error',
+      });
+    },
+  });
 
   const saveAttendance = useCallback(async (dateLabel: string, markedCount: number) => {
     const validStatuses = new Set(['PRESENT', 'ABSENT', 'LATE', 'ON_LEAVE', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY']);
@@ -90,18 +126,20 @@ export function useManagerAttendanceDailyData(date: string) {
       toast.info('Please mark at least one student before saving.', { id: 'attendance-daily-save-empty' });
       return;
     }
-    try {
-      const res = await bulkMarkManagerDailyAttendance(records);
-      if (!res.success) {
-        toast.error(res.message || 'Failed to save daily attendance', { id: 'attendance-daily-save-error' });
-        return;
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save daily attendance', { id: 'attendance-daily-save-error' });
-      return;
+    saveKeyRef.current = createIdempotencyKey();
+    const ok = await bulkSaveMutation.mutateAsync(records).then(() => true).catch(() => false);
+    if (ok) {
+      toast.success(`Attendance for ${dateLabel} (${markedCount} students recorded) saved successfully.`, { id: 'attendance-daily-save' });
     }
-    toast.success(`Attendance for ${dateLabel} (${markedCount} students recorded) saved successfully.`, { id: 'attendance-daily-save' });
-  }, [date, students]);
+  }, [bulkSaveMutation, date, students]);
 
-  return { students, setStatus, setField, evictOverstay, saveAttendance };
+  return {
+    students,
+    setStatus,
+    setField,
+    evictOverstay,
+    saveAttendance,
+    isLoading: rosterQuery.isPending,
+    isSaving: bulkSaveMutation.isPending,
+  };
 }

@@ -39,22 +39,22 @@ export function ManagerAccountsSeatGapReportTimeHorizonBar({
   return (
     <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-lg bg-primary-soft text-text-primary border border-primary flex items-center justify-center shrink-0">
           <Clock size={16} />
         </div>
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
+          <span className="text-xs font-bold uppercase tracking-wider text-text-secondary block">
             Seat Gap Analysis Horizon
           </span>
-          <span className="text-micro font-semibold text-primary">
-            Filtering <strong className="text-indigo-600 dark:text-indigo-400">{activeCount}</strong> matching seats
+          <span className="text-micro font-semibold text-text-primary">
+            Filtering <strong className="text-text-primary">{activeCount}</strong> matching seats
           </span>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
         {/* Segmented Time Horizon Buttons with Glowing Halos */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-highlight/70 border border-border/80 overflow-x-auto scrollbar-none w-full sm:w-auto">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-highlight border border-border overflow-x-auto scrollbar-none w-full sm:w-auto">
           {timeHorizonOptions.map((opt) => {
             const isActive = timeHorizon === opt.id;
             return (
@@ -65,7 +65,7 @@ export function ManagerAccountsSeatGapReportTimeHorizonBar({
                 className={`min-h-8 px-3 py-1 text-xs rounded-lg font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                   isActive
                     ? `${opt.activeClass} border shadow-sm font-bold`
-                    : 'text-secondary hover:text-primary hover:bg-surface-hover'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
                 {opt.label}
@@ -76,24 +76,24 @@ export function ManagerAccountsSeatGapReportTimeHorizonBar({
 
         {/* Custom Date Range Picker */}
         {timeHorizon === 'custom' && (
-          <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight/80 p-2 rounded-xl border border-border w-full sm:w-auto">
-            <label className="flex items-center gap-1.5 text-secondary">
-              <Calendar size={13} className="text-primary" />
+          <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-2 rounded-xl border border-border w-full sm:w-auto">
+            <label className="flex items-center gap-1.5 text-text-secondary">
+              <Calendar size={13} className="text-text-primary" />
               <span>From:</span>
               <input maxLength={100}
                 type="date"
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded-lg text-xs text-primary outline-none focus:border-primary"
+                className="px-2 py-1 bg-card border border-border rounded-lg text-xs text-text-primary outline-none focus:border-primary"
               />
             </label>
-            <label className="flex items-center gap-1.5 text-secondary">
+            <label className="flex items-center gap-1.5 text-text-secondary">
               <span>To:</span>
               <input maxLength={100}
                 type="date"
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded-lg text-xs text-primary outline-none focus:border-primary"
+                className="px-2 py-1 bg-card border border-border rounded-lg text-xs text-text-primary outline-none focus:border-primary"
               />
             </label>
             {(customStartDate || customEndDate) && (
@@ -103,7 +103,7 @@ export function ManagerAccountsSeatGapReportTimeHorizonBar({
                   onCustomStartDateChange('');
                   onCustomEndDateChange('');
                 }}
-                className="p-1 rounded-md text-secondary hover:text-danger hover:bg-danger-bg motion-safe:transition-colors"
+                className="p-1 rounded-md text-text-secondary hover:text-danger hover:bg-danger-bg motion-safe:transition-colors"
                 title="Clear custom dates"
               >
                 <X size={14} />

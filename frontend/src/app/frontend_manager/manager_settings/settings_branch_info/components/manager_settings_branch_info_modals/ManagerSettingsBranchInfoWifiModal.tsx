@@ -184,7 +184,7 @@ export function ManagerSettingsBranchInfoWifiModal({
               <button type="button" onClick={handleDownloadSvg} className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-primary border border-border-default font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Download vector SVG file">
                 <Download size={14} className="text-info" /><span>Download SVG</span>
               </button>
-              <button type="button" onClick={copyFullShareText} className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-accent-subtle hover:opacity-90 text-accent border border-accent/30 font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Copy formatted Wi-Fi text for WhatsApp">
+              <button type="button" onClick={copyFullShareText} className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-accent-subtle hover:opacity-90 text-accent border border-accent font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Copy formatted Wi-Fi text for WhatsApp">
                 <Copy size={14} /><span>Copy Text</span>
               </button>
             </div>

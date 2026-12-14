@@ -275,7 +275,9 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Student Module Error"
+        "MODULE_ERROR_TITLE": "Student Module Error",
+        "LOAD_FAILED": "Unable to load alumni records. Please try again.",
+        "CREATE_FAILED": "Unable to archive alumni record. Please try again."
       }
     }
   }

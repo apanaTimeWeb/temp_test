@@ -97,13 +97,40 @@
         "pending": "Pending",
         "preview": "Preview",
         "download": "Download",
-        "points": "Points"
+        "points": "Points",
+        "action_fee": "Fee",
+        "action_whatsapp": "WhatsApp",
+        "action_view": "View",
+        "action_collect_fee": "Collect Fee",
+        "action_resume_membership": "Resume Membership",
+        "action_freeze_leave": "Freeze / Apply Leave",
+        "action_edit_profile": "Edit Profile",
+        "action_convert_alumni": "Convert to Alumni",
+        "back_to_all_members": "Back to All Members",
+        "seat_prefix": "Seat",
+        "general_study": "General",
+        "shift_morning": "Morning",
+        "edit_member_profile": "Edit Member Profile",
+        "save_changes": "Save Changes",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "discard_changes_title": "Discard unsaved changes?",
+        "discard_changes_body": "You have unsaved changes. Are you sure you want to close without saving?",
+        "keep_editing": "Keep Editing",
+        "discard_changes": "Discard",
+        "export_success": "Directory exported successfully.",
+        "profile_updated": "Member profile updated successfully.",
+        "member_frozen": "Membership paused and status updated.",
+        "member_resumed": "Membership resumed and status set to Active."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "LOAD_FAILED": "Unable to load members directory. Please try again.",
+        "UPDATE_FAILED": "Unable to update member record. Please try again.",
+        "EXPORT_FAILED": "Unable to export members directory CSV. Please try again."
       }
     }
   }

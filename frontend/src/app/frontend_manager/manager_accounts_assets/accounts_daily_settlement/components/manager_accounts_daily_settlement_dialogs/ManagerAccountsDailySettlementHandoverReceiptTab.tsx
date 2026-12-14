@@ -35,44 +35,44 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
 }: ManagerAccountsDailySettlementHandoverReceiptTabProps) {
   return (
     <div className="space-y-4">
-      <div id="printable-cash-handover-slip" className="p-6 rounded-2xl border-2 border-border bg-white text-slate-900 shadow-md font-sans space-y-4">
+      <div id="printable-cash-handover-slip" className="p-6 rounded-2xl border-2 border-border bg-card text-text-primary shadow-md font-sans space-y-4">
         <div className="text-center border-b pb-3 space-y-1">
           <div className="flex items-center justify-center gap-2">
-            <span className="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">LO</span>
-            <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight">Library OS — Daily Cash Handover Receipt</h3>
+            <span className="w-8 h-8 rounded-full bg-success text-on-primary font-bold text-xs flex items-center justify-center">LO</span>
+            <h3 className="font-black text-lg text-text-primary uppercase tracking-tight">Library OS — Daily Cash Handover Receipt</h3>
           </div>
-          <p className="text-xs text-slate-500">Branch: Central Study Hub - Main Branch | Phone: +91 98765 43210</p>
-          <p className="text-micro font-mono text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-text-secondary">Branch: Central Study Hub - Main Branch | Phone: +91 98765 43210</p>
+          <p className="text-micro font-mono text-text-secondary dark:text-text-secondary">
             {`Shift: ${entry?.shift || 'Daily Shift'} • Date: ${new Date().toLocaleDateString('en-IN')}`}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+        <div className="grid grid-cols-2 gap-3 p-3 bg-surface-muted rounded-xl border border-border text-xs">
           <div>
-            <span className="text-slate-500 block">Total Physical Cash in Drawer:</span>
-            <strong className="text-base text-slate-900 font-mono">{formatInrRupees(totalPhysicalCash)}</strong>
+            <span className="text-text-secondary block">Total Physical Cash in Drawer:</span>
+            <strong className="text-base text-text-primary font-mono">{formatInrRupees(totalPhysicalCash)}</strong>
           </div>
           <div>
-            <span className="text-slate-500 block">Discrepancy vs Ledger:</span>
-            <strong className={discrepancy === 0 ? 'text-emerald-600' : 'text-rose-600'}>
+            <span className="text-text-secondary block">Discrepancy vs Ledger:</span>
+            <strong className={discrepancy === 0 ? 'text-success' : 'text-danger'}>
               {discrepancy === 0 ? `${formatInrRupees(0)} (Exact Match ✓)` : `${formatInrRupees(discrepancy)} Difference`}
             </strong>
           </div>
           <div className="border-t pt-2">
-            <span className="text-slate-500 block">Net Handed Over to Owner:</span>
-            <strong className="text-lg text-emerald-700 font-mono font-bold">{formatInrRupees(handoverAmount)}</strong>
+            <span className="text-text-secondary block">Net Handed Over to Owner:</span>
+            <strong className="text-lg text-success font-mono font-bold">{formatInrRupees(handoverAmount)}</strong>
           </div>
           <div className="border-t pt-2">
-            <span className="text-slate-500 block">Retained Drawer Float (Tomorrow):</span>
-            <strong className="text-sm text-slate-800 font-mono">{formatInrRupees(retainedFloat)}</strong>
+            <span className="text-text-secondary block">Retained Drawer Float (Tomorrow):</span>
+            <strong className="text-sm text-text-primary font-mono">{formatInrRupees(retainedFloat)}</strong>
           </div>
         </div>
 
         <div>
-          <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Currency Denominations Detail</h4>
+          <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider mb-1.5">Currency Denominations Detail</h4>
           <div className="w-full overflow-x-auto">
-          <table className="w-full text-xs text-left border border-slate-200">
-            <thead className="bg-slate-100 text-slate-600 font-semibold border-b whitespace-nowrap">
+          <table className="w-full text-xs text-left border border-border">
+            <thead className="bg-surface-muted text-text-secondary font-semibold border-b whitespace-nowrap">
               <tr>
                 <th className="py-1 px-3">Denomination</th>
                 <th className="py-1 px-3 text-center">Count</th>
@@ -96,28 +96,28 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-6 pt-6 border-t border-slate-200">
+        <div className="grid grid-cols-2 gap-6 pt-6 border-t border-border">
           <div className="space-y-4">
-            <div className="h-10 border-b border-dashed border-slate-400 flex items-end">
-              <span className="text-micro text-slate-600 dark:text-slate-400 italic">Signature / Digital Verified</span>
+            <div className="h-10 border-b border-dashed border-border flex items-end">
+              <span className="text-micro text-text-secondary dark:text-text-secondary italic">Signature / Digital Verified</span>
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-800">{managerName}</p>
-              <p className="text-micro text-slate-500">Handed Over By (Branch Manager)</p>
+              <p className="text-xs font-bold text-text-primary">{managerName}</p>
+              <p className="text-micro text-text-secondary">Handed Over By (Branch Manager)</p>
             </div>
           </div>
           <div className="space-y-4">
-            <div className="h-10 border-b border-dashed border-slate-400 flex items-end">
-              <span className="text-micro text-slate-600 dark:text-slate-400 italic">Signature / Receipt Acknowledged</span>
+            <div className="h-10 border-b border-dashed border-border flex items-end">
+              <span className="text-micro text-text-secondary dark:text-text-secondary italic">Signature / Receipt Acknowledged</span>
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-800">{ownerName}</p>
-              <p className="text-micro text-slate-500">Received & Confirmed By (Owner)</p>
+              <p className="text-xs font-bold text-text-primary">{ownerName}</p>
+              <p className="text-micro text-text-secondary">Received & Confirmed By (Owner)</p>
             </div>
           </div>
         </div>
 
-        <div className="text-center text-micro text-slate-600 dark:text-slate-400 pt-2 border-t">
+        <div className="text-center text-micro text-text-secondary dark:text-text-secondary pt-2 border-t">
           Generated via Library OS Daily Settlement Engine • Legally binding physical cash handover record
         </div>
       </div>
@@ -126,7 +126,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
         <button
           type="button"
           onClick={onCopyWhatsApp}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 motion-safe:transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-success hover:bg-success text-success dark:text-success border border-success motion-safe:transition-colors cursor-pointer"
         >
           <Send size={13} />
           <span>Send Summary on WhatsApp</span>
@@ -135,7 +135,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
         <button
           type="button"
           onClick={onPrintReceipt}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-card hover:bg-surface-hover text-secondary hover:text-primary border border-border text-xs font-semibold motion-safe:transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border text-xs font-semibold motion-safe:transition-colors cursor-pointer"
         >
           <Printer size={13} />
           <span>Print A4 / Thermal Slip</span>

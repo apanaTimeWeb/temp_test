@@ -1,6 +1,7 @@
 'use client';
+// RESPONSIBILITY: Render the manager sidebar search input and collapsed search trigger.
 
-import { Search,X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
@@ -39,8 +40,8 @@ export function ManagerNavigationSidebarSearch({
                 setSearchQuery('');
               }
             }}
-            placeholder={tManagerUi('search_navigation') ?? 'Search modules...'}
-            aria-label={tManagerUi('search_navigation') ?? 'Search modules'}
+            placeholder={tManagerUi('search_navigation')}
+            aria-label={tManagerUi('search_navigation')}
             data-testid="manager-sidebar-search-input"
             className="mgr-sidebar-search-input"
           />
@@ -51,11 +52,11 @@ export function ManagerNavigationSidebarSearch({
                 setSearchQuery('');
                 searchInputRef.current?.focus();
               }}
-              className="mgr-sidebar-search-clear"
+              className="mgr-sidebar-search-clear focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               data-testid="manager-sidebar-search-clear"
-              aria-label={tManagerUi('clear_search') ?? 'Clear search'}
+              aria-label={tManagerUi('clear_search')}
             >
-              <X size={13} strokeWidth={2.5} />
+              <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -71,12 +72,12 @@ export function ManagerNavigationSidebarSearch({
           onToggle();
           setTimeout(() => searchInputRef.current?.focus(), 150);
         }}
-        className="mgr-sidebar-search-collapsed-btn"
-        title={tManagerUi('search_navigation') ?? 'Search modules'}
-        aria-label={tManagerUi('search_navigation') ?? 'Search modules'}
+        className="mgr-sidebar-search-collapsed-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        title={tManagerUi('search_navigation')}
+        aria-label={tManagerUi('search_navigation')}
         data-testid="manager-sidebar-search-collapsed-toggle"
       >
-        <Search size={16} strokeWidth={2} />
+        <Search size={18} strokeWidth={2} aria-hidden="true" />
       </button>
     </div>
   );

@@ -88,7 +88,7 @@ export function ManagerSettingsHelpSupportTicketsTable({
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
           aria-label={`${label}, sort ${
             isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'
           }`}
@@ -96,14 +96,14 @@ export function ManagerSettingsHelpSupportTicketsTable({
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown
               size={14}
-              className="text-secondary group-hover:text-primary motion-safe:transition-colors shrink-0"
+              className="text-text-secondary group-hover:text-text-primary motion-safe:transition-colors shrink-0"
               aria-hidden="true"
             />
           )}
@@ -161,7 +161,7 @@ export function ManagerSettingsHelpSupportTicketsTable({
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead className="whitespace-nowrap">
-            <tr className="bg-surface-highlight border-b border-border text-secondary text-xs uppercase font-semibold">
+            <tr className="bg-surface-highlight border-b border-border text-text-secondary text-xs uppercase font-semibold">
               {renderSortableHeader('id', tManagerUi('ticket_id'))}
               {renderSortableHeader('subject', tManagerUi('subject'))}
               {renderSortableHeader('category', tManagerUi('category'))}
@@ -175,14 +175,14 @@ export function ManagerSettingsHelpSupportTicketsTable({
               <tr>
                 <td colSpan={6}>
                   <ManagerSettingsHelpSupportEmptyState
-                    className="p-10 text-center text-secondary"
+                    className="p-10 text-center text-text-secondary"
                     testId="manager-help-support-tickets-empty"
                   >
                     <div className="flex flex-col items-center justify-center gap-2.5 max-w-sm mx-auto">
-                      <div className="w-10 h-10 rounded-full bg-surface-highlight flex items-center justify-center text-secondary mb-1">
+                      <div className="w-10 h-10 rounded-full bg-surface-highlight flex items-center justify-center text-text-secondary mb-1">
                         <AlertCircle size={20} />
                       </div>
-                      <p className="text-sm font-medium text-primary">
+                      <p className="text-sm font-medium text-text-primary">
                         {searchQuery
                           ? 'No tickets found matching your search query.'
                           : tManagerUi('no_tickets_found')}
@@ -191,7 +191,7 @@ export function ManagerSettingsHelpSupportTicketsTable({
                         <button
                           type="button"
                           onClick={onResetFilters}
-                          className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+                          className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                         >
                           <RotateCcw size={12} />
                           <span>Reset all filters</span>
@@ -207,9 +207,9 @@ export function ManagerSettingsHelpSupportTicketsTable({
                   key={t.id}
                   className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12 motion-safe:transition-colors"
                 >
-                  <td className="p-4 text-sm font-mono font-medium text-primary">{t.id}</td>
-                  <td className="p-4 text-sm font-medium text-primary">{t.subject}</td>
-                  <td className="p-4 text-sm text-secondary">
+                  <td className="p-4 text-sm font-mono font-medium text-text-primary">{t.id}</td>
+                  <td className="p-4 text-sm font-medium text-text-primary">{t.subject}</td>
+                  <td className="p-4 text-sm text-text-secondary">
                     {t.category === 'Finance'
                       ? tManagerUi('ticket_category_finance')
                       : t.category === 'General'
@@ -236,7 +236,7 @@ export function ManagerSettingsHelpSupportTicketsTable({
                     </span>
                   </td>
                   <td className="p-4">{renderStatus(t.status)}</td>
-                  <td className="p-4 text-sm text-secondary font-mono">
+                  <td className="p-4 text-sm text-text-secondary font-mono">
                     {formatManagerHelpSupportCalendarDate(t.date, locale)}
                   </td>
                 </tr>

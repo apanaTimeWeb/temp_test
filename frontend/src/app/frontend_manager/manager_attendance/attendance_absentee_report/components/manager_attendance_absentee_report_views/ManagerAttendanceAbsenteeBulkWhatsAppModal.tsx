@@ -100,19 +100,19 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-success-bg text-white flex items-center justify-center shadow-sm">
               <MessageSquare size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="bulk-absentee-whatsapp-title" className="text-base font-bold text-foreground">
+                <h2 id="bulk-absentee-whatsapp-title" className="text-base font-bold text-text-primary">
                   Bulk Absentee WhatsApp Alerts
                 </h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-white">
                   {absentees.length} Absent Students
                 </span>
               </div>
-              <p className="text-xs text-secondary mt-0.5">
+              <p className="text-xs text-text-secondary mt-0.5">
                 Dispatch attendance notices directly to parents/students via WhatsApp click-to-chat
               </p>
             </div>
@@ -120,7 +120,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-secondary hover:text-foreground hover:bg-surface-hover motion-safe:transition-colors"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
             aria-label="Close"
           >
             <X size={18} />
@@ -132,16 +132,16 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
           {/* Progress */}
           <div className="p-3.5 rounded-xl bg-surface border border-border flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-secondary uppercase tracking-wider block">
+              <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
                 Alerts Dispatched
               </span>
-              <span className="text-sm font-bold text-foreground">
+              <span className="text-sm font-bold text-text-primary">
                 {openedCount} of {totalCount} Alerts Sent ({progressPct}%)
               </span>
             </div>
             <div className="w-32 bg-surface-highlight rounded-full h-2.5 overflow-hidden border border-border">
               <div
-                className={`bg-emerald-600 h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-slow mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPct)))}`}
+                className={`bg-success-bg h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-slow mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPct)))}`}
               />
             </div>
           </div>
@@ -149,7 +149,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
           {/* Template presets */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-semibold text-secondary">Choose Alert Template:</span>
+              <span className="text-xs font-semibold text-text-secondary">Choose Alert Template:</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {ABSENTEE_TEMPLATES.map((tmpl) => (
@@ -160,7 +160,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
                   className={`px-2.5 py-1 text-xs rounded-lg border motion-safe:transition-colors ${
                     selectedTemplate === tmpl.text
                       ? 'bg-primary text-on-primary border-primary font-semibold'
-                      : 'bg-surface border-border text-secondary hover:text-foreground'
+                      : 'bg-surface border-border text-text-secondary hover:text-text-primary'
                   }`}
                 >
                   {tmpl.label}
@@ -171,7 +171,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
 
           {/* Template textarea */}
           <div>
-            <label htmlFor="absentee-template" className="text-xs font-semibold text-secondary block mb-1">
+            <label htmlFor="absentee-template" className="text-xs font-semibold text-text-secondary block mb-1">
               Message Template:
             </label>
             <textarea maxLength={1000}
@@ -179,7 +179,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
               rows={3}
               value={selectedTemplate}
               onChange={(e) => setSelectedTemplate(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface text-text-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
             />
           </div>
 
@@ -194,12 +194,12 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
                   className="p-3 flex items-center justify-between gap-3 hover:bg-surface-hover motion-safe:transition-colors"
                 >
                   <div>
-                    <p className="text-sm font-bold text-foreground leading-tight">
+                    <p className="text-sm font-bold text-text-primary leading-tight">
                       {item.name}
                     </p>
-                    <p className="text-xs text-secondary mt-0.5">
+                    <p className="text-xs text-text-secondary mt-0.5">
                       <span className="font-mono">{item.smartId}</span> • {item.shift} •{' '}
-                      <span className={isCritical ? 'text-red-500 font-semibold' : 'text-amber-500 font-semibold'}>
+                      <span className={isCritical ? 'text-danger-text font-semibold' : 'text-warning-text font-semibold'}>
                         {item.daysAbsent} Days Absent
                       </span>{' '}
                       • Last Seen: {item.lastSeen} • Parent: {item.parentPhone}
@@ -208,7 +208,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
 
                   <div>
                     {isOpened ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success-bg text-white shadow-sm">
                         <CheckCircle2 size={13} />
                         <span>Notified</span>
                       </span>
@@ -216,7 +216,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
                       <button
                         type="button"
                         onClick={() => handleSendSingle(item)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success-bg hover:bg-success-bg text-white shadow-sm motion-safe:transition-colors cursor-pointer"
                         title={`Send attendance alert to ${item.name}'s parent`}
                       >
                         <Send size={12} />
@@ -232,8 +232,8 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
 
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-surface">
-          <div className="flex items-center gap-1.5 text-xs text-secondary">
-            <ShieldCheck size={14} className="text-emerald-600" />
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+            <ShieldCheck size={14} className="text-success-text" />
             <span>Anti-spam click-to-chat protected</span>
           </div>
 
@@ -241,7 +241,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-secondary hover:text-foreground hover:bg-surface-hover motion-safe:transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
             >
               Close
             </button>
@@ -249,7 +249,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
               <button
                 type="button"
                 onClick={onComplete}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-success-bg hover:bg-success-bg text-white shadow-sm motion-safe:transition-colors cursor-pointer"
               >
                 All Done & Dismiss
               </button>

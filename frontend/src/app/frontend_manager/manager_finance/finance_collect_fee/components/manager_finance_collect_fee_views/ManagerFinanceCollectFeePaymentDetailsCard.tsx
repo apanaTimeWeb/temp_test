@@ -67,7 +67,7 @@ export function ManagerFinanceCollectFeePaymentDetailsCard(props: ManagerFinance
     <div className="fin-card p-6 space-y-4">
       <div className="flex items-center justify-between">
         <p className="fin-section-label">{tManagerUi('payment_details')}</p>
-        <span className="text-xs text-secondary font-medium">
+        <span className="text-xs text-text-secondary font-medium">
           Mode: <strong className="text-text-primary">{props.activeCollectionLabel}</strong>
         </span>
       </div>
@@ -132,7 +132,7 @@ export function ManagerFinanceCollectFeePaymentDetailsCard(props: ManagerFinance
           type="button"
           onClick={props.onCollect}
           disabled={props.isSubmitDisabled}
-          className="fin-btn fin-btn-primary w-full py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="fin-btn fin-btn-primary w-full py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
         >
           {props.isSubmitting ? <ButtonLoader icon="hand-coins" /> : <IndianRupee size={16} />}
           <span>

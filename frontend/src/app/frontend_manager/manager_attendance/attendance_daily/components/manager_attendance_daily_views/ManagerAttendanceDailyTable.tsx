@@ -64,7 +64,7 @@ export function ManagerAttendanceDailyTable({
             <p className="font-semibold text-primary text-sm">
               No students found for {shiftLabel(shift)} shift on {dateLabel}.
             </p>
-            <p className="text-xs text-secondary mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               {tManagerUi('try_selecting_a_different_shift_or_date')}
             </p>
           </ManagerAttendanceDailyEmptyState>
@@ -84,13 +84,13 @@ export function ManagerAttendanceDailyTable({
       </div>
 
       {totalRows > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs text-secondary bg-muted">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs text-text-secondary bg-muted">
           <span>
             Showing {startItem}–{endItem} of {totalRows} student records
           </span>
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-4 w-full sm:w-auto">
             <div className="flex items-center gap-1.5">
-              <label htmlFor="daily-att-rows-per-page" className="text-xs text-secondary whitespace-nowrap">
+              <label htmlFor="daily-att-rows-per-page" className="text-xs text-text-secondary whitespace-nowrap">
                 Rows per page:
               </label>
               <select
@@ -112,7 +112,7 @@ export function ManagerAttendanceDailyTable({
                 type="button"
                 disabled={effectivePage === 0}
                 onClick={() => setPage(effectivePage - 1)}
-                className="px-3 py-1 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-secondary hover:text-primary disabled:opacity-40 cursor-pointer active:scale-95 motion-safe:transition-all shadow-2xs"
+                className="px-3 py-1 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-primary disabled:opacity-40 cursor-pointer active:scale-95 motion-safe:transition-all shadow-2xs"
               >
                 Previous
               </button>
@@ -123,7 +123,7 @@ export function ManagerAttendanceDailyTable({
                 type="button"
                 disabled={effectivePage >= pageCount - 1}
                 onClick={() => setPage(effectivePage + 1)}
-                className="px-3 py-1 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-secondary hover:text-primary disabled:opacity-40 cursor-pointer active:scale-95 motion-safe:transition-all shadow-2xs"
+                className="px-3 py-1 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-primary disabled:opacity-40 cursor-pointer active:scale-95 motion-safe:transition-all shadow-2xs"
               >
                 Next
               </button>

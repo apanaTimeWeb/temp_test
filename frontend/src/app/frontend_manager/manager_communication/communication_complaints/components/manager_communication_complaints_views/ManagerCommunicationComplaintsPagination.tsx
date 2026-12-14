@@ -24,7 +24,7 @@ export function ManagerCommunicationComplaintsPagination({
   setPage,
 }: ManagerCommunicationComplaintsPaginationProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 py-3 border-t border-border text-xs text-secondary">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 py-3 border-t border-border text-xs text-text-secondary">
       <div>
         Showing {totalRows === 0 ? 0 : startItem}–{endItem} of {totalRows} complaints
       </div>

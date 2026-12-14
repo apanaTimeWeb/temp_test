@@ -78,14 +78,14 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-success/10 text-success border border-success/20">
+            <div className="p-2.5 rounded-xl bg-success-bg text-success border border-success">
               <MessageCircle size={22} />
             </div>
             <div>
-              <h3 id="whatsapp-modal-title" className="text-lg font-bold text-primary tracking-tight">
+              <h3 id="whatsapp-modal-title" className="text-lg font-bold text-text-primary tracking-tight">
                 Send WhatsApp Reminder
               </h3>
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-text-secondary">
                 Send instant suspension notice to student's WhatsApp
               </p>
             </div>
@@ -93,7 +93,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
             title="Close dialog"
           >
             <X size={18} />
@@ -104,34 +104,34 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
         <div className="p-4 rounded-xl bg-surface border border-border space-y-2">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <User size={15} className="text-secondary" />
-              <span className="font-bold text-sm text-primary">{student.studentName}</span>
-              <span className="text-xs font-mono text-secondary">({student.smartId})</span>
+              <User size={15} className="text-text-secondary" />
+              <span className="font-bold text-sm text-text-primary">{student.studentName}</span>
+              <span className="text-xs font-mono text-text-secondary">({student.smartId})</span>
             </div>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-danger/10 text-danger border border-danger/20">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-danger-bg text-danger border border-danger">
               {student.daysOverdue} Days Overdue
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-xs text-secondary flex-wrap pt-1">
+          <div className="flex items-center gap-4 text-xs text-text-secondary flex-wrap pt-1">
             <span className="flex items-center gap-1">
-              <Armchair size={13} className="text-primary" />
-              <span>Seat: <strong className="text-primary">{student.seat}</strong> ({student.shift})</span>
+              <Armchair size={13} className="text-text-primary" />
+              <span>Seat: <strong className="text-text-primary">{student.seat}</strong> ({student.shift})</span>
             </span>
             <span className="flex items-center gap-1">
               <AlertCircle size={13} className="text-warning" />
-              <span>Suspended: <strong className="text-primary">{student.suspendedSince}</strong></span>
+              <span>Suspended: <strong className="text-text-primary">{student.suspendedSince}</strong></span>
             </span>
           </div>
         </div>
 
         {/* WhatsApp Phone Input */}
         <div className="space-y-1.5">
-          <label htmlFor="wa-student-phone" className="block text-xs font-semibold text-secondary uppercase tracking-wider">
+          <label htmlFor="wa-student-phone" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider">
             WhatsApp Mobile Number
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary pointer-events-none">
               +91
             </span>
             <input maxLength={15}
@@ -142,17 +142,17 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
               placeholder="9876543210"
               className="mgr-input !pl-11 text-xs w-full font-mono"
             />
-            <Phone size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+            <Phone size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           </div>
         </div>
 
         {/* Message Editor */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label htmlFor="wa-student-message" className="block text-xs font-semibold text-secondary uppercase tracking-wider">
+            <label htmlFor="wa-student-message" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider">
               Reminder Message Preview
             </label>
-            <span className="text-micro text-secondary">
+            <span className="text-micro text-text-secondary">
               {message.length} chars
             </span>
           </div>
@@ -161,7 +161,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
             rows={6}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full rounded-xl border border-border bg-surface p-3 text-xs text-primary leading-relaxed focus:outline-none focus:border-primary resize-y font-sans"
+            className="w-full rounded-xl border border-border bg-surface p-3 text-xs text-text-primary leading-relaxed focus:outline-none focus:border-primary resize-y font-sans"
           />
         </div>
 
@@ -170,14 +170,14 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold border border-border text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors active:scale-95"
+            className="px-4 py-2 rounded-xl text-xs font-semibold border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors active:scale-95"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary cursor-pointer motion-safe:transition-colors active:scale-95"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary cursor-pointer motion-safe:transition-colors active:scale-95"
             title="Copy message to clipboard"
           >
             <Copy size={13} />
@@ -186,7 +186,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
           <button
             type="button"
             onClick={handleSendWhatsApp}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-success hover:bg-success/90 text-primary-foreground shadow-sm cursor-pointer motion-safe:transition-all active:scale-95"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-success hover:bg-success-bg text-text-primary-foreground shadow-sm cursor-pointer motion-safe:transition-all active:scale-95"
             title="Open WhatsApp with message"
           >
             <Send size={13} />

@@ -26,7 +26,7 @@ export function ManagerSettingsBranchInfoWifiCard({
 }: ManagerSettingsBranchInfoWifiCardProps) {
   return (
     <div className="mgr-branch-wifi-surface rounded-xl border p-4 space-y-3.5 shadow-md relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-36 h-36 bg-warning/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-36 h-36 bg-warning rounded-full blur-2xl pointer-events-none" />
 
       <div className="flex items-center justify-between border-b border-border-default pb-2.5 relative z-10">
         <div className="flex items-center gap-2">
@@ -52,7 +52,7 @@ export function ManagerSettingsBranchInfoWifiCard({
         <button
           type="button"
           onClick={onOpenModal}
-          className="relative w-24 h-24 sm:w-28 sm:h-28 bg-white rounded-xl p-2 shrink-0 border-2 border-warning-border hover:border-warning motion-safe:transition-all shadow-lg group cursor-pointer flex items-center justify-center"
+          className="relative w-24 h-24 sm:w-28 sm:h-28 bg-card rounded-xl p-2 shrink-0 border-2 border-warning-border hover:border-warning motion-safe:transition-all shadow-lg group cursor-pointer flex items-center justify-center"
           title="Click to view full standee & print"
         >
           <svg
@@ -63,7 +63,7 @@ export function ManagerSettingsBranchInfoWifiCard({
             <path d={pageQrSvg.path} className="fill-black" />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-5 h-5 rounded-md bg-white border border-border-default shadow-xs flex items-center justify-center text-text-primary">
+            <div className="w-5 h-5 rounded-md bg-card border border-border-default shadow-xs flex items-center justify-center text-text-primary">
               <Wifi size={10} />
             </div>
           </div>

@@ -64,15 +64,15 @@ export function ManagerSettingsSecurityTabs({
               onClick={() => onTabChange(tab.id)}
               className={`group inline-flex items-center gap-2 border-b-2 py-3 px-3 text-xs sm:text-sm font-semibold motion-safe:transition-all whitespace-nowrap cursor-pointer ${
                 isActive
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-secondary hover:border-border hover:text-primary'
+                  ? 'border-primary text-text-primary'
+                  : 'border-transparent text-text-secondary hover:border-border hover:text-text-primary'
               }`}
               aria-current={isActive ? 'page' : undefined}
             >
               <Icon
                 size={16}
                 className={`motion-safe:transition-colors ${
-                  isActive ? 'text-primary' : 'text-secondary group-hover:text-primary'
+                  isActive ? 'text-text-primary' : 'text-text-secondary group-hover:text-text-primary'
                 }`}
               />
               <span>{tab.label}</span>
@@ -84,7 +84,7 @@ export function ManagerSettingsSecurityTabs({
                       ? 'bg-success-bg text-success'
                       : tab.badgeVariant === 'warning'
                       ? 'bg-warning-bg text-warning'
-                      : 'bg-primary-subtle text-primary'
+                      : 'bg-primary-subtle text-text-primary'
                   }`}
                 >
                   {tab.badge}

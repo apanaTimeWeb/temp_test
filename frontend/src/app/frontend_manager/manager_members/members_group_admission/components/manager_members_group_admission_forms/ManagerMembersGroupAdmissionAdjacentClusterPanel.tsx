@@ -16,18 +16,18 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
   onAllocateAdjacent,
 }: AdjacentClusterPanelProps) {
   return (
-    <div className="shrink-0 p-3 sm:p-3.5 rounded-xl border border-primary/30 bg-surface space-y-2.5">
+    <div className="shrink-0 p-3 sm:p-3.5 rounded-xl border border-primary bg-surface space-y-2.5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Armchair size={17} className="text-primary shrink-0" />
           <div>
             <div className="flex items-center gap-2">
               <h4 className="text-xs font-bold text-primary">Smart Adjacent Seat Allocation (For Friends & Groups)</h4>
-              <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary/30">
+              <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary">
                 Smart Cluster
               </span>
             </div>
-            <p className="text-micro text-secondary">
+            <p className="text-micro text-text-secondary">
               Auto-allocate contiguous desks so friends and batchmates sit side-by-side without manual search.
             </p>
           </div>
@@ -44,7 +44,7 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border">
-        <span className="text-micro text-secondary font-medium">Select Table / Zone:</span>
+        <span className="text-micro text-text-secondary font-medium">Select Table / Zone:</span>
         {MANAGER_GROUP_SEAT_CLUSTERS.map((cluster) => {
           const isSelected = selectedClusterId === cluster.id;
           const hasCapacity = cluster.seats.length >= manualRows.length;
@@ -56,7 +56,7 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
               className={`px-2.5 py-1 rounded-lg text-xs font-medium border motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${
                 isSelected
                   ? 'bg-primary-subtle border-primary text-primary font-bold'
-                  : 'bg-card border-border text-secondary hover:text-primary hover:border-border-hover'
+                  : 'bg-card border-border text-text-secondary hover:text-primary hover:border-border-hover'
               }`}
             >
               <span>{cluster.name.split(' (')[0]}</span>
@@ -73,18 +73,18 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
 
       {manualRows.some((r) => r.seatPreference && r.seatPreference !== 'Any Seat') && (
         <div className="p-2 rounded-lg bg-surface border border-border flex items-center gap-2 overflow-x-auto text-xs">
-          <span className="text-micro text-secondary font-semibold shrink-0">Assigned Desks:</span>
+          <span className="text-micro text-text-secondary font-semibold shrink-0">Assigned Desks:</span>
           <div className="flex items-center gap-1.5 shrink-0">
             {manualRows.map((row, idx) => (
               <div
                 key={row.id}
-                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-subtle border border-primary/30 text-primary font-mono text-xs font-bold"
+                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-subtle border border-primary text-primary font-mono text-xs font-bold"
               >
                 <span>{row.seatPreference || `S-${String(idx + 1).padStart(2, '0')}`}</span>
                 <span className="text-micro font-sans font-normal opacity-80 max-w-[80px] truncate">
                   ({row.name.trim() || `Student ${idx + 1}`})
                 </span>
-                {idx < manualRows.length - 1 && <span className="text-secondary font-sans font-normal ml-1">↔</span>}
+                {idx < manualRows.length - 1 && <span className="text-text-secondary font-sans font-normal ml-1">↔</span>}
               </div>
             ))}
           </div>

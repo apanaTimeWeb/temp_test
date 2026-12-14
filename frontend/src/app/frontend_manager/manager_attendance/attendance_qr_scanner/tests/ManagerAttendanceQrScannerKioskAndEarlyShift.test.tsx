@@ -1,5 +1,6 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
+import { ManagerAttendanceQrScannerHarness } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/tests/harness/ManagerAttendanceQrScannerHarness';
 import ManagerAttendanceQrScannerPage from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrScannerPage';
 
 vi.mock('sonner', () => ({
@@ -33,7 +34,11 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
   });
 
   it('launches full-screen locked kiosk mode and exits only with correct PIN', () => {
-    render(<ManagerAttendanceQrScannerPage />);
+    render(
+      <ManagerAttendanceQrScannerHarness>
+        <ManagerAttendanceQrScannerPage />
+      </ManagerAttendanceQrScannerHarness>
+    );
 
     // Click "Launch Locked Kiosk Mode"
     const kioskBtn = screen.getByRole('button', { name: /Launch Locked Kiosk Mode/i });
@@ -68,7 +73,11 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
   });
 
   it('triggers Early Shift Entry warning when evening student scans in the morning', () => {
-    render(<ManagerAttendanceQrScannerPage />);
+    render(
+      <ManagerAttendanceQrScannerHarness>
+        <ManagerAttendanceQrScannerPage />
+      </ManagerAttendanceQrScannerHarness>
+    );
 
     const input = screen.getByPlaceholderText(/e\.g\. LIB-001/i);
     // LIB-005 is assigned to Evening Shift (06:00 PM - 10:00 PM)
@@ -89,7 +98,11 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
   });
 
   it('allows Morning shift student normal check-in without early entry warning', async () => {
-    render(<ManagerAttendanceQrScannerPage />);
+    render(
+      <ManagerAttendanceQrScannerHarness>
+        <ManagerAttendanceQrScannerPage />
+      </ManagerAttendanceQrScannerHarness>
+    );
 
     const input = screen.getByPlaceholderText(/e\.g\. LIB-001/i);
     // LIB-001 is assigned to Morning Shift

@@ -1,14 +1,12 @@
 'use client';
-// RESPONSIBILITY: Render the dashboard overview recent activity component within the components feature. It does not own backend persistence or cross-feature business logic.
-// RESPONSIBILITY: Render the dashboard overview recent activity component within the components feature. It does not own backend persistence or cross-feature business logic.
+// RESPONSIBILITY: Render the dashboard overview recent admissions and enquiries cards with PII phone masking.
 import { ManagerDashboardOverviewEmptyState } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/ManagerDashboardOverviewEmptyState';
 import type { ManagerDashboardOverviewRecentActivityProps } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewComponentTypes';
 import { createManagerDashboardRecentEnquiryKeys } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/utils/ManagerDashboardOverviewRecentEnquiryKeys';
 import { maskManagerDashboardPhone } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/utils/ManagerDashboardOverviewUtilities';
-import { ArrowUpRight,Phone,PhoneCall,UserCheck } from 'lucide-react';
+import { ArrowUpRight, Phone, PhoneCall, UserCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-export type { ManagerDashboardOverviewRecentActivityProps };
 
 export function ManagerDashboardOverviewRecentActivity({
   admissions,
@@ -39,13 +37,13 @@ export function ManagerDashboardOverviewRecentActivity({
       case 'Afternoon':
         return 'bg-warning-bg text-warning-text border-border';
       case 'Evening':
-        return 'bg-info-bg text-info border-border';
+        return 'bg-info-bg text-info-text border-border';
       case 'Night':
-        return 'bg-primary-subtle text-primary border-border';
+        return 'bg-primary-subtle text-primary-text border-border';
       case 'Full Day':
-        return 'bg-accent/15 text-accent border-border';
+        return 'bg-purple-bg text-purple-text border-border';
       default:
-        return 'bg-muted text-muted-foreground border-border';
+        return 'bg-card text-text-secondary border-border';
     }
   };
 
@@ -63,16 +61,16 @@ export function ManagerDashboardOverviewRecentActivity({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'New':
-        return 'bg-info-bg text-info border-border';
+        return 'bg-info-bg text-info-text border-border';
       case 'Interested':
         return 'bg-warning-bg text-warning-text border-border';
       case 'Visited':
       case 'Converted':
-        return 'bg-success-bg text-success border-border';
+        return 'bg-success-bg text-success-text border-border';
       case 'Lost':
-        return 'bg-danger-bg text-danger border-border';
+        return 'bg-danger-bg text-danger-text border-border';
       default:
-        return 'bg-muted text-muted-foreground border-border';
+        return 'bg-card text-text-secondary border-border';
     }
   };
 

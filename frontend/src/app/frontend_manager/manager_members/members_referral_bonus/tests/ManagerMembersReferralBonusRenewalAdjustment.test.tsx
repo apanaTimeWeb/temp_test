@@ -10,7 +10,7 @@ import {
   parseReferrerInfo,
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusRenewalAdjustment';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
+import { ManagerMembersReferralBonusHarness } from '@/app/frontend_manager/manager_members/members_referral_bonus/tests/harness/ManagerMembersReferralBonusHarness';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 
 describe('ManagerMembersReferralBonusRenewalAdjustment', () => {
@@ -98,9 +98,9 @@ describe('ManagerMembersReferralBonusRenewalAdjustment', () => {
         requestId: 'test-referrals-list',
       });
       render(
-        <NextIntlClientProvider locale="en" messages={messages}>
+        <ManagerMembersReferralBonusHarness>
           <ManagerMembersReferralBonusReferralsClient />
-        </NextIntlClientProvider>
+        </ManagerMembersReferralBonusHarness>
       );
 
       // Verify the Apply to Renewal button is rendered for unadjusted rows

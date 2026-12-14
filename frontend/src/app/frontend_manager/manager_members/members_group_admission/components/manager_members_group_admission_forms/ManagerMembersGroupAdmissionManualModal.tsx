@@ -136,7 +136,7 @@ export function ManagerMembersGroupAdmissionManualModal({
               <Users2 size={22} className="text-primary shrink-0" />
               <span>Manual Group Admission Application</span>
             </h2>
-            <p className="text-xs text-secondary mt-0.5">Physical admission form simulation for batch/group enrollments</p>
+            <p className="text-xs text-text-secondary mt-0.5">Physical admission form simulation for batch/group enrollments</p>
           </div>
           <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3">
             <div className="flex bg-floating p-1 rounded-lg border border-border text-xs">
@@ -144,7 +144,7 @@ export function ManagerMembersGroupAdmissionManualModal({
                 type="button"
                 onClick={() => setViewStyle('card')}
                 className={`px-2.5 py-1 rounded-md font-medium flex items-center gap-1.5 motion-safe:transition-colors ${
-                  viewStyle === 'card' ? 'bg-card text-primary shadow-xs' : 'text-secondary hover:text-primary'
+                  viewStyle === 'card' ? 'bg-card text-primary shadow-xs' : 'text-text-secondary hover:text-primary'
                 }`}
               >
                 <LayoutList size={13} /> Detailed Form View
@@ -153,13 +153,13 @@ export function ManagerMembersGroupAdmissionManualModal({
                 type="button"
                 onClick={() => setViewStyle('table')}
                 className={`px-2.5 py-1 rounded-md font-medium flex items-center gap-1.5 motion-safe:transition-colors ${
-                  viewStyle === 'table' ? 'bg-card text-primary shadow-xs' : 'text-secondary hover:text-primary'
+                  viewStyle === 'table' ? 'bg-card text-primary shadow-xs' : 'text-text-secondary hover:text-primary'
                 }`}
               >
                 <SlidersHorizontal size={13} /> Compact Roster
               </button>
             </div>
-            <button type="button" onClick={onClose} className="text-secondary hover:text-primary p-1 rounded" aria-label="Close modal">
+            <button type="button" onClick={onClose} className="text-text-secondary hover:text-primary p-1 rounded" aria-label="Close modal">
               <X size={20} />
             </button>
           </div>

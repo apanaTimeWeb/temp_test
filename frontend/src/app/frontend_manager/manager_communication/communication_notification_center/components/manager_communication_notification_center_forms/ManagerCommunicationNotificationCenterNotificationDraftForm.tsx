@@ -93,15 +93,15 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   return (
     <div className="motion-safe:transition-all motion-safe:duration-base max-w-3xl">
       <div className="pb-4 border-b border-border mb-6">
-        <h2 className="text-lg sm:text-xl font-bold text-primary">{tManagerUi('send_member_notification')}</h2>
-        <p className="text-xs sm:text-sm text-secondary mt-0.5">
+        <h2 className="text-lg sm:text-xl font-bold text-text-primary">{tManagerUi('send_member_notification')}</h2>
+        <p className="text-xs sm:text-sm text-text-secondary mt-0.5">
           {tManagerUi('manually_trigger_alerts_or_custom_messages_to_specific_l_3244a3')}
         </p>
       </div>
 
       {draftFeedback && (
         <div
-          className="mb-5 rounded-xl border border-success/25 bg-success/10 p-3.5 text-xs sm:text-sm text-success flex items-center gap-2.5 font-semibold motion-safe:animate-fade-in"
+          className="mb-5 rounded-xl border border-success bg-success-bg p-3.5 text-xs sm:text-sm text-success flex items-center gap-2.5 font-semibold motion-safe:animate-fade-in"
           role="status"
           aria-live="polite"
           data-testid="manager-communication-notification-draft-feedback"
@@ -113,8 +113,8 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
 
       <form onSubmit={onValidateNotificationDraft} noValidate className="space-y-5">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="manager-notification-recipient" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary">
-            <span className="w-5 h-5 rounded-md bg-primary/10 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+          <label htmlFor="manager-notification-recipient" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-text-primary">
+            <span className="w-5 h-5 rounded-md bg-primary-soft border border-primary text-text-primary flex items-center justify-center shrink-0">
               <User size={12} />
             </span>
             <span>{tManagerUi('recipient_member_id_or_name')}</span>
@@ -135,8 +135,8 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="manager-notification-type" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary">
-            <span className="w-5 h-5 rounded-md bg-warning/10 border border-warning/25 text-warning flex items-center justify-center shrink-0">
+          <label htmlFor="manager-notification-type" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-text-primary">
+            <span className="w-5 h-5 rounded-md bg-warning-bg border border-warning text-warning flex items-center justify-center shrink-0">
               <Layers size={12} />
             </span>
             <span>{tManagerUi('message_type')}</span>
@@ -171,7 +171,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
         {notificationFieldError('channel')}
 
         {selectedNotificationChannel === 'WhatsApp' && (
-          <div className="p-3.5 bg-success/10 border border-success/25 rounded-xl flex gap-3 text-success text-xs sm:text-sm">
+          <div className="p-3.5 bg-success-bg border border-success rounded-xl flex gap-3 text-success text-xs sm:text-sm">
             <Smartphone size={16} className="shrink-0 mt-0.5 text-success" aria-hidden="true" />
             <p className="leading-relaxed">
               WhatsApp dispatch will use the verified student mobile number with instant two-way delivery report.
@@ -181,14 +181,14 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
 
         <div className="flex flex-col gap-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <label htmlFor="manager-notification-message" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary">
-              <span className="w-5 h-5 rounded-md bg-info/10 border border-info/25 text-info flex items-center justify-center shrink-0">
+            <label htmlFor="manager-notification-message" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-text-primary">
+              <span className="w-5 h-5 rounded-md bg-info-bg border border-info text-info flex items-center justify-center shrink-0">
                 <MessageSquare size={12} />
               </span>
               <span>{tManagerUi('message_content')}</span>
               <span className="text-danger font-bold">*</span>
             </label>
-            <span className="text-xs text-secondary font-mono">{messageValue.length} / 1000 characters</span>
+            <span className="text-xs text-text-secondary font-mono">{messageValue.length} / 1000 characters</span>
           </div>
 
           <ManagerCommunicationNotificationCenterQuickTemplates onApplyTemplate={handleApplyTemplate} />
@@ -212,7 +212,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             <button
               type="button"
               onClick={handleClearForm}
-              className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-11 px-4 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-all cursor-pointer flex-1 sm:flex-initial"
+              className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-11 px-4 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-all cursor-pointer flex-1 sm:flex-initial"
             >
               <RotateCcw size={14} />
               <span>Clear</span>
@@ -220,7 +220,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             <button
               type="button"
               onClick={() => setIsFlyerOpen(true)}
-              className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-11 px-4 rounded-xl border border-warning/30 bg-warning/10 hover:bg-warning/20 text-warning motion-safe:transition-all cursor-pointer flex-1 sm:flex-initial"
+              className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-11 px-4 rounded-xl border border-warning bg-warning-bg hover:bg-warning-bg text-warning motion-safe:transition-all cursor-pointer flex-1 sm:flex-initial"
               title="Convert this draft into an official printable A4 noticeboard flyer"
             >
               <Printer size={14} className="text-warning" />
@@ -230,7 +230,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
 
           <button
             type="submit"
-            className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold h-11 px-8 rounded-xl shadow-md cursor-pointer motion-safe:transition-all w-full sm:w-auto bg-primary text-primary-foreground hover:opacity-95"
+            className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold h-11 px-8 rounded-xl shadow-md cursor-pointer motion-safe:transition-all w-full sm:w-auto bg-primary text-text-primary-foreground hover:opacity-95"
           >
             <Send size={15} aria-hidden="true" />
             <span>Send Notification</span>

@@ -89,7 +89,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-add-expense-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -97,20 +97,20 @@ export function ManagerAccountsExpensesAddExpenseModal({
       <div className="bg-card border border-border rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-fast">
         <div className="flex items-center justify-between p-5 border-b border-border bg-surface-highlight">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary-subtle text-primary border border-border flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-primary-subtle text-text-primary border border-border flex items-center justify-center">
               <Receipt size={18} />
             </div>
             <div>
-              <h3 id="modal-add-expense-title" className="font-bold text-primary text-base">
+              <h3 id="modal-add-expense-title" className="font-bold text-text-primary text-base">
                 Record Operational Expense
               </h3>
-              <p className="text-micro text-secondary">Log branch disbursement voucher into general ledger</p>
+              <p className="text-micro text-text-secondary">Log branch disbursement voucher into general ledger</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -119,13 +119,13 @@ export function ManagerAccountsExpensesAddExpenseModal({
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-5 sm:p-6 space-y-4" noValidate>
           <div>
-            <label htmlFor="expense-category-select" className="text-xs font-semibold text-secondary block mb-1">
+            <label htmlFor="expense-category-select" className="text-xs font-semibold text-text-secondary block mb-1">
               Expense Category <span className="text-destructive">*</span>
             </label>
             <select
               id="expense-category-select"
               {...register('category')}
-              className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-primary outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-text-primary outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring cursor-pointer"
             >
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -141,7 +141,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
           </div>
 
           <div>
-            <label htmlFor="expense-description-input" className="text-xs font-semibold text-secondary block mb-1">
+            <label htmlFor="expense-description-input" className="text-xs font-semibold text-text-secondary block mb-1">
               Description / Purpose <span className="text-destructive">*</span>
             </label>
             <input
@@ -151,7 +151,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
               placeholder="e.g. Broadband recharge, RO filter service, Study hall cleaning..."
               {...register('description')}
               aria-invalid={Boolean(errors.description)}
-              className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-primary outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-text-primary outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring"
             />
             {errors.description && (
               <p className="text-xs text-destructive mt-1" role="alert">
@@ -162,11 +162,11 @@ export function ManagerAccountsExpensesAddExpenseModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="expense-amount-input" className="text-xs font-semibold text-secondary block mb-1">
+              <label htmlFor="expense-amount-input" className="text-xs font-semibold text-text-secondary block mb-1">
                 Amount (INR) <span className="text-destructive">*</span>
               </label>
               <div className="relative">
-                <IndianRupee size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary" aria-hidden="true" />
+                <IndianRupee size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
                 <input
                   maxLength={30}
                   id="expense-amount-input"
@@ -176,7 +176,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
                   placeholder="0.00"
                   {...register('amount')}
                   aria-invalid={Boolean(errors.amount)}
-                  className="w-full pl-8 pr-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-primary outline-none focus:border-primary font-bold font-mono"
+                  className="w-full pl-8 pr-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-text-primary outline-none focus:border-primary font-bold font-mono"
                 />
               </div>
               {errors.amount && (
@@ -187,8 +187,8 @@ export function ManagerAccountsExpensesAddExpenseModal({
             </div>
 
             <div>
-              <label htmlFor="expense-voucher-input" className="text-xs font-semibold text-secondary block mb-1">
-                Bill / Voucher # <span className="font-normal text-xs text-secondary">(Optional)</span>
+              <label htmlFor="expense-voucher-input" className="text-xs font-semibold text-text-secondary block mb-1">
+                Bill / Voucher # <span className="font-normal text-xs text-text-secondary">(Optional)</span>
               </label>
               <input
                 maxLength={30}
@@ -196,7 +196,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
                 type="text"
                 placeholder="e.g. V-9901, REC-441"
                 {...register('voucherNo')}
-                className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-primary outline-none focus:border-primary"
+                className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-text-primary outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -208,7 +208,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
           />
 
           <div>
-            <label htmlFor="expense-paidby-input" className="text-xs font-semibold text-secondary block mb-1">
+            <label htmlFor="expense-paidby-input" className="text-xs font-semibold text-text-secondary block mb-1">
               Disbursed By (Staff / Manager Name)
             </label>
             <input
@@ -217,7 +217,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
               type="text"
               placeholder="e.g. Branch Manager Satyam"
               {...register('paidBy')}
-              className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-primary outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-text-primary outline-none focus:border-primary"
             />
           </div>
 
@@ -225,14 +225,14 @@ export function ManagerAccountsExpensesAddExpenseModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-secondary hover:text-primary cursor-pointer shadow-xs motion-safe:transition-colors"
+              className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer shadow-xs motion-safe:transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-text-primary-foreground text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
             >
               {isSubmitting ? <ButtonLoader icon="receipt" /> : <CheckCircle size={14} />}
               <span>{isSubmitting ? 'Recording...' : 'Record Expense'}</span>

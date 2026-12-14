@@ -14,7 +14,7 @@ export const NOTIFICATION_CHANNELS = [
     activeBox: 'border-success font-bold',
     activeIcon: 'text-success',
     badge: 'Popular',
-    badgeColor: 'bg-success/20 text-success border-success/40',
+    badgeColor: 'bg-success-bg text-success border-success',
   },
   {
     id: 'SMS',
@@ -25,7 +25,7 @@ export const NOTIFICATION_CHANNELS = [
     activeBox: 'border-warning font-bold',
     activeIcon: 'text-warning',
     badge: 'Direct',
-    badgeColor: 'bg-warning/20 text-warning border-warning/40',
+    badgeColor: 'bg-warning-bg text-warning border-warning',
   },
   {
     id: 'Email',
@@ -36,7 +36,7 @@ export const NOTIFICATION_CHANNELS = [
     activeBox: 'border-info font-bold',
     activeIcon: 'text-info',
     badge: 'Official',
-    badgeColor: 'bg-info/20 text-info border-info/40',
+    badgeColor: 'bg-info-bg text-info border-info',
   },
 ] as const;
 
@@ -57,15 +57,15 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
       <div className="flex items-center justify-between">
         <label
           htmlFor="manager-notification-channel"
-          className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary"
+          className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-text-primary"
         >
-          <span className="w-5 h-5 rounded-md bg-success/10 border border-success/25 text-success flex items-center justify-center shrink-0">
+          <span className="w-5 h-5 rounded-md bg-success-bg border border-success text-success flex items-center justify-center shrink-0">
             <Smartphone size={12} />
           </span>
           <span>{tManagerUi('message_channel')}</span>
           <span className="text-danger font-bold">*</span>
         </label>
-        <span className="text-micro text-secondary">Click a box to select dispatch route</span>
+        <span className="text-micro text-text-secondary">Click a box to select dispatch route</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -79,27 +79,27 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
               className={`relative flex flex-col p-3.5 rounded-2xl border text-left cursor-pointer motion-safe:transition-all ${
                 isSelected
                   ? `${ch.activeGlowClass} ${ch.activeBox}`
-                  : 'bg-card border-border text-secondary hover:border-border-focus hover:bg-card hover:text-primary'
+                  : 'bg-card border-border text-text-secondary hover:border-border-focus hover:bg-card hover:text-text-primary'
               }`}
               aria-pressed={isSelected}
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <ch.icon size={17} className={isSelected ? ch.activeIcon : 'text-secondary'} />
-                  <span className="font-bold text-xs sm:text-sm text-primary">{ch.label}</span>
+                  <ch.icon size={17} className={isSelected ? ch.activeIcon : 'text-text-secondary'} />
+                  <span className="font-bold text-xs sm:text-sm text-text-primary">{ch.label}</span>
                 </div>
                 {isSelected ? (
                   <span className="w-5 h-5 rounded-full bg-primary-subtle border border-border flex items-center justify-center shrink-0">
-                    <Check size={11} className="text-primary font-bold" />
+                    <Check size={11} className="text-text-primary font-bold" />
                   </span>
                 ) : (
                   <span className="w-5 h-5 rounded-full border border-border shrink-0" />
                 )}
               </div>
-              <p className="text-micro text-secondary leading-snug">{ch.subtitle}</p>
+              <p className="text-micro text-text-secondary leading-snug">{ch.subtitle}</p>
               <span
                 className={`mt-2 self-start text-micro font-bold px-1.5 py-0.5 rounded-md border ${
-                  isSelected ? ch.badgeColor : 'bg-surface border-border text-secondary'
+                  isSelected ? ch.badgeColor : 'bg-surface border-border text-text-secondary'
                 }`}
               >
                 {ch.badge}

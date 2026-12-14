@@ -18,7 +18,7 @@ export function ManagerCommunicationComplaintsLocationPriorityFields({
 }: ManagerCommunicationComplaintsLocationPriorityFieldsProps) {
   return (
     <>
-      <div className="p-3 rounded-xl bg-warning/5 border border-warning/20 space-y-2">
+      <div className="p-3 rounded-xl bg-warning-bg border border-warning space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <label className="font-bold text-warning flex items-center gap-1.5">
             <Armchair size={13} className="text-warning" />
@@ -30,13 +30,13 @@ export function ManagerCommunicationComplaintsLocationPriorityFields({
           maxLength={100}
           type="text"
           required
-          className="mgr-input text-xs font-semibold border-warning/30 focus:border-warning"
+          className="mgr-input text-xs font-semibold border-warning focus:border-warning"
           placeholder="e.g. Seat S-14 (Hall A) or Discussion Room"
           value={seatTag}
           onChange={(e) => onSeatTagChange(e.target.value)}
         />
         <div className="flex flex-wrap gap-1.5 pt-0.5">
-          <span className="text-micro text-secondary self-center mr-1">Quick Tag:</span>
+          <span className="text-micro text-text-secondary self-center mr-1">Quick Tag:</span>
           {QUICK_LOCATION_TAGS.map((tag) => (
             <button
               key={tag}
@@ -44,8 +44,8 @@ export function ManagerCommunicationComplaintsLocationPriorityFields({
               onClick={() => onSeatTagChange(tag)}
               className={`text-micro px-2 py-0.5 rounded-md border font-mono motion-safe:transition-colors cursor-pointer ${
                 seatTag === tag
-                  ? 'bg-warning/20 text-warning border-warning/50 font-bold'
-                  : 'bg-card text-secondary border-border hover:border-warning/30 hover:text-primary'
+                  ? 'bg-warning-bg text-warning border-warning font-bold'
+                  : 'bg-card text-text-secondary border-border hover:border-warning hover:text-text-primary'
               }`}
             >
               + {tag}
@@ -55,15 +55,15 @@ export function ManagerCommunicationComplaintsLocationPriorityFields({
       </div>
 
       <div className="space-y-1">
-        <label className="font-semibold text-primary block">Priority Level</label>
+        <label className="font-semibold text-text-primary block">Priority Level</label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => onPriorityChange('Normal')}
             className={`p-2.5 rounded-xl border text-left cursor-pointer motion-safe:transition-all flex items-center gap-2 ${
               priority === 'Normal'
-                ? 'font-bold bg-success/15 border-success text-success shadow-sm'
-                : 'bg-card border-border text-secondary hover:border-border-focus hover:text-primary'
+                ? 'font-bold bg-success-bg border-success text-success shadow-sm'
+                : 'bg-card border-border text-text-secondary hover:border-border-focus hover:text-text-primary'
             }`}
             aria-pressed={priority === 'Normal'}
           >
@@ -76,8 +76,8 @@ export function ManagerCommunicationComplaintsLocationPriorityFields({
             onClick={() => onPriorityChange('Urgent')}
             className={`p-2.5 rounded-xl border text-left cursor-pointer motion-safe:transition-all flex items-center gap-2 ${
               priority === 'Urgent'
-                ? 'font-bold bg-danger/15 border-danger text-danger shadow-sm'
-                : 'bg-card border-border text-secondary hover:border-border-focus hover:text-primary'
+                ? 'font-bold bg-danger-bg border-danger text-danger shadow-sm'
+                : 'bg-card border-border text-text-secondary hover:border-border-focus hover:text-text-primary'
             }`}
             aria-pressed={priority === 'Urgent'}
           >

@@ -28,20 +28,20 @@ export function ManagerSettingsHelpSupportAnnouncements({
     if (ann.id === 'late-fees' || ann.tagKey.includes('new_feature')) {
       return {
         icon: <Megaphone size={12} className="shrink-0 text-success" />,
-        badgeClass: 'bg-success-bg text-success border-success/30',
+        badgeClass: 'bg-success-bg text-success border-success',
         cardBorder: 'border-l-4 border-l-success',
       };
     }
     if (ann.id === 'maintenance' || ann.tagKey.includes('maintenance')) {
       return {
         icon: <Wrench size={12} className="shrink-0 text-warning" />,
-        badgeClass: 'bg-warning-bg text-warning border-warning/30',
+        badgeClass: 'bg-warning-bg text-warning border-warning',
         cardBorder: 'border-l-4 border-l-warning',
       };
     }
     return {
       icon: <Layers size={12} className="shrink-0 text-info" />,
-      badgeClass: 'bg-info-bg text-info border-info/30',
+      badgeClass: 'bg-info-bg text-info border-info',
       cardBorder: 'border-l-4 border-l-info',
     };
   };
@@ -50,7 +50,7 @@ export function ManagerSettingsHelpSupportAnnouncements({
     <div className="max-w-4xl space-y-6 motion-safe:transition-all motion-safe:duration-base">
       {/* Notice Banner */}
       <div
-        className="flex items-start sm:items-center gap-3 p-3.5 rounded-xl bg-warning-bg border border-warning/20 text-xs text-warning"
+        className="flex items-start sm:items-center gap-3 p-3.5 rounded-xl bg-warning-bg border border-warning text-xs text-warning"
         role="status"
       >
         <AlertCircle size={16} className="shrink-0 mt-0.5 sm:mt-0 text-warning" />
@@ -60,12 +60,12 @@ export function ManagerSettingsHelpSupportAnnouncements({
       {/* Announcements Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-primary-subtle border border-border flex items-center justify-center text-primary">
+          <div className="w-8 h-8 rounded-lg bg-primary-subtle border border-border flex items-center justify-center text-text-primary">
             <Megaphone size={16} />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-primary">Platform Announcements</h2>
-            <p className="text-xs text-secondary">
+            <h2 className="text-sm font-bold text-text-primary">Platform Announcements</h2>
+            <p className="text-xs text-text-secondary">
               Latest system updates, operational alerts, and feature rollouts
             </p>
           </div>
@@ -94,23 +94,23 @@ export function ManagerSettingsHelpSupportAnnouncements({
                     <span>{tManagerUi(ann.tagKey)}</span>
                   </span>
                   {idx === 0 && (
-                    <span className="text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-border">
+                    <span className="text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-text-primary border border-border">
                       Latest
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-secondary font-mono">
-                  <Calendar size={13} className="text-secondary" />
+                <div className="flex items-center gap-1.5 text-xs text-text-secondary font-mono">
+                  <Calendar size={13} className="text-text-secondary" />
                   <span>{formatManagerHelpSupportCalendarDate(ann.date, locale)}</span>
                 </div>
               </div>
 
               {/* Title & Description */}
-              <h3 className="text-base md:text-lg font-bold text-primary mb-2 group-hover:text-primary motion-safe:transition-colors">
+              <h3 className="text-base md:text-lg font-bold text-text-primary mb-2 group-hover:text-text-primary motion-safe:transition-colors">
                 {tManagerUi(ann.titleKey)}
               </h3>
-              <p className="text-sm text-secondary leading-relaxed font-normal">
+              <p className="text-sm text-text-secondary leading-relaxed font-normal">
                 {tManagerUi(ann.descriptionKey)}
               </p>
             </div>

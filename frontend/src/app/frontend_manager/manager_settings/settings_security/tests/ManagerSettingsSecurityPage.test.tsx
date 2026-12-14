@@ -2,6 +2,7 @@
 import { fireEvent,render,screen,waitFor } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 import { ManagerSettingsSecurityMain } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityMain';
+import { ManagerSettingsSecurityHarness } from './harness/ManagerSettingsSecurityHarness';
 import type { ManagerActiveSession, ManagerLoginHistoryEntry, ManagerProfileInfo } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 
 const TEST_PROFILE: ManagerProfileInfo = {
@@ -76,7 +77,11 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('renders header, manager profile info, and security badges', async () => {
-    render(<ManagerSettingsSecurityMain />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain />
+      </ManagerSettingsSecurityHarness>
+    );
 
     // Header info
     expect(await screen.findByText('Rajesh Kumar')).toBeInTheDocument();
@@ -87,7 +92,11 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('allows navigating between all 4 security tabs', async () => {
-    render(<ManagerSettingsSecurityMain />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain />
+      </ManagerSettingsSecurityHarness>
+    );
 
     // Default tab is Password
     expect(screen.getByText('Change Password')).toBeInTheDocument();
@@ -109,7 +118,11 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('validates password requirements and toggles visibility', async () => {
-    render(<ManagerSettingsSecurityMain initialTab="password" />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain initialTab="password" />
+      </ManagerSettingsSecurityHarness>
+    );
 
     const currentInput = screen.getByLabelText(/^Current Password/i);
     const newInput = screen.getByLabelText(/^New Password/i);
@@ -131,7 +144,11 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('handles 2FA setup initiation, QR rendering, secret copy, and verification', async () => {
-    render(<ManagerSettingsSecurityMain initialTab="2fa" />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain initialTab="2fa" />
+      </ManagerSettingsSecurityHarness>
+    );
 
     // Initially 2FA is OFF
     expect(screen.getByText('Two-Factor Authentication is OFF')).toBeInTheDocument();
@@ -165,7 +182,11 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('renders active sessions, allows revoking a single remote session, and bulk logout', async () => {
-    render(<ManagerSettingsSecurityMain initialTab="sessions" />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain initialTab="sessions" />
+      </ManagerSettingsSecurityHarness>
+    );
 
     // Should render the devices after async load
     expect(await screen.findByText(/Dell OptiPlex 7090/)).toBeInTheDocument();
@@ -202,7 +223,11 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('filters login history entries by status', async () => {
-    render(<ManagerSettingsSecurityMain initialTab="history" />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain initialTab="history" />
+      </ManagerSettingsSecurityHarness>
+    );
 
     // Initially all 5 logs shown after async load
     expect(screen.getByText('Recent Login Activity')).toBeInTheDocument();

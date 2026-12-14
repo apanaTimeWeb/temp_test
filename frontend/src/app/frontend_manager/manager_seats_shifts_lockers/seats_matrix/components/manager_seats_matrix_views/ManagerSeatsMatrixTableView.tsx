@@ -61,18 +61,18 @@ export function ManagerSeatsMatrixTableView({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -83,12 +83,12 @@ export function ManagerSeatsMatrixTableView({
     <div className="bg-card border border-border rounded-2xl p-3.5 sm:p-5 space-y-4 shadow-sm">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-border pb-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-primary">Seat Directory & Roster Table</h2>
-          <p className="text-xs text-secondary mt-0.5">
+          <h2 className="text-lg sm:text-xl font-bold text-text-primary">Seat Directory & Roster Table</h2>
+          <p className="text-xs text-text-secondary mt-0.5">
             Unified tabular seat registry with instant allocation & maintenance controls
           </p>
         </div>
-        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface border border-border text-secondary shrink-0">
+        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface border border-border text-text-secondary shrink-0">
           {filteredTableSeats.length} seats registered
         </span>
       </div>
@@ -96,7 +96,7 @@ export function ManagerSeatsMatrixTableView({
       <div className="w-full overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
         <table className="mgr-table min-w-[680px] w-full text-left text-sm">
           <thead className="whitespace-nowrap">
-            <tr className="border-b border-border bg-floating text-secondary text-xs uppercase font-semibold">
+            <tr className="border-b border-border bg-floating text-text-secondary text-xs uppercase font-semibold">
               {renderSortableHeader('id', 'Seat ID', 'w-1/12')}
               {renderSortableHeader('wing', 'Wing / Zone', 'w-2/12')}
               {renderSortableHeader('shift', 'Shift', 'w-2/12')}
@@ -109,15 +109,15 @@ export function ManagerSeatsMatrixTableView({
           <tbody>
             {paginatedTableSeats.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-secondary">
+                <td colSpan={7} className="py-8 text-center text-text-secondary">
                   No seats matching current criteria.
                 </td>
               </tr>
             ) : (
               paginatedTableSeats.map((seat) => (
                 <tr key={seat.uuid || seat.id} className="border-b border-border hover:bg-surface-hover motion-safe:transition-colors">
-                  <td className="py-3 px-4 font-mono font-bold text-primary">{seat.id}</td>
-                  <td className="py-3 px-4 text-secondary text-xs">{seat.wing || 'North Reading Hall (AC)'}</td>
+                  <td className="py-3 px-4 font-mono font-bold text-text-primary">{seat.id}</td>
+                  <td className="py-3 px-4 text-text-secondary text-xs">{seat.wing || 'North Reading Hall (AC)'}</td>
                   <td className="py-3 px-4 text-xs">{shiftLabel(seat.shift)}</td>
                   <td className="py-3 px-4">
                     <span
@@ -128,8 +128,8 @@ export function ManagerSeatsMatrixTableView({
                           : seat.status === 'expiring'
                             ? 'bg-warning-bg text-warning border border-warning-border'
                             : seat.status === 'maintenance'
-                              ? 'bg-secondary/15 text-secondary border border-border'
-                              : 'bg-floating text-secondary border border-border'
+                              ? 'bg-secondary text-text-secondary border border-border'
+                              : 'bg-floating text-text-secondary border border-border'
                         }`}
                     >
                       {seat.status === 'free'
@@ -147,46 +147,46 @@ export function ManagerSeatsMatrixTableView({
                     {seat.student ? (
                       <div className="flex items-center justify-between group max-w-[200px]">
                         <div>
-                          <button type="button" onClick={() => (onViewStudentProfile ? onViewStudentProfile(seat) : onSelectSeat(seat))} className="font-semibold text-primary block leading-tight hover:text-primary hover:underline text-left cursor-pointer motion-safe:transition-colors" title={`Preview Profile & KYC of ${seat.student}`}>
+                          <button type="button" onClick={() => (onViewStudentProfile ? onViewStudentProfile(seat) : onSelectSeat(seat))} className="font-semibold text-text-primary block leading-tight hover:text-text-primary hover:underline text-left cursor-pointer motion-safe:transition-colors" title={`Preview Profile & KYC of ${seat.student}`}>
                             {seat.student}
                           </button>
-                          <span className="text-xs text-secondary font-mono">{seat.smartId || '—'}</span>
+                          <span className="text-xs text-text-secondary font-mono">{seat.smartId || '—'}</span>
                         </div>
                         {onViewStudentProfile && (
-                          <button type="button" onClick={() => onViewStudentProfile(seat)} title={`Directly View Profile & KYC of ${seat.student}`} className="opacity-70 group-hover:opacity-100 p-1 rounded-md text-primary hover:bg-primary-subtle motion-safe:transition-all cursor-pointer ml-1.5 shrink-0">
+                          <button type="button" onClick={() => onViewStudentProfile(seat)} title={`Directly View Profile & KYC of ${seat.student}`} className="opacity-70 group-hover:opacity-100 p-1 rounded-md text-text-primary hover:bg-primary-subtle motion-safe:transition-all cursor-pointer ml-1.5 shrink-0">
                             <ShieldCheck size={14} />
                           </button>
                         )}
                       </div>
                     ) : (
-                      <span className="text-secondary text-xs italic">— Unassigned —</span>
+                      <span className="text-text-secondary text-xs italic">— Unassigned —</span>
                     )}
                   </td>
                   <td className="py-3 px-4">
                     {seat.student && seat.studentGender ? (
                       <span
                         className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full font-semibold border ${seat.studentGender === 'Female'
-                          ? 'bg-primary-subtle text-primary border-border'
-                          : 'bg-surface text-secondary border-border'
+                          ? 'bg-primary-subtle text-text-primary border-border'
+                          : 'bg-surface text-text-secondary border-border'
                           }`}
                       >
                         {seat.studentGender === 'Female' ? '👩 Female' : '👨 Male'}
                       </span>
                     ) : (
-                      <span className="text-secondary text-xs">—</span>
+                      <span className="text-text-secondary text-xs">—</span>
                     )}
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center gap-1.5 justify-end">
                       {seat.student && onViewStudentProfile && (
-                        <button type="button" onClick={() => onViewStudentProfile(seat)} className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg text-primary hover:bg-primary-subtle border border-primary/20 motion-safe:transition-all cursor-pointer" title={`Direct Profile & KYC of ${seat.student}`}>
+                        <button type="button" onClick={() => onViewStudentProfile(seat)} className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg text-text-primary hover:bg-primary-subtle border border-primary motion-safe:transition-all cursor-pointer" title={`Direct Profile & KYC of ${seat.student}`}>
                           <ShieldCheck size={12} /><span className="hidden sm:inline">Profile</span>
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => onSelectSeat(seat)}
-                        className="mgr-btn-ghost text-xs px-2.5 py-1 text-primary hover:text-info cursor-pointer"
+                        className="mgr-btn-ghost text-xs px-2.5 py-1 text-text-primary hover:text-info cursor-pointer"
                       >
                         Manage
                       </button>
@@ -200,21 +200,21 @@ export function ManagerSeatsMatrixTableView({
       </div>
 
       {/* Table Pagination */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-border text-xs text-secondary">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-border text-xs text-text-secondary">
         <span>
           Showing {filteredTableSeats.length === 0 ? 0 : page * pageSize + 1}–
           {Math.min((page + 1) * pageSize, filteredTableSeats.length)} of {filteredTableSeats.length} results
         </span>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <label htmlFor="rows-per-page-seats-matrix" className="text-xs text-secondary whitespace-nowrap">
+            <label htmlFor="rows-per-page-seats-matrix" className="text-xs text-text-secondary whitespace-nowrap">
               Rows per page:
             </label>
             <select
               id="rows-per-page-seats-matrix"
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="rounded border border-border bg-surface px-2 py-1 text-xs text-primary"
+              className="rounded border border-border bg-surface px-2 py-1 text-xs text-text-primary"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -230,7 +230,7 @@ export function ManagerSeatsMatrixTableView({
             >
               Previous
             </button>
-            <span className="text-xs text-secondary px-1">
+            <span className="text-xs text-text-secondary px-1">
               Page {page + 1} of {totalTablePages}
             </span>
             <button

@@ -38,8 +38,8 @@ export function ManagerAssetsMaintenanceOptionSelectors({
   return (
     <>
       <div>
-        <label className="text-xs font-semibold text-secondary flex items-center gap-1.5 mb-2">
-          <ShieldAlert size={14} className="text-amber-500" />
+        <label className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-2">
+          <ShieldAlert size={14} className="text-warning-text" />
           Ticket Priority *
         </label>
         <div className="grid grid-cols-3 gap-2">
@@ -57,12 +57,12 @@ export function ManagerAssetsMaintenanceOptionSelectors({
                 className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
                   isSelected
                     ? `${p.activeClass} font-bold`
-                    : 'border-border bg-surface-highlight hover:bg-surface-hover text-secondary hover:text-primary'
+                    : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
                 }`}
               >
                 <Icon size={16} className="mb-1 shrink-0" />
                 <span className="text-xs font-bold leading-tight">{p.label}</span>
-                <span className={`text-micro mt-0.5 ${isSelected && p.id === 'urgent' ? 'text-black' : isSelected ? 'text-slate-900 dark:text-white opacity-80' : 'text-secondary'}`}>
+                <span className={`text-micro mt-0.5 ${isSelected && p.id === 'urgent' ? 'text-on-primary' : isSelected ? 'text-on-primary opacity-80' : 'text-text-secondary'}`}>
                   {p.sub}
                 </span>
               </button>
@@ -72,8 +72,8 @@ export function ManagerAssetsMaintenanceOptionSelectors({
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-secondary flex items-center gap-1.5 mb-2">
-          <ClipboardList size={14} className="text-sky-500" />
+        <label className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-2">
+          <ClipboardList size={14} className="text-info-text" />
           Maintenance Type *
         </label>
         <div className="grid grid-cols-3 gap-2">
@@ -90,11 +90,11 @@ export function ManagerAssetsMaintenanceOptionSelectors({
                 className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
                   isSelected
                     ? `${t.activeClass} font-bold`
-                    : 'border-border bg-surface-highlight hover:bg-surface-hover text-secondary hover:text-primary'
+                    : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
                 }`}
               >
                 <span className="text-xs font-bold leading-tight">{t.label}</span>
-                <span className={`text-micro mt-0.5 ${isSelected ? 'text-slate-900 dark:text-white opacity-80' : 'text-secondary'}`}>{t.sub}</span>
+                <span className={`text-micro mt-0.5 ${isSelected ? 'text-on-primary opacity-80' : 'text-text-secondary'}`}>{t.sub}</span>
               </button>
             );
           })}

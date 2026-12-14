@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {
   MANAGER_ADMISSION_BLOOD_GROUP_OPTIONS,
@@ -53,7 +53,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
       {/* Date of Birth */}
       <div className="mgr-form-field">
         <label className="mgr-label" htmlFor="admission-dob">
-          Date of Birth <span className="text-secondary font-normal text-xs">(Optional)</span>
+          Date of Birth <span className="text-text-secondary font-normal text-xs">(Optional)</span>
         </label>
         <div className="mgr-input-icon-wrap">
           <Calendar size={18} strokeWidth={2} className="mgr-input-icon" />
@@ -90,7 +90,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
       {/* Guardian Phone */}
       <div className="mgr-form-field">
         <label className="mgr-label" htmlFor="admission-parent-phone">
-          Parent / Guardian Phone <span className="text-secondary font-normal text-xs">(Optional)</span>
+          Parent / Guardian Phone <span className="text-text-secondary font-normal text-xs">(Optional)</span>
         </label>
         <div className="mgr-input-icon-wrap">
           <ShieldAlert size={18} strokeWidth={2} className="mgr-input-icon" />
@@ -122,7 +122,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
       {/* College / University (Optional) */}
       <div className="mgr-form-field">
         <label className="mgr-label" htmlFor="admission-college">
-          College / Institute Name <span className="text-secondary font-normal text-xs">(Optional)</span>
+          College / Institute Name <span className="text-text-secondary font-normal text-xs">(Optional)</span>
         </label>
         <div className="mgr-input-icon-wrap">
           <GraduationCap size={18} strokeWidth={2} className="mgr-input-icon" />
@@ -201,7 +201,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
       {/* Referred By (Optional + Searchable Combobox) */}
       <div className="mgr-form-field mgr-form-field-full">
         <label className="mgr-label" htmlFor="admission-referred-by">
-          Referred By (Student ID / Name) <span className="text-secondary font-normal text-xs">(Optional)</span>
+          Referred By (Student ID / Name) <span className="text-text-secondary font-normal text-xs">(Optional)</span>
         </label>
         <SearchableCombobox
           id="admission-referred-by"

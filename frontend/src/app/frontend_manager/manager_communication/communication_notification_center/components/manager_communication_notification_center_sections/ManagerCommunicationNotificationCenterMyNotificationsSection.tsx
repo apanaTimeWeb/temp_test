@@ -50,15 +50,15 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
     <div className="motion-safe:transition-all motion-safe:duration-base space-y-5 max-w-4xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-primary flex items-center gap-2">
+          <h2 className="text-lg sm:text-xl font-bold text-text-primary flex items-center gap-2">
             <span>{tManagerUi('my_system_notifications')}</span>
             {unreadCount > 0 && (
-              <span className="text-micro font-extrabold uppercase px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 motion-safe:animate-pulse">
+              <span className="text-micro font-extrabold uppercase px-2 py-0.5 rounded-full bg-primary-soft text-text-primary border border-primary motion-safe:animate-pulse">
                 {unreadCount} New
               </span>
             )}
           </h2>
-          <p className="text-xs text-secondary mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             Operational alerts, automated reminders, and system broadcast feeds. Click any box to inspect.
           </p>
         </div>
@@ -68,7 +68,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-primary bg-primary-soft text-text-primary hover:bg-primary-soft motion-safe:transition-all cursor-pointer"
             >
               <CheckCheck size={14} />
               <span>Mark all as read</span>
@@ -78,7 +78,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
       </div>
 
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        <span className="text-xs text-secondary font-medium shrink-0 flex items-center gap-1 mr-1">
+        <span className="text-xs text-text-secondary font-medium shrink-0 flex items-center gap-1 mr-1">
           <Filter size={12} />
           <span>Filter:</span>
         </span>
@@ -89,13 +89,13 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
               key={cat.id}
               type="button"
               onClick={() => setActiveCategory(cat.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer border ${isSelected ? `${cat.activeClass} font-bold` : 'bg-card border-border text-secondary hover:text-primary hover:bg-card hover:border-border-focus'
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer border ${isSelected ? `${cat.activeClass} font-bold` : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-card hover:border-border-focus'
                 }`}
             >
               <span>{cat.label}</span>
               {typeof cat.count === 'number' && (
                 <span
-                  className={`text-micro px-1.5 py-0.2 rounded-full border ${isSelected ? `bg-card/60 text-primary ${cat.badgeBorderClass}` : 'bg-surface border-border text-secondary'
+                  className={`text-micro px-1.5 py-0.2 rounded-full border ${isSelected ? `bg-card text-text-primary ${cat.badgeBorderClass}` : 'bg-surface border-border text-text-secondary'
                     }`}
                 >
                   {cat.count}
@@ -110,8 +110,8 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
         {filteredNotifications.length === 0 ? (
           <div className="p-8 text-center rounded-2xl border border-dashed border-border bg-card">
             <CheckCircle2 size={32} className="mx-auto text-success mb-2 opacity-80" />
-            <h4 className="text-sm font-bold text-primary">No notifications found</h4>
-            <p className="text-xs text-secondary mt-1">You are all caught up on system broadcasts.</p>
+            <h4 className="text-sm font-bold text-text-primary">No notifications found</h4>
+            <p className="text-xs text-text-secondary mt-1">You are all caught up on system broadcasts.</p>
           </div>
         ) : (
           filteredNotifications.map((notification) => (

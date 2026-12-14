@@ -40,12 +40,12 @@ export default function ManagerFinanceFinesPaymentsTableFilterBar({
     <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-border">
       <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
         <div className="relative w-full sm:w-72">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input
             maxLength={maxLength}
             type="text"
             placeholder={searchPlaceholder}
-            className="mgr-input !pl-10 !pr-9 text-xs w-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="mgr-input !pl-10 !pr-9 text-xs w-full outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
           />
@@ -53,7 +53,7 @@ export default function ManagerFinanceFinesPaymentsTableFilterBar({
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary cursor-pointer p-0.5"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer p-0.5"
               title="Clear search"
             >
               <X size={13} />
@@ -65,7 +65,7 @@ export default function ManagerFinanceFinesPaymentsTableFilterBar({
           aria-label={selectAriaLabel}
           value={selectValue}
           onChange={(e) => onSelectChange(e.target.value)}
-          className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-primary hover:border-primary shadow-xs cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
+          className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary shadow-xs cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
         >
           {selectOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -78,7 +78,7 @@ export default function ManagerFinanceFinesPaymentsTableFilterBar({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
             title="Reset filters"
           >
             <X size={13} /> Reset
@@ -86,9 +86,9 @@ export default function ManagerFinanceFinesPaymentsTableFilterBar({
         )}
       </div>
 
-      <div className="text-xs text-secondary font-medium shrink-0 flex items-center gap-1.5">
+      <div className="text-xs text-text-secondary font-medium shrink-0 flex items-center gap-1.5">
         <span>Showing</span>
-        <span className="font-bold text-primary">{filteredCount}</span>
+        <span className="font-bold text-text-primary">{filteredCount}</span>
         <span>{summaryText}</span>
       </div>
     </div>

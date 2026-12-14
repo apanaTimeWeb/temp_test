@@ -118,7 +118,7 @@ export function ManagerMembersEnquiriesClient() {
       <section className="crm-page p-6 sm:p-8" role="alert" aria-live="assertive">
         <div className="rounded-2xl border border-border bg-danger-bg p-8 text-center max-w-xl mx-auto shadow-xs">
           <p className="text-destructive font-semibold text-base mb-1">{tManagerUi('unable_to_load_the_enquiry_pipeline')}</p>
-          <p className="text-secondary text-sm mb-6">{tManagerUi('check_your_connection_and_try_again')}</p>
+          <p className="text-text-secondary text-sm mb-6">{tManagerUi('check_your_connection_and_try_again')}</p>
           <button
             type="button"
             className="mgr-btn-primary inline-flex items-center gap-2"
@@ -191,10 +191,10 @@ export function ManagerMembersEnquiriesClient() {
           <div className="w-12 h-12 rounded-full bg-primary-subtle text-primary flex items-center justify-center text-xl font-bold">
             🔍
           </div>
-          <p className="text-base font-bold text-foreground">
+          <p className="text-base font-bold text-text-primary">
             No enquiries found for {horizonLabel}
           </p>
-          <p className="text-xs text-muted-foreground max-w-sm">
+          <p className="text-xs text-text-secondary max-w-sm">
             There are no leads matching your selected time horizon or filter criteria.
           </p>
           <button
@@ -207,7 +207,7 @@ export function ManagerMembersEnquiriesClient() {
               setCustomEndDate('');
               clearSelection();
             }}
-            className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
           >
             View All Time Leads
           </button>

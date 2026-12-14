@@ -50,14 +50,14 @@ export default function ManagerFinanceCollectFeeDiscountsSection({
         <div className="flex gap-2 mt-1">
           <input maxLength={30}
             id="rbg4-managerfinancecollectfeepage-160"
-            className="fin-input flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="fin-input flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             placeholder={enterCouponCodePlaceholder}
             value={couponCode}
             onChange={(e) => onCouponCodeChange(e.target.value)}
           />
           <button
             type="button"
-            className="fin-badge fin-badge--neutral cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="fin-badge fin-badge--neutral cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
             onClick={onApplyCoupon}
           >
             {applyLabel}
@@ -86,7 +86,7 @@ export default function ManagerFinanceCollectFeeDiscountsSection({
         <input maxLength={30}
           id="manager-collect-fee-late-fee"
           type="number" min="0"
-          className="fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           value={lateFee}
           onChange={(e) => onLateFeeChange(e.target.value)}
           readOnly={!lateFeeOverride}
@@ -96,7 +96,7 @@ export default function ManagerFinanceCollectFeeDiscountsSection({
         <label className="fin-label" htmlFor="rbg4-managerfinancecollectfeepage-178">{remarkOptionalLabel}</label>
         <textarea maxLength={1000}
           id="rbg4-managerfinancecollectfeepage-178"
-          className="fin-textarea mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="fin-textarea mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           rows={2}
           placeholder={anyNotesPlaceholder}
           value={remark}

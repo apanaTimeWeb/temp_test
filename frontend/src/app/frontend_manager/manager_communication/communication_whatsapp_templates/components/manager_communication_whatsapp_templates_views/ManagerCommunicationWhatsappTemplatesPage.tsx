@@ -102,7 +102,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
   if (!active) {
     return (
       <div className="mgr-page-animate relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
-        <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-secondary">No WhatsApp templates available.</div>
+        <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-text-secondary">No WhatsApp templates available.</div>
       </div>
     );
   }
@@ -139,14 +139,14 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base sm:text-lg font-bold text-primary">
+                    <h2 className="text-base sm:text-lg font-bold text-text-primary">
                       {templateLabel(active)}
                     </h2>
                     <span className={`text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${activeConfig.badge}`}>
                       {activeConfig.conditionTag}
                     </span>
                   </div>
-                  <p className="text-xs text-secondary mt-0.5">{activeConfig.conditionDesc}</p>
+                  <p className="text-xs text-text-secondary mt-0.5">{activeConfig.conditionDesc}</p>
                 </div>
               </div>
             </div>
@@ -154,17 +154,17 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
             {/* Message Body Field */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label htmlFor="whatsapp-template-body-input" className="text-xs font-semibold text-primary">
+                <label htmlFor="whatsapp-template-body-input" className="text-xs font-semibold text-text-primary">
                   {tManagerUi('message_body')}
                 </label>
-                <span className={`text-xs font-mono font-medium ${charCount > MAX_CHARS * 0.9 ? 'text-warning font-bold' : 'text-secondary'}`}>
+                <span className={`text-xs font-mono font-medium ${charCount > MAX_CHARS * 0.9 ? 'text-warning font-bold' : 'text-text-secondary'}`}>
                   {charCount} / {MAX_CHARS} {tManagerUi('characters')}
                 </span>
               </div>
               <textarea
                 id="whatsapp-template-body-input"
                 ref={textareaRef}
-                className="mgr-input h-36 text-sm leading-relaxed rounded-xl font-sans resize-none py-3 px-3.5 w-full bg-surface/50 border border-border focus:border-primary"
+                className="mgr-input h-36 text-sm leading-relaxed rounded-xl font-sans resize-none py-3 px-3.5 w-full bg-surface border border-border focus:border-primary"
                 rows={5}
                 value={active.body}
                 onChange={(e) => updateBody(e.target.value)}
@@ -176,15 +176,15 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
             {/* Variable Chips Inserter */}
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-primary" id="manager-whatsapp-template-variables-label">
+                <p className="text-xs font-semibold text-text-primary" id="manager-whatsapp-template-variables-label">
                   {tManagerUi('insert_variable')}
                 </p>
-                <span className="text-micro text-secondary">Click any chip to insert at cursor</span>
+                <span className="text-micro text-text-secondary">Click any chip to insert at cursor</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {VARS.map((v) => {
                   const style = VARIABLE_CHIP_CONFIGS[v] || {
-                    bg: 'bg-primary-subtle', text: 'text-primary', border: 'border-border', hover: 'hover:bg-surface-hover hover:border-primary', title: v,
+                    bg: 'bg-primary-subtle', text: 'text-text-primary', border: 'border-border', hover: 'hover:bg-surface-hover hover:border-primary', title: v,
                   };
                   return (
                     <button
@@ -207,7 +207,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
               <button
                 type="button"
                 onClick={() => setShowTest(true)}
-                className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl cursor-pointer hover:bg-success/10 hover:text-success hover:border-success/30 motion-safe:transition-all w-full sm:w-auto"
+                className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl cursor-pointer hover:bg-success-bg hover:text-success hover:border-success motion-safe:transition-all w-full sm:w-auto"
               >
                 <Send size={13} className="text-success" />
                 <span>{tManagerUi('send_test')}</span>

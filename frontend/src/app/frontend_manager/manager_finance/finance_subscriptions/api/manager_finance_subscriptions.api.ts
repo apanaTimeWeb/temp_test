@@ -1,17 +1,28 @@
 import { MANAGER_FINANCE_SUBSCRIPTIONS_API } from '@/app/frontend_manager/manager_finance/finance_subscriptions/config/manager_finance_subscriptions.url_config';
-import { apiFetch } from '@/lib/api';
+import { ManagerFinanceSubscriptionsListSchema } from '@/app/frontend_manager/manager_finance/finance_subscriptions/schemas/ManagerFinanceSubscriptionsApiSchema';
+import { apiFetch, type ApiResponse } from '@/lib/api';
+
+const HTTP_BAD_GATEWAY = 502;
+
+function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
+  return {
+    success: false,
+    data: null,
+    message: 'Unexpected response format from subscriptions service.',
+    errorCode: 'INVALID_RESPONSE_SCHEMA',
+    statusCode: HTTP_BAD_GATEWAY,
+    requestId,
+  };
+}
 
 export async function fetchManagerSubscriptions() {
   const res = await apiFetch<unknown>(MANAGER_FINANCE_SUBSCRIPTIONS_API.LIST, { method: 'GET' });
   if (!res.success || !res.data) return res;
-  const rawList = Array.isArray(res.data)
-    ? res.data
-    : Array.isArray((res.data as { items?: unknown[] } | null)?.items)
-      ? (res.data as { items: unknown[] }).items
-      : [];
+  const parsed = ManagerFinanceSubscriptionsListSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse(res.requestId);
+  const rawList = Array.isArray(parsed.data) ? parsed.data : parsed.data.items;
   const todayMs = new Date().setHours(0, 0, 0, 0);
-  const normalized = rawList.map((item) => {
-    const r = (item ?? {}) as Record<string, unknown>;
+  const normalized = rawList.map((r) => {
     const endMs = r.endDate ? new Date(String(r.endDate)).setHours(0, 0, 0, 0) : NaN;
     const computedDaysLeft = Number.isFinite(endMs)
       ? Math.round((endMs - todayMs) / (1000 * 60 * 60 * 24))
@@ -37,3 +48,10 @@ export async function fetchManagerSubscriptions() {
   return { ...res, data: normalized };
 }
 
+export async function cancelManagerSubscription(id: string, idempotencyKey: string) {
+  return apiFetch<unknown>(MANAGER_FINANCE_SUBSCRIPTIONS_API.CANCEL(id), {
+    method: 'PATCH',
+    idempotencyKey,
+    body: JSON.stringify({}),
+  });
+}

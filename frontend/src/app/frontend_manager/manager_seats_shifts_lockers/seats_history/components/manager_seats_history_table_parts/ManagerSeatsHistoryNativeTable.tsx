@@ -44,7 +44,7 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
       <div className="w-full overflow-x-auto -mx-3.5 sm:mx-0 px-3.5 sm:px-0">
         <table className="ss-table min-w-[760px] w-full text-left" aria-label={label}>
           <thead>
-            <tr className="border-b border-border bg-floating text-xs uppercase text-secondary font-semibold">
+            <tr className="border-b border-border bg-floating text-xs uppercase text-text-secondary font-semibold">
               {columns.map((column, index) => {
                 const field = column.field == null ? undefined : String(column.field);
                 const isActive = sortField === field;
@@ -59,18 +59,18 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
                       <button
                         type="button"
                         onClick={() => changeSort(field)}
-                        className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer"
+                        className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer"
                         aria-label={`Sort by ${column.headerName ?? field}, currently ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'unsorted'}`}
                       >
                         <span>{column.headerName}</span>
                         {isActive ? (
                           sortDirection === 'asc' ? (
-                            <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+                            <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
                           ) : (
-                            <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+                            <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
                           )
                         ) : (
-                          <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+                          <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
                         )}
                       </button>
                     ) : (
@@ -99,13 +99,13 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
         </table>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border pt-3.5 text-xs text-secondary">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border pt-3.5 text-xs text-text-secondary">
         <span>
           Showing {startItem}–{endItem} of {totalRows} results
         </span>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <label htmlFor="rows-per-page-seats-history" className="text-xs text-secondary whitespace-nowrap">
+            <label htmlFor="rows-per-page-seats-history" className="text-xs text-text-secondary whitespace-nowrap">
               Rows per page:
             </label>
             <select
@@ -115,7 +115,7 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
                 setPageSize(Number(e.target.value));
                 setPage(0);
               }}
-              className="rounded border border-border bg-surface px-2 py-1 text-xs text-primary"
+              className="rounded border border-border bg-surface px-2 py-1 text-xs text-text-primary"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -131,7 +131,7 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
             >
               Previous
             </button>
-            <span className="text-xs text-secondary px-1">
+            <span className="text-xs text-text-secondary px-1">
               Page {effectivePage + 1} of {pageCount}
             </span>
             <button

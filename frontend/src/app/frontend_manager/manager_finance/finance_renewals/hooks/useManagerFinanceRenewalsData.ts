@@ -1,53 +1,66 @@
 'use client';
 
-import { fetchManagerRenewals } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
+// DATA FLOW: Tenant scope -> TanStack Query v5 renewals list -> finance_renewals.api -> backend.
+
+import { fetchManagerRenewals, type FetchManagerRenewalsParams } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
+import { MANAGER_FINANCE_RENEWALS_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.query_keys';
 import type { RenewalListRecord } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsTypes';
-import { useCallback, useEffect, useState } from 'react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 
 export type { RenewalListRecord };
 
-function parseRenewalsPayload(data: unknown): RenewalListRecord[] {
-  if (Array.isArray(data)) {
-    return data as RenewalListRecord[];
-  }
-  if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)) {
-    return (data as { items: unknown[] }).items as RenewalListRecord[];
-  }
-  return [];
+export interface UseManagerFinanceRenewalsDataOptions extends FetchManagerRenewalsParams {
+  libraryId?: string;
 }
 
-/** Manages live renewals list fetching. */
-export function useManagerFinanceRenewalsData() {
-  const [renewalsList, setRenewalsList] = useState<RenewalListRecord[]>([]);
+/** Manages live renewals list fetching via TanStack Query v5. */
+export function useManagerFinanceRenewalsData(options: UseManagerFinanceRenewalsDataOptions = {}) {
+  const queryClient = useQueryClient();
 
-  const refreshRenewals = useCallback(async (isActive?: () => boolean) => {
-    try {
-      const res = await fetchManagerRenewals();
-      if (isActive && !isActive()) return;
+  const queryParams = useMemo<FetchManagerRenewalsParams>(
+    () => ({ filter: options.filter, search: options.search }),
+    [options.filter, options.search],
+  );
+  const listKey = MANAGER_FINANCE_RENEWALS_QUERY_KEYS.list(options.libraryId, queryParams);
+
+  const query = useQuery({
+    queryKey: listKey,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    queryFn: async (): Promise<RenewalListRecord[]> => {
+      const res = await fetchManagerRenewals(queryParams);
       if (!res.success) {
-        toast.error(res.message || 'Failed to load renewals', { id: 'renewals-load-error' });
-        return;
+        const msg = res.message || 'Failed to load renewals';
+        toast.error(msg, { id: 'renewals-load-error' });
+        throw new Error(msg);
       }
-      setRenewalsList(parseRenewalsPayload(res.data));
-    } catch (err) {
-      if (isActive && !isActive()) return;
-      setRenewalsList([]);
-      toast.error(err instanceof Error ? err.message : 'Failed to load renewals', { id: 'renewals-load-error' });
-    }
-  }, []);
+      return res.data;
+    },
+  });
 
-  useEffect(() => {
-    let active = true;
-    void refreshRenewals(() => active);
-    return () => {
-      active = false;
-    };
-  }, [refreshRenewals]);
+  const renewalsList = query.data ?? [];
+
+  const setRenewalsList = useCallback(
+    (updater: SetStateAction<RenewalListRecord[]>) => {
+      queryClient.setQueryData<RenewalListRecord[]>(listKey, (prev = []) =>
+        typeof updater === 'function' ? updater(prev) : updater,
+      );
+    },
+    [listKey, queryClient],
+  );
+
+  const refreshRenewals = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_RENEWALS_QUERY_KEYS.all });
+  }, [queryClient]);
 
   return {
     renewalsList,
     setRenewalsList,
     refreshRenewals,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    error: query.error instanceof Error ? query.error.message : null,
   };
 }

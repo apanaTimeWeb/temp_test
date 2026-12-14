@@ -31,7 +31,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
             type="button"
             data-testid={`collect-amount-btn-${p.id}`}
             onClick={() => onCollectAmount(p)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-on-primary hover:opacity-90 shadow-xs motion-safe:transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-on-primary hover:opacity-90 shadow-xs motion-safe:transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
             title={`Open Fee Counter pre-filled with ${p.studentName} and ${formatPromiseInr(getPromiseMajorUnits(p.promisedAmount))}`}
           >
             <IndianRupee size={11} /> Collect
@@ -40,7 +40,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
         <button
           type="button"
           onClick={() => onMarkPaid(p)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success hover:opacity-90 text-primary-foreground shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success hover:opacity-90 text-text-primary-foreground shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
           title="Mark payment promise as cleared"
         >
           <CheckCircle size={11} /> Mark Paid
@@ -48,7 +48,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
         <button
           type="button"
           onClick={() => onOpenEdit(p)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
           title="Edit promise amount or expected date"
         >
           <Edit3 size={11} /> Edit
@@ -56,7 +56,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
         <button
           type="button"
           onClick={() => onOpenView(p)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
           title="View commitment details"
         >
           <Eye size={11} /> View
@@ -73,7 +73,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
       <button
         type="button"
         onClick={() => onOpenView(p)}
-        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
         title="View commitment details"
       >
         <Eye size={11} /> View

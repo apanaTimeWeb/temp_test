@@ -26,10 +26,10 @@ export function ManagerAccountsExpensesPaymentModeSelector({
     <>
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label className="text-xs font-semibold text-secondary">
+          <label className="text-xs font-semibold text-text-secondary">
             Expense Fund Source <span className="text-destructive">*</span>
           </label>
-          <span className="text-micro text-secondary">Separates counter cash float from bank</span>
+          <span className="text-micro text-text-secondary">Separates counter cash float from bank</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -40,11 +40,11 @@ export function ManagerAccountsExpensesPaymentModeSelector({
             }}
             className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold motion-safe:transition-all cursor-pointer text-left ${
               selectedSource === 'petty_cash'
-                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-sm'
-                : 'border-border bg-surface-highlight text-secondary hover:text-primary hover:bg-surface-hover'
+                ? 'border-success-bg bg-success-bg text-success dark:text-success shadow-sm'
+                : 'border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover'
             }`}
           >
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-success-bg text-success dark:text-success flex items-center justify-center shrink-0">
               <Wallet size={16} />
             </div>
             <div>
@@ -61,11 +61,11 @@ export function ManagerAccountsExpensesPaymentModeSelector({
             }}
             className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold motion-safe:transition-all cursor-pointer text-left ${
               selectedSource === 'bank_direct'
-                ? 'border-sky-500/50 bg-sky-500/15 text-sky-600 dark:text-sky-400 shadow-sm'
-                : 'border-border bg-surface-highlight text-secondary hover:text-primary hover:bg-surface-hover'
+                ? 'border-info bg-info-bg text-info-text shadow-sm'
+                : 'border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover'
             }`}
           >
-            <div className="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-info-bg text-info-text flex items-center justify-center shrink-0">
               <Building size={16} />
             </div>
             <div>
@@ -77,7 +77,7 @@ export function ManagerAccountsExpensesPaymentModeSelector({
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-secondary block mb-1.5">
+        <label className="text-xs font-semibold text-text-secondary block mb-1.5">
           Payment Mode <span className="text-destructive">*</span>
         </label>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -95,7 +95,7 @@ export function ManagerAccountsExpensesPaymentModeSelector({
                 className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   isSelected
                     ? `${mode.activeClass} font-bold`
-                    : 'bg-surface-highlight text-secondary hover:text-primary hover:bg-surface-hover border-border'
+                    : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border-border'
                 }`}
               >
                 <Icon size={16} className="mb-1" />

@@ -31,10 +31,10 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
   return (
     <div className="lg:col-span-4 xl:col-span-4 space-y-3">
       <div className="flex items-center justify-between px-1">
-        <span className="text-xs font-bold uppercase tracking-wider text-secondary">
+        <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
           Trigger Conditions ({templates.length})
         </span>
-        <span className="text-micro text-secondary">Select to customize</span>
+        <span className="text-micro text-text-secondary">Select to customize</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
@@ -49,8 +49,8 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
               aria-pressed={isActive}
               className={`w-full p-3 sm:p-3.5 rounded-xl text-left motion-safe:transition-all motion-safe:duration-fast cursor-pointer flex items-center justify-between border ${
                 isActive
-                  ? `bg-surface-highlight/80 ${config.accentBorder} shadow-md ring-1 ${config.ring}`
-                  : 'bg-card/70 border-border hover:bg-card hover:border-border-focus'
+                  ? `bg-surface-highlight ${config.accentBorder} shadow-md ring-1 ${config.ring}`
+                  : 'bg-card border-border hover:bg-card hover:border-border-focus'
               } active:scale-[0.99]`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -61,11 +61,11 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className={`text-xs sm:text-sm font-bold truncate ${isActive ? 'text-primary' : 'text-primary'}`}>
+                    <span className={`text-xs sm:text-sm font-bold truncate ${isActive ? 'text-text-primary' : 'text-text-primary'}`}>
                       {templateLabel(t)}
                     </span>
                   </div>
-                  <p className="text-micro text-secondary truncate mt-0.5">
+                  <p className="text-micro text-text-secondary truncate mt-0.5">
                     {config.conditionDesc}
                   </p>
                 </div>
@@ -79,7 +79,7 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
                 </span>
                 <ChevronRight
                   size={14}
-                  className={isActive ? 'text-primary' : 'text-secondary'}
+                  className={isActive ? 'text-text-primary' : 'text-text-secondary'}
                 />
               </div>
             </button>
